@@ -1,0 +1,140 @@
+# @function pa_ind_res
+
+        .text
+        .globl  pa_ind_res
+        .type   pa_ind_res, @function
+pa_ind_res:
+        pushq   %rbx
+        pushq   %rbp
+        pushq   %r12
+        movq    %rdi, %r12
+        movq    @LR_F0@(%r12), %rbx
+        movq    @LR_F1@(%r12), %rbp
+pa_ind_res__ty:
+        testq   %rbp, %rbp
+        je      pa_ind_res__ct0
+        movq    @IT_NUMPARAMS@(%rbx), %rax
+        orq     @IT_NUMINDICES@(%rbx), %rax
+        orq     @IT_NUMNESTED@(%rbx), %rax
+        shrq    $32, %rax
+        jne     cl_decline
+        movq    @IT_ALL@(%rbx), %rdi
+        movq    @IT_ALL_N@(%rbx), %rsi
+        callq   pa_rlist
+        movq    @IT_CTORS@(%rbx), %rdi
+        movq    @IT_CTORS_N@(%rbx), %rsi
+        callq   pa_rlist
+        movq    @IT_NAME@(%rbx), %rax
+        cmpq    @S_NNAMES@(%r14), %rax
+        jae     cl_exhausted
+        movq    @S_NMAP_BASE@(%r14), %rcx
+        movl    (%rcx,%rax,4), %eax
+        movq    %rax, @IT_NAME@(%rbx)
+        movq    @IT_TYPE@(%rbx), %rax
+        cmpq    @S_NEXPRS@(%r14), %rax
+        jae     cl_exhausted
+        movq    @S_EMAP_BASE@(%r14), %rcx
+        movl    (%rcx,%rax,4), %eax
+        movq    %rax, @IT_TYPE@(%rbx)
+        addq    $@IT_SIZE@, %rbx
+        subq    $1, %rbp
+        jmp     pa_ind_res__ty
+pa_ind_res__ct0:
+        movq    @LR_F2@(%r12), %rbx
+        movq    @LR_F3@(%r12), %rbp
+        movq    @S_NNAMES@(%r14), %rdx
+        movq    @S_NMAP_BASE@(%r14), %rsi
+        movq    @S_NEXPRS@(%r14), %r8
+        movq    @S_EMAP_BASE@(%r14), %r9
+pa_ind_res__ct:
+        testq   %rbp, %rbp
+        je      pa_ind_res__rc0
+        movq    @IC_NUMPARAMS@(%rbx), %rax
+        orq     @IC_NUMFIELDS@(%rbx), %rax
+        testb   $@IC_HAS_CIDX@, @IB_SEEN@(%rbx)
+        je      pa_ind_res__ctb
+        orq     @IC_CIDX@(%rbx), %rax
+pa_ind_res__ctb:
+        shrq    $32, %rax
+        jne     cl_decline
+        testb   $@IC_HAS_INDUCT@, @IB_SEEN@(%rbx)
+        je      pa_ind_res__ctn
+        movq    @IC_INDUCT@(%rbx), %rax
+        cmpq    %rdx, %rax
+        jae     cl_exhausted
+        movl    (%rsi,%rax,4), %eax
+        movq    %rax, @IC_INDUCT@(%rbx)
+pa_ind_res__ctn:
+        movq    @IC_NAME@(%rbx), %rax
+        cmpq    %rdx, %rax
+        jae     cl_exhausted
+        movl    (%rsi,%rax,4), %eax
+        movq    %rax, @IC_NAME@(%rbx)
+        movq    @IC_TYPE@(%rbx), %rax
+        cmpq    %r8, %rax
+        jae     cl_exhausted
+        movl    (%r9,%rax,4), %eax
+        movq    %rax, @IC_TYPE@(%rbx)
+        addq    $@IC_SIZE@, %rbx
+        subq    $1, %rbp
+        jmp     pa_ind_res__ct
+pa_ind_res__rc0:
+        movq    @LR_F4@(%r12), %rbx
+        movq    @LR_F5@(%r12), %rbp
+pa_ind_res__rc:
+        testq   %rbp, %rbp
+        je      pa_ind_res__done
+        movq    @IR_NUMPARAMS@(%rbx), %rax
+        orq     @IR_NUMMOTIVES@(%rbx), %rax
+        orq     @IR_NUMMINORS@(%rbx), %rax
+        orq     @IR_NUMINDICES@(%rbx), %rax
+        shrq    $32, %rax
+        jne     cl_decline
+        movq    @IR_ALL@(%rbx), %rdi
+        movq    @IR_ALL_N@(%rbx), %rsi
+        callq   pa_rlist
+        movq    @S_NNAMES@(%r14), %r10
+        movq    @S_NMAP_BASE@(%r14), %r11
+        movq    @S_NEXPRS@(%r14), %r8
+        movq    @S_EMAP_BASE@(%r14), %r9
+        movq    @IR_NAME@(%rbx), %rax
+        cmpq    %r10, %rax
+        jae     cl_exhausted
+        movl    (%r11,%rax,4), %eax
+        movq    %rax, @IR_NAME@(%rbx)
+        movq    @IR_TYPE@(%rbx), %rax
+        cmpq    %r8, %rax
+        jae     cl_exhausted
+        movl    (%r9,%rax,4), %eax
+        movq    %rax, @IR_TYPE@(%rbx)
+        movq    @IR_RULES@(%rbx), %rdx
+        movq    @IR_RULES_N@(%rbx), %rsi
+pa_ind_res__ru:
+        testq   %rsi, %rsi
+        je      pa_ind_res__rcn
+        movq    @IU_NFIELDS@(%rdx), %rax
+        shrq    $32, %rax
+        jne     cl_decline
+        movq    @IU_CTOR@(%rdx), %rax
+        cmpq    %r10, %rax
+        jae     cl_exhausted
+        movl    (%r11,%rax,4), %eax
+        movq    %rax, @IU_CTOR@(%rdx)
+        movq    @IU_RHS@(%rdx), %rax
+        cmpq    %r8, %rax
+        jae     cl_exhausted
+        movl    (%r9,%rax,4), %eax
+        movq    %rax, @IU_RHS@(%rdx)
+        addq    $@IU_SIZE@, %rdx
+        subq    $1, %rsi
+        jmp     pa_ind_res__ru
+pa_ind_res__rcn:
+        addq    $@IR_SIZE@, %rbx
+        subq    $1, %rbp
+        jmp     pa_ind_res__rc
+pa_ind_res__done:
+        popq    %r12
+        popq    %rbp
+        popq    %rbx
+        retq
+        .size   pa_ind_res, .-pa_ind_res

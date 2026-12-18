@@ -1,0 +1,25 @@
+# @function pa_sort
+
+        .text
+        .globl  pa_sort
+        .type   pa_sort, @function
+pa_sort:
+        movq    @S_NEXPRS@(%r14), %rax
+        cmpq    %rax, %rdi
+        jne     cl_decline
+        cmpq    @S_IDMAP_CAP@(%r14), %rdi
+        jae     cl_decline
+        cmpq    @S_NLVLS@(%r14), %rsi
+        jae     cl_exhausted
+        movq    @S_LMAP_BASE@(%r14), %rdx
+        movl    (%rdx,%rsi,4), %edi
+        subq    $8, %rsp
+        callq   st_mk_sort
+        addq    $8, %rsp
+        movq    @S_NEXPRS@(%r14), %rcx
+        movq    @S_EMAP_BASE@(%r14), %rdx
+        movl    %eax, (%rdx,%rcx,4)
+        addq    $1, %rcx
+        movq    %rcx, @S_NEXPRS@(%r14)
+        retq
+        .size   pa_sort, .-pa_sort

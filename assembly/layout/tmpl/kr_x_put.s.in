@@ -1,0 +1,93 @@
+# @function kr_x_put
+
+.text
+.globl kr_x_put
+.type kr_x_put, @function
+kr_x_put:
+    cmpb $0, @S_EAGER@(%r14)
+    jne kr_x_put__eager
+    movl $@XR_SLOT_WHNF@, %r9d
+    cmpl $@KX_WHNF@, %esi
+    je kr_x_put__guard
+    movl $@XR_SLOT_IO@, %r9d
+    cmpl $@KX_IO@, %esi
+    je kr_x_put__guard
+    retq
+kr_x_put__eager:
+    movl $@XR_SLOT_WHNF_E@, %r9d
+    cmpl $@KX_WHNF@, %esi
+    je kr_x_put__guard
+    movl $@XR_SLOT_WCORE_E@, %r9d
+    cmpl $@KX_WCORE@, %esi
+    je kr_x_put__guard
+    movl $@XR_SLOT_INFER_E@, %r9d
+    cmpl $@KX_INFER@, %esi
+    je kr_x_put__guard
+    movl $@XR_SLOT_IO_E@, %r9d
+    cmpl $@KX_IO@, %esi
+    je kr_x_put__guard
+    retq
+kr_x_put__guard:
+    testl $@F_NRES@, @OFF_HDR@(%r15,%rdi,4)
+    jne kr_x_put__fresh
+kr_x_put__find:
+    movabsq $@HC_BIN@, %rax
+    imulq %rdi, %rax
+    movzbl @S_XMAP_SHIFT@(%r14), %ecx
+    shrq %cl, %rax
+    andq $@XM_SLOT_ALIGN@, %rax
+    movq @S_XMAP_BASE@(%r14), %r8
+kr_x_put__probe:
+    movq (%r8,%rax), %rcx
+    testq %rcx, %rcx
+    je kr_x_put__new
+    cmpl %edi, %ecx
+    je kr_x_put__hit
+    addq $@XM_SLOT_BYTES@, %rax
+    andq @S_XMAP_MASK@(%r14), %rax
+    jmp kr_x_put__probe
+kr_x_put__hit:
+    shrq $32, %rcx
+    shlq $@XR_SHIFT@, %rcx
+    addq @S_XREC_BASE@(%r14), %rcx
+    movl %edx, (%rcx,%r9,4)
+    retq
+kr_x_put__new:
+    movq @S_XMAP_COUNT@(%r14), %rcx
+    cmpq @S_XMAP_LIMIT@(%r14), %rcx
+    jae kr_x_put__done
+    movq @S_XREC_TOP@(%r14), %r10
+    cmpq @S_XREC_LIMIT@(%r14), %r10
+    jae kr_x_put__done
+    movq @S_XREC_BASE@(%r14), %r11
+    addq $1, %rcx
+    movq %rcx, @S_XMAP_COUNT@(%r14)
+    leaq 1(%r10), %rsi
+    movq %rsi, @S_XREC_TOP@(%r14)
+    movq %r10, %rsi
+    shlq $32, %rsi
+    orq %rdi, %rsi
+    movq %rsi, (%r8,%rax)
+    shlq $@XR_SHIFT@, %r10
+    addq %r11, %r10
+    movq $0, (%r10)
+    movq $0, @XR_OFF_W1@(%r10)
+    movq $0, @XR_OFF_W2@(%r10)
+    movq $0, @XR_OFF_W3@(%r10)
+    movl %edx, (%r10,%r9,4)
+kr_x_put__done:
+    retq
+kr_x_put__fresh:
+    pushq %rdi
+    pushq %rdx
+    pushq %r9
+    callq kr_fresh
+    popq %r9
+    popq %rdx
+    popq %rdi
+    testl $@F_NRES@, @OFF_HDR@(%r15,%rdi,4)
+    je kr_x_put__find
+    cmpq $0, @S_OVL_N@(%r14)
+    jne lm_put
+    retq
+.size kr_x_put, .-kr_x_put

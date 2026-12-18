@@ -1,0 +1,146 @@
+# @function wscoped wscoped_go
+
+.text
+.globl wscoped
+.type wscoped, @function
+wscoped:
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rsi,4)
+    je wscoped__true
+    addl $1, @S_WALK_GEN@(%r14)
+    jb wscoped__wrap
+wscoped__run:
+    movq %rdi, %rax
+    movl %esi, %edi
+    movq %rax, %rsi
+    subq $8, %rsp
+    callq wscoped_go
+    addq $8, %rsp
+    retq
+wscoped__true:
+    movl $1, %eax
+    retq
+wscoped__wrap:
+    subq $8, %rsp
+    callq walk_wrap
+    addq $8, %rsp
+    jmp wscoped__run
+.size wscoped, .-wscoped
+.globl wscoped_go
+.type wscoped_go, @function
+wscoped_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+wscoped_go__loop:
+    movl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpb $@E_FVAR@, %al
+    je wscoped_go__fvar
+    cmpb $@E_PROJ@, %al
+    je wscoped_go__proj
+    movabsq $-9223372036854775808, %rdx
+    orq %rdi, %rdx
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdx, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq @S_WALK_BASE@(%r14), %rcx
+    addq $@WM_OFF_LIFT@, %rcx
+    cmpq %rdx, @WM_SLOT_KEY@(%rcx)
+    jne wscoped_go__miss
+    movl @S_WALK_GEN@(%r14), %r9d
+    cmpl %r9d, @WM_SLOT_GEN@(%rcx)
+    jne wscoped_go__miss
+    movl @WM_SLOT_RES@(%rcx), %r9d
+    cmpq %rsi, %r9
+    jbe wscoped_go__true
+wscoped_go__miss:
+    pushq %rdx
+    pushq %rcx
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    cmpb $@E_LET@, %al
+    je wscoped_go__let
+    cmpb $@E_APP@, %al
+    je wscoped_go__two
+    cmpb $@E_LAM@, %al
+    je wscoped_go__two
+    cmpb $@E_PI@, %al
+    jne wscoped_go__out1
+wscoped_go__two:
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    je wscoped_go__two_b
+    movq %rbp, %rsi
+    callq wscoped_go
+    testl %eax, %eax
+    je wscoped_go__out0
+wscoped_go__two_b:
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+wscoped_go__last:
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    je wscoped_go__out1
+    movq %rbp, %rsi
+    callq wscoped_go
+    testl %eax, %eax
+    je wscoped_go__out0
+wscoped_go__out1:
+    movq %rbp, %r8
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %r8, %r9
+    shrq $32, %r9
+    jne wscoped_go__true
+    movq %rdx, @WM_SLOT_KEY@(%rcx)
+    movl @S_WALK_GEN@(%r14), %r9d
+    movl %r9d, @WM_SLOT_GEN@(%rcx)
+    movl %r8d, @WM_SLOT_RES@(%rcx)
+wscoped_go__true:
+    movl $1, %eax
+    retq
+wscoped_go__out0:
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    addq $16, %rsp
+wscoped_go__false:
+    xorl %eax, %eax
+    retq
+wscoped_go__let:
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    je wscoped_go__let_v
+    movq %rbp, %rsi
+    callq wscoped_go
+    testl %eax, %eax
+    je wscoped_go__out0
+wscoped_go__let_v:
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    je wscoped_go__let_b
+    movq %rbp, %rsi
+    callq wscoped_go
+    testl %eax, %eax
+    je wscoped_go__out0
+wscoped_go__let_b:
+    movl @OFF_W3@(%r15,%rbx,4), %edi
+    jmp wscoped_go__last
+wscoped_go__fvar:
+    movl @OFF_W1@(%r15,%rdi,4), %ecx
+    cmpq %rsi, %rcx
+    jae wscoped_go__false
+    movq %rcx, %rsi
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    jne wscoped_go__loop
+    jmp wscoped_go__true
+wscoped_go__proj:
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    jne wscoped_go__loop
+    jmp wscoped_go__true
+.size wscoped_go, .-wscoped_go

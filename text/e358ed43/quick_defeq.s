@@ -1,0 +1,62 @@
+# @function quick_defeq
+
+.text
+.globl quick_defeq
+.type quick_defeq, @function
+quick_defeq:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    cmpl %esi, %edi
+    je quick_defeq__true
+    movzbl 0(%r15,%rdi,4), %eax
+    movzbl 0(%r15,%rsi,4), %ecx
+    cmpl %ecx, %eax
+    jne quick_defeq__mixed
+    cmpl $5, %eax
+    je quick_defeq__none
+    cmpl $7, %eax
+    je quick_defeq__bind
+    cmpl $6, %eax
+    je quick_defeq__bind
+    cmpl $3, %eax
+    je quick_defeq__sort
+    cmpl $9, %eax
+    je quick_defeq__false
+    cmpl $10, %eax
+    je quick_defeq__false
+    jmp quick_defeq__none
+quick_defeq__mixed:
+    cmpl $9, %eax
+    je quick_defeq__mixed_b
+    cmpl $10, %eax
+    jne quick_defeq__none
+quick_defeq__mixed_b:
+    cmpl $9, %ecx
+    je quick_defeq__false
+    cmpl $10, %ecx
+    je quick_defeq__false
+    jmp quick_defeq__none
+quick_defeq__sort:
+    subq $8, %rsp
+    movl 8(%r15,%rdi,4), %edi
+    movl 8(%r15,%rsi,4), %esi
+    callq lvl_equiv
+    addq $8, %rsp
+    cmpl $2, %eax
+    je cl_decline
+    retq
+quick_defeq__bind:
+    subq $8, %rsp
+    callq defeq_binders
+    addq $8, %rsp
+    retq
+quick_defeq__true:
+    movl $1, %eax
+    retq
+quick_defeq__false:
+    xorl %eax, %eax
+    retq
+quick_defeq__none:
+    movl $2, %eax
+    retq
+.size quick_defeq, .-quick_defeq

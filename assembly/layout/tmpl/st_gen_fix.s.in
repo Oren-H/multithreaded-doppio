@@ -1,0 +1,73 @@
+# @function st_gen_fix
+
+.text
+.globl st_gen_fix
+.type st_gen_fix, @function
+st_gen_fix:
+    movabsq $@HC_BIN@, %r10
+    movq %rdx, %rax
+    imulq %r10, %rax
+    xorq %rsi, %rax
+    movzbl %dil, %r11d
+    xorq %r11, %rax
+    imulq %r10, %rax
+    movq %rax, %r10
+    shrq $32, %r10
+    andl $@HASH_FIX_MASK@, %r10d
+    movzbl @S_TGEN_SHIFT@(%r14), %ecx
+    shrq %cl, %rax
+    andq $@SLOT_GEN_ALIGN@, %rax
+    movq @S_TGEN_BASE@(%r14), %rcx
+st_gen_fix__probe:
+    movq (%rcx,%rax), %r11
+    testq %r11, %r11
+    je st_gen_fix__miss
+    cmpl %r10d, %r11d
+    jne st_gen_fix__next
+    shrq $32, %r11
+    cmpb %dil, @OFF_HDR@(%r15,%r11,4)
+    jne st_gen_fix__next
+    cmpq %rsi, @OFF_W1@(%r15,%r11,4)
+    jne st_gen_fix__next
+    testq %r9, %r9
+    je st_gen_fix__hit
+    cmpq %rdx, @OFF_W3@(%r15,%r11,4)
+    je st_gen_fix__hit
+st_gen_fix__next:
+    addq $@SLOT_GEN_BYTES@, %rax
+    andq @S_TGEN_MASK@(%r14), %rax
+    jmp st_gen_fix__probe
+st_gen_fix__hit:
+    movl %r11d, %eax
+    retq
+st_gen_fix__miss:
+    movq @S_TGEN_COUNT@(%r14), %r11
+    cmpq @S_TGEN_LIMIT@(%r14), %r11
+    jae cl_exhausted
+    movq @S_ARENA_TOP@(%r14), %r9
+    leaq 1(%r9,%r8), %r11
+    andq $-2, %r11
+    cmpq @S_ARENA_LIMIT@(%r14), %r11
+    ja cl_exhausted
+    movl $0, (%r15,%r9,4)
+    addq $1, %r9
+    andq $-2, %r9
+    addq $1, @S_TGEN_COUNT@(%r14)
+    movq %r11, @S_ARENA_TOP@(%r14)
+    movq %r10, %r11
+    shlq $32, %r11
+    orq %r11, %rdi
+    movq %r9, %r11
+    shlq $32, %r11
+    orq %r10, %r11
+    movq %r11, (%rcx,%rax)
+    movq %rdi, @OFF_HDR@(%r15,%r9,4)
+    movq %rsi, @OFF_W1@(%r15,%r9,4)
+    movq $0, @OFF_W2@(%r15,%r9,4)
+    cmpq $8, %r8
+    jne st_gen_fix__done
+    movq %rdx, @OFF_W3@(%r15,%r9,4)
+st_gen_fix__done:
+    movl %r9d, %eax
+    retq
+.size st_gen_fix, .-st_gen_fix

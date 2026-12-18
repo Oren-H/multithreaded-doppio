@@ -1,0 +1,19 @@
+# @function pin_matches
+
+        .text
+        .globl  pin_matches
+        .type   pin_matches, @function
+pin_matches:
+        cmpl    @PR_NAME@(%rcx), %edi
+        jne     pin_matches__no
+        cmpl    @PR_TYPE@(%rcx), %edx
+        jne     pin_matches__no
+        leaq    4(%rsi), %rdi
+        movl    (%rsi), %esi
+        leaq    @PR_LPS@(%rcx), %rdx
+        movl    @PR_NLPS@(%rcx), %ecx
+        jmp     lps_eq
+pin_matches__no:
+        xorl    %eax, %eax
+        retq
+        .size   pin_matches, .-pin_matches

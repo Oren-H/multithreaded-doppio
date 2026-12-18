@@ -1,0 +1,350 @@
+# @function prop_pw prop_pw_lsub
+
+.text
+.globl prop_pw
+.type prop_pw, @function
+prop_pw:
+prop_pw__walk:
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    jne prop_pw__head
+prop_pw__app:
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    je prop_pw__app
+prop_pw__head:
+    cmpl $@E_CONST@, %eax
+    je prop_pw__const
+    cmpl $@E_FVAR@, %eax
+    je prop_pw__fvar
+    cmpl $@E_LAM@, %eax
+    je prop_pw__lam
+    cmpl $@E_BVAR@, %eax
+    je prop_pw__ret0
+    cmpl $@E_LET@, %eax
+    je prop_pw__let
+    cmpl $@E_PROJ@, %eax
+    je prop_pw__proj
+prop_pw__ret1:
+    movl $1, %eax
+    retq
+prop_pw__lam:
+    movl @OFF_B2@(%r15,%rdi,4), %edi
+    jmp prop_pw__walk
+prop_pw__let:
+    movl @OFF_W3@(%r15,%rdi,4), %edi
+    jmp prop_pw__walk
+prop_pw__fvar:
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    xorl %r8d, %r8d
+    jmp prop_pw__tsp
+prop_pw__proj:
+    pushq %rdi
+    movl @OFF_W1@(%r15,%rdi,4), %edi
+    callq env_find_table
+    popq %rdi
+    testq %rax, %rax
+    je prop_pw__ret0
+    movl @CREC_PT_NFIELDS@(%rax), %ecx
+    movq @OFF_W3@(%r15,%rdi,4), %rdx
+    cmpq %rcx, %rdx
+    jae prop_pw__ret0
+    movl @CREC_PT_BODIES@(%rax,%rdx,4), %edi
+    movabsq $4294967296, %r8
+    jmp prop_pw__tsp
+prop_pw__const_slow:
+    pushq %rdi
+    movl %ecx, %edi
+    callq env_find
+    popq %rdi
+    testq %rax, %rax
+    jne prop_pw__const_found
+prop_pw__ret0:
+    xorl %eax, %eax
+    retq
+prop_pw__const:
+    movl @OFF_W1@(%r15,%rdi,4), %ecx
+    movl @CREC_NAME_LINK@(%r15,%rcx,4), %eax
+    testl %eax, %eax
+    je prop_pw__const_slow
+    movq @S_ENV_BASE@(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+prop_pw__const_found:
+    movl @CREC_LPS@(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movl @OFF_W1_HI@(%r15,%rdi,4), %esi
+    cmpq @OFF_W1@(%r15,%rsi,4), %rcx
+    jne prop_pw__ret0
+    movl %edi, %r8d
+    movl @CREC_TYPE@(%rax), %edi
+prop_pw__tsp:
+    movl %edi, %esi
+    xorl %r11d, %r11d
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_PI@, %eax
+    jne prop_pw__tsp_npi
+prop_pw__tsp_pi:
+    movl @OFF_B2@(%r15,%rdi,4), %edi
+    addq $1, %r11
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_PI@, %eax
+    je prop_pw__tsp_pi
+prop_pw__tsp_npi:
+    cmpl $@E_SORT@, %eax
+    je prop_pw__ret1
+    xorl %r10d, %r10d
+    cmpl $@E_APP@, %eax
+    jne prop_pw__htp
+prop_pw__tsp_app:
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    addq $1, %r10
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    je prop_pw__tsp_app
+prop_pw__htp:
+    cmpl $@E_CONST@, %eax
+    je prop_pw__htp_const
+    cmpl $@E_BVAR@, %eax
+    je prop_pw__htp_bvar
+    cmpl $@E_FVAR@, %eax
+    jne prop_pw__ret0
+    movl @OFF_W1_HI@(%r15,%rdi,4), %esi
+    xorl %r9d, %r9d
+    jmp prop_pw__peel
+prop_pw__htp_bvar:
+    movq @OFF_W1@(%r15,%rdi,4), %rax
+    cmpq %r11, %rax
+    jae prop_pw__ret0
+    movq %r11, %rcx
+    subq %rax, %rcx
+    subq $1, %rcx
+prop_pw__bd:
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%rsi,4)
+    jne prop_pw__ret0
+    subq $1, %rcx
+    jb prop_pw__bd_dom
+    movl @OFF_B2@(%r15,%rsi,4), %esi
+    jmp prop_pw__bd
+prop_pw__bd_dom:
+    movl @OFF_B1@(%r15,%rsi,4), %esi
+    xorl %r9d, %r9d
+    jmp prop_pw__peel
+prop_pw__htp_slow:
+    pushq %rdi
+    pushq %r8
+    pushq %r10
+    movl %ecx, %edi
+    callq env_find
+    popq %r10
+    popq %r8
+    popq %rdi
+    testq %rax, %rax
+    je prop_pw__ret0
+    jmp prop_pw__htp_found
+prop_pw__htp_const:
+    movl @OFF_W1@(%r15,%rdi,4), %ecx
+    movl @CREC_NAME_LINK@(%r15,%rcx,4), %eax
+    testl %eax, %eax
+    je prop_pw__htp_slow
+    movq @S_ENV_BASE@(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+prop_pw__htp_found:
+    movl @CREC_LPS@(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movl @OFF_W1_HI@(%r15,%rdi,4), %esi
+    cmpq @OFF_W1@(%r15,%rsi,4), %rcx
+    jne prop_pw__ret0
+    movl %edi, %r9d
+    movl @CREC_TYPE@(%rax), %esi
+prop_pw__peel:
+    testq %r10, %r10
+    je prop_pw__peel0
+prop_pw__peel_k:
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%rsi,4)
+    jne prop_pw__uw0
+    movl @OFF_B2@(%r15,%rsi,4), %esi
+    subq $1, %r10
+    jne prop_pw__peel_k
+prop_pw__peel0:
+    cmpb $@E_SORT@, @OFF_HDR@(%r15,%rsi,4)
+    je prop_pw__res_sort
+prop_pw__uw0:
+    movl $4, %r11d
+prop_pw__uw:
+    movl %esi, %edi
+    xorl %ecx, %ecx
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    jne prop_pw__uw_hd
+prop_pw__uw_app:
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    addq $1, %rcx
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    je prop_pw__uw_app
+prop_pw__uw_hd:
+    cmpl $@E_CONST@, %eax
+    jne prop_pw__uw_done
+    movl @OFF_W1@(%r15,%rdi,4), %edi
+    movl @CREC_NAME_LINK@(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je prop_pw__uw_slow
+    movq @S_ENV_BASE@(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+prop_pw__uw_found:
+    cmpb $@CK_DEFN@, @CREC_KIND@(%rax)
+    jne prop_pw__uw_done
+    movl @CREC_VALUE@(%rax), %edi
+    xorl %edx, %edx
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_LAM@, %eax
+    jne prop_pw__uw_lpe
+prop_pw__uw_lp:
+    movl @OFF_B2@(%r15,%rdi,4), %edi
+    addq $1, %rdx
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_LAM@, %eax
+    je prop_pw__uw_lp
+prop_pw__uw_lpe:
+    cmpl $@E_BVAR@, %eax
+    jne prop_pw__uw_done
+    movq @OFF_W1@(%r15,%rdi,4), %rax
+    cmpq %rdx, %rax
+    jae prop_pw__uw_done
+    cmpq %rdx, %rcx
+    jne prop_pw__uw_done
+    movl %esi, %edi
+    testq %rax, %rax
+    je prop_pw__uw_take
+prop_pw__uw_j:
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    subq $1, %rax
+    jne prop_pw__uw_j
+prop_pw__uw_take:
+    movl @OFF_B2@(%r15,%rdi,4), %esi
+    subl $1, %r11d
+    jne prop_pw__uw
+prop_pw__uw_done:
+    testq %r10, %r10
+    je prop_pw__res
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%rsi,4)
+    jne prop_pw__ret0
+    movl @OFF_B2@(%r15,%rsi,4), %esi
+    subq $1, %r10
+    jne prop_pw__peel_k
+    jmp prop_pw__peel0
+prop_pw__uw_slow:
+    pushq %rsi
+    pushq %r8
+    pushq %r9
+    pushq %r10
+    pushq %r11
+    pushq %rcx
+    subq $8, %rsp
+    callq env_find
+    addq $8, %rsp
+    popq %rcx
+    popq %r11
+    popq %r10
+    popq %r9
+    popq %r8
+    popq %rsi
+    testq %rax, %rax
+    jne prop_pw__uw_found
+    jmp prop_pw__uw_done
+prop_pw__res:
+    cmpb $@E_SORT@, @OFF_HDR@(%r15,%rsi,4)
+    jne prop_pw__ret0
+prop_pw__res_sort:
+    movl @OFF_W1@(%r15,%rsi,4), %edi
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@L_SUCC@, %eax
+    je prop_pw__ret1
+    cmpl $@L_ZERO@, %eax
+    je prop_pw__c1
+    cmpl $@L_PARAM@, %eax
+    je prop_pw__c2
+    pushq %rdi
+    pushq %r8
+    pushq %r9
+    callq lvl_zeroness
+    popq %r9
+    popq %r8
+    popq %rdi
+    testl %eax, %eax
+    je prop_pw__ret1
+    cmpl $1, %eax
+    jne prop_pw__c2
+prop_pw__c1:
+    shrq $32, %r8
+    jne prop_pw__ret0
+    movl $2, %eax
+    retq
+prop_pw__c2:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movl %edi, %ebx
+    movq %r8, %rbp
+    movl %r9d, %r12d
+    testl %r12d, %r12d
+    je prop_pw__c2_out
+    movl %r12d, %edi
+    movl %ebx, %esi
+    callq prop_pw_lsub
+    movl %eax, %ebx
+prop_pw__c2_out:
+    testl %ebp, %ebp
+    je prop_pw__c2_cls
+    movl %ebp, %edi
+    movl %ebx, %esi
+    callq prop_pw_lsub
+    movl %eax, %ebx
+prop_pw__c2_cls:
+    movl %ebx, %edi
+    callq lvl_zeroness
+    shrq $32, %rbp
+    testl %eax, %eax
+    je prop_pw__c2_one
+    testq %rbp, %rbp
+    jne prop_pw__c2_zero
+    cmpl $1, %eax
+    jne prop_pw__c2_one
+    movl $2, %eax
+    jmp prop_pw__c2_ret
+prop_pw__c2_zero:
+    xorl %eax, %eax
+    jmp prop_pw__c2_ret
+prop_pw__c2_one:
+    movl $1, %eax
+prop_pw__c2_ret:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size prop_pw, .-prop_pw
+.type prop_pw_lsub, @function
+prop_pw_lsub:
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movl %edi, %ebx
+    movl %esi, %ebp
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    callq env_find
+    testq %rax, %rax
+    je cl_exhausted
+    movl @CREC_LPS@(%rax), %ecx
+    leaq (%rdx,%rcx,8), %rdi
+    movl (%rdi), %edx
+    addq $4, %rdi
+    movl @OFF_W1_HI@(%r15,%rbx,4), %esi
+    leaq @OFF_PAYLOAD@(%r15,%rsi,4), %rsi
+    movl %ebp, %ecx
+    callq lvl_subst
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+.size prop_pw_lsub, .-prop_pw_lsub

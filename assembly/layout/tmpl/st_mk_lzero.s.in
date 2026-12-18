@@ -1,0 +1,13 @@
+# @function st_mk_lzero
+
+.text
+.globl st_mk_lzero
+.type st_mk_lzero, @function
+st_mk_lzero:
+    movl $@HDR_LZERO@, %edi
+    xorl %esi, %esi
+    xorl %edx, %edx
+    movl $@NW_LEVEL@, %r8d
+    xorl %r9d, %r9d
+    jmp st_gen_fix
+.size st_mk_lzero, .-st_mk_lzero

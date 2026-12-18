@@ -1,0 +1,338 @@
+# @function value_check prop_check check_defn_val check_thm_val check_opaque_val check_axiom check_quot quot_arm
+
+.text
+.globl value_check
+.type value_check, @function
+value_check:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movl %esi, %ebp
+    movl %edx, %r12d
+    movl @OFF_HDR@(%r15,%r12,4), %eax
+    testl $@RANGE_FIELD@, %eax
+    jne value_check__range
+value_check__fv:
+    testl $@F_FVAR@, %eax
+    jne cl_reject
+    movq %rbx, %rdi
+    movl %r12d, %esi
+    callq all_lparams_defined
+    testl %eax, %eax
+    je cl_reject
+    movl %r12d, %edi
+    callq cv_resolve
+    movl %r12d, %edi
+    xorl %esi, %esi
+    xorl %edx, %edx
+    callq infer
+    movl %eax, %edi
+    movl %ebp, %esi
+    xorl %edx, %edx
+    callq defeq
+    testl %eax, %eax
+    je cl_reject
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+value_check__range:
+    andl $@RANGE_FIELD@, %eax
+    cmpl $@RANGE_FIELD@, %eax
+    jne cl_reject
+    xorl %edi, %edi
+    movl $-1, %esi
+    movl %r12d, %edx
+    callq has_loose_bvar_in
+    testl %eax, %eax
+    jne cl_reject
+    movl @OFF_HDR@(%r15,%r12,4), %eax
+    jmp value_check__fv
+.size value_check, .-value_check
+.globl prop_check
+.type prop_check, @function
+prop_check:
+    pushq %rbx
+    movl %edi, %edi
+    xorl %esi, %esi
+    xorl %edx, %edx
+    callq infer
+    movl %eax, %edi
+    xorl %esi, %esi
+    callq ensure_sort
+    movl %eax, %ebx
+    callq st_mk_lzero
+    movl %ebx, %edi
+    movl %eax, %esi
+    callq lvl_equiv
+    cmpl $1, %eax
+    je prop_check__ok
+    testl %eax, %eax
+    je cl_reject
+    jmp cl_decline
+prop_check__ok:
+    popq %rbx
+    retq
+.size prop_check, .-prop_check
+.globl check_defn_val
+.type check_defn_val, @function
+check_defn_val:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movl %edi, %ebp
+    movq %rbp, %rbx
+    shlq $5, %rbx
+    addq @S_DECL_BASE@(%r14), %rbx
+    movl @DECL_NAME@(%rbx), %r12d
+    movl @DECL_LPS@(%rbx), %r13d
+    shlq $3, %r13
+    addq @S_BLOCK_BASE@(%r14), %r13
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    movl $1, %ecx
+    callq check_constant_val
+    movq %r13, %rdi
+    movl @DECL_TYPE@(%rbx), %esi
+    movl @DECL_VALUE@(%rbx), %edx
+    callq value_check
+    movzbl @NF_OFF@(%r15,%r12,4), %eax
+    andl $@NF_NUM_MASK@, %eax
+    cmpl $@NF_OP_BASE@, %eax
+    jb check_defn_val__install
+    cmpl $@NF_OP_DIVMOD@, %eax
+    jae check_defn_val__divmod
+    movl %ebp, %edi
+    callq nat_op_certify
+    jmp check_defn_val__install
+check_defn_val__divmod:
+    movl %ebp, %edi
+    callq div_mod_pin
+check_defn_val__install:
+    movq %rbx, %rdi
+    callq env_install_defn
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size check_defn_val, .-check_defn_val
+.globl check_thm_val
+.type check_thm_val, @function
+check_thm_val:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movl %edi, %ebp
+    movq %rbp, %rbx
+    shlq $5, %rbx
+    addq @S_DECL_BASE@(%r14), %rbx
+    movl @DECL_NAME@(%rbx), %r12d
+    movl @DECL_LPS@(%rbx), %r13d
+    shlq $3, %r13
+    addq @S_BLOCK_BASE@(%r14), %r13
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    xorl %ecx, %ecx
+    callq check_constant_val
+    movl @DECL_TYPE@(%rbx), %edi
+    callq prop_check
+    movq %r13, %rdi
+    movl @DECL_TYPE@(%rbx), %esi
+    movl @DECL_VALUE@(%rbx), %edx
+    callq value_check
+    movq %rbx, %rdi
+    callq env_install_thm
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size check_thm_val, .-check_thm_val
+.globl check_opaque_val
+.type check_opaque_val, @function
+check_opaque_val:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movl %edi, %ebp
+    movq %rbp, %rbx
+    shlq $5, %rbx
+    addq @S_DECL_BASE@(%r14), %rbx
+    movl @DECL_NAME@(%rbx), %r12d
+    movl @DECL_LPS@(%rbx), %r13d
+    shlq $3, %r13
+    addq @S_BLOCK_BASE@(%r14), %r13
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    movl $2, %ecx
+    callq check_constant_val
+    movq %r13, %rdi
+    movl @DECL_TYPE@(%rbx), %esi
+    movl @DECL_VALUE@(%rbx), %edx
+    callq value_check
+    cmpl @BI_N_REDUCE_NAT@(%r14), %r12d
+    je check_opaque_val__pin
+    cmpl @BI_N_REDUCE_BOOL@(%r14), %r12d
+    jne check_opaque_val__install
+check_opaque_val__pin:
+    movl %ebp, %edi
+    callq reduce_pin
+check_opaque_val__install:
+    movq %rbx, %rdi
+    callq env_install_opaque
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size check_opaque_val, .-check_opaque_val
+.globl check_axiom
+.type check_axiom, @function
+check_axiom:
+    movl %edi, %esi
+    movq %rsi, %rax
+    shlq $5, %rax
+    addq @S_DECL_BASE@(%r14), %rax
+    movl @DECL_NAME@(%rax), %eax
+    cmpl @BI_N_QUOT_SOUND@(%r14), %eax
+    jne check_axiom__ccv
+    movl $4, %edi
+    jmp quot_arm
+check_axiom__ccv:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movl %esi, %ebp
+    movq %rbp, %rbx
+    shlq $5, %rbx
+    addq @S_DECL_BASE@(%r14), %rbx
+    movl @DECL_NAME@(%rbx), %r12d
+    movl @DECL_LPS@(%rbx), %r13d
+    shlq $3, %r13
+    addq @S_BLOCK_BASE@(%r14), %r13
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    movl $4, %ecx
+    callq check_constant_val
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    callq std_axiom_ok
+    testl %eax, %eax
+    jne check_axiom__install
+    cmpl @BI_N_TRUST_COMPILER@(%r14), %r12d
+    jne check_axiom__ofred
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    callq trust_compiler_ok
+    testl %eax, %eax
+    je cl_decline
+    jmp check_axiom__install
+check_axiom__ofred:
+    cmpl @BI_N_OF_REDUCE_NAT@(%r14), %r12d
+    je check_axiom__ofred1
+    cmpl @BI_N_OF_REDUCE_BOOL@(%r14), %r12d
+    jne check_axiom__rest
+check_axiom__ofred1:
+    movl %r12d, %edi
+    movq %r13, %rsi
+    movl @DECL_TYPE@(%rbx), %edx
+    callq of_reduce_ax_ok
+    testl %eax, %eax
+    je cl_decline
+    jmp check_axiom__install
+check_axiom__rest:
+    cmpl @BI_N_PROPEXT@(%r14), %r12d
+    je cl_decline
+    cmpl @BI_N_CHOICE@(%r14), %r12d
+    je cl_decline
+    cmpl @BI_N_SORRY_AX@(%r14), %r12d
+    jne cl_decline
+    jmp check_axiom__ret
+check_axiom__install:
+    movq %rbx, %rdi
+    callq env_install_axiom
+check_axiom__ret:
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size check_axiom, .-check_axiom
+.globl check_quot
+.type check_quot, @function
+check_quot:
+    movl %edi, %esi
+    movq %rsi, %rax
+    shlq $5, %rax
+    addq @S_DECL_BASE@(%r14), %rax
+    movzbl @DECL_SUB@(%rax), %edi
+    jmp quot_arm
+.size check_quot, .-check_quot
+.globl quot_arm
+.type quot_arm, @function
+quot_arm:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movl %edi, %ebp
+    movl %esi, %ebx
+    shlq $5, %rbx
+    addq @S_DECL_BASE@(%r14), %rbx
+    movl @DECL_NAME@(%rbx), %r12d
+    movl @DECL_LPS@(%rbx), %r13d
+    shlq $3, %r13
+    addq @S_BLOCK_BASE@(%r14), %r13
+    movl %ebp, %edi
+    movl %r12d, %esi
+    movq %r13, %rdx
+    movl @DECL_TYPE@(%rbx), %ecx
+    callq quot_pin_hit
+    testl %eax, %eax
+    jne quot_arm__preds
+    cmpl $4, %ebp
+    je cl_decline
+    jmp cl_reject
+quot_arm__preds:
+    movl %ebp, %edi
+    callq quot_preds_ok
+    testl %eax, %eax
+    je cl_reject
+    movl %ebp, %edi
+    movl %r12d, %esi
+    movq %r13, %rdx
+    movl @DECL_TYPE@(%rbx), %ecx
+    callq quot_form_ok
+    testl %eax, %eax
+    je cl_reject
+    movq %rbx, %rdi
+    movl %ebp, %esi
+    callq env_install_quot
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size quot_arm, .-quot_arm

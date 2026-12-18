@@ -1,0 +1,84 @@
+# @function std_axiom_ok
+
+        .text
+        .globl  std_axiom_ok
+        .type   std_axiom_ok, @function
+std_axiom_ok:
+        pushq   %rbx
+        pushq   %rbp
+        pushq   %r12
+        movq    %rdi, %rbx
+        movq    %rsi, %rbp
+        movq    %rdx, %r12
+        cmpl    @BI_N_PROPEXT@(%r14), %ebx
+        je      std_axiom_ok__propext
+        cmpl    @BI_N_CHOICE@(%r14), %ebx
+        je      std_axiom_ok__choice
+        jmp     std_axiom_ok__no
+std_axiom_ok__propext:
+        movl    @BI_N_EQ@(%r14), %edi
+        callq   env_find
+        testq   %rax, %rax
+        je      std_axiom_ok__no
+        movl    @BI_N_IFF@(%r14), %edi
+        leaq    @BI_PIN_IFF@(%r14), %rsi
+        movl    $@CK_IND@, %edx
+        xorl    %ecx, %ecx
+        callq   pin_crec_ok
+        testl   %eax, %eax
+        je      std_axiom_ok__no
+        movl    @BI_N_IFF_INTRO@(%r14), %edi
+        leaq    @BI_PIN_IFF_INTRO@(%r14), %rsi
+        movl    $@CK_CTOR@, %edx
+        movabsq $8589934594, %rcx
+        callq   pin_crec_ok
+        testl   %eax, %eax
+        je      std_axiom_ok__no
+        movl    @BI_N_IFF_REC@(%r14), %edi
+        leaq    @BI_PIN_IFF_REC@(%r14), %rsi
+        movl    $@CK_REC@, %edx
+        movabsq $17179869188, %rcx
+        callq   pin_crec_ok
+        testl   %eax, %eax
+        je      std_axiom_ok__no
+        leaq    @BI_PIN_PROPEXT@(%r14), %rcx
+        jmp     std_axiom_ok__cv
+std_axiom_ok__choice:
+        movl    @BI_N_NONEMPTY@(%r14), %edi
+        leaq    @BI_PIN_NONEMPTY@(%r14), %rsi
+        movl    $@CK_IND@, %edx
+        xorl    %ecx, %ecx
+        callq   pin_crec_ok
+        testl   %eax, %eax
+        je      std_axiom_ok__no
+        movl    @BI_N_NONEMPTY_INTRO@(%r14), %edi
+        leaq    @BI_PIN_NONEMPTY_INTRO@(%r14), %rsi
+        movl    $@CK_CTOR@, %edx
+        movabsq $4294967297, %rcx
+        callq   pin_crec_ok
+        testl   %eax, %eax
+        je      std_axiom_ok__no
+        movl    @BI_N_NONEMPTY_REC@(%r14), %edi
+        leaq    @BI_PIN_NONEMPTY_REC@(%r14), %rsi
+        movl    $@CK_REC@, %edx
+        movabsq $12884901891, %rcx
+        callq   pin_crec_ok
+        testl   %eax, %eax
+        je      std_axiom_ok__no
+        leaq    @BI_PIN_CHOICE@(%r14), %rcx
+
+std_axiom_ok__cv:
+        movq    %rbx, %rdi
+        movq    %rbp, %rsi
+        movq    %r12, %rdx
+        popq    %r12
+        popq    %rbp
+        popq    %rbx
+        jmp     pin_cv_ok
+std_axiom_ok__no:
+        xorl    %eax, %eax
+        popq    %r12
+        popq    %rbp
+        popq    %rbx
+        retq
+        .size   std_axiom_ok, .-std_axiom_ok

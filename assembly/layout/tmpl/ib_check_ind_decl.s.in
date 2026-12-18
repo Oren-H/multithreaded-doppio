@@ -1,0 +1,49 @@
+# @function ib_check_ind_decl
+
+.text
+.globl ib_check_ind_decl
+.type ib_check_ind_decl, @function
+ib_check_ind_decl:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq @S_IB_BASE@(%r14), %rax
+    movq %rax, @S_IB_TOP@(%r14)
+    movl %edi, %eax
+    imulq $@DECL_WORDS@, %rax, %rax
+    movq @S_DECL_BASE@(%r14), %rcx
+    leaq (%rcx,%rax,8), %r12
+    movq @DECL_W3@(%r12), %rdi
+    movq (%r12), %rsi
+    shrq $@DNP_SHIFT@, %rsi
+    callq ib_params_ok
+    testl %eax, %eax
+    je cl_reject
+    movq @DECL_W3@(%r12), %rdi
+    movq (%r12), %rsi
+    shrq $@DNP_SHIFT@, %rsi
+    callq ib_read_block
+    movq %rax, %rbx
+    movq %rax, %rdi
+    callq ib_check_block
+    movq %rax, %rbp
+    movq @S_OVL_N@(%r14), %r12
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    callq ib_install
+    movq %r12, %rdi
+    movq @S_OVL_N@(%r14), %rsi
+    subq %r12, %rsi
+    movq %rax, %r12
+    callq ib_block_reads
+    testl %eax, %eax
+    je cl_reject
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    movq %r12, %rdx
+    callq ib_install_prefix
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_check_ind_decl, .-ib_check_ind_decl

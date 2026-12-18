@@ -1,0 +1,28 @@
+# @function pa_lmax
+
+        .text
+        .globl  pa_lmax
+        .type   pa_lmax, @function
+pa_lmax:
+        movq    @S_NLVLS@(%r14), %rax
+        cmpq    %rax, %rdi
+        jne     cl_decline
+        cmpq    @S_IDMAP_CAP@(%r14), %rdi
+        jae     cl_decline
+        cmpq    %rax, %rsi
+        jae     cl_exhausted
+        cmpq    %rax, %rdx
+        jae     cl_exhausted
+        movq    @S_LMAP_BASE@(%r14), %rcx
+        movl    (%rcx,%rsi,4), %edi
+        movl    (%rcx,%rdx,4), %esi
+        subq    $8, %rsp
+        callq   st_mk_lmax
+        addq    $8, %rsp
+        movq    @S_NLVLS@(%r14), %rcx
+        movq    @S_LMAP_BASE@(%r14), %rdx
+        movl    %eax, (%rdx,%rcx,4)
+        addq    $1, %rcx
+        movq    %rcx, @S_NLVLS@(%r14)
+        retq
+        .size   pa_lmax, .-pa_lmax

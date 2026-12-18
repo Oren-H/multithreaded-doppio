@@ -1,0 +1,27 @@
+# @function env_find_proj
+
+.text
+.globl env_find_proj
+.type env_find_proj, @function
+env_find_proj:
+    movl @CREC_NAME_LINK@(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je env_find_proj__none
+    movq @S_ENV_BASE@(%r14), %rcx
+    leaq (%rcx,%rax,8), %rdx
+    cmpb $@CK_IND@, @CREC_KIND@(%rdx)
+    jne env_find_proj__none
+    movl @CREC_PROJTAB@(%rdx), %eax
+    testl %eax, %eax
+    je env_find_proj__none
+    leaq (%rcx,%rax,8), %rax
+    movl @CREC_PT_NFIELDS@(%rax), %r8d
+    cmpq %r8, %rsi
+    jae env_find_proj__none
+    retq
+env_find_proj__none:
+    xorl %eax, %eax
+    xorl %edx, %edx
+    xorl %ecx, %ecx
+    retq
+.size env_find_proj, .-env_find_proj

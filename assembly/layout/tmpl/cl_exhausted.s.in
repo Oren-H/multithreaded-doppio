@@ -1,0 +1,16 @@
+# @function cl_exhausted
+
+.text
+.globl cl_exhausted
+.type cl_exhausted, @function
+cl_exhausted:
+    movl $@ANS_NOCLAIM@, %eax
+    movq @S_SAVE_RBX@(%r14), %rbx
+    movq @S_SAVE_RBP@(%r14), %rbp
+    movq @S_SAVE_R12@(%r14), %r12
+    movq @S_SAVE_R13@(%r14), %r13
+    movq @S_SAVE_R15@(%r14), %r15
+    movq @S_ENTRY_RSP@(%r14), %rsp
+    movq @S_SAVE_R14@(%r14), %r14
+    retq
+.size cl_exhausted, .-cl_exhausted

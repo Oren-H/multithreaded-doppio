@@ -1,0 +1,52 @@
+# @function ib_check_ctors
+
+.text
+.globl ib_check_ctors
+.type ib_check_ctors, @function
+ib_check_ctors:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $24, %rsp
+    movq %rdi, %rbx
+    movl @SH_BITS@(%rbx), %ecx
+    testl $@SHB_LARGE@, %ecx
+    setne %cl
+    movzbl %cl, %ecx
+    movl %esi, %esi
+    leaq (%rsi,%rcx,2), %rax
+    movq %rax, 0(%rsp)
+    movq @SH_MEMBERS@(%rbx), %rbp
+    movl @SH_K@(%rbx), %r13d
+ib_check_ctors__mem:
+    testq %r13, %r13
+    je ib_check_ctors__done
+    movl @MS_CTOR0@(%rbp), %r12d
+    imulq $@CS_BYTES@, %r12, %r12
+    addq @SH_CTORS@(%rbx), %r12
+    movl @MS_NCTORS@(%rbp), %eax
+    movq %rax, 8(%rsp)
+ib_check_ctors__ctor:
+    cmpq $0, 8(%rsp)
+    je ib_check_ctors__next
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    movq %r12, %rdx
+    movq 0(%rsp), %rcx
+    callq ib_check_sum_ctor
+    addq $@CS_BYTES@, %r12
+    decq 8(%rsp)
+    jmp ib_check_ctors__ctor
+ib_check_ctors__next:
+    addq $@MS_BYTES@, %rbp
+    decq %r13
+    jmp ib_check_ctors__mem
+ib_check_ctors__done:
+    addq $24, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_check_ctors, .-ib_check_ctors

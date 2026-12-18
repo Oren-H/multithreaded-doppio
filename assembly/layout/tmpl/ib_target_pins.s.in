@@ -1,0 +1,350 @@
+# @function ib_target_pins
+
+    .text
+    .globl ib_target_pins
+    .type ib_target_pins, @function
+ib_target_pins:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $40, %rsp
+    movq %rdi, %rbx
+    movq @S_IB_TOP@(%r14), %rax
+    movq %rax, 16(%rsp)
+
+    movq @SH_RECS@(%rbx), %r12
+    movl @SH_NR@(%rbx), %ebp
+ib_target_pins__lps:
+    testl %ebp, %ebp
+    je ib_target_pins__lpsend
+    movq @RS_LPS@(%r12), %rdi
+    movl @LPL_N@(%rdi), %esi
+    addq $@LPL_FIRST@, %rdi
+    testl $@SHB_LARGE@, @SH_BITS@(%rbx)
+    je ib_target_pins__lpscmp
+    testl %esi, %esi
+    je cl_reject
+    movl 0(%rdi), %eax
+    cmpl @SH_ELIM@(%rbx), %eax
+    jne cl_reject
+    addq $4, %rdi
+    subl $1, %esi
+ib_target_pins__lpscmp:
+    movq @SH_LPS@(%rbx), %rdx
+    movl @LPL_N@(%rdx), %ecx
+    addq $@LPL_FIRST@, %rdx
+    callq lps_eq
+    testl %eax, %eax
+    je cl_reject
+    addq $@RS_BYTES@, %r12
+    subl $1, %ebp
+    jmp ib_target_pins__lps
+ib_target_pins__lpsend:
+
+    movq @SH_RECS@(%rbx), %r12
+    movl @SH_NR@(%rbx), %ebp
+ib_target_pins__res:
+    testl %ebp, %ebp
+    je ib_target_pins__resend
+    movl @RS_NAME@(%r12), %eax
+    cmpl @BI_N_NAT@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_ZERO@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_SUCC@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_STRING@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_STRING_OF_LIST@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_LIST@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_LIST_NIL@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_LIST_CONS@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_CHAR@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_CHAR_OF_NAT@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_PRED@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_ADD@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_SUB@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_MUL@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_POW@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_BEQ@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_BLE@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_DIV@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_MOD@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_GCD@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_LAND@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_LOR@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_XOR@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_SHIFT_LEFT@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_NAT_SHIFT_RIGHT@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_BOOL@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_BOOL_TRUE@(%r14), %eax
+    je cl_reject
+    cmpl @BI_N_BOOL_FALSE@(%r14), %eax
+    je cl_reject
+    addq $@RS_BYTES@, %r12
+    subl $1, %ebp
+    jmp ib_target_pins__res
+ib_target_pins__resend:
+
+    movl @SH_K@(%rbx), %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 24(%rsp)
+    movq @SH_MEMBERS@(%rbx), %r12
+    xorl %ebp, %ebp
+ib_target_pins__want:
+    cmpl @SH_K@(%rbx), %ebp
+    jae ib_target_pins__wantend
+    movl $0x00636572, 0(%rsp)
+    movq %rsp, %rdi
+    movl $3, %esi
+    callq st_intern_str
+    movl @MS_NAME@(%r12), %edi
+    movq %rax, %rsi
+    callq st_mk_nstr
+    movq 24(%rsp), %rcx
+    movl %eax, 0(%rcx,%rbp,4)
+    addq $@MS_BYTES@, %r12
+    addl $1, %ebp
+    jmp ib_target_pins__want
+ib_target_pins__wantend:
+
+    movq @SH_RECS@(%rbx), %rsi
+    movl @SH_NR@(%rbx), %ecx
+    movl @SH_K@(%rbx), %edx
+    xorl %eax, %eax
+ib_target_pins__ownn:
+    testl %ecx, %ecx
+    je ib_target_pins__ownnend
+    cmpl %edx, @RS_TGT@(%rsi)
+    jae ib_target_pins__ownnext
+    addl $1, %eax
+ib_target_pins__ownnext:
+    addq $@RS_BYTES@, %rsi
+    subl $1, %ecx
+    jmp ib_target_pins__ownn
+ib_target_pins__ownnend:
+    cmpl %edx, %eax
+    jne cl_reject
+
+    movq 24(%rsp), %rdi
+    xorl %r8d, %r8d
+ib_target_pins__wantall:
+    cmpl %edx, %r8d
+    jae ib_target_pins__wantallend
+    movl 0(%rdi,%r8,4), %eax
+    movq @SH_RECS@(%rbx), %rsi
+    movl @SH_NR@(%rbx), %ecx
+ib_target_pins__wantscan:
+    testl %ecx, %ecx
+    je cl_reject
+    cmpl %edx, @RS_TGT@(%rsi)
+    jae ib_target_pins__wantscannext
+    cmpl @RS_NAME@(%rsi), %eax
+    je ib_target_pins__wantfound
+ib_target_pins__wantscannext:
+    addq $@RS_BYTES@, %rsi
+    subl $1, %ecx
+    jmp ib_target_pins__wantscan
+ib_target_pins__wantfound:
+    addl $1, %r8d
+    jmp ib_target_pins__wantall
+ib_target_pins__wantallend:
+
+    movq @SH_RECS@(%rbx), %rsi
+    movl @SH_NR@(%rbx), %ecx
+ib_target_pins__gotall:
+    testl %ecx, %ecx
+    je ib_target_pins__gotallend
+    cmpl %edx, @RS_TGT@(%rsi)
+    jae ib_target_pins__gotnext
+    movl @RS_NAME@(%rsi), %eax
+    xorl %r8d, %r8d
+ib_target_pins__gotscan:
+    cmpl %edx, %r8d
+    jae cl_reject
+    cmpl 0(%rdi,%r8,4), %eax
+    je ib_target_pins__gotnext
+    addl $1, %r8d
+    jmp ib_target_pins__gotscan
+ib_target_pins__gotnext:
+    addq $@RS_BYTES@, %rsi
+    subl $1, %ecx
+    jmp ib_target_pins__gotall
+ib_target_pins__gotallend:
+
+    movl @SH_K@(%rbx), %eax
+    testl %eax, %eax
+    jne ib_target_pins__n0mem
+    callq st_mk_nanon
+    jmp ib_target_pins__n0done
+ib_target_pins__n0mem:
+    movq @SH_MEMBERS@(%rbx), %rax
+    movl @MS_NAME@(%rax), %eax
+ib_target_pins__n0done:
+    movl %eax, 32(%rsp)
+    movl @SH_NR@(%rbx), %r13d
+    subl @SH_K@(%rbx), %r13d
+    movl %r13d, %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 24(%rsp)
+    xorl %ebp, %ebp
+ib_target_pins__mk:
+    cmpl %r13d, %ebp
+    jae ib_target_pins__mkend
+    leal 1(%rbp), %eax
+    leaq 16(%rsp), %rdi
+    movl $10, %ecx
+ib_target_pins__dig:
+    xorl %edx, %edx
+    divl %ecx
+    addl $48, %edx
+    subq $1, %rdi
+    movb %dl, 0(%rdi)
+    testl %eax, %eax
+    jne ib_target_pins__dig
+    subq $4, %rdi
+    movl $0x5f636572, 0(%rdi)
+    leaq 16(%rsp), %rsi
+    subq %rdi, %rsi
+    callq st_intern_str
+    movl 32(%rsp), %edi
+    movq %rax, %rsi
+    callq st_mk_nstr
+    movq 24(%rsp), %rcx
+    movl %eax, 0(%rcx,%rbp,4)
+    addl $1, %ebp
+    jmp ib_target_pins__mk
+ib_target_pins__mkend:
+
+    movq 24(%rsp), %rdi
+    movl @SH_K@(%rbx), %edx
+    xorl %r8d, %r8d
+ib_target_pins__auxall:
+    cmpl %r13d, %r8d
+    jae ib_target_pins__auxallend
+    movl 0(%rdi,%r8,4), %eax
+    movq @SH_RECS@(%rbx), %rsi
+    movl @SH_NR@(%rbx), %ecx
+ib_target_pins__auxscan:
+    testl %ecx, %ecx
+    je cl_reject
+    cmpl %edx, @RS_TGT@(%rsi)
+    jb ib_target_pins__auxscannext
+    cmpl @RS_NAME@(%rsi), %eax
+    je ib_target_pins__auxfound
+ib_target_pins__auxscannext:
+    addq $@RS_BYTES@, %rsi
+    subl $1, %ecx
+    jmp ib_target_pins__auxscan
+ib_target_pins__auxfound:
+    addl $1, %r8d
+    jmp ib_target_pins__auxall
+ib_target_pins__auxallend:
+    movq @SH_RECS@(%rbx), %rsi
+    movl @SH_NR@(%rbx), %ecx
+ib_target_pins__gaall:
+    testl %ecx, %ecx
+    je ib_target_pins__gaallend
+    cmpl %edx, @RS_TGT@(%rsi)
+    jb ib_target_pins__ganext
+    movl @RS_NAME@(%rsi), %eax
+    xorl %r8d, %r8d
+ib_target_pins__gascan:
+    cmpl %r13d, %r8d
+    jae cl_reject
+    cmpl 0(%rdi,%r8,4), %eax
+    je ib_target_pins__ganext
+    addl $1, %r8d
+    jmp ib_target_pins__gascan
+ib_target_pins__ganext:
+    addq $@RS_BYTES@, %rsi
+    subl $1, %ecx
+    jmp ib_target_pins__gaall
+ib_target_pins__gaallend:
+
+    movl @SH_NR@(%rbx), %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq @SH_RECS@(%rbx), %rsi
+    movl @SH_NR@(%rbx), %ecx
+    xorl %r8d, %r8d
+ib_target_pins__nd:
+    cmpl %ecx, %r8d
+    jae ib_target_pins__ndend
+    movl @RS_NAME@(%rsi), %edx
+    movl %edx, 0(%rax,%r8,4)
+    addq $@RS_BYTES@, %rsi
+    addl $1, %r8d
+    jmp ib_target_pins__nd
+ib_target_pins__ndend:
+    movq %rax, %rdi
+    movl %ecx, %esi
+    callq ib_name_nodup
+    testl %eax, %eax
+    je cl_reject
+
+    movq @SH_BLOCK@(%rbx), %rsi
+    movq 0(%rsi), %rax
+    movzwl %ax, %r8d
+    cmpl @SH_K@(%rbx), %r8d
+    jne cl_reject
+    movq %rax, %rdx
+    shrq $@BH_NRECS_SHIFT@, %rdx
+    movzwl %dx, %edx
+    cmpl @SH_NR@(%rbx), %edx
+    jne cl_reject
+    shrq $@BH_NCTORS_SHIFT@, %rax
+    movzwl %ax, %r9d
+    cmpl @SH_NC@(%rbx), %r9d
+    jne cl_reject
+    imulq $@CI_WORDS@, %r8, %r8
+    leaq @BH_BYTES@(%rsi,%r8,8), %rsi
+    movq @SH_CTORS@(%rbx), %rdi
+    movl $@CI_WORDS@, %r10d
+    shlq $3, %r10
+    xorl %ecx, %ecx
+ib_target_pins__ctor:
+    cmpl %r9d, %ecx
+    jae ib_target_pins__ctorend
+    movl @CS_NAME@(%rdi), %eax
+    cmpl @CI_OFF_NAME@(%rsi), %eax
+    jne cl_reject
+    addq $@CS_BYTES@, %rdi
+    addq %r10, %rsi
+    addl $1, %ecx
+    jmp ib_target_pins__ctor
+ib_target_pins__ctorend:
+    movq 16(%rsp), %rax
+    movq %rax, @S_IB_TOP@(%r14)
+    addq $40, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+    .size ib_target_pins, .-ib_target_pins

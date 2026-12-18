@@ -1,0 +1,92 @@
+# @function ib_class_majors
+
+.text
+.globl ib_class_majors
+.type ib_class_majors, @function
+ib_class_majors:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $56, %rsp
+    movq %rdi, 0(%rsp)
+    movq %rsi, 8(%rsp)
+    movq %rdx, 16(%rsp)
+    movl @SH_NP@(%rdi), %eax
+    movq %rax, 24(%rsp)
+    movq %rcx, %rbx
+    movq %r8, %r12
+    movq %r9, %r13
+ib_class_majors__key:
+    testq %r12, %r12
+    je ib_class_majors__ret
+    movl @KEY_CNAME@(%rbx), %edi
+    movl @KEY_LVLS@(%rbx), %esi
+    callq st_mk_const
+    movl %eax, %edi
+    xorl %ebp, %ebp
+ib_class_majors__app:
+    movl @KEY_NDS@(%rbx), %ecx
+    cmpq %rcx, %rbp
+    jae ib_class_majors__mty
+    movq @KEY_DS@(%rbx), %rcx
+    movl 0(%rcx,%rbp,4), %esi
+    callq st_mk_app
+    movl %eax, %edi
+    addq $1, %rbp
+    jmp ib_class_majors__app
+ib_class_majors__mty:
+    movl %edi, %r9d
+    movq 0(%rsp), %rdi
+    movq 8(%rsp), %rsi
+    movq 16(%rsp), %rdx
+    movq %rsi, %rcx
+    movq %rdx, %r8
+    callq ib_target_major_of
+    xorl %ecx, %ecx
+ib_class_majors__copy:
+    cmpq $@TMAJ_BYTES@, %rcx
+    jae ib_class_majors__copied
+    movq 0(%rax,%rcx), %rdx
+    movq %rdx, 0(%r13,%rcx)
+    addq $8, %rcx
+    jmp ib_class_majors__copy
+ib_class_majors__copied:
+    movl @TMAJ_MEMBER@(%r13), %eax
+    cmpl $@TMAJ_NONE@, %eax
+    jne ib_class_majors__next
+    xorl %ebp, %ebp
+ib_class_majors__pin:
+    movl @TMAJ_NPC@(%r13), %ecx
+    cmpq %rcx, %rbp
+    jae ib_class_majors__fkc
+    movq @TMAJ_DS@(%r13), %rcx
+    movl 0(%rcx,%rbp,4), %edi
+    xorl %esi, %esi
+    movq 24(%rsp), %rdx
+    callq infer
+    addq $1, %rbp
+    jmp ib_class_majors__pin
+ib_class_majors__fkc:
+    movl @TMAJ_IND@(%r13), %eax
+    movl %eax, 32(%rsp)
+    movq 24(%rsp), %rdi
+    movl @TMAJ_LVLS@(%r13), %esi
+    movq @TMAJ_DS@(%r13), %rdx
+    movl @TMAJ_NPC@(%r13), %ecx
+    leaq 32(%rsp), %r8
+    movl $1, %r9d
+    callq ib_family_key_checks
+ib_class_majors__next:
+    addq $@KEY_BYTES@, %rbx
+    addq $@TMAJ_BYTES@, %r13
+    subq $1, %r12
+    jmp ib_class_majors__key
+ib_class_majors__ret:
+    addq $56, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_class_majors, .-ib_class_majors

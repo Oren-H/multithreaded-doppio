@@ -1,0 +1,21 @@
+# @function leqv_put
+
+.text
+.globl leqv_put
+.type leqv_put, @function
+leqv_put:
+    movq %rsi, %rax
+    shlq $32, %rax
+    orq %rdi, %rax
+    movabsq $@HC_BIN@, %rsi
+    imulq %rax, %rsi
+    movzbl @S_LEQV_SHIFT@(%r14), %ecx
+    shrq %cl, %rsi
+    andq @S_LEQV_MASK@(%r14), %rsi
+    addq @S_LEQV_BASE@(%r14), %rsi
+    andl $1, %edx
+    addl $1, %edx
+    movq %rax, (%rsi)
+    movq %rdx, 8(%rsi)
+    retq
+.size leqv_put, .-leqv_put

@@ -1,0 +1,893 @@
+# @function ib_nest_pos ib_nest_cont ib_nest_cont_key ib_nest_cont_new ib_nest_frame ib_nest_ctors ib_nest_fields
+
+.text
+.globl ib_nest_pos
+.type ib_nest_pos, @function
+ib_nest_pos:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    testq %rsi, %rsi
+    je cl_decline
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $72, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movq %rcx, %r12
+    subq $1, %rsi
+    movq %rsi, 0(%rbp)
+    movq %r8, 8(%rbp)
+    movl %r9d, %eax
+    movq %rax, 16(%rbp)
+    movq %rdx, 32(%rbp)
+    movl @NC_K@(%rbx), %eax
+    movl @NC_NP@(%rbx), %ecx
+    addq %rcx, %rax
+    addq @PG_LEN@(%rdx), %rax
+    movq %rax, 24(%rbp)
+    movl %r9d, %edi
+    movq %r12, %rsi
+    callq whnf
+    movl %eax, %r13d
+    movq @NC_NAMES@(%rbx), %rdi
+    movl @NC_K@(%rbx), %esi
+    movl @NC_NP@(%rbx), %edx
+    movq 24(%rbp), %rcx
+    movl %r13d, %r8d
+    callq ib_nest_occ
+    testl %eax, %eax
+    jne ib_nest_pos__occ
+    movq @NC_NAMES@(%rbx), %rdi
+    movl @NC_K@(%rbx), %esi
+    movl @NC_NP@(%rbx), %edx
+    movq 24(%rbp), %rcx
+    movl 16(%rbp), %r8d
+    callq ib_nest_occ
+    movl %r13d, %edx
+    testl %eax, %eax
+    jne ib_nest_pos__ord
+    movl 16(%rbp), %edx
+ib_nest_pos__ord:
+    movl $@NK_ORD@, %eax
+    jmp ib_nest_pos__ret
+ib_nest_pos__occ:
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%r13,4)
+    jne ib_nest_pos__app
+    movq @NC_NAMES@(%rbx), %rdi
+    movl @NC_K@(%rbx), %esi
+    movl @NC_NP@(%rbx), %edx
+    movq 24(%rbp), %rcx
+    movl @OFF_B1@(%r15,%r13,4), %r8d
+    callq ib_nest_occ
+    testl %eax, %eax
+    jne cl_reject
+    movq %r12, %rdi
+    movl @OFF_B1@(%r15,%r13,4), %esi
+    callq st_mk_fvar
+    movl @OFF_B2@(%r15,%r13,4), %edi
+    movl %eax, %esi
+    xorl %edx, %edx
+    callq inst1_m
+    movq %rbx, %rdi
+    movq 0(%rbp), %rsi
+    movq 32(%rbp), %rdx
+    leaq 1(%r12), %rcx
+    movq 8(%rbp), %r8
+    addq $1, %r8
+    movl %eax, %r9d
+    callq ib_nest_pos
+    movq %rax, 40(%rbp)
+    movl %edx, %edi
+    movq %r12, %rsi
+    xorl %edx, %edx
+    callq abs1
+    movl @OFF_B1@(%r15,%r13,4), %edi
+    movl %eax, %esi
+    callq st_mk_pi
+    movl %eax, %edx
+    movq 40(%rbp), %rax
+    jmp ib_nest_pos__ret
+ib_nest_pos__app:
+    movl %r13d, %edi
+    callq spine_len
+    movq %rax, 40(%rbp)
+    movl %edx, %edx
+    movq %rdx, 48(%rbp)
+    leaq 15(,%rax,4), %rcx
+    andq $-16, %rcx
+    movq %rsp, %rax
+    subq @S_STACK_LIMIT@(%r14), %rax
+    jb cl_exhausted
+    cmpq %rcx, %rax
+    jb cl_exhausted
+    subq %rcx, %rsp
+    movl %r13d, %edi
+    movq %rsp, %rsi
+    movq 40(%rbp), %rdx
+    callq spine_fill
+    movq 48(%rbp), %rax
+    cmpb $@E_FVAR@, @OFF_HDR@(%r15,%rax,4)
+    je ib_nest_pos__hole
+    cmpb $@E_CONST@, @OFF_HDR@(%r15,%rax,4)
+    jne cl_reject
+    movl @OFF_W1@(%r15,%rax,4), %eax
+    movq @NC_NAMES@(%rbx), %rcx
+    movl @NC_K@(%rbx), %edx
+    xorl %esi, %esi
+ib_nest_pos__mem:
+    cmpq %rdx, %rsi
+    jae ib_nest_pos__cont
+    cmpl (%rcx,%rsi,4), %eax
+    je cl_reject
+    addq $1, %rsi
+    jmp ib_nest_pos__mem
+ib_nest_pos__cont:
+    movq %rsp, 56(%rbp)
+    movq 40(%rbp), %rax
+    movq %rax, 64(%rbp)
+    movq %rbx, %rdi
+    movq 0(%rbp), %rsi
+    movq 32(%rbp), %rdx
+    movq 8(%rbp), %rcx
+    movq 48(%rbp), %r8
+    leaq 56(%rbp), %r9
+    callq ib_nest_cont
+    movl %r13d, %edx
+    jmp ib_nest_pos__ret
+ib_nest_pos__hole:
+    movl @OFF_W1@(%r15,%rax,4), %eax
+    movl @NC_NP@(%rbx), %ecx
+    subq %rcx, %rax
+    jb cl_reject
+    movl @NC_K@(%rbx), %ecx
+    cmpq %rcx, %rax
+    jae ib_nest_pos__phole
+    movq @NC_NIDXS@(%rbx), %rdx
+    movl (%rdx,%rax,4), %edx
+    jmp ib_nest_pos__hargs
+ib_nest_pos__phole:
+    subq %rcx, %rax
+    movq 32(%rbp), %rdx
+    cmpq @PG_LEN@(%rdx), %rax
+    jae cl_reject
+    shlq $@PH_SHIFT@, %rax
+    leaq @PG_HOLES@(%rdx,%rax), %rdx
+    movl @PH_NIDX@(%rdx), %edx
+ib_nest_pos__hargs:
+    movq %rdx, 56(%rbp)
+    xorl %r12d, %r12d
+ib_nest_pos__hocc:
+    cmpq 40(%rbp), %r12
+    jae ib_nest_pos__hlen
+    movq @NC_NAMES@(%rbx), %rdi
+    movl @NC_K@(%rbx), %esi
+    movl @NC_NP@(%rbx), %edx
+    movq 24(%rbp), %rcx
+    movl (%rsp,%r12,4), %r8d
+    callq ib_nest_occ
+    testl %eax, %eax
+    jne cl_reject
+    addq $1, %r12
+    jmp ib_nest_pos__hocc
+ib_nest_pos__hlen:
+    movq 40(%rbp), %rax
+    cmpq 56(%rbp), %rax
+    jne cl_reject
+    movq 48(%rbp), %rax
+    movl @OFF_W1@(%r15,%rax,4), %eax
+    movl @NC_NP@(%rbx), %ecx
+    movl @NC_K@(%rbx), %edx
+    addq %rcx, %rdx
+    cmpq %rdx, %rax
+    jae ib_nest_pos__inprog
+    subq %rcx, %rax
+    shlq $@NK_SHIFT@, %rax
+    cmpq $0, 8(%rbp)
+    jne ib_nest_pos__refl
+    orq $@NK_REC@, %rax
+    jmp ib_nest_pos__hret
+ib_nest_pos__refl:
+    orq $@NK_REFL@, %rax
+    jmp ib_nest_pos__hret
+ib_nest_pos__inprog:
+    movl $@NK_PROG@, %eax
+ib_nest_pos__hret:
+    movl %r13d, %edx
+ib_nest_pos__ret:
+    leaq 72(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_pos, .-ib_nest_pos
+.globl ib_nest_cont
+.type ib_nest_cont, @function
+ib_nest_cont:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $72, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movq %rsi, 0(%rbp)
+    movq %rdx, 8(%rbp)
+    movq %rcx, 16(%rbp)
+    movq %r8, 24(%rbp)
+    movq 0(%r9), %rax
+    movq %rax, 32(%rbp)
+    movq 8(%r9), %rax
+    movq %rax, 40(%rbp)
+    movl @OFF_W1@(%r15,%r8,4), %edi
+    callq ib_nest_container
+    cmpq $-1, %rax
+    je cl_reject
+    movq %rax, 48(%rbp)
+    movl @NC_K@(%rbx), %eax
+    movl @NC_NP@(%rbx), %ecx
+    addq %rcx, %rax
+    movq 8(%rbp), %rdx
+    addq @PG_LEN@(%rdx), %rax
+    movq %rax, 56(%rbp)
+    movq 40(%rbp), %rax
+    cmpq 48(%rbp), %rax
+    jb cl_reject
+    movq 48(%rbp), %r12
+ib_nest_cont__idx:
+    cmpq 40(%rbp), %r12
+    jae ib_nest_cont__quot
+    movq @NC_NAMES@(%rbx), %rdi
+    movl @NC_K@(%rbx), %esi
+    movl @NC_NP@(%rbx), %edx
+    movq 56(%rbp), %rcx
+    movq 32(%rbp), %rax
+    movl (%rax,%r12,4), %r8d
+    callq ib_nest_occ
+    testl %eax, %eax
+    jne cl_reject
+    addq $1, %r12
+    jmp ib_nest_cont__idx
+ib_nest_cont__quot:
+    movq 24(%rbp), %rax
+    movl @OFF_W1@(%r15,%rax,4), %eax
+    cmpl @BI_N_QUOT@(%r14), %eax
+    je cl_reject
+    xorl %r12d, %r12d
+ib_nest_cont__pc:
+    cmpq 48(%rbp), %r12
+    jae ib_nest_cont__key
+    movq 32(%rbp), %rax
+    movl (%rax,%r12,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je ib_nest_cont__fv
+    cmpl $@RANGE_SAT@, %eax
+    jne cl_reject
+    movl %edi, %edx
+    xorl %edi, %edi
+    movl $@BVAR_LIMIT@, %esi
+    callq has_loose_bvar_in
+    testl %eax, %eax
+    jne cl_reject
+    movq 32(%rbp), %rax
+    movl (%rax,%r12,4), %edi
+ib_nest_cont__fv:
+    callq ib_fvar_range
+    cmpq 56(%rbp), %rax
+    ja cl_reject
+    addq $1, %r12
+    jmp ib_nest_cont__pc
+ib_nest_cont__key:
+    movq 48(%rbp), %rdi
+    leaq @KEY_BYTES@(,%rdi,4), %rdi
+    callq ib_alloc
+    movq %rax, %r13
+    movq 24(%rbp), %rcx
+    movl @OFF_W1@(%r15,%rcx,4), %eax
+    movl %eax, @KEY_CNAME@(%r13)
+    movl @OFF_W1_HI@(%r15,%rcx,4), %eax
+    movl %eax, @KEY_LVLS@(%r13)
+    leaq @KEY_BYTES@(%r13), %rax
+    movq %rax, @KEY_DS@(%r13)
+    movq 48(%rbp), %rax
+    movl %eax, @KEY_NDS@(%r13)
+    movl %eax, @KEY_NPC@(%r13)
+    movq 32(%rbp), %rcx
+    xorl %edx, %edx
+ib_nest_cont__copy:
+    cmpq 48(%rbp), %rdx
+    jae ib_nest_cont__inst
+    movl (%rcx,%rdx,4), %eax
+    movl %eax, @KEY_BYTES@(%r13,%rdx,4)
+    addq $1, %rdx
+    jmp ib_nest_cont__copy
+ib_nest_cont__inst:
+    movq %rbx, %rdi
+    movq 56(%rbp), %rsi
+    movq %r13, %rdx
+    callq ib_nest_inst_type
+    movl %edx, %edx
+    movq %rdx, 64(%rbp)
+    addq 48(%rbp), %rax
+    cmpq 40(%rbp), %rax
+    jne cl_reject
+    movq %rbx, %rdi
+    movq 0(%rbp), %rsi
+    movq 8(%rbp), %rdx
+    movq 16(%rbp), %rcx
+    movq %r13, %r8
+    movq 64(%rbp), %r9
+    callq ib_nest_cont_key
+    leaq 72(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_cont, .-ib_nest_cont
+.globl ib_nest_cont_key
+.type ib_nest_cont_key, @function
+ib_nest_cont_key:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $40, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movq %r8, %r13
+    movq %rsi, 0(%rbp)
+    movq %rdx, 8(%rbp)
+    movq %rcx, 16(%rbp)
+    movq %r9, 24(%rbp)
+    movq @NC_ACTIVE@(%rbx), %rdi
+    movq %r13, %rsi
+    callq ib_key_in
+    testl %eax, %eax
+    jne cl_reject
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    callq ib_nest_ds_closed
+    testl %eax, %eax
+    je ib_nest_cont_key__new
+    movq @NC_KEYS@(%rbx), %rdi
+    movq %r13, %rsi
+    callq ib_key_in
+    testl %eax, %eax
+    je ib_nest_cont_key__new
+    xorl %eax, %eax
+    cmpq $0, 16(%rbp)
+    setne %al
+    shll $@NK_SHIFT@, %eax
+    orl $@NK_NESTED@, %eax
+    jmp ib_nest_cont_key__ret
+ib_nest_cont_key__new:
+    movq %rbx, %rdi
+    movq 0(%rbp), %rsi
+    movq 8(%rbp), %rdx
+    movq 16(%rbp), %rcx
+    movq %r13, %r8
+    movq 24(%rbp), %r9
+    callq ib_nest_cont_new
+ib_nest_cont_key__ret:
+    leaq 40(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_cont_key, .-ib_nest_cont_key
+.globl ib_nest_cont_new
+.type ib_nest_cont_new, @function
+ib_nest_cont_new:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $72, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movq %r8, %r13
+    movq %rsi, 0(%rbp)
+    movq %rdx, 8(%rbp)
+    movq %rcx, 16(%rbp)
+    movq %r9, 24(%rbp)
+    movq %rbx, %rdi
+    movq 8(%rbp), %rsi
+    movq %r13, %rdx
+    callq ib_nest_walk_stack
+    movq %rax, 32(%rbp)
+    movl @KEY_CNAME@(%r13), %edi
+    callq ib_nest_frame_mates
+    movq %rax, %rcx
+    movq %rdx, %r8
+    movl @NC_K@(%rbx), %eax
+    movl @NC_NP@(%rbx), %esi
+    addq %rax, %rsi
+    movq 32(%rbp), %rax
+    addq @PG_LEN@(%rax), %rsi
+    movq %rsi, 40(%rbp)
+    movq %rbx, %rdi
+    movq %r13, %rdx
+    movq 24(%rbp), %r9
+    callq ib_nest_grow_group
+    movq %rax, 48(%rbp)
+    movq @NC_ACTIVE@(%rbx), %rax
+    movq %rax, 56(%rbp)
+    movq 48(%rbp), %rax
+    movq @GRP_N@(%rax), %rdi
+    imulq $@KC_BYTES@, %rdi, %rdi
+    callq ib_alloc
+    movq %rax, %r12
+    movq 48(%rbp), %rsi
+    movq @GRP_N@(%rsi), %rcx
+    leaq @GRP_FIRST@(%rsi), %rsi
+    movq 56(%rbp), %r8
+    movq %r12, %rdx
+    testq %rcx, %rcx
+    je ib_nest_cont_new__frame
+ib_nest_cont_new__cell:
+    leaq @KC_BYTES@(%rdx), %rax
+    cmpq $1, %rcx
+    jne ib_nest_cont_new__link
+    movq %r8, %rax
+ib_nest_cont_new__link:
+    movq %rax, @KC_NEXT@(%rdx)
+    leaq @KC_KEY@(%rdx), %rax
+    movl @GE_NAME@(%rsi), %edi
+    movl %edi, @KEY_CNAME@(%rax)
+    movl @KEY_LVLS@(%r13), %edi
+    movl %edi, @KEY_LVLS@(%rax)
+    movq @KEY_DS@(%r13), %rdi
+    movq %rdi, @KEY_DS@(%rax)
+    movl @KEY_NDS@(%r13), %edi
+    movl %edi, @KEY_NDS@(%rax)
+    movl @KEY_NPC@(%r13), %edi
+    movl %edi, @KEY_NPC@(%rax)
+    addq $@KC_BYTES@, %rdx
+    addq $@GE_BYTES@, %rsi
+    subq $1, %rcx
+    jne ib_nest_cont_new__cell
+    movq %r12, %r8
+ib_nest_cont_new__frame:
+    movq %r8, @NC_ACTIVE@(%rbx)
+    movq %rbx, %rdi
+    movq 0(%rbp), %rsi
+    movq 32(%rbp), %rdx
+    movq 40(%rbp), %rcx
+    movq %r13, %r8
+    movq 48(%rbp), %r9
+    callq ib_nest_frame
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    callq ib_nest_ds_closed
+    testl %eax, %eax
+    je ib_nest_cont_new__done
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    movq 48(%rbp), %rdx
+    callq ib_nest_accept_group
+ib_nest_cont_new__done:
+    movq 56(%rbp), %rax
+    movq %rax, @NC_ACTIVE@(%rbx)
+    xorl %eax, %eax
+    cmpq $0, 16(%rbp)
+    setne %al
+    shll $@NK_SHIFT@, %eax
+    orl $@NK_NESTED@, %eax
+    leaq 72(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_cont_new, .-ib_nest_cont_new
+.globl ib_nest_frame
+.type ib_nest_frame, @function
+ib_nest_frame:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $200, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movq %r8, %r13
+    movq %rsi, 0(%rbp)
+    movq %rdx, 8(%rbp)
+    movq %rcx, 16(%rbp)
+    movq %r9, 24(%rbp)
+    movq %rcx, %rax
+    shrq $32, %rax
+    jne cl_exhausted
+    movq @GRP_N@(%r9), %rdi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 32(%rbp)
+    movq 24(%rbp), %rsi
+    movq @GRP_N@(%rsi), %rcx
+    leaq @GRP_FIRST@(%rsi), %rsi
+    xorl %edx, %edx
+ib_nest_frame__names:
+    cmpq %rcx, %rdx
+    jae ib_nest_frame__fkc
+    movl @GE_NAME@(%rsi), %edi
+    movl %edi, (%rax,%rdx,4)
+    addq $@GE_BYTES@, %rsi
+    addq $1, %rdx
+    jmp ib_nest_frame__names
+ib_nest_frame__fkc:
+    movq 16(%rbp), %rdi
+    movl @KEY_LVLS@(%r13), %esi
+    movq @KEY_DS@(%r13), %rdx
+    movl @KEY_NDS@(%r13), %ecx
+    movq 32(%rbp), %r8
+    movq 24(%rbp), %r9
+    movq @GRP_N@(%r9), %r9
+    callq ib_family_key_checks
+    movq 8(%rbp), %rax
+    movq @PG_LEN@(%rax), %rdi
+    movq 24(%rbp), %rax
+    addq @GRP_N@(%rax), %rdi
+    shlq $@PH_SHIFT@, %rdi
+    addq $@PG_HOLES@, %rdi
+    callq ib_alloc
+    movq %rax, 40(%rbp)
+    movq 8(%rbp), %rsi
+    movq @PG_LEN@(%rsi), %rcx
+    movq 24(%rbp), %rdx
+    addq @GRP_N@(%rdx), %rcx
+    movq %rcx, @PG_LEN@(%rax)
+    movq @PG_LEN@(%rsi), %rcx
+    shlq $@PH_SHIFT@, %rcx
+    xorl %edx, %edx
+ib_nest_frame__copy:
+    cmpq %rcx, %rdx
+    jae ib_nest_frame__fr
+    movq @PG_HOLES@(%rsi,%rdx), %rdi
+    movq %rdi, @PG_HOLES@(%rax,%rdx)
+    addq $8, %rdx
+    jmp ib_nest_frame__copy
+ib_nest_frame__fr:
+    leaq @PG_HOLES@(%rax,%rcx), %r12
+    movq 24(%rbp), %rax
+    movq @GRP_N@(%rax), %rcx
+    movq %rcx, 64(%rbp)
+    leaq @GRP_FIRST@(%rax), %rax
+    movq %rax, 56(%rbp)
+ib_nest_frame__frl:
+    cmpq $0, 64(%rbp)
+    je ib_nest_frame__ctors
+    movq 56(%rbp), %rax
+    movl @GE_NAME@(%rax), %edx
+    movl %edx, @PH_CNAME@(%r12)
+    movl @KEY_LVLS@(%r13), %edx
+    movl %edx, @PH_LVLS@(%r12)
+    movq @KEY_DS@(%r13), %rdx
+    movq %rdx, @PH_DS@(%r12)
+    movl @KEY_NDS@(%r13), %edx
+    movq %rdx, @PH_NDS@(%r12)
+    movl 16(%rbp), %edx
+    movl %edx, @PH_BASE@(%r12)
+    movl @GE_TY@(%rax), %edi
+    callq ib_pi_binders
+    movl %ecx, @PH_NIDX@(%r12)
+    addq $@PH_BYTES@, %r12
+    addq $@GE_BYTES@, 56(%rbp)
+    subq $1, 64(%rbp)
+    jmp ib_nest_frame__frl
+ib_nest_frame__ctors:
+    movl @KEY_NPC@(%r13), %edi
+    movq 24(%rbp), %rsi
+    callq ib_nest_group_ctors
+    movq %rax, 48(%rbp)
+    movq 24(%rbp), %rax
+    movq @GRP_N@(%rax), %rdi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 56(%rbp)
+    movq 24(%rbp), %rax
+    leaq @GRP_FIRST@(%rax), %rax
+    movq %rax, 64(%rbp)
+    xorl %r12d, %r12d
+ib_nest_frame__holes:
+    movq 24(%rbp), %rax
+    cmpq @GRP_N@(%rax), %r12
+    jae ib_nest_frame__outs
+    movq 64(%rbp), %rax
+    movl @GE_TY@(%rax), %esi
+    movq 16(%rbp), %rdi
+    addq %r12, %rdi
+    callq st_mk_fvar
+    movq 56(%rbp), %rcx
+    movl %eax, (%rcx,%r12,4)
+    addq $@GE_BYTES@, 64(%rbp)
+    addq $1, %r12
+    jmp ib_nest_frame__holes
+ib_nest_frame__outs:
+    movq 48(%rbp), %rax
+    movq @CTS_N@(%rax), %rdi
+    imulq $@NO_BYTES@, %rdi, %rdi
+    callq ib_alloc
+    movq %rax, 64(%rbp)
+    leaq 72(%rbp), %r12
+    movq %rbx, @FR_CTX@(%r12)
+    movq 40(%rbp), %rax
+    movq %rax, @FR_PROG@(%r12)
+    movq 24(%rbp), %rax
+    movq @GRP_N@(%rax), %rcx
+    movq 16(%rbp), %rax
+    addq %rcx, %rax
+    movq %rax, @FR_HI@(%r12)
+    movl @KEY_LVLS@(%r13), %eax
+    movq %rax, @FR_US@(%r12)
+    movq @KEY_DS@(%r13), %rax
+    movq %rax, @FR_DS@(%r12)
+    movl @KEY_NDS@(%r13), %eax
+    movq %rax, @FR_NDS@(%r12)
+    movq 32(%rbp), %rax
+    movq %rax, @FR_NAMES@(%r12)
+    movq %rcx, @FR_NNAMES@(%r12)
+    movq 56(%rbp), %rax
+    movq %rax, @FR_HOLES@(%r12)
+    movq 0(%rbp), %rax
+    movq %rax, @FR_FUEL@(%r12)
+    movq $0, @FR_ROOT@(%r12)
+    leaq @FR_FM@(%r12), %rdx
+    movq $@FMK_KEY@, @FM_KIND@(%rdx)
+    movq @FR_DS@(%r12), %rax
+    movq %rax, @FM_A1@(%rdx)
+    movq @FR_NDS@(%r12), %rax
+    movq %rax, @FM_A2@(%rdx)
+    movq 56(%rbp), %rax
+    movq %rax, @FM_A3@(%rdx)
+    movq %rcx, @FM_A4@(%rdx)
+    movq %r12, %rdi
+    movq 48(%rbp), %rax
+    leaq @CTS_FIRST@(%rax), %rsi
+    movq @CTS_N@(%rax), %rdx
+    movq 64(%rbp), %rcx
+    callq ib_nest_ctors
+    cmpq $0, @NC_BOUND@(%rbx)
+    je ib_nest_frame__ret
+    movq %rbx, %rdi
+    movq @FR_HI@(%r12), %rsi
+    movq 48(%rbp), %rdx
+    movq 64(%rbp), %rcx
+    callq ib_nest_frame_sorts
+ib_nest_frame__ret:
+    leaq 200(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_frame, .-ib_nest_frame
+.globl ib_nest_ctors
+.type ib_nest_ctors, @function
+ib_nest_ctors:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $72, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movq %rsi, %r13
+    movq %rdx, 0(%rbp)
+    movq %rcx, 8(%rbp)
+    xorl %r12d, %r12d
+ib_nest_ctors__loop:
+    cmpq 0(%rbp), %r12
+    jae ib_nest_ctors__ret
+    movq @CS_LPS@(%r13), %rax
+    movl @LPL_N@(%rax), %esi
+    leaq @LPL_FIRST@(%rax), %rdi
+    callq ib_name_nodup
+    testl %eax, %eax
+    je cl_reject
+    movq @CS_LPS@(%r13), %rax
+    movl @LPL_N@(%rax), %edx
+    leaq @LPL_FIRST@(%rax), %rdi
+    movq @FR_US@(%rbx), %rcx
+    movl @OFF_W1@(%r15,%rcx,4), %eax
+    cmpq %rax, %rdx
+    jbe ib_nest_ctors__min
+    movq %rax, %rdx
+ib_nest_ctors__min:
+    leaq @OFF_PAYLOAD@(%r15,%rcx,4), %rsi
+    movl @CS_TYPE@(%r13), %ecx
+    callq inst_lparams
+    movl %eax, %r8d
+    movq @FR_NAMES@(%rbx), %rdi
+    movq @FR_NNAMES@(%rbx), %rsi
+    movq @FR_US@(%rbx), %rdx
+    leaq @FR_FM@(%rbx), %rcx
+    callq ib_nest_crest
+    testl %eax, %eax
+    je cl_reject
+    movl %eax, %eax
+    movq %rax, 16(%rbp)
+    movl %eax, %edi
+    xorl %esi, %esi
+    movq @FR_HI@(%rbx), %rdx
+    callq infer
+    movl %eax, %edi
+    movq @FR_HI@(%rbx), %rsi
+    callq ensure_sort
+    movq @FR_FUEL@(%rbx), %rax
+    cmpq $0, @FR_ROOT@(%rbx)
+    je ib_nest_ctors__fuel
+    movl 16(%rbp), %edi
+    callq ib_walk_fuel
+ib_nest_ctors__fuel:
+    movq %rax, 24(%rbp)
+    movl @CS_NF@(%r13), %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 32(%rbp)
+    movl @CS_NF@(%r13), %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 40(%rbp)
+    movq %rbx, %rdi
+    movq 24(%rbp), %rsi
+    movl @CS_NF@(%r13), %edx
+    movl 16(%rbp), %ecx
+    movq 32(%rbp), %r8
+    movq 40(%rbp), %r9
+    callq ib_nest_fields
+    movl %eax, %eax
+    movq %rax, 48(%rbp)
+    movq 40(%rbp), %rdi
+    movl @CS_NF@(%r13), %esi
+    movq @FR_HI@(%rbx), %rdx
+    movl %eax, %ecx
+    callq ib_close_tele
+    movl %eax, %eax
+    movq %rax, 56(%rbp)
+    movq $0, 64(%rbp)
+ib_nest_ctors__u4:
+    movl @CS_NF@(%r13), %eax
+    movq 64(%rbp), %rdx
+    cmpq %rax, %rdx
+    jae ib_nest_ctors__res
+    movq 32(%rbp), %rax
+    cmpl $@NK_ORD@, (%rax,%rdx,4)
+    je ib_nest_ctors__u4n
+    movl 56(%rbp), %edi
+    xorl %esi, %esi
+    callq ib_struct_used_later
+    testl %eax, %eax
+    jne cl_reject
+ib_nest_ctors__u4n:
+    addq $1, 64(%rbp)
+    jmp ib_nest_ctors__u4
+ib_nest_ctors__res:
+    movl 48(%rbp), %edi
+    callq spine_len
+    movl %edx, %edx
+    cmpb $@E_FVAR@, @OFF_HDR@(%r15,%rdx,4)
+    jne cl_reject
+    movq %rax, 64(%rbp)
+    leaq 15(,%rax,4), %rcx
+    andq $-16, %rcx
+    movq %rsp, %rax
+    subq @S_STACK_LIMIT@(%r14), %rax
+    jb cl_exhausted
+    cmpq %rcx, %rax
+    jb cl_exhausted
+    subq %rcx, %rsp
+    movl 48(%rbp), %edi
+    movq %rsp, %rsi
+    movq 64(%rbp), %rdx
+    callq spine_fill
+    movq $0, 24(%rbp)
+ib_nest_ctors__rocc:
+    movq 24(%rbp), %r8
+    cmpq 64(%rbp), %r8
+    jae ib_nest_ctors__nf
+    movl (%rsp,%r8,4), %r8d
+    movq @FR_CTX@(%rbx), %rax
+    movq @NC_NAMES@(%rax), %rdi
+    movl @NC_K@(%rax), %esi
+    movl @NC_NP@(%rax), %edx
+    movq @FR_HI@(%rbx), %rcx
+    callq ib_nest_occ
+    testl %eax, %eax
+    jne cl_reject
+    addq $1, 24(%rbp)
+    jmp ib_nest_ctors__rocc
+ib_nest_ctors__nf:
+    movq %rbp, %rsp
+    movq %rbx, %rdi
+    movl @CS_NAME@(%r13), %esi
+    movl 56(%rbp), %edx
+    callq ib_nest_ctor_nf
+    imulq $@NO_BYTES@, %r12, %rax
+    addq 8(%rbp), %rax
+    movl 56(%rbp), %ecx
+    movl %ecx, @NO_CLOSED@(%rax)
+    movl @CS_NF@(%r13), %ecx
+    movl %ecx, @NO_NF@(%rax)
+    movq 32(%rbp), %rcx
+    movq %rcx, @NO_KINDS@(%rax)
+    addq $@CS_BYTES@, %r13
+    addq $1, %r12
+    jmp ib_nest_ctors__loop
+ib_nest_ctors__ret:
+    leaq 72(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_ctors, .-ib_nest_ctors
+.globl ib_nest_fields
+.type ib_nest_fields, @function
+ib_nest_fields:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $40, %rsp
+    movq %rsp, %rbp
+    movq %rdi, %rbx
+    movl %ecx, %r13d
+    movq %rsi, 0(%rbp)
+    movq %rdx, 8(%rbp)
+    movq %r8, 16(%rbp)
+    movq %r9, 24(%rbp)
+    xorl %r12d, %r12d
+ib_nest_fields__loop:
+    cmpq 8(%rbp), %r12
+    jae ib_nest_fields__done
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%r13,4)
+    jne cl_reject
+    movq @FR_CTX@(%rbx), %rdi
+    movq 0(%rbp), %rsi
+    movq @FR_PROG@(%rbx), %rdx
+    movq @FR_HI@(%rbx), %rcx
+    addq %r12, %rcx
+    xorl %r8d, %r8d
+    movl @OFF_B1@(%r15,%r13,4), %r9d
+    callq ib_nest_pos
+    movq 16(%rbp), %rcx
+    movl %eax, (%rcx,%r12,4)
+    movq 24(%rbp), %rcx
+    movl %edx, (%rcx,%r12,4)
+    movq @FR_HI@(%rbx), %rdi
+    addq %r12, %rdi
+    movl @OFF_B1@(%r15,%r13,4), %esi
+    callq st_mk_fvar
+    movl @OFF_B2@(%r15,%r13,4), %edi
+    movl %eax, %esi
+    xorl %edx, %edx
+    callq inst1_m
+    movl %eax, %r13d
+    addq $1, %r12
+    jmp ib_nest_fields__loop
+ib_nest_fields__done:
+    movl %r13d, %eax
+    leaq 40(%rbp), %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_nest_fields, .-ib_nest_fields

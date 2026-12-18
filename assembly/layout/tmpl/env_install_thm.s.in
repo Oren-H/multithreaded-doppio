@@ -1,0 +1,16 @@
+# @function env_install_thm
+
+.text
+.globl env_install_thm
+.type env_install_thm, @function
+env_install_thm:
+    movl $@CK_THM@, %edx
+    xorl %r8d, %r8d
+    xorl %r9d, %r9d
+    movl @DECL_TYPE@(%rdi), %ecx
+    movq @S_BLOCK_BASE@(%r14), %rax
+    movl @DECL_LPS@(%rdi), %esi
+    leaq (%rax,%rsi,8), %rsi
+    movl @DECL_NAME@(%rdi), %edi
+    jmp env_install_cv
+.size env_install_thm, .-env_install_thm

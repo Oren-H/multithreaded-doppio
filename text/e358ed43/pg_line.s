@@ -1,0 +1,1063 @@
+# @function pg_line
+
+        .text
+        .globl  pg_line
+        .type   pg_line, @function
+pg_line:
+        pushq   %rbx
+        pushq   %rbp
+        pushq   %r12
+        pushq   %r13
+        subq    $40, %rsp
+        movq    %rdi, %rbx
+        movl    %esi, %r12d
+        andl    $1, %r12d
+        shll    $8, %r12d
+        leaq    1280(%r14), %rsi
+        xorl    %eax, %eax
+        movq    %rax, 0(%rsi)
+        movq    %rax, 8(%rsi)
+        movq    %rax, 16(%rsi)
+        movq    %rax, 24(%rsi)
+        movq    %rax, 32(%rsi)
+        movq    %rax, 40(%rsi)
+        movq    %rax, 48(%rsi)
+        movq    %rax, 56(%rsi)
+        movq    %rax, 64(%rsi)
+        movq    %rax, 72(%rsi)
+        movq    %rax, 80(%rsi)
+        movq    %rax, 88(%rsi)
+        movq    752(%r14), %rax
+        movq    %rax, 760(%r14)
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        cmpb    $123, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+pg_line__member:
+        movq    %rbx, %rdi
+        leaq    pg_line__keys(%rip), %rsi
+        movl    $26, %edx
+        callq   pi_key
+        movq    %rdx, %rbx
+        shlq    $5, %rax
+        leaq    pg_line__keys(%rip), %rbp
+        addq    %rax, %rbp
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        cmpb    $58, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        movl    16(%rbp), %eax
+        movl    20(%rbp), %ecx
+        cmpl    $1, %eax
+        jne     pg_line__payload
+        testl   $3, %r12d
+        jne     cl_exhausted
+        orl     %ecx, %r12d
+        movq    %rbx, %rdi
+        callq   ps_nat
+        leaq    1280(%r14), %rsi
+        movq    %rax, 8(%rsi)
+        jmp     pg_line__rdx
+pg_line__payload:
+        leaq    1280(%r14), %rsi
+        cmpq    $0, 0(%rsi)
+        jne     cl_exhausted
+        movq    %rcx, 0(%rsi)
+        movq    %rbx, %rdi
+        cmpl    $4, %eax
+        je      pg_line__obj
+        cmpl    $2, %eax
+        je      pg_line__nat
+        cmpl    $3, %eax
+        je      pg_line__pair
+        cmpl    $5, %eax
+        je      pg_line__qnat
+        cmpl    $6, %eax
+        je      pg_line__strv
+        cmpl    $7, %eax
+        je      pg_line__ind
+        cmpb    $123, (%rdi)
+        jne     cl_exhausted
+        callq   pg_meta
+        jmp     pg_line__rdx
+pg_line__ind:
+        callq   pg_ind
+        jmp     pg_line__rdx
+pg_line__nat:
+        callq   ps_nat
+        leaq    1280(%r14), %rsi
+        movq    %rax, 16(%rsi)
+        jmp     pg_line__rdx
+pg_line__pair:
+        movq    %rsp, %rsi
+        callq   pi_natlist
+        cmpq    $2, 8(%rsp)
+        jne     cl_exhausted
+        movq    (%rsp), %rax
+        leaq    1280(%r14), %rsi
+        movq    (%rax), %rcx
+        movq    %rcx, 16(%rsi)
+        movq    8(%rax), %rcx
+        movq    %rcx, 24(%rsi)
+        movq    %rax, 760(%r14)
+        jmp     pg_line__rdx
+pg_line__qnat:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        leaq    1280(%r14), %rsi
+        addq    $16, %rsi
+        callq   ps_str
+        testq   %rax, %rax
+        je      cl_exhausted
+        leaq    1280(%r14), %rsi
+        movq    16(%rsi), %rcx
+pg_line__qdig:
+        movzbl  (%rcx), %r8d
+        subl    $48, %r8d
+        cmpl    $9, %r8d
+        ja      cl_exhausted
+        addq    $1, %rcx
+        subq    $1, %rax
+        jne     pg_line__qdig
+        jmp     pg_line__rdx
+pg_line__strv:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        leaq    1280(%r14), %rsi
+        addq    $16, %rsi
+        callq   ps_str
+pg_line__rdx:
+        movq    %rdx, %rbx
+pg_line__after:
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        cmpb    $44, (%rbx)
+        jne     pg_line__end
+        leaq    1(%rbx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        jmp     pg_line__member
+pg_line__obj:
+        movl    24(%rbp), %eax
+        leaq    pg_line__desc(%rip), %rbp
+        addq    %rax, %rbp
+        cmpb    $123, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        xorl    %r13d, %r13d
+pg_line__omem:
+        movq    %rbx, %rdi
+        leaq    16(%rbp), %rsi
+        movl    (%rbp), %edx
+        callq   pi_key
+        movq    %rdx, %rbx
+        shlq    $5, %rax
+        leaq    16(%rbp,%rax), %rax
+        movq    %rax, 16(%rsp)
+        movl    16(%rax), %ecx
+        testl   %ecx, %r13d
+        jne     cl_exhausted
+        orl     %ecx, %r13d
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        cmpb    $58, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rdi
+        movq    16(%rsp), %rax
+        movl    24(%rax), %esi
+        leaq    1280(%r14), %rcx
+        addq    %rcx, %rsi
+        movl    20(%rax), %eax
+        cmpl    $1, %eax
+        je      pg_line__onat
+        cmpl    $2, %eax
+        je      pg_line__obool
+        cmpl    $3, %eax
+        je      pg_line__olist
+        cmpl    $4, %eax
+        je      pg_line__ostr
+        cmpl    $5, %eax
+        je      pg_line__obinfo
+        cmpl    $6, %eax
+        je      pg_line__ohints
+        movq    %rsp, %rsi
+        callq   pi_natlist
+        movq    (%rsp), %rax
+        movq    %rax, 760(%r14)
+        jmp     pg_line__oafter
+pg_line__onat:
+        callq   ps_nat
+        jmp     pg_line__ostore
+pg_line__obool:
+        callq   pi_bool
+        jmp     pg_line__ostore
+pg_line__obinfo:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        movq    %rdi, %rbx
+        addq    $1, %rdi
+        movq    %rsp, %rsi
+        callq   ps_str
+        movq    %rbx, %rdi
+        leaq    pg_line__binfo(%rip), %rsi
+        movl    $4, %edx
+        callq   pi_key
+pg_line__ostore:
+        movq    16(%rsp), %rcx
+        movl    24(%rcx), %ecx
+        leaq    1280(%r14), %rsi
+        movq    %rax, (%rsi,%rcx)
+        jmp     pg_line__oafter
+pg_line__olist:
+        callq   pi_natlist
+        jmp     pg_line__oafter
+pg_line__ostr:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        movq    %rdi, 24(%rsp)
+        callq   ps_str
+        jmp     pg_line__oafter
+pg_line__ohints:
+        cmpb    $34, (%rdi)
+        jne     pg_line__ohobj
+        movq    %rdi, %rbx
+        addq    $1, %rdi
+        movq    %rsp, %rsi
+        callq   ps_str
+        movq    %rbx, %rdi
+        leaq    pg_line__hstr(%rip), %rsi
+        movl    $2, %edx
+        callq   pi_key
+        leaq    1280(%r14), %rsi
+        movq    %rax, 56(%rsi)
+        jmp     pg_line__oafter
+pg_line__ohobj:
+        cmpb    $123, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rdi
+        leaq    pg_line__hreg(%rip), %rsi
+        movl    $1, %edx
+        callq   pi_key
+        movq    %rdx, %rdi
+        callq   ps_skip_ws
+        cmpb    $58, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rdi
+        callq   ps_nat
+        leaq    1280(%r14), %rsi
+        movq    $2, 56(%rsi)
+        movq    %rax, 64(%rsi)
+        movq    %rdx, %rdi
+        callq   ps_skip_ws
+        cmpb    $125, (%rdx)
+        jne     cl_exhausted
+        addq    $1, %rdx
+pg_line__oafter:
+        movq    %rdx, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        cmpb    $44, (%rbx)
+        jne     pg_line__oend
+        leaq    1(%rbx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        jmp     pg_line__omem
+pg_line__oend:
+        cmpb    $125, (%rbx)
+        jne     cl_exhausted
+        movl    4(%rbp), %ecx
+        movl    %r13d, %eax
+        andl    %ecx, %eax
+        cmpl    %ecx, %eax
+        jne     cl_exhausted
+        addq    $1, %rbx
+        leaq    1280(%r14), %rsi
+        cmpq    $18, 0(%rsi)
+        jne     pg_line__after
+        testl   $2, %r13d
+        jne     pg_line__redo
+        movq    $2, 56(%rsi)
+        jmp     pg_line__after
+pg_line__redo:
+        movq    24(%rsp), %rdi
+        addq    $72, %rsi
+        callq   ps_str
+        jmp     pg_line__after
+pg_line__end:
+        cmpb    $125, (%rbx)
+        jne     cl_exhausted
+        leaq    1280(%r14), %rsi
+        movq    0(%rsi), %rax
+        testq   %rax, %rax
+        je      cl_exhausted
+        movl    $1, %ecx
+        cmpq    $3, %rax
+        jb      pg_line__class
+        movl    $2, %ecx
+        cmpq    $7, %rax
+        jb      pg_line__class
+        movl    $3, %ecx
+        cmpq    $17, %rax
+        jb      pg_line__class
+        xorl    %ecx, %ecx
+pg_line__class:
+        movl    %r12d, %edx
+        andl    $3, %edx
+        cmpl    %ecx, %edx
+        jne     cl_exhausted
+        leaq    1(%rbx), %rdi
+        callq   ps_skip_ws
+        cmpb    $10, (%rdx)
+        jne     cl_exhausted
+        addq    $1, %rdx
+        movq    %rdx, 16(%rsp)
+        leaq    1280(%r14), %rsi
+        movq    0(%rsi), %rax
+        cmpq    $23, %rax
+        je      pg_line__hdr
+        testl   $256, %r12d
+        jne     cl_exhausted
+        cmpq    $17, %rax
+        jb      pg_line__expr
+        movq    %rsi, %rdi
+        cmpq    $22, %rax
+        je      pg_line__aind
+        callq   pa_decl
+        jmp     pg_line__ret
+pg_line__aind:
+        callq   pa_ind
+        jmp     pg_line__ret
+pg_line__expr:
+        movq    8(%rsi), %rdi
+        movq    24(%rsi), %rdx
+        movq    32(%rsi), %rcx
+        movq    40(%rsi), %r8
+        movq    48(%rsi), %r9
+        movq    16(%rsi), %rsi
+        cmpq    $10, %rax
+        je      pg_line__a_app
+        cmpq    $12, %rax
+        je      pg_line__a_pi
+        cmpq    $11, %rax
+        je      pg_line__a_lam
+        cmpq    $9, %rax
+        je      pg_line__a_const
+        cmpq    $1, %rax
+        je      pg_line__a_nstr
+        cmpq    $2, %rax
+        je      pg_line__a_nnum
+        cmpq    $3, %rax
+        je      pg_line__a_lsucc
+        cmpq    $4, %rax
+        je      pg_line__a_lmax
+        cmpq    $5, %rax
+        je      pg_line__a_limax
+        cmpq    $6, %rax
+        je      pg_line__a_lparam
+        cmpq    $7, %rax
+        je      pg_line__a_bvar
+        cmpq    $8, %rax
+        je      pg_line__a_sort
+        cmpq    $13, %rax
+        je      pg_line__a_let
+        cmpq    $14, %rax
+        je      pg_line__a_proj
+        cmpq    $15, %rax
+        je      pg_line__a_natval
+        callq   pa_strval
+        jmp     pg_line__ret
+pg_line__a_app:
+        callq   pa_app
+        jmp     pg_line__ret
+pg_line__a_pi:
+        callq   pa_pi
+        jmp     pg_line__ret
+pg_line__a_lam:
+        callq   pa_lam
+        jmp     pg_line__ret
+pg_line__a_const:
+        callq   pa_const
+        jmp     pg_line__ret
+pg_line__a_nstr:
+        callq   pa_nstr
+        jmp     pg_line__ret
+pg_line__a_nnum:
+        callq   pa_nnum
+        jmp     pg_line__ret
+pg_line__a_lsucc:
+        callq   pa_lsucc
+        jmp     pg_line__ret
+pg_line__a_lmax:
+        callq   pa_lmax
+        jmp     pg_line__ret
+pg_line__a_limax:
+        callq   pa_limax
+        jmp     pg_line__ret
+pg_line__a_lparam:
+        callq   pa_lparam
+        jmp     pg_line__ret
+pg_line__a_bvar:
+        callq   pa_bvar
+        jmp     pg_line__ret
+pg_line__a_sort:
+        callq   pa_sort
+        jmp     pg_line__ret
+pg_line__a_let:
+        callq   pa_let
+        jmp     pg_line__ret
+pg_line__a_proj:
+        callq   pa_proj
+        jmp     pg_line__ret
+pg_line__a_natval:
+        callq   pa_natval
+        jmp     pg_line__ret
+pg_line__hdr:
+        testl   $256, %r12d
+        je      cl_exhausted
+pg_line__ret:
+        movq    16(%rsp), %rdx
+        addq    $40, %rsp
+        popq    %r13
+        popq    %r12
+        popq    %rbp
+        popq    %rbx
+        retq
+        .size   pg_line, .-pg_line
+        .section .rodata
+        .p2align 3
+        .type   pg_line__keys, @object
+pg_line__keys:
+
+        .quad   0x696e
+        .quad   0x200000000000000
+        .long   1
+        .long   1
+        .long   0
+        .long   0
+
+        .quad   0x696c
+        .quad   0x200000000000000
+        .long   1
+        .long   2
+        .long   0
+        .long   0
+
+        .quad   0x6965
+        .quad   0x200000000000000
+        .long   1
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x62766172
+        .quad   0x400000000000000
+        .long   2
+        .long   7
+        .long   0
+        .long   0
+
+        .quad   0x736f7274
+        .quad   0x400000000000000
+        .long   2
+        .long   8
+        .long   0
+        .long   0
+
+        .quad   0x73756363
+        .quad   0x400000000000000
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x706172616d
+        .quad   0x500000000000000
+        .long   2
+        .long   6
+        .long   0
+        .long   0
+
+        .quad   0x6d6178
+        .quad   0x300000000000000
+        .long   3
+        .long   4
+        .long   0
+        .long   0
+
+        .quad   0x696d6178
+        .quad   0x400000000000000
+        .long   3
+        .long   5
+        .long   0
+        .long   0
+
+        .quad   0x737472
+        .quad   0x300000000000000
+        .long   4
+        .long   1
+        .long   0
+        .long   0
+
+        .quad   0x6e756d
+        .quad   0x300000000000000
+        .long   4
+        .long   2
+        .long   80
+        .long   0
+
+        .quad   0x617070
+        .quad   0x300000000000000
+        .long   4
+        .long   10
+        .long   160
+        .long   0
+
+        .quad   0x6c616d
+        .quad   0x300000000000000
+        .long   4
+        .long   11
+        .long   240
+        .long   0
+
+        .quad   0x666f72616c6c45
+        .quad   0x700000000000000
+        .long   4
+        .long   12
+        .long   240
+        .long   0
+
+        .quad   0x6c657445
+        .quad   0x400000000000000
+        .long   4
+        .long   13
+        .long   384
+        .long   0
+
+        .quad   0x636f6e7374
+        .quad   0x500000000000000
+        .long   4
+        .long   9
+        .long   560
+        .long   0
+
+        .quad   0x70726f6a
+        .quad   0x400000000000000
+        .long   4
+        .long   14
+        .long   640
+        .long   0
+
+        .quad   0x6e617456616c
+        .quad   0x600000000000000
+        .long   5
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x73747256616c
+        .quad   0x600000000000000
+        .long   6
+        .long   16
+        .long   0
+        .long   0
+
+        .quad   0x6178696f6d
+        .quad   0x500000000000000
+        .long   4
+        .long   17
+        .long   752
+        .long   0
+
+        .quad   0x646566
+        .quad   0x300000000000000
+        .long   4
+        .long   18
+        .long   896
+        .long   0
+
+        .quad   0x74686d
+        .quad   0x300000000000000
+        .long   4
+        .long   19
+        .long   1136
+        .long   0
+
+        .quad   0x6f7061717565
+        .quad   0x600000000000000
+        .long   4
+        .long   20
+        .long   1312
+        .long   0
+
+        .quad   0x71756f74
+        .quad   0x400000000000000
+        .long   4
+        .long   21
+        .long   1520
+        .long   0
+
+        .quad   0x6e64756374697665
+        .quad   0x900000000000069
+        .long   7
+        .long   22
+        .long   0
+        .long   0
+
+        .quad   0x6d657461
+        .quad   0x400000000000000
+        .long   8
+        .long   23
+        .long   0
+        .long   0
+        .size   pg_line__keys, .-pg_line__keys
+        .p2align 3
+        .type   pg_line__desc, @object
+pg_line__desc:
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x707265
+        .quad   0x300000000000000
+        .long   1
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x737472
+        .quad   0x300000000000000
+        .long   2
+        .long   4
+        .long   24
+        .long   0
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x69
+        .quad   0x100000000000000
+        .long   1
+        .long   1
+        .long   24
+        .long   0
+
+        .quad   0x707265
+        .quad   0x300000000000000
+        .long   2
+        .long   1
+        .long   16
+        .long   0
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x617267
+        .quad   0x300000000000000
+        .long   1
+        .long   1
+        .long   24
+        .long   0
+
+        .quad   0x666e
+        .quad   0x200000000000000
+        .long   2
+        .long   1
+        .long   16
+        .long   0
+
+        .long   4
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x6e646572496e666f
+        .quad   0xa00000000006269
+        .long   1
+        .long   5
+        .long   24
+        .long   0
+
+        .quad   0x626f6479
+        .quad   0x400000000000000
+        .long   2
+        .long   1
+        .long   40
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   32
+        .long   0
+
+        .long   5
+        .long   27
+        .long   0
+        .long   0
+
+        .quad   0x626f6479
+        .quad   0x400000000000000
+        .long   1
+        .long   1
+        .long   40
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   2
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x6e6f6e646570
+        .quad   0x600000000000000
+        .long   4
+        .long   2
+        .long   48
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   24
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   16
+        .long   1
+        .long   32
+        .long   0
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   1
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x7573
+        .quad   0x200000000000000
+        .long   2
+        .long   3
+        .long   24
+        .long   0
+
+        .long   3
+        .long   7
+        .long   0
+        .long   0
+
+        .quad   0x696478
+        .quad   0x300000000000000
+        .long   1
+        .long   1
+        .long   24
+        .long   0
+
+        .quad   0x737472756374
+        .quad   0x600000000000000
+        .long   2
+        .long   1
+        .long   32
+        .long   0
+
+        .quad   0x747970654e616d65
+        .quad   0x800000000000000
+        .long   4
+        .long   1
+        .long   16
+        .long   0
+
+        .long   4
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x6973556e73616665
+        .quad   0x800000000000000
+        .long   1
+        .long   2
+        .long   48
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   2
+        .long   3
+        .long   24
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   40
+        .long   0
+
+        .long   7
+        .long   124
+        .long   0
+        .long   0
+
+        .quad   0x616c6c
+        .quad   0x300000000000000
+        .long   1
+        .long   7
+        .long   16
+        .long   0
+
+        .quad   0x68696e7473
+        .quad   0x500000000000000
+        .long   2
+        .long   6
+        .long   56
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   4
+        .long   3
+        .long   24
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x736166657479
+        .quad   0x600000000000000
+        .long   16
+        .long   4
+        .long   72
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   32
+        .long   1
+        .long   40
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   64
+        .long   1
+        .long   48
+        .long   0
+
+        .long   5
+        .long   30
+        .long   0
+        .long   0
+
+        .quad   0x616c6c
+        .quad   0x300000000000000
+        .long   1
+        .long   7
+        .long   16
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   2
+        .long   3
+        .long   24
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   40
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   16
+        .long   1
+        .long   48
+        .long   0
+
+        .long   6
+        .long   62
+        .long   0
+        .long   0
+
+        .quad   0x616c6c
+        .quad   0x300000000000000
+        .long   1
+        .long   7
+        .long   16
+        .long   0
+
+        .quad   0x6973556e73616665
+        .quad   0x800000000000000
+        .long   2
+        .long   2
+        .long   56
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   4
+        .long   3
+        .long   24
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   16
+        .long   1
+        .long   40
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   32
+        .long   1
+        .long   48
+        .long   0
+
+        .long   4
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x6b696e64
+        .quad   0x400000000000000
+        .long   1
+        .long   4
+        .long   48
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   2
+        .long   3
+        .long   24
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   16
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   40
+        .long   0
+        .size   pg_line__desc, .-pg_line__desc
+        .p2align 3
+        .type   pg_line__binfo, @object
+pg_line__binfo:
+
+        .quad   0x64656661756c74
+        .quad   0x700000000000000
+        .quad   0
+        .quad   0
+
+        .quad   0x696d706c69636974
+        .quad   0x800000000000000
+        .quad   0
+        .quad   0
+
+        .quad   0x496d706c69636974
+        .quad   0xe00737472696374
+        .quad   0
+        .quad   0
+
+        .quad   0x496d706c69636974
+        .quad   0xc000000696e7374
+        .quad   0
+        .quad   0
+        .size   pg_line__binfo, .-pg_line__binfo
+        .p2align 3
+        .type   pg_line__hstr, @object
+pg_line__hstr:
+
+        .quad   0x6f7061717565
+        .quad   0x600000000000000
+        .quad   0
+        .quad   0
+
+        .quad   0x616262726576
+        .quad   0x600000000000000
+        .quad   0
+        .quad   0
+        .size   pg_line__hstr, .-pg_line__hstr
+        .p2align 3
+        .type   pg_line__hreg, @object
+pg_line__hreg:
+
+        .quad   0x726567756c6172
+        .quad   0x700000000000000
+        .quad   0
+        .quad   0
+        .size   pg_line__hreg, .-pg_line__hreg

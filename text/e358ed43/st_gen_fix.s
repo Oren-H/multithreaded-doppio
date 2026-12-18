@@ -1,0 +1,73 @@
+# @function st_gen_fix
+
+.text
+.globl st_gen_fix
+.type st_gen_fix, @function
+st_gen_fix:
+    movabsq $11400714819323198485, %r10
+    movq %rdx, %rax
+    imulq %r10, %rax
+    xorq %rsi, %rax
+    movzbl %dil, %r11d
+    xorq %r11, %rax
+    imulq %r10, %rax
+    movq %rax, %r10
+    shrq $32, %r10
+    andl $2147483647, %r10d
+    movzbl 336(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 320(%r14), %rcx
+st_gen_fix__probe:
+    movq (%rcx,%rax), %r11
+    testq %r11, %r11
+    je st_gen_fix__miss
+    cmpl %r10d, %r11d
+    jne st_gen_fix__next
+    shrq $32, %r11
+    cmpb %dil, 0(%r15,%r11,4)
+    jne st_gen_fix__next
+    cmpq %rsi, 8(%r15,%r11,4)
+    jne st_gen_fix__next
+    testq %r9, %r9
+    je st_gen_fix__hit
+    cmpq %rdx, 24(%r15,%r11,4)
+    je st_gen_fix__hit
+st_gen_fix__next:
+    addq $8, %rax
+    andq 328(%r14), %rax
+    jmp st_gen_fix__probe
+st_gen_fix__hit:
+    movl %r11d, %eax
+    retq
+st_gen_fix__miss:
+    movq 344(%r14), %r11
+    cmpq 352(%r14), %r11
+    jae cl_exhausted
+    movq 72(%r14), %r9
+    leaq 1(%r9,%r8), %r11
+    andq $-2, %r11
+    cmpq 80(%r14), %r11
+    ja cl_exhausted
+    movl $0, (%r15,%r9,4)
+    addq $1, %r9
+    andq $-2, %r9
+    addq $1, 344(%r14)
+    movq %r11, 72(%r14)
+    movq %r10, %r11
+    shlq $32, %r11
+    orq %r11, %rdi
+    movq %r9, %r11
+    shlq $32, %r11
+    orq %r10, %r11
+    movq %r11, (%rcx,%rax)
+    movq %rdi, 0(%r15,%r9,4)
+    movq %rsi, 8(%r15,%r9,4)
+    movq $0, 16(%r15,%r9,4)
+    cmpq $8, %r8
+    jne st_gen_fix__done
+    movq %rdx, 24(%r15,%r9,4)
+st_gen_fix__done:
+    movl %r9d, %eax
+    retq
+.size st_gen_fix, .-st_gen_fix

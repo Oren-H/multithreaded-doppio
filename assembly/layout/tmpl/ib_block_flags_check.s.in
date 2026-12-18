@@ -1,0 +1,102 @@
+# @function ib_block_flags_check
+
+.text
+.globl ib_block_flags_check
+.type ib_block_flags_check, @function
+ib_block_flags_check:
+    testl $@SHB_FLAGS@, @SH_BITS@(%rdi)
+    je ib_block_flags_check__none
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movq %rdi, %rbx
+    movl %esi, %ebp
+    movq %rdx, %r12
+    movl @SH_K@(%rbx), %ecx
+    movq @SH_MEMBERS@(%rbx), %r8
+    xorl %r13d, %r13d
+    testq %rcx, %rcx
+    je ib_block_flags_check__agreed
+    movl @MS_FLAGS@(%r8), %r13d
+ib_block_flags_check__agree:
+    movl @MS_FLAGS@(%r8), %eax
+    xorl %r13d, %eax
+    testl $@CIF_IMPRED@, %eax
+    jne cl_reject
+    testl $@CIF_LARGE@, %eax
+    jne cl_reject
+    addq $@MS_BYTES@, %r8
+    decq %rcx
+    jne ib_block_flags_check__agree
+ib_block_flags_check__agreed:
+    movl @SH_BITS@(%rbx), %edx
+    testl $@CIF_IMPRED@, %r13d
+    je ib_block_flags_check__large
+    testl $@SHB_ISPROP@, %edx
+    je cl_reject
+ib_block_flags_check__large:
+    testl $@CIF_LARGE@, %r13d
+    setne %al
+    testl $@SHB_LARGE@, %edx
+    setne %cl
+    cmpb %cl, %al
+    jne cl_reject
+    testl $@CIF_LARGE@, %r13d
+    je ib_block_flags_check__members
+    testl $@CIF_IMPRED@, %r13d
+    jne cl_reject
+    movl @SH_RESSORT@(%rbx), %edi
+    callq lvl_zeroness
+    testl %eax, %eax
+    je ib_block_flags_check__members
+    cmpl $1, @SH_K@(%rbx)
+    jne cl_reject
+    movl @SH_NC@(%rbx), %eax
+    testl %eax, %eax
+    je ib_block_flags_check__members
+    cmpl $1, %eax
+    jne cl_reject
+    testl $@CIF_ETA@, %r13d
+    jne ib_block_flags_check__members
+    testl $@CIF_K@, %r13d
+    je cl_reject
+ib_block_flags_check__members:
+    movq %rbx, %rdi
+    movl %ebp, %esi
+    callq ib_member_flags_check
+    movl @RD_NCLS@(%r12), %ebp
+    movq @RD_MS@(%r12), %r12
+    testq %rbp, %rbp
+    je ib_block_flags_check__ret
+ib_block_flags_check__maj:
+    cmpl $@TMAJ_NONE@, @TMAJ_MEMBER@(%r12)
+    jne ib_block_flags_check__next
+    testl $@SHB_ISPROP@, @SH_BITS@(%rbx)
+    je ib_block_flags_check__tab
+    cmpl $1, @TMAJ_NCTORS@(%r12)
+    jne ib_block_flags_check__tab
+    movq @TMAJ_CTORS@(%r12), %rax
+    cmpl $0, @CS_NF@(%rax)
+    je cl_reject
+ib_block_flags_check__tab:
+    testl $@CIF_IMPRED@, %r13d
+    je ib_block_flags_check__next
+    movl @TMAJ_IND@(%r12), %edi
+    callq env_find_table
+    testq %rax, %rax
+    jne cl_reject
+ib_block_flags_check__next:
+    addq $@TMAJ_BYTES@, %r12
+    decq %rbp
+    jne ib_block_flags_check__maj
+ib_block_flags_check__ret:
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+ib_block_flags_check__none:
+    retq
+.size ib_block_flags_check, .-ib_block_flags_check

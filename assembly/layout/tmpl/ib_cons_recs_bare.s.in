@@ -1,0 +1,61 @@
+# @function ib_cons_recs_bare
+
+.text
+.globl ib_cons_recs_bare
+.type ib_cons_recs_bare, @function
+ib_cons_recs_bare:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movq @OUT_N@(%rsi), %rbp
+    leaq @OUT_FIRST@(%rsi), %rbx
+    movq @SH_RECS@(%rdi), %r12
+    movl @SH_NR@(%rdi), %r13d
+    testq %rbp, %rbp
+    je ib_cons_recs_bare__done
+ib_cons_recs_bare__loop:
+    movl $@ID_BYTES@, %edi
+    callq ib_alloc
+    xorl %edx, %edx
+    testq %r13, %r13
+    je ib_cons_recs_bare__c3
+    movl @RS_MI@(%r12), %edx
+    movl @RS_RP@(%r12), %ecx
+    shlq $32, %rcx
+    orq %rcx, %rdx
+ib_cons_recs_bare__c3:
+    movq $@CK_REC@, @ID_C0@(%rax)
+    movl @OE_NAME@(%rbx), %ecx
+    movl %ecx, @ID_NAME@(%rax)
+    movl @OE_TYPE@(%rbx), %ecx
+    movl %ecx, @ID_TYPE@(%rax)
+    movq @OE_LPS@(%rbx), %rcx
+    movq %rcx, @ID_LPS@(%rax)
+    movq %rdx, @ID_C3@(%rax)
+    movq $0, @ID_D4@(%rax)
+    movq $0, @ID_D5@(%rax)
+    movq $0, @ID_D6@(%rax)
+    movq $0, @ID_D7@(%rax)
+    xorl %edi, %edi
+    movq %rax, %rsi
+    callq ib_crec_make
+    movq %rax, %rdi
+    callq ovl_push
+    addq $@OE_BYTES@, %rbx
+    testq %r13, %r13
+    je ib_cons_recs_bare__step
+    addq $@RS_BYTES@, %r12
+    decq %r13
+ib_cons_recs_bare__step:
+    decq %rbp
+    jne ib_cons_recs_bare__loop
+ib_cons_recs_bare__done:
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_cons_recs_bare, .-ib_cons_recs_bare

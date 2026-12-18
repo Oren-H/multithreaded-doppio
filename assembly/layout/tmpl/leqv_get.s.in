@@ -1,0 +1,23 @@
+# @function leqv_get
+
+.text
+.globl leqv_get
+.type leqv_get, @function
+leqv_get:
+    movq %rsi, %rax
+    shlq $32, %rax
+    orq %rdi, %rax
+    movabsq $@HC_BIN@, %rdx
+    imulq %rax, %rdx
+    movzbl @S_LEQV_SHIFT@(%r14), %ecx
+    shrq %cl, %rdx
+    andq @S_LEQV_MASK@(%r14), %rdx
+    addq @S_LEQV_BASE@(%r14), %rdx
+    cmpq (%rdx), %rax
+    jne leqv_get__miss
+    movl 8(%rdx), %eax
+    retq
+leqv_get__miss:
+    xorl %eax, %eax
+    retq
+.size leqv_get, .-leqv_get

@@ -1,0 +1,240 @@
+# @function abs_range abs1 abs_go
+
+.text
+.globl abs_range
+.type abs_range, @function
+abs_range:
+    movl %edi, %eax
+    testq %rdx, %rdx
+    je abs_range__ret
+    testl $256, 0(%r15,%rdi,4)
+    je abs_range__ret
+    movq %rsi, %r8
+    orq %rdx, %r8
+    shrq $32, %r8
+    jne cl_exhausted
+    cmpq $65535, %rcx
+    jae cl_exhausted
+    addl $1, 532(%r14)
+    jb abs_range__wrap
+abs_range__run:
+    pushq %r13
+    shlq $32, %rdx
+    orq %rdx, %rsi
+    movq %rsi, %r13
+    movq %rcx, %rsi
+    callq abs_go
+    popq %r13
+abs_range__ret:
+    retq
+abs_range__wrap:
+    subq $8, %rsp
+    callq walk_wrap
+    addq $8, %rsp
+    jmp abs_range__run
+.size abs_range, .-abs_range
+.globl abs1
+.type abs1, @function
+abs1:
+    movq %rdx, %rcx
+    movl $1, %edx
+    subq $8, %rsp
+    callq abs_range
+    addq $8, %rsp
+    retq
+.size abs1, .-abs1
+.globl abs_go
+.type abs_go, @function
+abs_go:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    movl 0(%r15,%rdi,4), %eax
+    cmpb $2, %al
+    je abs_go__fvar
+    movq %rsi, %rdx
+    shlq $32, %rdx
+    orq %rdi, %rdx
+    movabsq $11400714819323198485, %rcx
+    imulq %rdx, %rcx
+    shrq $44, %rcx
+    andq $-16, %rcx
+    addq 928(%r14), %rcx
+    addq $2097152, %rcx
+    cmpq %rdx, 0(%rcx)
+    jne abs_go__miss
+    movl 532(%r14), %r9d
+    cmpl %r9d, 8(%rcx)
+    jne abs_go__miss
+    movl 12(%rcx), %eax
+    retq
+abs_go__miss:
+    pushq %rdx
+    pushq %rcx
+    cmpb $5, %al
+    jne abs_go__notapp
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl 4(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__app_f
+    movq %rbp, %rsi
+    callq abs_go
+    movl %eax, %edi
+abs_go__app_f:
+    movl %edi, %r12d
+    movl 8(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__app_a
+    movq %rbp, %rsi
+    callq abs_go
+    movl %eax, %edi
+abs_go__app_a:
+    cmpl %r12d, 4(%r15,%rbx,4)
+    jne abs_go__app_mk
+    cmpl %edi, 8(%r15,%rbx,4)
+    je abs_go__same
+abs_go__app_mk:
+    movl %edi, %esi
+    movl %r12d, %edi
+    callq st_mk_app
+abs_go__out:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 0(%rcx)
+    movl 532(%r14), %r9d
+    movl %r9d, 8(%rcx)
+    movl %eax, 12(%rcx)
+    retq
+abs_go__same:
+    movl %ebx, %eax
+    jmp abs_go__out
+abs_go__notapp:
+    cmpb $6, %al
+    je abs_go__bin
+    cmpb $7, %al
+    je abs_go__bin
+    cmpb $8, %al
+    je abs_go__let
+    cmpb $11, %al
+    je abs_go__proj
+    addq $16, %rsp
+    movl %edi, %eax
+    retq
+abs_go__fvar:
+    movl 8(%r15,%rdi,4), %ecx
+    movl %r13d, %edx
+    subq %rdx, %rcx
+    movq %r13, %rdx
+    shrq $32, %rdx
+    cmpq %rdx, %rcx
+    jae abs_go__keep
+    subq %rcx, %rdx
+    leaq -1(%rsi,%rdx), %rdi
+    subq $8, %rsp
+    callq st_mk_bvar
+    addq $8, %rsp
+    retq
+abs_go__keep:
+    movl %edi, %eax
+    retq
+abs_go__bin:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl 4(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__bin_t
+    movq %rbp, %rsi
+    callq abs_go
+    movl %eax, %edi
+abs_go__bin_t:
+    movl %edi, %r12d
+    leaq 1(%rbp), %rsi
+    cmpq $65535, %rsi
+    jae cl_exhausted
+    movl 8(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__bin_b
+    callq abs_go
+    movl %eax, %edi
+abs_go__bin_b:
+    cmpl %r12d, 4(%r15,%rbx,4)
+    jne abs_go__bin_mk
+    cmpl %edi, 8(%r15,%rbx,4)
+    je abs_go__same
+abs_go__bin_mk:
+    movl %edi, %esi
+    movl %r12d, %edi
+    cmpb $6, 0(%r15,%rbx,4)
+    jne abs_go__bin_pi
+    callq st_mk_lam
+    jmp abs_go__out
+abs_go__bin_pi:
+    callq st_mk_pi
+    jmp abs_go__out
+abs_go__let:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl 8(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__let_t
+    movq %rbp, %rsi
+    callq abs_go
+    movl %eax, %edi
+abs_go__let_t:
+    movl %edi, %r12d
+    movl 12(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__let_v
+    movq %rbp, %rsi
+    callq abs_go
+    movl %eax, %edi
+abs_go__let_v:
+    shlq $32, %rdi
+    orq %rdi, %r12
+    leaq 1(%rbp), %rsi
+    cmpq $65535, %rsi
+    jae cl_exhausted
+    movl 24(%r15,%rbx,4), %edi
+    testl $256, 0(%r15,%rdi,4)
+    je abs_go__let_b
+    callq abs_go
+    movl %eax, %edi
+abs_go__let_b:
+    cmpq %r12, 8(%r15,%rbx,4)
+    jne abs_go__let_mk
+    cmpl %edi, 24(%r15,%rbx,4)
+    je abs_go__same
+abs_go__let_mk:
+    movl %edi, %edx
+    movl %r12d, %edi
+    movq %r12, %rsi
+    shrq $32, %rsi
+    callq st_mk_let
+    jmp abs_go__out
+abs_go__proj:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movl 12(%r15,%rbx,4), %edi
+    callq abs_go
+    cmpl %eax, 12(%r15,%rbx,4)
+    je abs_go__same
+    movl %eax, %edx
+    movl 8(%r15,%rbx,4), %edi
+    movq 24(%r15,%rbx,4), %rsi
+    callq st_mk_proj
+    jmp abs_go__out
+.size abs_go, .-abs_go

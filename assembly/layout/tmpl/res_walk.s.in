@@ -1,0 +1,102 @@
+# @function res_walk
+
+.text
+.globl res_walk
+.type res_walk, @function
+res_walk:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    testl $@F_NRES@, (%r15,%rdi,4)
+    je res_walk__yes0
+    pushq %rbx
+    movq %rdi, %rbx
+    movzbl (%r15,%rbx,4), %eax
+    cmpl $@E_APP@, %eax
+    je res_walk__two
+    cmpl $@E_CONST@, %eax
+    je res_walk__const
+    cmpl $@E_LAM@, %eax
+    je res_walk__two
+    cmpl $@E_PI@, %eax
+    je res_walk__two
+    cmpl $@E_FVAR@, %eax
+    je res_walk__fvar
+    cmpl $@E_PROJ@, %eax
+    je res_walk__proj
+    cmpl $@E_LET@, %eax
+    je res_walk__let
+    cmpl $@E_NATLIT@, %eax
+    je res_walk__nat
+    cmpl $@E_STRLIT@, %eax
+    je res_walk__str
+    cmpl $@E_BVAR@, %eax
+    je res_walk__mark
+    cmpl $@E_SORT@, %eax
+    je res_walk__mark
+    jmp cl_exhausted
+res_walk__two:
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    jmp res_walk__mark
+res_walk__let:
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    movl @OFF_W3@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    jmp res_walk__mark
+res_walk__fvar:
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    jmp res_walk__mark
+res_walk__const:
+    movl @OFF_W1@(%r15,%rbx,4), %eax
+    movl @CREC_NAME_LINK@(%r15,%rax,4), %eax
+    testl %eax, %eax
+    je res_walk__no
+    jmp res_walk__mark
+res_walk__proj:
+    movl @OFF_W1@(%r15,%rbx,4), %eax
+    movl @CREC_NAME_LINK@(%r15,%rax,4), %eax
+    testl %eax, %eax
+    je res_walk__no
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    callq res_walk
+    testl %eax, %eax
+    je res_walk__no
+    jmp res_walk__mark
+res_walk__nat:
+    testl $@LIT_NAT_BIT@, @S_LIT_RES@(%r14)
+    je res_walk__no
+    jmp res_walk__mark
+res_walk__str:
+    testl $@LIT_STR_BIT@, @S_LIT_RES@(%r14)
+    je res_walk__no
+res_walk__mark:
+    andl $@RW_NRES_CLEAR@, (%r15,%rbx,4)
+    movl $1, %eax
+    popq %rbx
+    retq
+res_walk__no:
+    xorl %eax, %eax
+    popq %rbx
+    retq
+res_walk__yes0:
+    movl $1, %eax
+    retq
+.size res_walk, .-res_walk

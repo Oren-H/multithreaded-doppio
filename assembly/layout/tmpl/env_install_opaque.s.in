@@ -1,0 +1,16 @@
+# @function env_install_opaque
+
+.text
+.globl env_install_opaque
+.type env_install_opaque, @function
+env_install_opaque:
+    movl $@CK_AXIOM@, %edx
+    xorl %r8d, %r8d
+    xorl %r9d, %r9d
+    movl @DECL_TYPE@(%rdi), %ecx
+    movq @S_BLOCK_BASE@(%r14), %rax
+    movl @DECL_LPS@(%rdi), %esi
+    leaq (%rax,%rsi,8), %rsi
+    movl @DECL_NAME@(%rdi), %edi
+    jmp env_install_cv
+.size env_install_opaque, .-env_install_opaque

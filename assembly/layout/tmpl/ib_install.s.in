@@ -1,0 +1,154 @@
+# @function ib_install
+
+.text
+.globl ib_install
+.type ib_install, @function
+ib_install:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $40, %rsp
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    callq ib_is_rec
+    movl %eax, %eax
+    movq %rax, 0(%rsp)
+    movl @SH_K@(%rbx), %eax
+    movl @SH_NC@(%rbx), %ecx
+    addq %rcx, %rax
+    movl @SH_NR@(%rbx), %ecx
+    addq %rcx, %rax
+    movq %rax, %r13
+    imulq $@ID_BYTES@, %rax, %rax
+    leaq 8(%rax), %rdi
+    callq ib_alloc
+    movq %r13, 0(%rax)
+    movq %rax, 8(%rsp)
+    leaq 8(%rax), %r12
+    xorl %r13d, %r13d
+ib_install__ind:
+    movl @SH_K@(%rbx), %eax
+    cmpq %rax, %r13
+    je ib_install__ctors
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    movq 0(%rsp), %rdx
+    movq %r12, %rcx
+    callq ib_caps_at
+    movq %r13, %rax
+    imulq $@MS_BYTES@, %rax, %rax
+    addq @SH_MEMBERS@(%rbx), %rax
+    movl @MS_NAME@(%rax), %ecx
+    movl %ecx, @ID_NAME@(%r12)
+    movl @MS_DTYPE@(%rax), %ecx
+    movl %ecx, @ID_TYPE@(%r12)
+    movq @MS_LPS@(%rax), %rcx
+    movq %rcx, @ID_LPS@(%r12)
+    movq 8(%rbp,%r13,8), %rcx
+    movq %rcx, @ID_D6@(%r12)
+    xorl %edi, %edi
+    movq %r12, %rsi
+    callq ib_crec_make
+    movq %rax, %rdi
+    callq ovl_push
+    addq $@ID_BYTES@, %r12
+    incq %r13
+    jmp ib_install__ind
+ib_install__ctors:
+    movq @SH_MEMBERS@(%rbx), %rbp
+    movl @SH_K@(%rbx), %r13d
+ib_install__mem:
+    testq %r13, %r13
+    je ib_install__recs
+    movl @MS_CTOR0@(%rbp), %eax
+    imulq $@CS_BYTES@, %rax, %rax
+    addq @SH_CTORS@(%rbx), %rax
+    movq %rax, 24(%rsp)
+    movl @MS_NCTORS@(%rbp), %eax
+    movq %rax, 16(%rsp)
+ib_install__ctor:
+    cmpq $0, 16(%rsp)
+    je ib_install__memnext
+    movq 24(%rsp), %rax
+    movq $@CK_CTOR@, @ID_C0@(%r12)
+    movl @CS_NAME@(%rax), %ecx
+    movl %ecx, @ID_NAME@(%r12)
+    movl @CS_TYPE@(%rax), %ecx
+    movl %ecx, @ID_TYPE@(%r12)
+    movq @CS_LPS@(%rax), %rcx
+    movq %rcx, @ID_LPS@(%r12)
+    movl @CS_NF@(%rax), %ecx
+    shlq $32, %rcx
+    movl @SH_NP@(%rbx), %edx
+    orq %rdx, %rcx
+    movq %rcx, @ID_C3@(%r12)
+    movl @MS_NAME@(%rbp), %ecx
+    movq %rcx, @ID_D4@(%r12)
+    movq $0, @ID_D5@(%r12)
+    movq $0, @ID_D6@(%r12)
+    movq $0, @ID_D7@(%r12)
+    xorl %edi, %edi
+    movq %r12, %rsi
+    callq ib_crec_make
+    movq %rax, %rdi
+    callq ovl_push
+    addq $@ID_BYTES@, %r12
+    addq $@CS_BYTES@, 24(%rsp)
+    decq 16(%rsp)
+    jmp ib_install__ctor
+ib_install__memnext:
+    addq $@MS_BYTES@, %rbp
+    decq %r13
+    jmp ib_install__mem
+ib_install__recs:
+    movq @SH_RECS@(%rbx), %r13
+    movl @SH_NR@(%rbx), %eax
+    movq %rax, 16(%rsp)
+ib_install__rec:
+    cmpq $0, 16(%rsp)
+    je ib_install__done
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    callq ib_rec_fire
+    movq %rax, @ID_D6@(%r12)
+    movl $@CK_REC@, %ecx
+    cmpl $0, @RS_ISK@(%r13)
+    je ib_install__c0
+    orl $@CREC_REC_K@, %ecx
+ib_install__c0:
+    movq %rcx, @ID_C0@(%r12)
+    movl @RS_NAME@(%r13), %ecx
+    movl %ecx, @ID_NAME@(%r12)
+    movl @RS_TYPE@(%r13), %ecx
+    movl %ecx, @ID_TYPE@(%r12)
+    movq @RS_LPS@(%r13), %rcx
+    movq %rcx, @ID_LPS@(%r12)
+    movl @RS_MI@(%r13), %ecx
+    movl @RS_RP@(%r13), %edx
+    shlq $32, %rdx
+    orq %rdx, %rcx
+    movq %rcx, @ID_C3@(%r12)
+    movq @RS_RULES@(%r13), %rcx
+    movq %rcx, @ID_D4@(%r12)
+    movl @RS_NRULES@(%r13), %ecx
+    movq %rcx, @ID_D5@(%r12)
+    movq $0, @ID_D7@(%r12)
+    xorl %edi, %edi
+    movq %r12, %rsi
+    callq ib_crec_make
+    movq %rax, %rdi
+    callq ovl_push
+    addq $@ID_BYTES@, %r12
+    addq $@RS_BYTES@, %r13
+    decq 16(%rsp)
+    jmp ib_install__rec
+ib_install__done:
+    movq 8(%rsp), %rax
+    addq $40, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_install, .-ib_install

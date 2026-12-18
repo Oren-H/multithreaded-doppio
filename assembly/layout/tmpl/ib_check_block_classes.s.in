@@ -1,0 +1,146 @@
+# @function ib_check_block_classes
+
+.text
+.globl ib_check_block_classes
+.type ib_check_block_classes, @function
+ib_check_block_classes:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $104, %rsp
+    movq %rdi, 0(%rsp)
+    movq %rsi, 8(%rsp)
+    movq %rdx, 16(%rsp)
+    movl @SH_NP@(%rdi), %eax
+    movq %rax, 88(%rsp)
+    leaq 48(%rsp), %rax
+    movq $@FMK_CANON@, @FM_KIND@(%rax)
+    movq %rsi, @FM_A1@(%rax)
+    movq %rdx, @FM_A2@(%rax)
+    movq $0, @FM_A3@(%rax)
+    movq $0, @FM_A4@(%rax)
+    movl $@RD_BYTES@, %edi
+    callq ib_alloc
+    movq %rax, 24(%rsp)
+    movq 0(%rsp), %rdi
+    movq %rax, %rsi
+    callq ib_class_read
+    testl %eax, %eax
+    je cl_reject
+    movq 24(%rsp), %rax
+    movl @RD_NCLS@(%rax), %edi
+    imulq $@KEY_BYTES@, %rdi, %rdi
+    callq ib_alloc
+    movq %rax, 32(%rsp)
+    movq %rax, %r12
+    movq 24(%rsp), %rax
+    movq @RD_SLOTS@(%rax), %rbx
+    movl @RD_NSLOTS@(%rax), %ebp
+ib_check_block_classes__slot:
+    testq %rbp, %rbp
+    je ib_check_block_classes__majors
+    movl @CSL_KIND@(%rbx), %eax
+    cmpl $@CSL_MOTIVE@, %eax
+    jne ib_check_block_classes__slot_next
+    movl @CSL_A@(%rbx), %eax
+    movl @CSL_B@(%rbx), %ecx
+    movl @CSL_M@(%rbx), %edx
+    movl %eax, @KEY_CNAME@(%r12)
+    movl %ecx, @KEY_LVLS@(%r12)
+    movl %edx, @KEY_NDS@(%r12)
+    movl $0, @KEY_NPC@(%r12)
+    movl %edx, %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, @KEY_DS@(%r12)
+    xorl %r13d, %r13d
+ib_check_block_classes__canon:
+    movl @KEY_NDS@(%r12), %ecx
+    cmpq %rcx, %r13
+    jae ib_check_block_classes__closed0
+    movq @CSL_P@(%rbx), %rax
+    movl 0(%rax,%r13,4), %esi
+    leaq 48(%rsp), %rdi
+    callq ib_replace_fvars
+    movq @KEY_DS@(%r12), %rcx
+    movl %eax, 0(%rcx,%r13,4)
+    addq $1, %r13
+    jmp ib_check_block_classes__canon
+ib_check_block_classes__closed0:
+    xorl %r13d, %r13d
+ib_check_block_classes__closed:
+    movl @KEY_NDS@(%r12), %ecx
+    cmpq %rcx, %r13
+    jae ib_check_block_classes__key_next
+    movq @KEY_DS@(%r12), %rax
+    movl 0(%rax,%r13,4), %edx
+    xorl %edi, %edi
+    movl $4294967295, %esi
+    callq has_loose_bvar_in
+    testl %eax, %eax
+    jne cl_reject
+    movq @KEY_DS@(%r12), %rax
+    movl 0(%rax,%r13,4), %edi
+    callq ib_fvar_range
+    cmpq 88(%rsp), %rax
+    ja cl_reject
+    addq $1, %r13
+    jmp ib_check_block_classes__closed
+ib_check_block_classes__key_next:
+    addq $@KEY_BYTES@, %r12
+ib_check_block_classes__slot_next:
+    addq $@CSL_BYTES@, %rbx
+    subq $1, %rbp
+    jmp ib_check_block_classes__slot
+ib_check_block_classes__majors:
+    movq 24(%rsp), %rax
+    movl @RD_NCLS@(%rax), %edi
+    shlq $@TMAJ_LOG@, %rdi
+    callq ib_alloc
+    movq %rax, 40(%rsp)
+    movq 0(%rsp), %rdi
+    movq 8(%rsp), %rsi
+    movq 16(%rsp), %rdx
+    movq 32(%rsp), %rcx
+    movq 24(%rsp), %r8
+    movl @RD_NCLS@(%r8), %r8d
+    movq %rax, %r9
+    callq ib_class_majors
+    movq 0(%rsp), %rax
+    movl @SH_K@(%rax), %ebx
+    xorl %ebp, %ebp
+ib_check_block_classes__member:
+    cmpq %rbx, %rbp
+    jae ib_check_block_classes__ok
+    movq 40(%rsp), %rcx
+    movq 24(%rsp), %rax
+    movl @RD_NCLS@(%rax), %edx
+    xorl %r8d, %r8d
+ib_check_block_classes__count:
+    testq %rdx, %rdx
+    je ib_check_block_classes__counted
+    movl @TMAJ_MEMBER@(%rcx), %eax
+    cmpq %rbp, %rax
+    jne ib_check_block_classes__count_next
+    addq $1, %r8
+ib_check_block_classes__count_next:
+    addq $@TMAJ_BYTES@, %rcx
+    subq $1, %rdx
+    jmp ib_check_block_classes__count
+ib_check_block_classes__counted:
+    cmpq $1, %r8
+    jne cl_reject
+    addq $1, %rbp
+    jmp ib_check_block_classes__member
+ib_check_block_classes__ok:
+    movq 24(%rsp), %rax
+    movq 40(%rsp), %rdx
+    movq %rdx, @RD_MS@(%rax)
+    addq $104, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_check_block_classes, .-ib_check_block_classes

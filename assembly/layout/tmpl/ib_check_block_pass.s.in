@@ -1,0 +1,64 @@
+# @function ib_check_block_pass
+
+.text
+.globl ib_check_block_pass
+.type ib_check_block_pass, @function
+ib_check_block_pass:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $24, %rsp
+    callq ib_check_inds
+    movq %rax, %rbx
+    movl @SH_BITS@(%rbx), %eax
+    xorl %esi, %esi
+    testl $@SHB_ISPROP@, %eax
+    setne %sil
+    movq %rbx, %rdi
+    callq ib_check_ctors
+    movq %rbx, %rdi
+    callq ib_block_nest_ctx
+    movq %rax, %rbp
+    movq %rbx, %rdi
+    movq @NC_PARAMS@(%rbp), %rsi
+    movl @NC_NP@(%rbp), %edx
+    callq ib_check_block_classes
+    movq %rax, %r12
+    movq %rbp, %rdi
+    movq %rbx, %rsi
+    callq ib_check_positivity
+    movl %eax, %eax
+    movq %rax, 0(%rsp)
+    movq %rbp, %rdi
+    movq @NC_HOLES@(%rbp), %rsi
+    movl @NC_K@(%rbp), %edx
+    movq @RD_MS@(%r12), %rcx
+    movl @RD_NCLS@(%r12), %r8d
+    callq ib_class_seeds
+    movq %rbp, %rdi
+    movq %rax, %rsi
+    callq ib_nest_seeds
+    movq %rbp, %rdi
+    callq ib_nest_tbl
+    movq %rax, %r13
+    movq %rdx, 8(%rsp)
+    movl $@IBP_BYTES@, %edi
+    callq ib_alloc
+    movq %rbx, @IBP_P@(%rax)
+    movq %r12, @IBP_RD@(%rax)
+    movq @NC_PARAMS@(%rbp), %rcx
+    movq %rcx, @IBP_PARAMS@(%rax)
+    movq %r13, @IBP_TBL@(%rax)
+    movq 8(%rsp), %rcx
+    movq %rcx, @IBP_NTBL@(%rax)
+    movq 0(%rsp), %rcx
+    movq %rcx, @IBP_KFLAT@(%rax)
+    movq %rbp, @IBP_NCTX@(%rax)
+    addq $24, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_check_block_pass, .-ib_check_block_pass

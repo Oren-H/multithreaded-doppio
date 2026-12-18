@@ -1,0 +1,19 @@
+# @function fr_reset_ids
+
+        .text
+        .globl  fr_reset_ids
+        .type   fr_reset_ids, @function
+fr_reset_ids:
+        movq    $1, @S_NNAMES@(%r14)
+        movq    $1, @S_NLVLS@(%r14)
+        movq    $0, @S_NEXPRS@(%r14)
+        subq    $8, %rsp
+        callq   st_mk_nanon
+        movq    @S_NMAP_BASE@(%r14), %rdx
+        movl    %eax, (%rdx)
+        callq   st_mk_lzero
+        movq    @S_LMAP_BASE@(%r14), %rdx
+        movl    %eax, (%rdx)
+        addq    $8, %rsp
+        retq
+        .size   fr_reset_ids, .-fr_reset_ids

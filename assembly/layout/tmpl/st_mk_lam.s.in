@@ -1,0 +1,76 @@
+# @function st_mk_lam
+
+.text
+.globl st_mk_lam
+.type st_mk_lam, @function
+st_mk_lam:
+    movq %rsi, %rdx
+    shlq $32, %rdx
+    orq %rdi, %rdx
+    movabsq $@HC_BIN@, %rax
+    imulq %rdx, %rax
+    movzbl @S_TLAM_SHIFT@(%r14), %ecx
+    shrq %cl, %rax
+    andq $@SLOT_HOT_ALIGN@, %rax
+    movq @S_TLAM_BASE@(%r14), %r8
+st_mk_lam__probe:
+    movl (%r8,%rax), %ecx
+    testl %ecx, %ecx
+    je st_mk_lam__miss
+    cmpl %edi, @OFF_B1@(%r15,%rcx,4)
+    jne st_mk_lam__pn
+    cmpl %esi, @OFF_B2@(%r15,%rcx,4)
+    je st_mk_lam__hit
+st_mk_lam__pn:
+    addq $@SLOT_HOT_BYTES@, %rax
+    andq @S_TLAM_MASK@(%r14), %rax
+    jmp st_mk_lam__probe
+st_mk_lam__hit:
+    movl %ecx, %eax
+    retq
+st_mk_lam__miss:
+    movl @OFF_HDR@(%r15,%rdi,4), %edi
+    movl @OFF_HDR@(%r15,%rsi,4), %esi
+    movl %edi, %r11d
+    orl %esi, %r11d
+    andl $@F_OR_MASK@, %r11d
+    movl %esi, %r10d
+    andl $@RANGE_FIELD@, %r10d
+    movl %r10d, %r9d
+    subl $@RANGE_ONE@, %r9d
+    cmovbl %r10d, %r9d
+    cmpl $@RANGE_FIELD@, %r10d
+    cmovel %r10d, %r9d
+    movl %edi, %r10d
+    andl $@RANGE_FIELD@, %r10d
+    cmpl %r10d, %r9d
+    cmovbl %r10d, %r9d
+    orl %r9d, %r11d
+    andl $@HEIGHT_FIELD@, %edi
+    andl $@HEIGHT_FIELD@, %esi
+    cmpl %esi, %edi
+    cmovbl %esi, %edi
+    addl $@HEIGHT_ONE@, %edi
+    movl $@HEIGHT_FIELD@, %r9d
+    cmpl %r9d, %edi
+    cmoval %r9d, %edi
+    orl %edi, %r11d
+    orl $@E_LAM@, %r11d
+    movq @S_TLAM_COUNT@(%r14), %r9
+    cmpq @S_TLAM_LIMIT@(%r14), %r9
+    jae cl_exhausted
+    movq @S_ARENA_TOP@(%r14), %rcx
+    leaq @NW_BIN@(%rcx), %r10
+    cmpq @S_ARENA_LIMIT@(%r14), %r10
+    ja cl_exhausted
+    addq $1, %r9
+    movq %r9, @S_TLAM_COUNT@(%r14)
+    movq %r10, @S_ARENA_TOP@(%r14)
+    movl %ecx, (%r8,%rax)
+    movl %r11d, @OFF_HDR@(%r15,%rcx,4)
+    movl %edx, @OFF_B1@(%r15,%rcx,4)
+    shrq $32, %rdx
+    movl %edx, @OFF_B2@(%r15,%rcx,4)
+    movl %ecx, %eax
+    retq
+.size st_mk_lam, .-st_mk_lam

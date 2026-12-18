@@ -1,0 +1,70 @@
+# @function ib_ann_eq
+
+.text
+.globl ib_ann_eq
+.type ib_ann_eq, @function
+ib_ann_eq:
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movl %edi, %ebx
+    movl %esi, %ebp
+ib_ann_eq__top:
+    movl %ebx, %edi
+    movl %ebp, %esi
+    callq ib_lvl_eq
+    testl %eax, %eax
+    jne ib_ann_eq__yes
+    cmpb $@E_APP@, (%r15,%rbp,4)
+    jne ib_ann_eq__no
+    movl @OFF_B1@(%r15,%rbp,4), %eax
+    cmpb $@E_APP@, (%r15,%rax,4)
+    je ib_ann_eq__two
+    cmpb $@E_CONST@, (%r15,%rax,4)
+    jne ib_ann_eq__no
+    movl @OFF_W1_HI@(%r15,%rax,4), %ecx
+    cmpq $1, @OFF_W1@(%r15,%rcx,4)
+    jne ib_ann_eq__no
+    movl @OFF_W1@(%r15,%rax,4), %edi
+    cmpl @BI_N_OUT_PARAM@(%r14), %edi
+    je ib_ann_eq__one
+    cmpl @BI_N_SEMI_OUT_PARAM@(%r14), %edi
+    jne ib_ann_eq__no
+ib_ann_eq__one:
+    movl $1, %esi
+    callq ib_ann_ident
+    testl %eax, %eax
+    je ib_ann_eq__no
+    movl @OFF_B2@(%r15,%rbp,4), %ebp
+    jmp ib_ann_eq__top
+ib_ann_eq__two:
+    movl @OFF_B1@(%r15,%rax,4), %edx
+    cmpb $@E_CONST@, (%r15,%rdx,4)
+    jne ib_ann_eq__no
+    movl @OFF_W1_HI@(%r15,%rdx,4), %ecx
+    cmpq $1, @OFF_W1@(%r15,%rcx,4)
+    jne ib_ann_eq__no
+    movl @OFF_W1@(%r15,%rdx,4), %edi
+    cmpl @BI_N_OPT_PARAM@(%r14), %edi
+    je ib_ann_eq__two_ok
+    cmpl @BI_N_AUTO_PARAM@(%r14), %edi
+    jne ib_ann_eq__no
+ib_ann_eq__two_ok:
+    movl $2, %esi
+    callq ib_ann_ident
+    testl %eax, %eax
+    je ib_ann_eq__no
+    movl @OFF_B1@(%r15,%rbp,4), %eax
+    movl @OFF_B2@(%r15,%rax,4), %ebp
+    jmp ib_ann_eq__top
+ib_ann_eq__yes:
+    movl $1, %eax
+    jmp ib_ann_eq__ret
+ib_ann_eq__no:
+    xorl %eax, %eax
+ib_ann_eq__ret:
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_ann_eq, .-ib_ann_eq

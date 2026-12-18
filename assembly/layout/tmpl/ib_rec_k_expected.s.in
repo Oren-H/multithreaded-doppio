@@ -1,0 +1,47 @@
+# @function ib_rec_k_expected ib_block_nested_bit
+
+.text
+.globl ib_rec_k_expected
+.type ib_rec_k_expected, @function
+ib_rec_k_expected:
+    cmpl $@TMAJ_NONE@, @TMAJ_MEMBER@(%rsi)
+    je ib_rec_k_expected__no
+    cmpl $1, @TMAJ_NCTORS@(%rsi)
+    jne ib_rec_k_expected__no
+    movq @TMAJ_CTORS@(%rsi), %rax
+    cmpl $0, @CS_NF@(%rax)
+    jne ib_rec_k_expected__no
+    subq $8, %rsp
+    xorl %esi, %esi
+    callq ib_flags_at
+    addq $8, %rsp
+    andl $@CIF_K@, %eax
+    je ib_rec_k_expected__no
+    movl $1, %eax
+    retq
+ib_rec_k_expected__no:
+    xorl %eax, %eax
+    retq
+.size ib_rec_k_expected, .-ib_rec_k_expected
+.globl ib_block_nested_bit
+.type ib_block_nested_bit, @function
+ib_block_nested_bit:
+    movl $1, %eax
+    testl %esi, %esi
+    je ib_block_nested_bit__ret
+    movl @SH_K@(%rdi), %r8d
+    movl @SH_NR@(%rdi), %edx
+    movq @SH_RECS@(%rdi), %rcx
+ib_block_nested_bit__loop:
+    testq %rdx, %rdx
+    je ib_block_nested_bit__no
+    cmpl %r8d, @RS_TGT@(%rcx)
+    jae ib_block_nested_bit__ret
+    addq $@RS_BYTES@, %rcx
+    subq $1, %rdx
+    jmp ib_block_nested_bit__loop
+ib_block_nested_bit__no:
+    xorl %eax, %eax
+ib_block_nested_bit__ret:
+    retq
+.size ib_block_nested_bit, .-ib_block_nested_bit

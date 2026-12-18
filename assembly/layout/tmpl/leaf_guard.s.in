@@ -1,0 +1,169 @@
+# @function leaf_guard leaf_go
+
+.text
+.globl leaf_guard
+.type leaf_guard, @function
+leaf_guard:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    jne leaf_guard__walk
+    movl $1, %eax
+    retq
+leaf_guard__walk:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rsp, %rax
+    subq @S_STACK_LIMIT@(%r14), %rax
+    jb cl_exhausted
+leaf_guard__room:
+    cmpq $@LEAF_FRAME@, %rax
+    jb cl_exhausted
+    subq $@LEAF_FRAME@, %rsp
+    movl %edi, %ebp
+    movl %esi, %ebx
+    movq $0, @LEAF_C@(%rsp)
+    movq $0, @LEAF_MODE@(%rsp)
+    movq $0, @LEAF_FOUND@(%rsp)
+    addl $1, @S_WALK_GEN@(%r14)
+    jb leaf_guard__wrap1
+leaf_guard__run1:
+    movl %ebp, %edi
+    movq %rsp, %rsi
+    callq leaf_go
+    movq $1, @LEAF_MODE@(%rsp)
+    addl $1, @S_WALK_GEN@(%r14)
+    jb leaf_guard__wrap2
+leaf_guard__run2:
+    movl %ebx, %edi
+    movq %rsp, %rsi
+    callq leaf_go
+    xorl %eax, %eax
+    movq @LEAF_FOUND@(%rsp), %rcx
+    cmpq @LEAF_C@(%rsp), %rcx
+    sete %al
+    addq $@LEAF_FRAME@, %rsp
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+leaf_guard__wrap1:
+    callq walk_wrap
+    jmp leaf_guard__run1
+leaf_guard__wrap2:
+    callq walk_wrap
+    jmp leaf_guard__run2
+.size leaf_guard, .-leaf_guard
+.globl leaf_go
+.type leaf_go, @function
+leaf_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    movl %edi, %edi
+    movl @OFF_HDR@(%r15,%rdi,4), %eax
+    testl $@F_FVAR@, %eax
+    je leaf_go__ret
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdi, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq @S_WALK_BASE@(%r14), %rcx
+    addq $@WM_OFF_LEAF@, %rcx
+    movl @S_WALK_GEN@(%r14), %edx
+    cmpq %rdi, @WM_SLOT_KEY@(%rcx)
+    jne leaf_go__enter
+    cmpl %edx, @WM_SLOT_GEN@(%rcx)
+    je leaf_go__ret
+leaf_go__enter:
+    movq %rdi, @WM_SLOT_KEY@(%rcx)
+    movl %edx, @WM_SLOT_GEN@(%rcx)
+    movl $1, @WM_SLOT_RES@(%rcx)
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    cmpb $@E_APP@, %al
+    je leaf_go__two
+    cmpb $@E_LAM@, %al
+    je leaf_go__two
+    cmpb $@E_PI@, %al
+    je leaf_go__two
+    cmpb $@E_FVAR@, %al
+    je leaf_go__fvar
+    cmpb $@E_LET@, %al
+    je leaf_go__let
+    cmpb $@E_PROJ@, %al
+    je leaf_go__proj
+    jmp leaf_go__out
+leaf_go__two:
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+    jmp leaf_go__out
+leaf_go__let:
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+    movl @OFF_W3@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+    jmp leaf_go__out
+leaf_go__proj:
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+    jmp leaf_go__out
+leaf_go__fvar:
+    movq @LEAF_C@(%rbp), %r8
+    cmpq $0, @LEAF_MODE@(%rbp)
+    jne leaf_go__mark
+    xorl %ecx, %ecx
+leaf_go__scan0:
+    cmpq %r8, %rcx
+    je leaf_go__append
+    cmpl %ebx, (%rbp,%rcx,4)
+    je leaf_go__type
+    addq $1, %rcx
+    jmp leaf_go__scan0
+leaf_go__append:
+    cmpq $@LEAF_CAP@, %r8
+    je cl_exhausted
+    movl %ebx, (%rbp,%r8,4)
+    addq $1, %r8
+    movq %r8, @LEAF_C@(%rbp)
+    jmp leaf_go__type
+leaf_go__mark:
+    movq @LEAF_FOUND@(%rbp), %rcx
+    movq %rcx, %r9
+leaf_go__scan1:
+    cmpq %r8, %rcx
+    je leaf_go__type
+    cmpl %ebx, (%rbp,%rcx,4)
+    je leaf_go__hit
+    addq $1, %rcx
+    jmp leaf_go__scan1
+leaf_go__hit:
+    movl (%rbp,%r9,4), %edx
+    movl %edx, (%rbp,%rcx,4)
+    movl %ebx, (%rbp,%r9,4)
+    addq $1, %r9
+    movq %r9, @LEAF_FOUND@(%rbp)
+leaf_go__type:
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    movq %rbp, %rsi
+    callq leaf_go
+leaf_go__out:
+    popq %r12
+    popq %rbp
+    popq %rbx
+leaf_go__ret:
+    retq
+.size leaf_go, .-leaf_go

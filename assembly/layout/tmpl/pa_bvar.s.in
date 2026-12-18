@@ -1,0 +1,22 @@
+# @function pa_bvar
+
+        .text
+        .globl  pa_bvar
+        .type   pa_bvar, @function
+pa_bvar:
+        movq    @S_NEXPRS@(%r14), %rax
+        cmpq    %rax, %rdi
+        jne     cl_decline
+        cmpq    @S_IDMAP_CAP@(%r14), %rdi
+        jae     cl_decline
+        movq    %rsi, %rdi
+        subq    $8, %rsp
+        callq   st_mk_bvar
+        addq    $8, %rsp
+        movq    @S_NEXPRS@(%r14), %rcx
+        movq    @S_EMAP_BASE@(%r14), %rdx
+        movl    %eax, (%rdx,%rcx,4)
+        addq    $1, %rcx
+        movq    %rcx, @S_NEXPRS@(%r14)
+        retq
+        .size   pa_bvar, .-pa_bvar

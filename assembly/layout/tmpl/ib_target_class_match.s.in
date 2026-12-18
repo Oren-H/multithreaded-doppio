@@ -1,0 +1,61 @@
+# @function ib_target_class_match
+
+.text
+.globl ib_target_class_match
+.type ib_target_class_match, @function
+ib_target_class_match:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $40, %rsp
+    movq %rdi, %rbx
+    movq %rdx, %rbp
+    movq %rsi, 0(%rsp)
+    movq %r8, 8(%rsp)
+    movq %r9, 16(%rsp)
+    movl @TMAJ_LVLS@(%rbp), %edi
+    movl %ecx, %esi
+    callq lvl_equiv_list
+    cmpl $1, %eax
+    jne ib_target_class_match__false
+    movq @S_IB_TOP@(%r14), %rax
+    movq %rax, 24(%rsp)
+    movl @SH_K@(%rbx), %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, 32(%rsp)
+    xorl %r12d, %r12d
+ib_target_class_match__holes:
+    movl @SH_K@(%rbx), %eax
+    cmpq %rax, %r12
+    je ib_target_class_match__pd
+    movl @TMAJ_NPFVS@(%rbp), %edi
+    addq %r12, %rdi
+    movq 0(%rsp), %rax
+    movl 0(%rax,%r12,4), %esi
+    callq st_mk_fvar
+    movq 32(%rsp), %rcx
+    movl %eax, 0(%rcx,%r12,4)
+    addq $1, %r12
+    jmp ib_target_class_match__holes
+ib_target_class_match__pd:
+    movq %rbx, %rdi
+    movq 32(%rsp), %rsi
+    movq %rbp, %rdx
+    movq 8(%rsp), %rcx
+    movq 16(%rsp), %r8
+    callq ib_target_params_defeq
+    movq 24(%rsp), %rcx
+    movq %rcx, @S_IB_TOP@(%r14)
+    jmp ib_target_class_match__ret
+ib_target_class_match__false:
+    xorl %eax, %eax
+ib_target_class_match__ret:
+    addq $40, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_target_class_match, .-ib_target_class_match

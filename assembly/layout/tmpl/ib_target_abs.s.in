@@ -1,0 +1,168 @@
+# @function ib_target_abs ib_target_abs_go
+
+.text
+.globl ib_target_abs
+.type ib_target_abs, @function
+ib_target_abs:
+    pushq %r13
+    subq $48, %rsp
+    movq @SH_MEMBERS@(%rsi), %rax
+    addq $@MS_NAME@, %rax
+    movq %rax, 0(%rsp)
+    movl @SH_K@(%rsi), %eax
+    movq %rax, 8(%rsp)
+    movl @SH_LVLS@(%rsi), %eax
+    movq %rax, 16(%rsp)
+    movq %rdx, 24(%rsp)
+    movq %rcx, 32(%rsp)
+    addl $1, @S_WALK_GEN@(%r14)
+    jb ib_target_abs__wrap
+ib_target_abs__run:
+    movq %rsp, %r13
+    callq ib_target_abs_go
+    addq $48, %rsp
+    popq %r13
+    retq
+ib_target_abs__wrap:
+    callq walk_wrap
+    jmp ib_target_abs__run
+.size ib_target_abs, .-ib_target_abs
+.globl ib_target_abs_go
+.type ib_target_abs_go, @function
+ib_target_abs_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    je ib_target_abs_go__memo
+    cmpl $@E_CONST@, %eax
+    je ib_target_abs_go__const
+    cmpl $@E_LAM@, %eax
+    je ib_target_abs_go__memo
+    cmpl $@E_PI@, %eax
+    je ib_target_abs_go__memo
+    cmpl $@E_LET@, %eax
+    je ib_target_abs_go__memo
+    cmpl $@E_PROJ@, %eax
+    je ib_target_abs_go__memo
+    movl %edi, %eax
+    retq
+ib_target_abs_go__const:
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edx
+    cmpq 16(%r13), %rdx
+    jne ib_target_abs_go__keep
+    movl @OFF_W1@(%r15,%rdi,4), %edx
+    movq 0(%r13), %rcx
+    xorl %r8d, %r8d
+ib_target_abs_go__name:
+    cmpq 8(%r13), %r8
+    je ib_target_abs_go__keep
+    cmpl 0(%rcx), %edx
+    je ib_target_abs_go__found
+    addq $@MS_BYTES@, %rcx
+    addq $1, %r8
+    jmp ib_target_abs_go__name
+ib_target_abs_go__found:
+    cmpq 32(%r13), %r8
+    jae ib_target_abs_go__keep
+    movq 24(%r13), %rcx
+    movl 0(%rcx,%r8,4), %eax
+    retq
+ib_target_abs_go__keep:
+    movl %edi, %eax
+    retq
+ib_target_abs_go__memo:
+    movl %edi, %edx
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdx, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq @S_WALK_BASE@(%r14), %rcx
+    addq $@WM_OFF_TABS@, %rcx
+    cmpq %rdx, @WM_SLOT_KEY@(%rcx)
+    jne ib_target_abs_go__miss
+    movl @S_WALK_GEN@(%r14), %r9d
+    cmpl %r9d, @WM_SLOT_GEN@(%rcx)
+    jne ib_target_abs_go__miss
+    movl @WM_SLOT_RES@(%rcx), %eax
+    retq
+ib_target_abs_go__miss:
+    pushq %rdx
+    pushq %rcx
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movl %edi, %ebx
+    cmpl $@E_APP@, %eax
+    je ib_target_abs_go__app
+    cmpl $@E_LAM@, %eax
+    je ib_target_abs_go__lam
+    cmpl $@E_PI@, %eax
+    je ib_target_abs_go__pi
+    cmpl $@E_LET@, %eax
+    je ib_target_abs_go__let
+ib_target_abs_go__proj:
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    movq @OFF_W3@(%r15,%rbx,4), %rsi
+    movl %eax, %edx
+    callq st_mk_proj
+    jmp ib_target_abs_go__out
+ib_target_abs_go__app:
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %eax, %r12d
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %r12d, %edi
+    movl %eax, %esi
+    callq st_mk_app
+    jmp ib_target_abs_go__out
+ib_target_abs_go__lam:
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %eax, %r12d
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %r12d, %edi
+    movl %eax, %esi
+    callq st_mk_lam
+    jmp ib_target_abs_go__out
+ib_target_abs_go__pi:
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %eax, %r12d
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %r12d, %edi
+    movl %eax, %esi
+    callq st_mk_pi
+    jmp ib_target_abs_go__out
+ib_target_abs_go__let:
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %eax, %r12d
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    shlq $32, %rax
+    orq %rax, %r12
+    movl @OFF_W3@(%r15,%rbx,4), %edi
+    callq ib_target_abs_go
+    movl %eax, %edx
+    movl %r12d, %edi
+    movq %r12, %rsi
+    shrq $32, %rsi
+    callq st_mk_let
+ib_target_abs_go__out:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, @WM_SLOT_KEY@(%rcx)
+    movl @S_WALK_GEN@(%r14), %r9d
+    movl %r9d, @WM_SLOT_GEN@(%rcx)
+    movl %eax, @WM_SLOT_RES@(%rcx)
+    retq
+.size ib_target_abs_go, .-ib_target_abs_go

@@ -1,0 +1,100 @@
+# @function cap_zero_words cap_zero_side
+
+.text
+.globl cap_zero_words
+.type cap_zero_words, @function
+cap_zero_words:
+    xorl %ecx, %ecx
+    xorl %eax, %eax
+cap_zero_words__loop:
+    movq %rcx, (%rdi,%rax)
+    movq %rcx, 8(%rdi,%rax)
+    movq %rcx, 16(%rdi,%rax)
+    movq %rcx, 24(%rdi,%rax)
+    movq %rcx, 32(%rdi,%rax)
+    movq %rcx, 40(%rdi,%rax)
+    movq %rcx, 48(%rdi,%rax)
+    movq %rcx, 56(%rdi,%rax)
+    addq $64, %rax
+    cmpq %rsi, %rax
+    jne cap_zero_words__loop
+    retq
+.size cap_zero_words, .-cap_zero_words
+.globl cap_zero_side
+.type cap_zero_side, @function
+cap_zero_side:
+    subq $8, %rsp
+    movq @S_XMAP_BASE@(%r14), %rdi
+    movq @S_XMAP_MASK@(%r14), %rsi
+    shrq $@EL_LG_GEN@, %rsi
+    addq $1, %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    callq cap_zero_words
+    movq @S_XREC_BASE@(%r14), %rdi
+    movq @S_XREC_LIMIT@(%r14), %rsi
+    shlq $@XR_SHIFT@, %rsi
+    callq cap_zero_words
+    movq @S_PAIR_BASE@(%r14), %rdi
+    movq @S_PAIR_MASK@(%r14), %rsi
+    shrq $@EL_LG_PAIR@, %rsi
+    addq $1, %rsi
+    shlq $@EL_LG_PAIR@, %rsi
+    callq cap_zero_words
+    movq @S_RULET_BASE@(%r14), %rdi
+    movq @S_RULET_MASK@(%r14), %rsi
+    shrq $@EL_LG_SIDE@, %rsi
+    addq $1, %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    callq cap_zero_words
+    movq @S_LEQV_BASE@(%r14), %rdi
+    movq @S_LEQV_MASK@(%r14), %rsi
+    shrq $@EL_LG_SIDE@, %rsi
+    addq $1, %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    callq cap_zero_words
+    movq @S_INST_BASE@(%r14), %rdi
+    movq @S_INST_MASK@(%r14), %rsi
+    shrq $@EL_LG_SIDE@, %rsi
+    addq $1, %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    callq cap_zero_words
+
+    movq @S_LOCAL_BASE@(%r14), %rdi
+    movq @S_LOCAL_MASK@(%r14), %rsi
+    shrq $@EL_LG_PAIR@, %rsi
+    addq $1, %rsi
+    shlq $@EL_LG_PAIR@, %rsi
+    callq cap_zero_words
+    movq @S_LBV_BASE@(%r14), %rdi
+    movl $@C_LBV_BYTES@, %esi
+    callq cap_zero_words
+
+    movq @S_T2M_BASE@(%r14), %rdi
+    movq @S_T2M_MASK@(%r14), %rsi
+    addq $@XM_SLOT_BYTES@, %rsi
+    callq cap_zero_words
+
+    movq @S_T1M_BASE@(%r14), %rdi
+    movq @S_T1M_MASK@(%r14), %rsi
+    addq $@XM_SLOT_BYTES@, %rsi
+    callq cap_zero_words
+    movq $0, @S_T1M_COUNT@(%r14)
+    movq $1, @S_XREC_TOP@(%r14)
+    movq $0, @S_XMAP_COUNT@(%r14)
+    movq $0, @S_T2M_COUNT@(%r14)
+    addl $1, @S_WALK_GEN@(%r14)
+    jb cap_zero_side__wrap
+cap_zero_side__pins:
+    movq $0, @S_PN_N@(%r14)
+    movq $0, @S_PN_NEXT@(%r14)
+    movq @S_SCR_BASE@(%r14), %rax
+    movq %rax, @S_ARENA_TOP@(%r14)
+    movq @S_ARENA_END@(%r14), %rax
+    movq %rax, @S_ARENA_LIMIT@(%r14)
+    addq $1, @S_FLUSH_N@(%r14)
+    addq $8, %rsp
+    retq
+cap_zero_side__wrap:
+    callq walk_wrap
+    jmp cap_zero_side__pins
+.size cap_zero_side, .-cap_zero_side

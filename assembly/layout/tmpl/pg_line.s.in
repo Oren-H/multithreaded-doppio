@@ -1,0 +1,1063 @@
+# @function pg_line
+
+        .text
+        .globl  pg_line
+        .type   pg_line, @function
+pg_line:
+        pushq   %rbx
+        pushq   %rbp
+        pushq   %r12
+        pushq   %r13
+        subq    $40, %rsp
+        movq    %rdi, %rbx
+        movl    %esi, %r12d
+        andl    $1, %r12d
+        shll    $8, %r12d
+        leaq    @S_LREC@(%r14), %rsi
+        xorl    %eax, %eax
+        movq    %rax, @LR_KIND@(%rsi)
+        movq    %rax, @LR_INDEX@(%rsi)
+        movq    %rax, @LR_F0@(%rsi)
+        movq    %rax, @LR_F1@(%rsi)
+        movq    %rax, @LR_F2@(%rsi)
+        movq    %rax, @LR_F3@(%rsi)
+        movq    %rax, @LR_F4@(%rsi)
+        movq    %rax, @LR_F5@(%rsi)
+        movq    %rax, @LR_F6@(%rsi)
+        movq    %rax, @LR_F7@(%rsi)
+        movq    %rax, @LR_F8@(%rsi)
+        movq    %rax, @LR_F9@(%rsi)
+        movq    @S_LIST_BASE@(%r14), %rax
+        movq    %rax, @S_LIST_TOP@(%r14)
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        cmpb    $123, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+pg_line__member:
+        movq    %rbx, %rdi
+        leaq    pg_line__keys(%rip), %rsi
+        movl    $26, %edx
+        callq   pi_key
+        movq    %rdx, %rbx
+        shlq    $5, %rax
+        leaq    pg_line__keys(%rip), %rbp
+        addq    %rax, %rbp
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        cmpb    $58, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        movl    16(%rbp), %eax
+        movl    20(%rbp), %ecx
+        cmpl    $1, %eax
+        jne     pg_line__payload
+        testl   $3, %r12d
+        jne     cl_exhausted
+        orl     %ecx, %r12d
+        movq    %rbx, %rdi
+        callq   ps_nat
+        leaq    @S_LREC@(%r14), %rsi
+        movq    %rax, @LR_INDEX@(%rsi)
+        jmp     pg_line__rdx
+pg_line__payload:
+        leaq    @S_LREC@(%r14), %rsi
+        cmpq    $0, @LR_KIND@(%rsi)
+        jne     cl_exhausted
+        movq    %rcx, @LR_KIND@(%rsi)
+        movq    %rbx, %rdi
+        cmpl    $4, %eax
+        je      pg_line__obj
+        cmpl    $2, %eax
+        je      pg_line__nat
+        cmpl    $3, %eax
+        je      pg_line__pair
+        cmpl    $5, %eax
+        je      pg_line__qnat
+        cmpl    $6, %eax
+        je      pg_line__strv
+        cmpl    $7, %eax
+        je      pg_line__ind
+        cmpb    $123, (%rdi)
+        jne     cl_exhausted
+        callq   pg_meta
+        jmp     pg_line__rdx
+pg_line__ind:
+        callq   pg_ind
+        jmp     pg_line__rdx
+pg_line__nat:
+        callq   ps_nat
+        leaq    @S_LREC@(%r14), %rsi
+        movq    %rax, @LR_F0@(%rsi)
+        jmp     pg_line__rdx
+pg_line__pair:
+        movq    %rsp, %rsi
+        callq   pi_natlist
+        cmpq    $2, 8(%rsp)
+        jne     cl_exhausted
+        movq    (%rsp), %rax
+        leaq    @S_LREC@(%r14), %rsi
+        movq    (%rax), %rcx
+        movq    %rcx, @LR_F0@(%rsi)
+        movq    8(%rax), %rcx
+        movq    %rcx, @LR_F1@(%rsi)
+        movq    %rax, @S_LIST_TOP@(%r14)
+        jmp     pg_line__rdx
+pg_line__qnat:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        leaq    @S_LREC@(%r14), %rsi
+        addq    $@LR_F0@, %rsi
+        callq   ps_str
+        testq   %rax, %rax
+        je      cl_exhausted
+        leaq    @S_LREC@(%r14), %rsi
+        movq    @LR_F0@(%rsi), %rcx
+pg_line__qdig:
+        movzbl  (%rcx), %r8d
+        subl    $48, %r8d
+        cmpl    $9, %r8d
+        ja      cl_exhausted
+        addq    $1, %rcx
+        subq    $1, %rax
+        jne     pg_line__qdig
+        jmp     pg_line__rdx
+pg_line__strv:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        leaq    @S_LREC@(%r14), %rsi
+        addq    $@LR_F0@, %rsi
+        callq   ps_str
+pg_line__rdx:
+        movq    %rdx, %rbx
+pg_line__after:
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        cmpb    $44, (%rbx)
+        jne     pg_line__end
+        leaq    1(%rbx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        jmp     pg_line__member
+pg_line__obj:
+        movl    24(%rbp), %eax
+        leaq    pg_line__desc(%rip), %rbp
+        addq    %rax, %rbp
+        cmpb    $123, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        xorl    %r13d, %r13d
+pg_line__omem:
+        movq    %rbx, %rdi
+        leaq    16(%rbp), %rsi
+        movl    (%rbp), %edx
+        callq   pi_key
+        movq    %rdx, %rbx
+        shlq    $5, %rax
+        leaq    16(%rbp,%rax), %rax
+        movq    %rax, 16(%rsp)
+        movl    16(%rax), %ecx
+        testl   %ecx, %r13d
+        jne     cl_exhausted
+        orl     %ecx, %r13d
+        movq    %rbx, %rdi
+        callq   ps_skip_ws
+        cmpb    $58, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rdi
+        movq    16(%rsp), %rax
+        movl    24(%rax), %esi
+        leaq    @S_LREC@(%r14), %rcx
+        addq    %rcx, %rsi
+        movl    20(%rax), %eax
+        cmpl    $1, %eax
+        je      pg_line__onat
+        cmpl    $2, %eax
+        je      pg_line__obool
+        cmpl    $3, %eax
+        je      pg_line__olist
+        cmpl    $4, %eax
+        je      pg_line__ostr
+        cmpl    $5, %eax
+        je      pg_line__obinfo
+        cmpl    $6, %eax
+        je      pg_line__ohints
+        movq    %rsp, %rsi
+        callq   pi_natlist
+        movq    (%rsp), %rax
+        movq    %rax, @S_LIST_TOP@(%r14)
+        jmp     pg_line__oafter
+pg_line__onat:
+        callq   ps_nat
+        jmp     pg_line__ostore
+pg_line__obool:
+        callq   pi_bool
+        jmp     pg_line__ostore
+pg_line__obinfo:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        movq    %rdi, %rbx
+        addq    $1, %rdi
+        movq    %rsp, %rsi
+        callq   ps_str
+        movq    %rbx, %rdi
+        leaq    pg_line__binfo(%rip), %rsi
+        movl    $4, %edx
+        callq   pi_key
+pg_line__ostore:
+        movq    16(%rsp), %rcx
+        movl    24(%rcx), %ecx
+        leaq    @S_LREC@(%r14), %rsi
+        movq    %rax, (%rsi,%rcx)
+        jmp     pg_line__oafter
+pg_line__olist:
+        callq   pi_natlist
+        jmp     pg_line__oafter
+pg_line__ostr:
+        cmpb    $34, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        movq    %rdi, 24(%rsp)
+        callq   ps_str
+        jmp     pg_line__oafter
+pg_line__ohints:
+        cmpb    $34, (%rdi)
+        jne     pg_line__ohobj
+        movq    %rdi, %rbx
+        addq    $1, %rdi
+        movq    %rsp, %rsi
+        callq   ps_str
+        movq    %rbx, %rdi
+        leaq    pg_line__hstr(%rip), %rsi
+        movl    $2, %edx
+        callq   pi_key
+        leaq    @S_LREC@(%r14), %rsi
+        movq    %rax, @LR_F5@(%rsi)
+        jmp     pg_line__oafter
+pg_line__ohobj:
+        cmpb    $123, (%rdi)
+        jne     cl_exhausted
+        addq    $1, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rdi
+        leaq    pg_line__hreg(%rip), %rsi
+        movl    $1, %edx
+        callq   pi_key
+        movq    %rdx, %rdi
+        callq   ps_skip_ws
+        cmpb    $58, (%rdx)
+        jne     cl_exhausted
+        leaq    1(%rdx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rdi
+        callq   ps_nat
+        leaq    @S_LREC@(%r14), %rsi
+        movq    $2, @LR_F5@(%rsi)
+        movq    %rax, @LR_F6@(%rsi)
+        movq    %rdx, %rdi
+        callq   ps_skip_ws
+        cmpb    $125, (%rdx)
+        jne     cl_exhausted
+        addq    $1, %rdx
+pg_line__oafter:
+        movq    %rdx, %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        cmpb    $44, (%rbx)
+        jne     pg_line__oend
+        leaq    1(%rbx), %rdi
+        callq   ps_skip_ws
+        movq    %rdx, %rbx
+        jmp     pg_line__omem
+pg_line__oend:
+        cmpb    $125, (%rbx)
+        jne     cl_exhausted
+        movl    4(%rbp), %ecx
+        movl    %r13d, %eax
+        andl    %ecx, %eax
+        cmpl    %ecx, %eax
+        jne     cl_exhausted
+        addq    $1, %rbx
+        leaq    @S_LREC@(%r14), %rsi
+        cmpq    $@LK_DEF@, @LR_KIND@(%rsi)
+        jne     pg_line__after
+        testl   $2, %r13d
+        jne     pg_line__redo
+        movq    $2, @LR_F5@(%rsi)
+        jmp     pg_line__after
+pg_line__redo:
+        movq    24(%rsp), %rdi
+        addq    $@LR_F7@, %rsi
+        callq   ps_str
+        jmp     pg_line__after
+pg_line__end:
+        cmpb    $125, (%rbx)
+        jne     cl_exhausted
+        leaq    @S_LREC@(%r14), %rsi
+        movq    @LR_KIND@(%rsi), %rax
+        testq   %rax, %rax
+        je      cl_exhausted
+        movl    $1, %ecx
+        cmpq    $@LK_LVL_SUCC@, %rax
+        jb      pg_line__class
+        movl    $2, %ecx
+        cmpq    $@LK_E_BVAR@, %rax
+        jb      pg_line__class
+        movl    $3, %ecx
+        cmpq    $@LK_AXIOM@, %rax
+        jb      pg_line__class
+        xorl    %ecx, %ecx
+pg_line__class:
+        movl    %r12d, %edx
+        andl    $3, %edx
+        cmpl    %ecx, %edx
+        jne     cl_exhausted
+        leaq    1(%rbx), %rdi
+        callq   ps_skip_ws
+        cmpb    $10, (%rdx)
+        jne     cl_exhausted
+        addq    $1, %rdx
+        movq    %rdx, 16(%rsp)
+        leaq    @S_LREC@(%r14), %rsi
+        movq    @LR_KIND@(%rsi), %rax
+        cmpq    $@LK_HEADER@, %rax
+        je      pg_line__hdr
+        testl   $256, %r12d
+        jne     cl_exhausted
+        cmpq    $@LK_AXIOM@, %rax
+        jb      pg_line__expr
+        movq    %rsi, %rdi
+        cmpq    $@LK_IND@, %rax
+        je      pg_line__aind
+        callq   pa_decl
+        jmp     pg_line__ret
+pg_line__aind:
+        callq   pa_ind
+        jmp     pg_line__ret
+pg_line__expr:
+        movq    @LR_INDEX@(%rsi), %rdi
+        movq    @LR_F1@(%rsi), %rdx
+        movq    @LR_F2@(%rsi), %rcx
+        movq    @LR_F3@(%rsi), %r8
+        movq    @LR_F4@(%rsi), %r9
+        movq    @LR_F0@(%rsi), %rsi
+        cmpq    $@LK_E_APP@, %rax
+        je      pg_line__a_app
+        cmpq    $@LK_E_PI@, %rax
+        je      pg_line__a_pi
+        cmpq    $@LK_E_LAM@, %rax
+        je      pg_line__a_lam
+        cmpq    $@LK_E_CONST@, %rax
+        je      pg_line__a_const
+        cmpq    $@LK_NAME_STR@, %rax
+        je      pg_line__a_nstr
+        cmpq    $@LK_NAME_NUM@, %rax
+        je      pg_line__a_nnum
+        cmpq    $@LK_LVL_SUCC@, %rax
+        je      pg_line__a_lsucc
+        cmpq    $@LK_LVL_MAX@, %rax
+        je      pg_line__a_lmax
+        cmpq    $@LK_LVL_IMAX@, %rax
+        je      pg_line__a_limax
+        cmpq    $@LK_LVL_PARAM@, %rax
+        je      pg_line__a_lparam
+        cmpq    $@LK_E_BVAR@, %rax
+        je      pg_line__a_bvar
+        cmpq    $@LK_E_SORT@, %rax
+        je      pg_line__a_sort
+        cmpq    $@LK_E_LET@, %rax
+        je      pg_line__a_let
+        cmpq    $@LK_E_PROJ@, %rax
+        je      pg_line__a_proj
+        cmpq    $@LK_E_NATVAL@, %rax
+        je      pg_line__a_natval
+        callq   pa_strval
+        jmp     pg_line__ret
+pg_line__a_app:
+        callq   pa_app
+        jmp     pg_line__ret
+pg_line__a_pi:
+        callq   pa_pi
+        jmp     pg_line__ret
+pg_line__a_lam:
+        callq   pa_lam
+        jmp     pg_line__ret
+pg_line__a_const:
+        callq   pa_const
+        jmp     pg_line__ret
+pg_line__a_nstr:
+        callq   pa_nstr
+        jmp     pg_line__ret
+pg_line__a_nnum:
+        callq   pa_nnum
+        jmp     pg_line__ret
+pg_line__a_lsucc:
+        callq   pa_lsucc
+        jmp     pg_line__ret
+pg_line__a_lmax:
+        callq   pa_lmax
+        jmp     pg_line__ret
+pg_line__a_limax:
+        callq   pa_limax
+        jmp     pg_line__ret
+pg_line__a_lparam:
+        callq   pa_lparam
+        jmp     pg_line__ret
+pg_line__a_bvar:
+        callq   pa_bvar
+        jmp     pg_line__ret
+pg_line__a_sort:
+        callq   pa_sort
+        jmp     pg_line__ret
+pg_line__a_let:
+        callq   pa_let
+        jmp     pg_line__ret
+pg_line__a_proj:
+        callq   pa_proj
+        jmp     pg_line__ret
+pg_line__a_natval:
+        callq   pa_natval
+        jmp     pg_line__ret
+pg_line__hdr:
+        testl   $256, %r12d
+        je      cl_exhausted
+pg_line__ret:
+        movq    16(%rsp), %rdx
+        addq    $40, %rsp
+        popq    %r13
+        popq    %r12
+        popq    %rbp
+        popq    %rbx
+        retq
+        .size   pg_line, .-pg_line
+        .section .rodata
+        .p2align 3
+        .type   pg_line__keys, @object
+pg_line__keys:
+
+        .quad   0x696e
+        .quad   0x200000000000000
+        .long   1
+        .long   1
+        .long   0
+        .long   0
+
+        .quad   0x696c
+        .quad   0x200000000000000
+        .long   1
+        .long   2
+        .long   0
+        .long   0
+
+        .quad   0x6965
+        .quad   0x200000000000000
+        .long   1
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x62766172
+        .quad   0x400000000000000
+        .long   2
+        .long   @LK_E_BVAR@
+        .long   0
+        .long   0
+
+        .quad   0x736f7274
+        .quad   0x400000000000000
+        .long   2
+        .long   @LK_E_SORT@
+        .long   0
+        .long   0
+
+        .quad   0x73756363
+        .quad   0x400000000000000
+        .long   2
+        .long   @LK_LVL_SUCC@
+        .long   0
+        .long   0
+
+        .quad   0x706172616d
+        .quad   0x500000000000000
+        .long   2
+        .long   @LK_LVL_PARAM@
+        .long   0
+        .long   0
+
+        .quad   0x6d6178
+        .quad   0x300000000000000
+        .long   3
+        .long   @LK_LVL_MAX@
+        .long   0
+        .long   0
+
+        .quad   0x696d6178
+        .quad   0x400000000000000
+        .long   3
+        .long   @LK_LVL_IMAX@
+        .long   0
+        .long   0
+
+        .quad   0x737472
+        .quad   0x300000000000000
+        .long   4
+        .long   @LK_NAME_STR@
+        .long   0
+        .long   0
+
+        .quad   0x6e756d
+        .quad   0x300000000000000
+        .long   4
+        .long   @LK_NAME_NUM@
+        .long   80
+        .long   0
+
+        .quad   0x617070
+        .quad   0x300000000000000
+        .long   4
+        .long   @LK_E_APP@
+        .long   160
+        .long   0
+
+        .quad   0x6c616d
+        .quad   0x300000000000000
+        .long   4
+        .long   @LK_E_LAM@
+        .long   240
+        .long   0
+
+        .quad   0x666f72616c6c45
+        .quad   0x700000000000000
+        .long   4
+        .long   @LK_E_PI@
+        .long   240
+        .long   0
+
+        .quad   0x6c657445
+        .quad   0x400000000000000
+        .long   4
+        .long   @LK_E_LET@
+        .long   384
+        .long   0
+
+        .quad   0x636f6e7374
+        .quad   0x500000000000000
+        .long   4
+        .long   @LK_E_CONST@
+        .long   560
+        .long   0
+
+        .quad   0x70726f6a
+        .quad   0x400000000000000
+        .long   4
+        .long   @LK_E_PROJ@
+        .long   640
+        .long   0
+
+        .quad   0x6e617456616c
+        .quad   0x600000000000000
+        .long   5
+        .long   @LK_E_NATVAL@
+        .long   0
+        .long   0
+
+        .quad   0x73747256616c
+        .quad   0x600000000000000
+        .long   6
+        .long   @LK_E_STRVAL@
+        .long   0
+        .long   0
+
+        .quad   0x6178696f6d
+        .quad   0x500000000000000
+        .long   4
+        .long   @LK_AXIOM@
+        .long   752
+        .long   0
+
+        .quad   0x646566
+        .quad   0x300000000000000
+        .long   4
+        .long   @LK_DEF@
+        .long   896
+        .long   0
+
+        .quad   0x74686d
+        .quad   0x300000000000000
+        .long   4
+        .long   @LK_THM@
+        .long   1136
+        .long   0
+
+        .quad   0x6f7061717565
+        .quad   0x600000000000000
+        .long   4
+        .long   @LK_OPAQUE@
+        .long   1312
+        .long   0
+
+        .quad   0x71756f74
+        .quad   0x400000000000000
+        .long   4
+        .long   @LK_QUOT@
+        .long   1520
+        .long   0
+
+        .quad   0x6e64756374697665
+        .quad   0x900000000000069
+        .long   7
+        .long   @LK_IND@
+        .long   0
+        .long   0
+
+        .quad   0x6d657461
+        .quad   0x400000000000000
+        .long   8
+        .long   @LK_HEADER@
+        .long   0
+        .long   0
+        .size   pg_line__keys, .-pg_line__keys
+        .p2align 3
+        .type   pg_line__desc, @object
+pg_line__desc:
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x707265
+        .quad   0x300000000000000
+        .long   1
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x737472
+        .quad   0x300000000000000
+        .long   2
+        .long   4
+        .long   @LR_F1@
+        .long   0
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x69
+        .quad   0x100000000000000
+        .long   1
+        .long   1
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x707265
+        .quad   0x300000000000000
+        .long   2
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x617267
+        .quad   0x300000000000000
+        .long   1
+        .long   1
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x666e
+        .quad   0x200000000000000
+        .long   2
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .long   4
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x6e646572496e666f
+        .quad   0xa00000000006269
+        .long   1
+        .long   5
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x626f6479
+        .quad   0x400000000000000
+        .long   2
+        .long   1
+        .long   @LR_F3@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F2@
+        .long   0
+
+        .long   5
+        .long   27
+        .long   0
+        .long   0
+
+        .quad   0x626f6479
+        .quad   0x400000000000000
+        .long   1
+        .long   1
+        .long   @LR_F3@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   2
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x6e6f6e646570
+        .quad   0x600000000000000
+        .long   4
+        .long   2
+        .long   @LR_F4@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   16
+        .long   1
+        .long   @LR_F2@
+        .long   0
+
+        .long   2
+        .long   3
+        .long   0
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   1
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x7573
+        .quad   0x200000000000000
+        .long   2
+        .long   3
+        .long   @LR_F1@
+        .long   0
+
+        .long   3
+        .long   7
+        .long   0
+        .long   0
+
+        .quad   0x696478
+        .quad   0x300000000000000
+        .long   1
+        .long   1
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x737472756374
+        .quad   0x600000000000000
+        .long   2
+        .long   1
+        .long   @LR_F2@
+        .long   0
+
+        .quad   0x747970654e616d65
+        .quad   0x800000000000000
+        .long   4
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .long   4
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x6973556e73616665
+        .quad   0x800000000000000
+        .long   1
+        .long   2
+        .long   @LR_F4@
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   2
+        .long   3
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F3@
+        .long   0
+
+        .long   7
+        .long   124
+        .long   0
+        .long   0
+
+        .quad   0x616c6c
+        .quad   0x300000000000000
+        .long   1
+        .long   7
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x68696e7473
+        .quad   0x500000000000000
+        .long   2
+        .long   6
+        .long   @LR_F5@
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   4
+        .long   3
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x736166657479
+        .quad   0x600000000000000
+        .long   16
+        .long   4
+        .long   @LR_F7@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   32
+        .long   1
+        .long   @LR_F3@
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   64
+        .long   1
+        .long   @LR_F4@
+        .long   0
+
+        .long   5
+        .long   30
+        .long   0
+        .long   0
+
+        .quad   0x616c6c
+        .quad   0x300000000000000
+        .long   1
+        .long   7
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   2
+        .long   3
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F3@
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   16
+        .long   1
+        .long   @LR_F4@
+        .long   0
+
+        .long   6
+        .long   62
+        .long   0
+        .long   0
+
+        .quad   0x616c6c
+        .quad   0x300000000000000
+        .long   1
+        .long   7
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x6973556e73616665
+        .quad   0x800000000000000
+        .long   2
+        .long   2
+        .long   @LR_F5@
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   4
+        .long   3
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   16
+        .long   1
+        .long   @LR_F3@
+        .long   0
+
+        .quad   0x76616c7565
+        .quad   0x500000000000000
+        .long   32
+        .long   1
+        .long   @LR_F4@
+        .long   0
+
+        .long   4
+        .long   15
+        .long   0
+        .long   0
+
+        .quad   0x6b696e64
+        .quad   0x400000000000000
+        .long   1
+        .long   4
+        .long   @LR_F4@
+        .long   0
+
+        .quad   0x656c506172616d73
+        .quad   0xb000000006c6576
+        .long   2
+        .long   3
+        .long   @LR_F1@
+        .long   0
+
+        .quad   0x6e616d65
+        .quad   0x400000000000000
+        .long   4
+        .long   1
+        .long   @LR_F0@
+        .long   0
+
+        .quad   0x74797065
+        .quad   0x400000000000000
+        .long   8
+        .long   1
+        .long   @LR_F3@
+        .long   0
+        .size   pg_line__desc, .-pg_line__desc
+        .p2align 3
+        .type   pg_line__binfo, @object
+pg_line__binfo:
+
+        .quad   0x64656661756c74
+        .quad   0x700000000000000
+        .quad   0
+        .quad   0
+
+        .quad   0x696d706c69636974
+        .quad   0x800000000000000
+        .quad   0
+        .quad   0
+
+        .quad   0x496d706c69636974
+        .quad   0xe00737472696374
+        .quad   0
+        .quad   0
+
+        .quad   0x496d706c69636974
+        .quad   0xc000000696e7374
+        .quad   0
+        .quad   0
+        .size   pg_line__binfo, .-pg_line__binfo
+        .p2align 3
+        .type   pg_line__hstr, @object
+pg_line__hstr:
+
+        .quad   0x6f7061717565
+        .quad   0x600000000000000
+        .quad   0
+        .quad   0
+
+        .quad   0x616262726576
+        .quad   0x600000000000000
+        .quad   0
+        .quad   0
+        .size   pg_line__hstr, .-pg_line__hstr
+        .p2align 3
+        .type   pg_line__hreg, @object
+pg_line__hreg:
+
+        .quad   0x726567756c6172
+        .quad   0x700000000000000
+        .quad   0
+        .quad   0
+        .size   pg_line__hreg, .-pg_line__hreg

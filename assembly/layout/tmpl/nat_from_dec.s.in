@@ -1,0 +1,87 @@
+# @function nat_from_dec
+
+	.text
+	.globl	nat_from_dec
+	.type	nat_from_dec, @function
+nat_from_dec:
+	pushq	%rbx
+	pushq	%rbp
+	pushq	%r12
+	movq	%rdi, %rbx
+	movq	%rsi, %rbp
+nat_from_dec__zeros:
+	testq	%rbp, %rbp
+	je	nat_from_dec__small
+	cmpb	$48, (%rbx)
+	jne	nat_from_dec__sig
+	incq	%rbx
+	decq	%rbp
+	jmp	nat_from_dec__zeros
+nat_from_dec__sig:
+	cmpq	$19, %rbp
+	jbe	nat_from_dec__small
+	cmpq	$65536, %rbp
+	ja	nat_from_dec__decline
+	movq	%rbp, %rax
+	xorl	%edx, %edx
+	movl	$19, %ecx
+	divq	%rcx
+	movq	%rdx, %rcx
+	testq	%rcx, %rcx
+	jne	nat_from_dec__first
+	movl	$19, %ecx
+nat_from_dec__first:
+	xorl	%r12d, %r12d
+nat_from_dec__chunk:
+	subq	%rcx, %rbp
+	xorl	%eax, %eax
+nat_from_dec__digit:
+	movzbl	(%rbx), %edx
+	subl	$48, %edx
+	leaq	(%rax,%rax,4), %rax
+	leaq	(%rdx,%rax,2), %rax
+	incq	%rbx
+	decq	%rcx
+	jne	nat_from_dec__digit
+	movq	@S_LIMB_BASE@(%r14), %rdi
+	movq	%r12, %rsi
+	movabsq	$10000000000000000000, %rdx
+	movq	%rax, %rcx
+	movq	%rdi, %r8
+	movq	@S_LIMB_CAP@(%r14), %r9
+	callq	nat_mul1add
+	cmpq	$-1, %rax
+	je	nat_from_dec__exhausted
+	movq	%rax, %r12
+	movl	$19, %ecx
+	testq	%rbp, %rbp
+	jne	nat_from_dec__chunk
+	movq	@S_LIMB_BASE@(%r14), %rdi
+	movq	%r12, %rsi
+	callq	nat_make
+	jmp	nat_from_dec__ret
+nat_from_dec__small:
+	xorl	%eax, %eax
+	testq	%rbp, %rbp
+	je	nat_from_dec__mk
+nat_from_dec__sdigit:
+	movzbl	(%rbx), %edx
+	subl	$48, %edx
+	leaq	(%rax,%rax,4), %rax
+	leaq	(%rdx,%rax,2), %rax
+	incq	%rbx
+	decq	%rbp
+	jne	nat_from_dec__sdigit
+nat_from_dec__mk:
+	movq	%rax, %rdi
+	callq	st_mk_natlit
+nat_from_dec__ret:
+	popq	%r12
+	popq	%rbp
+	popq	%rbx
+	retq
+nat_from_dec__decline:
+	jmp	cl_decline
+nat_from_dec__exhausted:
+	jmp	cl_exhausted
+	.size	nat_from_dec, .-nat_from_dec

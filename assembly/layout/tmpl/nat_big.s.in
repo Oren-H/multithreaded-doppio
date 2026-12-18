@@ -1,0 +1,262 @@
+# @function nat_big
+
+	.text
+	.globl	nat_big
+	.type	nat_big, @function
+nat_big:
+	pushq	%rbx
+	pushq	%rbp
+	pushq	%r12
+	pushq	%r13
+	subq	$8, %rsp
+	movq	%rsi, (%rsp)
+	movl	%edi, %ebx
+	movq	%rdx, %rbp
+	movq	%rsi, %rdi
+	callq	nat_view
+	movq	%rax, %r12
+	movq	%rdx, %r13
+	movq	%rbp, %rdi
+	callq	nat_view
+	movq	%rax, %rbp
+	movq	%rdx, %rcx
+	movq	%rax, %rdx
+	movq	%r12, %rdi
+	movq	%r13, %rsi
+	movq	@S_LIMB_BASE@(%r14), %r8
+	movq	@S_LIMB_CAP@(%r14), %r9
+	testl	%ebx, %ebx
+	je	nat_big__add
+	cmpl	$1, %ebx
+	je	nat_big__sub
+	cmpl	$2, %ebx
+	je	nat_big__mul
+	cmpl	$3, %ebx
+	je	nat_big__pow
+	cmpl	$4, %ebx
+	je	nat_big__beq
+	cmpl	$5, %ebx
+	je	nat_big__ble
+	cmpl	$6, %ebx
+	je	nat_big__divmod
+	cmpl	$7, %ebx
+	je	nat_big__divmod
+	cmpl	$8, %ebx
+	je	nat_big__gcd
+	cmpl	$9, %ebx
+	je	nat_big__land
+	cmpl	$10, %ebx
+	je	nat_big__lor
+	cmpl	$11, %ebx
+	je	nat_big__xor
+	cmpl	$12, %ebx
+	je	nat_big__shl
+	jmp	nat_big__shr
+nat_big__add:
+	callq	pilot_nat_add
+	jmp	nat_big__sized
+nat_big__sub:
+	callq	nat_sub
+	jmp	nat_big__sized
+nat_big__mul:
+	movq	%rsi, %rax
+	imulq	%rcx, %rax
+	testq	%rax, %rax
+	je	nat_big__mul_go
+	leaq	-1(%rsi,%rcx), %r10
+	cmpq	$16777216, %r10
+	ja	nat_big__reject
+	cmpq	$67108864, %rax
+	ja	nat_big__decline
+nat_big__mul_go:
+	callq	nat_mul
+	jmp	nat_big__sized
+nat_big__land:
+	callq	nat_and
+	jmp	nat_big__fit
+nat_big__lor:
+	callq	nat_or
+	jmp	nat_big__fit
+nat_big__xor:
+	callq	nat_xor
+	jmp	nat_big__fit
+nat_big__beq:
+	callq	nat_cmp
+	cmpl	$1, %eax
+	je	nat_big__true
+	jmp	nat_big__false
+nat_big__ble:
+	callq	nat_cmp
+	cmpl	$1, %eax
+	jbe	nat_big__true
+	jmp	nat_big__false
+nat_big__divmod:
+	testq	%rcx, %rcx
+	je	nat_big__div0
+	cmpq	$2, %rcx
+	jb	nat_big__dm_size
+	movq	%rsi, %rax
+	imulq	%rcx, %rax
+	cmpq	$1048576, %rax
+	ja	nat_big__decline
+nat_big__dm_size:
+	movq	%rsi, %r12
+	testq	%rsi, %rsi
+	jne	nat_big__dm_m
+	movl	$1, %r12d
+nat_big__dm_m:
+	leaq	1(%r12,%rcx), %rax
+	cmpq	%r9, %rax
+	ja	nat_big__exhausted
+	leaq	(%r8,%r12,8), %r9
+	callq	nat_divmod
+	cmpl	$6, %ebx
+	je	nat_big__div_q
+	movq	@S_LIMB_BASE@(%r14), %rdi
+	leaq	(%rdi,%r12,8), %rdi
+	movq	%rdx, %rsi
+	jmp	nat_big__make
+nat_big__div_q:
+	movq	@S_LIMB_BASE@(%r14), %rdi
+	movq	%rax, %rsi
+	jmp	nat_big__make
+nat_big__div0:
+	cmpl	$6, %ebx
+	je	nat_big__zero
+	movq	(%rsp), %rax
+	jmp	nat_big__ret
+nat_big__shl:
+	testq	%rsi, %rsi
+	je	nat_big__zero
+	cmpq	$2, %rcx
+	jae	nat_big__reject
+	xorl	%eax, %eax
+	testq	%rcx, %rcx
+	je	nat_big__shl_y
+	movq	(%rdx), %rax
+nat_big__shl_y:
+	movl	$-1, %ecx
+	cmpq	%rcx, %rax
+	ja	nat_big__reject
+	movq	%rax, %rdx
+	shrq	$3, %rdx
+	leaq	1(%rdx,%rsi,8), %rdx
+	cmpq	$134217728, %rdx
+	ja	nat_big__reject
+	movq	%rax, %rdx
+	movq	%r8, %rcx
+	movq	%r9, %r8
+	callq	nat_shl
+	jmp	nat_big__fit
+nat_big__shr:
+	cmpq	$2, %rcx
+	jae	nat_big__zero
+	xorl	%eax, %eax
+	testq	%rcx, %rcx
+	je	nat_big__shr_y
+	movq	(%rdx), %rax
+nat_big__shr_y:
+	movq	%rax, %rdx
+	movq	%r8, %rcx
+	movq	%r9, %r8
+	callq	nat_shr
+	jmp	nat_big__fit
+nat_big__pow:
+	cmpq	$2, %rcx
+	jae	nat_big__reject
+	xorl	%eax, %eax
+	testq	%rcx, %rcx
+	je	nat_big__pow_y
+	movq	(%rdx), %rax
+nat_big__pow_y:
+	movl	$-1, %ecx
+	cmpq	%rcx, %rax
+	ja	nat_big__reject
+	testq	%rsi, %rsi
+	je	nat_big__pow_a0
+	cmpq	$1, %rsi
+	jne	nat_big__pow_a2
+	cmpq	$1, (%rdi)
+	je	nat_big__one
+nat_big__pow_a2:
+	testq	%rax, %rax
+	je	nat_big__one
+	movq	%rax, %rcx
+	movl	$134217728, %eax
+	xorl	%edx, %edx
+	divq	%rcx
+	leaq	(,%rsi,8), %rdx
+	cmpq	%rax, %rdx
+	ja	nat_big__reject
+	leaq	-1(%rsi), %r10
+	shlq	$6, %r10
+	movq	-8(%rdi,%rsi,8), %rax
+nat_big__pow_bits:
+	incq	%r10
+	shrq	%rax
+	jne	nat_big__pow_bits
+	imulq	%rcx, %r10
+	cmpq	$1048576, %r10
+	ja	nat_big__decline
+	movq	%rcx, %rdx
+	movq	%r8, %rcx
+	movq	%r9, %r8
+	callq	nat_pow_limbs
+	movq	%rax, %rdi
+	movq	%rdx, %rsi
+	jmp	nat_big__make
+nat_big__pow_a0:
+	testq	%rax, %rax
+	je	nat_big__one
+	jmp	nat_big__zero
+nat_big__gcd:
+	cmpq	$32, %rsi
+	ja	nat_big__decline
+	cmpq	$32, %rcx
+	ja	nat_big__decline
+	callq	nat_gcd_limbs
+	movq	%rax, %rdi
+	movq	%rdx, %rsi
+	jmp	nat_big__make
+nat_big__sized:
+	cmpq	$-1, %rax
+	je	nat_big__exhausted
+	cmpq	$16777216, %rax
+	ja	nat_big__reject
+	jmp	nat_big__make_l
+nat_big__fit:
+	cmpq	$-1, %rax
+	je	nat_big__exhausted
+nat_big__make_l:
+	movq	@S_LIMB_BASE@(%r14), %rdi
+	movq	%rax, %rsi
+nat_big__make:
+	callq	nat_make
+	jmp	nat_big__ret
+nat_big__one:
+	movl	$1, %edi
+	callq	st_mk_natlit
+	jmp	nat_big__ret
+nat_big__zero:
+	xorl	%edi, %edi
+	callq	st_mk_natlit
+	jmp	nat_big__ret
+nat_big__true:
+	movq	@S_BOOL_TRUE@(%r14), %rax
+	jmp	nat_big__ret
+nat_big__false:
+	movq	@S_BOOL_FALSE@(%r14), %rax
+nat_big__ret:
+	addq	$8, %rsp
+	popq	%r13
+	popq	%r12
+	popq	%rbp
+	popq	%rbx
+	retq
+nat_big__reject:
+	jmp	cl_reject
+nat_big__decline:
+	jmp	cl_decline
+nat_big__exhausted:
+	jmp	cl_exhausted
+	.size	nat_big, .-nat_big

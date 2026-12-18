@@ -1,0 +1,12 @@
+# @function pn_init
+
+        .text
+        .globl  pn_init
+        .type   pn_init, @function
+pn_init:
+        movq    %rdi, @S_PINS@(%r14)
+        movq    %rsi, @S_PINS_LEN@(%r14)
+        movq    $0, @S_PN_N@(%r14)
+        movq    $0, @S_PN_NEXT@(%r14)
+        retq
+        .size   pn_init, .-pn_init

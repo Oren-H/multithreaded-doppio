@@ -1,0 +1,223 @@
+# @function inst_lift inst_lift_go
+
+.text
+.globl inst_lift
+.type inst_lift, @function
+inst_lift:
+    movl %edi, %eax
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %r8d
+    cmpq $@RANGE_SAT@, %r8
+    jae inst_lift__go
+    cmpq %rcx, %r8
+    jbe inst_lift__ret
+inst_lift__go:
+    cmpq $@RANGE_SAT@, %rcx
+    jae cl_exhausted
+    addl $1, @S_WALK_GEN@(%r14)
+    jb inst_lift__wrap
+inst_lift__begun:
+    movq %rsi, @S_ILIFT_TOP@(%r14)
+    movq %rdx, @S_ILIFT_K@(%r14)
+    movq %rcx, %rsi
+    subq $8, %rsp
+    callq inst_lift_go
+    addq $8, %rsp
+inst_lift__ret:
+    retq
+inst_lift__wrap:
+    subq $8, %rsp
+    callq walk_wrap
+    addq $8, %rsp
+    jmp inst_lift__begun
+.size inst_lift, .-inst_lift
+.globl inst_lift_go
+.type inst_lift_go, @function
+inst_lift_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    movl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpb $@E_BVAR@, %al
+    je inst_lift_go__bvar
+    movq %rsi, %rdx
+    shlq $@WM_KEY_D_SHIFT@, %rdx
+    orq %rdi, %rdx
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdx, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq @S_WALK_BASE@(%r14), %rcx
+    addq $@WM_OFF_ILIFT@, %rcx
+    cmpq %rdx, @WM_SLOT_KEY@(%rcx)
+    jne inst_lift_go__miss
+    movl @S_WALK_GEN@(%r14), %r9d
+    cmpl %r9d, @WM_SLOT_GEN@(%rcx)
+    jne inst_lift_go__miss
+    movl @WM_SLOT_RES@(%rcx), %eax
+    retq
+inst_lift_go__miss:
+    pushq %rdx
+    pushq %rcx
+    cmpb $@E_APP@, %al
+    jne inst_lift_go__notapp
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe inst_lift_go__app_f
+    movq %rbp, %rsi
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__app_f:
+    movl %edi, %r12d
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe inst_lift_go__app_a
+    movq %rbp, %rsi
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__app_a:
+    movl %edi, %esi
+    movl %r12d, %edi
+    callq st_mk_app
+inst_lift_go__out:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, @WM_SLOT_KEY@(%rcx)
+    movl @S_WALK_GEN@(%r14), %r9d
+    movl %r9d, @WM_SLOT_GEN@(%rcx)
+    movl %eax, @WM_SLOT_RES@(%rcx)
+    retq
+inst_lift_go__notapp:
+    cmpb $@E_LAM@, %al
+    je inst_lift_go__bin
+    cmpb $@E_PI@, %al
+    je inst_lift_go__bin
+    cmpb $@E_LET@, %al
+    je inst_lift_go__let
+    cmpb $@E_PROJ@, %al
+    je inst_lift_go__proj
+    addq $16, %rsp
+    movl %edi, %eax
+    retq
+inst_lift_go__bvar:
+    movq @OFF_W1@(%r15,%rdi,4), %rcx
+    cmpq %rsi, %rcx
+    jb inst_lift_go__self
+    subq %rsi, %rcx
+    movq @S_ILIFT_K@(%r14), %rdx
+    cmpq %rdx, %rcx
+    jae inst_lift_go__lower
+    movq @S_ILIFT_TOP@(%r14), %r8
+    negq %rcx
+    movl -4(%r8,%rcx,4), %edi
+    xorl %edx, %edx
+    subq $8, %rsp
+    callq lift_loose
+    addq $8, %rsp
+    retq
+inst_lift_go__lower:
+    movq @OFF_W1@(%r15,%rdi,4), %rdi
+    subq %rdx, %rdi
+    subq $8, %rsp
+    callq st_mk_bvar
+    addq $8, %rsp
+    retq
+inst_lift_go__self:
+    movl %edi, %eax
+    retq
+inst_lift_go__bin:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl @OFF_B1@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe inst_lift_go__bin_t
+    movq %rbp, %rsi
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__bin_t:
+    movl %edi, %r12d
+    leaq 1(%rbp), %rsi
+    cmpq $@RANGE_SAT@, %rsi
+    jae cl_exhausted
+    movl @OFF_B2@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rsi, %rax
+    jbe inst_lift_go__bin_b
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__bin_b:
+    movl %edi, %esi
+    movl %r12d, %edi
+    cmpb $@E_LAM@, @OFF_HDR@(%r15,%rbx,4)
+    jne inst_lift_go__bin_pi
+    callq st_mk_lam
+    jmp inst_lift_go__out
+inst_lift_go__bin_pi:
+    callq st_mk_pi
+    jmp inst_lift_go__out
+inst_lift_go__let:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe inst_lift_go__let_t
+    movq %rbp, %rsi
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__let_t:
+    movl %edi, %r12d
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe inst_lift_go__let_v
+    movq %rbp, %rsi
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__let_v:
+    shlq $32, %rdi
+    orq %rdi, %r12
+    leaq 1(%rbp), %rsi
+    cmpq $@RANGE_SAT@, %rsi
+    jae cl_exhausted
+    movl @OFF_W3@(%r15,%rbx,4), %edi
+    movzwl @OFF_RANGE16@(%r15,%rdi,4), %eax
+    cmpq %rsi, %rax
+    jbe inst_lift_go__let_b
+    callq inst_lift_go
+    movl %eax, %edi
+inst_lift_go__let_b:
+    movl %edi, %edx
+    movl %r12d, %edi
+    movq %r12, %rsi
+    shrq $32, %rsi
+    callq st_mk_let
+    jmp inst_lift_go__out
+inst_lift_go__proj:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movl @OFF_W1_HI@(%r15,%rbx,4), %edi
+    callq inst_lift_go
+    movl %eax, %edx
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    movq @OFF_W3@(%r15,%rbx,4), %rsi
+    callq st_mk_proj
+    jmp inst_lift_go__out
+.size inst_lift_go, .-inst_lift_go

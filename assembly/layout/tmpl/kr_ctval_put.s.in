@@ -1,0 +1,24 @@
+# @function kr_ctval_put
+
+.text
+.globl kr_ctval_put
+.type kr_ctval_put, @function
+kr_ctval_put:
+    testl $@F_NRES@, @OFF_HDR@(%r15,%rdi,4)
+    jne kr_ctval_put__fresh
+    movl %esi, @OFF_W3_HI@(%r15,%rdi,4)
+    retq
+kr_ctval_put__fresh:
+    pushq %rdi
+    pushq %rsi
+    subq $8, %rsp
+    callq kr_fresh
+    addq $8, %rsp
+    popq %rsi
+    popq %rdi
+    testl $@F_NRES@, @OFF_HDR@(%r15,%rdi,4)
+    jne kr_ctval_put__skip
+    movl %esi, @OFF_W3_HI@(%r15,%rdi,4)
+kr_ctval_put__skip:
+    retq
+.size kr_ctval_put, .-kr_ctval_put

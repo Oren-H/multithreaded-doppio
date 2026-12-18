@@ -1,0 +1,222 @@
+# @function lazy_delta_step
+
+.text
+.globl lazy_delta_step
+.type lazy_delta_step, @function
+lazy_delta_step:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $72, %rsp
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movq %rdx, %r12
+    movq %rdi, %rax
+lazy_delta_step__ha:
+    movzbl @OFF_HDR@(%r15,%rax,4), %ecx
+    cmpl $@E_APP@, %ecx
+    jne lazy_delta_step__ha_done
+    movl @OFF_B1@(%r15,%rax,4), %eax
+    jmp lazy_delta_step__ha
+lazy_delta_step__ha_done:
+    movq %rax, 0(%rsp)
+    movq $0, 16(%rsp)
+    movq $0, 24(%rsp)
+    movq $0, 32(%rsp)
+    cmpl $@E_CONST@, %ecx
+    jne lazy_delta_step__hb_start
+    movl @OFF_W1@(%r15,%rax,4), %edi
+    callq env_find
+    testq %rax, %rax
+    je lazy_delta_step__hb_start
+    movzbl @CREC_KIND@(%rax), %ecx
+    cmpl $@CK_DEFN@, %ecx
+    jne lazy_delta_step__hb_start
+    movq @CREC_C0@(%rax), %rcx
+    shrq $@CREC_HINT_SHIFT@, %rcx
+    movzbl %cl, %ecx
+    cmpl $@CREC_HINT_ABBREV@, %ecx
+    jne lazy_delta_step__ha_reg
+    movq $2, 24(%rsp)
+    jmp lazy_delta_step__ha_unf
+lazy_delta_step__ha_reg:
+    cmpl $@CREC_HINT_REGULAR@, %ecx
+    jne lazy_delta_step__ha_unf
+    movq $1, 24(%rsp)
+    movq @CREC_HEIGHT@(%rax), %rcx
+    movq %rcx, 32(%rsp)
+lazy_delta_step__ha_unf:
+    movl @CREC_LPS@(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movq 0(%rsp), %rsi
+    movl @OFF_W1_HI@(%r15,%rsi,4), %esi
+    cmpq @OFF_W1@(%r15,%rsi,4), %rcx
+    jne lazy_delta_step__hb_start
+    movq $1, 16(%rsp)
+lazy_delta_step__hb_start:
+    movq %rbp, %rax
+lazy_delta_step__hb:
+    movzbl @OFF_HDR@(%r15,%rax,4), %ecx
+    cmpl $@E_APP@, %ecx
+    jne lazy_delta_step__hb_done
+    movl @OFF_B1@(%r15,%rax,4), %eax
+    jmp lazy_delta_step__hb
+lazy_delta_step__hb_done:
+    movq %rax, 8(%rsp)
+    movq $0, 40(%rsp)
+    movq $0, 48(%rsp)
+    movq $0, 56(%rsp)
+    cmpl $@E_CONST@, %ecx
+    jne lazy_delta_step__dispatch
+    movl @OFF_W1@(%r15,%rax,4), %edi
+    callq env_find
+    testq %rax, %rax
+    je lazy_delta_step__dispatch
+    movzbl @CREC_KIND@(%rax), %ecx
+    cmpl $@CK_DEFN@, %ecx
+    jne lazy_delta_step__dispatch
+    movq @CREC_C0@(%rax), %rcx
+    shrq $@CREC_HINT_SHIFT@, %rcx
+    movzbl %cl, %ecx
+    cmpl $@CREC_HINT_ABBREV@, %ecx
+    jne lazy_delta_step__hb_reg
+    movq $2, 48(%rsp)
+    jmp lazy_delta_step__hb_unf
+lazy_delta_step__hb_reg:
+    cmpl $@CREC_HINT_REGULAR@, %ecx
+    jne lazy_delta_step__hb_unf
+    movq $1, 48(%rsp)
+    movq @CREC_HEIGHT@(%rax), %rcx
+    movq %rcx, 56(%rsp)
+lazy_delta_step__hb_unf:
+    movl @CREC_LPS@(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movq 8(%rsp), %rsi
+    movl @OFF_W1_HI@(%r15,%rsi,4), %esi
+    cmpq @OFF_W1@(%r15,%rsi,4), %rcx
+    jne lazy_delta_step__dispatch
+    movq $1, 40(%rsp)
+lazy_delta_step__dispatch:
+    cmpq $0, 16(%rsp)
+    jne lazy_delta_step__a_unf
+    cmpq $0, 40(%rsp)
+    je lazy_delta_step__unknown
+    movq 0(%rsp), %rax
+    movzbl @OFF_HDR@(%r15,%rax,4), %ecx
+    cmpl $@E_PROJ@, %ecx
+    jne lazy_delta_step__unfold_b
+    movq %rbx, %rdi
+    xorl %esi, %esi
+    movq %r12, %rdx
+    callq whnf_core
+    cmpl %eax, %ebx
+    je lazy_delta_step__unfold_b
+    movq %rax, %rbx
+    jmp lazy_delta_step__quick
+lazy_delta_step__a_unf:
+    cmpq $0, 40(%rsp)
+    jne lazy_delta_step__both
+    movq 8(%rsp), %rax
+    movzbl @OFF_HDR@(%r15,%rax,4), %ecx
+    cmpl $@E_PROJ@, %ecx
+    jne lazy_delta_step__unfold_a
+    movq %rbp, %rdi
+    xorl %esi, %esi
+    movq %r12, %rdx
+    callq whnf_core
+    cmpl %eax, %ebp
+    je lazy_delta_step__unfold_a
+    movq %rax, %rbp
+    jmp lazy_delta_step__quick
+lazy_delta_step__both:
+    movq 48(%rsp), %rax
+    movq 24(%rsp), %rcx
+    cmpq %rcx, %rax
+    jb lazy_delta_step__unfold_a
+    ja lazy_delta_step__unfold_b
+    cmpq $1, %rax
+    jne lazy_delta_step__same
+    movq 56(%rsp), %rax
+    movq 32(%rsp), %rcx
+    cmpq %rcx, %rax
+    jb lazy_delta_step__unfold_a
+    ja lazy_delta_step__unfold_b
+    movzbl @OFF_HDR@(%r15,%rbx,4), %ecx
+    cmpl $@E_APP@, %ecx
+    jne lazy_delta_step__same
+    movzbl @OFF_HDR@(%r15,%rbp,4), %ecx
+    cmpl $@E_APP@, %ecx
+    jne lazy_delta_step__same
+    movq 0(%rsp), %rax
+    movl @OFF_W1@(%r15,%rax,4), %eax
+    movq 8(%rsp), %rcx
+    cmpl @OFF_W1@(%r15,%rcx,4), %eax
+    jne lazy_delta_step__same
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    movq %r12, %rdx
+    callq defeq_spine
+    testl %eax, %eax
+    jne lazy_delta_step__eq
+lazy_delta_step__same:
+    movq %rbx, %rdi
+    movq %r12, %rdx
+    callq unfold_whnf_c
+    testq %rax, %rax
+    je lazy_delta_step__unknown
+    movq %rax, %rbx
+    movq %rbp, %rdi
+    movq %r12, %rdx
+    callq unfold_whnf_c
+    testq %rax, %rax
+    je lazy_delta_step__unknown
+    movq %rax, %rbp
+    jmp lazy_delta_step__quick
+lazy_delta_step__unfold_a:
+    movq %rbx, %rdi
+    movq %r12, %rdx
+    callq unfold_whnf_c
+    testq %rax, %rax
+    je lazy_delta_step__unknown
+    movq %rax, %rbx
+    jmp lazy_delta_step__quick
+lazy_delta_step__unfold_b:
+    movq %rbp, %rdi
+    movq %r12, %rdx
+    callq unfold_whnf_c
+    testq %rax, %rax
+    je lazy_delta_step__unknown
+    movq %rax, %rbp
+lazy_delta_step__quick:
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    movq %r12, %rdx
+    callq quick_defeq
+    cmpl $1, %eax
+    je lazy_delta_step__eq
+    testl %eax, %eax
+    je lazy_delta_step__diff
+    movq %rbp, %rdx
+    shlq $32, %rdx
+    orq %rbx, %rdx
+    xorl %eax, %eax
+    jmp lazy_delta_step__out
+lazy_delta_step__eq:
+    movl $1, %eax
+    jmp lazy_delta_step__out
+lazy_delta_step__diff:
+    movl $2, %eax
+    jmp lazy_delta_step__out
+lazy_delta_step__unknown:
+    movl $3, %eax
+lazy_delta_step__out:
+    addq $72, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size lazy_delta_step, .-lazy_delta_step

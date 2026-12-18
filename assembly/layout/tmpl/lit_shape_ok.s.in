@@ -1,0 +1,79 @@
+# @function lit_shape_ok
+
+        .text
+        .globl  lit_shape_ok
+        .type   lit_shape_ok, @function
+lit_shape_ok:
+        movl    (%rsi), %ecx
+        cmpl    @BI_N_NAT@(%r14), %edi
+        je      lit_shape_ok__sort1
+        cmpl    @BI_N_NAT_ZERO@(%r14), %edi
+        je      lit_shape_ok__natzero
+        cmpl    @BI_N_NAT_SUCC@(%r14), %edi
+        je      lit_shape_ok__natsucc
+        cmpl    @BI_N_STRING@(%r14), %edi
+        je      lit_shape_ok__sort1
+        cmpl    @BI_N_STRING_OF_LIST@(%r14), %edi
+        je      lit_shape_ok__strofl
+        cmpl    @BI_N_LIST@(%r14), %edi
+        je      lit_shape_ok__list
+        cmpl    @BI_N_LIST_NIL@(%r14), %edi
+        je      lit_shape_ok__listnil
+        cmpl    @BI_N_LIST_CONS@(%r14), %edi
+        je      lit_shape_ok__listcons
+        cmpl    @BI_N_CHAR@(%r14), %edi
+        je      lit_shape_ok__sort1
+        cmpl    @BI_N_CHAR_OF_NAT@(%r14), %edi
+        je      lit_shape_ok__charofnat
+        movl    $1, %eax
+        retq
+lit_shape_ok__sort1:
+        movl    @BI_TYPE@(%r14), %eax
+        jmp     lit_shape_ok__k0
+lit_shape_ok__natzero:
+        movl    @BI_NAT@(%r14), %eax
+        jmp     lit_shape_ok__k0
+lit_shape_ok__natsucc:
+        movl    @BI_TY_NAT_SUCC@(%r14), %eax
+        jmp     lit_shape_ok__k0
+lit_shape_ok__strofl:
+        movl    @BI_TY_STRING_OFLIST@(%r14), %eax
+        jmp     lit_shape_ok__k0
+lit_shape_ok__charofnat:
+        movl    @BI_TY_CHAR_OFNAT@(%r14), %eax
+
+lit_shape_ok__k0:
+        testl   %ecx, %ecx
+        jne     lit_shape_ok__no
+        cmpl    %eax, %edx
+        jne     lit_shape_ok__no
+        movl    $1, %eax
+        retq
+lit_shape_ok__list:
+        movl    @BI_TY_LIST@(%r14), %eax
+        jmp     lit_shape_ok__k1
+lit_shape_ok__listnil:
+        movl    @BI_TY_LIST_NIL@(%r14), %eax
+        jmp     lit_shape_ok__k1
+lit_shape_ok__listcons:
+        movl    @BI_TY_LIST_CONS@(%r14), %eax
+
+lit_shape_ok__k1:
+        cmpl    $1, %ecx
+        jne     lit_shape_ok__no
+        subq    $24, %rsp
+        movq    $1, (%rsp)
+        leaq    @BI_LP_U@(%r14), %rcx
+        movq    %rcx, 8(%rsp)
+        leaq    4(%rsi), %rcx
+        movq    %rcx, 16(%rsp)
+        movq    %rdx, %rdi
+        movl    %eax, %esi
+        movq    %rsp, %rdx
+        callq   pin_eqe
+        addq    $24, %rsp
+        retq
+lit_shape_ok__no:
+        xorl    %eax, %eax
+        retq
+        .size   lit_shape_ok, .-lit_shape_ok

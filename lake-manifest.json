@@ -1,0 +1,33 @@
+{
+ "version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [
+  {
+   "url": "https://github.com/leanprover/con-leche",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "0cc8c865ade2fa816108de13383d024f3fffac2d",
+   "name": "\u00abcon-leche\u00bb",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "0cc8c865ade2fa816108de13383d024f3fffac2d",
+   "inherited": false,
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/AeneasVerif/kraken",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "5d7685b828054c8e13c46061889c62ba64091da6",
+   "name": "Kraken",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "5d7685b828054c8e13c46061889c62ba64091da6",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  }
+ ],
+ "name": "conLecheX86",
+ "lakeDir": ".lake",
+ "fixedToolchain": false
+}

@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ConLecheX86.Check.Final.f2_accept",
+    "ConLecheX86.Check.Final.f2_two_step",
+    "ConLecheX86.Check.acceptPremises_witness_v2",
+    "ConLecheX86.Check.acceptStatement_fires_v2"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

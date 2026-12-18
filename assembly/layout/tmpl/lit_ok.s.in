@@ -1,0 +1,70 @@
+# @function lit_ok
+
+.text
+.globl lit_ok
+.type lit_ok, @function
+lit_ok:
+    movl @S_LIT_RES@(%r14), %eax
+    testl %edi, %eax
+    jne lit_ok__yes
+    cmpq $0, @S_OVL_N@(%r14)
+    jne lit_ok__ovl
+    xorl %eax, %eax
+    retq
+lit_ok__yes:
+    movl $1, %eax
+    retq
+lit_ok__ovl:
+    pushq %rbx
+    movl %edi, %ebx
+    movl @BI_N_NAT@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_NAT_ZERO@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_NAT_SUCC@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    testl $@LIT_STR_BIT@, %ebx
+    je lit_ok__found
+    movl @BI_N_STRING@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_STRING_OF_LIST@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_LIST@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_LIST_NIL@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_LIST_CONS@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_CHAR@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl @BI_N_CHAR_OF_NAT@(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+lit_ok__found:
+    movl $1, %eax
+    popq %rbx
+    retq
+lit_ok__no:
+    xorl %eax, %eax
+    popq %rbx
+    retq
+.size lit_ok, .-lit_ok

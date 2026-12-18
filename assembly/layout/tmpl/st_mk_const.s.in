@@ -1,0 +1,21 @@
+# @function st_mk_const
+
+.text
+.globl st_mk_const
+.type st_mk_const, @function
+st_mk_const:
+    movl @OFF_HDR@(%r15,%rsi,4), %eax
+    andl $@F_LPARAM@, %eax
+    cmpl $0, @OFF_W2@(%r15,%rdi,4)
+    jne st_mk_const__res
+    orl $@F_NRES@, %eax
+st_mk_const__res:
+    orl $@HDR_CONST0@, %eax
+    shlq $32, %rsi
+    orq %rdi, %rsi
+    movl %eax, %edi
+    xorl %edx, %edx
+    movl $@NW_CONST@, %r8d
+    xorl %r9d, %r9d
+    jmp st_gen_fix
+.size st_mk_const, .-st_mk_const

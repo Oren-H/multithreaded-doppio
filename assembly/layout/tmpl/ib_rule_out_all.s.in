@@ -1,0 +1,62 @@
+# @function ib_rule_out_all
+
+.text
+.globl ib_rule_out_all
+.type ib_rule_out_all, @function
+ib_rule_out_all:
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movq %rdi, %rbx
+    movq @OUT_N@(%rdi), %rbp
+    movq %rbp, %rdi
+    shlq $@OE_LOG@, %rdi
+    movq %rbp, %rax
+    shlq $@TMAJ_LOG@, %rax
+    addq %rax, %rdi
+    addq $@OUT_FIRST@, %rdi
+    callq ib_alloc
+    movq %rbp, @OUT_N@(%rax)
+    leaq @OUT_FIRST@(%rbx), %rcx
+    leaq @OUT_FIRST@(%rax), %rdx
+    movq %rbp, %r8
+    shlq $@OE_LOG@, %r8
+    addq %rdx, %r8
+ib_rule_out_all__loop:
+    testq %rbp, %rbp
+    je ib_rule_out_all__ret
+    movq @OE_NAME@(%rcx), %rsi
+    movq @OE_LPS@(%rcx), %rdi
+    movq @OE_TMAJ@(%rcx), %r9
+    movq %rsi, @OE_NAME@(%rdx)
+    movq %rdi, @OE_LPS@(%rdx)
+    movq %r8, @OE_TMAJ@(%rdx)
+    movq $0, @OE_RHSS@(%rdx)
+    movq @TMAJ_IND@(%r9), %rsi
+    movq %rsi, @TMAJ_IND@(%r8)
+    movq @TMAJ_NPC@(%r9), %rsi
+    movq %rsi, @TMAJ_NPC@(%r8)
+    movq @TMAJ_MEMBER@(%r9), %rsi
+    movq %rsi, @TMAJ_MEMBER@(%r8)
+    movq @TMAJ_DS@(%r9), %rsi
+    movq %rsi, @TMAJ_DS@(%r8)
+    movq @TMAJ_CTORS@(%r9), %rsi
+    movq %rsi, @TMAJ_CTORS@(%r8)
+    movq @TMAJ_NFS@(%r9), %rsi
+    movq %rsi, @TMAJ_NFS@(%r8)
+    movq @TMAJ_PFVS@(%r9), %rsi
+    movq %rsi, @TMAJ_PFVS@(%r8)
+    movl @TMAJ_NNFS@(%r9), %esi
+    shlq $32, %rsi
+    movq %rsi, @TMAJ_NCTORS@(%r8)
+    addq $@OE_BYTES@, %rcx
+    addq $@OE_BYTES@, %rdx
+    addq $@TMAJ_BYTES@, %r8
+    subq $1, %rbp
+    jmp ib_rule_out_all__loop
+ib_rule_out_all__ret:
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_rule_out_all, .-ib_rule_out_all

@@ -1,0 +1,29 @@
+# @function cap_flush
+
+.text
+.globl cap_flush
+.type cap_flush, @function
+cap_flush:
+    subq $8, %rsp
+    callq cap_bvar_sweep
+    callq cap_rehash
+    callq cap_promote
+    callq cap_zero_side
+    movq @S_ARENA_TOP@(%r14), %rax
+    cmpq @S_SCR_MARK@(%r14), %rax
+    ja cl_exhausted
+    movq @S_TAPP_COUNT@(%r14), %rax
+    cmpq @S_TAPP_MARK@(%r14), %rax
+    ja cl_exhausted
+    movq @S_TLAM_COUNT@(%r14), %rax
+    cmpq @S_TLAM_MARK@(%r14), %rax
+    ja cl_exhausted
+    movq @S_TPI_COUNT@(%r14), %rax
+    cmpq @S_TPI_MARK@(%r14), %rax
+    ja cl_exhausted
+    movq @S_TGEN_COUNT@(%r14), %rax
+    cmpq @S_TGEN_MARK@(%r14), %rax
+    ja cl_exhausted
+    addq $8, %rsp
+    retq
+.size cap_flush, .-cap_flush

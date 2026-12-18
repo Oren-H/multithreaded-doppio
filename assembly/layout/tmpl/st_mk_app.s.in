@@ -1,0 +1,120 @@
+# @function st_mk_app st_mk_app_swk
+
+.text
+.globl st_mk_app
+.type st_mk_app, @function
+
+st_mk_app:
+    movq %rsi, %r9
+    shlq $32, %r9
+    orq %rdi, %r9
+    movabsq $@HC_BIN@, %rax
+    imulq %r9, %rax
+    mulq @S_TAPP_CAP@(%r14)
+    movq @S_TAPP_BASE@(%r14), %r8
+st_mk_app__probe:
+    movl (%r8,%rdx,4), %eax
+    cmpl %edi, @OFF_B1@(%r15,%rax,4)
+    jne st_mk_app__pe0
+    cmpl %esi, @OFF_B2@(%r15,%rax,4)
+    je st_mk_app__hit
+st_mk_app__pe0:
+    testl %eax, %eax
+    je st_mk_app__miss
+st_mk_app__step:
+    addq $1, %rdx
+    andq @S_TAPP_MASKI@(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    cmpl %edi, @OFF_B1@(%r15,%rax,4)
+    jne st_mk_app__pe
+    cmpl %esi, @OFF_B2@(%r15,%rax,4)
+    je st_mk_app__hit
+st_mk_app__pe:
+    testl %eax, %eax
+    jne st_mk_app__step
+st_mk_app__miss:
+    movl @OFF_HDR@(%r15,%rdi,4), %edi
+    movl @OFF_HDR@(%r15,%rsi,4), %esi
+    movl %edi, %r11d
+    orl %esi, %r11d
+    andl $@F_OR_MASK@, %r11d
+    movl %edi, %ecx
+    cmpl %esi, %edi
+    cmovbl %esi, %ecx
+    andl $@RANGE_FIELD@, %ecx
+    cmpw %si, %di
+    cmovbl %esi, %edi
+    andl $@HEIGHT_FIELD@, %edi
+    addl $@HEIGHT_ONE@, %edi
+    cmpl $@HEIGHT_FIELD@, %edi
+    cmoval @S_HSAT@(%r14), %edi
+    orl %ecx, %r11d
+    leal @E_APP@(%r11,%rdi), %r11d
+    movq @S_TAPP_COUNT@(%r14), %rcx
+    cmpq @S_TAPP_LIMIT@(%r14), %rcx
+    jae cl_exhausted
+    movq @S_ARENA_TOP@(%r14), %rax
+    leaq @NW_APP@(%rax), %r10
+    cmpq @S_ARENA_LIMIT@(%r14), %r10
+    ja cl_exhausted
+    addq $1, @S_TAPP_COUNT@(%r14)
+    movq %r10, @S_ARENA_TOP@(%r14)
+    movl %eax, (%r8,%rdx,4)
+    movl %r11d, @OFF_HDR@(%r15,%rax,4)
+    movl %r9d, @OFF_B1@(%r15,%rax,4)
+    shrq $32, %r9
+    movl %r9d, @OFF_B2@(%r15,%rax,4)
+st_mk_app__hit:
+    retq
+.size st_mk_app, .-st_mk_app
+.globl st_mk_app_swk
+.type st_mk_app_swk, @function
+st_mk_app_swk:
+    testl %eax, %eax
+    je st_mk_app_swk__miss
+st_mk_app_swk__step:
+    addq $1, %rdx
+    andq @S_TAPP_MASKI@(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    cmpl %esi, @OFF_B1@(%r15,%rax,4)
+    jne st_mk_app_swk__pe
+    cmpl %edi, @OFF_B2@(%r15,%rax,4)
+    je st_mk_app_swk__hit
+st_mk_app_swk__pe:
+    testl %eax, %eax
+    jne st_mk_app_swk__step
+st_mk_app_swk__miss:
+    movl @OFF_HDR@(%r15,%rsi,4), %esi
+    movl @OFF_HDR@(%r15,%rdi,4), %edi
+    movl %esi, %r11d
+    orl %edi, %r11d
+    andl $@F_OR_MASK@, %r11d
+    movl %esi, %ecx
+    cmpl %edi, %esi
+    cmovbl %edi, %ecx
+    andl $@RANGE_FIELD@, %ecx
+    cmpw %di, %si
+    cmovbl %edi, %esi
+    andl $@HEIGHT_FIELD@, %esi
+    addl $@HEIGHT_ONE@, %esi
+    cmpl $@HEIGHT_FIELD@, %esi
+    cmoval @S_HSAT@(%r14), %esi
+    orl %ecx, %r11d
+    leal @E_APP@(%r11,%rsi), %r11d
+    movq @S_TAPP_COUNT@(%r14), %rcx
+    cmpq @S_TAPP_LIMIT@(%r14), %rcx
+    jae cl_exhausted
+    movq @S_ARENA_TOP@(%r14), %rax
+    leaq @NW_APP@(%rax), %r10
+    cmpq @S_ARENA_LIMIT@(%r14), %r10
+    ja cl_exhausted
+    addq $1, @S_TAPP_COUNT@(%r14)
+    movq %r10, @S_ARENA_TOP@(%r14)
+    movl %eax, (%r8,%rdx,4)
+    movl %r11d, @OFF_HDR@(%r15,%rax,4)
+    movl %r9d, @OFF_B1@(%r15,%rax,4)
+    shrq $32, %r9
+    movl %r9d, @OFF_B2@(%r15,%rax,4)
+st_mk_app_swk__hit:
+    retq
+.size st_mk_app_swk, .-st_mk_app_swk

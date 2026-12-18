@@ -1,0 +1,53 @@
+# @function ib_member_flags_check
+
+.text
+.globl ib_member_flags_check
+.type ib_member_flags_check, @function
+ib_member_flags_check:
+    movq @SH_MEMBERS@(%rdi), %r8
+    movq @SH_CTORS@(%rdi), %r9
+    movl @SH_K@(%rdi), %ecx
+    movl @SH_BITS@(%rdi), %r10d
+    xorl %edx, %edx
+    testq %rcx, %rcx
+    je ib_member_flags_check__done
+ib_member_flags_check__loop:
+    movl @MS_FLAGS@(%r8), %eax
+    testl $@CIF_K@, %eax
+    je ib_member_flags_check__proj
+    testq %rdx, %rdx
+    jne cl_reject
+    cmpl $1, @SH_K@(%rdi)
+    jne cl_reject
+    testl $@SHB_ISPROP@, %r10d
+    je cl_reject
+    cmpl $1, @MS_NCTORS@(%r8)
+    jne cl_reject
+    movl @MS_CTOR0@(%r8), %r11d
+    imulq $@CS_BYTES@, %r11, %r11
+    cmpl $0, @CS_NF@(%r9,%r11)
+    jne cl_reject
+ib_member_flags_check__proj:
+    testl $@CIF_PROJ@, %eax
+    je ib_member_flags_check__eta
+    cmpl $1, @MS_NCTORS@(%r8)
+    jne cl_reject
+    cmpl $0, @MS_NIDX@(%r8)
+    jne cl_reject
+    testl $@CIF_IMPRED@, %eax
+    jne cl_reject
+ib_member_flags_check__eta:
+    testl $@CIF_ETA@, %eax
+    je ib_member_flags_check__next
+    testl $@CIF_PROJ@, %eax
+    je cl_reject
+    testl %esi, %esi
+    jne cl_reject
+ib_member_flags_check__next:
+    addq $@MS_BYTES@, %r8
+    incq %rdx
+    decq %rcx
+    jne ib_member_flags_check__loop
+ib_member_flags_check__done:
+    retq
+.size ib_member_flags_check, .-ib_member_flags_check

@@ -1,0 +1,20 @@
+# @function st_mk_fvar
+
+.text
+.globl st_mk_fvar
+.type st_mk_fvar, @function
+st_mk_fvar:
+    movq %rdi, %rax
+    shrq $@LEN32_SHIFT@, %rax
+    jne cl_exhausted
+    movl @OFF_HDR@(%r15,%rsi,4), %eax
+    andl $@F_LP_NRES@, %eax
+    orl $@HDR_FVAR0@, %eax
+    shlq $32, %rsi
+    orq %rdi, %rsi
+    movl %eax, %edi
+    xorl %edx, %edx
+    movl $@NW_FVAR@, %r8d
+    xorl %r9d, %r9d
+    jmp st_gen_fix
+.size st_mk_fvar, .-st_mk_fvar

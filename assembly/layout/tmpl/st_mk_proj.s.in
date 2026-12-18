@@ -1,0 +1,89 @@
+# @function st_mk_proj
+
+.text
+.globl st_mk_proj
+.type st_mk_proj, @function
+st_mk_proj:
+    movq %rdx, %r8
+    shlq $32, %r8
+    orq %rdi, %r8
+    movq %rsi, %rdx
+    movabsq $@HC_BIN@, %r11
+    movq %rdx, %rax
+    imulq %r11, %rax
+    xorq %r8, %rax
+    xorq $@E_PROJ@, %rax
+    imulq %r11, %rax
+    movq %rax, %r10
+    shrq $32, %r10
+    andl $@HASH_FIX_MASK@, %r10d
+    movzbl @S_TGEN_SHIFT@(%r14), %ecx
+    shrq %cl, %rax
+    andq $@SLOT_GEN_ALIGN@, %rax
+    movq @S_TGEN_BASE@(%r14), %r9
+st_mk_proj__probe:
+    movq (%r9,%rax), %rcx
+    testq %rcx, %rcx
+    je st_mk_proj__miss
+    cmpl %r10d, %ecx
+    jne st_mk_proj__next
+    shrq $32, %rcx
+    cmpb $@E_PROJ@, @OFF_HDR@(%r15,%rcx,4)
+    jne st_mk_proj__next
+    cmpq %r8, @OFF_W1@(%r15,%rcx,4)
+    jne st_mk_proj__next
+    cmpq %rdx, @OFF_W3@(%r15,%rcx,4)
+    jne st_mk_proj__next
+    movl %ecx, %eax
+    retq
+st_mk_proj__next:
+    addq $@SLOT_GEN_BYTES@, %rax
+    andq @S_TGEN_MASK@(%r14), %rax
+    jmp st_mk_proj__probe
+st_mk_proj__miss:
+    leaq (%r9,%rax), %r9
+    movq %r8, %rsi
+    shrq $32, %rsi
+    movl @OFF_HDR@(%r15,%rsi,4), %esi
+    movl %esi, %r11d
+    andl $@F_PROJ_KEEP@, %r11d
+    cmpl $0, @OFF_W2@(%r15,%rdi,4)
+    sete %al
+    movzbl %al, %eax
+    shll $@F_NRES_BIT@, %eax
+    orl %eax, %r11d
+    andl $@HEIGHT_FIELD@, %esi
+    addl $@HEIGHT_ONE@, %esi
+    movl $@HEIGHT_FIELD@, %eax
+    cmpl %eax, %esi
+    cmoval %eax, %esi
+    orl %esi, %r11d
+    orl $@E_PROJ@, %r11d
+    movq @S_TGEN_COUNT@(%r14), %rax
+    cmpq @S_TGEN_LIMIT@(%r14), %rax
+    jae cl_exhausted
+    movq @S_ARENA_TOP@(%r14), %rcx
+    leaq @NW_PROJ@(%rcx), %rsi
+    addq $1, %rsi
+    andq $-2, %rsi
+    cmpq @S_ARENA_LIMIT@(%r14), %rsi
+    ja cl_exhausted
+    movl $0, (%r15,%rcx,4)
+    addq $1, %rcx
+    andq $-2, %rcx
+    addq $1, %rax
+    movq %rax, @S_TGEN_COUNT@(%r14)
+    movq %rsi, @S_ARENA_TOP@(%r14)
+    movq %rcx, %rdi
+    shlq $32, %rdi
+    orq %r10, %rdi
+    movq %rdi, (%r9)
+    shlq $@AUX_SHIFT@, %r10
+    orq %r10, %r11
+    movq %r11, @OFF_HDR@(%r15,%rcx,4)
+    movq %r8, @OFF_W1@(%r15,%rcx,4)
+    movq $0, @OFF_W2@(%r15,%rcx,4)
+    movq %rdx, @OFF_W3@(%r15,%rcx,4)
+    movl %ecx, %eax
+    retq
+.size st_mk_proj, .-st_mk_proj

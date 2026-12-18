@@ -1,0 +1,51 @@
+# @function lvl_zeroness
+
+.text
+.globl lvl_zeroness
+.type lvl_zeroness, @function
+lvl_zeroness:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movl %edi, %ebx
+    movl $1, %ebp
+lvl_zeroness__loop:
+    movzbl @OFF_HDR@(%r15,%rbx,4), %eax
+    cmpl $@L_MAX@, %eax
+    je lvl_zeroness__max
+    cmpl $@L_IMAX@, %eax
+    je lvl_zeroness__imax
+    cmpl $@L_SUCC@, %eax
+    je lvl_zeroness__never
+    cmpl $@L_ZERO@, %eax
+    je lvl_zeroness__zero
+    cmpl $@L_PARAM@, %eax
+    jne cl_exhausted
+    movl $2, %eax
+    jmp lvl_zeroness__out
+lvl_zeroness__zero:
+    movl %ebp, %eax
+    jmp lvl_zeroness__out
+lvl_zeroness__never:
+    xorl %eax, %eax
+    jmp lvl_zeroness__out
+lvl_zeroness__imax:
+    movl @OFF_W1_HI@(%r15,%rbx,4), %ebx
+    jmp lvl_zeroness__loop
+lvl_zeroness__max:
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    callq lvl_zeroness
+    testl %eax, %eax
+    je lvl_zeroness__out
+    cmpl %eax, %ebp
+    cmovbl %eax, %ebp
+    movl @OFF_W1_HI@(%r15,%rbx,4), %ebx
+    jmp lvl_zeroness__loop
+lvl_zeroness__out:
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+.size lvl_zeroness, .-lvl_zeroness

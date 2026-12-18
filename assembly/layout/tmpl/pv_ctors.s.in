@@ -1,0 +1,79 @@
+# @function pv_ctors
+
+        .text
+        .globl  pv_ctors
+        .type   pv_ctors, @function
+pv_ctors:
+        pushq   %rbx
+        pushq   %rbp
+        pushq   %r12
+        pushq   %r13
+        subq    $24, %rsp
+        movq    %rdi, %r13
+        movq    %rsi, (%rsp)
+        movq    @LR_F0@(%r13), %rbx
+        movq    @LR_F1@(%r13), %rax
+        movq    %rax, 16(%rsp)
+        movq    @S_ORD_BASE@(%r14), %rbp
+pv_ctors__type:
+        cmpq    $0, 16(%rsp)
+        je      pv_ctors__ret
+        leaq    @IT_CTORS@(%rbx), %rax
+        movq    8(%rax), %rax
+        movq    %rax, 8(%rsp)
+        xorl    %r12d, %r12d
+pv_ctors__ctor:
+        cmpq    8(%rsp), %r12
+        jae     pv_ctors__next
+        movq    @OD_CTOR@(%rbp), %rax
+        movq    @LR_F2@(%r13), %rsi
+        movq    @LR_F3@(%r13), %rdi
+        xorl    %r8d, %r8d
+pv_ctors__find:
+        testq   %rdi, %rdi
+        je      pv_ctors__found
+        cmpq    @IC_NAME@(%rsi), %rax
+        jne     pv_ctors__skip
+        movq    %rsi, %r8
+pv_ctors__skip:
+        addq    $@IC_SIZE@, %rsi
+        subq    $1, %rdi
+        jmp     pv_ctors__find
+pv_ctors__found:
+        testq   %r8, %r8
+        je      cl_reject
+        movq    %r8, @OD_CTOR@(%rbp)
+        movq    @IB_SEEN@(%r8), %rax
+        testl   $@IC_HAS_CIDX@, %eax
+        je      pv_ctors__nocidx
+        cmpq    @IC_CIDX@(%r8), %r12
+        jne     cl_reject
+pv_ctors__nocidx:
+        testl   $@IC_HAS_INDUCT@, %eax
+        je      pv_ctors__noinduct
+        movq    @IT_NAME@(%rbx), %rcx
+        cmpq    @IC_INDUCT@(%r8), %rcx
+        jne     cl_reject
+pv_ctors__noinduct:
+        movq    @IC_TYPE@(%r8), %rdi
+        callq   pv_tele
+        subq    (%rsp), %rax
+        jb      cl_reject
+        movq    @OD_CTOR@(%rbp), %r8
+        cmpq    @IC_NUMFIELDS@(%r8), %rax
+        jne     cl_reject
+        addq    $@OD_SIZE@, %rbp
+        addq    $1, %r12
+        jmp     pv_ctors__ctor
+pv_ctors__next:
+        addq    $@IT_SIZE@, %rbx
+        subq    $1, 16(%rsp)
+        jmp     pv_ctors__type
+pv_ctors__ret:
+        addq    $24, %rsp
+        popq    %r13
+        popq    %r12
+        popq    %rbp
+        popq    %rbx
+        retq
+        .size   pv_ctors, .-pv_ctors

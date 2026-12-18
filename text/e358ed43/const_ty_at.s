@@ -1,0 +1,41 @@
+# @function const_ty_at
+
+.text
+.globl const_ty_at
+.type const_ty_at, @function
+const_ty_at:
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movl %edi, %ebx
+    callq kr_ctty_get
+    testl %eax, %eax
+    jne const_ty_at__done
+    movl 8(%r15,%rbx,4), %edi
+    callq env_find
+    testq %rax, %rax
+    je cl_exhausted
+    movl 12(%rax), %ecx
+    leaq (%rdx,%rcx,8), %rdi
+    movl (%rdi), %r8d
+    addq $4, %rdi
+    movl 12(%r15,%rbx,4), %esi
+    movq 8(%r15,%rsi,4), %rdx
+    leaq 16(%r15,%rsi,4), %rsi
+    cmpq %r8, %rdx
+    jbe const_ty_at__n
+    movq %r8, %rdx
+const_ty_at__n:
+    movl 16(%rax), %ecx
+    callq inst_lparams
+    movl %eax, %ebp
+    movl %ebx, %edi
+    movl %eax, %esi
+    callq kr_ctty_put
+    movl %ebp, %eax
+const_ty_at__done:
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+.size const_ty_at, .-const_ty_at

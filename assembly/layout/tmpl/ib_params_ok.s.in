@@ -1,0 +1,52 @@
+# @function ib_params_ok
+
+.text
+.globl ib_params_ok
+.type ib_params_ok, @function
+ib_params_ok:
+    movl %edi, %edi
+    movl %esi, %esi
+    movq @S_BLOCK_BASE@(%r14), %r8
+    leaq (%r8,%rdi,8), %r8
+    movq (%r8), %r9
+    addq $@BH_BYTES@, %r8
+    movzwl %r9w, %ecx
+ib_params_ok__types:
+    testl %ecx, %ecx
+    je ib_params_ok__ctors0
+    movl @OFF_W2@(%r8), %eax
+    xorl %edx, %edx
+ib_params_ok__tele:
+    cmpb $@E_PI@, (%r15,%rax,4)
+    jne ib_params_ok__teled
+    addq $1, %rdx
+    movl @OFF_B2@(%r15,%rax,4), %eax
+    jmp ib_params_ok__tele
+ib_params_ok__teled:
+    cmpb $@E_SORT@, (%r15,%rax,4)
+    jne ib_params_ok__type_next
+    cmpq %rdx, %rsi
+    ja ib_params_ok__no
+ib_params_ok__type_next:
+    addq $@CI_BYTES@, %r8
+    subl $1, %ecx
+    jmp ib_params_ok__types
+ib_params_ok__ctors0:
+    shrq $@BH_NCTORS_SHIFT@, %r9
+    movzwl %r9w, %ecx
+ib_params_ok__ctors:
+    testl %ecx, %ecx
+    je ib_params_ok__yes
+    movl @OFF_W3@(%r8), %eax
+    cmpq %rsi, %rax
+    jne ib_params_ok__no
+    addq $@CI_BYTES@, %r8
+    subl $1, %ecx
+    jmp ib_params_ok__ctors
+ib_params_ok__yes:
+    movl $1, %eax
+    retq
+ib_params_ok__no:
+    xorl %eax, %eax
+    retq
+.size ib_params_ok, .-ib_params_ok

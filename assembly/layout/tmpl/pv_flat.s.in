@@ -1,0 +1,61 @@
+# @function pv_flat
+
+        .text
+        .globl  pv_flat
+        .type   pv_flat, @function
+pv_flat:
+        movq    @LR_F0@(%rdi), %r8
+        movq    @LR_F1@(%rdi), %r9
+        movq    @LR_F3@(%rdi), %r10
+        movq    @S_ORD_BASE@(%r14), %r11
+        xorl    %ecx, %ecx
+        xorl    %edx, %edx
+pv_flat__type:
+        cmpq    %r9, %rcx
+        jae     pv_flat__count
+        leaq    @IT_CTORS@(%r8), %rax
+        movq    (%rax), %rsi
+        movq    8(%rax), %rdi
+pv_flat__ctor:
+        testq   %rdi, %rdi
+        je      pv_flat__next
+        cmpq    %r10, %rdx
+        jae     cl_reject
+        movq    @S_ORD_LIMIT@(%r14), %rax
+        subq    %r11, %rax
+        cmpq    $@OD_SIZE@, %rax
+        jb      cl_exhausted
+        movq    (%rsi), %rax
+        movq    %rax, @OD_CTOR@(%r11)
+        movq    %rcx, @OD_TYPE@(%r11)
+        addq    $@OD_SIZE@, %r11
+        addq    $1, %rdx
+        addq    $8, %rsi
+        subq    $1, %rdi
+        jmp     pv_flat__ctor
+pv_flat__next:
+        addq    $@IT_SIZE@, %r8
+        addq    $1, %rcx
+        jmp     pv_flat__type
+pv_flat__count:
+        cmpq    %r10, %rdx
+        jne     cl_reject
+        movq    @S_ORD_BASE@(%r14), %rsi
+pv_flat__outer:
+        cmpq    %r11, %rsi
+        je      pv_flat__ret
+        movq    @OD_CTOR@(%rsi), %rax
+        leaq    @OD_SIZE@(%rsi), %rdi
+pv_flat__inner:
+        cmpq    %r11, %rdi
+        je      pv_flat__onext
+        cmpq    @OD_CTOR@(%rdi), %rax
+        je      cl_reject
+        addq    $@OD_SIZE@, %rdi
+        jmp     pv_flat__inner
+pv_flat__onext:
+        addq    $@OD_SIZE@, %rsi
+        jmp     pv_flat__outer
+pv_flat__ret:
+        retq
+        .size   pv_flat, .-pv_flat

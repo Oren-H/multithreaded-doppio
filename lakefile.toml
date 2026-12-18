@@ -1,0 +1,55 @@
+# The statements of the x86-64 con-leche checker's theorems, as a Lake project of their own: what a reader reads and
+# what `lake comparator` builds as the challenge. The proofs are not here as Lean source; they are checked from an
+# export (see VERIFY.md).
+name = "conLecheX86"
+version = "0.1.0"
+defaultTargets = ["Challenge"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# The instruction semantics: Kraken as its authors publish it, fetched by Lake at this commit and only imported.
+[[require]]
+name = "Kraken"
+git = "https://github.com/AeneasVerif/kraken"
+rev = "5d7685b828054c8e13c46061889c62ba64091da6"
+
+# The specification: con-leche, whose pure checker the statements name.
+[[require]]
+name = "con-leche"
+git = "https://github.com/leanprover/con-leche"
+rev = "0cc8c865ade2fa816108de13383d024f3fffac2d"
+
+# The statements: every module under ConLecheX86/Check/.
+[[lean_lib]]
+name = "ConLecheX86"
+globs = ["ConLecheX86.+"]
+
+# The memory predicates the statements name (statement/ConLecheStatement/). Imports Kraken only.
+[[lean_lib]]
+name = "ConLecheStatement"
+srcDir = "statement"
+
+# The assembly text as Lean reads it (`asm_text` reads text/<sha8>/ and the list of allowed instructions).
+[[lean_lib]]
+name = "ConLecheX86Text"
+globs = ["ConLecheX86Text.+"]
+needs = ["pinnedText", "allowedList"]
+
+# The reader of the assembly texts.
+[[lean_lib]]
+name = "AsmRead"
+srcDir = "tools/asmread"
+
+# The theorems to be proved, each with a hole for its proof.
+[[lean_lib]]
+name = "Challenge"
+
+[[input_dir]]
+name = "pinnedText"
+path = "text"
+
+[[input_file]]
+name = "allowedList"
+path = "tools/asmread/allowed-instructions.tsv"

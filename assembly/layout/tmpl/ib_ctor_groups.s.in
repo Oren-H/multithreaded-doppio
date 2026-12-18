@@ -1,0 +1,124 @@
+# @function ib_ctor_groups
+
+.text
+.globl ib_ctor_groups
+.type ib_ctor_groups, @function
+ib_ctor_groups:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $24, %rsp
+    movq %rdi, %rbx
+    movq %rsi, 0(%rsp)
+    movq @SH_BLOCK@(%rbx), %rax
+    movq (%rax), %rax
+    shrq $@BH_NCTORS_SHIFT@, %rax
+    movzwl %ax, %eax
+    movq %rax, 16(%rsp)
+    leaq (,%rax,4), %rdi
+    callq ib_alloc
+    movq %rax, 8(%rsp)
+    movl @SH_K@(%rbx), %eax
+    imulq $@CI_WORDS@, %rax, %rax
+    movq @SH_BLOCK@(%rbx), %r12
+    leaq @BH_BYTES@(%r12,%rax,8), %r12
+    xorl %r13d, %r13d
+ib_ctor_groups__p1:
+    cmpq 16(%rsp), %r13
+    jae ib_ctor_groups__p2
+    xorl %eax, %eax
+    cmpl $1, @SH_K@(%rbx)
+    je ib_ctor_groups__store
+    movl @SH_NP@(%rbx), %edi
+    movl @OFF_W3_HI@(%r12), %eax
+    addq %rax, %rdi
+    movl @OFF_W2@(%r12), %esi
+    callq ib_strip_pis_body
+    testl %eax, %eax
+    je ib_ctor_groups__none
+ib_ctor_groups__head:
+    cmpb $@E_APP@, @OFF_HDR@(%r15,%rax,4)
+    jne ib_ctor_groups__headed
+    movl @OFF_B1@(%r15,%rax,4), %eax
+    jmp ib_ctor_groups__head
+ib_ctor_groups__headed:
+    cmpb $@E_CONST@, @OFF_HDR@(%r15,%rax,4)
+    jne ib_ctor_groups__none
+    movl @OFF_W1_HI@(%r15,%rax,4), %ecx
+    cmpl @SH_LVLS@(%rbx), %ecx
+    jne ib_ctor_groups__none
+    movl @OFF_W1@(%r15,%rax,4), %edx
+    movq 0(%rsp), %rsi
+    xorl %ecx, %ecx
+ib_ctor_groups__find:
+    cmpl @SH_K@(%rbx), %ecx
+    jae ib_ctor_groups__none
+    cmpl (%rsi,%rcx,4), %edx
+    je ib_ctor_groups__hit
+    addq $1, %rcx
+    jmp ib_ctor_groups__find
+ib_ctor_groups__hit:
+    movl %ecx, %eax
+    jmp ib_ctor_groups__store
+ib_ctor_groups__none:
+    movl @SH_K@(%rbx), %eax
+ib_ctor_groups__store:
+    movq 8(%rsp), %rcx
+    movl %eax, (%rcx,%r13,4)
+    addq $@CI_BYTES@, %r12
+    addq $1, %r13
+    jmp ib_ctor_groups__p1
+ib_ctor_groups__p2:
+    movq @SH_CTORS@(%rbx), %r12
+    xorl %r13d, %r13d
+    xorl %ebp, %ebp
+    movq @SH_MEMBERS@(%rbx), %r11
+ib_ctor_groups__m:
+    cmpl @SH_K@(%rbx), %ebp
+    jae ib_ctor_groups__done
+    movl %r13d, @MS_CTOR0@(%r11)
+    movl @SH_K@(%rbx), %eax
+    imulq $@CI_WORDS@, %rax, %rax
+    movq @SH_BLOCK@(%rbx), %r10
+    leaq @BH_BYTES@(%r10,%rax,8), %r10
+    xorl %r9d, %r9d
+    movq 8(%rsp), %r8
+ib_ctor_groups__j:
+    cmpq 16(%rsp), %r9
+    jae ib_ctor_groups__mend
+    cmpl (%r8,%r9,4), %ebp
+    jne ib_ctor_groups__jnext
+    movl @OFF_W1@(%r10), %eax
+    movl %eax, @CS_NAME@(%r12)
+    movl @OFF_W2@(%r10), %eax
+    movl %eax, @CS_TYPE@(%r12)
+    movl @OFF_W3_HI@(%r10), %eax
+    movl %eax, @CS_NF@(%r12)
+    movl %ebp, @CS_MEMBER@(%r12)
+    movl @OFF_W1_HI@(%r10), %eax
+    movq @S_BLOCK_BASE@(%r14), %rcx
+    leaq (%rcx,%rax,8), %rcx
+    movq %rcx, @CS_LPS@(%r12)
+    addq $@CS_BYTES@, %r12
+    addq $1, %r13
+ib_ctor_groups__jnext:
+    addq $@CI_BYTES@, %r10
+    addq $1, %r9
+    jmp ib_ctor_groups__j
+ib_ctor_groups__mend:
+    movl %r13d, %eax
+    subl @MS_CTOR0@(%r11), %eax
+    movl %eax, @MS_NCTORS@(%r11)
+    addq $@MS_BYTES@, %r11
+    addl $1, %ebp
+    jmp ib_ctor_groups__m
+ib_ctor_groups__done:
+    movl %r13d, @SH_NC@(%rbx)
+    addq $24, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_ctor_groups, .-ib_ctor_groups

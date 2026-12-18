@@ -1,0 +1,39 @@
+# @function ib_nest_root
+
+.text
+.globl ib_nest_root
+.type ib_nest_root, @function
+ib_nest_root:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    subq $136, %rsp
+    movq %rdi, @FR_CTX@(%rsp)
+    leaq @NC_PROG0@(%rdi), %rax
+    movq %rax, @FR_PROG@(%rsp)
+    movl @NC_NP@(%rdi), %eax
+    movl @NC_K@(%rdi), %r8d
+    leaq (%rax,%r8), %r9
+    movq %r9, @FR_HI@(%rsp)
+    movl @NC_LVLS@(%rdi), %r9d
+    movq %r9, @FR_US@(%rsp)
+    movq @NC_PARAMS@(%rdi), %r9
+    movq %r9, @FR_DS@(%rsp)
+    movq %rax, @FR_NDS@(%rsp)
+    movq @NC_NAMES@(%rdi), %r10
+    movq %r10, @FR_NAMES@(%rsp)
+    movq %r8, @FR_NNAMES@(%rsp)
+    movq @NC_HOLES@(%rdi), %r10
+    movq %r10, @FR_HOLES@(%rsp)
+    movq $0, @FR_FUEL@(%rsp)
+    movq $1, @FR_ROOT@(%rsp)
+    leaq @FR_FM@(%rsp), %rdi
+    movq $@FMK_KEY@, @FM_KIND@(%rdi)
+    movq %r9, @FM_A1@(%rdi)
+    movq %rax, @FM_A2@(%rdi)
+    movq %r10, @FM_A3@(%rdi)
+    movq %r8, @FM_A4@(%rdi)
+    movq %rsp, %rdi
+    callq ib_nest_ctors
+    addq $136, %rsp
+    retq
+.size ib_nest_root, .-ib_nest_root

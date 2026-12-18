@@ -1,0 +1,43 @@
+# @function ib_check_idx_sorts
+
+.text
+.globl ib_check_idx_sorts
+.type ib_check_idx_sorts, @function
+ib_check_idx_sorts:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $8, %rsp
+    movq %rdi, %rbx
+    movq @SH_MEMBERS@(%rbx), %rbp
+    movl @SH_K@(%rbx), %r12d
+    movl @SH_NP@(%rbx), %r13d
+ib_check_idx_sorts__mem:
+    testq %r12, %r12
+    je ib_check_idx_sorts__done
+    movl @MS_NIDX@(%rbp), %edi
+    addq %r13, %rdi
+    movl @MS_TYPE@(%rbp), %esi
+    xorl %edx, %edx
+    callq ib_open_pis
+    testq %rax, %rax
+    je cl_exhausted
+    leaq (%rdx,%r13,4), %rdi
+    movl @MS_NIDX@(%rbp), %esi
+    movq %r13, %rdx
+    movl @SH_RESSORT@(%rbx), %ecx
+    movl $1, %r8d
+    xorl %r9d, %r9d
+    callq ib_field_sorts
+    addq $@MS_BYTES@, %rbp
+    decq %r12
+    jmp ib_check_idx_sorts__mem
+ib_check_idx_sorts__done:
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_check_idx_sorts, .-ib_check_idx_sorts

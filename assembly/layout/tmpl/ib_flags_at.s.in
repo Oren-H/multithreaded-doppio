@@ -1,0 +1,69 @@
+# @function ib_flags_at
+
+.text
+.globl ib_flags_at
+.type ib_flags_at, @function
+ib_flags_at:
+    movl %esi, %esi
+    movl @SH_BITS@(%rdi), %r8d
+    xorl %eax, %eax
+    xorl %edx, %edx
+    testl $@SHB_FLAGS@, %r8d
+    je ib_flags_at__derived
+    cmpl @SH_K@(%rdi), %esi
+    jae ib_flags_at__decl_n
+    movq @SH_MEMBERS@(%rdi), %rcx
+    leaq (%rsi,%rsi,4), %r9
+    movl @MS_FLAGS@(%rcx,%r9,8), %eax
+    movl %eax, %r10d
+    andl $@CIF_ALL@, %eax
+    andl $@CIF_PRESENT@, %r10d
+    subl %r10d, %eax
+ib_flags_at__decl_n:
+    testl $@SHB_LARGE@, %r8d
+    jne ib_flags_at__done
+    movl $1, %edx
+    testl $@SHB_ISPROP@, %r8d
+    je ib_flags_at__done
+    cmpl $0, @SH_K@(%rdi)
+    je ib_flags_at__bounded
+    movq @SH_MEMBERS@(%rdi), %rcx
+    testl $@CIF_IMPRED@, @MS_FLAGS@(%rcx)
+    jne ib_flags_at__done
+ib_flags_at__bounded:
+    movl $3, %edx
+    retq
+ib_flags_at__derived:
+    testl $@SHB_ISPROP@, %r8d
+    je ib_flags_at__d_large
+    orl $@CIF_IMPRED@, %eax
+ib_flags_at__d_large:
+    testl $@SHB_LARGE@, %r8d
+    je ib_flags_at__d_member
+    orl $@CIF_LARGE@, %eax
+ib_flags_at__d_member:
+    cmpl @SH_K@(%rdi), %esi
+    jae ib_flags_at__done
+    movq @SH_MEMBERS@(%rdi), %rcx
+    leaq (%rsi,%rsi,4), %r9
+    leaq (%rcx,%r9,8), %rcx
+    cmpl $1, @MS_NCTORS@(%rcx)
+    jne ib_flags_at__done
+    cmpl $0, @MS_NIDX@(%rcx)
+    jne ib_flags_at__d_k
+    orl $@CIF_PROJ@, %eax
+    orl $@CIF_ETA@, %eax
+ib_flags_at__d_k:
+    cmpl $1, @SH_K@(%rdi)
+    jne ib_flags_at__done
+    testl $@SHB_ISPROP@, %r8d
+    je ib_flags_at__done
+    movl @MS_CTOR0@(%rcx), %r9d
+    leaq (%r9,%r9,2), %r9
+    movq @SH_CTORS@(%rdi), %r10
+    cmpl $0, @CS_NF@(%r10,%r9,8)
+    jne ib_flags_at__done
+    orl $@CIF_K@, %eax
+ib_flags_at__done:
+    retq
+.size ib_flags_at, .-ib_flags_at

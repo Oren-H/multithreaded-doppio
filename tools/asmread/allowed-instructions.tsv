@@ -1,0 +1,907 @@
+mnemonic	operands	state	semantics	rule	test	notes	feature
+addb	r8,r8	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addb	imm,r8	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addb	m8,r8	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addb	r8,m8	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addb	imm,m8	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addw	r16,r16	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addw	imm,r16	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addw	m16,r16	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addw	r16,m16	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addw	imm,m16	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addl	r32,r32	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addl	imm,r32	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addl	m32,r32	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addl	r32,m32	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addl	imm,m32	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addq	r64,r64	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addq	imm,r64	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addq	m64,r64	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addq	r64,m64	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+addq	imm,m64	allowed	Kraken 5d7685b8 Operation.add	-	-	-	-
+adcb	r8,r8	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcb	imm,r8	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcb	m8,r8	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcb	r8,m8	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcb	imm,m8	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcw	r16,r16	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcw	imm,r16	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcw	m16,r16	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcw	r16,m16	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcw	imm,m16	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcl	r32,r32	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcl	imm,r32	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcl	m32,r32	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcl	r32,m32	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcl	imm,m32	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcq	r64,r64	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcq	imm,r64	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcq	m64,r64	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcq	r64,m64	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+adcq	imm,m64	allowed	Kraken 5d7685b8 Operation.adc	-	-	-	-
+subb	r8,r8	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subb	imm,r8	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subb	m8,r8	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subb	r8,m8	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subb	imm,m8	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subw	r16,r16	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subw	imm,r16	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subw	m16,r16	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subw	r16,m16	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subw	imm,m16	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subl	r32,r32	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subl	imm,r32	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subl	m32,r32	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subl	r32,m32	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subl	imm,m32	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subq	r64,r64	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subq	imm,r64	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subq	m64,r64	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subq	r64,m64	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+subq	imm,m64	allowed	Kraken 5d7685b8 Operation.sub	-	-	-	-
+sbbb	r8,r8	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbb	imm,r8	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbb	m8,r8	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbb	r8,m8	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbb	imm,m8	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbw	r16,r16	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbw	imm,r16	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbw	m16,r16	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbw	r16,m16	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbw	imm,m16	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbl	r32,r32	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbl	imm,r32	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbl	m32,r32	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbl	r32,m32	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbl	imm,m32	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbq	r64,r64	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbq	imm,r64	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbq	m64,r64	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbq	r64,m64	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+sbbq	imm,m64	allowed	Kraken 5d7685b8 Operation.sbb	-	-	-	-
+andb	r8,r8	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andb	imm,r8	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andb	m8,r8	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andb	r8,m8	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andb	imm,m8	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andw	r16,r16	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andw	imm,r16	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andw	m16,r16	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andw	r16,m16	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andw	imm,m16	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andl	r32,r32	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andl	imm,r32	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andl	m32,r32	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andl	r32,m32	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andl	imm,m32	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andq	r64,r64	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andq	imm,r64	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andq	m64,r64	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andq	r64,m64	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+andq	imm,m64	allowed	Kraken 5d7685b8 Operation.and	-	-	-	-
+orb	r8,r8	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orb	imm,r8	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orb	m8,r8	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orb	r8,m8	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orb	imm,m8	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orw	r16,r16	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orw	imm,r16	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orw	m16,r16	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orw	r16,m16	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orw	imm,m16	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orl	r32,r32	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orl	imm,r32	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orl	m32,r32	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orl	r32,m32	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orl	imm,m32	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orq	r64,r64	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orq	imm,r64	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orq	m64,r64	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orq	r64,m64	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+orq	imm,m64	allowed	Kraken 5d7685b8 Operation.or	-	-	-	-
+xorb	r8,r8	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorb	imm,r8	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorb	m8,r8	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorb	r8,m8	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorb	imm,m8	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorw	r16,r16	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorw	imm,r16	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorw	m16,r16	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorw	r16,m16	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorw	imm,m16	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorl	r32,r32	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorl	imm,r32	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorl	m32,r32	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorl	r32,m32	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorl	imm,m32	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorq	r64,r64	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorq	imm,r64	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorq	m64,r64	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorq	r64,m64	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+xorq	imm,m64	allowed	Kraken 5d7685b8 Operation.xor	-	-	-	-
+cmpb	r8,r8	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpb	imm,r8	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpb	m8,r8	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpb	r8,m8	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpb	imm,m8	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpw	imm,r16	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpw	r16,m16	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpw	imm,m16	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpl	imm,r32	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpl	r32,m32	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpl	imm,m32	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpq	imm,r64	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpq	r64,m64	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+cmpq	imm,m64	allowed	Kraken 5d7685b8 Operation.cmp	-	-	-	-
+testb	r8,r8	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testb	imm,r8	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testb	r8,m8	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testb	imm,m8	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+movb	r8,r8	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movb	imm,r8	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movb	m8,r8	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movb	r8,m8	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movb	imm,m8	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+testw	r16,r16	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testw	imm,r16	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testw	r16,m16	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testw	imm,m16	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+movw	r16,r16	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movw	imm,r16	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movw	m16,r16	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movw	r16,m16	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movw	imm,m16	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+testl	r32,r32	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testl	imm,r32	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testl	r32,m32	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testl	imm,m32	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+movl	r32,r32	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movl	imm,r32	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movl	m32,r32	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movl	r32,m32	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movl	imm,m32	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+testq	r64,r64	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testq	imm,r64	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testq	r64,m64	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+testq	imm,m64	allowed	Kraken 5d7685b8 Operation.test	-	-	-	-
+movq	r64,r64	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movq	imm,r64	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movq	m64,r64	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movq	r64,m64	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movq	imm,m64	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movabsq	imm64,r64	allowed	Kraken 5d7685b8 Operation.mov	-	-	-	-
+movsbw	r8,r16	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movsbw	m8,r16	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movsbl	r8,r32	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movsbl	m8,r32	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movsbq	r8,r64	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movsbq	m8,r64	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movswl	r16,r32	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movswl	m16,r32	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movswq	r16,r64	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movswq	m16,r64	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movslq	r32,r64	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movslq	m32,r64	allowed	Kraken 5d7685b8 Operation.movsx	-	-	-	-
+movzbw	r8,r16	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzbw	m8,r16	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzbl	r8,r32	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzbl	m8,r32	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzbq	r8,r64	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzbq	m8,r64	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzwl	r16,r32	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzwl	m16,r32	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzwq	r16,r64	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+movzwq	m16,r64	allowed	Kraken 5d7685b8 Operation.movzx	-	-	-	-
+pushq	r64	allowed	Kraken 5d7685b8 Operation.push	-	-	-	-
+pushq	imm	allowed	Kraken 5d7685b8 Operation.push	-	-	-	-
+pushq	m64	allowed	Kraken 5d7685b8 Operation.push	-	-	-	-
+popq	r64	allowed	Kraken 5d7685b8 Operation.pop	-	-	-	-
+popq	m64	allowed	Kraken 5d7685b8 Operation.pop	-	-	-	-
+seto	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+seto	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovow	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovow	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovol	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovol	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovoq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovoq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setno	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setno	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovnow	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnow	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnol	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnol	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnoq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnoq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setb	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setb	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovbw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setae	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setae	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovaew	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovaew	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovael	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovael	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovaeq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovaeq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+sete	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+sete	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovew	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovew	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovel	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovel	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmoveq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmoveq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setne	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setne	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovnew	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnew	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnel	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnel	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovneq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovneq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setbe	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setbe	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovbew	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbew	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbel	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbel	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbeq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovbeq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+seta	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+seta	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovaw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovaw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmoval	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmoval	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovaq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovaq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+sets	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+sets	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovsw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovsw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovsl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovsl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovsq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovsq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setns	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setns	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovnsw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnsw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnsl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnsl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnsq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnsq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setp	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setp	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovpw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovpw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovpl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovpl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovpq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovpq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setnp	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setnp	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovnpw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnpw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnpl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnpl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnpq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovnpq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setl	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setl	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovlw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovlw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovll	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovll	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovlq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovlq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setge	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setge	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovgew	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgew	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgel	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgel	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgeq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgeq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setle	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setle	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovlew	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovlew	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovlel	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovlel	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovleq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovleq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+setg	r8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+setg	m8	allowed	Kraken 5d7685b8 Operation.setcc	-	-	-	-
+cmovgw	r16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgw	m16,r16	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgl	r32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgl	m32,r32	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgq	r64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+cmovgq	m64,r64	allowed	Kraken 5d7685b8 Operation.cmovcc	-	-	-	-
+leaw	m16,r16	allowed	Kraken 5d7685b8 Operation.lea	-	-	-	-
+leal	m32,r32	allowed	Kraken 5d7685b8 Operation.lea	-	-	-	-
+leaq	m64,r64	allowed	Kraken 5d7685b8 Operation.lea	-	-	-	-
+incb	r8	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incb	m8	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incw	r16	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incw	m16	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incl	r32	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incl	m32	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incq	r64	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+incq	m64	allowed	Kraken 5d7685b8 Operation.inc	-	-	-	-
+decb	r8	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decb	m8	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decw	r16	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decw	m16	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decl	r32	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decl	m32	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decq	r64	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+decq	m64	allowed	Kraken 5d7685b8 Operation.dec	-	-	-	-
+negb	r8	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negb	m8	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negw	r16	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negw	m16	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negl	r32	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negl	m32	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negq	r64	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+negq	m64	allowed	Kraken 5d7685b8 Operation.neg	-	-	-	-
+notb	r8	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notb	m8	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notw	r16	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notw	m16	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notl	r32	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notl	m32	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notq	r64	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+notq	m64	allowed	Kraken 5d7685b8 Operation.not	-	-	-	-
+mulb	r8	meaning-not-stepped	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imulb	r8	meaning-not-stepped	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mulb	m8	meaning-not-stepped	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imulb	m8	meaning-not-stepped	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mulw	r16	allowed	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imulw	r16	allowed	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mulw	m16	allowed	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imulw	m16	allowed	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mull	r32	allowed	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imull	r32	allowed	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mull	m32	allowed	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imull	m32	allowed	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mulq	r64	allowed	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imulq	r64	allowed	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+mulq	m64	allowed	Kraken 5d7685b8 Operation.mul	-	-	-	-
+imulq	m64	allowed	Kraken 5d7685b8 Operation.imul1	-	-	-	-
+imulw	r16,r16	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulw	m16,r16	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulw	imm,r16,r16	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulw	imm,m16,r16	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imull	r32,r32	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imull	m32,r32	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imull	imm,r32,r32	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imull	imm,m32,r32	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulq	r64,r64	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulq	m64,r64	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulq	imm,r64,r64	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+imulq	imm,m64,r64	allowed	Kraken 5d7685b8 Operation.imul	-	-	-	-
+shlb	imm,r8	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlb	cl,r8	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlb	r8	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlb	imm,m8	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlb	cl,m8	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlb	m8	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlw	imm,r16	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlw	cl,r16	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlw	r16	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlw	imm,m16	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlw	cl,m16	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlw	m16	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shll	imm,r32	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shll	cl,r32	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shll	r32	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shll	imm,m32	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shll	cl,m32	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shll	m32	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlq	imm,r64	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlq	cl,r64	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlq	r64	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlq	imm,m64	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlq	cl,m64	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shlq	m64	allowed	Kraken 5d7685b8 Operation.shl	-	-	-	-
+shrb	imm,r8	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrb	cl,r8	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrb	r8	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrb	imm,m8	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrb	cl,m8	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrb	m8	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrw	imm,r16	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrw	cl,r16	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrw	r16	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrw	imm,m16	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrw	cl,m16	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrw	m16	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrl	imm,r32	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrl	cl,r32	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrl	r32	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrl	imm,m32	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrl	cl,m32	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrl	m32	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrq	imm,r64	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrq	cl,r64	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrq	r64	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrq	imm,m64	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrq	cl,m64	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+shrq	m64	allowed	Kraken 5d7685b8 Operation.shr	-	-	-	-
+sarb	imm,r8	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarb	cl,r8	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarb	r8	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarb	imm,m8	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarb	cl,m8	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarb	m8	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarw	imm,r16	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarw	cl,r16	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarw	r16	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarw	imm,m16	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarw	cl,m16	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarw	m16	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarl	imm,r32	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarl	cl,r32	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarl	r32	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarl	imm,m32	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarl	cl,m32	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarl	m32	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarq	imm,r64	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarq	cl,r64	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarq	r64	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarq	imm,m64	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarq	cl,m64	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+sarq	m64	allowed	Kraken 5d7685b8 Operation.sar	-	-	-	-
+rolb	imm,r8	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolb	cl,r8	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolb	r8	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolb	imm,m8	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolb	cl,m8	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolb	m8	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolw	imm,r16	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolw	cl,r16	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolw	r16	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolw	imm,m16	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolw	cl,m16	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolw	m16	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+roll	imm,r32	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+roll	cl,r32	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+roll	r32	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+roll	imm,m32	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+roll	cl,m32	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+roll	m32	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolq	imm,r64	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolq	cl,r64	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolq	r64	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolq	imm,m64	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolq	cl,m64	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rolq	m64	allowed	Kraken 5d7685b8 Operation.rol	-	-	-	-
+rorb	imm,r8	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorb	cl,r8	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorb	r8	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorb	imm,m8	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorb	cl,m8	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorb	m8	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorw	imm,r16	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorw	cl,r16	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorw	r16	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorw	imm,m16	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorw	cl,m16	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorw	m16	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorl	imm,r32	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorl	cl,r32	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorl	r32	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorl	imm,m32	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorl	cl,m32	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorl	m32	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorq	imm,r64	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorq	cl,r64	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorq	r64	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorq	imm,m64	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorq	cl,m64	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rorq	m64	allowed	Kraken 5d7685b8 Operation.ror	-	-	-	-
+rclb	imm,r8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclb	cl,r8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclb	r8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclb	imm,m8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclb	cl,m8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclb	m8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclw	imm,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclw	cl,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclw	r16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclw	imm,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclw	cl,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclw	m16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcll	imm,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcll	cl,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcll	r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcll	imm,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcll	cl,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcll	m32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclq	imm,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclq	cl,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclq	r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclq	imm,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclq	cl,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rclq	m64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcl	-	-	-	-
+rcrb	imm,r8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrb	cl,r8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrb	r8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrb	imm,m8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrb	cl,m8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrb	m8	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrw	imm,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrw	cl,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrw	r16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrw	imm,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrw	cl,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrw	m16	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrl	imm,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrl	cl,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrl	r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrl	imm,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrl	cl,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrl	m32	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrq	imm,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrq	cl,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrq	r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrq	imm,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrq	cl,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+rcrq	m64	meaning-not-stepped	Kraken 5d7685b8 Operation.rcr	-	-	-	-
+shldw	imm,r16,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldw	cl,r16,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldw	imm,r16,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldw	cl,r16,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldl	imm,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldl	cl,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldl	imm,r32,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldl	cl,r32,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldq	imm,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldq	cl,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldq	imm,r64,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shldq	cl,r64,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.shld	-	-	-	-
+shrdw	imm,r16,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdw	cl,r16,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdw	imm,r16,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdw	cl,r16,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdl	imm,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdl	cl,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdl	imm,r32,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdl	cl,r32,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdq	imm,r64,r64	allowed	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdq	cl,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdq	imm,r64,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+shrdq	cl,r64,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.shrd	-	-	-	-
+bswapl	r32	allowed	Kraken 5d7685b8 Operation.bswap	-	-	-	-
+bswapq	r64	allowed	Kraken 5d7685b8 Operation.bswap	-	-	-	-
+adcxl	r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.adcx	-	-	-	ADX 07H:EBX[19]
+adcxl	m32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.adcx	-	-	-	ADX 07H:EBX[19]
+adcxq	r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.adcx	-	-	-	ADX 07H:EBX[19]
+adcxq	m64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.adcx	-	-	-	ADX 07H:EBX[19]
+adoxl	r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.adox	-	-	-	ADX 07H:EBX[19]
+adoxl	m32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.adox	-	-	-	ADX 07H:EBX[19]
+adoxq	r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.adox	-	-	-	ADX 07H:EBX[19]
+adoxq	m64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.adox	-	-	-	ADX 07H:EBX[19]
+mulxl	r32,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.mulx	-	-	-	BMI2 07H:EBX[8]
+mulxl	m32,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.mulx	-	-	-	BMI2 07H:EBX[8]
+mulxq	r64,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.mulx	-	-	-	BMI2 07H:EBX[8]
+mulxq	m64,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.mulx	-	-	-	BMI2 07H:EBX[8]
+tzcntw	r16,r16	allowed	Kraken 5d7685b8 Operation.tzcnt	-	-	-	BMI1 07H:EBX[3]
+tzcntw	m16,r16	allowed	Kraken 5d7685b8 Operation.tzcnt	-	-	-	BMI1 07H:EBX[3]
+tzcntl	r32,r32	allowed	Kraken 5d7685b8 Operation.tzcnt	-	-	-	BMI1 07H:EBX[3]
+tzcntl	m32,r32	allowed	Kraken 5d7685b8 Operation.tzcnt	-	-	-	BMI1 07H:EBX[3]
+tzcntq	r64,r64	allowed	Kraken 5d7685b8 Operation.tzcnt	-	-	-	BMI1 07H:EBX[3]
+tzcntq	m64,r64	allowed	Kraken 5d7685b8 Operation.tzcnt	-	-	-	BMI1 07H:EBX[3]
+lzcntw	r16,r16	not-allowed	Kraken 5d7685b8 Operation.lzcnt	-	-	-	LZCNT 80000001H:ECX[5]
+lzcntw	m16,r16	not-allowed	Kraken 5d7685b8 Operation.lzcnt	-	-	-	LZCNT 80000001H:ECX[5]
+lzcntl	r32,r32	not-allowed	Kraken 5d7685b8 Operation.lzcnt	-	-	-	LZCNT 80000001H:ECX[5]
+lzcntl	m32,r32	not-allowed	Kraken 5d7685b8 Operation.lzcnt	-	-	-	LZCNT 80000001H:ECX[5]
+lzcntq	r64,r64	not-allowed	Kraken 5d7685b8 Operation.lzcnt	-	-	-	LZCNT 80000001H:ECX[5]
+lzcntq	m64,r64	not-allowed	Kraken 5d7685b8 Operation.lzcnt	-	-	-	LZCNT 80000001H:ECX[5]
+popcntw	r16,r16	allowed	Kraken 5d7685b8 Operation.popcnt	-	-	-	POPCNT 01H:ECX[23]
+popcntw	m16,r16	allowed	Kraken 5d7685b8 Operation.popcnt	-	-	-	POPCNT 01H:ECX[23]
+popcntl	r32,r32	allowed	Kraken 5d7685b8 Operation.popcnt	-	-	-	POPCNT 01H:ECX[23]
+popcntl	m32,r32	allowed	Kraken 5d7685b8 Operation.popcnt	-	-	-	POPCNT 01H:ECX[23]
+popcntq	r64,r64	allowed	Kraken 5d7685b8 Operation.popcnt	-	-	-	POPCNT 01H:ECX[23]
+popcntq	m64,r64	allowed	Kraken 5d7685b8 Operation.popcnt	-	-	-	POPCNT 01H:ECX[23]
+bsrw	r16,r16	allowed	Kraken 5d7685b8 Operation.bsr	-	-	-	-
+bsrw	m16,r16	allowed	Kraken 5d7685b8 Operation.bsr	-	-	-	-
+bsrl	r32,r32	allowed	Kraken 5d7685b8 Operation.bsr	-	-	-	-
+bsrl	m32,r32	allowed	Kraken 5d7685b8 Operation.bsr	-	-	-	-
+bsrq	r64,r64	allowed	Kraken 5d7685b8 Operation.bsr	-	-	-	-
+bsrq	m64,r64	allowed	Kraken 5d7685b8 Operation.bsr	-	-	-	-
+btcw	r16,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcw	imm,r16	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcw	r16,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcw	imm,m16	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcl	r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcl	imm,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcl	r32,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcl	imm,m32	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcq	r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcq	imm,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcq	r64,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+btcq	imm,m64	meaning-not-stepped	Kraken 5d7685b8 Operation.btc	-	-	-	-
+xchgb	r8,r8	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgb	r8,m8	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgw	r16,r16	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgw	r16,m16	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgl	r32,r32	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgl	r32,m32	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgq	r64,r64	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+xchgq	r64,m64	allowed	Kraken 5d7685b8 Operation.xchg	-	-	-	-
+rorxl	imm,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rorx	-	-	-	BMI2 07H:EBX[8]
+rorxl	imm,m32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.rorx	-	-	-	BMI2 07H:EBX[8]
+shlxl	r32,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shlx	-	-	-	BMI2 07H:EBX[8]
+shlxl	r32,m32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shlx	-	-	-	BMI2 07H:EBX[8]
+shrxl	r32,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shrx	-	-	-	BMI2 07H:EBX[8]
+shrxl	r32,m32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.shrx	-	-	-	BMI2 07H:EBX[8]
+sarxl	r32,r32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.sarx	-	-	-	BMI2 07H:EBX[8]
+sarxl	r32,m32,r32	meaning-not-stepped	Kraken 5d7685b8 Operation.sarx	-	-	-	BMI2 07H:EBX[8]
+rorxq	imm,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rorx	-	-	-	BMI2 07H:EBX[8]
+rorxq	imm,m64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.rorx	-	-	-	BMI2 07H:EBX[8]
+shlxq	r64,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shlx	-	-	-	BMI2 07H:EBX[8]
+shlxq	r64,m64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shlx	-	-	-	BMI2 07H:EBX[8]
+shrxq	r64,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shrx	-	-	-	BMI2 07H:EBX[8]
+shrxq	r64,m64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.shrx	-	-	-	BMI2 07H:EBX[8]
+sarxq	r64,r64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.sarx	-	-	-	BMI2 07H:EBX[8]
+sarxq	r64,m64,r64	meaning-not-stepped	Kraken 5d7685b8 Operation.sarx	-	-	-	BMI2 07H:EBX[8]
+movsb	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs false	-	-	-	-
+rep movsb	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs true	-	-	-	-
+movsw	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs false	-	-	-	-
+rep movsw	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs true	-	-	-	-
+movsl	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs false	-	-	-	-
+rep movsl	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs true	-	-	-	-
+movsq	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs false	-	-	-	-
+rep movsq	-	meaning-not-stepped	Kraken 5d7685b8 Operation.movs true	-	-	-	-
+stosb	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos false	-	-	-	-
+rep stosb	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos true	-	-	-	-
+stosw	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos false	-	-	-	-
+rep stosw	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos true	-	-	-	-
+stosl	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos false	-	-	-	-
+rep stosl	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos true	-	-	-	-
+stosq	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos false	-	-	-	-
+rep stosq	-	meaning-not-stepped	Kraken 5d7685b8 Operation.stos true	-	-	-	-
+cld	-	allowed	Kraken 5d7685b8 Operation.cld	-	-	-	-
+std	-	allowed	Kraken 5d7685b8 Operation.std	-	-	-	-
+jo	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jno	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jb	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jae	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+je	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jne	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jbe	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+ja	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+js	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jns	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jp	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jnp	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jl	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jge	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jle	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jg	label	allowed	Kraken 5d7685b8 Operation.jcc	-	-	-	-
+jmp	label	allowed	Kraken 5d7685b8 Operation.jmp	-	-	-	-
+jmpq	*r64	allowed	Kraken 5d7685b8 Operation.jmp	-	-	-	-
+jmpq	*m64	allowed	Kraken 5d7685b8 Operation.jmp	-	-	-	-
+callq	label	allowed	Kraken 5d7685b8 Operation.call	-	-	-	-
+callq	*r64	allowed	Kraken 5d7685b8 Operation.call	-	-	-	-
+callq	*m64	allowed	Kraken 5d7685b8 Operation.call	-	-	-	-
+retq	-	allowed	Kraken 5d7685b8 Operation.ret	-	-	-	-
+nop	-	allowed	Kraken 5d7685b8 Operation.nop	-	-	-	-
+divl	r32	allowed	Kraken 5d7685b8 Operation.div	-	-	-	-
+divl	m32	meaning-not-stepped	Kraken 5d7685b8 Operation.div	-	-	-	-
+divq	r64	allowed	Kraken 5d7685b8 Operation.div	-	-	-	-
+divq	m64	meaning-not-stepped	Kraken 5d7685b8 Operation.div	-	-	-	-
+idivw	r16	meaning-not-stepped	Kraken 5d7685b8 Operation.idiv	-	-	-	-
+idivw	m16	meaning-not-stepped	Kraken 5d7685b8 Operation.idiv	-	-	-	-
+idivl	r32	meaning-not-stepped	Kraken 5d7685b8 Operation.idiv	-	-	-	-
+idivl	m32	meaning-not-stepped	Kraken 5d7685b8 Operation.idiv	-	-	-	-
+idivq	r64	meaning-not-stepped	Kraken 5d7685b8 Operation.idiv	-	-	-	-
+idivq	m64	meaning-not-stepped	Kraken 5d7685b8 Operation.idiv	-	-	-	-
+divb	r8	meaning-not-stepped	Kraken 5d7685b8 Operation.div/idiv	-	-	-	-
+divw	r16	meaning-not-stepped	Kraken 5d7685b8 Operation.div/idiv	-	-	-	-
+idivb	r8	meaning-not-stepped	Kraken 5d7685b8 Operation.div/idiv	-	-	-	-
+bsfw	r16,r16	no-meaning	Kraken 5d7685b8 -	-	-	-	-
+bsfl	r32,r32	no-meaning	Kraken 5d7685b8 -	-	-	-	-
+bsfq	r64,r64	no-meaning	Kraken 5d7685b8 -	-	-	-	-
+syscall	-	never	Kraken 5d7685b8 -	-	-	-	-
+sysenter	-	never	Kraken 5d7685b8 -	-	-	-	-
+int	-	never	Kraken 5d7685b8 -	-	-	-	-
+int3	-	never	Kraken 5d7685b8 -	-	-	-	-
+into	-	never	Kraken 5d7685b8 -	-	-	-	-
+rdtsc	-	never	Kraken 5d7685b8 -	-	-	-	-
+rdtscp	-	never	Kraken 5d7685b8 -	-	-	-	RDTSCP 80000001H:EDX[27]
+rdpmc	-	never	Kraken 5d7685b8 -	-	-	-	-
+hlt	-	never	Kraken 5d7685b8 -	-	-	-	-
+wrmsr	-	never	Kraken 5d7685b8 -	-	-	-	-
+rdmsr	-	never	Kraken 5d7685b8 -	-	-	-	-
+xsetbv	-	never	Kraken 5d7685b8 -	-	-	-	XSAVE 01H:ECX[26]
+wrfsbase	-	never	Kraken 5d7685b8 -	-	-	-	FSGSBASE 07H:EBX[0]
+wrgsbase	-	never	Kraken 5d7685b8 -	-	-	-	FSGSBASE 07H:EBX[0]
+rdfsbase	-	never	Kraken 5d7685b8 -	-	-	-	FSGSBASE 07H:EBX[0]
+rdgsbase	-	never	Kraken 5d7685b8 -	-	-	-	FSGSBASE 07H:EBX[0]
+lgdt	-	never	Kraken 5d7685b8 -	-	-	-	-
+lidt	-	never	Kraken 5d7685b8 -	-	-	-	-
+mov %cr	-	never	Kraken 5d7685b8 -	-	-	-	-
+mov %dr	-	never	Kraken 5d7685b8 -	-	-	-	-
+ldmxcsr	-	never	Kraken 5d7685b8 -	-	-	-	-
+vldmxcsr	-	never	Kraken 5d7685b8 -	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+fxrstor	-	never	Kraken 5d7685b8 -	-	-	-	-
+fxrstor64	-	never	Kraken 5d7685b8 -	-	-	-	-
+xrstor	-	never	Kraken 5d7685b8 -	-	-	-	-
+xrstor64	-	never	Kraken 5d7685b8 -	-	-	-	-
+xrstors	-	never	Kraken 5d7685b8 -	-	-	-	-
+xrstors64	-	never	Kraken 5d7685b8 -	-	-	-	-
+fldcw	-	never	Kraken 5d7685b8 -	-	-	-	-
+fldenv	-	never	Kraken 5d7685b8 -	-	-	-	-
+frstor	-	never	Kraken 5d7685b8 -	-	-	-	-
+fninit	-	never	Kraken 5d7685b8 -	-	-	-	-
+finit	-	never	Kraken 5d7685b8 -	-	-	-	-
+fnsave	-	never	Kraken 5d7685b8 -	-	-	-	-
+fsave	-	never	Kraken 5d7685b8 -	-	-	-	-
+movdqu	xmm,xmm	allowed	Kraken 5d7685b8 AvxOperation.movdqu	-	-	-	-
+movdqu	m128,xmm	allowed	Kraken 5d7685b8 AvxOperation.movdqu	-	-	-	-
+movdqu	xmm,m128	allowed	Kraken 5d7685b8 AvxOperation.movdqu	-	-	-	-
+movdqa	xmm,xmm	allowed	Kraken 5d7685b8 AvxOperation.movdqa	-	-	-	-
+movdqa	m128,xmm	allowed	Kraken 5d7685b8 AvxOperation.movdqa	-	-	-	-
+movdqa	xmm,m128	allowed	Kraken 5d7685b8 AvxOperation.movdqa	-	-	-	-
+movups	xmm,xmm	allowed	Kraken 5d7685b8 AvxOperation.movups	-	-	-	-
+movups	m128,xmm	allowed	Kraken 5d7685b8 AvxOperation.movups	-	-	-	-
+movups	xmm,m128	allowed	Kraken 5d7685b8 AvxOperation.movups	-	-	-	-
+movaps	xmm,xmm	allowed	Kraken 5d7685b8 AvxOperation.movaps	-	-	-	-
+movaps	m128,xmm	allowed	Kraken 5d7685b8 AvxOperation.movaps	-	-	-	-
+movaps	xmm,m128	allowed	Kraken 5d7685b8 AvxOperation.movaps	-	-	-	-
+vmovdqu	xmm,xmm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqu	m128,xmm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqu	xmm,m128	allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqu	ymm,ymm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqu	m256,ymm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqu	ymm,m256	allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqa	xmm,xmm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqa	m128,xmm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqa	xmm,m128	allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqa	ymm,ymm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqa	m256,ymm	allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovdqa	ymm,m256	allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovups	xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovups	m128,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovups	xmm,m128	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovups	ymm,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovups	m256,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovups	ymm,m256	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovaps	xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovaps	m128,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovaps	xmm,m128	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovaps	ymm,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovaps	m256,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovaps	ymm,m256	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+pshufd	imm,xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.pshufd	-	-	-	-
+pshufd	imm,m128,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.pshufd	-	-	-	-
+pshufb	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.pshufb	-	-	-	SSSE3 01H:ECX[9]
+pshufb	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.pshufb	-	-	-	SSSE3 01H:ECX[9]
+paddd	xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.paddd	-	-	-	-
+paddd	m128,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.paddd	-	-	-	-
+palignr	imm,xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.palignr	-	-	-	SSSE3 01H:ECX[9]
+palignr	imm,m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.palignr	-	-	-	SSSE3 01H:ECX[9]
+pblendw	imm,xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.pblendw	-	-	-	SSE4.1 01H:ECX[19]
+pblendw	imm,m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.pblendw	-	-	-	SSE4.1 01H:ECX[19]
+vzeroupper	-	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vzeroupper	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+crc32b	-	no-meaning	Kraken 5d7685b8 -	-	-	-	SSE4.2 01H:ECX[20]
+crc32q	-	no-meaning	Kraken 5d7685b8 -	-	-	-	SSE4.2 01H:ECX[20]
+pcmpistri	-	no-meaning	Kraken 5d7685b8 -	-	-	-	SSE4.2 01H:ECX[20]
+pcmpestri	-	no-meaning	Kraken 5d7685b8 -	-	-	-	SSE4.2 01H:ECX[20]
+prefetcht0	-	no-meaning	Kraken 5d7685b8 -	-	-	-	-
+prefetchnta	-	no-meaning	Kraken 5d7685b8 -	-	-	-	-
+vpcmpeqb_zmm	-	no-meaning	Kraken 5d7685b8 -	-	-	-	AVX-512F 07H:EBX[16]
+kmovq	-	no-meaning	Kraken 5d7685b8 -	-	-	-	AVX-512F 07H:EBX[16]
+vpcmpb	-	no-meaning	Kraken 5d7685b8 -	-	-	-	AVX-512F 07H:EBX[16]
+%fs:	-	never	Kraken 5d7685b8 RegOrMem.fsMem	-	-	-	-
+addps	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.addps	-	-	-	MXCSR (not in Kraken's MachineData)
+addps	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.addps	-	-	-	MXCSR (not in Kraken's MachineData)
+subps	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.subps	-	-	-	MXCSR (not in Kraken's MachineData)
+subps	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.subps	-	-	-	MXCSR (not in Kraken's MachineData)
+vmovd	r32,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovIn W32	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovd	m32,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovIn W32	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovd	xmm,r32	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovOut W32	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovd	xmm,m32	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovOut W32	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovq	r64,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovIn W64	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovq	m64,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovIn W64	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovq	xmm,r64	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovOut W64	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovq	xmm,m64	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovOut W64	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vmovq	xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vmovq	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+sha256rnds2	xmm,xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.sha256rnds2	-	-	-	SHA 07H:EBX[29]
+sha256rnds2	xmm,m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.sha256rnds2	-	-	-	SHA 07H:EBX[29]
+sha256msg1	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.sha256msg1	-	-	-	SHA 07H:EBX[29]
+sha256msg1	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.sha256msg1	-	-	-	SHA 07H:EBX[29]
+sha256msg2	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.sha256msg2	-	-	-	SHA 07H:EBX[29]
+sha256msg2	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.sha256msg2	-	-	-	SHA 07H:EBX[29]
+vmovdqu32	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	xmm,m128	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	xmm,m128	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vpaddd	xmm,xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpaddd	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vpaddd	m128,xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpaddd	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vpsrld	imm,xmm,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpsrld	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vpsrld	imm,m128,xmm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpsrld	-	-	-	AVX 01H:ECX[28] + OSXSAVE 01H:ECX[27] + XCR0[2:1]
+vprord	imm,xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vprord	-	-	-	AVX-512F 07H:EBX[16]
+vprord	imm,m128,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vprord	-	-	-	AVX-512F 07H:EBX[16]
+vpternlogd	imm,xmm,xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpternlogd	-	-	-	AVX-512F 07H:EBX[16]
+vpternlogd	imm,m128,xmm,xmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpternlogd	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	ymm,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	m256,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	ymm,m256	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	ymm,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	m256,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	ymm,m256	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vpaddd	ymm,ymm,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpaddd	-	-	-	AVX2 07H:EBX[5] + AVX
+vpaddd	m256,ymm,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpaddd	-	-	-	AVX2 07H:EBX[5] + AVX
+vpsrld	imm,ymm,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpsrld	-	-	-	AVX2 07H:EBX[5] + AVX
+vpsrld	imm,m256,ymm	meaning-not-stepped	Kraken 5d7685b8 AvxOperation.vpsrld	-	-	-	AVX2 07H:EBX[5] + AVX
+vprord	imm,ymm,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vprord	-	-	-	AVX-512F 07H:EBX[16]
+vprord	imm,m256,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vprord	-	-	-	AVX-512F 07H:EBX[16]
+vpternlogd	imm,ymm,ymm,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vpternlogd	-	-	-	AVX-512F 07H:EBX[16]
+vpternlogd	imm,m256,ymm,ymm	not-allowed	Kraken 5d7685b8 AvxOperation.vpternlogd	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu32	zmm,m512	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa32	zmm,m512	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa32	-	-	-	AVX-512F 07H:EBX[16]
+vpaddd	zmm,zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpaddd	-	-	-	AVX-512F 07H:EBX[16]
+vpaddd	m512,zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpaddd	-	-	-	AVX-512F 07H:EBX[16]
+vpsrld	imm,zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpsrld	-	-	-	AVX-512F 07H:EBX[16]
+vpsrld	imm,m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpsrld	-	-	-	AVX-512F 07H:EBX[16]
+vprord	imm,zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vprord	-	-	-	AVX-512F 07H:EBX[16]
+vprord	imm,m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vprord	-	-	-	AVX-512F 07H:EBX[16]
+vpternlogd	imm,zmm,zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpternlogd	-	-	-	AVX-512F 07H:EBX[16]
+vpternlogd	imm,m512,zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vpternlogd	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu	zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu	m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqu	zmm,m512	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqu	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa	zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa	m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX-512F 07H:EBX[16]
+vmovdqa	zmm,m512	not-allowed	Kraken 5d7685b8 AvxOperation.vmovdqa	-	-	-	AVX-512F 07H:EBX[16]
+vmovups	zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX-512F 07H:EBX[16]
+vmovups	m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX-512F 07H:EBX[16]
+vmovups	zmm,m512	not-allowed	Kraken 5d7685b8 AvxOperation.vmovups	-	-	-	AVX-512F 07H:EBX[16]
+vmovaps	zmm,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX-512F 07H:EBX[16]
+vmovaps	m512,zmm	not-allowed	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX-512F 07H:EBX[16]
+vmovaps	zmm,m512	not-allowed	Kraken 5d7685b8 AvxOperation.vmovaps	-	-	-	AVX-512F 07H:EBX[16]
+.align	imm	meaning-not-stepped	Kraken 5d7685b8 Operation.nopalign	-	-	-	-
+.align	imm,imm	not-allowed	Kraken 5d7685b8 Operation.nopalign	-	-	-	-

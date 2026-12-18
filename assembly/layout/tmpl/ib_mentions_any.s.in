@@ -1,0 +1,137 @@
+# @function ib_mentions_any ib_mentions_const ib_mentions_any_go
+
+.text
+.globl ib_mentions_any
+.type ib_mentions_any, @function
+ib_mentions_any:
+    addl $1, @S_WALK_GEN@(%r14)
+    jb ib_mentions_any__wrap
+ib_mentions_any__run:
+    pushq %rbx
+    pushq %rbp
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl %edx, %edi
+    subq $8, %rsp
+    callq ib_mentions_any_go
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+ib_mentions_any__wrap:
+    subq $8, %rsp
+    callq walk_wrap
+    addq $8, %rsp
+    jmp ib_mentions_any__run
+.size ib_mentions_any, .-ib_mentions_any
+.globl ib_mentions_const
+.type ib_mentions_const, @function
+ib_mentions_const:
+    subq $8, %rsp
+    movl %edi, (%rsp)
+    movq %rsi, %rdx
+    movq %rsp, %rdi
+    movl $1, %esi
+    callq ib_mentions_any
+    addq $8, %rsp
+    retq
+.size ib_mentions_const, .-ib_mentions_const
+.globl ib_mentions_any_go
+.type ib_mentions_any_go, @function
+ib_mentions_any_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    movl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpb $@E_CONST@, %al
+    je ib_mentions_any_go__const
+    cmpb $@E_FVAR@, %al
+    je ib_mentions_any_go__memo
+    cmpb $@E_APP@, %al
+    je ib_mentions_any_go__memo
+    cmpb $@E_LAM@, %al
+    je ib_mentions_any_go__memo
+    cmpb $@E_PI@, %al
+    je ib_mentions_any_go__memo
+    cmpb $@E_LET@, %al
+    je ib_mentions_any_go__memo
+    cmpb $@E_PROJ@, %al
+    je ib_mentions_any_go__memo
+    xorl %eax, %eax
+    retq
+ib_mentions_any_go__const:
+    movl @OFF_W1@(%r15,%rdi,4), %edx
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    subq $8, %rsp
+    callq lps_has
+    addq $8, %rsp
+    retq
+ib_mentions_any_go__memo:
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdi, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq @S_WALK_BASE@(%r14), %rcx
+    addq $@WM_OFF_MENT@, %rcx
+    cmpq %rdi, @WM_SLOT_KEY@(%rcx)
+    jne ib_mentions_any_go__miss
+    movl @S_WALK_GEN@(%r14), %edx
+    cmpl %edx, @WM_SLOT_GEN@(%rcx)
+    jne ib_mentions_any_go__miss
+    movl @WM_SLOT_RES@(%rcx), %eax
+    retq
+ib_mentions_any_go__miss:
+    pushq %rdi
+    pushq %rcx
+    pushq %r12
+    cmpb $@E_FVAR@, %al
+    je ib_mentions_any_go__fvar
+    cmpb $@E_LET@, %al
+    je ib_mentions_any_go__let
+    cmpb $@E_PROJ@, %al
+    je ib_mentions_any_go__proj
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    movl %eax, %r12d
+    movq 16(%rsp), %rdi
+    movl @OFF_B2@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    orl %r12d, %eax
+    jmp ib_mentions_any_go__put
+ib_mentions_any_go__fvar:
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    jmp ib_mentions_any_go__put
+ib_mentions_any_go__let:
+    movl @OFF_W1@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    movl %eax, %r12d
+    movq 16(%rsp), %rdi
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    orl %eax, %r12d
+    movq 16(%rsp), %rdi
+    movl @OFF_W3@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    orl %r12d, %eax
+    jmp ib_mentions_any_go__put
+ib_mentions_any_go__proj:
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    callq ib_mentions_any_go
+    movl %eax, %r12d
+    movq 16(%rsp), %rdi
+    movl @OFF_W1@(%r15,%rdi,4), %edx
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    callq lps_has
+    orl %r12d, %eax
+ib_mentions_any_go__put:
+    popq %r12
+    popq %rcx
+    popq %rdi
+    movq %rdi, @WM_SLOT_KEY@(%rcx)
+    movl @S_WALK_GEN@(%r14), %edx
+    movl %edx, @WM_SLOT_GEN@(%rcx)
+    movl %eax, @WM_SLOT_RES@(%rcx)
+    retq
+.size ib_mentions_any_go, .-ib_mentions_any_go

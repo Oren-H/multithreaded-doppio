@@ -1,0 +1,43 @@
+# @function const_val_at
+
+.text
+.globl const_val_at
+.type const_val_at, @function
+const_val_at:
+    pushq %rbx
+    pushq %rbp
+    subq $8, %rsp
+    movl %edi, %ebx
+    callq kr_ctval_get
+    testl %eax, %eax
+    jne const_val_at__done
+    movl @OFF_W1@(%r15,%rbx,4), %edi
+    callq env_find
+    testq %rax, %rax
+    je cl_exhausted
+    cmpb $@CK_DEFN@, @CREC_KIND@(%rax)
+    jne cl_exhausted
+    movl @CREC_LPS@(%rax), %ecx
+    leaq (%rdx,%rcx,8), %rdi
+    movl (%rdi), %r8d
+    addq $4, %rdi
+    movl @OFF_W1_HI@(%r15,%rbx,4), %esi
+    movq @OFF_W1@(%r15,%rsi,4), %rdx
+    leaq @OFF_PAYLOAD@(%r15,%rsi,4), %rsi
+    cmpq %r8, %rdx
+    jbe const_val_at__n
+    movq %r8, %rdx
+const_val_at__n:
+    movl @CREC_VALUE@(%rax), %ecx
+    callq inst_lparams
+    movl %eax, %ebp
+    movl %ebx, %edi
+    movl %eax, %esi
+    callq kr_ctval_put
+    movl %ebp, %eax
+const_val_at__done:
+    addq $8, %rsp
+    popq %rbp
+    popq %rbx
+    retq
+.size const_val_at, .-const_val_at

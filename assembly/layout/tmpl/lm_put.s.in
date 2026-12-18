@@ -1,0 +1,27 @@
+# @function lm_put
+
+.text
+.globl lm_put
+.type lm_put, @function
+lm_put:
+    movl %edi, %r8d
+    movl %r9d, %eax
+    shlq $@LM_SID_SHIFT@, %rax
+    orq %rax, %r8
+    movl @S_OVL_GEN@(%r14), %eax
+    shlq $@LM_GEN_SHIFT@, %rax
+    orq %rax, %r8
+    movabsq $@HC_BIN@, %rax
+    imulq %r8, %rax
+    movzbl @S_LOCAL_SHIFT@(%r14), %ecx
+    shrq %cl, %rax
+    andq $@LM_SET_ALIGN@, %rax
+    addq @S_LOCAL_BASE@(%r14), %rax
+    movq @LM_W0_KEY@(%rax), %rcx
+    movq @LM_W0_VAL@(%rax), %r10
+    movq %rcx, @LM_W1_KEY@(%rax)
+    movq %r10, @LM_W1_VAL@(%rax)
+    movq %r8, @LM_W0_KEY@(%rax)
+    movq %rdx, @LM_W0_VAL@(%rax)
+    retq
+.size lm_put, .-lm_put

@@ -1,0 +1,203 @@
+# @function consts_resolve cr_go cr_find cr_names
+
+.text
+.globl consts_resolve
+.type consts_resolve, @function
+consts_resolve:
+    pushq %rbx
+    pushq %r12
+    subq $8, %rsp
+    xorl %r12d, %r12d
+    cmpq $0, @S_OVL_N@(%r14)
+    sete %r12b
+    addl $1, @S_WALK_GEN@(%r14)
+    jb consts_resolve__wrap
+consts_resolve__go:
+    movq @S_WALK_BASE@(%r14), %rbx
+    addq $@WM_OFF_CRES@, %rbx
+    movl %edi, %edi
+    callq cr_go
+    addq $8, %rsp
+    popq %r12
+    popq %rbx
+    retq
+consts_resolve__wrap:
+    callq walk_wrap
+    jmp consts_resolve__go
+.size consts_resolve, .-consts_resolve
+.globl cr_go
+.type cr_go, @function
+cr_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    movl @OFF_HDR@(%r15,%rdi,4), %eax
+    testq %r12, %r12
+    je cr_go__nobase
+    testl $@F_NRES@, %eax
+    je cr_go__one
+cr_go__nobase:
+    cmpb $@E_APP@, %al
+    je cr_go__c3
+    cmpb $@E_CONST@, %al
+    je cr_go__const
+    cmpb $@E_LAM@, %al
+    je cr_go__c3
+    cmpb $@E_PI@, %al
+    je cr_go__c3
+    cmpb $@E_BVAR@, %al
+    je cr_go__one
+    cmpb $@E_SORT@, %al
+    je cr_go__one
+    cmpb $@E_FVAR@, %al
+    je cr_go__compound
+    cmpb $@E_LET@, %al
+    je cr_go__compound
+    cmpb $@E_PROJ@, %al
+    je cr_go__compound
+    cmpb $@E_NATLIT@, %al
+    je cr_go__natlit
+    cmpb $@E_STRLIT@, %al
+    je cr_go__strlit
+    jmp cl_exhausted
+cr_go__one:
+    movl $1, %eax
+    retq
+cr_go__const:
+    movl @OFF_W1@(%r15,%rdi,4), %edi
+    jmp cr_find
+cr_go__natlit:
+    movl $@BI_N_NAT@, %edi
+    movl $3, %esi
+    jmp cr_names
+cr_go__strlit:
+    pushq %rbp
+    movl $@BI_N_NAT@, %edi
+    movl $3, %esi
+    callq cr_names
+    testl %eax, %eax
+    je cr_go__pop
+    movl $@BI_N_STRING@, %edi
+    movl $7, %esi
+    callq cr_names
+    jmp cr_go__pop
+cr_go__compound:
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdi, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq %rbx, %rcx
+    cmpq %rdi, @WM_SLOT_KEY@(%rcx)
+    jne cr_go__miss
+    movl @S_WALK_GEN@(%r14), %edx
+    cmpl %edx, @WM_SLOT_GEN@(%rcx)
+    je cr_go__one
+cr_go__miss:
+    pushq %rbp
+    movq %rdi, %rbp
+    cmpb $@E_FVAR@, %al
+    je cr_go__second
+    cmpb $@E_PROJ@, %al
+    je cr_go__proj
+    movl @OFF_W1@(%r15,%rbp,4), %edi
+    callq cr_go
+    testl %eax, %eax
+    je cr_go__pop
+cr_go__second:
+    movl @OFF_W1_HI@(%r15,%rbp,4), %edi
+    callq cr_go
+    testl %eax, %eax
+    je cr_go__pop
+    cmpb $@E_LET@, @OFF_HDR@(%r15,%rbp,4)
+    jne cr_go__mark
+    movl @OFF_W3@(%r15,%rbp,4), %edi
+    callq cr_go
+    testl %eax, %eax
+    je cr_go__pop
+    jmp cr_go__mark
+cr_go__c3:
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdi, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq %rbx, %rcx
+    cmpq %rdi, @WM_SLOT_KEY@(%rcx)
+    jne cr_go__m3
+    movl @S_WALK_GEN@(%r14), %edx
+    cmpl %edx, @WM_SLOT_GEN@(%rcx)
+    je cr_go__one
+cr_go__m3:
+    pushq %rbp
+    movq %rdi, %rbp
+    movl @OFF_B1@(%r15,%rbp,4), %edi
+    callq cr_go
+    testl %eax, %eax
+    je cr_go__pop
+    movl @OFF_B2@(%r15,%rbp,4), %edi
+    callq cr_go
+    testl %eax, %eax
+    je cr_go__pop
+cr_go__mark:
+    movabsq $@HC_BIN@, %rcx
+    imulq %rbp, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq %rbx, %rcx
+    movq %rbp, @WM_SLOT_KEY@(%rcx)
+    movl @S_WALK_GEN@(%r14), %edx
+    movl $1, %eax
+    shlq $32, %rax
+    orq %rdx, %rax
+    movq %rax, @WM_SLOT_GEN@(%rcx)
+    movl $1, %eax
+cr_go__pop:
+    popq %rbp
+    retq
+cr_go__proj:
+    movl @OFF_W1@(%r15,%rbp,4), %edi
+    callq cr_find
+    testl %eax, %eax
+    je cr_go__pop
+    jmp cr_go__second
+.size cr_go, .-cr_go
+.globl cr_find
+.type cr_find, @function
+cr_find:
+    movl @CREC_NAME_LINK@(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    jne cr_find__one
+    testq %r12, %r12
+    jne cr_find__ret
+    subq $8, %rsp
+    callq env_find
+    addq $8, %rsp
+    testq %rax, %rax
+    setne %al
+    movzbl %al, %eax
+cr_find__ret:
+    retq
+cr_find__one:
+    movl $1, %eax
+    retq
+.size cr_find, .-cr_find
+.globl cr_names
+.type cr_names, @function
+cr_names:
+    pushq %rbp
+    pushq %r13
+    subq $8, %rsp
+    movq %rdi, %rbp
+    movq %rsi, %r13
+cr_names__loop:
+    movl (%r14,%rbp), %edi
+    callq cr_find
+    testl %eax, %eax
+    je cr_names__done
+    addq $4, %rbp
+    subq $1, %r13
+    jne cr_names__loop
+cr_names__done:
+    addq $8, %rsp
+    popq %r13
+    popq %rbp
+    retq
+.size cr_names, .-cr_names

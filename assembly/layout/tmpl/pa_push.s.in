@@ -1,0 +1,20 @@
+# @function pa_push
+
+        .text
+        .globl  pa_push
+        .type   pa_push, @function
+pa_push:
+        movq    @S_DECL_N@(%r14), %rax
+        cmpq    @S_DECL_CAP@(%r14), %rax
+        jae     cl_exhausted
+        movq    %rax, %r8
+        shlq    $5, %r8
+        addq    @S_DECL_BASE@(%r14), %r8
+        movq    %rdi, (%r8)
+        movq    %rsi, 8(%r8)
+        movq    %rdx, 16(%r8)
+        movq    %rcx, 24(%r8)
+        leaq    1(%rax), %r9
+        movq    %r9, @S_DECL_N@(%r14)
+        retq
+        .size   pa_push, .-pa_push

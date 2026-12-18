@@ -1,0 +1,264 @@
+# @function ib_crec_make
+
+.text
+.globl ib_crec_make
+.type ib_crec_make, @function
+ib_crec_make:
+    movq @ID_LPS@(%rsi), %rcx
+    movl (%rcx), %r11d
+    addq $2, %r11
+    shrq %r11
+    addq $@CREC_WORDS@, %r11
+    cmpb $@CK_IND@, @ID_C0@(%rsi)
+    je ib_crec_make__szind
+    cmpb $@CK_REC@, @ID_C0@(%rsi)
+    jne ib_crec_make__room
+    movl @ID_D5@(%rsi), %ecx
+    leaq (%r11,%rcx,2), %r11
+    movq @ID_D6@(%rsi), %rcx
+    testq %rcx, %rcx
+    je ib_crec_make__room
+    movl @CREC_FIRE_NLEV@(%rcx), %edx
+    addq $3, %rdx
+    shrq %rdx
+    addq %rdx, %r11
+    cmpb $@CREC_FIRE_NESTED@, (%rcx)
+    jne ib_crec_make__room
+    movl (%rcx,%rdx,8), %edx
+    addq $2, %rdx
+    shrq %rdx
+    addq %rdx, %r11
+    jmp ib_crec_make__room
+ib_crec_make__szind:
+    movq @ID_D4@(%rsi), %rcx
+    movl (%rcx), %edx
+    addq $2, %rdx
+    shrq %rdx
+    addq %rdx, %r11
+    movq @ID_D5@(%rsi), %rcx
+    movl (%rcx), %edx
+    addq $2, %rdx
+    shrq %rdx
+    addq %rdx, %r11
+    testl %edi, %edi
+    je ib_crec_make__room
+    movq @ID_D6@(%rsi), %rcx
+    testq %rcx, %rcx
+    je ib_crec_make__room
+    movl @CREC_PT_NFIELDS@(%rcx), %edx
+    addq $5, %rdx
+    shrq %rdx
+    addq %rdx, %r11
+ib_crec_make__room:
+    testl %edi, %edi
+    jne ib_crec_make__env
+    movq @S_OVLREC_BASE@(%r14), %r10
+    movq @S_OVLREC_TOP@(%r14), %rax
+    leaq @S_OVLREC_TOP@(%r14), %r8
+    movq %rax, %rdx
+    subq %r10, %rdx
+    movl $@C_OVLREC@, %ecx
+    subq %rdx, %rcx
+    jmp ib_crec_make__test
+ib_crec_make__env:
+    movq @S_ENV_BASE@(%r14), %r10
+    movq @S_ENV_TOP@(%r14), %rax
+    leaq @S_ENV_TOP@(%r14), %r8
+    movq @S_ENV_LIMIT@(%r14), %rcx
+    subq %rax, %rcx
+ib_crec_make__test:
+    shrq $3, %rcx
+    cmpq %r11, %rcx
+    jb cl_exhausted
+    leaq (%rax,%r11,8), %rcx
+    movq %rcx, (%r8)
+    movl @ID_C0@(%rsi), %ecx
+    shlq $@CREC_SIZE_SHIFT@, %r11
+    orq %r11, %rcx
+    movq %rcx, @CREC_C0@(%rax)
+    leaq @CREC_TAIL@(%rax), %r9
+    movq %r9, %rcx
+    subq %r10, %rcx
+    shrq $3, %rcx
+    shlq $32, %rcx
+    movl @ID_NAME@(%rsi), %edx
+    orq %rdx, %rcx
+    movq %rcx, @CREC_C1@(%rax)
+    movq @ID_C3@(%rsi), %rcx
+    movq %rcx, @CREC_C3@(%rax)
+    movq @ID_LPS@(%rsi), %rcx
+    movl (%rcx), %r8d
+    addq $1, %r8
+    xorl %edx, %edx
+ib_crec_make__lps:
+    movl (%rcx,%rdx,4), %r11d
+    movl %r11d, (%r9,%rdx,4)
+    addq $1, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__lps
+    testb $1, %dl
+    je ib_crec_make__lpse
+    movl $0, (%r9,%rdx,4)
+    addq $1, %rdx
+ib_crec_make__lpse:
+    leaq (%r9,%rdx,4), %r9
+    cmpb $@CK_IND@, @ID_C0@(%rsi)
+    je ib_crec_make__ind
+    cmpb $@CK_REC@, @ID_C0@(%rsi)
+    je ib_crec_make__rec
+    movl @ID_TYPE@(%rsi), %ecx
+    movl @ID_D4@(%rsi), %edx
+    shlq $32, %rdx
+    orq %rdx, %rcx
+    movq %rcx, @CREC_C2@(%rax)
+    movq $0, @CREC_C4@(%rax)
+    movq $0, @CREC_C5@(%rax)
+    retq
+ib_crec_make__ind:
+    movl @ID_TYPE@(%rsi), %ecx
+    movq %rcx, @CREC_C2@(%rax)
+    movq %r9, %rcx
+    subq %r10, %rcx
+    shrq $3, %rcx
+    movl %ecx, @CREC_ALL@(%rax)
+    movq @ID_D4@(%rsi), %rcx
+    movl (%rcx), %r8d
+    addq $1, %r8
+    xorl %edx, %edx
+ib_crec_make__all:
+    movl (%rcx,%rdx,4), %r11d
+    movl %r11d, (%r9,%rdx,4)
+    addq $1, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__all
+    testb $1, %dl
+    je ib_crec_make__alle
+    movl $0, (%r9,%rdx,4)
+    addq $1, %rdx
+ib_crec_make__alle:
+    leaq (%r9,%rdx,4), %r9
+    movq %r9, %rcx
+    subq %r10, %rcx
+    shrq $3, %rcx
+    movl %ecx, @CREC_CTORS@(%rax)
+    movq @ID_D5@(%rsi), %rcx
+    movl (%rcx), %r8d
+    addq $1, %r8
+    xorl %edx, %edx
+ib_crec_make__ctors:
+    movl (%rcx,%rdx,4), %r11d
+    movl %r11d, (%r9,%rdx,4)
+    addq $1, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__ctors
+    testb $1, %dl
+    je ib_crec_make__ctorse
+    movl $0, (%r9,%rdx,4)
+    addq $1, %rdx
+ib_crec_make__ctorse:
+    leaq (%r9,%rdx,4), %r9
+    testl %edi, %edi
+    je ib_crec_make__nopt
+    movq @ID_D6@(%rsi), %rcx
+    testq %rcx, %rcx
+    je ib_crec_make__nopt
+    movq %r9, %rdx
+    subq %r10, %rdx
+    shrq $3, %rdx
+    movq %rdx, @CREC_C5@(%rax)
+    movq (%rcx), %rdx
+    movq %rdx, (%r9)
+    movl @CREC_PT_NPARAMS@(%rcx), %edx
+    movq %rdx, 8(%r9)
+    movl @CREC_PT_NFIELDS@(%rcx), %r8d
+    xorl %edx, %edx
+    testq %r8, %r8
+    je ib_crec_make__pte
+ib_crec_make__pt:
+    movl @CREC_PT_BODIES@(%rcx,%rdx,4), %r11d
+    movl %r11d, @CREC_PT_BODIES@(%r9,%rdx,4)
+    addq $1, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__pt
+ib_crec_make__pte:
+    testb $1, %dl
+    je ib_crec_make__ret
+    movl $0, @CREC_PT_BODIES@(%r9,%rdx,4)
+    retq
+ib_crec_make__nopt:
+    movq $0, @CREC_C5@(%rax)
+    retq
+ib_crec_make__rec:
+    movl @ID_TYPE@(%rsi), %ecx
+    movq %rcx, @CREC_C2@(%rax)
+    movq $0, @CREC_C5@(%rax)
+    movl @ID_D5@(%rsi), %r8d
+    movq %r9, %rcx
+    subq %r10, %rcx
+    shrq $3, %rcx
+    movq %rcx, %rdx
+    shlq $32, %rdx
+    orq %r8, %rdx
+    movq %rdx, @CREC_C4@(%rax)
+    xorl %edi, %edi
+    cmpq $0, @ID_D6@(%rsi)
+    je ib_crec_make__nofire
+    leaq (%rcx,%r8,2), %rdi
+    shlq $32, %rdi
+ib_crec_make__nofire:
+    addq %r8, %r8
+    movq @ID_D4@(%rsi), %rcx
+    xorl %edx, %edx
+    testq %r8, %r8
+    je ib_crec_make__rulese
+ib_crec_make__rules:
+    movq (%rcx,%rdx,8), %r11
+    movq %r11, (%r9,%rdx,8)
+    movl 8(%rcx,%rdx,8), %r11d
+    orq %rdi, %r11
+    movq %r11, 8(%r9,%rdx,8)
+    addq $2, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__rules
+ib_crec_make__rulese:
+    leaq (%r9,%rdx,8), %r9
+    movq @ID_D6@(%rsi), %rcx
+    testq %rcx, %rcx
+    je ib_crec_make__ret
+    movq (%rcx), %rdx
+    movq %rdx, (%r9)
+    movl @CREC_FIRE_NLEV@(%rcx), %r8d
+    xorl %edx, %edx
+    testq %r8, %r8
+    je ib_crec_make__lve
+ib_crec_make__lv:
+    movl @CREC_FIRE_LV0@(%rcx,%rdx,4), %r11d
+    movl %r11d, @CREC_FIRE_LV0@(%r9,%rdx,4)
+    addq $1, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__lv
+ib_crec_make__lve:
+    testb $1, %dl
+    je ib_crec_make__lvp
+    movl $0, @CREC_FIRE_LV0@(%r9,%rdx,4)
+    addq $1, %rdx
+ib_crec_make__lvp:
+    cmpb $@CREC_FIRE_NESTED@, (%rcx)
+    jne ib_crec_make__ret
+    leaq @CREC_FIRE_LV0@(%rcx,%rdx,4), %rcx
+    leaq @CREC_FIRE_LV0@(%r9,%rdx,4), %r9
+    movl (%rcx), %r8d
+    addq $1, %r8
+    xorl %edx, %edx
+ib_crec_make__pins:
+    movl (%rcx,%rdx,4), %r11d
+    movl %r11d, (%r9,%rdx,4)
+    addq $1, %rdx
+    cmpq %r8, %rdx
+    jne ib_crec_make__pins
+    testb $1, %dl
+    je ib_crec_make__ret
+    movl $0, (%r9,%rdx,4)
+ib_crec_make__ret:
+    retq
+.size ib_crec_make, .-ib_crec_make

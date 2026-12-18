@@ -1,0 +1,129 @@
+# @function ib_nest_occ ib_nest_occ_go
+
+.text
+.globl ib_nest_occ
+.type ib_nest_occ, @function
+ib_nest_occ:
+    addl $1, @S_WALK_GEN@(%r14)
+    jb ib_nest_occ__wrap
+ib_nest_occ__run:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movq %rdx, %r12
+    movq %rcx, %r13
+    movl %r8d, %edi
+    subq $8, %rsp
+    callq ib_nest_occ_go
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+ib_nest_occ__wrap:
+    subq $8, %rsp
+    callq walk_wrap
+    addq $8, %rsp
+    jmp ib_nest_occ__run
+.size ib_nest_occ, .-ib_nest_occ
+.globl ib_nest_occ_go
+.type ib_nest_occ_go, @function
+ib_nest_occ_go:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
+    movl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpb $@E_FVAR@, %al
+    je ib_nest_occ_go__fvar
+    cmpb $@E_CONST@, %al
+    je ib_nest_occ_go__const
+    cmpb $@E_APP@, %al
+    je ib_nest_occ_go__memo
+    cmpb $@E_LAM@, %al
+    je ib_nest_occ_go__memo
+    cmpb $@E_PI@, %al
+    je ib_nest_occ_go__memo
+    cmpb $@E_LET@, %al
+    je ib_nest_occ_go__memo
+    cmpb $@E_PROJ@, %al
+    je ib_nest_occ_go__memo
+    xorl %eax, %eax
+    retq
+ib_nest_occ_go__fvar:
+    movl @OFF_W1@(%r15,%rdi,4), %ecx
+    xorl %eax, %eax
+    cmpq %r12, %rcx
+    jb ib_nest_occ_go__ret
+    cmpq %r13, %rcx
+    jae ib_nest_occ_go__ret
+    movl $1, %eax
+ib_nest_occ_go__ret:
+    retq
+ib_nest_occ_go__const:
+    movl @OFF_W1@(%r15,%rdi,4), %edx
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    subq $8, %rsp
+    callq lps_has
+    addq $8, %rsp
+    retq
+ib_nest_occ_go__memo:
+    movabsq $@HC_BIN@, %rcx
+    imulq %rdi, %rcx
+    shrq $@WM_IDX_SHIFT@, %rcx
+    andq $@WM_IDX_ALIGN@, %rcx
+    addq @S_WALK_BASE@(%r14), %rcx
+    addq $@WM_OFF_NOCC@, %rcx
+    cmpq %rdi, @WM_SLOT_KEY@(%rcx)
+    jne ib_nest_occ_go__miss
+    movl @S_WALK_GEN@(%r14), %edx
+    cmpl %edx, @WM_SLOT_GEN@(%rcx)
+    jne ib_nest_occ_go__miss
+    movl @WM_SLOT_RES@(%rcx), %eax
+    retq
+ib_nest_occ_go__miss:
+    pushq %rdi
+    pushq %rcx
+    subq $8, %rsp
+    cmpb $@E_LET@, %al
+    je ib_nest_occ_go__let
+    cmpb $@E_PROJ@, %al
+    je ib_nest_occ_go__proj
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    callq ib_nest_occ_go
+    testl %eax, %eax
+    jne ib_nest_occ_go__put
+    movq 16(%rsp), %rdi
+    movl @OFF_B2@(%r15,%rdi,4), %edi
+    callq ib_nest_occ_go
+    jmp ib_nest_occ_go__put
+ib_nest_occ_go__let:
+    movl @OFF_W1@(%r15,%rdi,4), %edi
+    callq ib_nest_occ_go
+    testl %eax, %eax
+    jne ib_nest_occ_go__put
+    movq 16(%rsp), %rdi
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    callq ib_nest_occ_go
+    testl %eax, %eax
+    jne ib_nest_occ_go__put
+    movq 16(%rsp), %rdi
+    movl @OFF_W3@(%r15,%rdi,4), %edi
+    callq ib_nest_occ_go
+    jmp ib_nest_occ_go__put
+ib_nest_occ_go__proj:
+    movl @OFF_W1_HI@(%r15,%rdi,4), %edi
+    callq ib_nest_occ_go
+ib_nest_occ_go__put:
+    addq $8, %rsp
+    popq %rcx
+    popq %rdi
+    movq %rdi, @WM_SLOT_KEY@(%rcx)
+    movl @S_WALK_GEN@(%r14), %edx
+    movl %edx, @WM_SLOT_GEN@(%rcx)
+    movl %eax, @WM_SLOT_RES@(%rcx)
+    retq
+.size ib_nest_occ_go, .-ib_nest_occ_go

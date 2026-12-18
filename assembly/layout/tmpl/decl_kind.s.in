@@ -1,0 +1,24 @@
+# @function decl_kind
+
+.text
+.globl decl_kind
+.type decl_kind, @function
+decl_kind:
+    movl %edi, %eax
+    shlq $5, %rax
+    addq @S_DECL_BASE@(%r14), %rax
+    movzbl (%rax), %eax
+    cmpl $@DK_THM@, %eax
+    je check_thm_val
+    cmpl $@DK_DEF@, %eax
+    je check_defn_val
+    cmpl $@DK_IND@, %eax
+    je ib_check_ind_decl
+    cmpl $@DK_AX@, %eax
+    je check_axiom
+    cmpl $@DK_OPQ@, %eax
+    je check_opaque_val
+    cmpl $@DK_QUOT@, %eax
+    je check_quot
+    jmp cl_exhausted
+.size decl_kind, .-decl_kind

@@ -1,0 +1,84 @@
+# @function ib_class_seeds
+
+.text
+.globl ib_class_seeds
+.type ib_class_seeds, @function
+ib_class_seeds:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $72, %rsp
+    movq %rdi, 0(%rsp)
+    movq %rsi, 8(%rsp)
+    movq %rdx, 16(%rsp)
+    leaq 32(%rsp), %rax
+    movq $@FMK_KEY@, @FM_KIND@(%rax)
+    movq @NC_PARAMS@(%rdi), %r9
+    movq %r9, @FM_A1@(%rax)
+    movl @NC_NP@(%rdi), %r9d
+    movq %r9, @FM_A2@(%rax)
+    movq %rsi, @FM_A3@(%rax)
+    movq %rdx, @FM_A4@(%rax)
+    movq %rcx, %rbx
+    movq %r8, %rbp
+    imulq $@KEY_BYTES@, %r8, %rdi
+    addq $@SEEDS_FIRST@, %rdi
+    callq ib_alloc
+    movq %rax, 24(%rsp)
+    movq $0, @SEEDS_N@(%rax)
+    leaq @SEEDS_FIRST@(%rax), %r12
+ib_class_seeds__major:
+    testq %rbp, %rbp
+    je ib_class_seeds__ret
+    movl @TMAJ_MEMBER@(%rbx), %eax
+    cmpl $@TMAJ_NONE@, %eax
+    jne ib_class_seeds__next
+    movl @TMAJ_IND@(%rbx), %eax
+    movl @TMAJ_LVLS@(%rbx), %ecx
+    movl @TMAJ_NPC@(%rbx), %edx
+    movl %eax, @KEY_CNAME@(%r12)
+    movl %ecx, @KEY_LVLS@(%r12)
+    movl %edx, @KEY_NDS@(%r12)
+    movl %edx, @KEY_NPC@(%r12)
+    movl %edx, %edi
+    shlq $2, %rdi
+    callq ib_alloc
+    movq %rax, @KEY_DS@(%r12)
+    xorl %r13d, %r13d
+ib_class_seeds__ds:
+    movl @KEY_NDS@(%r12), %ecx
+    cmpq %rcx, %r13
+    jae ib_class_seeds__seeded
+    movq 0(%rsp), %rax
+    movq @TMAJ_DS@(%rbx), %rcx
+    movl 0(%rcx,%r13,4), %r8d
+    movq @NC_NAMES@(%rax), %rdi
+    movl @NC_K@(%rax), %esi
+    movl @NC_LVLS@(%rax), %edx
+    movl @NC_NP@(%rax), %ecx
+    callq ib_replace_apps
+    leaq 32(%rsp), %rdi
+    movl %eax, %esi
+    callq ib_replace_fvars
+    movq @KEY_DS@(%r12), %rcx
+    movl %eax, 0(%rcx,%r13,4)
+    addq $1, %r13
+    jmp ib_class_seeds__ds
+ib_class_seeds__seeded:
+    movq 24(%rsp), %rax
+    addq $1, @SEEDS_N@(%rax)
+    addq $@KEY_BYTES@, %r12
+ib_class_seeds__next:
+    addq $@TMAJ_BYTES@, %rbx
+    subq $1, %rbp
+    jmp ib_class_seeds__major
+ib_class_seeds__ret:
+    movq 24(%rsp), %rax
+    addq $72, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_class_seeds, .-ib_class_seeds

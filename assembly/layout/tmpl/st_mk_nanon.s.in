@@ -1,0 +1,13 @@
+# @function st_mk_nanon
+
+.text
+.globl st_mk_nanon
+.type st_mk_nanon, @function
+st_mk_nanon:
+    movl $@HDR_NANON@, %edi
+    xorl %esi, %esi
+    xorl %edx, %edx
+    movl $@NW_NAME@, %r8d
+    xorl %r9d, %r9d
+    jmp st_gen_fix
+.size st_mk_nanon, .-st_mk_nanon

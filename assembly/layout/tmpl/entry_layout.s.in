@@ -1,0 +1,944 @@
+# @function entry_layout
+
+.text
+.globl entry_layout
+.type entry_layout, @function
+entry_layout:
+    movq @S_WBASE@(%r14), %r10
+    movq @S_IN_LEN@(%r14), %r11
+    movq @S_WORK_LEN@(%r14), %rax
+    movabsq $@W_END@, %rcx
+    cmpq %rcx, %rax
+    jb entry_layout__small
+
+    movabsq $@C_INLEN_CLAMP@, %rcx
+    cmpq %rcx, %r11
+    cmovaq %rcx, %r11
+
+    movq $@ARENA_TOP_INIT@, @S_ARENA_TOP@(%r14)
+    movabsq $@C_ARENA_WORDS@, %rax
+    movq %rax, @S_ARENA_LIMIT@(%r14)
+    movq %rax, @S_SCR_BASE@(%r14)
+    movq %rax, @S_SCR_MARK@(%r14)
+    movq %rax, @S_PROMO_TOP@(%r14)
+    movq %rax, @S_PROMO_LIMIT@(%r14)
+
+    imulq $@C_TAPP_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TAPP_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TINT_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_HOT@, %rsi
+    movl $@EL_SH_HOT@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_TAPP@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TAPP_BASE@(%r14)
+    movq %rsi, @S_TAPP_MASK@(%r14)
+    movq %rdi, @S_TAPP_SHIFT@(%r14)
+    movq %rdx, @S_TAPP_LIMIT@(%r14)
+    movq %rdx, @S_TAPP_MARK@(%r14)
+    movq %rsi, %r8
+    shrq $@EL_LG_HOT@, %r8
+    movq %r8, @S_TAPP_MASKI@(%r14)
+    leaq @EL_LG_HOT@(%rdi), %r8
+    movq %r8, @S_TAPP_SHIFTI@(%r14)
+    movq %rsi, %r8
+    shrq $@EL_LG_HOT@, %r8
+    addq $1, %r8
+    movq %r8, @S_TAPP_CAP@(%r14)
+    movl $@HEIGHT_FIELD@, @S_HSAT@(%r14)
+
+    imulq $@C_TLAM_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TLAM_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TINT_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_HOT@, %rsi
+    movl $@EL_SH_HOT@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_TLAM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TLAM_BASE@(%r14)
+    movq %rsi, @S_TLAM_MASK@(%r14)
+    movq %rdi, @S_TLAM_SHIFT@(%r14)
+    movq %rdx, @S_TLAM_LIMIT@(%r14)
+    movq %rdx, @S_TLAM_MARK@(%r14)
+
+    imulq $@C_TPI_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TPI_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TINT_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_HOT@, %rsi
+    movl $@EL_SH_HOT@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_TPI@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TPI_BASE@(%r14)
+    movq %rsi, @S_TPI_MASK@(%r14)
+    movq %rdi, @S_TPI_SHIFT@(%r14)
+    movq %rdx, @S_TPI_LIMIT@(%r14)
+    movq %rdx, @S_TPI_MARK@(%r14)
+
+    imulq $@C_TGEN_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TGEN_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TINT_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_TGEN@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TGEN_BASE@(%r14)
+    movq %rsi, @S_TGEN_MASK@(%r14)
+    movq %rdi, @S_TGEN_SHIFT@(%r14)
+    movq %rdx, @S_TGEN_LIMIT@(%r14)
+    movq %rdx, @S_TGEN_MARK@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_XMAP_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_XMAP_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_XMAP_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl %eax, %edi
+    shrq %rdx
+    movabsq $@W_XMAP@, %r9
+    addq %r10, %r9
+    movq %r9, @S_XMAP_BASE@(%r14)
+    movq %rsi, @S_XMAP_MASK@(%r14)
+    movq %rdi, @S_XMAP_SHIFT@(%r14)
+    movq %rdx, @S_XMAP_LIMIT@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_T2M_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_T2M_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_T2M_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_T2M@, %r9
+    addq %r10, %r9
+    movq %r9, @S_T2M_BASE@(%r14)
+    movq %rsi, @S_T2M_MASK@(%r14)
+    movq %rdi, @S_T2M_SHIFT@(%r14)
+    movq %rdx, @S_T2M_LIMIT@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_T2M_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_T2M_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_T2M_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_T1M@, %r9
+    addq %r10, %r9
+    movq %r9, @S_T1M_BASE@(%r14)
+    movq %rsi, @S_T1M_MASK@(%r14)
+    movq %rdi, @S_T1M_SHIFT@(%r14)
+    movq %rdx, @S_T1M_LIMIT@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_PAIR_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_PAIR_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_PAIR_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_PAIR@, %rsi
+    movl $@EL_SH_PAIR@, %edi
+    subl %eax, %edi
+    movabsq $@W_PAIR@, %r9
+    addq %r10, %r9
+    movq %r9, @S_PAIR_BASE@(%r14)
+    movq %rsi, @S_PAIR_MASK@(%r14)
+    movq %rdi, @S_PAIR_SHIFT@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_LOCAL_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_LOCAL_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_LOCAL_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_PAIR@, %rsi
+    movl $@EL_SH_PAIR@, %edi
+    subl %eax, %edi
+    movabsq $@W_LOCAL@, %r9
+    addq %r10, %r9
+    movq %r9, @S_LOCAL_BASE@(%r14)
+    movq %rsi, @S_LOCAL_MASK@(%r14)
+    movq %rdi, @S_LOCAL_SHIFT@(%r14)
+    movl $1, @S_OVL_GEN@(%r14)
+    movabsq $@W_LBV@, %r9
+    addq %r10, %r9
+    movq %r9, @S_LBV_BASE@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_SIDE_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_SIDE_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_SIDE_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    movl $@EL_SH_SIDE@, %edi
+    subl %eax, %edi
+    movq %rsi, @S_RULET_MASK@(%r14)
+    movq %rdi, @S_RULET_SHIFT@(%r14)
+    movq %rsi, @S_LEQV_MASK@(%r14)
+    movq %rdi, @S_LEQV_SHIFT@(%r14)
+    movq %rsi, @S_INST_MASK@(%r14)
+    movq %rdi, @S_INST_SHIFT@(%r14)
+    movabsq $@W_RULET@, %r9
+    addq %r10, %r9
+    movq %r9, @S_RULET_BASE@(%r14)
+    movabsq $@W_LEQV@, %r9
+    addq %r10, %r9
+    movq %r9, @S_LEQV_BASE@(%r14)
+    movabsq $@W_INST@, %r9
+    addq %r10, %r9
+    movq %r9, @S_INST_BASE@(%r14)
+
+    movabsq $@W_XREC@, %rax
+    addq %r10, %rax
+    movq %rax, @S_XREC_BASE@(%r14)
+    movq $1, @S_XREC_TOP@(%r14)
+    movabsq $@W_WALK@, %rax
+    addq %r10, %rax
+    movq %rax, @S_WALK_BASE@(%r14)
+    movabsq $@W_BVAR@, %rax
+    addq %r10, %rax
+    movq %rax, @S_BVAR_BASE@(%r14)
+    movabsq $@W_OVLREC@, %rax
+    addq %r10, %rax
+    movq %rax, @S_OVLREC_TOP@(%r14)
+    movq %rax, @S_OVLREC_BASE@(%r14)
+    movabsq $@W_OVL@, %rax
+    addq %r10, %rax
+    movq %rax, @S_OVL_BASE@(%r14)
+    movabsq $@W_OVLMAP@, %rax
+    addq %r10, %rax
+    movq %rax, @S_OVLMAP_BASE@(%r14)
+
+    movabsq $@W_LIMB@, %rax
+    addq %r10, %rax
+    movq %rax, @S_LIMB_BASE@(%r14)
+    movq %rax, @S_LIMB_TOP@(%r14)
+    movabsq $@C_LIMB@, %rax
+    shrq $@EL_WORD_SHIFT@, %rax
+    movq %rax, @S_LIMB_CAP@(%r14)
+
+    movabsq $@W_XSTK@, %rax
+    addq %r10, %rax
+    movq %rax, @S_XSTK_TOP@(%r14)
+    movabsq $@C_XSTK@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_XSTK_LIMIT@(%r14)
+
+    movabsq $@C_PBUF@, %rcx
+    movabsq $@W_TAIL@, %rax
+    addq %r10, %rax
+    movq %rax, @S_TAIL_BASE@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_TAIL_LIMIT@(%r14)
+    movabsq $@W_LISTBUF@, %rax
+    addq %r10, %rax
+    movq %rax, @S_LIST_BASE@(%r14)
+    movq %rax, @S_LIST_TOP@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_LIST_LIMIT@(%r14)
+    movabsq $@W_INDBUF@, %rax
+    addq %r10, %rax
+    movq %rax, @S_IND_BASE@(%r14)
+    movq %rax, @S_IND_TOP@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_IND_LIMIT@(%r14)
+    movabsq $@W_RULEBUF@, %rax
+    addq %r10, %rax
+    movq %rax, @S_RULE_BASE@(%r14)
+    movq %rax, @S_RULE_TOP@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_RULE_LIMIT@(%r14)
+    movabsq $@W_ORD@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ORD_BASE@(%r14)
+    movabsq $@C_ORD@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_ORD_LIMIT@(%r14)
+    movabsq $@W_STRBUF@, %rax
+    addq %r10, %rax
+    movq %rax, @S_STRBUF_BASE@(%r14)
+    movabsq $@C_STRBUF@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_STRBUF_LIMIT@(%r14)
+
+    movabsq $@W_IB@, %rax
+    addq %r10, %rax
+    movq %rax, @S_IB_BASE@(%r14)
+    movq %rax, @S_IB_TOP@(%r14)
+    movabsq $@C_IB@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_IB_LIMIT@(%r14)
+
+    movabsq $@W_NMAP@, %rax
+    addq %r10, %rax
+    movq %rax, @S_NMAP_BASE@(%r14)
+    movabsq $@W_LMAP@, %rax
+    addq %r10, %rax
+    movq %rax, @S_LMAP_BASE@(%r14)
+    movabsq $@W_EMAP@, %rax
+    addq %r10, %rax
+    movq %rax, @S_EMAP_BASE@(%r14)
+    movabsq $@C_IDMAP@, %rax
+    movq %rax, @S_IDMAP_CAP@(%r14)
+    movabsq $@W_DECL@, %rax
+    addq %r10, %rax
+    movq %rax, @S_DECL_BASE@(%r14)
+    movabsq $@C_DECL@, %rax
+    movq %rax, @S_DECL_CAP@(%r14)
+    movabsq $@W_BLOCK@, %rax
+    addq %r10, %rax
+    movq %rax, @S_BLOCK_BASE@(%r14)
+    movabsq $@C_BLOCK@, %rax
+    movq %rax, @S_BLOCK_CAP@(%r14)
+    movabsq $@W_ORDER@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ORDER_BASE@(%r14)
+    movabsq $@W_HOISTIX@, %rax
+    addq %r10, %rax
+    movq %rax, @S_HOISTIX_BASE@(%r14)
+    movabsq $@W_PN@, %rax
+    addq %r10, %rax
+    movq %rax, @S_PN_BASE@(%r14)
+
+    movabsq $@W_ENV@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ENV_BASE@(%r14)
+    movabsq $@C_ENV@, %rcx
+    addq %rax, %rcx
+    movq %rcx, @S_ENV_LIMIT@(%r14)
+    addq $@EL_ENV_FIRST@, %rax
+    movq %rax, @S_ENV_TOP@(%r14)
+    movq %rax, @S_ENV_SCAN@(%r14)
+
+    movabsq $@W_STACK_HI@, %rax
+    addq %r10, %rax
+    movq %rax, @S_STACK_TOP@(%r14)
+    movabsq $@W_STACK_LO@, %rax
+    addq %r10, %rax
+    movabsq $@C_STACK_SLACK@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_STACK_LIMIT@(%r14)
+
+    movabsq $@W_ARENA@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ARENA_B@(%r14)
+    movl $0, @OFF_B1@(%rax)
+    movabsq $@C_ARENA_WORDS@, %rax
+    movq %rax, @S_ARENA_END@(%r14)
+    movabsq $@C_XREC@, %rax
+    movq %rax, @S_XREC_LIMIT@(%r14)
+    movabsq $@C_HOISTIX@, %rax
+    movq %rax, @S_HOISTIX_BYTES@(%r14)
+    movabsq $@C_PBUF@, %rax
+    movq %rax, @S_PBUF_BYTES@(%r14)
+    movabsq $@C_STRBUF@, %rax
+    movq %rax, @S_STRBUF_BYTES@(%r14)
+    movq $0, @S_SMALL@(%r14)
+    retq
+entry_layout__small:
+    movabsq $@W_SMALL_MIN@, %rcx
+    cmpq %rcx, %rax
+    jb cl_exhausted
+
+    movabsq $@C_INLEN_CLAMP@, %rcx
+    cmpq %rcx, %r11
+    cmovaq %rcx, %r11
+
+    movl $@XM_SLOT_BYTES@, %r8d
+    shlq $@C_T2M_SM_LOG@, %r8
+    movabsq $@W_T2M_SM@, %rcx
+    addq %rcx, %r8
+
+    subq %r8, %rax
+    shrq $@EL_UNIT_SHIFT@, %rax
+    movabsq $@C_ARENA_WORDS@, %rcx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    andq $-2, %rax
+    movq %rax, @S_ARENA_END@(%r14)
+    leaq (%r10,%r8), %r9
+    movq %r9, @S_ARENA_B@(%r14)
+    movl $0, @OFF_B1@(%r9)
+
+    movabsq $@C_IDMAP_SM@, %rcx
+    movq %rcx, @S_IDMAP_CAP@(%r14)
+    leaq (%rcx,%rcx,2), %rdx
+    shlq $2, %rdx
+    movabsq $@C_HOISTIX_SM@, %rsi
+    movq %rsi, @S_HOISTIX_BYTES@(%r14)
+    addq %rsi, %rdx
+    shrq $@EL_UNIT_SHIFT@, %rdx
+    subq %rdx, %rax
+    movq %rax, @S_ARENA_LIMIT@(%r14)
+    leaq (%r9,%rax,4), %rdi
+    movq %rdi, @S_NMAP_BASE@(%r14)
+    leaq (%rdi,%rcx,4), %rdi
+    movq %rdi, @S_LMAP_BASE@(%r14)
+    leaq (%rdi,%rcx,4), %rdi
+    movq %rdi, @S_EMAP_BASE@(%r14)
+    leaq (%rdi,%rcx,4), %rdi
+    movq %rdi, @S_HOISTIX_BASE@(%r14)
+
+    movq $@ARENA_TOP_INIT@, @S_ARENA_TOP@(%r14)
+    movabsq $@C_ARENA_WORDS@, %rax
+    movq %rax, @S_SCR_BASE@(%r14)
+    movq %rax, @S_SCR_MARK@(%r14)
+    movq %rax, @S_PROMO_TOP@(%r14)
+    movq %rax, @S_PROMO_LIMIT@(%r14)
+    movq $1, @S_SMALL@(%r14)
+
+    imulq $@C_TAPP_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TAPP_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TAPP_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_HOT@, %rsi
+    movl $@EL_SH_HOT@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movq %rdx, %r8
+    shrq $2, %r8
+    movq %rdx, %rcx
+    subq %r8, %rcx
+    movabsq $@W_TAPP_SM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TAPP_BASE@(%r14)
+    movq %rsi, @S_TAPP_MASK@(%r14)
+    movq %rdi, @S_TAPP_SHIFT@(%r14)
+    movq %rdx, @S_TAPP_LIMIT@(%r14)
+    movq %rcx, @S_TAPP_MARK@(%r14)
+    movq %rsi, %r8
+    shrq $@EL_LG_HOT@, %r8
+    movq %r8, @S_TAPP_MASKI@(%r14)
+    leaq @EL_LG_HOT@(%rdi), %r8
+    movq %r8, @S_TAPP_SHIFTI@(%r14)
+    movq %rsi, %r8
+    shrq $@EL_LG_HOT@, %r8
+    addq $1, %r8
+    movq %r8, @S_TAPP_CAP@(%r14)
+    movl $@HEIGHT_FIELD@, @S_HSAT@(%r14)
+
+    imulq $@C_TLAM_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TLAM_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TLAM_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_HOT@, %rsi
+    movl $@EL_SH_HOT@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movq %rdx, %r8
+    shrq $2, %r8
+    movq %rdx, %rcx
+    subq %r8, %rcx
+    movabsq $@W_TLAM_SM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TLAM_BASE@(%r14)
+    movq %rsi, @S_TLAM_MASK@(%r14)
+    movq %rdi, @S_TLAM_SHIFT@(%r14)
+    movq %rdx, @S_TLAM_LIMIT@(%r14)
+    movq %rcx, @S_TLAM_MARK@(%r14)
+
+    imulq $@C_TPI_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TPI_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TPI_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_HOT@, %rsi
+    movl $@EL_SH_HOT@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movq %rdx, %r8
+    shrq $2, %r8
+    movq %rdx, %rcx
+    subq %r8, %rcx
+    movabsq $@W_TPI_SM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TPI_BASE@(%r14)
+    movq %rsi, @S_TPI_MASK@(%r14)
+    movq %rdi, @S_TPI_SHIFT@(%r14)
+    movq %rdx, @S_TPI_LIMIT@(%r14)
+    movq %rcx, @S_TPI_MARK@(%r14)
+
+    imulq $@C_TGEN_KFP@, %r11, %rax
+    shrq $@C_KFP_SHIFT@, %rax
+    movl $1, %ecx
+    shlq $@C_TGEN_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_TGEN_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl %eax, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movq %rdx, %r8
+    shrq $2, %r8
+    movq %rdx, %rcx
+    subq %r8, %rcx
+    movabsq $@W_TGEN_SM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_TGEN_BASE@(%r14)
+    movq %rsi, @S_TGEN_MASK@(%r14)
+    movq %rdi, @S_TGEN_SHIFT@(%r14)
+    movq %rdx, @S_TGEN_LIMIT@(%r14)
+    movq %rcx, @S_TGEN_MARK@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_XMAP_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_XMAP_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_XMAP_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl %eax, %edi
+    shrq %rdx
+    movabsq $@W_XMAP_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_XMAP_BASE@(%r14)
+    movq %rsi, @S_XMAP_MASK@(%r14)
+    movq %rdi, @S_XMAP_SHIFT@(%r14)
+    movq %rdx, @S_XMAP_LIMIT@(%r14)
+
+    movl $1, %edx
+    shlq $@C_T2M_SM_SZLOG@, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl $@C_T2M_SM_SZLOG@, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_T2M_SM2@, %rax
+    addq %r10, %rax
+    movq %rax, @S_T2M_BASE@(%r14)
+    movq %rsi, @S_T2M_MASK@(%r14)
+    movq %rdi, @S_T2M_SHIFT@(%r14)
+    movq %rdx, @S_T2M_LIMIT@(%r14)
+
+    movl $1, %edx
+    shlq $@C_T1M_SM_LOG@, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_GEN@, %rsi
+    movl $@EL_SH_GEN@, %edi
+    subl $@C_T1M_SM_LOG@, %edi
+    movq %rdx, %r8
+    shrq $@EL_LOAD_SHIFT@, %r8
+    subq %r8, %rdx
+    movabsq $@W_T2M_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_T1M_BASE@(%r14)
+    movq %rsi, @S_T1M_MASK@(%r14)
+    movq %rdi, @S_T1M_SHIFT@(%r14)
+    movq %rdx, @S_T1M_LIMIT@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_PAIR_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_PAIR_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_PAIR_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_PAIR@, %rsi
+    movl $@EL_SH_PAIR@, %edi
+    subl %eax, %edi
+    movabsq $@W_PAIR_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_PAIR_BASE@(%r14)
+    movq %rsi, @S_PAIR_MASK@(%r14)
+    movq %rdi, @S_PAIR_SHIFT@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_LOCAL_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_LOCAL_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_LOCAL_MAXLOG@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_PAIR@, %rsi
+    movl $@EL_SH_PAIR@, %edi
+    subl %eax, %edi
+    movabsq $@W_LOCAL_SM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_LOCAL_BASE@(%r14)
+    movq %rsi, @S_LOCAL_MASK@(%r14)
+    movq %rdi, @S_LOCAL_SHIFT@(%r14)
+    movl $1, @S_OVL_GEN@(%r14)
+    movabsq $@W_LBV_SM@, %r9
+    addq %r10, %r9
+    movq %r9, @S_LBV_BASE@(%r14)
+
+    movq %r11, %rax
+    shrq $@C_SIDE_DIVLOG@, %rax
+    movl $1, %ecx
+    shlq $@C_SIDE_MINLOG@, %rcx
+    cmpq %rcx, %rax
+    cmovbq %rcx, %rax
+    decq %rax
+    bsrq %rax, %rax
+    incq %rax
+    movl $@C_SIDE_MAXLOG_SM@, %ecx
+    cmpq %rcx, %rax
+    cmovaq %rcx, %rax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    movl $@EL_SH_SIDE@, %edi
+    subl %eax, %edi
+    movq %rsi, @S_RULET_MASK@(%r14)
+    movq %rdi, @S_RULET_SHIFT@(%r14)
+    movq %rsi, @S_LEQV_MASK@(%r14)
+    movq %rdi, @S_LEQV_SHIFT@(%r14)
+    movq %rsi, @S_INST_MASK@(%r14)
+    movq %rdi, @S_INST_SHIFT@(%r14)
+    movabsq $@W_RULET_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_RULET_BASE@(%r14)
+    movabsq $@W_LEQV_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_LEQV_BASE@(%r14)
+    movabsq $@W_INST_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_INST_BASE@(%r14)
+
+    movabsq $@W_XREC_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_XREC_BASE@(%r14)
+    movq $1, @S_XREC_TOP@(%r14)
+    movl $@C_XREC_SM@, %eax
+    movq %rax, @S_XREC_LIMIT@(%r14)
+    movabsq $@W_WALK_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_WALK_BASE@(%r14)
+    movabsq $@W_BVAR@, %rax
+    addq %r10, %rax
+    movq %rax, @S_BVAR_BASE@(%r14)
+    movabsq $@W_OVLREC@, %rax
+    addq %r10, %rax
+    movq %rax, @S_OVLREC_TOP@(%r14)
+    movq %rax, @S_OVLREC_BASE@(%r14)
+    movabsq $@W_OVL@, %rax
+    addq %r10, %rax
+    movq %rax, @S_OVL_BASE@(%r14)
+    movabsq $@W_OVLMAP@, %rax
+    addq %r10, %rax
+    movq %rax, @S_OVLMAP_BASE@(%r14)
+
+    movabsq $@W_LIMB_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_LIMB_BASE@(%r14)
+    movq %rax, @S_LIMB_TOP@(%r14)
+    movabsq $@C_LIMB_SM@, %rax
+    shrq $@EL_WORD_SHIFT@, %rax
+    movq %rax, @S_LIMB_CAP@(%r14)
+
+    movabsq $@W_XSTK_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_XSTK_TOP@(%r14)
+    movabsq $@C_XSTK_SM@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_XSTK_LIMIT@(%r14)
+
+    movabsq $@C_PBUF_SM@, %rcx
+    movq %rcx, @S_PBUF_BYTES@(%r14)
+    movabsq $@W_TAIL_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_TAIL_BASE@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_TAIL_LIMIT@(%r14)
+    movabsq $@W_LISTBUF_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_LIST_BASE@(%r14)
+    movq %rax, @S_LIST_TOP@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_LIST_LIMIT@(%r14)
+    movabsq $@W_INDBUF_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_IND_BASE@(%r14)
+    movq %rax, @S_IND_TOP@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_IND_LIMIT@(%r14)
+    movabsq $@W_RULEBUF_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_RULE_BASE@(%r14)
+    movq %rax, @S_RULE_TOP@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_RULE_LIMIT@(%r14)
+    movabsq $@W_ORD_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ORD_BASE@(%r14)
+    movabsq $@C_ORD_SM@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_ORD_LIMIT@(%r14)
+    movabsq $@W_STRBUF_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_STRBUF_BASE@(%r14)
+    movabsq $@C_STRBUF_SM@, %rcx
+    movq %rcx, @S_STRBUF_BYTES@(%r14)
+    addq %rcx, %rax
+    movq %rax, @S_STRBUF_LIMIT@(%r14)
+
+    movabsq $@W_IB_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_IB_BASE@(%r14)
+    movq %rax, @S_IB_TOP@(%r14)
+    movabsq $@C_IB_SM@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_IB_LIMIT@(%r14)
+
+    movabsq $@W_DECL_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_DECL_BASE@(%r14)
+    movl $@C_DECL_SM@, %eax
+    movq %rax, @S_DECL_CAP@(%r14)
+    movabsq $@W_BLOCK_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_BLOCK_BASE@(%r14)
+    movl $@C_BLOCK_SM@, %eax
+    movq %rax, @S_BLOCK_CAP@(%r14)
+    movabsq $@W_ORDER_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ORDER_BASE@(%r14)
+    movabsq $@W_PN@, %rax
+    addq %r10, %rax
+    movq %rax, @S_PN_BASE@(%r14)
+
+    movabsq $@W_ENV_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_ENV_BASE@(%r14)
+    movabsq $@C_ENV_SM@, %rcx
+    addq %rax, %rcx
+    movq %rcx, @S_ENV_LIMIT@(%r14)
+    addq $@EL_ENV_FIRST@, %rax
+    movq %rax, @S_ENV_TOP@(%r14)
+    movq %rax, @S_ENV_SCAN@(%r14)
+
+    movabsq $@W_STACK_HI_SM@, %rax
+    addq %r10, %rax
+    movq %rax, @S_STACK_TOP@(%r14)
+    movabsq $@W_STACK_LO@, %rax
+    addq %r10, %rax
+    movabsq $@C_STACK_SLACK@, %rcx
+    addq %rcx, %rax
+    movq %rax, @S_STACK_LIMIT@(%r14)
+    retq
+.size entry_layout, .-entry_layout
