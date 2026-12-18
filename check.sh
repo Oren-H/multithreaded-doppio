@@ -42,9 +42,20 @@ case "$x" in
     want=$(awk '$2 == "proof.ndjson.zst" {print $1}' proof/SHA256SUMS)
     have=$(sha256sum "$x" | cut -d' ' -f1)
     [ "$have" = "$want" ] || { echo "check: $x has the sha256 $have, proof/SHA256SUMS names $want"; exit 1; }
-    echo "check: unpacking $x"
-    zstd -d -q -f --long=27 -o "${x%.zst}" "$x" || exit 2
-    x=${x%.zst} ;;
+    unpacked=${x%.zst}
+    if [ -e "$unpacked" ]; then
+      # a file of that name is there: it is used only if it is this export, and never written over
+      if [ "$(sha256sum "$unpacked" | cut -d' ' -f1)" = "$(awk '$2 == "proof.ndjson" {print $1}' proof/SHA256SUMS)" ]; then
+        echo "check: $unpacked is there already, with the sha256 of this export: not unpacked again"
+      else
+        echo "check: $unpacked exists and is not this export (another sha256): move it away, or put the .zst file elsewhere"
+        exit 2
+      fi
+    else
+      echo "check: unpacking $x"
+      zstd -d -q --long=27 -o "$unpacked" "$x" || exit 2
+    fi
+    x=$unpacked ;;
 esac
 want=$(awk '$2 == "proof.ndjson" {print $1}' proof/SHA256SUMS)
 have=$(sha256sum "$x" | cut -d' ' -f1)

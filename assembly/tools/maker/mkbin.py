@@ -25,8 +25,8 @@ import elf64  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.abspath(os.path.join(HERE, "..", ".."))
-DEFAULT_HARNESS = os.path.join(WORK, "hand", "harness")
-DEFAULT_ALLOWED = os.path.join(WORK, "allowed-instructions.tsv")
+DEFAULT_HARNESS = os.path.join(WORK, "harness")
+DEFAULT_ALLOWED = os.path.normpath(os.path.join(WORK, "..", "tools", "asmread", "allowed-instructions.tsv"))
 
 AS = ["as", "--64", "--fatal-warnings", "-mx86-used-note=no", "-mrelax-relocations=no"]
 HARNESS_CFLAGS = ["-O2", "-ffreestanding", "-fno-stack-protector", "-fno-pie", "-fno-pic",
@@ -212,9 +212,9 @@ class Maker:
         self.variant_files = []
         if self.args.twin_of or self.args.no_template_check:
             return
-        tdir = os.path.join(WORK, "hand", "tmpl")
+        tdir = os.path.join(WORK, "layout", "tmpl")
         subst = os.path.join(HERE, "subst.py")
-        table = os.path.join(WORK, "hand", "layout", "R0.tsv")
+        table = os.path.join(WORK, "layout", "R0.tsv")
         topt = []
         if self.args.layout_from:     # the table and templates an earlier make kept (<made>/layout/)
             tdir = os.path.join(self.args.layout_from, "tmpl")
@@ -352,10 +352,8 @@ class Maker:
         if self.args.provisional and not self.args.allowed:
             return
         if not os.path.exists(path):
-            if self.args.allowed:
-                raise Refusal(path, "allowed list not found")
-            self.notes.append("no allowed list at %s: forms not checked (PROVISIONAL)" % path)
-            return
+            raise Refusal(path, "allowed list not found (name one with --allowed, or give --provisional to go "
+                                "on without the check of the instruction forms)")
         data = open(path, "rb").read()
         self.allowed_sha = sha256(data)
         table = load_allowed(path)
@@ -754,7 +752,7 @@ class Maker:
         head = head.strip()
         for name, hsha in self.hfiles:
             if name.startswith("(rig) "):
-                rc, blob, _ = run(["git", "-C", WORK, "rev-parse", "HEAD:" + name[6:]])
+                rc, blob, _ = run(["git", "-C", WORK, "rev-parse", "HEAD:./" + name[6:]])
                 rc2, wblob, _ = run(["git", "-C", WORK, "hash-object", os.path.join(WORK, name[6:])])
                 git_rows.append((name, hsha, "= commit" if rc == 0 and wblob.strip() == blob.strip() else
                                  ("not in the commit" if rc else "DIFFERS FROM THE COMMIT")))
@@ -763,7 +761,7 @@ class Maker:
             if relp.startswith(".."):
                 git_rows.append((name, hsha, "outside the maker's tree"))
                 continue
-            rc, blob, _ = run(["git", "-C", WORK, "rev-parse", "HEAD:" + relp])
+            rc, blob, _ = run(["git", "-C", WORK, "rev-parse", "HEAD:./" + relp])
             if rc != 0:
                 state = "not in the commit"
             else:

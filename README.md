@@ -7,10 +7,10 @@ machine code directly, as assembly text, with no compiler in between. Lean then 
 
 con-leche is a checker for proofs of the Lean theorem prover, written in Lean: it reads an export (a file of a
 library's definitions and theorems with their proofs) and answers whether every proof in it is correct. Leap is such
-a checker as a new program with an algorithm of its own: 380 assembly files, assembled and linked with a small start
-code (the harness). It keeps every term once, as a node named by a 32-bit handle. It can be called in two ways: by one
-entry, `cl_check`, or by two entries in turn, `cl_parse` and then `cl_fold`, between which the harness gives the
-input's memory back.
+a checker as a new program with an algorithm of its own: 380 assembly files, assembled and linked with a start code
+written in C (the harness: about 1,200 lines, under no theorem). It keeps every term once, as a node named by a
+32-bit handle. It can be called in two ways: by one entry, `cl_check`, or by two entries in turn, `cl_parse` and then
+`cl_fold`, between which the harness gives the input's memory back.
 
 [con-agua](https://github.com/leanprover/con-agua) is con-leche in x86-64 assembly too; there the assembly is the
 output of a verified compiler. Here no compiler made the code. AI agents designed the algorithm and wrote the assembly,

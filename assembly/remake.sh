@@ -28,6 +28,8 @@ while IFS=$'\t' read -r bin want set setsha commit asm lnk recipe objs patch cmd
   have_set=$(sha256sum "$top/$set/MANIFEST" | cut -d' ' -f1)
   [ "$have_set" = "$setsha" ] || { echo "remake: $name: the MANIFEST of $set has the sha256 $have_set, the make record names $setsha"; exit 2; }
   grep -q "^$want  $name\$" "$top/programs/SHA256SUMS" || { echo "remake: $name: programs/SHA256SUMS has no line '$want  $name'"; exit 2; }
+  ( cd "$top/$set" && sha256sum --quiet --strict -c MANIFEST ) \
+    || { echo "remake: $name: a file of $set does not have the sha256 that its MANIFEST names"; exit 2; }
   files=()
   while read -r sha f rest; do
     [ -n "${f:-}" ] || continue
@@ -44,8 +46,9 @@ while IFS=$'\t' read -r bin want set setsha commit asm lnk recipe objs patch cmd
   done
   echo "remake: $name: ${#files[@]} files of $set in MANIFEST order"
   ( cd "$top" && "${args[@]}" ) > "$o.make.log" 2>&1
-  echo "remake: $name: the maker's exit $?"
-  [ -f "$o" ] || { tail -n 5 "$o.make.log"; echo "remake: $name: no binary was made"; exit 2; }
+  mrc=$?
+  echo "remake: $name: the maker's exit $mrc"
+  [ "$mrc" = "0" ] && [ -f "$o" ] || { tail -n 5 "$o.make.log"; echo "remake: $name: the maker failed or made no binary"; exit 2; }
   have=$(sha256sum "$o" | cut -d' ' -f1)
   echo "remade:   $have ($(stat -c %s "$o") bytes)"
   echo "expected: $want  $name"

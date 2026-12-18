@@ -22,8 +22,8 @@ Usage:
                                        row of the table, VALUE a decimal integer. Both only with --print (on
                                        stdout): a variant is a test aid, never written to src/, never the text of
                                        record. Plain --print <template> is unchanged.
-Without --table the table is R0.tsv beside this file. --check takes the templates of ../tmpl; the texts are read
-and written in ../src (both relative to this file's folder).
+Without --table the table is ../../layout/R0.tsv. --check takes the templates of ../../layout/tmpl; the texts are read
+and written in the text folder that ../../MADE-FROM.tsv names (paths relative to this file's folder).
 Refusals: exit 2, the reason on stderr with file:line.
 """
 import os
@@ -31,10 +31,19 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HAND = os.path.dirname(HERE)
-TABLE = os.path.join(HERE, "R0.tsv")
-TMPL = os.path.join(HAND, "tmpl")
-SRC = os.path.join(HAND, "src")
+ASSEMBLY = os.path.dirname(os.path.dirname(HERE))
+TABLE = os.path.join(ASSEMBLY, "layout", "R0.tsv")
+TMPL = os.path.join(ASSEMBLY, "layout", "tmpl")
+
+
+def text_dir():
+    """The folder of the pinned text: the third column of the make record's row."""
+    with open(os.path.join(ASSEMBLY, "MADE-FROM.tsv"), encoding="utf-8") as f:
+        rows = [line.rstrip("\n").split("\t") for line in f if line.strip()]
+    return os.path.join(os.path.dirname(ASSEMBLY), rows[1][2])
+
+
+SRC = text_dir()
 
 TOKEN = re.compile(r"@([A-Za-z_][A-Za-z0-9_]*)@")
 

@@ -84,3 +84,22 @@ give-back is made and the timer stops. `--release behind` (default with mmap/pop
 `end`: only the last one; `off`: no timer; `protect` (TEST AID): after the parse the input is made PROT_NONE, so a
 later read faults (exit 5). Refused with `--in read` (anonymous pages would come back as zeros).
 `--release-report`: ticks on stderr.
+
+## The files a run reads must not change during the run
+
+With `--in mmap` or `--in populate` the input is a private read-only mapping of the file. The checker cannot write the
+file, but the mapping does not freeze it: if another process rewrites the file in place during a run, a later read can
+see other bytes than an earlier one. The same holds for a pin file named with `--pins`, between `cl_parse` and
+`cl_fold` too. The statements are about a call whose input and pin bytes are fixed, so the caller keeps both files
+unchanged for the length of the run; `--in read` copies the input into memory first.
+
+## Known defects of test aids
+
+They are in the binary of record and not on its call line (`check <input> --work-gib N --in mmap --steps two`):
+
+- `--steps-neg twice`: the line about the second `cl_fold` is printed, but the verdict line and the exit status are the
+  first fold's.
+- `--steps-neg other-pins` together with `--pins none`: the harness ends with exit 125 before the call, because it asks
+  for a mapping of length zero.
+- `time --reps R` with `--release-report`: the counts reported for a repetition include those of the repetitions
+  before it.
