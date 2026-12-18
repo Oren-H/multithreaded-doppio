@@ -3,6 +3,8 @@
 __pycache__/
 /proof/proof.ndjson
 /proof/proof.ndjson.zst
-/checker
-/checker.make.log
-/checker.new
+# the output of `make`; the second line keeps the folder Leap/ visible where file names ignore case
+/leap
+!/Leap/
+/leap.make.log
+/leap.new

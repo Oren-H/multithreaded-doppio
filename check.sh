@@ -4,7 +4,7 @@
 # Checks that the export of the proofs proves every theorem stated in Challenge.lean (VERIFY.md).
 #   1. the export file has the sha256 that proof/SHA256SUMS names (a .zst file is checked and unpacked first);
 #   2. every `sorry` of the project is one of the holes of Challenge.lean, and every hole is a theorem that
-#      comparator.json names: the number of holes equals the number of named theorems;
+#      proof/comparator.json names: the number of holes equals the number of named theorems;
 #   3. `lake comparator` builds the statements in a sandbox, compares each named theorem of the export with its
 #      statement, allows only the axioms propext, Quot.sound and Classical.choice, and has Lean's kernel check
 #      every declaration of the export. The declarations that Lean reports as using `sorry` in that build are
@@ -66,15 +66,15 @@ else
 fi
 
 # 2. the holes, as the files spell them
-named=$(python3 -I -c 'import json,sys; print(len(json.load(open("comparator.json"))["theorem_names"]))') || exit 2
+named=$(python3 -I -c 'import json,sys; print(len(json.load(open("proof/comparator.json"))["theorem_names"]))') || exit 2
 holes=$(grep -c ':= sorry$' Challenge.lean)
-others=$(grep -rlw --include='*.lean' 'sorry' ConLecheX86 ConLecheX86Text statement tools 2> /dev/null | wc -l)
-echo "check: holes in Challenge.lean: $holes; theorems named in comparator.json: $named; other files with the word sorry: $others"
+others=$(grep -rlw --include='*.lean' 'sorry' Leap 2> /dev/null | wc -l)
+echo "check: holes in Challenge.lean: $holes; theorems named in proof/comparator.json: $named; other files with the word sorry: $others"
 [ "$holes" = "$named" ] || { echo "check: the two counts differ"; exit 1; }
-[ "$others" = "0" ] || { grep -rlw --include='*.lean' 'sorry' ConLecheX86 ConLecheX86Text statement tools; exit 1; }
+[ "$others" = "0" ] || { grep -rlw --include='*.lean' 'sorry' Leap; exit 1; }
 missing=$(python3 -I - << 'EOF'
 import json, re
-names = json.load(open("comparator.json"))["theorem_names"]
+names = json.load(open("proof/comparator.json"))["theorem_names"]
 text = open("Challenge.lean", encoding="utf-8").read()
 space, stated = "", set()
 for line in text.split("\n"):
@@ -87,12 +87,12 @@ for line in text.split("\n"):
 print(" ".join(sorted(set(names) ^ stated)))
 EOF
 )
-[ -z "$missing" ] || { echo "check: stated in Challenge.lean or named in comparator.json, not both: $missing"; exit 1; }
+[ -z "$missing" ] || { echo "check: stated in Challenge.lean or named in proof/comparator.json, not both: $missing"; exit 1; }
 
 # 3. the comparator
 log=$(mktemp) || exit 2
 t0=$(date +%s)
-lake comparator --solution-from-export="$x" "${paranoid[@]}" 2>&1 | tee "$log"
+lake comparator --config=proof/comparator.json --solution-from-export="$x" "${paranoid[@]}" 2>&1 | tee "$log"
 rc=${PIPESTATUS[0]}
 echo "check: lake comparator: exit $rc after $(( $(date +%s) - t0 )) s"
 [ "$rc" = "0" ] || { echo "FAILED"; exit 1; }

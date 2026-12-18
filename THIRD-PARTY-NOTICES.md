@@ -13,7 +13,7 @@ read from a build of those sources and written in the export format unchanged; e
 The other 168,413 declarations of the export are this work's: the statements' own definitions and the proofs.
 
 Files of public projects that are in this folder as files: con-leche's four pin files under
-`assembly/harness/pins/`, copied unchanged, with their licence (`assembly/harness/pins/LICENSE`, Apache License 2.0)
-and a note of origin (`assembly/harness/pins/ORIGIN.md`); the binary embeds them.
+`checker/harness/pins/`, copied unchanged, with their licence (`checker/harness/pins/LICENSE`, Apache License 2.0)
+and a note of origin (`checker/harness/pins/ORIGIN.md`); the binary embeds them.
 
 The export was written by an exporter derived from `leanexport` of Lean 4 (Apache License 2.0).

@@ -23,11 +23,11 @@ the machine of the measurement below it took about 1 hour 40 minutes.
 
 1. **The export is the file this repository names.** Its sha256 is compared with `proof/SHA256SUMS`.
 2. **Every hole is a named theorem.** `Challenge.lean` states four theorems, each with `sorry` in place of its proof.
-   The script counts these holes, compares the count and the names with the `theorem_names` of `comparator.json`, and
+   The script counts these holes, compares the count and the names with the `theorem_names` of `proof/comparator.json`, and
    finds no other `sorry` in the Lean files. After the build of step 3 it counts again, this time the declarations
    that Lean itself reports as using `sorry`: they must be the holes of `Challenge.lean` and nothing else. So no
    statement is left out of the comparison, and no definition is left open.
-3. **`lake comparator --solution-from-export=proof/proof.ndjson`**, a command of the Lean toolchain. In a sandbox it
+3. **`lake comparator --config=proof/comparator.json --solution-from-export=proof/proof.ndjson`**, a command of the Lean toolchain. In a sandbox it
    builds `Challenge.lean` and what it imports from the sources of this repository, Kraken and con-leche, and exports
    it. Then it establishes, for each of the four names:
    - the export of the proofs holds a theorem of that name whose type is the type stated in `Challenge.lean`;
@@ -48,8 +48,8 @@ that the toolchain bundles. On this export that run is not expected to pass: on 
 It establishes that the four statements of `Challenge.lean`, as Lean elaborates them from the sources of this
 repository, have proofs that the Lean kernel accepts, from the three standard axioms.
 
-It does not establish what the statements mean: that is read in `ConLecheX86/Check/`, `statement/`, Kraken and
-con-leche. It trusts the Lean kernel, the comparator, and the reader of the assembly text (`tools/asmread/`), whose
+It does not establish what the statements mean: that is read in `Leap/Statement/`, Kraken and
+con-leche. It trusts the Lean kernel, the comparator, and the reader of the assembly (`Leap/AsmReader/`), whose
 output the statements name. `README.md`, "Limits", says what the theorems leave open.
 
 ## The export
@@ -92,8 +92,8 @@ Lean 4.36.0, 2026-12-17, `./check.sh` on the compressed export, from nothing:
 
 ## The binaries
 
-`(cd programs && sha256sum -c SHA256SUMS)` checks the file under `programs/` against its recorded sha256.
-`bash assembly/remake.sh . <a new folder>` assembles the binary again from its text (GNU as 2.41, GNU ld 2.41,
-gcc 11.5.0 for the harness, llvm-objdump) and compares the sha256 of what it made with `assembly/MADE-FROM.tsv`, with
-`programs/SHA256SUMS` and with the file under `programs/`; a passing run ends with `PASS 1 of 1`. The bytes depend on the versions of those tools. That a
-binary is its text assembled is tested by this, not proved.
+`(cd checker/bin && sha256sum -c SHA256SUMS)` checks the binary of record, `checker/bin/leap`, against its recorded sha256.
+`bash checker/remake.sh . <a new folder>` assembles the binary again from the assembly files (GNU as 2.41, GNU ld 2.41,
+gcc 11.5.0 for the harness, llvm-objdump) and compares the sha256 of what it made with `checker/bin/MADE-FROM.tsv`, with
+`checker/bin/SHA256SUMS` and with `checker/bin/leap`; a passing run ends with `PASS 1 of 1`. The bytes depend on the versions of those tools. That a
+binary is the assembly files assembled is tested by this, not proved.

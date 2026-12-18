@@ -1,7 +1,7 @@
-import ConLecheX86.Check.AcceptTextF2
-import ConLecheX86.Check.StatementTwoStep
-import ConLecheX86.Check.Statement
-import ConLecheX86.Check.Apart
+import Leap.Statement.AtAsm
+import Leap.Statement.TwoCalls
+import Leap.Statement.OneCall
+import Leap.Statement.CodeApart
 
 /-!
 # The theorems, each with a hole where its proof goes
@@ -14,10 +14,11 @@ stands for one proof of the export.
 
 namespace ConLecheX86.Check.Final
 
-/-- The checker's text (`ConLecheX86.Text.F2`) meets the statement of a call of its one-call entry `cl_check`. -/
+/-- The checker's assembly (`ConLecheX86.Text.F2`, read from `checker/asm/`) meets the statement of a call of its
+one-call entry `cl_check`. -/
 theorem f2_accept : ConLecheX86.Check.V2.AcceptF2 := sorry
 
-/-- The checker's text meets the statement of its two calls, `cl_parse` and then `cl_fold`. -/
+/-- The checker's assembly meets the statement of its two calls, `cl_parse` and then `cl_fold`. -/
 theorem f2_two_step : ConLecheX86.Check.V2.TwoStepF2 := sorry
 
 end ConLecheX86.Check.Final
@@ -28,7 +29,7 @@ open Kraken (Labels WellFormedLayout Layout)
 open Kraken.X64.SysV Kraken.X64.Stack
 open X86WP.Heap
 
-/-- The premises of the statement can be met at every closed text: the statement is never vacuous. -/
+/-- The premises of the statement can be met at every closed assembly program: the statement is never vacuous. -/
 theorem acceptPremises_witness_v2 (code ro : Program) (hC : ClosedText code ro)
     (b pb : ByteArray) (wlen : Nat) (hsz : b.size + pb.size + wlen ≤ 2 ^ 44) :
     ∃ (H : Host) (k0 k1 : Nat) (a : CallArgs) (ra : Int64) (t : MachineData),
