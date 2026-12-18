@@ -7,10 +7,11 @@ machine code directly, as assembly text, with no compiler in between. Lean then 
 
 con-leche is a checker for proofs of the Lean theorem prover, written in Lean: it reads an export (a file of a
 library's definitions and theorems with their proofs) and answers whether every proof in it is correct. Leap is such
-a checker as a new program with an algorithm of its own: 380 assembly files, assembled and linked with a start code
-written in C (the harness: about 1,200 lines, under no theorem). It keeps every term once, as a node named by a
-32-bit handle. It can be called in two ways: by one entry, `cl_check`, or by two entries in turn, `cl_parse` and then
-`cl_fold`, between which the harness gives the input's memory back.
+a checker as a new program with an algorithm of its own: 380 assembly files, assembled and linked with a harness
+written in C (about 140 lines, under no theorem) that maps the input and a work region, calls the checker and prints
+its answer. The checker keeps every term once, as a node named by a 32-bit handle. It can be called in two ways: by
+one entry, `cl_check`, or by two entries in turn, `cl_parse` and then `cl_fold`, between which the harness gives the
+input's memory back.
 
 [con-agua](https://github.com/leanprover/con-agua) is con-leche in x86-64 assembly too; there the assembly is the
 output of a verified compiler. Here no compiler made the code. AI agents designed the algorithm and wrote the assembly,
@@ -57,9 +58,8 @@ In the names, `F2` and `F2U` stand for this checker's text, and `V2` and `_v2` f
 - **One way only, at some pin list and some prelude.** A theorem says what an ACCEPT means, never that the checker
   accepts, and nothing about the other answers; none shows a call that answers ACCEPT or PARSED.
 - **Two calls, a statement of their own.** That the caller calls `cl_fold` only after PARSED, with the same arguments
-  and an untouched work region, is under no theorem; the harness that does so is under no theorem. Run without
-  `--steps two`, the binary calls `cl_check`, by default while a timer's handler gives memory back, which is outside
-  `f2_accept`'s conditions (not so with `--idmaps off --release off`).
+  and an untouched work region, is under no theorem; the harness that does so is under no theorem. Run with
+  `--one-call`, the binary calls `cl_check` once instead, the entry of `f2_accept`.
 - **The text, not the file.** That the binary is the text assembled, and that Lean's reading of the text is what the
   files hold (the reader makes `.byte` data lines itself), are not theorems. The remake (`assembly/remake.sh`)
   assembles the binary again from the text and compares its sha256; the harness is under no theorem.
