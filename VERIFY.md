@@ -76,12 +76,15 @@ Kraken and of con-leche keep their names. The names play no part in the check.
 ## Other checkers on the export
 
 Besides the Lean kernel, two checkers accept `proof.ndjson`. Both runs are tests of this one file, on the machine of
-"Measured" below while other work ran on it.
+"Measured" below, started at the same time.
 
-| Checker | Call | Result | Time | Peak memory |
-|---|---|---|---:|---:|
-| con-leche, built from the commit this repository pins (`0cc8c865`) | `con-leche --verified -- proof.ndjson` | `accepted 200553 declarations`, exit 0 | 17 min | 197 GB |
-| Leap, the binary of this repository | `checker/bin/leap proof.ndjson` | `verdict 0` (ACCEPT), exit 0 | 36 min | 18.5 GB |
+| Checker | Call | Threads | Result | Wall time | CPU time | Peak memory |
+|---|---|---:|---|---:|---:|---:|
+| con-leche, built from the commit this repository pins (`0cc8c865`) | `con-leche --verified -- proof.ndjson` | 192 | `accepted 200553 declarations`, exit 0 | 9 min | 6 h 1 min | 237 GB |
+| Leap, the binary of this repository | `checker/bin/leap proof.ndjson` | 1 | `verdict 0` (ACCEPT), exit 0 | 29 min | 29 min | 18.5 GB |
+
+The wall times are not like with like: con-leche starts one worker thread per hardware thread (192 on that machine)
+and checks declarations in parallel, and Leap runs on one thread. The CPU time is the time summed over all threads.
 
 So the checker accepts the export of the proofs about itself. What an ACCEPT of Leap means is the subject of those
 proofs (`README.md`, "What is proved"); the runs add nothing to them.
