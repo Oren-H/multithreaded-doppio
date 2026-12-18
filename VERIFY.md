@@ -14,7 +14,7 @@ export proves the statements, what that check establishes, and what the export d
 
 A passing run ends with `PROVED 4 of 4`. It needs Linux (measured on x86-64), [elan](https://github.com/leanprover/elan)
 (Lake then fetches Lean 4.36.0, named in `lean-toolchain`), `git`, `bubblewrap` (`bwrap`), `zstd`, `python3`, a
-network connection for the first run (Lake fetches Kraken and con-leche), about 10 GB of disk and <<MEMORY: not yet>> of memory. On
+network connection for the first run (Lake fetches Kraken and con-leche), about 10 GB of disk and about 47 GB of memory. On
 the machine of the measurement below it took about 1 hour 40 minutes.
 
 ## What the check does
