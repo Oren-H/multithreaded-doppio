@@ -303,6 +303,16 @@ class Maker:
                 self.functions[f] = s["rel"]
             for t in tabs:
                 self.tables[t] = s["rel"]
+        # a tables-only file is the LAST file of the MANIFEST that has a table part; files after it have code only
+        # (the form in which Lean reads the file once). Refused for every text.
+        seen_tables_only = None
+        for s in self.sources:
+            if seen_tables_only and any(L.section == "rodata" or (L.kind == "directive" and L.directive == "section")
+                                        for L in s["lines"]):
+                raise Refusal(s["rel"], "a file with a table part after the tables-only file %s: the tables-only file "
+                              "is the last file with a table part; files after it have code only" % seen_tables_only)
+            if s["head"].get("tables"):
+                seen_tables_only = s["rel"]
         # branch / call / rip targets named in the text must be written labels
         for s in self.sources:
             for L in s["lines"]:
@@ -460,6 +470,15 @@ class Maker:
             for fn in sorted(filenames):
                 p = os.path.join(dirpath, fn)
                 self.hfiles.append((os.path.relpath(p, hdir), sha256(open(p, "rb").read())))
+        holds = os.path.join(hdir, "TEXT-HOLDS-PINS")
+        if os.path.exists(holds):
+            # the harness hands no pin buffer (rdx = rcx = 0), so a text that took its pins from rdx/rcx would run
+            # on no pins: refused here. The file names the table(s) a text that holds its pin data defines; the
+            # harness's C code names none.
+            for t in open(holds).read().split():
+                if t not in self.tables:
+                    raise Refusal(os.path.relpath(holds, os.path.dirname(WORK)),
+                                  "this harness hands no pin buffer and the text defines no table %s" % t)
         for name in sorted(os.listdir(hdir)):
             p = os.path.join(hdir, name)
             if not os.path.isfile(p):
@@ -512,6 +531,42 @@ class Maker:
             self.notes.append("ld said: " + err.strip().replace("\n", " | "))
 
     # 7. checks on the linked file
+    def check_pin_data(self, out):
+        """A text that holds con-leche's pin data. For every row of PIN-DATA.tsv (beside this
+        file) whose table the text defines, the bytes [table, + the .quad at length_table) of the LINKED binary
+        must be exactly the row's bytes (length and sha256), else the make is refused. An extra check, outside the
+        theorems (the proof ties the text's bytes to con-leche's pin list); a planted pin byte is caught here at
+        the latest. --no-pin-data-check (a TEST AID, for planted controls) skips it; MADE.md says so."""
+        self.pin_data_notes = []
+        rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(HERE, "PIN-DATA.tsv"))][1:]
+        e = self.final
+        ro = e.section(RO_SEC)
+        for t, lt, n, want, _what in rows:
+            if t not in self.tables:
+                continue
+            if self.args.no_pin_data_check:
+                self.pin_data_notes.append("PIN DATA NOT CHECKED (--no-pin-data-check): %s; a test text" % t)
+                continue
+            if lt not in self.tables:
+                raise Refusal(self.tables[t], "the text defines the pin table %s but not its length table %s" % (t, lt))
+            data = e.bytes_of(ro)
+
+            def at(addr, k):
+                off = addr - ro.addr
+                if off < 0 or off + k > len(data):
+                    raise Refusal(self.tables[t], "pin data outside %s" % RO_SEC)
+                return data[off:off + k]
+            ln = int.from_bytes(at(self.symaddr[lt], 8), "little")
+            if ln != int(n) or self.symsize.get(t, 0) < ln:
+                raise Refusal(self.tables[t], "the pin data's length %s = %d (table %s of %d bytes); PIN-DATA.tsv says %s"
+                              % (lt, ln, t, self.symsize.get(t, 0), n))
+            got = sha256(at(self.symaddr[t], ln))
+            if got != want:
+                raise Refusal(self.tables[t], "the pin data %s in the linked binary have sha256 %s, not con-leche's %s "
+                              "(PIN-DATA.tsv)" % (t, got, want))
+            self.pin_data_notes.append("pin data: %s, %d bytes at %#x, sha256 %s = PIN-DATA.tsv (%s)" % (
+                t, ln, self.symaddr[t], got, _what.split(":")[0]))
+
     def check_linked(self, out):
         data = open(out, "rb").read()
         e = elf64.Elf(data)
@@ -670,11 +725,22 @@ class Maker:
                         ok, why = False, "operand count: written %d, read back %d (%s)" % (len(L.ops), len(ops), text)
                     else:
                         width = asmtext.operand_width(mn)
-                        for so, ro in zip(L.ops, ops):
-                            good, what = compare_operand(so, ro, width, addr + len(bs), self.symaddr, L)
-                            if not good:
-                                ok, why = False, "operand '%s' read back as '%s' (%s)" % (so, ro, what)
-                                break
+
+                        def ops_match(rops):
+                            for so, ro in zip(L.ops, rops):
+                                good, what = compare_operand(so, ro, width, addr + len(bs), self.symaddr, L)
+                                if not good:
+                                    return False, "operand '%s' read back as '%s' (%s)" % (so, ro, what)
+                            return True, ""
+                        ok, why = ops_match(ops)
+                        # xchg of two registers: GNU as 2.41 puts the
+                        # operands into the other ModRM roles than llvm-objdump prints them; the operation swaps
+                        # the two registers either way, so the other order is the same instruction. Registers only.
+                        if (not ok and re.fullmatch(r"xchg[bwlq]?", mn) and len(ops) == 2 and
+                                all(o.startswith("%") for o in L.ops) and all(o.startswith("%") for o in ops)):
+                            ok2, _ = ops_match(ops[::-1])
+                            if ok2:
+                                ok, why = True, ""
                 rows.append((addr, bs.hex(), L.file, L.no, L.text.strip(), text, "ok" if ok else "DIFFERS"))
                 if not ok:
                     self.readback_rows = rows
@@ -789,6 +855,8 @@ class Maker:
             if self.args.no_template_check:
                 f.write("- TEMPLATES NOT CHECKED (--no-template-check): a test text (a stub or a planted control), "
                         "never pinned\n")
+            for note in getattr(self, "pin_data_notes", []):
+                f.write("- %s\n" % note)
             if getattr(self, "twin_note", None):
                 f.write("- %s\n" % self.twin_note)
             if self.args.rig:
@@ -852,6 +920,9 @@ def main(argv):
     ap.add_argument("--no-template-check", action="store_true",
                     help="a test text (a stub, a planted control): no file is compared with its template; MADE.md "
                          "says TEMPLATES NOT CHECKED")
+    ap.add_argument("--no-pin-data-check", action="store_true",
+                    help="TEST AID (planted pin bytes): the pin data are not compared with PIN-DATA.tsv; MADE.md says "
+                         "PIN DATA NOT CHECKED")
     ap.add_argument("--twin-of", default=None, metavar="ELF",
                     help="a rig twin of a made or pinned binary from its own text: --rig, the template and form "
                          "checks are the original's, and the written sections must equal the original's byte for byte")
@@ -928,6 +999,7 @@ def main(argv):
         mk.build_harness(os.path.join(made, "obj"), mk.hdir)
         mk.link(tmp_out, os.path.join(made, "link.map"))
         mk.check_linked(tmp_out)
+        mk.check_pin_data(tmp_out)
         mk.readback(tmp_out)
         if args.twin_of:
             mk.check_twin(tmp_out, os.path.abspath(args.twin_of))

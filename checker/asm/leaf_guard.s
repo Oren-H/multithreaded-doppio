@@ -58,8 +58,6 @@ leaf_guard__wrap2:
 .globl leaf_go
 .type leaf_go, @function
 leaf_go:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     movl %edi, %edi
     movl 0(%r15,%rdi,4), %eax
     testl $256, %eax
@@ -76,6 +74,8 @@ leaf_go:
     cmpl %edx, 8(%rcx)
     je leaf_go__ret
 leaf_go__enter:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     movq %rdi, 0(%rcx)
     movl %edx, 8(%rcx)
     movl $1, 12(%rcx)
@@ -103,8 +103,10 @@ leaf_go__two:
     callq leaf_go
     movl 8(%r15,%rbx,4), %edi
     movq %rbp, %rsi
-    callq leaf_go
-    jmp leaf_go__out
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp leaf_go
 leaf_go__let:
     movl 8(%r15,%rbx,4), %edi
     movq %rbp, %rsi

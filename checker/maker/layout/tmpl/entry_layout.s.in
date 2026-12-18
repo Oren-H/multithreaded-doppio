@@ -57,10 +57,7 @@ entry_layout:
     movq %r8, @S_TAPP_MASKI@(%r14)
     leaq @EL_LG_HOT@(%rdi), %r8
     movq %r8, @S_TAPP_SHIFTI@(%r14)
-    movq %rsi, %r8
-    shrq $@EL_LG_HOT@, %r8
-    addq $1, %r8
-    movq %r8, @S_TAPP_CAP@(%r14)
+    movq %rdx, @S_TAPP_CAP@(%r14)
     movl $@HEIGHT_FIELD@, @S_HSAT@(%r14)
 
     imulq $@C_TLAM_KFP@, %r11, %rax
@@ -317,6 +314,26 @@ entry_layout:
     movq %rdi, @S_LEQV_SHIFT@(%r14)
     movq %rsi, @S_INST_MASK@(%r14)
     movq %rdi, @S_INST_SHIFT@(%r14)
+    cmpq $@IM_LOG16@, %rax
+    jbe entry_layout__im0
+    movl $@IM_LOG16@, %eax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    movl $@EL_SH_SIDE@, %edi
+    subl %eax, %edi
+    movq %rsi, @S_INST_MASK@(%r14)
+    movq %rdi, @S_INST_SHIFT@(%r14)
+entry_layout__im0:
+    movq @S_INST_MASK@(%r14), %rax
+    addq $16, %rax
+    shrq %rax
+    subq $32, %rax
+    movq %rax, @S_IM_MASK@(%r14)
+    subq $32, %rax
+    movq %rax, @S_IM_MASK2@(%r14)
     movabsq $@W_RULET@, %r9
     addq %r10, %r9
     movq %r9, @S_RULET_BASE@(%r14)
@@ -326,6 +343,11 @@ entry_layout:
     movabsq $@W_INST@, %r9
     addq %r10, %r9
     movq %r9, @S_INST_BASE@(%r14)
+    movq @S_INST_MASK@(%r14), %rax
+    addq $16, %rax
+    shrq %rax
+    addq @S_INST_BASE@(%r14), %rax
+    movq %rax, @S_IM_BASE2@(%r14)
 
     movabsq $@W_XREC@, %rax
     addq %r10, %rax
@@ -564,10 +586,7 @@ entry_layout__small:
     movq %r8, @S_TAPP_MASKI@(%r14)
     leaq @EL_LG_HOT@(%rdi), %r8
     movq %r8, @S_TAPP_SHIFTI@(%r14)
-    movq %rsi, %r8
-    shrq $@EL_LG_HOT@, %r8
-    addq $1, %r8
-    movq %r8, @S_TAPP_CAP@(%r14)
+    movq %rdx, @S_TAPP_CAP@(%r14)
     movl $@HEIGHT_FIELD@, @S_HSAT@(%r14)
 
     imulq $@C_TLAM_KFP@, %r11, %rax
@@ -810,6 +829,26 @@ entry_layout__small:
     movq %rdi, @S_LEQV_SHIFT@(%r14)
     movq %rsi, @S_INST_MASK@(%r14)
     movq %rdi, @S_INST_SHIFT@(%r14)
+    cmpq $@IM_LOG16@, %rax
+    jbe entry_layout__im1
+    movl $@IM_LOG16@, %eax
+    movl %eax, %ecx
+    movl $1, %edx
+    shlq %cl, %rdx
+    leaq -1(%rdx), %rsi
+    shlq $@EL_LG_SIDE@, %rsi
+    movl $@EL_SH_SIDE@, %edi
+    subl %eax, %edi
+    movq %rsi, @S_INST_MASK@(%r14)
+    movq %rdi, @S_INST_SHIFT@(%r14)
+entry_layout__im1:
+    movq @S_INST_MASK@(%r14), %rax
+    addq $16, %rax
+    shrq %rax
+    subq $32, %rax
+    movq %rax, @S_IM_MASK@(%r14)
+    subq $32, %rax
+    movq %rax, @S_IM_MASK2@(%r14)
     movabsq $@W_RULET_SM@, %rax
     addq %r10, %rax
     movq %rax, @S_RULET_BASE@(%r14)
@@ -819,6 +858,11 @@ entry_layout__small:
     movabsq $@W_INST_SM@, %rax
     addq %r10, %rax
     movq %rax, @S_INST_BASE@(%r14)
+    movq @S_INST_MASK@(%r14), %rax
+    addq $16, %rax
+    shrq %rax
+    addq @S_INST_BASE@(%r14), %rax
+    movq %rax, @S_IM_BASE2@(%r14)
 
     movabsq $@W_XREC_SM@, %rax
     addq %r10, %rax

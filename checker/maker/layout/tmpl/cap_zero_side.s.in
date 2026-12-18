@@ -78,6 +78,11 @@ cap_zero_side:
     movq @S_T1M_MASK@(%r14), %rsi
     addq $@XM_SLOT_BYTES@, %rsi
     callq cap_zero_words
+    leaq @W_LPUD@(%r14), %rdi
+    movq $0, @LPUD_N@(%rdi)
+    leaq @W_LPU@(%r14), %rdi
+    movl $@C_LPU_BYTES@, %esi
+    callq cap_zero_words
     movq $0, @S_T1M_COUNT@(%r14)
     movq $1, @S_XREC_TOP@(%r14)
     movq $0, @S_XMAP_COUNT@(%r14)

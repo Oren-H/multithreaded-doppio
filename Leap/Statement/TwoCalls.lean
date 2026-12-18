@@ -1,7 +1,6 @@
 module
 
 public import Leap.Statement.OneCall
-public import Leap.Asm
 
 /-!
 # The two-step statement: `cl_parse`, then `cl_fold` (the two-call entries)
@@ -272,13 +271,5 @@ def TwoStepGuardsZeroOf (code ro : Program) : Prop :=
       ConLecheX86.Check.CallIn a t → CodeApart code k0 a t →
       Eventually (foldStep code ro k0 k1 a t) (ReturnedGuard code ro k0 k1 a (List.replicate a.wlen 0#8) R ra t)
         ⟨t, Kraken.Labels.label! FOLD_ENTRY⟩
-
-/-! ## 9. The instance at the checker's text -/
-
-/-- **The two-step statement at the checker's text**: form 1 (`TwoStepStatementOf`) of the text
-`ConLecheX86.Text.F2` (the reader's reading of `checker/asm/`), its `.text` `code` and its `.rodata`
-`rodata`. -/
-def TwoStepF2 : Prop :=
-  TwoStepStatementOf ConLecheX86.Text.F2.code ConLecheX86.Text.F2.rodata
 
 end ConLecheX86.Check.V2

@@ -4,11 +4,16 @@
 .globl whnf
 .type whnf, @function
 whnf:
-    cmpq @S_STACK_LIMIT@(%r14), %rsp
-    jb cl_exhausted
     subq $1, @S_FUEL@(%r14)
     jb cl_exhausted
     movzbl (%r15,%rdi,4), %eax
+    cmpl $@E_SORT@, %eax
+    je whnf__easy
+    cmpl $@E_CONST@, %eax
+    jb whnf__tests
+    cmpl $@E_LAM@, %eax
+    jbe whnf__full
+whnf__tests:
     cmpl $@E_PI@, %eax
     je whnf__easy
     cmpl $@E_SORT@, %eax
@@ -19,6 +24,9 @@ whnf:
     je whnf__easy
     cmpl $@E_STRLIT@, %eax
     je whnf__easy
+whnf__full:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
     pushq %rbx
     pushq %rbp
     pushq %r12

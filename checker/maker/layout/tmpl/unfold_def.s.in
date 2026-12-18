@@ -44,12 +44,21 @@ unfold_def__buf:
     movl %ebx, %edi
     movq %rsp, %rsi
     movq %r12, %rdx
-    callq spine_fill
-    movl %ebp, %edi
-    movq %rsp, %rsi
-    xorl %edx, %edx
-    movq %r12, %rcx
-    callq mk_app_n
+unfold_def__wm2f0l:
+    movl @OFF_B2@(%r15,%rdi,4), %eax
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne unfold_def__wm2f0l
+    movl %ebp, %eax
+    xorl %ebx, %ebx
+unfold_def__mk:
+    movl %eax, %edi
+    movl (%rsp,%rbx,4), %esi
+    callq st_mk_app
+    addq $1, %rbx
+    cmpq %r12, %rbx
+    jne unfold_def__mk
     addq %r13, %rsp
     jmp unfold_def__ret
 unfold_def__none:
@@ -120,9 +129,7 @@ unfold_whnf_c__buf:
     movl %eax, %edi
     jmp unfold_whnf_c__tail
 unfold_whnf_c__lam:
-    subq $1, @S_FUEL@(%r14)
-    jb cl_exhausted
-    subq $1, @S_FUEL@(%r14)
+    subq $2, @S_FUEL@(%r14)
     jb cl_exhausted
     subq $80, %rsp
     leaq 15(,%r12,4), %rcx
@@ -138,18 +145,25 @@ unfold_whnf_c__buf_lam:
     movl %ebx, %edi
     movq %rsp, %rsi
     movq %r12, %rdx
-    callq spine_fill
+unfold_whnf_c__wm2f2l:
+    movl @OFF_B2@(%r15,%rdi,4), %eax
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne unfold_whnf_c__wm2f2l
     movl @OFF_B2@(%r15,%rbp,4), %edi
     movl $1, %esi
-    movq %r12, %rcx
-unfold_whnf_c__peel:
-    cmpq %rcx, %rsi
+    cmpq %r12, %rsi
     je unfold_whnf_c__peel_end
     cmpb $@E_LAM@, (%r15,%rdi,4)
     jne unfold_whnf_c__peel_end
+unfold_whnf_c__peel:
     movl @OFF_B2@(%r15,%rdi,4), %edi
     addq $1, %rsi
-    jmp unfold_whnf_c__peel
+    cmpq %r12, %rsi
+    je unfold_whnf_c__peel_end
+    cmpb $@E_LAM@, (%r15,%rdi,4)
+    je unfold_whnf_c__peel
 unfold_whnf_c__peel_end:
     movq %rsi, %rbx
     movq %rsi, %rdx
@@ -159,11 +173,13 @@ unfold_whnf_c__peel_end:
     callq inst_rev_range_m
     cmpq %r12, %rbx
     je unfold_whnf_c__lam_free
+unfold_whnf_c__mk:
     movl %eax, %edi
-    movq %rsp, %rsi
-    movq %rbx, %rdx
-    movq %r12, %rcx
-    callq mk_app_n
+    movl (%rsp,%rbx,4), %esi
+    callq st_mk_app
+    addq $1, %rbx
+    cmpq %r12, %rbx
+    jne unfold_whnf_c__mk
 unfold_whnf_c__lam_free:
     addq %r13, %rsp
     addq $80, %rsp

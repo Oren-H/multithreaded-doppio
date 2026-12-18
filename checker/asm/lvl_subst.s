@@ -4,6 +4,27 @@
 .globl lvl_subst
 .type lvl_subst, @function
 lvl_subst:
+    movl %ecx, %eax
+    testl $512, 0(%r15,%rax,4)
+    je lvl_subst__ret0
+    cmpb $20, 0(%r15,%rax,4)
+    jne lvl_subst__full
+    testq %rdx, %rdx
+    je lvl_subst__ret0
+    movl 8(%r15,%rax,4), %r9d
+    xorl %r8d, %r8d
+lvl_subst__look:
+    cmpl (%rdi,%r8,4), %r9d
+    je lvl_subst__found
+    addq $1, %r8
+    cmpq %rdx, %r8
+    jne lvl_subst__look
+lvl_subst__ret0:
+    retq
+lvl_subst__found:
+    movl (%rsi,%r8,4), %eax
+    retq
+lvl_subst__full:
     pushq %rbx
     pushq %rbp
     pushq %r12
@@ -24,9 +45,9 @@ lvl_subst_go:
     jb cl_exhausted
     testl $512, 0(%r15,%rdi,4)
     je lvl_subst_go__self
-    movzbl 0(%r15,%rdi,4), %ecx
-    cmpl $20, %ecx
+    cmpb $20, 0(%r15,%rdi,4)
     je lvl_subst_go__param
+    movzbl 0(%r15,%rdi,4), %ecx
     cmpl $17, %ecx
     je lvl_subst_go__succ
     cmpl $18, %ecx
@@ -39,18 +60,19 @@ lvl_subst_go:
 lvl_subst_go__param:
     movl 8(%r15,%rdi,4), %eax
     xorl %ecx, %ecx
-lvl_subst_go__look:
-    cmpq %r12, %rcx
+    testq %r12, %r12
     je lvl_subst_go__self
+lvl_subst_go__look:
     cmpl (%rbx,%rcx,4), %eax
     je lvl_subst_go__found
     addq $1, %rcx
-    jmp lvl_subst_go__look
-lvl_subst_go__found:
-    movl (%rbp,%rcx,4), %eax
-    retq
+    cmpq %r12, %rcx
+    jne lvl_subst_go__look
 lvl_subst_go__self:
     movl %edi, %eax
+    retq
+lvl_subst_go__found:
+    movl (%rbp,%rcx,4), %eax
     retq
 lvl_subst_go__succ:
     pushq %r13

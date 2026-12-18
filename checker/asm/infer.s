@@ -420,7 +420,12 @@ infer_body__app:
     movl %ebx, %edi
     movq %rbp, %rsi
     movq %r9, %rdx
-    callq spine_fill
+infer_body__wm2f0l:
+    movl 8(%r15,%rdi,4), %eax
+    movl 4(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne infer_body__wm2f0l
     movq -8(%rbp), %rdi
     movl %r13d, %esi
     movq %r12, %rdx
@@ -437,24 +442,57 @@ infer_body__sloop:
     movzbl 0(%r15,%rbx,4), %ecx
     cmpl $7, %ecx
     jne infer_body__swhnf
+    movq %rax, %rdi
+    xorl %esi, %esi
+    movq %r12, %rdx
+    callq infer
+    movq %rax, -16(%rbp)
+    movl 4(%r15,%rbx,4), %edi
+    movq %r13, %rdx
+    subq -40(%rbp), %rdx
+    je infer_body__scmp
+    movzwl 2(%r15,%rdi,4), %ecx
+    testl %ecx, %ecx
+    je infer_body__scmp
+    cmpb $1, 0(%r15,%rdi,4)
+    je infer_body__sbvar
+    leaq (%rbp,%r13,4), %rsi
+    movl %eax, %ecx
+    callq dom_match
+    testl %eax, %eax
+    jne infer_body__snext
+    jmp infer_body__smiss
+infer_body__sbvar:
+    movq 8(%r15,%rdi,4), %rcx
+    cmpq %rdx, %rcx
+    jae infer_body__smiss
+    leaq (%rbp,%r13,4), %rsi
+    movq %rcx, %r8
+    negq %r8
+    movl -4(%rsi,%r8,4), %edi
+    testq %rcx, %rcx
+    je infer_body__scmp
+    movzwl 2(%r15,%rdi,4), %ecx
+    testl %ecx, %ecx
+    jne infer_body__smiss
+infer_body__scmp:
+    cmpl %eax, %edi
+    je infer_body__snext
+infer_body__smiss:
     movl 4(%r15,%rbx,4), %edi
     leaq (%rbp,%r13,4), %rsi
     movq %r13, %rdx
     subq -40(%rbp), %rdx
     xorl %ecx, %ecx
     callq inst_rev_range_m
-    movq %rax, -16(%rbp)
+    movq %rax, %rdx
     movq -24(%rbp), %rdi
-    xorl %esi, %esi
-    movq %r12, %rdx
-    callq infer
-    movq -24(%rbp), %rdi
-    movl %eax, %esi
-    movq -16(%rbp), %rdx
+    movq -16(%rbp), %rsi
     movq %r12, %rcx
     callq infer_darg
     testl %eax, %eax
     je cl_reject
+infer_body__snext:
     movl 8(%r15,%rbx,4), %ebx
     addq $1, %r13
     jmp infer_body__sloop

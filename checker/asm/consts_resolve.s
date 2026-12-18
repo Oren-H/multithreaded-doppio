@@ -1,4 +1,4 @@
-# @function consts_resolve cr_go cr_find cr_names
+# @function consts_resolve cr_go cr_go_set cr_find cr_names
 
 .text
 .globl consts_resolve
@@ -38,6 +38,7 @@ cr_go:
 cr_go__nobase:
     cmpb $5, %al
     je cr_go__c3
+cr_go__t1:
     cmpb $4, %al
     je cr_go__const
     cmpb $6, %al
@@ -128,12 +129,29 @@ cr_go__c3:
 cr_go__m3:
     pushq %rbp
     movq %rdi, %rbp
+    testq %r12, %r12
+    je cr_go__m3p
     movl 4(%r15,%rbp,4), %edi
-    callq cr_go
+    testl $1024, 0(%r15,%rdi,4)
+    je cr_go__k1
+    callq cr_go_set
+    testl %eax, %eax
+    je cr_go__pop
+cr_go__k1:
+    movl 8(%r15,%rbp,4), %edi
+    testl $1024, 0(%r15,%rdi,4)
+    je cr_go__mark
+    callq cr_go_set
+    testl %eax, %eax
+    je cr_go__pop
+    jmp cr_go__mark
+cr_go__m3p:
+    movl 4(%r15,%rbp,4), %edi
+    callq cr_go_set
     testl %eax, %eax
     je cr_go__pop
     movl 8(%r15,%rbp,4), %edi
-    callq cr_go
+    callq cr_go_set
     testl %eax, %eax
     je cr_go__pop
 cr_go__mark:
@@ -159,6 +177,16 @@ cr_go__proj:
     je cr_go__pop
     jmp cr_go__second
 .size cr_go, .-cr_go
+.globl cr_go_set
+.type cr_go_set, @function
+cr_go_set:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    movl 0(%r15,%rdi,4), %eax
+    cmpb $5, %al
+    je cr_go__c3
+    jmp cr_go__t1
+.size cr_go_set, .-cr_go_set
 .globl cr_find
 .type cr_find, @function
 cr_find:

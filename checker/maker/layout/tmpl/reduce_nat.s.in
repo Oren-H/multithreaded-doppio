@@ -8,6 +8,13 @@ reduce_nat:
     jb cl_exhausted
     cmpb $@E_APP@, (%r15,%rdi,4)
     jne reduce_nat__none0
+    movl @OFF_B1@(%r15,%rdi,4), %eax
+    cmpb $@E_APP@, (%r15,%rax,4)
+    jne reduce_nat__full
+    movl @OFF_B1@(%r15,%rax,4), %ecx
+    cmpb $@E_CONST@, (%r15,%rcx,4)
+    jne reduce_nat__none0
+reduce_nat__full:
     pushq %rbx
     pushq %rbp
     pushq %r12

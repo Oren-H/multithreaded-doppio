@@ -6,6 +6,34 @@
 defeq_offset:
     cmpq @S_STACK_LIMIT@(%r14), %rsp
     jb cl_exhausted
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
+    cmpl $@E_APP@, %eax
+    jne defeq_offset__fa
+    movl @OFF_B1@(%r15,%rdi,4), %eax
+    cmpl @BI_NAT_SUCC@(%r14), %eax
+    je defeq_offset__full
+defeq_offset__fb:
+    movzbl @OFF_HDR@(%r15,%rsi,4), %eax
+    cmpl $@E_APP@, %eax
+    jne defeq_offset__fb2
+    movl @OFF_B1@(%r15,%rsi,4), %eax
+    cmpl @BI_NAT_SUCC@(%r14), %eax
+    je defeq_offset__full
+defeq_offset__fnone:
+    movl $2, %eax
+    retq
+defeq_offset__fa:
+    cmpl $@E_NATLIT@, %eax
+    je defeq_offset__full
+    cmpl @BI_NAT_ZERO@(%r14), %edi
+    jne defeq_offset__fb
+    jmp defeq_offset__full
+defeq_offset__fb2:
+    cmpl $@E_NATLIT@, %eax
+    je defeq_offset__full
+    cmpl @BI_NAT_ZERO@(%r14), %esi
+    jne defeq_offset__fnone
+defeq_offset__full:
     pushq %rbx
     pushq %rbp
     pushq %r12

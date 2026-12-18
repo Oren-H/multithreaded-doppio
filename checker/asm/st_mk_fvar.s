@@ -10,6 +10,11 @@ st_mk_fvar:
     movl 0(%r15,%rsi,4), %eax
     andl $1536, %eax
     orl $4354, %eax
+    xorl %ecx, %ecx
+    movl $2048, %r9d
+    cmpq $8, %rdi
+    cmovael %r9d, %ecx
+    orl %ecx, %eax
     shlq $32, %rsi
     orq %rdi, %rsi
     movl %eax, %edi

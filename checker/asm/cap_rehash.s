@@ -193,9 +193,8 @@ cap_rehash__app:
     orq %rax, %rdx
     movabsq $11400714819323198485, %rax
     imulq %rdx, %rax
-    movzbl 144(%r14), %ecx
-    shrq %cl, %rax
-    andq $-4, %rax
+    mulq 2320(%r14)
+    leaq 0(,%rdx,4), %rax
     movq 128(%r14), %r11
 cap_rehash__aprobe:
     movl (%r11,%rax), %edx

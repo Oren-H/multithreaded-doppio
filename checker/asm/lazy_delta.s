@@ -15,19 +15,33 @@ lazy_delta:
 lazy_delta__iter:
     subq $1, 64(%r14)
     jb cl_exhausted
+    movzbl 0(%r15,%rbx,4), %eax
+    cmpl $5, %eax
+    jne lazy_delta__pa
+    movl 4(%r15,%rbx,4), %eax
+    cmpl 8476(%r14), %eax
+    je lazy_delta__off
+lazy_delta__pb:
+    movzbl 0(%r15,%rbp,4), %eax
+    cmpl $5, %eax
+    jne lazy_delta__pb2
+    movl 4(%r15,%rbp,4), %eax
+    cmpl 8476(%r14), %eax
+    jne lazy_delta__none
+lazy_delta__off:
     movq %rbx, %rdi
     movq %rbp, %rsi
     movq %r12, %rdx
     callq defeq_offset
     cmpl $2, %eax
     jne lazy_delta__out
+lazy_delta__none:
     cmpb $0, 1240(%r14)
     jne lazy_delta__fold_a
     movl 0(%r15,%rbx,4), %eax
     orl 0(%r15,%rbp,4), %eax
     testl $256, %eax
-    je lazy_delta__fold_a
-    jmp lazy_delta__step
+    jne lazy_delta__step
 lazy_delta__fold_a:
     movq %rbx, %rdi
     movq %r12, %rsi
@@ -78,4 +92,16 @@ lazy_delta__out:
     popq %rbp
     popq %rbx
     retq
+lazy_delta__pa:
+    cmpl $9, %eax
+    je lazy_delta__off
+    cmpl 8472(%r14), %ebx
+    jne lazy_delta__pb
+    jmp lazy_delta__off
+lazy_delta__pb2:
+    cmpl $9, %eax
+    je lazy_delta__off
+    cmpl 8472(%r14), %ebp
+    jne lazy_delta__none
+    jmp lazy_delta__off
 .size lazy_delta, .-lazy_delta

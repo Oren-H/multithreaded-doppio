@@ -11,6 +11,21 @@ all_lparams_defined:
     pushq %rbx
     pushq %r12
     subq $8, %rsp
+    movq %rdi, %r12
+    movq %rsi, 0(%rsp)
+    leaq @W_LPUD@(%r14), %rbx
+    movq %rsi, %rdi
+    callq lpu_go_set
+    testq %rax, %rax
+    js all_lparams_defined__other
+    movq %r12, %rdi
+    movq %rax, %rsi
+    callq lpu_subset
+    jmp all_lparams_defined__out
+all_lparams_defined__other:
+    movq %r12, %rdi
+    movq 0(%rsp), %rsi
+all_lparams_defined__base:
     addl $1, @S_WALK_GEN@(%r14)
     jb all_lparams_defined__wrap
 all_lparams_defined__go:
@@ -19,6 +34,7 @@ all_lparams_defined__go:
     movq %rdi, %r12
     movq %rsi, %rdi
     callq lp_go
+all_lparams_defined__out:
     addq $8, %rsp
     popq %r12
     popq %rbx
@@ -103,7 +119,7 @@ lp_go__compound:
 lp_go__miss:
     pushq %rbp
     pushq %r13
-    subq $8, %rsp
+    pushq %rcx
     movq %rdi, %rbp
     cmpb $@L_LIST@, %al
     je lp_go__list
@@ -147,7 +163,7 @@ lp_go__c3:
 lp_go__m3:
     pushq %rbp
     pushq %r13
-    subq $8, %rsp
+    pushq %rcx
     movq %rdi, %rbp
     movl @OFF_B1@(%r15,%rbp,4), %edi
     testl $@F_LPARAM@, @OFF_HDR@(%r15,%rdi,4)
@@ -163,18 +179,12 @@ lp_go__k1:
     testl %eax, %eax
     je lp_go__pop
 lp_go__mark:
-    movabsq $@HC_BIN@, %rcx
-    imulq %rbp, %rcx
-    shrq $@WM_IDX_SHIFT@, %rcx
-    andq $@WM_IDX_ALIGN@, %rcx
-    addq %rbx, %rcx
+    movq 0(%rsp), %rcx
     movq %rbp, @WM_SLOT_KEY@(%rcx)
     movl @S_WALK_GEN@(%r14), %edx
+    movl %edx, @WM_SLOT_GEN@(%rcx)
     movl $1, %eax
-    shlq $32, %rax
-    orq %rdx, %rax
-    movq %rax, @WM_SLOT_GEN@(%rcx)
-    movl $1, %eax
+    movl %eax, @WM_SLOT_RES@(%rcx)
 lp_go__pop:
     addq $8, %rsp
     popq %r13

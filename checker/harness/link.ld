@@ -5,8 +5,8 @@
  * The written code is alone in segments of its own at fixed places:
  *   .hand.text    written code ONLY (the .text of W_*.o), its own PT_LOAD (R X) at 0x20000000
  *   .hand.rodata  read-only tables of written code ONLY (.rodata of W_*.o), its own PT_LOAD (R) at 0x30000000
- * The harness (main.c and pins.S, no C library: H_*.o) lies from 0x401000 in two PT_LOADs of its own: its code,
- * and its read-only data, which is the pin data.
+ * The harness (main.c, no C library: H_*.o) lies from 0x401000 in two PT_LOADs of its own: its code and its
+ * read-only data (the texts of its messages).
  * Nothing in the binary is writable: written objects have no .data and no .bss (the maker refuses them), and the
  * ASSERT below refuses a harness that has any. */
 ENTRY(_start)

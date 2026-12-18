@@ -44,6 +44,10 @@ What it does, in order (any failure is an error at the command, naming the file 
    * `S.lines`, `S.rodataLines : List (String × Nat)`: the written file and line of every directive;
    * `S.manifestSha : String` (the pin) and `S.files : List (String × String)` (name, sha256).
 
+A BLOCK (`asm_file D from "<file>" sha256 "<hex>"`, below) is one table-only file read ONCE by steps 1-3 into
+version-free declarations `D.*`; a set that lists the same file (name and sha256) takes them with
+`asm_text S ... files [D]` instead of reading the file again: `S.rodata := S.rodataOwn ++ (S.rodataPad ++ D.body)`.
+
 TRUSTED: steps 2 and 3 (this file's line selection and Kraken's parser) and the zero bytes of `.p2align`.
 -/
 
@@ -184,7 +188,8 @@ meta def declareList (n : Name) (ty : Expr) (elems : Array Expr) : TermElabM Uni
 
 meta def appendP (a b : Expr) : Expr := mkApp3 (Lean.mkConst ``List.append [Level.zero]) (Lean.mkConst ``Directive) a b
 
-syntax (name := asmText) "asm_text " ident &" from " str &" sha256 " str &" allowed " str : command
+syntax (name := asmText) "asm_text " ident &" from " str &" sha256 " str &" allowed " str
+  (&" files " "[" ident,+ "]")? : command
 
 /-- The OPEN form: the same command for a set whose functions call
 functions that are not in the set. Every `callq` or jump target that no file of the set defines must be one
@@ -197,7 +202,55 @@ same `fn.<stem>` by `rfl` for every file with the same sha256. -/
 syntax (name := asmTextOpen) "asm_text_open " ident &" from " str &" sha256 " str &" allowed " str
   &" outside " "[" str,+ "]" : command
 
-meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : CommandElabM Unit := do
+/-- A block (`asm_file`) as a set's reader takes it: its constants' prefix and the values it declared. -/
+structure Block where
+  base : Name
+  file : String
+  sha : String
+  align : Nat
+  alignLine : Nat
+  bytes : Nat
+  count : Nat
+  labels : Array (String × Nat)
+
+meta def blockValue (n : Name) : TermElabM Expr := do
+  let some ci := (← getEnv).find? n | throwError "asm_text: {n} is not declared (import the block's module)"
+  let some v := ci.value? | throwError "asm_text: {n} has no value here (import the block's module with its values)"
+  return v
+
+meta def natOfE (e : Expr) : Option Nat := e.nat? <|> e.rawNatLit?
+
+meta def strOfE (e : Expr) : Option String := match e with
+  | .lit (.strVal s) => some s
+  | _ => none
+
+/-- The values `asm_file` declared under `base` (literals: names, numbers, at most 256 labels). -/
+meta def readBlock (base : Name) : TermElabM Block := do
+  let str (f : Name) : TermElabM String := do
+    let some v := strOfE (← blockValue (base ++ f)) | throwError "asm_text: {base ++ f} is not a string literal"
+    return v
+  let nat (f : Name) : TermElabM Nat := do
+    let some v := natOfE (← blockValue (base ++ f)) | throwError "asm_text: {base ++ f} is not a number literal"
+    return v
+  let some (_, ls) := (← blockValue (base ++ `labels)).listLit?
+    | throwError "asm_text: {base ++ `labels} is not a list literal"
+  let mut labels : Array (String × Nat) := #[]
+  for e in ls do
+    unless e.isAppOfArity ``Prod.mk 4 do throwError "asm_text: {base ++ `labels}: not a pair"
+    let some n := strOfE e.appFn!.appArg! | throwError "asm_text: {base ++ `labels}: not a name"
+    let some i := natOfE e.appArg! | throwError "asm_text: {base ++ `labels}: not an index"
+    labels := labels.push (n, i)
+  return { base, file := (← str `file), sha := (← str `sha), align := (← nat `align),
+           alignLine := (← nat `alignLine), bytes := (← nat `bytes), count := (← nat `count), labels }
+
+meta def fileOfBlock (b : Option Block) : String := match b with
+  | some b => b.file
+  | none => ""
+
+meta def appendT (ty a b : Expr) : Expr := mkApp3 (Lean.mkConst ``List.append [Level.zero]) ty a b
+
+meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) (reuse : Array Name := #[]) :
+    CommandElabM Unit := do
   -- the words `from`, `sha256`, `allowed`, `outside` are not reserved (`&"..."`), so they stay usable as names
   let s : Ident := ⟨stx[1]⟩
   let path : StrLit := ⟨stx[3]⟩
@@ -222,14 +275,34 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
   let allowedSet := allowedForms atext
   if allowedSet.isEmpty then throwErrorAt apath "asm_text: the allowed list has no allowed form"
   liftTermElabM do
+    let blocks ← reuse.mapM readBlock
+    for b in blocks do
+      unless files.any (fun (f, h) => f == b.file && h == b.sha) do
+        throwError "asm_text: the block {b.base} ({b.file}, {b.sha}) is not a line of the MANIFEST"
     let mut fileCode : Array (String × Array Made) := #[]
     let mut rodata : Array Made := #[]
     let mut rodataOff : Nat := 0
+    -- the block taken (at most one; the last file with a table part) and the pad of its first `.p2align`
+    let mut blockAt : Option Block := none
+    let mut padM : Array Made := #[]
     -- (file, name) of every `.type <name>, @object`: a table's own name (a table label that is declared so
     -- need not be <function>__<name>)
     let mut objects : Std.HashSet (String × String) := {}
     for (fname, fsha) in files do
       let fpath := mdir / fname
+      -- a block's line: its bytes are the block's (`D.sha` was computed by `asm_file` from the bytes it read, and it
+      -- is this line's sha256), so the file is not read again here
+      if blocks.any (fun b => b.file == fname || b.sha == fsha) then
+        let some b := blocks.find? (fun b => b.file == fname && b.sha == fsha)
+          | throwError "asm_text: {fname} ({fsha}): a block of 'files' has this name or this sha256, not both"
+        if blockAt.isSome then throwError "asm_text: {fname}: a second block (one block per set)"
+        let pad := (2 ^ b.align - rodataOff % 2 ^ b.align) % 2 ^ b.align
+        if pad > 0 then
+          padM := #[{ expr := zeroBytes pad, file := fname, line := b.alignLine, what := .p2align b.align }]
+        rodataOff := rodataOff + pad + b.bytes
+        blockAt := some b
+        fileCode := fileCode.push ((fname.dropEnd 2).toString, #[])
+        continue
       let bytes ← readBytes fpath
       let h := Sha256.hex bytes
       unless h == fsha do throwError "asm_text: {fpath}: sha256 is {h}, the MANIFEST says {fsha}"
@@ -257,6 +330,8 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
             let n := String.ofList ((((s.drop 5).toString.splitOn ",").head!).toList.filter (fun c => c != ' ' && c != '\t'))
             objects := objects.insert (fname, n)
         | .p2align n =>
+          if blockAt.isSome then
+            throwError "asm_text: {at_}: a table line after the block {fileOfBlock blockAt}: the block is the last table part"
           let pad := (2 ^ n - rodataOff % 2 ^ n) % 2 ^ n
           if pad > 0 then
             rodata := rodata.push { expr := zeroBytes pad, file := fname, line := ln, what := line }
@@ -294,13 +369,16 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
               throwError "asm_text: {at_}: the form of '{c}' is not allowed (Leap/AsmReader/allowed-instructions.tsv): {(formKeys lx).take 3}"
           | _ => pure ()
           let m : Made := { expr := d, file := fname, line := ln, what := line }
+          if phase == 2 && blockAt.isSome then
+            throwError "asm_text: {at_}: a table line after the block {fileOfBlock blockAt}: the block is the last table part"
           if phase == 2 then rodata := rodata.push m else code := code.push m
       if phase == 0 then throwError "asm_text: {fname}: no '.text'"
       fileCode := fileCode.push ((fname.dropEnd 2).toString, code)
     -- labels: names, uniqueness, targets
     let allCode := fileCode.flatMap (·.2)
     let codeLabels := allCode.filterMap (fun m => match m.what with | .label n => some n | _ => none)
-    let roLabels := rodata.filterMap (fun m => match m.what with | .label n => some n | _ => none)
+    let roLabels := rodata.filterMap (fun m => match m.what with | .label n => some n | _ => none) ++
+      (match blockAt with | some b => b.labels.map (·.1) | none => #[])
     let mut seen : Std.HashSet String := {}
     for n in codeLabels ++ roLabels do
       if seen.contains n then throwError "asm_text: the label {n} is defined twice"
@@ -322,7 +400,9 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
     -- the table lines of each file
     let mut roOf : Std.HashMap String (Array Made) := {}
     for m in rodata do
-      roOf := roOf.insert m.file ((roOf.getD m.file #[]).push m)
+      let a := roOf.getD m.file #[]
+      roOf := roOf.erase m.file
+      roOf := roOf.insert m.file (a.push m)
     for (stem, ms) in fileCode do
       -- the function labels of this file's code
       let own : Std.HashSet String := Std.HashSet.ofArray <|
@@ -366,14 +446,23 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
       declareList n dirTy (ms.map (·.expr))
       fnConsts := fnConsts.push (Lean.mkConst n)
     declare (base ++ `code) progType (joinBalanced dirTy fnConsts)
-    declareList (base ++ `rodata) dirTy (rodata.map (·.expr))
+    match blockAt with
+    | none => declareList (base ++ `rodata) dirTy (rodata.map (·.expr))
+    | some b =>
+      declareList (base ++ `rodataOwn) dirTy (rodata.map (·.expr))
+      declareList (base ++ `rodataPad) dirTy (padM.map (·.expr))
+      declare (base ++ `rodata) progType (appendT dirTy (Lean.mkConst (base ++ `rodataOwn))
+        (appendT dirTy (Lean.mkConst (base ++ `rodataPad)) (Lean.mkConst (b.base ++ `body))))
     let idxOf (xs : Array Made) : Array (String × Nat) := Id.run do
       let mut out := #[]
       for h : k in [0:xs.size] do
         if let .label n := xs[k].what then out := out.push (n, k)
       return out
     declareList (base ++ `labels) strNat ((idxOf allCode).map toExpr)
-    declareList (base ++ `rodataLabels) strNat ((idxOf rodata).map toExpr)
+    let blockLabels : Array (String × Nat) := match blockAt with
+      | some b => b.labels.map fun (n, i) => (n, rodata.size + padM.size + i)
+      | none => #[]
+    declareList (base ++ `rodataLabels) strNat (((idxOf rodata) ++ blockLabels).map toExpr)
     let mut fns : Array (String × Nat × Nat) := #[]
     let starts := (idxOf allCode).filter (fun (n, _) => fnSet.contains n)
     for h : k in [0:starts.size] do
@@ -382,7 +471,14 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
       fns := fns.push (n, i, j)
     declareList (base ++ `fns) (toTypeExpr (String × Nat × Nat)) (fns.map toExpr)
     declareList (base ++ `lines) strNat (allCode.map posE)
-    declareList (base ++ `rodataLines) strNat (rodata.map posE)
+    match blockAt with
+    | none => declareList (base ++ `rodataLines) strNat (rodata.map posE)
+    | some b =>
+      declareList (base ++ `rodataLinesOwn) strNat (rodata.map posE)
+      declareList (base ++ `rodataLinesPad) strNat (padM.map posE)
+      declare (base ++ `rodataLines) (mkApp (mkConst ``List [Level.zero]) strNat)
+        (appendT strNat (Lean.mkConst (base ++ `rodataLinesOwn))
+          (appendT strNat (Lean.mkConst (base ++ `rodataLinesPad)) (Lean.mkConst (b.base ++ `lines))))
     declare (base ++ `manifestSha) (Lean.mkConst ``String) (toExpr msha)
     if let some os := outside then
       for n in os do
@@ -390,7 +486,127 @@ meta def elabAsmTextWith (stx : Syntax) (outside : Option (Array String)) : Comm
       declareList (base ++ `outside) (Lean.mkConst ``String) (os.map toExpr)
     declareList (base ++ `files) (toTypeExpr (String × String)) (files.toArray.map toExpr)
 
-@[command_elab asmText] meta def elabAsmText : CommandElab := fun stx => elabAsmTextWith stx none
+@[command_elab asmText] meta def elabAsmText : CommandElab := fun stx => do
+  let reuse ← if stx[8].isNone then pure #[] else
+    stx[8][2].getSepArgs.mapM fun a => do
+      let i : Ident := ⟨a⟩
+      return (← getCurrNamespace) ++ i.getId
+  elabAsmTextWith stx none reuse
+
+syntax (name := asmFile) "asm_file " ident &" from " str &" sha256 " str : command
+
+/-- **`asm_file D from "<file>" sha256 "<hex>"`: one table-only file read once.** The file's sha256 must be the
+pin. Its lines are classified and read as `asm_text` reads a table part (Kraken's parser for every label and data
+line, `byteWord` for `.byte`), with these refusals: a `.text` line and then NO code (no label, no instruction);
+`.section .rodata`; its FIRST table line is `.p2align n`, and no later `.p2align` asks more than `n` (so the
+block's reading does not depend on where a set places it once it is aligned to `2^n`); every label is declared
+`.type <l>, @object` in the file and is defined once; at most 256 labels. Declares, under the namespace open at
+the command: `D.body : Program` (the directives after the first `.p2align`), `D.labels` (each label with its index
+in `body`), `D.lines` (file and line of each directive of `body`), `D.align` (`n`), `D.alignLine` (the line of
+the first `.p2align`), `D.bytes` (the byte size of `body`), `D.count` (its length), `D.file` (the file's name) and
+`D.sha` (the sha256 of the bytes read, computed here). -/
+@[command_elab asmFile] meta def elabAsmFile : CommandElab := fun stx => do
+  let s : Ident := ⟨stx[1]⟩
+  let path : StrLit := ⟨stx[3]⟩
+  let pin : StrLit := ⟨stx[5]⟩
+  let some dir := (System.FilePath.mk (← getFileName)).parent
+    | throwError "asm_file: no directory for {← getFileName}"
+  let fpath := dir / path.getString
+  let some fname := fpath.fileName | throwError "asm_file: no file name in {fpath}"
+  -- the file is named `<name>.s`; a set that takes the block (`asm_text ... files [D]`) must name the same file
+  -- with the same sha256 in its MANIFEST
+  unless fname.endsWith ".s" && isName ((fname.dropEnd 2).toString.toList) do
+    throwErrorAt path "asm_file: the file must be named '<name>.s': '{path.getString}'"
+  let bytes ← readBytes fpath
+  let h := Sha256.hex bytes
+  unless h == pin.getString do throwErrorAt pin "asm_file: {fpath}: sha256 is {h}, the pin says {pin.getString}"
+  let some text := String.fromUTF8? bytes | throwErrorAt path "asm_file: {fpath}: not UTF-8"
+  let base := (← getCurrNamespace) ++ s.getId
+  liftTermElabM do
+    let mut phase : Nat := 0   -- 0 head, 1 after `.text` (no code), 2 tables
+    let mut align : Option Nat := none
+    let mut alignLine : Nat := 0
+    let mut off : Nat := 0     -- bytes from the block's start (aligned to 2 ^ align)
+    let mut body : Array Made := #[]
+    let mut objects : Std.HashSet String := {}
+    let mut ln : Nat := 0
+    for raw in text.splitOn "\n" do
+      ln := ln + 1
+      let at_ := s!"{fname}:{ln}"
+      let line ← match classify (phase == 2) raw with
+        | .ok l => pure l
+        | .error e => throwError "asm_file: {at_}: {e}"
+      match line with
+      | .blank => pure ()
+      | .text =>
+        unless phase == 0 do throwError "asm_file: {at_}: '.text' once, first"
+        phase := 1
+      | .rodata =>
+        unless phase == 1 do throwError "asm_file: {at_}: '.section .rodata' once, after '.text'"
+        phase := 2
+      | .p2align n =>
+        match align with
+        | none =>
+          align := some n
+          alignLine := ln
+        | some a =>
+          if n > a then
+            throwError "asm_file: {at_}: '.p2align {n}' asks more than the block's first '.p2align {a}': the reading would depend on where the block lands"
+          let pad := (2 ^ n - off % 2 ^ n) % 2 ^ n
+          if pad > 0 then
+            body := body.push { expr := zeroBytes pad, file := fname, line := ln, what := line }
+            off := off + pad
+      | .meta_ m =>
+        if phase == 0 then throwError "asm_file: {at_}: '.text' must come first"
+        if phase == 2 && align.isNone then throwError "asm_file: {at_}: the first table line must be '.p2align n'"
+        if m.startsWith ".type" && m.endsWith "@object" then
+          objects := objects.insert (String.ofList ((((m.drop 5).toString.splitOn ",").head!).toList.filter (fun c => c != ' ' && c != '\t')))
+      | .label _ | .instr _ | .data _ _ _ =>
+        if phase < 2 then throwError "asm_file: {at_}: a block has no code (a table-only file)"
+        if align.isNone then throwError "asm_file: {at_}: the first table line must be '.p2align n'"
+        if let .instr c := line then throwError "asm_file: {at_}: an instruction in a block: '{c}'"
+        let src := match line with
+          | .label nm => nm ++ ":" | .data _ _ c => c | _ => ""
+        let d ← match line with
+          | .data 1 v c =>
+            match byteWord v c with
+            | .ok e => pure e
+            | .error e => throwError "asm_file: {at_}: '{c}': {e}"
+          | _ => tryCatchRuntimeEx (withCurrHeartbeats (krakenLine src)) fun e => do
+              throwError "asm_file: {at_}: Kraken's parser refuses '{src}': {← e.toMessageData.toString}"
+        match line with
+        | .label nm =>
+          unless d.isAppOfArity ``Kraken.Directive.label 3 && d.appArg! == toExpr nm do
+            throwError "asm_file: {at_}: Kraken did not read '{src}' as the label {nm}"
+        | .data k _ _ =>
+          unless d.isAppOfArity ``Kraken.Directive.word 4 && d.appFn!.appArg! == toExpr k do
+            throwError "asm_file: {at_}: Kraken did not read '{src}' as a {k}-byte word"
+          off := off + k
+        | _ => pure ()
+        body := body.push { expr := d, file := fname, line := ln, what := line }
+    unless phase == 2 do throwError "asm_file: {fname}: no table part ('.section .rodata')"
+    let some a := align | throwError "asm_file: {fname}: no '.p2align n' (the block's first table line)"
+    let mut labels : Array (String × Nat) := #[]
+    let mut seen : Std.HashSet String := {}
+    for h : k in [0:body.size] do
+      if let .label n := body[k].what then
+        if seen.contains n then throwError "asm_file: {fname}:{body[k].line}: the label {n} is defined twice"
+        unless objects.contains n do
+          throwError "asm_file: {fname}:{body[k].line}: the table label {n} is not declared '.type {n}, @object'"
+        seen := seen.insert n
+        labels := labels.push (n, k)
+    if labels.size > segLen then throwError "asm_file: {fname}: more than {segLen} labels"
+    let dirTy := Lean.mkConst ``Directive
+    let strNat := mkApp2 (Lean.mkConst ``Prod [Level.zero, Level.zero]) (Lean.mkConst ``String) (Lean.mkConst ``Nat)
+    declareList (base ++ `body) dirTy (body.map (·.expr))
+    declareList (base ++ `labels) strNat (labels.map toExpr)
+    declareList (base ++ `lines) strNat (body.map fun m => toExpr (m.file, m.line))
+    declare (base ++ `align) (Lean.mkConst ``Nat) (toExpr a)
+    declare (base ++ `alignLine) (Lean.mkConst ``Nat) (toExpr alignLine)
+    declare (base ++ `bytes) (Lean.mkConst ``Nat) (toExpr off)
+    declare (base ++ `count) (Lean.mkConst ``Nat) (toExpr body.size)
+    declare (base ++ `file) (Lean.mkConst ``String) (toExpr fname)
+    declare (base ++ `sha) (Lean.mkConst ``String) (toExpr h)
 
 @[command_elab asmTextOpen] meta def elabAsmTextOpen : CommandElab := fun stx => do
   let names := (stx[10].getSepArgs.map fun a => (⟨a⟩ : StrLit).getString)

@@ -10,6 +10,11 @@ st_mk_fvar:
     movl @OFF_HDR@(%r15,%rsi,4), %eax
     andl $@F_LP_NRES@, %eax
     orl $@HDR_FVAR0@, %eax
+    xorl %ecx, %ecx
+    movl $@F_FVR@, %r9d
+    cmpq $@C_FVR_N@, %rdi
+    cmovael %r9d, %ecx
+    orl %ecx, %eax
     shlq $32, %rsi
     orq %rdi, %rsi
     movl %eax, %edi

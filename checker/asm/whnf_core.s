@@ -10,7 +10,7 @@ whnf_core:
     jb cl_exhausted
     movzbl (%r15,%rdi,4), %eax
     cmpl $5, %eax
-    je whnf_core__slow
+    je whnf_core__fa
     cmpl $11, %eax
     je whnf_core__slow
     cmpl $8, %eax
@@ -21,6 +21,49 @@ whnf_core:
     jb cl_exhausted
     movl %edi, %eax
     retq
+
+whnf_core__fa:
+    subq $1, 64(%r14)
+    jb cl_exhausted
+    movq %rdx, %r9
+    movl %edi, %edx
+    xorl %eax, %eax
+whnf_core__fa_loop:
+    movl 4(%r15,%rdx,4), %edx
+    cmpb $5, 0(%r15,%rdx,4)
+    jne whnf_core__fa_one
+    movl 4(%r15,%rdx,4), %edx
+    addq $2, %rax
+    cmpb $5, 0(%r15,%rdx,4)
+    je whnf_core__fa_loop
+    jmp whnf_core__fa_head
+whnf_core__fa_one:
+    leaq 1(%rax), %rax
+whnf_core__fa_head:
+    cmpb $4, 0(%r15,%rdx,4)
+    jne whnf_core__fa_slow
+    movl 8(%r15,%rdx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je whnf_core__fa_slow
+    movq 1248(%r14), %r11
+    cmpb $6, 0(%r11,%r10,8)
+    je whnf_core__fa_slow
+    movl %edi, %eax
+    retq
+whnf_core__fa_slow:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $88, %rsp
+    movq %rsp, %rbp
+    movq %r9, 0(%rbp)
+    movl %esi, %esi
+    movq %rsi, 8(%rbp)
+    movl %edi, %ebx
+    xorl %r12d, %r12d
+    jmp whnf_core__app_k
 whnf_core__slow:
     pushq %rbx
     pushq %rbp
@@ -50,6 +93,7 @@ whnf_core__loop:
 whnf_core__app:
     movl %ebx, %edi
     callq spine_len
+whnf_core__app_k:
     movq %rax, 16(%rbp)
     movq %rdx, 32(%rbp)
     movzbl (%r15,%rdx,4), %ecx
@@ -98,7 +142,12 @@ whnf_core__buf_stuck:
     movl %ebx, %edi
     movq %r13, %rsi
     movq 16(%rbp), %rdx
-    callq spine_fill
+whnf_core__wm2f0l:
+    movl 8(%r15,%rdi,4), %eax
+    movl 4(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne whnf_core__wm2f0l
     movq 40(%rbp), %rdi
     movq 48(%rbp), %rsi
     movq 64(%rbp), %rdx
@@ -146,7 +195,12 @@ whnf_core__buf_ns:
     movl %ebx, %edi
     movq %r13, %rsi
     movq 16(%rbp), %rdx
-    callq spine_fill
+whnf_core__wm2f1l:
+    movl 8(%r15,%rdi,4), %eax
+    movl 4(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne whnf_core__wm2f1l
     movq 32(%rbp), %rdi
     cmpb $6, (%r15,%rdi,4)
     jne whnf_core__ns_call
@@ -329,6 +383,14 @@ whnf_core__proj_go:
     movl 12(%r15,%rbx,4), %edi
     cmpl $0, 8(%rbp)
     jne whnf_core__proj_cheap
+
+    movl 8(%r15,%rbx,4), %esi
+    movq 24(%r15,%rbx,4), %rdx
+    movq 0(%rbp), %rcx
+    callq proj_lazy
+    testq %rax, %rax
+    jne whnf_core__cont_key
+    movl 12(%r15,%rbx,4), %edi
     movq 0(%rbp), %rsi
     callq whnf
     jmp whnf_core__proj_c

@@ -7,7 +7,11 @@ abs_range:
     movl %edi, %eax
     testq %rdx, %rdx
     je abs_range__ret
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    movl $@F_FVAR@, %r9d
+    movl $@F_FVR@, %r10d
+    cmpq $@C_FVR_N@, %rsi
+    cmovaeq %r10, %r9
+    testl %r9d, @OFF_HDR@(%r15,%rdi,4)
     je abs_range__ret
     movq %rsi, %r8
     orq %rdx, %r8
@@ -46,8 +50,6 @@ abs1:
 .globl abs_go
 .type abs_go, @function
 abs_go:
-    cmpq @S_STACK_LIMIT@(%r14), %rsp
-    jb cl_exhausted
     movl @OFF_HDR@(%r15,%rdi,4), %eax
     cmpb $@E_FVAR@, %al
     je abs_go__fvar
@@ -68,42 +70,48 @@ abs_go:
     movl @WM_SLOT_RES@(%rcx), %eax
     retq
 abs_go__miss:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
     pushq %rdx
     pushq %rcx
     cmpb $@E_APP@, %al
     jne abs_go__notapp
-    pushq %rbx
-    pushq %rbp
     pushq %r12
-    movq %rdi, %rbx
-    movq %rsi, %rbp
-    movl @OFF_B1@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    movl @OFF_B1@(%r15,%rdi,4), %edi
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__app_f
-    movq %rbp, %rsi
     callq abs_go
     movl %eax, %edi
 abs_go__app_f:
     movl %edi, %r12d
-    movl @OFF_B2@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    movl 16(%rsp), %eax
+    movl @OFF_B2@(%r15,%rax,4), %edi
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__app_a
-    movq %rbp, %rsi
+    movl 20(%rsp), %esi
     callq abs_go
     movl %eax, %edi
+    movl 16(%rsp), %eax
 abs_go__app_a:
-    cmpl %r12d, @OFF_B1@(%r15,%rbx,4)
+    cmpl %r12d, @OFF_B1@(%r15,%rax,4)
     jne abs_go__app_mk
-    cmpl %edi, @OFF_B2@(%r15,%rbx,4)
-    je abs_go__same
+    cmpl %edi, @OFF_B2@(%r15,%rax,4)
+    je abs_go__out
 abs_go__app_mk:
     movl %edi, %esi
     movl %r12d, %edi
     callq st_mk_app
 abs_go__out:
     popq %r12
-    popq %rbp
-    popq %rbx
+abs_go__out2:
     popq %rcx
     popq %rdx
     movq %rdx, @WM_SLOT_KEY@(%rcx)
@@ -113,7 +121,11 @@ abs_go__out:
     retq
 abs_go__same:
     movl %ebx, %eax
-    jmp abs_go__out
+abs_go__out5:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp abs_go__out2
 abs_go__notapp:
     cmpb $@E_LAM@, %al
     je abs_go__bin
@@ -134,6 +146,8 @@ abs_go__fvar:
     shrq $32, %rdx
     cmpq %rdx, %rcx
     jae abs_go__keep
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
     subq %rcx, %rdx
     leaq -1(%rsi,%rdx), %rdi
     subq $8, %rsp
@@ -150,7 +164,11 @@ abs_go__bin:
     movq %rdi, %rbx
     movq %rsi, %rbp
     movl @OFF_B1@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__bin_t
     movq %rbp, %rsi
     callq abs_go
@@ -161,7 +179,11 @@ abs_go__bin_t:
     cmpq $@RANGE_SAT@, %rsi
     jae cl_exhausted
     movl @OFF_B2@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__bin_b
     callq abs_go
     movl %eax, %edi
@@ -176,10 +198,10 @@ abs_go__bin_mk:
     cmpb $@E_LAM@, @OFF_HDR@(%r15,%rbx,4)
     jne abs_go__bin_pi
     callq st_mk_lam
-    jmp abs_go__out
+    jmp abs_go__out5
 abs_go__bin_pi:
     callq st_mk_pi
-    jmp abs_go__out
+    jmp abs_go__out5
 abs_go__let:
     pushq %rbx
     pushq %rbp
@@ -187,7 +209,11 @@ abs_go__let:
     movq %rdi, %rbx
     movq %rsi, %rbp
     movl @OFF_W1@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__let_t
     movq %rbp, %rsi
     callq abs_go
@@ -195,7 +221,11 @@ abs_go__let:
 abs_go__let_t:
     movl %edi, %r12d
     movl @OFF_W1_HI@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__let_v
     movq %rbp, %rsi
     callq abs_go
@@ -207,7 +237,11 @@ abs_go__let_v:
     cmpq $@RANGE_SAT@, %rsi
     jae cl_exhausted
     movl @OFF_W3@(%r15,%rbx,4), %edi
-    testl $@F_FVAR@, @OFF_HDR@(%r15,%rdi,4)
+    cmpl $@C_FVR_N@, %r13d
+    sbbl %ecx, %ecx
+    andl $@F_FVAR_X_FVR@, %ecx
+    xorl $@F_FVR@, %ecx
+    testl %ecx, @OFF_HDR@(%r15,%rdi,4)
     je abs_go__let_b
     callq abs_go
     movl %eax, %edi
@@ -222,7 +256,7 @@ abs_go__let_mk:
     movq %r12, %rsi
     shrq $32, %rsi
     callq st_mk_let
-    jmp abs_go__out
+    jmp abs_go__out5
 abs_go__proj:
     pushq %rbx
     pushq %rbp
@@ -236,5 +270,5 @@ abs_go__proj:
     movl @OFF_W1@(%r15,%rbx,4), %edi
     movq @OFF_W3@(%r15,%rbx,4), %rsi
     callq st_mk_proj
-    jmp abs_go__out
+    jmp abs_go__out5
 .size abs_go, .-abs_go

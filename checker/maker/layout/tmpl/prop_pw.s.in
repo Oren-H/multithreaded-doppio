@@ -5,15 +5,14 @@
 .type prop_pw, @function
 prop_pw:
 prop_pw__walk:
-    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
-    cmpl $@E_APP@, %eax
+    cmpb $@E_APP@, @OFF_HDR@(%r15,%rdi,4)
     jne prop_pw__head
 prop_pw__app:
     movl @OFF_B1@(%r15,%rdi,4), %edi
-    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
-    cmpl $@E_APP@, %eax
+    cmpb $@E_APP@, @OFF_HDR@(%r15,%rdi,4)
     je prop_pw__app
 prop_pw__head:
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
     cmpl $@E_CONST@, %eax
     je prop_pw__const
     cmpl $@E_FVAR@, %eax
@@ -81,16 +80,15 @@ prop_pw__const_found:
 prop_pw__tsp:
     movl %edi, %esi
     xorl %r11d, %r11d
-    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
-    cmpl $@E_PI@, %eax
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%rdi,4)
     jne prop_pw__tsp_npi
 prop_pw__tsp_pi:
     movl @OFF_B2@(%r15,%rdi,4), %edi
     addq $1, %r11
-    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
-    cmpl $@E_PI@, %eax
+    cmpb $@E_PI@, @OFF_HDR@(%r15,%rdi,4)
     je prop_pw__tsp_pi
 prop_pw__tsp_npi:
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
     cmpl $@E_SORT@, %eax
     je prop_pw__ret1
     xorl %r10d, %r10d
@@ -99,9 +97,9 @@ prop_pw__tsp_npi:
 prop_pw__tsp_app:
     movl @OFF_B1@(%r15,%rdi,4), %edi
     addq $1, %r10
-    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
-    cmpl $@E_APP@, %eax
+    cmpb $@E_APP@, @OFF_HDR@(%r15,%rdi,4)
     je prop_pw__tsp_app
+    movzbl @OFF_HDR@(%r15,%rdi,4), %eax
 prop_pw__htp:
     cmpl $@E_CONST@, %eax
     je prop_pw__htp_const

@@ -4,11 +4,16 @@
 .globl whnf
 .type whnf, @function
 whnf:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     subq $1, 64(%r14)
     jb cl_exhausted
     movzbl (%r15,%rdi,4), %eax
+    cmpl $3, %eax
+    je whnf__easy
+    cmpl $4, %eax
+    jb whnf__tests
+    cmpl $6, %eax
+    jbe whnf__full
+whnf__tests:
     cmpl $7, %eax
     je whnf__easy
     cmpl $3, %eax
@@ -19,6 +24,9 @@ whnf:
     je whnf__easy
     cmpl $10, %eax
     je whnf__easy
+whnf__full:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     pushq %rbx
     pushq %rbp
     pushq %r12

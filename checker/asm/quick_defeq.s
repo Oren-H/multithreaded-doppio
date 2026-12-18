@@ -4,8 +4,6 @@
 .globl quick_defeq
 .type quick_defeq, @function
 quick_defeq:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     cmpl %esi, %edi
     je quick_defeq__true
     movzbl 0(%r15,%rdi,4), %eax
@@ -37,6 +35,8 @@ quick_defeq__mixed_b:
     je quick_defeq__false
     jmp quick_defeq__none
 quick_defeq__sort:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     subq $8, %rsp
     movl 8(%r15,%rdi,4), %edi
     movl 8(%r15,%rsi,4), %esi
@@ -46,6 +46,8 @@ quick_defeq__sort:
     je cl_decline
     retq
 quick_defeq__bind:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     subq $8, %rsp
     callq defeq_binders
     addq $8, %rsp

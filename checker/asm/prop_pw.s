@@ -5,15 +5,14 @@
 .type prop_pw, @function
 prop_pw:
 prop_pw__walk:
-    movzbl 0(%r15,%rdi,4), %eax
-    cmpl $5, %eax
+    cmpb $5, 0(%r15,%rdi,4)
     jne prop_pw__head
 prop_pw__app:
     movl 4(%r15,%rdi,4), %edi
-    movzbl 0(%r15,%rdi,4), %eax
-    cmpl $5, %eax
+    cmpb $5, 0(%r15,%rdi,4)
     je prop_pw__app
 prop_pw__head:
+    movzbl 0(%r15,%rdi,4), %eax
     cmpl $4, %eax
     je prop_pw__const
     cmpl $2, %eax
@@ -81,16 +80,15 @@ prop_pw__const_found:
 prop_pw__tsp:
     movl %edi, %esi
     xorl %r11d, %r11d
-    movzbl 0(%r15,%rdi,4), %eax
-    cmpl $7, %eax
+    cmpb $7, 0(%r15,%rdi,4)
     jne prop_pw__tsp_npi
 prop_pw__tsp_pi:
     movl 8(%r15,%rdi,4), %edi
     addq $1, %r11
-    movzbl 0(%r15,%rdi,4), %eax
-    cmpl $7, %eax
+    cmpb $7, 0(%r15,%rdi,4)
     je prop_pw__tsp_pi
 prop_pw__tsp_npi:
+    movzbl 0(%r15,%rdi,4), %eax
     cmpl $3, %eax
     je prop_pw__ret1
     xorl %r10d, %r10d
@@ -99,9 +97,9 @@ prop_pw__tsp_npi:
 prop_pw__tsp_app:
     movl 4(%r15,%rdi,4), %edi
     addq $1, %r10
-    movzbl 0(%r15,%rdi,4), %eax
-    cmpl $5, %eax
+    cmpb $5, 0(%r15,%rdi,4)
     je prop_pw__tsp_app
+    movzbl 0(%r15,%rdi,4), %eax
 prop_pw__htp:
     cmpl $4, %eax
     je prop_pw__htp_const

@@ -193,9 +193,8 @@ cap_rehash__app:
     orq %rax, %rdx
     movabsq $@HC_BIN@, %rax
     imulq %rdx, %rax
-    movzbl @S_TAPP_SHIFT@(%r14), %ecx
-    shrq %cl, %rax
-    andq $@SLOT_HOT_ALIGN@, %rax
+    mulq @S_TAPP_CAP@(%r14)
+    leaq 0(,%rdx,4), %rax
     movq @S_TAPP_BASE@(%r14), %r11
 cap_rehash__aprobe:
     movl (%r11,%rax), %edx

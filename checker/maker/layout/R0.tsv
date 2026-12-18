@@ -1,10 +1,8 @@
 name	value	owner	status	meaning
-# Layout constants of the assembly text: tags, header bits, byte offsets, capacities. One table for all templates.
+# Layout constants of the assembly: tags, header bits, byte offsets, capacities. One table for all templates.
 # Columns (TAB): name, value (a decimal integer), owner, status, meaning. The tools read only name and value.
-# A template tmpl/<stem>.s.in beside this table writes a number as @NAME@; assembly/tools/maker/subst.py replaces
+# A template tmpl/<stem>.s.in beside this table writes a number as @NAME@; checker/maker/subst.py replaces
 # each token by the value of the row NAME, as a decimal number. Lines starting with '#' are comments.
-#
-# ---- tags (header bits 0..7) ----
 E_BVAR	1	-	-	-
 E_FVAR	2	-	-	-
 E_SORT	3	-	-	-
@@ -27,14 +25,15 @@ N_STR	25	-	-	-
 N_NUM	26	-	-	-
 T_STR	28	-	-	-
 T_NAT	29	-	-	-
-#
-# ---- header word (word 0) ----
 HDR_TAG_MASK	255	-	-	-
 F_FVAR	256	-	-	-
 F_LPARAM	512	-	-	-
 F_NRES	1024	-	-	-
 F_BIGNAT	2048	-	-	-
-F_OR_MASK	1792	-	-	-
+F_FVR	2048	-	-	-
+C_FVR_N	8	-	-	-
+F_FVAR_X_FVR	2304	-	-	-
+F_OR_MASK	3840	-	-	-
 RANGE_SHIFT	16	-	-	-
 RANGE_SAT	65535	-	-	-
 RANGE_FIELD	4294901760	-	-	-
@@ -44,8 +43,6 @@ HEIGHT_FIELD	61440	-	-	-
 HEIGHT_ONE	4096	-	-	-
 SIZE_LEAF	1	-	-	-
 AUX_SHIFT	32	-	-	-
-#
-# ---- byte offsets inside a node (handle h: node at B + 8h) ----
 OFF_HDR	0	-	-	-
 OFF_RANGE16	2	-	-	-
 OFF_HCLASS8	1	-	-	-
@@ -60,8 +57,6 @@ NW_APP	3	-	-	-
 NW_BIN	3	-	-	-
 NW_LET	8	-	-	-
 NW_PROJ	8	-	-	-
-#
-# ---- intern tables T_APP, T_LAM, T_PI, T_GEN: hot slots, rows SLOT_HOT_BYTES / SLOT_GEN_BYTES (0 = empty); SLOT_BYTES / SLOT_KEY / SLOT_H are the old 16-byte form ----
 SLOT_BYTES	16	-	-	-
 SLOT_KEY	0	-	-	-
 SLOT_H	8	-	-	-
@@ -71,8 +66,6 @@ SLOT_GEN_BYTES	8	-	-	-
 SLOT_GEN_ALIGN	-8	-	-	-
 HC_BIN	11400714819323198485	-	-	-
 BVAR_LIMIT	65536	-	-	-
-#
-# ---- the state block S (r14): byte offsets ----
 S_ENTRY_RSP	0	-	-	-
 S_SAVE_RBX	8	-	-	-
 S_SAVE_RBP	16	-	-	-
@@ -114,11 +107,11 @@ S_TGEN_COUNT	344	-	-	-
 S_TGEN_LIMIT	352	-	-	-
 S_IR_ONE_END	468	-	-	-
 S_IR_K48	3840	-	-	-
+S_IR_K48_D	3844	-	-	-
 S_ILIFT_TOP	472	-	-	-
 S_ILIFT_K	480	-	-	-
-F_PROJ_KEEP	4294903552	-	-	-
+F_PROJ_KEEP	4294905600	-	-	-
 F_NRES_BIT	10	-	-	-
-# ---- further state fields ----
 S_WBASE	512	-	-	-
 S_IN_LEN	520	-	-	-
 S_OVL_GEN	528	-	-	-
@@ -180,7 +173,6 @@ S_PICK	1144	-	-	-
 S_ORDER_BASE	1192	-	-	-
 S_ORDER_N	1200	-	-	-
 S_LREC	1280	-	-	-
-# ---- LREC field offsets inside S_LREC ----
 LR_KIND	0	-	-	-
 LR_INDEX	8	-	-	-
 LR_F0	16	-	-	-
@@ -193,7 +185,6 @@ LR_F6	64	-	-	-
 LR_F7	72	-	-	-
 LR_F8	80	-	-	-
 LR_F9	88	-	-	-
-# ---- the work region: byte offsets from W' (S_WBASE) ----
 W_S	0	-	-	-
 W_NOPS	2097152	-	-	-
 W_BVAR	3145728	-	-	-
@@ -233,7 +224,6 @@ W_TLAM	188978561024	-	-	-
 W_TPI	206158430208	-	-	-
 W_TGEN	223338299392	-	-	-
 W_END	283467841536	-	-	-
-# ---- capacities: full data capacity = cl_exhausted; full memo = forget ----
 C_STACK_SLACK	1048576	-	-	-
 C_NOPS	65536	-	-	-
 C_OVL	1048576	-	-	-
@@ -268,7 +258,6 @@ C_PAIR_MAXLOG	26	-	-	-
 C_SIDE_DIVLOG	10	-	-	-
 C_SIDE_MINLOG	10	-	-	-
 C_SIDE_MAXLOG	24	-	-	-
-# ---- front: state words and areas ----
 S_IN	1408	-	-	-
 S_PINS	1416	-	-	-
 S_PINS_LEN	1424	-	-	-
@@ -284,7 +273,6 @@ W_ORD	32749125632	-	-	-
 C_HOISTIX	17179869184	-	-	-
 C_STRBUF	268435456	-	-	-
 C_ORD	67108864	-	-	-
-# ---- name flags (the byte at bits 32..39 of a name node's word 2 = byte offset 20 of the node; written once by bi_init) ----
 NF_OFF	20	-	-	-
 NF_NUM_MASK	31	-	-	-
 NF_PRE_EQ	1	-	-	-
@@ -296,7 +284,6 @@ NF_PRE_BOOL	6	-	-	-
 NF_OP_BASE	8	-	-	-
 NF_OP_DIVMOD	15	-	-	-
 NF_ANDPIN	128	-	-	-
-# ---- DECL records: word 0 fields ----
 DK_AX	1	-	-	-
 DK_DEF	2	-	-	-
 DK_THM	3	-	-	-
@@ -308,7 +295,6 @@ DF_NATOP	65536	-	-	-
 DF_ANDPIN	131072	-	-	-
 DNP_SHIFT	32	-	-	-
 DECL_WORDS	4	-	-	-
-# ---- BLOCK area: header word and member records ----
 BH_NCTORS_SHIFT	16	-	-	-
 BH_NRECS_SHIFT	32	-	-	-
 CI_WORDS	4	-	-	-
@@ -323,7 +309,6 @@ CIF_PROJ	2048	-	-	-
 CIF_ETA	4096	-	-	-
 CIF_LARGE	8192	-	-	-
 CIF_RECK	256	-	-	-
-# ---- node footprints ----
 NW_SORT	6	-	-	-
 NW_FVAR	6	-	-	-
 NW_CONST	8	-	-	-
@@ -335,7 +320,6 @@ NW_LLIST_BASE	2	-	-	-
 NW_NAME	6	-	-	-
 NW_NNUM	8	-	-	-
 NW_STR_BASE	2	-	-	-
-# ---- T_GEN makers: header low 32 of a new node before its children's bits ----
 HDR_SORT0	4099	-	-	-
 HDR_CONST0	4100	-	-	-
 HDR_FVAR0	4354	-	-	-
@@ -359,7 +343,6 @@ LEN32_SHIFT	32	-	-	-
 HASH_FIX_MASK	2147483647	-	-	-
 HASH_VAR_BIT	-2147483648	-	-	-
 KEY_OFF_BIGNAT	3	-	-	-
-# ---- LREC kinds (word 0 of S_LREC) ----
 LK_NAME_STR	1	-	-	-
 LK_NAME_NUM	2	-	-	-
 LK_LVL_SUCC	3	-	-	-
@@ -387,7 +370,6 @@ HDR_BIGNAT0	6153	-	-	-
 HDR_NAT0	29	-	-	-
 OFF_NAT_K	32	-	-	-
 OFF_NAT_LIMBS	40	-	-	-
-# ---- the inductive record's blocks (byte offsets inside a block) ----
 IB_SEEN	0	-	-	-
 IT_ALL	8	-	-	-
 IT_CTORS	24	-	-	-
@@ -443,7 +425,6 @@ II_SIZE	80	-	-	-
 OD_CTOR	0	-	-	-
 OD_TYPE	8	-	-	-
 OD_SIZE	16	-	-	-
-# ---- the count word of a list field of an inductive block (= the pointer's offset + 8; subst.py takes no sums) ----
 IT_ALL_N	16	-	-	-
 IT_CTORS_N	32	-	-	-
 IT_LPS_N	72	-	-	-
@@ -451,7 +432,6 @@ IC_LPS_N	40	-	-	-
 IR_ALL_N	16	-	-	-
 IR_LPS_N	48	-	-	-
 IR_RULES_N	104	-	-	-
-# ---- walk memo (T14) of the bulk walk, form 2: slot layout ----
 WM_SLOT_KEY	0	-	-	-
 WM_SLOT_GEN	8	-	-	-
 WM_SLOT_RES	12	-	-	-
@@ -472,7 +452,6 @@ C_BIH	4096	-	-	-
 W_PN	268435456	-	-	-
 C_PN	8388608	-	-	-
 ARENA_TOP_INIT	2	-	-	-
-# ---- entry and exits: the answers (ACCEPT, REJECT, DECLINE, NO_CLAIM) and the entry constants ----
 ANS_ACCEPT	0	-	-	-
 ANS_REJECT	1	-	-	-
 ANS_DECLINE	2	-	-	-
@@ -541,7 +520,6 @@ WM_OFF_LIFT	3145728	-	-	-
 WM_OFF_ILIFT	4194304	-	-	-
 WM_OFF_CRES	5242880	-	-	-
 WM_OFF_LPD	6291456	-	-	-
-# ---- bi_init: step word fields, op codes, the H slots ----
 BIW_DST_SHIFT	8	-	-	-
 BIW_A_SHIFT	24	-	-	-
 BIW_B_SHIFT	44	-	-	-
@@ -721,7 +699,6 @@ S_ENV_BASE	1248	-	-	-
 S_ENV_TOP	1256	-	-	-
 S_ENV_LIMIT	1264	-	-	-
 S_ENV_SCAN	1272	-	-	-
-# ---- CREC, the installed constant record: 6 header words c0..c5 then tails. Byte offsets from the CREC's address; a list offset is a WORD offset from S_ENV_BASE (prefix CREC) or from the overlay record base (overlay CREC); every list is a u32 count then u32 handles, zero-padded to a word ----
 CK_AXIOM	1	-	-	-
 CK_DEFN	2	-	-	-
 CK_THM	3	-	-	-
@@ -784,7 +761,6 @@ CI_OFF_NRULES	20	-	-	-
 CI_OFF_RULE0_RHS	40	-	-	-
 C_ARENA_WORDS	4294967296	-	-	-
 C_INLEN_CLAMP	140737488355328	-	-	-
-# ---- entry_layout: arithmetic constants of the set-up list ----
 EL_SH_HOT	62	-	-	-
 EL_SH_GEN	61	-	-	-
 EL_SH_SIDE	60	-	-	-
@@ -796,7 +772,6 @@ EL_LG_PAIR	5	-	-	-
 EL_LOAD_SHIFT	2	-	-	-
 EL_ENV_FIRST	8	-	-	-
 EL_WORD_SHIFT	3	-	-	-
-# ---- tower memos: kr_type/kr_wcore/kr_x get and put, pm get and put ----
 OFF_W2_HI	20	-	-	-
 KX_WHNF	0	-	-	-
 KX_IO	1	-	-	-
@@ -821,7 +796,6 @@ S_OVLREC_BASE	1392	-	-	-
 S_OVL_BASE	1400	-	-	-
 S_OVLMAP_BASE	1448	-	-	-
 C_OVLMAP_MASK	2097151	-	-	-
-# ---- levels: the level cache word (word 2 of a level node) and con-leche's level fuel ----
 LC_SIMP_OFF	16	-	-	-
 LVL_FUEL	10000	-	-	-
 WW_SLOT_BYTES	16	-	-	-
@@ -834,7 +808,6 @@ DECL_VALUE	20	-	-	-
 DECL_W3	24	-	-	-
 CREC_TAIL	48	-	-	-
 CREC_RULE_BYTES	16	-	-	-
-# ---- records in W_IB. Every record is made by ib_alloc and NEVER written after it is made (an update is a copy: ib_shape_copy, ib_with_sort). Offsets in bytes. ----
 WM_OFF_FVR	7340032	-	-	-
 WM_OFF_MENT	1048576	-	-	-
 WM_OFF_NOCC	8388608	-	-	-
@@ -1094,7 +1067,6 @@ CTS_N	0	-	-	-
 CTS_FIRST	8	-	-	-
 TQ_P	0	-	-	-
 TQ_FIRST	8	-	-	-
-# ---- 16 GB, the small map. Offsets from W'; the low 264 MiB are unchanged (W_S .. W_PN, W_STACK_LO) ----
 S_ARENA_B	2144	-	-	-
 S_XREC_LIMIT	2152	-	-	-
 S_HOISTIX_BYTES	2160	-	-	-
@@ -1153,7 +1125,6 @@ C_HOISTIX_SM	268435456	-	-	-
 C_PROMO_Z	67108864	-	-	-
 S_ARENA_END	2192	-	-	-
 C_SCR_MARK_CAP	1099511627776	-	-	-
-# ---- nv:memo (T15) ----
 S_LOCAL_BASE	1480	-	-	-
 C_LOCAL_DIVLOG	8	-	-	-
 C_LOCAL_MINLOG	12	-	-	-
@@ -1177,7 +1148,6 @@ S_LBV_BASE	1488	-	-	-
 W_LBV	10619977728	-	-	-
 LBV_IDX_SHIFT	38	-	-	-
 OFF_T1	4	-	-	-
-# ---- T2M, the side table of T2 (whnfCore full, plain tower) for E_APP, E_LAM, E_PI (2-word nodes: no word 2). kr_wcore_get / kr_wcore_put probe it; entry_layout sets it up; cap_zero_side empties it at a flush. Every other expression tag keeps T2 at OFF_W2_HI. ----
 S_T2M_BASE	1496	-	-	-
 S_T2M_MASK	1504	-	-	-
 S_T2M_SHIFT	1512	-	-	-
@@ -1189,7 +1159,6 @@ C_T2M_MINLOG	26	-	-	-
 C_T2M_MAXLOG	30	-	-	-
 W_T2M_SM	9193914368	-	-	-
 C_T2M_SM_LOG	27	-	-	-
-
 S_T1M_BASE	1536	-	-	-
 S_T1M_MASK	1544	-	-	-
 S_T1M_SHIFT	1552	-	-	-
@@ -1197,7 +1166,7 @@ S_T1M_COUNT	1560	-	-	-
 S_T1M_LIMIT	1568	-	-	-
 W_T1M	128849018880	-	-	-
 C_T1M_SM_LOG	26	-	-	-
-C_T2M_SM_SZLOG	26	-	-	-
+C_T2M_SM_SZLOG	25	-	-	-
 W_T2M_SM2	9730785280	-	-	-
 OFF_B1	4	-	-	-
 OFF_B2	8	-	-	-
@@ -1206,3 +1175,20 @@ S_TAPP_MASKI	2304	-	-	-
 S_TAPP_SHIFTI	2312	-	-	-
 S_TAPP_CAP	2320	-	-	-
 S_HSAT	2360	-	-	-
+W_LPUD	276824064	-	-	-
+W_LPU	281018368	-	-	-
+C_LPU_LOG	20	-	-	-
+LPU_SHIFT	40	-	-	-
+LPU_IDX_ALIGN	-16	-	-	-
+LPU_TOFF	4194304	-	-	-
+LPU_KEY	4194304	-	-	-
+LPU_MASK	4194312	-	-	-
+LPUD_N	256	-	-	-
+LPU_NAMES	63	-	-	-
+LPU_OTHER	9223372036854775808	-	-	-
+C_LPU_BYTES	16777216	-	-	-
+S_IM_SLOT	3584	-	-	-
+IM_LOG16	21	-	-	-
+S_IM_MASK	3592	-	-	-
+S_IM_MASK2	3600	-	-	-
+S_IM_BASE2	3608	-	-	-

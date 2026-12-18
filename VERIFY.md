@@ -12,24 +12,24 @@ export proves the statements, what that check establishes, and what the export d
 ./check.sh
 ```
 
-A passing run ends with `PROVED 4 of 4`. It needs Linux (measured on x86-64), [elan](https://github.com/leanprover/elan)
+A passing run ends with `PROVED 6 of 6`. It needs Linux (measured on x86-64), [elan](https://github.com/leanprover/elan)
 (Lake then fetches Lean 4.36.0, named in `lean-toolchain`), `git`, `bubblewrap` (`bwrap`), `zstd`, `python3`, a
-network connection for the first run (Lake fetches Kraken and con-leche), about 10 GB of disk and about 47 GB of memory. On
-the machine of the measurement below it took about 1 hour 40 minutes.
+network connection for the first run (Lake fetches Kraken and con-leche), about 11 GB of disk and <<MEMORY: being measured>> of memory. On
+the machine of the measurement below it took <<TIME: being measured>>.
 
 ## What the check does
 
 `check.sh` runs three steps.
 
 1. **The export is the file this repository names.** Its sha256 is compared with `proof/SHA256SUMS`.
-2. **Every hole is a named theorem.** `Challenge.lean` states four theorems, each with `sorry` in place of its proof.
+2. **Every hole is a named theorem.** `Challenge.lean` states six theorems, each with `sorry` in place of its proof.
    The script counts these holes, compares the count and the names with the `theorem_names` of `proof/comparator.json`, and
    finds no other `sorry` in the Lean files. After the build of step 3 it counts again, this time the declarations
    that Lean itself reports as using `sorry`: they must be the holes of `Challenge.lean` and nothing else. So no
    statement is left out of the comparison, and no definition is left open.
 3. **`lake comparator --config=proof/comparator.json --solution-from-export=proof/proof.ndjson`**, a command of the Lean toolchain. In a sandbox it
    builds `Challenge.lean` and what it imports from the sources of this repository, Kraken and con-leche, and exports
-   it. Then it establishes, for each of the four names:
+   it. Then it establishes, for each of the six names:
    - the export of the proofs holds a theorem of that name whose type is the type stated in `Challenge.lean`;
    - every definition that type mentions, directly or through other definitions, is the same in the export of the
      proofs as in the build from source (so the export cannot prove the statement about other definitions under the
@@ -41,11 +41,14 @@ the machine of the measurement below it took about 1 hour 40 minutes.
 
 `check.sh` takes the export as its argument (the `.ndjson` file or the `.zst` file; without an argument, the one
 under `proof/`) and one option, `--paranoid`, which it passes on: the comparator then also runs the other checkers
-that the toolchain bundles. On this export that run is not expected to pass: on the proofs of this checker the bundled con-leche and con-ron stop when their fuel runs out, lean4lean stops at a timeout and nanoda overflows the stack of a worker thread, each on one large declaration. None of them rejects a proof; the verdict of record is that of the Lean kernel.
+that the toolchain bundles. On this export that run is not expected to pass: the con-leche and the con-ron that Lean
+4.36.0 bundles stop when their fuel runs out, lean4lean stops at its recursion limit and nanoda overflows the stack
+of a worker thread, each on one large declaration. None of them rejects a proof; the verdict of record is that of
+the Lean kernel. Two other checkers accept the export: "Other checkers on the export" below.
 
 ## What the check establishes, and what it does not
 
-It establishes that the four statements of `Challenge.lean`, as Lean elaborates them from the sources of this
+It establishes that the six statements of `Challenge.lean`, as Lean elaborates them from the sources of this
 repository, have proofs that the Lean kernel accepts, from the three standard axioms.
 
 It does not establish what the statements mean: that is read in `Leap/Statement/`, Kraken and
@@ -56,13 +59,13 @@ output the statements name. `README.md`, "Limits", says what the theorems leave 
 
 | File | Size | sha256 |
 |---|---:|---|
-| `proof.ndjson.zst` | 617,173,808 bytes | `9cfec0230200bec5450a5c4bb74a94e3484f0da6e927cf11138b0deacf47051f` |
-| `proof.ndjson` (unpacked: `zstd -d --long=27`) | 6,495,515,711 bytes | `21ee0e61a8c93e8e86691d55414eca2fc946ae347b1de09ae4087e9850b2301a` |
+| `proof.ndjson.zst` | 661,245,852 bytes | `5c1fa4dd4495f3cd4ee27beccbc0e4f20ea7a68edab4aaa3876dac4254b921f9` |
+| `proof.ndjson` (unpacked: `zstd -d --long=27`) | 7,065,428,921 bytes | `648014df5acb3f6746e12a88248a441dbc2811128ac8fa37e99589ff48089d07` |
 
 <<WHERE THE EXPORT IS PUBLISHED: a release asset of the Leap repository, or another address>>
 
 The export is in the format of `lean4export` 3.1.0 (NDJSON), the format `leanexport` of Lean 4.36.0 writes. It holds
-193,663 declarations: those of Lean's library, Kraken and con-leche that the proofs use (`THIRD-PARTY-NOTICES.md`),
+207,716 declarations: those of Lean's library, Kraken and con-leche that the proofs use (`THIRD-PARTY-NOTICES.md`),
 the statements' own definitions, and the proofs with the library of rules they were written with.
 
 **What is in it and what is not.** The proofs were written with a library of rules and tactics that is not
@@ -70,18 +73,31 @@ published as source. The export holds every term the kernel needs, and no source
 library and of the proofs carry numbered names (`Pf.c1024`, ...); declarations of the statements, of Lean, of
 Kraken and of con-leche keep their names. The names play no part in the check.
 
+## Other checkers on the export
+
+Besides the Lean kernel, two checkers accept `proof.ndjson`. Both runs are tests of this one file, on the machine of
+"Measured" below while other work ran on it.
+
+| Checker | Call | Result | Time | Peak memory |
+|---|---|---|---:|---:|
+| con-leche, built from the commit this repository pins (`0cc8c865`) | `con-leche --verified -- proof.ndjson` | `accepted 200553 declarations`, exit 0 | 17 min | 197 GB |
+| Leap, the binary of this repository | `checker/bin/leap proof.ndjson` | `verdict 0` (ACCEPT), exit 0 | 36 min | 18.5 GB |
+
+So the checker accepts the export of the proofs about itself. What an ACCEPT of Leap means is the subject of those
+proofs (`README.md`, "What is proved"); the runs add nothing to them.
+
 ## Measured
 
 On one machine (Intel Xeon Platinum 8488C, 192 hardware threads, Linux 6.12; other work ran on it at the same time),
-Lean 4.36.0, 2026-12-17, `./check.sh` on the compressed export, from nothing:
+Lean 4.36.0, 2026-12-18, `./check.sh` on the compressed export, from nothing:
 
 | Step | Time | Note |
 |---|---:|---|
 | check the sha256 of the compressed file, unpack it, check the sha256 of the export | under 1 min | |
-| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the four theorems and their definitions, check the axioms | about 14 min | 256 build jobs |
-| `lake comparator`: the Lean kernel over the 193,663 declarations of the export | about 82 min | one thread |
+| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | <<being measured>> | 258 build jobs |
+| `lake comparator`: the Lean kernel over the 207,716 declarations of the export | <<being measured>> | one thread |
 
-`lake comparator` as a whole: 5,774 s (1 h 36 min), ending with `Your solution is okay!`; then `PROVED 4 of 4`.
+`lake comparator` as a whole: <<being measured>>, ending with `Your solution is okay!`; then `PROVED 6 of 6`.
 
 ## The binaries
 

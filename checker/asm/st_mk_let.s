@@ -57,7 +57,7 @@ st_mk_let__miss:
     cmovbl %esi, %edi
     movl 0(%r15,%rdx,4), %esi
     orl %esi, %r11d
-    andl $1792, %r11d
+    andl $3840, %r11d
     movl %esi, %ecx
     andl $61440, %ecx
     cmpl %ecx, %edi

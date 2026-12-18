@@ -58,8 +58,6 @@ leaf_guard__wrap2:
 .globl leaf_go
 .type leaf_go, @function
 leaf_go:
-    cmpq @S_STACK_LIMIT@(%r14), %rsp
-    jb cl_exhausted
     movl %edi, %edi
     movl @OFF_HDR@(%r15,%rdi,4), %eax
     testl $@F_FVAR@, %eax
@@ -76,6 +74,8 @@ leaf_go:
     cmpl %edx, @WM_SLOT_GEN@(%rcx)
     je leaf_go__ret
 leaf_go__enter:
+    cmpq @S_STACK_LIMIT@(%r14), %rsp
+    jb cl_exhausted
     movq %rdi, @WM_SLOT_KEY@(%rcx)
     movl %edx, @WM_SLOT_GEN@(%rcx)
     movl $1, @WM_SLOT_RES@(%rcx)
@@ -103,8 +103,10 @@ leaf_go__two:
     callq leaf_go
     movl @OFF_B2@(%r15,%rbx,4), %edi
     movq %rbp, %rsi
-    callq leaf_go
-    jmp leaf_go__out
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp leaf_go
 leaf_go__let:
     movl @OFF_W1@(%r15,%rbx,4), %edi
     movq %rbp, %rsi

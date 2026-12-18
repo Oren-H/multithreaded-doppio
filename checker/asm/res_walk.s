@@ -1,4 +1,4 @@
-# @function res_walk
+# @function res_walk res_walk_set
 
 .text
 .globl res_walk
@@ -13,6 +13,7 @@ res_walk:
     movzbl (%r15,%rbx,4), %eax
     cmpl $5, %eax
     je res_walk__two
+res_walk__t1:
     cmpl $4, %eax
     je res_walk__const
     cmpl $6, %eax
@@ -36,11 +37,16 @@ res_walk:
     jmp cl_exhausted
 res_walk__two:
     movl 4(%r15,%rbx,4), %edi
-    callq res_walk
+    testl $1024, (%r15,%rdi,4)
+    je res_walk__k1
+    callq res_walk_set
     testl %eax, %eax
     je res_walk__no
+res_walk__k1:
     movl 8(%r15,%rbx,4), %edi
-    callq res_walk
+    testl $1024, (%r15,%rdi,4)
+    je res_walk__mark
+    callq res_walk_set
     testl %eax, %eax
     je res_walk__no
     jmp res_walk__mark
@@ -100,3 +106,15 @@ res_walk__yes0:
     movl $1, %eax
     retq
 .size res_walk, .-res_walk
+.globl res_walk_set
+.type res_walk_set, @function
+res_walk_set:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    movq %rdi, %rbx
+    movzbl (%r15,%rbx,4), %eax
+    cmpl $5, %eax
+    je res_walk__two
+    jmp res_walk__t1
+.size res_walk_set, .-res_walk_set

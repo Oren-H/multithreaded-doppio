@@ -23,8 +23,6 @@ cl_check:
     movq %r10, 512(%r14)
     movq %rdi, 1408(%r14)
     movq %rsi, 520(%r14)
-    movq %rdx, 1416(%r14)
-    movq %rcx, 1424(%r14)
     subq %rax, %r9
     movq %r9, 1208(%r14)
     movabsq $4611686018427387904, %rax
@@ -73,8 +71,6 @@ cl_parse:
     movq %r10, 512(%r14)
     movq %rdi, 1408(%r14)
     movq %rsi, 520(%r14)
-    movq %rdx, 1416(%r14)
-    movq %rcx, 1424(%r14)
     subq %rax, %r9
     movq %r9, 1208(%r14)
     movabsq $4611686018427387904, %rax
@@ -117,10 +113,6 @@ cl_fold:
     movq 1208(%r11), %r10
     addq %rax, %r10
     cmpq %r9, %r10
-    jne cl_fold__noclaim
-    cmpq %rdx, 1416(%r11)
-    jne cl_fold__noclaim
-    cmpq %rcx, 1424(%r11)
     jne cl_fold__noclaim
     cmpq %rdi, 1408(%r11)
     jne cl_fold__noclaim

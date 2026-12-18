@@ -69,7 +69,11 @@ pf_nat__long:
         imulq   %rcx, %rax
         shrq    $32, %rax
         leaq    8(%rdi), %rdx
-        jmp     pf_nat__test
+        movzbl  (%rdx), %ecx
+        subl    $48, %ecx
+        cmpl    $9, %ecx
+        jbe     pf_nat__body
+        retq
 pf_nat__body:
         leaq    (%rax,%rax,4), %rax
         leaq    (%rcx,%rax,2), %rax

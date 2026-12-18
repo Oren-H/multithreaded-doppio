@@ -78,6 +78,11 @@ cap_zero_side:
     movq 1544(%r14), %rsi
     addq $8, %rsi
     callq cap_zero_words
+    leaq 276824064(%r14), %rdi
+    movq $0, 256(%rdi)
+    leaq 281018368(%r14), %rdi
+    movl $16777216, %esi
+    callq cap_zero_words
     movq $0, 1560(%r14)
     movq $1, 552(%r14)
     movq $0, 576(%r14)

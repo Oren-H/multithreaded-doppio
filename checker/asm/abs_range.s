@@ -7,7 +7,11 @@ abs_range:
     movl %edi, %eax
     testq %rdx, %rdx
     je abs_range__ret
-    testl $256, 0(%r15,%rdi,4)
+    movl $256, %r9d
+    movl $2048, %r10d
+    cmpq $8, %rsi
+    cmovaeq %r10, %r9
+    testl %r9d, 0(%r15,%rdi,4)
     je abs_range__ret
     movq %rsi, %r8
     orq %rdx, %r8
@@ -46,8 +50,6 @@ abs1:
 .globl abs_go
 .type abs_go, @function
 abs_go:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     movl 0(%r15,%rdi,4), %eax
     cmpb $2, %al
     je abs_go__fvar
@@ -68,42 +70,48 @@ abs_go:
     movl 12(%rcx), %eax
     retq
 abs_go__miss:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     pushq %rdx
     pushq %rcx
     cmpb $5, %al
     jne abs_go__notapp
-    pushq %rbx
-    pushq %rbp
     pushq %r12
-    movq %rdi, %rbx
-    movq %rsi, %rbp
-    movl 4(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    movl 4(%r15,%rdi,4), %edi
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__app_f
-    movq %rbp, %rsi
     callq abs_go
     movl %eax, %edi
 abs_go__app_f:
     movl %edi, %r12d
-    movl 8(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    movl 16(%rsp), %eax
+    movl 8(%r15,%rax,4), %edi
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__app_a
-    movq %rbp, %rsi
+    movl 20(%rsp), %esi
     callq abs_go
     movl %eax, %edi
+    movl 16(%rsp), %eax
 abs_go__app_a:
-    cmpl %r12d, 4(%r15,%rbx,4)
+    cmpl %r12d, 4(%r15,%rax,4)
     jne abs_go__app_mk
-    cmpl %edi, 8(%r15,%rbx,4)
-    je abs_go__same
+    cmpl %edi, 8(%r15,%rax,4)
+    je abs_go__out
 abs_go__app_mk:
     movl %edi, %esi
     movl %r12d, %edi
     callq st_mk_app
 abs_go__out:
     popq %r12
-    popq %rbp
-    popq %rbx
+abs_go__out2:
     popq %rcx
     popq %rdx
     movq %rdx, 0(%rcx)
@@ -113,7 +121,11 @@ abs_go__out:
     retq
 abs_go__same:
     movl %ebx, %eax
-    jmp abs_go__out
+abs_go__out5:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp abs_go__out2
 abs_go__notapp:
     cmpb $6, %al
     je abs_go__bin
@@ -134,6 +146,8 @@ abs_go__fvar:
     shrq $32, %rdx
     cmpq %rdx, %rcx
     jae abs_go__keep
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     subq %rcx, %rdx
     leaq -1(%rsi,%rdx), %rdi
     subq $8, %rsp
@@ -150,7 +164,11 @@ abs_go__bin:
     movq %rdi, %rbx
     movq %rsi, %rbp
     movl 4(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__bin_t
     movq %rbp, %rsi
     callq abs_go
@@ -161,7 +179,11 @@ abs_go__bin_t:
     cmpq $65535, %rsi
     jae cl_exhausted
     movl 8(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__bin_b
     callq abs_go
     movl %eax, %edi
@@ -176,10 +198,10 @@ abs_go__bin_mk:
     cmpb $6, 0(%r15,%rbx,4)
     jne abs_go__bin_pi
     callq st_mk_lam
-    jmp abs_go__out
+    jmp abs_go__out5
 abs_go__bin_pi:
     callq st_mk_pi
-    jmp abs_go__out
+    jmp abs_go__out5
 abs_go__let:
     pushq %rbx
     pushq %rbp
@@ -187,7 +209,11 @@ abs_go__let:
     movq %rdi, %rbx
     movq %rsi, %rbp
     movl 8(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__let_t
     movq %rbp, %rsi
     callq abs_go
@@ -195,7 +221,11 @@ abs_go__let:
 abs_go__let_t:
     movl %edi, %r12d
     movl 12(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__let_v
     movq %rbp, %rsi
     callq abs_go
@@ -207,7 +237,11 @@ abs_go__let_v:
     cmpq $65535, %rsi
     jae cl_exhausted
     movl 24(%r15,%rbx,4), %edi
-    testl $256, 0(%r15,%rdi,4)
+    cmpl $8, %r13d
+    sbbl %ecx, %ecx
+    andl $2304, %ecx
+    xorl $2048, %ecx
+    testl %ecx, 0(%r15,%rdi,4)
     je abs_go__let_b
     callq abs_go
     movl %eax, %edi
@@ -222,7 +256,7 @@ abs_go__let_mk:
     movq %r12, %rsi
     shrq $32, %rsi
     callq st_mk_let
-    jmp abs_go__out
+    jmp abs_go__out5
 abs_go__proj:
     pushq %rbx
     pushq %rbp
@@ -236,5 +270,5 @@ abs_go__proj:
     movl 8(%r15,%rbx,4), %edi
     movq 24(%r15,%rbx,4), %rsi
     callq st_mk_proj
-    jmp abs_go__out
+    jmp abs_go__out5
 .size abs_go, .-abs_go

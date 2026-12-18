@@ -23,8 +23,6 @@ cl_check:
     movq %r10, @S_WBASE@(%r14)
     movq %rdi, @S_IN@(%r14)
     movq %rsi, @S_IN_LEN@(%r14)
-    movq %rdx, @S_PINS@(%r14)
-    movq %rcx, @S_PINS_LEN@(%r14)
     subq %rax, %r9
     movq %r9, @S_WORK_LEN@(%r14)
     movabsq $@E0_FUEL_START@, %rax
@@ -73,8 +71,6 @@ cl_parse:
     movq %r10, @S_WBASE@(%r14)
     movq %rdi, @S_IN@(%r14)
     movq %rsi, @S_IN_LEN@(%r14)
-    movq %rdx, @S_PINS@(%r14)
-    movq %rcx, @S_PINS_LEN@(%r14)
     subq %rax, %r9
     movq %r9, @S_WORK_LEN@(%r14)
     movabsq $@E0_FUEL_START@, %rax
@@ -117,10 +113,6 @@ cl_fold:
     movq @S_WORK_LEN@(%r11), %r10
     addq %rax, %r10
     cmpq %r9, %r10
-    jne cl_fold__noclaim
-    cmpq %rdx, @S_PINS@(%r11)
-    jne cl_fold__noclaim
-    cmpq %rcx, @S_PINS_LEN@(%r11)
     jne cl_fold__noclaim
     cmpq %rdi, @S_IN@(%r11)
     jne cl_fold__noclaim

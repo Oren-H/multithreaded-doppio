@@ -46,7 +46,7 @@ st_mk_proj__miss:
     shrq $32, %rsi
     movl 0(%r15,%rsi,4), %esi
     movl %esi, %r11d
-    andl $4294903552, %r11d
+    andl $4294905600, %r11d
     cmpl $0, 16(%r15,%rdi,4)
     sete %al
     movzbl %al, %eax

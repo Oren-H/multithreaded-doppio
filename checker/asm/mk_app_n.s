@@ -10,15 +10,14 @@ mk_app_n:
     pushq %rbx
     pushq %rbp
     pushq %r12
-    movq %rsi, %rbx
+    leaq (%rsi,%rcx,4), %rbx
     movq %rdx, %rbp
-    movq %rcx, %r12
+    subq %rcx, %rbp
 mk_app_n__loop:
     movl %eax, %edi
     movl (%rbx,%rbp,4), %esi
     callq st_mk_app
     addq $1, %rbp
-    cmpq %r12, %rbp
     jne mk_app_n__loop
     popq %r12
     popq %rbp

@@ -6,6 +6,34 @@
 defeq_offset:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
+    movzbl 0(%r15,%rdi,4), %eax
+    cmpl $5, %eax
+    jne defeq_offset__fa
+    movl 4(%r15,%rdi,4), %eax
+    cmpl 8476(%r14), %eax
+    je defeq_offset__full
+defeq_offset__fb:
+    movzbl 0(%r15,%rsi,4), %eax
+    cmpl $5, %eax
+    jne defeq_offset__fb2
+    movl 4(%r15,%rsi,4), %eax
+    cmpl 8476(%r14), %eax
+    je defeq_offset__full
+defeq_offset__fnone:
+    movl $2, %eax
+    retq
+defeq_offset__fa:
+    cmpl $9, %eax
+    je defeq_offset__full
+    cmpl 8472(%r14), %edi
+    jne defeq_offset__fb
+    jmp defeq_offset__full
+defeq_offset__fb2:
+    cmpl $9, %eax
+    je defeq_offset__full
+    cmpl 8472(%r14), %esi
+    jne defeq_offset__fnone
+defeq_offset__full:
     pushq %rbx
     pushq %rbp
     pushq %r12

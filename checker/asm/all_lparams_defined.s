@@ -11,6 +11,21 @@ all_lparams_defined:
     pushq %rbx
     pushq %r12
     subq $8, %rsp
+    movq %rdi, %r12
+    movq %rsi, 0(%rsp)
+    leaq 276824064(%r14), %rbx
+    movq %rsi, %rdi
+    callq lpu_go_set
+    testq %rax, %rax
+    js all_lparams_defined__other
+    movq %r12, %rdi
+    movq %rax, %rsi
+    callq lpu_subset
+    jmp all_lparams_defined__out
+all_lparams_defined__other:
+    movq %r12, %rdi
+    movq 0(%rsp), %rsi
+all_lparams_defined__base:
     addl $1, 532(%r14)
     jb all_lparams_defined__wrap
 all_lparams_defined__go:
@@ -19,6 +34,7 @@ all_lparams_defined__go:
     movq %rdi, %r12
     movq %rsi, %rdi
     callq lp_go
+all_lparams_defined__out:
     addq $8, %rsp
     popq %r12
     popq %rbx
@@ -103,7 +119,7 @@ lp_go__compound:
 lp_go__miss:
     pushq %rbp
     pushq %r13
-    subq $8, %rsp
+    pushq %rcx
     movq %rdi, %rbp
     cmpb $21, %al
     je lp_go__list
@@ -147,7 +163,7 @@ lp_go__c3:
 lp_go__m3:
     pushq %rbp
     pushq %r13
-    subq $8, %rsp
+    pushq %rcx
     movq %rdi, %rbp
     movl 4(%r15,%rbp,4), %edi
     testl $512, 0(%r15,%rdi,4)
@@ -163,18 +179,12 @@ lp_go__k1:
     testl %eax, %eax
     je lp_go__pop
 lp_go__mark:
-    movabsq $11400714819323198485, %rcx
-    imulq %rbp, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq %rbx, %rcx
+    movq 0(%rsp), %rcx
     movq %rbp, 0(%rcx)
     movl 532(%r14), %edx
+    movl %edx, 8(%rcx)
     movl $1, %eax
-    shlq $32, %rax
-    orq %rdx, %rax
-    movq %rax, 8(%rcx)
-    movl $1, %eax
+    movl %eax, 12(%rcx)
 lp_go__pop:
     addq $8, %rsp
     popq %r13

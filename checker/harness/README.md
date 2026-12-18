@@ -6,7 +6,7 @@ the checker its memory, calls it and reports the answer.
 | File | What |
 |---|---|
 | `main.c` | all of it, about 140 lines: the process entry `_start`, six system calls (`openat`, `fstat`, `mmap`, `madvise`, `write`, `exit_group`), the arguments, the two mappings, the calls, the answer |
-| `pins.S`, `pins/` | the pin data: con-leche's own four pin files (copied unchanged, `pins/ORIGIN.md`, Apache 2.0), each after its 64-bit length word, embedded by `.incbin` in the harness's read-only data and handed to the checker as they lie there |
+| `TEXT-HOLDS-PINS` | the name of the table that the maker requires of an assembly made with this harness: the harness hands over no pin data, so the assembly must hold them (`checker/asm/pn_data.s`) |
 | `link.ld` | the layout: written code alone at 0x20000000 (`.hand.text`, R X), written tables alone at 0x30000000 (`.hand.rodata`, R), the harness from 0x401000; it refuses a harness with writable data |
 
 ## Run
@@ -20,23 +20,25 @@ the checker its memory, calls it and reports the answer.
 ## What it does
 
 1. It maps `FILE` read-only and private.
-2. It maps the work region: `N` GiB (default 16) of fresh anonymous memory, `MAP_NORESERVE`, so only the pages the
-   checker touches cost memory; huge pages are advised.
-3. It calls `cl_parse(in, in_len, pins, pins_len, work, work_len)`. When the answer is 4 (PARSED) it gives the
-   input's pages back to the system (one `madvise` call; `cl_fold` reads no byte of the input) and calls `cl_fold`
-   with the same six arguments. This is what keeps the memory of a run near the touched part of the work region.
+2. It maps the work region: `N` GiB (default 21) of fresh anonymous memory, `MAP_NORESERVE`, so only the pages the
+   checker touches cost memory; the region starts at a multiple of 2 MiB (the checker's own layout of it is then
+   the same in every run); huge pages are advised.
+3. It calls `cl_parse` with the input and its length in the first and second argument and the work region and its
+   length in the fifth and sixth (the third and fourth are not read; 0 is passed). When the answer is 4 (PARSED)
+   it gives the input's pages back to the system (one `madvise` call; `cl_fold` reads no byte of the input) and
+   calls `cl_fold` with the same arguments. This is what keeps the memory of a run near the touched part of the work region.
    With `--one-call` it makes one call of `cl_check` instead, and the input stays in memory to the end.
 4. It prints the answer and exits with it.
 
 ## The conditions of a call, and where each comes from
 
-The statements admit a call only under conditions (`Leap/Statement/OneCall.lean`). The harness tests none of
+The statements admit a call only under conditions (`Leap/Statement/Strong.lean`). The harness tests none of
 them at run time; each follows from what Linux and the C compiler do.
 
 | Condition | Why it holds |
 |---|---|
 | a System V call: the return address at `rsp`, `rsp + 8` a multiple of 16, the direction flag clear | the entries are called as C functions, by gcc |
-| the input and the pin data are readable; no buffer wraps past the top of the address space | a mapping of the file and a part of the binary's read-only data; user addresses end far below the top |
+| the input is readable; no buffer wraps past the top of the address space | a mapping of the file; user addresses end far below the top |
 | the work region is writable, all zero, and used by this call alone | a fresh anonymous mapping, of one process with one thread |
 | the work region is apart from the assembly's instruction bytes and from the other buffers | the kernel places a mapping where nothing is mapped (no address is asked for) |
 | the stack: the entry uses no byte of the caller's stack but the return address | the statement's stack room is 0; the checker keeps its stack in the work region |
@@ -57,6 +59,6 @@ the length of the run.
 ## Build
 
 The maker (`checker/maker/mkbin.py`) compiles every `.c` and `.S` file of this folder with gcc to an object
-`H_<stem>.o` (the folder is on the include path, which finds `pins/*.json`), assembles the assembly files as one
+`H_<stem>.o`, assembles the assembly files as one
 unit with GNU as, and links with GNU ld under `link.ld`. The command lines are the lists `HARNESS_CFLAGS`, `AS` and
 `LD` at the top of `mkbin.py`.

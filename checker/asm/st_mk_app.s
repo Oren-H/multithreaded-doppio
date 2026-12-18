@@ -14,42 +14,37 @@ st_mk_app:
     movq 128(%r14), %r8
 st_mk_app__probe:
     movl (%r8,%rdx,4), %eax
-    cmpl %edi, 4(%r15,%rax,4)
-    jne st_mk_app__pe0
-    cmpl %esi, 8(%r15,%rax,4)
-    je st_mk_app__hit
-st_mk_app__pe0:
     testl %eax, %eax
     je st_mk_app__miss
+    cmpq %r9, 4(%r15,%rax,4)
+    je st_mk_app__hit
 st_mk_app__step:
     addq $1, %rdx
     andq 2304(%r14), %rdx
     movl (%r8,%rdx,4), %eax
-    cmpl %edi, 4(%r15,%rax,4)
-    jne st_mk_app__pe
-    cmpl %esi, 8(%r15,%rax,4)
-    je st_mk_app__hit
 st_mk_app__pe:
     testl %eax, %eax
+    je st_mk_app__miss
+    cmpq %r9, 4(%r15,%rax,4)
     jne st_mk_app__step
+st_mk_app__hit:
+    retq
 st_mk_app__miss:
     movl 0(%r15,%rdi,4), %edi
-    movl 0(%r15,%rsi,4), %esi
-    movl %edi, %r11d
-    orl %esi, %r11d
-    andl $1792, %r11d
+    movl 0(%r15,%rsi,4), %r10d
     movl %edi, %ecx
-    cmpl %esi, %edi
-    cmovbl %esi, %ecx
-    andl $4294901760, %ecx
-    cmpw %si, %di
-    cmovbl %esi, %edi
+    orl %r10d, %ecx
+    andl $3840, %ecx
+    movl %edi, %r11d
+    cmpl %r10d, %edi
+    cmovbl %r10d, %r11d
+    cmpw %r10w, %di
+    cmovbl %r10d, %edi
     andl $61440, %edi
-    addl $4096, %edi
-    cmpl $61440, %edi
-    cmoval 2360(%r14), %edi
-    orl %ecx, %r11d
-    leal 5(%r11,%rdi), %r11d
+    addw $4096, %di
+    cmovbl 2360(%r14), %edi
+    leal 5(%rcx,%rdi), %ecx
+    movw %cx, %r11w
     movq 152(%r14), %rcx
     cmpq 160(%r14), %rcx
     jae cl_exhausted
@@ -61,10 +56,7 @@ st_mk_app__miss:
     movq %r10, 72(%r14)
     movl %eax, (%r8,%rdx,4)
     movl %r11d, 0(%r15,%rax,4)
-    movl %r9d, 4(%r15,%rax,4)
-    shrq $32, %r9
-    movl %r9d, 8(%r15,%rax,4)
-st_mk_app__hit:
+    movq %r9, 4(%r15,%rax,4)
     retq
 .size st_mk_app, .-st_mk_app
 .globl st_mk_app_swk
@@ -76,31 +68,27 @@ st_mk_app_swk__step:
     addq $1, %rdx
     andq 2304(%r14), %rdx
     movl (%r8,%rdx,4), %eax
-    cmpl %esi, 4(%r15,%rax,4)
-    jne st_mk_app_swk__pe
-    cmpl %edi, 8(%r15,%rax,4)
+    cmpq %r9, 4(%r15,%rax,4)
     je st_mk_app_swk__hit
 st_mk_app_swk__pe:
     testl %eax, %eax
     jne st_mk_app_swk__step
 st_mk_app_swk__miss:
     movl 0(%r15,%rsi,4), %esi
-    movl 0(%r15,%rdi,4), %edi
-    movl %esi, %r11d
-    orl %edi, %r11d
-    andl $1792, %r11d
+    movl 0(%r15,%rdi,4), %r10d
     movl %esi, %ecx
-    cmpl %edi, %esi
-    cmovbl %edi, %ecx
-    andl $4294901760, %ecx
-    cmpw %di, %si
-    cmovbl %edi, %esi
+    orl %r10d, %ecx
+    andl $3840, %ecx
+    movl %esi, %r11d
+    cmpl %r10d, %esi
+    cmovbl %r10d, %r11d
+    cmpw %r10w, %si
+    cmovbl %r10d, %esi
     andl $61440, %esi
-    addl $4096, %esi
-    cmpl $61440, %esi
-    cmoval 2360(%r14), %esi
-    orl %ecx, %r11d
-    leal 5(%r11,%rsi), %r11d
+    addw $4096, %si
+    cmovbl 2360(%r14), %esi
+    leal 5(%rcx,%rsi), %ecx
+    movw %cx, %r11w
     movq 152(%r14), %rcx
     cmpq 160(%r14), %rcx
     jae cl_exhausted
@@ -112,9 +100,7 @@ st_mk_app_swk__miss:
     movq %r10, 72(%r14)
     movl %eax, (%r8,%rdx,4)
     movl %r11d, 0(%r15,%rax,4)
-    movl %r9d, 4(%r15,%rax,4)
-    shrq $32, %r9
-    movl %r9d, 8(%r15,%rax,4)
+    movq %r9, 4(%r15,%rax,4)
 st_mk_app_swk__hit:
     retq
 .size st_mk_app_swk, .-st_mk_app_swk

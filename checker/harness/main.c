@@ -1,7 +1,7 @@
 /* main.c: the harness. It starts the process, hands the checker its memory, calls it and reports the answer.
  *
  * The harness is in the binary and under no theorem. It holds no logic of the checker. Linux on x86-64, no C
- * library: the binary is this file, pins.S and the assembly, linked by link.ld.
+ * library: the binary is this file and the assembly, linked by link.ld.
  *
  *   leap FILE [--work-gib N] [--one-call]
  *
@@ -9,16 +9,17 @@
  *   0 ACCEPT   1 REJECT   2 DECLINE   3 NO_CLAIM (the checker gave up: it claims nothing)
  * and 125 when the harness itself fails (usage, the file, memory). One line `verdict <n>` goes to stdout.
  *
- * What the checker is handed (the six arguments of each call, System V calling convention):
+ * What the checker is handed (System V calling convention; it reads the first, second, fifth and sixth argument):
  *   the input        FILE, mapped read-only and private; its bytes and its length
- *   the pin data     con-leche's four pin files, embedded in the binary by pins.S; their bytes and length
- *   the work region  N GiB (default 16) of fresh anonymous memory: zero, used by this one run, and apart from every
- *                    other mapping of the process, the instruction bytes of the assembly among them
- * The checker keeps its own stack inside the work region; of the caller's stack it uses the return address alone.
+ *   the work region  N GiB (default 21) of fresh anonymous memory: zero, used by this one run, and apart from every
+ *                    other mapping of the process, the instruction bytes of the assembly among them. It starts at
+ *                    a multiple of 2 MiB, so that the checker's own layout of it is the same in every run.
+ * The pin data (con-leche's pin files) are tables of the assembly; the caller hands none. The checker keeps its own
+ * stack inside the work region; of the caller's stack it uses the return address alone.
  *
- * The calls. By default two, in turn: cl_parse, and when it answers 4 (PARSED), cl_fold with the same six
- * arguments and the work region as cl_parse left it. Between the two the pages of the input are given back to the
- * system (cl_fold reads no byte of the input), which is what keeps the run's memory near the work region's.
+ * The calls. By default two, in turn: cl_parse, and when it answers 4 (PARSED), cl_fold with the same arguments
+ * and the work region as cl_parse left it. Between the two the pages of the input are given back to the system
+ * (cl_fold reads no byte of the input), which is what keeps the run's memory near the work region's.
  * With --one-call: one call of cl_check instead, the input in memory to the end.
  *
  * FILE must not change during the run: the mapping does not freeze the file against another writer. */
@@ -27,11 +28,10 @@ typedef unsigned long u64;
 typedef long i64;
 typedef unsigned char u8;
 
-/* the entries of the assembly, and the pin data of pins.S */
-u64 cl_check(const u8 *in, u64 in_len, const u8 *pins, u64 pins_len, u8 *work, u64 work_len);
-u64 cl_parse(const u8 *in, u64 in_len, const u8 *pins, u64 pins_len, u8 *work, u64 work_len);
-u64 cl_fold(const u8 *in, u64 in_len, const u8 *pins, u64 pins_len, u8 *work, u64 work_len);
-extern const u8 h_pins_data[], h_pins_end[];
+/* the entries of the assembly; the third and the fourth argument are not read (0 is passed) */
+u64 cl_check(const u8 *in, u64 in_len, u64 unused3, u64 unused4, u8 *work, u64 work_len);
+u64 cl_parse(const u8 *in, u64 in_len, u64 unused3, u64 unused4, u8 *work, u64 work_len);
+u64 cl_fold(const u8 *in, u64 in_len, u64 unused3, u64 unused4, u8 *work, u64 work_len);
 
 /* the process entry: the initial stack pointer (argc, argv) goes to hstart */
 __asm__(".text\n.globl _start\n.type _start, @function\n_start:\n"
@@ -40,6 +40,7 @@ __asm__(".text\n.globl _start\n.type _start, @function\n_start:\n"
 enum { SYS_write = 1, SYS_fstat = 5, SYS_mmap = 9, SYS_madvise = 28, SYS_exit_group = 231, SYS_openat = 257 };
 enum { PROT_READ = 1, PROT_WRITE = 2, MAP_PRIVATE = 2, MAP_ANONYMOUS = 0x20, MAP_NORESERVE = 0x4000 };
 enum { MADV_DONTNEED = 4, MADV_HUGEPAGE = 14, AT_FDCWD = -100 };
+#define TWO_MIB (1ul << 21)
 
 static i64 sys(i64 n, i64 a, i64 b, i64 c, i64 d, i64 e, i64 f) {
   register i64 r10 __asm__("r10") = d;
@@ -83,7 +84,7 @@ __attribute__((noreturn)) void hstart(u64 *sp) {
   int argc = (int)sp[0];
   char **argv = (char **)(sp + 1);
   const char *file = 0;
-  u64 gib = 16;
+  u64 gib = 21;
   int one_call = 0;
   for (int i = 1; i < argc; i++) {
     const char *a = argv[i];
@@ -112,23 +113,23 @@ __attribute__((noreturn)) void hstart(u64 *sp) {
   u64 in_len = st[6];
   const u8 *in = in_len ? map(in_len, PROT_READ, MAP_PRIVATE, fd) : map(4096, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1);
 
-  /* the work region: fresh anonymous memory is zero and overlaps no other mapping; huge pages are only advice */
+  /* the work region: fresh anonymous memory is zero and overlaps no other mapping; 2 MiB more is mapped so that
+   * the region can start at a multiple of 2 MiB (untouched pages cost nothing); huge pages are only advice */
   u64 work_len = gib << 30;
-  u8 *work = map(work_len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1);
+  u8 *mapped = map(work_len + TWO_MIB, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1);
+  u8 *work = (u8 *)(((u64)mapped + TWO_MIB - 1) & ~(TWO_MIB - 1));
   sys(SYS_madvise, (i64)work, (i64)work_len, MADV_HUGEPAGE, 0, 0, 0);
-
-  const u8 *pins = h_pins_data;
-  u64 pins_len = (u64)(h_pins_end - h_pins_data);
 
   u64 answer;
   if (one_call) {
-    answer = cl_check(in, in_len, pins, pins_len, work, work_len);
+    answer = cl_check(in, in_len, 0, 0, work, work_len);
   } else {
-    answer = cl_parse(in, in_len, pins, pins_len, work, work_len);
+    answer = cl_parse(in, in_len, 0, 0, work, work_len);
+    if (answer == 0) die("cl_parse answered ACCEPT, which only cl_fold may answer");
     if (answer == 4) { /* PARSED */
       if (in_len && sys(SYS_madvise, (i64)in, (i64)((in_len + 4095) & ~4095ul), MADV_DONTNEED, 0, 0, 0) < 0)
         die("cannot give the input's pages back");
-      answer = cl_fold(in, in_len, pins, pins_len, work, work_len);
+      answer = cl_fold(in, in_len, 0, 0, work, work_len);
     }
   }
   if (answer > 3) die("the checker returned a code that is none of its four answers");

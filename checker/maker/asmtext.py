@@ -221,7 +221,7 @@ class Line:
 def parse_file(path, relname, text):
     """Parse one written file. Returns (lines, head, functions, tables); raises Refusal on any syntax outside
     the rules of the written text."""
-    head = {"function": [], "written-by": [], "read": []}
+    head = {"function": [], "written-by": [], "read": [], "tables": []}
     lines = []
     section = None
     functions, tables, typed = [], [], {}
@@ -236,7 +236,7 @@ def parse_file(path, relname, text):
             raise Refusal(where, "carriage return in the line")
         body, comment = strip_comment(raw)
         if comment is not None and not seen_code:
-            m = re.match(r"^\s*@(function|written-by|read)\s+(.*\S)\s*$", comment)
+            m = re.match(r"^\s*@(function|written-by|read|tables)\s+(.*\S)\s*$", comment)
             if m:
                 head[m.group(1)].append(m.group(2))
         if "/*" in raw or "*/" in body or "//" in body:
@@ -337,6 +337,39 @@ def parse_file(path, relname, text):
                 tables.append(lab)
         L.function = current_fn
         lines.append(L)
+    if head["tables"]:
+        # a TABLES-ONLY file (the pin data, pn_data.s): '# @tables <names>' in
+        # place of '# @function'; '.text' with no instruction and no label, then '.section .rodata' with exactly
+        # the listed tables, each '.type <t>, @object' and '.size <t>, .-<t>'
+        if head["function"]:
+            raise Refusal(relname + ":1", "a file is code ('# @function') or tables only ('# @tables'), not both")
+        if any(L.kind == "instr" for L in lines) or functions:
+            raise Refusal(relname, "a tables-only file ('# @tables') has no instruction and no label in .text")
+        if section != "rodata":
+            raise Refusal(relname, "a tables-only file ('# @tables') has '.section .rodata' after '.text'")
+        listed = []
+        for h in head["tables"]:
+            listed += h.split()
+        for t in listed:
+            if t not in tables:
+                raise Refusal(relname, "'# @tables %s' but no label %s: in .rodata" % (t, t))
+        for t in tables:
+            if t not in listed:
+                raise Refusal(relname, "table %s is not listed in '# @tables'" % t)
+            if typed.get(t) != "object" or t not in sized:
+                raise Refusal(relname, "table %s needs '.type %s, @object' and '.size %s, .-%s'" % (t, t, t, t))
+        for n in list(typed) + list(sized):
+            if n not in tables:
+                raise Refusal(relname, ".type/.size of %s, which is not a table of this file" % n)
+        # the first line after '.section .rodata' is '.p2align n' and there is no other (the
+        # reader reads the file once; a second alignment's bytes would depend on where the file lands)
+        rod = [L for L in lines if L.section == "rodata"]
+        aligns = [L for L in lines if L.kind == "directive" and L.directive == "p2align"]
+        if not rod or rod[0].kind != "directive" or rod[0].directive != "p2align" or len(aligns) != 1:
+            raise Refusal(relname, "a tables-only file's first line after '.section .rodata' is '.p2align n', and "
+                          "it has no other '.p2align'")
+        head["function"] = []
+        return lines, head, functions, tables
     for k in ("function",):
         if not head[k]:
             raise Refusal(relname + ":1", "the head line '# @%s ...' is missing" % k)
@@ -352,6 +385,10 @@ def parse_file(path, relname, text):
     for t in tables:
         if t not in sized:
             raise Refusal(relname, "table %s needs '.size %s, .-%s'" % (t, t, t))
+        # the reader's label check: <fn>__<what> of a function of this file, or .type @object
+        if typed.get(t) != "object" and not any(t.startswith(f + "__") for f in functions):
+            raise Refusal(relname, "table %s is neither '<function of this file>__<what>' nor declared "
+                          "'.type %s, @object'" % (t, t))
     for n in list(typed) + list(sized):
         if n not in functions and n not in tables:
             raise Refusal(relname, ".type/.size of %s, which is not a function or table of this file" % n)

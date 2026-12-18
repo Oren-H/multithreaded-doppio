@@ -39,8 +39,8 @@ fr_main__flag:
     callq fr_parse
 fr_main__parsed:
     callq pr_prepare
-    movq 1416(%r14), %rdi
-    movq 1424(%r14), %rsi
+    leaq pn_data__bytes(%rip), %rdi
+    movq pn_data__len(%rip), %rsi
     callq pn_init
     addq $8, %rsp
     retq

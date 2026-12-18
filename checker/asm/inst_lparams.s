@@ -45,16 +45,13 @@ inst_lparams__wrap:
 .globl inst_lparams_go
 .type inst_lparams_go, @function
 inst_lparams_go:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
-    movq %rdi, %rdx
     movabsq $11400714819323198485, %rcx
-    imulq %rdx, %rcx
+    imulq %rdi, %rcx
     shrq $44, %rcx
     andq $-16, %rcx
     addq 928(%r14), %rcx
     addq $14680064, %rcx
-    cmpq %rdx, 0(%rcx)
+    cmpq %rdi, 0(%rcx)
     jne inst_lparams_go__miss
     movl 532(%r14), %r9d
     cmpl %r9d, 8(%rcx)
@@ -62,14 +59,56 @@ inst_lparams_go:
     movl 12(%rcx), %eax
     retq
 inst_lparams_go__miss:
-    pushq %rdx
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rdi
     pushq %rcx
     pushq %r13
-    subq $32, %rsp
     movl %edi, %r13d
     movzbl 0(%r15,%r13,4), %eax
     cmpl $5, %eax
-    je inst_lparams_go__app
+    jne inst_lparams_go__notapp
+inst_lparams_go__app:
+    movl 4(%r15,%r13,4), %edi
+    testl $512, 0(%r15,%rdi,4)
+    je inst_lparams_go__app_fs
+    callq inst_lparams_go
+inst_lparams_go__app_f:
+    movl 8(%r15,%r13,4), %edi
+    movl %eax, %r13d
+    movl %edi, %eax
+    testl $512, 0(%r15,%rdi,4)
+    je inst_lparams_go__app_a
+    callq inst_lparams_go
+inst_lparams_go__app_a:
+    shlq $32, %rax
+    orq %r13, %rax
+    movq %rax, %r9
+    movabsq $11400714819323198485, %rax
+    imulq %r9, %rax
+    mulq 2320(%r14)
+    movq 128(%r14), %r8
+    movl (%r8,%rdx,4), %eax
+    cmpq %r9, 4(%r15,%rax,4)
+    je inst_lparams_go__out
+    movq %r9, %rdi
+    shrq $32, %rdi
+    movl %r13d, %esi
+    callq st_mk_app_swk
+inst_lparams_go__out:
+    popq %r13
+    popq %rcx
+    popq %rdx
+    movq %rdx, 0(%rcx)
+    movl 532(%r14), %r9d
+    movl %r9d, 8(%rcx)
+    movl %eax, 12(%rcx)
+    retq
+inst_lparams_go__app_fs:
+    movl %edi, %eax
+    jmp inst_lparams_go__app_f
+inst_lparams_go__notapp:
+    subq $32, %rsp
     cmpl $4, %eax
     je inst_lparams_go__const
     cmpl $3, %eax
@@ -88,34 +127,6 @@ inst_lparams_go__miss:
     movq 32(%rsp), %r13
     addq $56, %rsp
     retq
-inst_lparams_go__out:
-    movq 32(%rsp), %r13
-    addq $40, %rsp
-    popq %rcx
-    popq %rdx
-    movq %rdx, 0(%rcx)
-    movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
-    movl %eax, 12(%rcx)
-    retq
-inst_lparams_go__app:
-    movl 4(%r15,%r13,4), %edi
-    movl %edi, %eax
-    testl $512, 0(%r15,%rdi,4)
-    je inst_lparams_go__app_f
-    callq inst_lparams_go
-inst_lparams_go__app_f:
-    movq %rax, 0(%rsp)
-    movl 8(%r15,%r13,4), %edi
-    movl %edi, %eax
-    testl $512, 0(%r15,%rdi,4)
-    je inst_lparams_go__app_a
-    callq inst_lparams_go
-inst_lparams_go__app_a:
-    movq 0(%rsp), %rdi
-    movl %eax, %esi
-    callq st_mk_app
-    jmp inst_lparams_go__out
 inst_lparams_go__const:
     movl 8(%r15,%r13,4), %eax
     movq %rax, 0(%rsp)
@@ -161,6 +172,7 @@ inst_lparams_go__const_mk:
     movq 0(%rsp), %rdi
     movq 8(%rsp), %rsi
     callq st_mk_const
+    addq $32, %rsp
     jmp inst_lparams_go__out
 inst_lparams_go__sort:
     movq %rbx, %rdi
@@ -170,6 +182,7 @@ inst_lparams_go__sort:
     callq lvl_subst
     movl %eax, %edi
     callq st_mk_sort
+    addq $32, %rsp
     jmp inst_lparams_go__out
 inst_lparams_go__bin:
     movl 4(%r15,%r13,4), %edi
@@ -190,9 +203,11 @@ inst_lparams_go__bin_b:
     cmpb $6, 0(%r15,%r13,4)
     je inst_lparams_go__bin_lam
     callq st_mk_pi
+    addq $32, %rsp
     jmp inst_lparams_go__out
 inst_lparams_go__bin_lam:
     callq st_mk_lam
+    addq $32, %rsp
     jmp inst_lparams_go__out
 inst_lparams_go__fvar:
     movl 12(%r15,%r13,4), %edi
@@ -204,6 +219,7 @@ inst_lparams_go__fvar_t:
     movl 8(%r15,%r13,4), %edi
     movl %eax, %esi
     callq st_mk_fvar
+    addq $32, %rsp
     jmp inst_lparams_go__out
 inst_lparams_go__let:
     movl 8(%r15,%r13,4), %edi
@@ -230,6 +246,7 @@ inst_lparams_go__let_b:
     movq 8(%rsp), %rsi
     movl %eax, %edx
     callq st_mk_let
+    addq $32, %rsp
     jmp inst_lparams_go__out
 inst_lparams_go__proj:
     movl 12(%r15,%r13,4), %edi
@@ -242,5 +259,6 @@ inst_lparams_go__proj_e:
     movq 24(%r15,%r13,4), %rsi
     movl %eax, %edx
     callq st_mk_proj
+    addq $32, %rsp
     jmp inst_lparams_go__out
 .size inst_lparams_go, .-inst_lparams_go

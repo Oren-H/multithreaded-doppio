@@ -1,0 +1,2 @@
+table	length_table	bytes	sha256	what
+pn_data__bytes	pn_data__len	2660850	d69d6933b51b140d599d94417e7f48712397ef8a0882b1436275a87db8a6857e	con-leche's pin data: its four pin files (pins/ of con-leche at commit 0cc8c865, in the order of natOpPinSets), each after its byte length as one 8-byte little-endian word, concatenated

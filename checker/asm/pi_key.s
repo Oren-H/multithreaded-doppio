@@ -10,6 +10,23 @@ pi_key:
         xorl    %eax, %eax
         xorl    %r8d, %r8d
         xorl    %ecx, %ecx
+pi_key__n8:
+        movzbl  (%rdi), %r9d
+        cmpl    $34, %r9d
+        je      pi_key__end
+        cmpl    $92, %r9d
+        je      pi_key__esc
+        addq    $1, %rdi
+        movl    %r9d, %r10d
+        orl     $32, %r10d
+        subl    $97, %r10d
+        cmpl    $25, %r10d
+        ja      cl_exhausted
+        shlq    $8, %rax
+        orq     %r9, %rax
+        addl    $1, %ecx
+        cmpl    $8, %ecx
+        jb      pi_key__n8
 pi_key__next:
         movzbl  (%rdi), %r9d
         cmpl    $34, %r9d

@@ -127,11 +127,21 @@ defeq_stuck__room:
     movl %ebx, %edi
     movq %rsp, %rsi
     movq %r13, %rdx
-    callq spine_fill
+defeq_stuck__wm2f0l:
+    movl 8(%r15,%rdi,4), %eax
+    movl 4(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne defeq_stuck__wm2f0l
     movl %ebp, %edi
     leaq (%rsp,%r13,4), %rsi
     movq %r13, %rdx
-    callq spine_fill
+defeq_stuck__wm2f1l:
+    movl 8(%r15,%rdi,4), %eax
+    movl 4(%r15,%rdi,4), %edi
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne defeq_stuck__wm2f1l
     movq %rsp, %rdi
     leaq (%rsp,%r13,4), %rsi
     movq %r13, %rdx
