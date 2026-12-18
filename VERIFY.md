@@ -66,16 +66,9 @@ The export is in the format of `lean4export` 3.1.0 (NDJSON), the format `leanexp
 the statements' own definitions, and the proofs with the library of rules they were written with.
 
 **What is in it and what is not.** The proofs were written with a library of rules and tactics that is not
-published as source. The export holds no source text, no tactic, no comment and no file structure of it. It does
-hold every term the kernel needs: each lemma's statement and proof term, each definition's value. In the export the
-167,730 declarations of that library and of the proofs carry numbered names (`Pf.c1024`, `Pf.T17`, ...) and their
-bound variables carry no names; declarations of the statements, of Lean, of Kraken and of con-leche keep their names.
-The names play no part in the check: a wrong or missing declaration is a rejection by the kernel, and a changed
-statement is a rejection by the comparison of step 3.
-
-**How it was made.** From a build of the proofs with Lean 4.36.0, by an exporter derived from the toolchain's
-`leanexport`: the same traversal and the same records, with the renaming above. With the renaming switched off it
-writes the same bytes as `leanexport`. The toolchain's own export of the same proofs was checked in the same way.
+published as source. The export holds every term the kernel needs, and no source text. Declarations of that
+library and of the proofs carry numbered names (`Pf.c1024`, ...); declarations of the statements, of Lean, of
+Kraken and of con-leche keep their names. The names play no part in the check.
 
 ## Measured
 
