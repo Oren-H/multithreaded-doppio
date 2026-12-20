@@ -1,0 +1,755 @@
+# _start.s: the start code of the binary. The kernel enters the process here.
+#
+# It reads the command line (leap FILE [--work-gib N] [--one-call]), opens FILE and maps it read-only, maps a
+# fresh work region, calls the checker (cl_parse and then cl_fold; with --one-call, cl_check), prints
+# "verdict <n>" and exits with <n>: 0 ACCEPT, 1 REJECT, 2 DECLINE, 3 NO_CLAIM. A failure of its own prints a line
+# and the usage on the standard error and exits with 125.
+#
+# Every instruction here is in Kraken's syntax and on the list of allowed instructions; Lean reads this file
+# (Leap/Start/Text.lean) as it reads the checker's. The six system calls are the routines of os.s (os_openat,
+# os_fstat, os_mmap, os_madvise, os_write, os_exit), which this file calls with the kernel's own argument
+# registers (rdi, rsi, rdx, r10, r8, r9).
+#
+# At the entry the kernel leaves rsp 16-byte aligned, argc at 0(%rsp), argv[i] at 8(%rsp,i,8). The code takes
+# 144 bytes of stack for the buffer of fstat, and each call uses the 8 bytes below them. Nothing else is stored.
+# The answer's line is found with two `leaq 0(%rsi,%rax,8), %rsi` (the lines are 16 bytes apart). A number is
+# rounded down to a multiple of 2 MiB (of 4096) by taking away its low 21 (12) bits: `andq $2097151` of a copy,
+# then `subq`.
+# Registers: r14 argc, then the file descriptor, then the answer; rbp the argument index, then the input's
+# length; rbx the name of FILE, then the input's address; r12 the number of GiB, then the work region's address;
+# r13 the work region's length; r15 1 with --one-call, else 0.
+
+.text
+.globl _start
+.type _start, @function
+_start:
+    subq $144, %rsp
+    movq 144(%rsp), %r14
+    xorl %ebx, %ebx
+    movl $21, %r12d
+    xorl %r15d, %r15d
+    movl $1, %ebp
+_start__arg:
+    cmpq %r14, %rbp
+    jae _start__parsed
+    movq 152(%rsp,%rbp,8), %rsi
+    cmpb $45, 0(%rsi)
+    jne _start__file
+    cmpb $45, 1(%rsi)
+    jne _start__unknown
+    cmpb $111, 2(%rsi)
+    je _start__one
+    cmpb $119, 2(%rsi)
+    jne _start__unknown
+    cmpb $111, 3(%rsi)
+    jne _start__unknown
+    cmpb $114, 4(%rsi)
+    jne _start__unknown
+    cmpb $107, 5(%rsi)
+    jne _start__unknown
+    cmpb $45, 6(%rsi)
+    jne _start__unknown
+    cmpb $103, 7(%rsi)
+    jne _start__unknown
+    cmpb $105, 8(%rsi)
+    jne _start__unknown
+    cmpb $98, 9(%rsi)
+    jne _start__unknown
+    cmpb $0, 10(%rsi)
+    jne _start__unknown
+    incq %rbp
+    cmpq %r14, %rbp
+    jae _start__unknown
+    movq 152(%rsp,%rbp,8), %rsi
+    xorl %r12d, %r12d
+_start__digit:
+    movzbl 0(%rsi), %eax
+    testl %eax, %eax
+    je _start__number
+    subl $48, %eax
+    cmpl $9, %eax
+    ja _start__bad_number
+    cmpq $65536, %r12
+    ja _start__bad_number
+    imulq $10, %r12, %r12
+    addq %rax, %r12
+    incq %rsi
+    jmp _start__digit
+_start__number:
+    testq %r12, %r12
+    je _start__bad_number
+    cmpq $65536, %r12
+    ja _start__bad_number
+    jmp _start__next
+_start__one:
+    cmpb $110, 3(%rsi)
+    jne _start__unknown
+    cmpb $101, 4(%rsi)
+    jne _start__unknown
+    cmpb $45, 5(%rsi)
+    jne _start__unknown
+    cmpb $99, 6(%rsi)
+    jne _start__unknown
+    cmpb $97, 7(%rsi)
+    jne _start__unknown
+    cmpb $108, 8(%rsi)
+    jne _start__unknown
+    cmpb $108, 9(%rsi)
+    jne _start__unknown
+    cmpb $0, 10(%rsi)
+    jne _start__unknown
+    movl $1, %r15d
+    jmp _start__next
+_start__file:
+    testq %rbx, %rbx
+    jne _start__unknown
+    movq %rsi, %rbx
+_start__next:
+    incq %rbp
+    jmp _start__arg
+_start__parsed:
+    testq %rbx, %rbx
+    je _start__no_file
+    movq $-100, %rdi
+    movq %rbx, %rsi
+    xorl %edx, %edx
+    callq os_openat
+    testq %rax, %rax
+    js _start__no_open
+    movq %rax, %r14
+    movq %rax, %rdi
+    movq %rsp, %rsi
+    callq os_fstat
+    testq %rax, %rax
+    js _start__no_size
+    movq 48(%rsp), %rbp
+    xorl %edi, %edi
+    movl $1, %edx
+    xorl %r9d, %r9d
+    testq %rbp, %rbp
+    je _start__empty
+    movq %rbp, %rsi
+    movl $2, %r10d
+    movq %r14, %r8
+    jmp _start__map_input
+_start__empty:
+    movl $4096, %esi
+    movl $34, %r10d
+    movq $-1, %r8
+_start__map_input:
+    callq os_mmap
+    cmpq $-4096, %rax
+    ja _start__no_map
+    movq %rax, %rbx
+    movq %r12, %r13
+    shlq $30, %r13
+    xorl %edi, %edi
+    movq %r13, %rsi
+    addq $2097152, %rsi
+    movl $3, %edx
+    movl $16418, %r10d
+    movq $-1, %r8
+    xorl %r9d, %r9d
+    callq os_mmap
+    cmpq $-4096, %rax
+    ja _start__no_map
+    movq %rax, %r12
+    addq $2097151, %r12
+    movq %r12, %rdi
+    andq $2097151, %rdi
+    subq %rdi, %r12
+    movq %r12, %rdi
+    movq %r13, %rsi
+    movl $14, %edx
+    callq os_madvise
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    xorl %edx, %edx
+    xorl %ecx, %ecx
+    movq %r12, %r8
+    movq %r13, %r9
+    testq %r15, %r15
+    je _start__two
+    callq cl_check
+    jmp _start__answer
+_start__two:
+    callq cl_parse
+    testq %rax, %rax
+    je _start__parse_accept
+    cmpq $4, %rax
+    jne _start__answer
+    testq %rbp, %rbp
+    je _start__fold
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    addq $4095, %rsi
+    movq %rsi, %rdx
+    andq $4095, %rdx
+    subq %rdx, %rsi
+    movl $4, %edx
+    callq os_madvise
+    testq %rax, %rax
+    js _start__no_give_back
+_start__fold:
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    xorl %edx, %edx
+    xorl %ecx, %ecx
+    movq %r12, %r8
+    movq %r13, %r9
+    callq cl_fold
+_start__answer:
+    cmpq $3, %rax
+    ja _start__bad_code
+    movq %rax, %r14
+    leaq _start__verdict(%rip), %rsi
+    leaq 0(%rsi,%rax,8), %rsi
+    leaq 0(%rsi,%rax,8), %rsi
+    movl $1, %edi
+    movl $10, %edx
+    callq os_write
+    movq %r14, %rdi
+    callq os_exit
+_start__no_map:
+    leaq _start__why_no_map(%rip), %r14
+    movl $58, %r15d
+    jmp _start__die
+_start__bad_number:
+    leaq _start__why_bad_number(%rip), %r14
+    movl $44, %r15d
+    jmp _start__die
+_start__unknown:
+    leaq _start__why_unknown(%rip), %r14
+    movl $16, %r15d
+    jmp _start__die
+_start__no_file:
+    leaq _start__why_no_file(%rip), %r14
+    movl $13, %r15d
+    jmp _start__die
+_start__no_open:
+    leaq _start__why_no_open(%rip), %r14
+    movl $26, %r15d
+    jmp _start__die
+_start__no_size:
+    leaq _start__why_no_size(%rip), %r14
+    movl $38, %r15d
+    jmp _start__die
+_start__parse_accept:
+    leaq _start__why_parse_accept(%rip), %r14
+    movl $55, %r15d
+    jmp _start__die
+_start__no_give_back:
+    leaq _start__why_no_give_back(%rip), %r14
+    movl $34, %r15d
+    jmp _start__die
+_start__bad_code:
+    leaq _start__why_bad_code(%rip), %r14
+    movl $60, %r15d
+    jmp _start__die
+_start__die:
+    movl $2, %edi
+    leaq _start__leap(%rip), %rsi
+    movl $6, %edx
+    callq os_write
+    movl $2, %edi
+    movq %r14, %rsi
+    movq %r15, %rdx
+    callq os_write
+    movl $2, %edi
+    leaq _start__usage(%rip), %rsi
+    movl $46, %edx
+    callq os_write
+    movl $125, %edi
+    callq os_exit
+.size _start, .-_start
+
+# The texts of the lines the start code prints, one byte per line.
+.section .rodata
+# "leap: "
+_start__leap:
+    .byte 108
+    .byte 101
+    .byte 97
+    .byte 112
+    .byte 58
+    .byte 32
+# "cannot map memory (the input, or a work region this large)"
+_start__why_no_map:
+    .byte 99
+    .byte 97
+    .byte 110
+    .byte 110
+    .byte 111
+    .byte 116
+    .byte 32
+    .byte 109
+    .byte 97
+    .byte 112
+    .byte 32
+    .byte 109
+    .byte 101
+    .byte 109
+    .byte 111
+    .byte 114
+    .byte 121
+    .byte 32
+    .byte 40
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 105
+    .byte 110
+    .byte 112
+    .byte 117
+    .byte 116
+    .byte 44
+    .byte 32
+    .byte 111
+    .byte 114
+    .byte 32
+    .byte 97
+    .byte 32
+    .byte 119
+    .byte 111
+    .byte 114
+    .byte 107
+    .byte 32
+    .byte 114
+    .byte 101
+    .byte 103
+    .byte 105
+    .byte 111
+    .byte 110
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 105
+    .byte 115
+    .byte 32
+    .byte 108
+    .byte 97
+    .byte 114
+    .byte 103
+    .byte 101
+    .byte 41
+# "--work-gib takes a number of GiB, 1 to 65536"
+_start__why_bad_number:
+    .byte 45
+    .byte 45
+    .byte 119
+    .byte 111
+    .byte 114
+    .byte 107
+    .byte 45
+    .byte 103
+    .byte 105
+    .byte 98
+    .byte 32
+    .byte 116
+    .byte 97
+    .byte 107
+    .byte 101
+    .byte 115
+    .byte 32
+    .byte 97
+    .byte 32
+    .byte 110
+    .byte 117
+    .byte 109
+    .byte 98
+    .byte 101
+    .byte 114
+    .byte 32
+    .byte 111
+    .byte 102
+    .byte 32
+    .byte 71
+    .byte 105
+    .byte 66
+    .byte 44
+    .byte 32
+    .byte 49
+    .byte 32
+    .byte 116
+    .byte 111
+    .byte 32
+    .byte 54
+    .byte 53
+    .byte 53
+    .byte 51
+    .byte 54
+# "unknown argument"
+_start__why_unknown:
+    .byte 117
+    .byte 110
+    .byte 107
+    .byte 110
+    .byte 111
+    .byte 119
+    .byte 110
+    .byte 32
+    .byte 97
+    .byte 114
+    .byte 103
+    .byte 117
+    .byte 109
+    .byte 101
+    .byte 110
+    .byte 116
+# "no input file"
+_start__why_no_file:
+    .byte 110
+    .byte 111
+    .byte 32
+    .byte 105
+    .byte 110
+    .byte 112
+    .byte 117
+    .byte 116
+    .byte 32
+    .byte 102
+    .byte 105
+    .byte 108
+    .byte 101
+# "cannot open the input file"
+_start__why_no_open:
+    .byte 99
+    .byte 97
+    .byte 110
+    .byte 110
+    .byte 111
+    .byte 116
+    .byte 32
+    .byte 111
+    .byte 112
+    .byte 101
+    .byte 110
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 105
+    .byte 110
+    .byte 112
+    .byte 117
+    .byte 116
+    .byte 32
+    .byte 102
+    .byte 105
+    .byte 108
+    .byte 101
+# "cannot read the size of the input file"
+_start__why_no_size:
+    .byte 99
+    .byte 97
+    .byte 110
+    .byte 110
+    .byte 111
+    .byte 116
+    .byte 32
+    .byte 114
+    .byte 101
+    .byte 97
+    .byte 100
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 115
+    .byte 105
+    .byte 122
+    .byte 101
+    .byte 32
+    .byte 111
+    .byte 102
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 105
+    .byte 110
+    .byte 112
+    .byte 117
+    .byte 116
+    .byte 32
+    .byte 102
+    .byte 105
+    .byte 108
+    .byte 101
+# "cl_parse answered ACCEPT, which only cl_fold may answer"
+_start__why_parse_accept:
+    .byte 99
+    .byte 108
+    .byte 95
+    .byte 112
+    .byte 97
+    .byte 114
+    .byte 115
+    .byte 101
+    .byte 32
+    .byte 97
+    .byte 110
+    .byte 115
+    .byte 119
+    .byte 101
+    .byte 114
+    .byte 101
+    .byte 100
+    .byte 32
+    .byte 65
+    .byte 67
+    .byte 67
+    .byte 69
+    .byte 80
+    .byte 84
+    .byte 44
+    .byte 32
+    .byte 119
+    .byte 104
+    .byte 105
+    .byte 99
+    .byte 104
+    .byte 32
+    .byte 111
+    .byte 110
+    .byte 108
+    .byte 121
+    .byte 32
+    .byte 99
+    .byte 108
+    .byte 95
+    .byte 102
+    .byte 111
+    .byte 108
+    .byte 100
+    .byte 32
+    .byte 109
+    .byte 97
+    .byte 121
+    .byte 32
+    .byte 97
+    .byte 110
+    .byte 115
+    .byte 119
+    .byte 101
+    .byte 114
+# "cannot give the input's pages back"
+_start__why_no_give_back:
+    .byte 99
+    .byte 97
+    .byte 110
+    .byte 110
+    .byte 111
+    .byte 116
+    .byte 32
+    .byte 103
+    .byte 105
+    .byte 118
+    .byte 101
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 105
+    .byte 110
+    .byte 112
+    .byte 117
+    .byte 116
+    .byte 39
+    .byte 115
+    .byte 32
+    .byte 112
+    .byte 97
+    .byte 103
+    .byte 101
+    .byte 115
+    .byte 32
+    .byte 98
+    .byte 97
+    .byte 99
+    .byte 107
+# "the checker returned a code that is none of its four answers"
+_start__why_bad_code:
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 99
+    .byte 104
+    .byte 101
+    .byte 99
+    .byte 107
+    .byte 101
+    .byte 114
+    .byte 32
+    .byte 114
+    .byte 101
+    .byte 116
+    .byte 117
+    .byte 114
+    .byte 110
+    .byte 101
+    .byte 100
+    .byte 32
+    .byte 97
+    .byte 32
+    .byte 99
+    .byte 111
+    .byte 100
+    .byte 101
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 97
+    .byte 116
+    .byte 32
+    .byte 105
+    .byte 115
+    .byte 32
+    .byte 110
+    .byte 111
+    .byte 110
+    .byte 101
+    .byte 32
+    .byte 111
+    .byte 102
+    .byte 32
+    .byte 105
+    .byte 116
+    .byte 115
+    .byte 32
+    .byte 102
+    .byte 111
+    .byte 117
+    .byte 114
+    .byte 32
+    .byte 97
+    .byte 110
+    .byte 115
+    .byte 119
+    .byte 101
+    .byte 114
+    .byte 115
+# "\nusage: leap FILE [--work-gib N] [--one-call]\n"
+_start__usage:
+    .byte 10
+    .byte 117
+    .byte 115
+    .byte 97
+    .byte 103
+    .byte 101
+    .byte 58
+    .byte 32
+    .byte 108
+    .byte 101
+    .byte 97
+    .byte 112
+    .byte 32
+    .byte 70
+    .byte 73
+    .byte 76
+    .byte 69
+    .byte 32
+    .byte 91
+    .byte 45
+    .byte 45
+    .byte 119
+    .byte 111
+    .byte 114
+    .byte 107
+    .byte 45
+    .byte 103
+    .byte 105
+    .byte 98
+    .byte 32
+    .byte 78
+    .byte 93
+    .byte 32
+    .byte 91
+    .byte 45
+    .byte 45
+    .byte 111
+    .byte 110
+    .byte 101
+    .byte 45
+    .byte 99
+    .byte 97
+    .byte 108
+    .byte 108
+    .byte 93
+    .byte 10
+# The four answer lines, 16 bytes each: the start code prints the first 10 bytes of the line of the answer.
+_start__verdict:
+# "verdict 0\n" and 6 zero bytes
+    .byte 118
+    .byte 101
+    .byte 114
+    .byte 100
+    .byte 105
+    .byte 99
+    .byte 116
+    .byte 32
+    .byte 48
+    .byte 10
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+# "verdict 1\n" and 6 zero bytes
+    .byte 118
+    .byte 101
+    .byte 114
+    .byte 100
+    .byte 105
+    .byte 99
+    .byte 116
+    .byte 32
+    .byte 49
+    .byte 10
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+# "verdict 2\n" and 6 zero bytes
+    .byte 118
+    .byte 101
+    .byte 114
+    .byte 100
+    .byte 105
+    .byte 99
+    .byte 116
+    .byte 32
+    .byte 50
+    .byte 10
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+# "verdict 3\n" and 6 zero bytes
+    .byte 118
+    .byte 101
+    .byte 114
+    .byte 100
+    .byte 105
+    .byte 99
+    .byte 116
+    .byte 32
+    .byte 51
+    .byte 10
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
+    .byte 0
