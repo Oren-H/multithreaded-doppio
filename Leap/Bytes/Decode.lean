@@ -316,7 +316,9 @@ def prefixes (bs : List Nat) : Prefixes × List Nat :=
 
 /-- **The instruction at the front of the bytes `bs` and its length in bytes**, or `none` when the bytes do not
 start with an instruction of the table. The prefix `66` is read only before an operation that it makes 16 bits wide
-(before any other it is refused: no row of the table gives it a meaning there). -/
+(before any other it is refused: no row of the table gives it a meaning there). The length is the number of bytes
+the rows have taken; the last test says that it is at least one. No row fails it (each takes its opcode byte); it is
+written out so that the length is positive by the definition alone (`decode_pos`). -/
 def decode (bs : List Nat) : Option (Decoded × Nat) :=
   let (p, body) := prefixes bs
   let out := match body with
@@ -328,6 +330,22 @@ def decode (bs : List Nat) : Option (Decoded × Nat) :=
         | op :: rest => row0F p op rest
       else row p op rest
   out.bind fun (d, rest) =>
-    if p.opsize ∧ ¬ d.wide16 then none else some (d, bs.length - rest.length)
+    if p.opsize ∧ ¬ d.wide16 then none
+    else if rest.length < bs.length then some (d, bs.length - rest.length) else none
+
+/-- An instruction that `decode` reads takes at least one byte and no more than the bytes given. -/
+theorem decode_pos {bs : List Nat} {d : Decoded} {n : Nat} (h : decode bs = some (d, n)) : 0 < n ∧ n ≤ bs.length := by
+  unfold decode at h
+  simp only [Option.bind_eq_some_iff] at h
+  obtain ⟨⟨d', rest⟩, -, h⟩ := h
+  dsimp only at h
+  split at h
+  · exact nomatch h
+  · split at h
+    · rename_i hlt
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨-, rfl⟩ := h
+      omega
+    · exact nomatch h
 
 end Leap.Bytes
