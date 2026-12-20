@@ -1149,7 +1149,9 @@ theorem parsed_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFi
     tactic =>
     refine .done _ ?_
     refine @sys_call (host rest) image fs may E .openat _ _ _
-      ⟨fun _ => ⟨path, hc.storeInt hoff, hmay⟩, by simp (config := { zetaDelta := true }), path,
+      ⟨fun _ => ⟨path, hc.storeInt hoff, hmay⟩,
+        (show (18446744073709551516#64 : BitVec 64).toInt = -100 by decide),
+        by simp (config := { zetaDelta := true }), path,
         hc.storeInt hoff, ?_, ?_⟩
     · intro res hres
       refine ⟨(Start.code ++ rest).toExecutable.addrOf 92, retAddr_storeInt hf.cell _, ?_⟩

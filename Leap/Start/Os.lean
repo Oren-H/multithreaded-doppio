@@ -19,9 +19,9 @@ each is taken to do: the contract of the operating system that the theorem of `L
 * `kernel c t file k`: what the call `c` may do from the registers and the memory `t`: `k res mem file'` holds for
   every answer `res`, memory `mem` and open file `file'` that the kernel may leave. A call whose arguments are not
   the ones written below has no meaning here (`False`), so nothing can be proved of a program that makes it.
-  * `os_openat`: read-only, of the name `path` that is at `rsi` (`CStr`). It fails (a negative answer) or it
-    answers a descriptor (not negative) of a file whose bytes `b` are bytes that the file system gives that name
-    (`fs path b`); the state keeps them from then on.
+  * `os_openat`: read-only, of the name `path` that is at `rsi` (`CStr`), taken from the current directory (`rdi`
+    is -100, `AT_FDCWD`). It fails (a negative answer) or it answers a descriptor (not negative) of a file whose
+    bytes `b` are bytes that the file system gives that name (`fs path b`); the state keeps them from then on.
   * `os_fstat`, of the open descriptor: it fails, or it answers 0 and has written 144 bytes at the buffer, of
     which the eight at offset 48 are the file's length.
   * `os_mmap`, without a wanted address, at offset 0: it fails (an answer above `-4096`, unsigned), or it answers
@@ -111,7 +111,8 @@ def kernel (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (c : 
     (file : OpenFile) (k : BitVec 64 → DataMem → OpenFile → Prop) : Prop :=
   match c with
   | .openat =>
-    t.regs.rdx.toBitVec = 0#64 ∧ ∃ path : List UInt8, CStr t.dmem t.regs.rsi.toBitVec path ∧
+    t.regs.rdi.toBitVec.toInt = -100 ∧ t.regs.rdx.toBitVec = 0#64 ∧
+    ∃ path : List UInt8, CStr t.dmem t.regs.rsi.toBitVec path ∧
       (∀ res : BitVec 64, res.msb = true → k res t.dmem file) ∧
       (∀ (res : BitVec 64) (b : ByteArray), res.msb = false → b.size < 2 ^ 63 → fs path b →
         k res t.dmem (some (res, b)))
