@@ -86,8 +86,13 @@ The theorem assumes:
 | the program is the start code followed by the rest; the six routines' addresses are distinct, and Kraken has no instruction to run at any of them (`OsEntries`) | `Leap/Start/Os.lean` |
 | Kraken's step for the start code's own instructions; it does not check an access against a page's permissions | Kraken |
 
-No theorem shows that these assumptions can hold together, that is, a program, a placement and a state that meet
-all of them: unlike the checker's two statements, this theorem has no witness beside it.
+For `checker/bin/leap-asm` all of these but the first two and the last are theorems of `Leap/Binary/`, which
+carries `start_ends` to the bytes of the binary (`Leap.Machine.leap_asm_text`, `Leap/Binary/README.md`): the five
+parts of the binary are a placement of the start code followed by a rest (`asm_chain`); the six routines are, at
+the bytes, `movl $N, %eax`, `syscall` and `retq`, and running them is what `osCall` says (`asm_routines`,
+`routine_run`); their addresses are distinct and Kraken has no instruction to run there (`asm_entries`); and the
+entry state `StartState` follows from a state of the bytes, `AsmEntry` (`asm_start`). What is left there: the two
+statements of the export, the contract of the six system calls, the entry state at the bytes, and the processor.
 
 What the theorem says of the command line: the name the process hands to `os_openat` is FILE. The theorem is
 about the runs of a step with a monitor (`may`, `Leap/Start/Os.lean`): a call of `os_openat` with another name than

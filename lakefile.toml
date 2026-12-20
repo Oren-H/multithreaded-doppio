@@ -32,16 +32,22 @@ needs = ["asm", "allowedList", "startManifest", "startText"]
 name = "Challenge"
 
 # The theorems that are proved in this repository as Lean source, which Lean checks when it builds them:
-#   Leap.Sound      an ACCEPT means that the file holds no proof of False (from the statements of Challenge.lean);
-#   Leap.Bytes      the two written sections of the binary of record are the program the theorems are about;
-#   Leap.Start.Run  the start code in assembly: from the directive where the command line is read, every run of the
-#                   process ends at os_exit, with the status 0 only on an input that con-leche's pure checker accepts.
+#   Leap.Sound                an ACCEPT means that the file holds no proof of False (from the statements of
+#                             Challenge.lean);
+#   Leap.Bytes                the loaded sections of the two binaries are the programs the theorems are about, and
+#                             the data files are the files (their SHA-256, their program headers);
+#   Leap.Start.Whole          the start code in assembly: from the kernel's entry state every run of the process ends
+#                             at os_exit, with the status 0 only on an input that con-leche's pure checker accepts,
+#                             and the file it opens is the FILE of the command line;
+#   Leap.Binary.Leap          the statements of a call at the bytes of the binary of record;
+#   Leap.Binary.LeapAsmProof  the whole process of leap-asm at its bytes;
+#   Leap.Binary.LeapAsmWitness  a kernel's entry state of leap-asm exists, for every command line.
 # Their modules are among those of Leap; this target names the ones to build. It is not a default target: the
-# default build is the challenge alone. Leap/Start/Whole.lean, which states the reading of the command line without
-# a proof, is not under it.
+# default build is the challenge alone.
 [[lean_lib]]
 name = "Proved"
-roots = ["Leap.Sound", "Leap.Bytes", "Leap.Start.Run"]
+roots = ["Leap.Sound", "Leap.Bytes", "Leap.Start.Whole", "Leap.Binary.Leap", "Leap.Binary.LeapAsmProof",
+  "Leap.Binary.LeapAsmWitness"]
 
 [[input_dir]]
 name = "asm"

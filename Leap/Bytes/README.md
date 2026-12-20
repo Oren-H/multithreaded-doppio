@@ -78,6 +78,8 @@ processor time in all, half of it for each binary; the largest single file takes
 | `LeapAsm/Parts/`, `LeapAsm/Parts.lean` | one theorem per part of the three texts over `leap-asm`, and the parts put together. Written by `checker/maker/bytes_theorems.lean` | no: Lean checks them |
 | `LeapAsm/Os.lean` | the six routines of `os.s`: the offsets of their symbols and what the decoder reads there | |
 | `LeapAsm/Theorems.lean` | the theorems about `leap-asm` | |
+| `Sha256.lean`, `File.lean`, `FileSegment.lean`, `Binary/File*.lean`, `Binary/FileSha/`, `LeapAsm/File*.lean`, `LeapAsm/FileSha/` | the data files are the files: `FILE.md` | `Sha256.lean` and `File.lean`: yes (definitions) |
+| `Place.lean`, `PlaceRun.lean`, `PlaceImage.lean`, `PlaceTwo.lean`, `PlaceChain.lean` | the placement of a binary's parts as a placement of Kraken, its runs as runs of the machine that fetches from the bytes, and the image of its tables as a section in memory; used by `Leap/Binary/` | no |
 
 Under `checker/`: `maker/bytes_lean.py` (a binary to its data files; trusted, it copies bytes and addresses),
 `maker/BYTES-SHA256SUMS` (the sha256 of `leap-asm`, which the script asks of the file it reads; that of the binary
@@ -111,12 +113,17 @@ direction bit of an operation whose two operands are one register). In `.text` o
 
 ## What is not said
 
-- **The placement.** The theorems of `Challenge.lean` hold at every placement Kraken admits. That the binary's
-  placement is one of them (its instruction lengths, its two section addresses, its labels unique) is read off
-  `Holds` and `Kraken/Layout.lean`; no theorem here builds that placement.
-- **The file.** That the data files are the binary is checked by a script and a sha256, not by Lean.
+- **The placement** is no longer left open. The theorems of `Challenge.lean` hold at every placement Kraken
+  admits, and the files `Place*.lean` of this folder build the binary's own placement from `Holds`: `Place.lean`
+  (a part of a program over a section: its addresses, its labels, Kraken's step at one of its instructions),
+  `PlaceRun.lean` (a run of the program is a run of the machine that fetches from the bytes), `PlaceImage.lean`
+  (the image of the tables is the section in memory), `PlaceTwo.lean` (a checker: a code section and a table
+  section) and `PlaceChain.lean` (any number of parts, for `leap-asm`). `Leap/Binary/` uses them to state and prove
+  the theorems about the bytes. None of these files is trusted.
+- **The file.** That the data files are the binaries is a theorem: `FILE.md`.
 - **The harness** of the binary of record: its sections `.text` and `.rodata` (compiled C) are under no theorem.
   `leap-asm` has no such sections: its `.text` and `.rodata` are read here.
-- **The system calls** of `leap-asm`: the bytes of the six `syscall` are read, and what the operating system does
-  at each is outside Lean's model of the processor.
+- **The system calls** of `leap-asm`: the bytes of the six `syscall` are read here and given no meaning.
+  `Leap/Binary/Process.lean` gives them one, the contract of the operating system, for the theorem of the whole
+  process.
 - **The processor**: that it runs an instruction as Kraken's semantics says.
