@@ -1,6 +1,5 @@
 module
 
-public import Leap.Statement.PureChecker
 public import Kraken.X64.SysV
 public import Kraken.X64.OmniSemantics
 public import Kraken.X64.WP.Host
@@ -8,77 +7,59 @@ public import Kraken.X64.LabelSet
 public import Leap.Statement.Memory
 
 /-!
-# The statement of the checker on x86-64
+# What the statements are built from
 
-**The statement is `ConLecheX86.Check.V2.AcceptStatementOf`** (part B). Part A (namespace `ConLecheX86.Check`)
-holds the definitions it is built from and a base form of the statement, in which Kraken lets every memory access
-through. Part B (namespace `ConLecheX86.Check.V2`) uses part A's definitions by name and changes the step of the
-run, so that every access is checked against what the call hands over. This file holds definitions only.
+Definitions only, and only the ones that the theorems of `Challenge.lean` reach. The statements themselves are in
+`Leap/Statement/Strong.lean`. Three names are kept from earlier forms of the statement, because the export of the
+proofs carries them: the two namespaces `ConLecheX86.Check` (part A) and `ConLecheX86.Check.V2` (part B), and the
+name of this file (Lean derives the names of some bound variables from the module's name, and they are in the
+export).
 
-Read for it: Kraken's call and return under the System V convention (`Kraken/X64/SysV.lean`: `Call`, `Ret`,
-`SavedRegs`; `Kraken/X64/Stack.lean`), its run (`Kraken/X64/OmniSemantics.lean`: `step1`;
+Read with it: Kraken's call and return under the System V convention (`Kraken/X64/SysV.lean`: `Call`, `Ret`,
+`SavedRegs`; `Kraken/X64/Stack.lean`), its run (`Kraken/X64/OmniSemantics.lean`: `Executable.step`;
 `Kraken/OmniSemantics.lean`: `Eventually`), its host program (`Kraken/X64/WP/Host.lean`), and the heap layer
 (`Leap/Statement/Memory.lean`).
 
-## Part A: the base form
+## Part A: the text
 
-* the CLAIM of a return code is `ClaimAcc`: `c = ACCEPT → PureAccepts a.b`
-  (con-leche's parser reads the input and its pure checker `checkDeclsPure` accepts the records at some pin list and
-  some prelude, `PureChecker.lean`); any other answer claims nothing;
+* the answer code `ACCEPT`, the bytes of a buffer (`bytesOf`), a buffer that does not wrap (`SliceOk`);
 * the object is the written TEXT as the reader reads it into Kraken: the directives of its `.text` (`code`) and
-  of its `.rodata` (`ro`), each a fragment of a host program, AT EVERY PLACEMENT Kraken admits (every host program
-  that holds the two fragments, every well-formed layout of it: `∀ [Host]`). The statement has no branch in which
-  a run stops anywhere else: every run returns;
+  of its `.rodata` (`ro`), each a fragment of a host program (`Code`), AT EVERY PLACEMENT Kraken admits (every host
+  program that holds the two fragments, every well-formed layout of it: `∀ [Host]`);
 * the text is CLOSED (`ClosedText`): every label it uses is one of its own labels, its entry `cl_check` is a
   label of its `.text`, and its `.rodata` holds no instruction. Kraken's instruction syntax has no system-call
   instruction and its semantics no hook or external function, so a text holds none;
-* the call (`CheckBody`): Kraken's System V call (`SysV.Call`: the return cell at `rsp`, `rsp + 8` a multiple of
-  16, the direction flag clear) with the stack room `STACK_ROOM` (0) and the memory `callPre ∗ R`
-  (the input and the pin data readable with their bytes, the work region owned and zero, the read-only image of the
-  text's data, any frame `R`), and the arguments in `rdi, rsi, rdx, rcx, r8, r9` (`CallIn`);
-* the return (`ReturnedWith`): the run reaches the return address with Kraken's System V return (`SysV.Ret`: `rsp`
-  back up by 8, the direction flag clear, `rbx rbp r12 r13 r14 r15` as at the call, the memory `callPost ∗ R`: the
-  input, the pin data and the image with the same bytes, the work region with any bytes, the frame `R` untouched),
-  `rax` one of the four codes and the claim of `rax`; on every path
-  (`Eventually`: every choice the semantics leaves open is quantified);
-* the first-return form (`CheckStatementGFirst`): the same at the FIRST time the run is back at the return address
-  with `rsp` as after a `ret`, for every call whose return address is outside the written `.text`
-  (`ReturnOutside`); and the 64-bit premise.
+* the read-only image of the text's data in memory (`textImage`), and a return address outside the written
+  `.text` (`ReturnOutside`);
+* the first time a run meets a condition (`FirstReach`), and being back at the return address (`BackAt`).
 
 ## Part B: every access checked
 
 **Why.** Kraken's memory has no page permissions. Every load and store emits an access request
 (`require_read_access`, `require_write_access`; every instruction a `require_exec_access` for its own bytes,
 `Kraken/Effects.lean` `require_access`, `Kraken/X64/Semantics.lean` `Instr.interp`), and Kraken's `Effects.All` lets
-all of them through unchecked (`Kraken/OmniSemantics.lean`). So under part A's form a text that writes a byte of
-the input, of the pin data, of its own `.rodata` or of a read-only page of the caller, and puts the old byte back,
-meets the statement; the real binary faults there.
+all of them through unchecked (`Kraken/OmniSemantics.lean`). So under Kraken's own step a text that writes a byte
+of the input, of its own `.rodata` or of a read-only page of the caller, and puts the old byte back, would meet a
+statement about its run; the real binary faults there.
 
-**The checked step.** The run's step is `step1P Rd Wr Ex`: Kraken's step (`Executable.step`, the same function
-as part A's `step1`) with every access request checked:
-* every WRITE span lies in what the caller hands over as writable (`WriteSet`): the work region
-  `[work, work + wlen)` and the stack room with the return cell `[rsp - STACK_ROOM, rsp + 8)` of the call;
-* every READ span lies in `ReadSet`: the writable part, the input `[inp, inp + |b|)`, the pin data
-  `[pins, pins + |pb|)` and the image of the text's own data directives (`textImage`'s bytes);
-* every instruction executed lies in the written `.text` (`ExecIn`: its span `[pc, pc + size)` inside the
-  `.text` fragment of the placement).
+**The checked step.** The run's step is `step1P Rd Wr Ex`: Kraken's step (`Executable.step`, the function of
+Kraken's `step1`) with every access request checked: every READ span lies in `Rd`, every WRITE span in `Wr`, and
+every instruction executed lies in `Ex`. The statements (`Strong.lean`) give the three sets of a call: the work
+region and the return cell are writable; these, the input and the image of the text's own data directives
+(`ImageSet`, `textImage`'s bytes) are readable; an instruction's span lies inside the `.text` fragment of the
+placement (`ExecIn`).
 
 Three more clauses:
 * the processor (section B3, `formsNamed` on the text): a closed text has no form that needs a processor feature
   beyond x86-64 itself, no upper vector register, no floating-point form and no alignment directive in code; the
-  statement has no processor premise;
-* a premise of the call: the writable part is apart from the text's instruction bytes (`CodeApart`);
-* at the return, the set of mapped data addresses is kept (`V2.KeptAtReturn`).
-
-Everything else (premises, the rest of the return, claim, both forms, the rest of the closed-text clause) is
-part A's, by name.
+  statements have no processor premise;
+* the text's instruction bytes as a set of addresses (`CodeSet`), from which the statements keep the writable part
+  apart;
+* at the return, the set of mapped data addresses is kept (`KeptAtReturn`).
 
 A read outside Kraken's data memory needs no clause: it is `nonmem_load`, which no run passes (`Effects.All` and
-`AllP` are `False` there). The same for a division fault, `divide_error`.
-Execution reaching data is `unimplemented` (no successor) in both.
-
-The closed statement of a pinned text is `V2.AcceptStatementOf` at the reader's `code` and `rodata` of that text,
-a `Prop` with no parameter left (`AtAsm.lean`).
+`AllP` are `False` there). The same for a division fault, `divide_error`. Execution reaching data is
+`unimplemented` (no successor) in both.
 -/
 
 @[expose] public section
@@ -89,34 +70,17 @@ open Kraken (Labels WellFormedLayout)
 open Kraken.X64.SysV Kraken.X64.Stack
 open X86WP.Heap
 
-/-! ## A1. The answer codes, the arguments, the bytes -/
+/-! ## A1. The answer code, the bytes -/
 
-/-- The verdict codes of the interface (con-leche's exit codes). -/
+/-- The code of an ACCEPT. The codes of the interface are con-leche's exit codes: 0 ACCEPT, 1 REJECT, 2 DECLINE,
+3 NO_CLAIM. The statements name this one only: no theorem says what another answer means. -/
 def ACCEPT : BitVec 64 := 0#64
-def REJECT : BitVec 64 := 1#64
-def DECLINE : BitVec 64 := 2#64
-def NO_CLAIM : BitVec 64 := 3#64
-
-/-- **What the caller hands over**: the input `b` at `inp`, the pin data `pb` at `pins`,
-the work region of `wlen` bytes at `work`. -/
-structure CallArgs where
-  inp : BitVec 64
-  b : ByteArray
-  pins : BitVec 64
-  pb : ByteArray
-  work : BitVec 64
-  wlen : Nat
 
 /-- The bytes of a `ByteArray` as the heap layer's bytes. -/
 def bytesOf (b : ByteArray) : List (BitVec 8) := b.data.toList.map (·.toBitVec)
 
 /-- A buffer that does not wrap past the top of the address space. -/
 def SliceOk (p : BitVec 64) (n : Nat) : Prop := p.toNat + n ≤ 2 ^ 64
-
-/-- **What a return code claims**: an ACCEPT, that con-leche's pure checker
-accepts the input (`PureAccepts a.b`); any other code, nothing. -/
-def ClaimAcc (a : CallArgs) (c : BitVec 64) : Prop :=
-  c = ACCEPT → PureAccepts a.b
 
 /-! ## A2. The text, its placement, its closure -/
 
@@ -147,10 +111,11 @@ def minSize : Directive → Nat
 (a jump, a call, an address, a data word) is a label of the text itself, and no label is defined twice; its
 `.rodata` holds data only (labels, data words, byte arrays: no instruction; its `.text` may hold data directives
 too, and `textImage` gives their bytes as well); it is small enough to be placed
-(at most 2^40 bytes when every instruction takes one byte). The last two make the premises of the statement
-satisfiable at every closed text (the witness `ConLecheX86.Check.acceptPremises_witness_v2`): Kraken's layouts
-require distinct labels and a program below 2^64 bytes, so a text with a label defined twice would have no
-placement at all and would meet the statement without saying anything. Decided on a concrete text (`decide`). -/
+(at most 2^40 bytes when every instruction takes one byte). The last two make the premises of the statements
+satisfiable at every closed text (the witnesses `premises_witness_strong` and `pairPremises_witness_strong` of
+`Challenge.lean`): Kraken's layouts require distinct labels and a program below 2^64 bytes, so a text with a label
+defined twice would have no placement at all and would meet a statement without saying anything. Every clause is
+decidable on a concrete text. -/
 structure ClosedText (code ro : Program) : Prop where
   /-- The entry is a label of the `.text`. -/
   entryLabel : ENTRY ∈ Kraken.Program.labels code
@@ -162,18 +127,6 @@ structure ClosedText (code ro : Program) : Prop where
   roData : ∀ d ∈ ro, isInstrDir d = false
   /-- The text fits in 2^40 bytes at one byte per instruction. -/
   textSmall : ((code ++ ro).map minSize).sum ≤ 2 ^ 40
-
-instance (code ro : Program) : Decidable (ClosedText code ro) :=
-  if h₁ : ENTRY ∈ Kraken.Program.labels code then
-    if h₂ : ∀ l ∈ Program.usedLabels (code ++ ro), l ∈ Kraken.Program.labels (code ++ ro) then
-      if h₃ : (Kraken.Program.labels (code ++ ro)).Nodup then
-        if h₄ : ∀ d ∈ ro, isInstrDir d = false then
-          if h₅ : ((code ++ ro).map minSize).sum ≤ 2 ^ 40 then isTrue ⟨h₁, h₂, h₃, h₄, h₅⟩
-          else isFalse fun h => h₅ h.textSmall
-        else isFalse fun h => h₄ h.roData
-      else isFalse fun h => h₃ h.labelsNodup
-    else isFalse fun h => h₂ h.labelsClosed
-  else isFalse fun h => h₁ h.entryLabel
 
 /-- **The bytes a data directive puts in memory at the address `a`** (what the assembler and the loader make of
 it): a byte array its bytes; a data word of `n` bytes its value, little-endian; anything else (a label,
@@ -202,68 +155,7 @@ def InText [Host] (code : Program) (k0 : Nat) (a : Int64) : Prop :=
 /-- **The return address is not an address of the written `.text`.** -/
 def ReturnOutside [Host] (code : Program) (k0 : Nat) (ra : Int64) : Prop := ¬ InText code k0 ra
 
-/-! ## A3. The call and the return -/
-
-/-- **The call's registers**: `rdi, rsi, rdx, rcx, r8, r9` are the six
-arguments of `cl_check`; no buffer wraps past the top of the address space; the stack room does not wrap below 0. -/
-def CallIn (a : CallArgs) (t : MachineData) : Prop :=
-  t.regs.rdi.toBitVec = a.inp ∧ t.regs.rsi.toNat = a.b.size ∧
-  t.regs.rdx.toBitVec = a.pins ∧ t.regs.rcx.toNat = a.pb.size ∧
-  t.regs.r8.toBitVec = a.work ∧ t.regs.r9.toNat = a.wlen ∧
-  SliceOk a.inp a.b.size ∧ SliceOk a.pins a.pb.size ∧ SliceOk a.work a.wlen ∧
-  STACK_ROOM ≤ t.regs.rsp.toNat
-
-/-- **The memory handed over at the call** besides the return cell and the stack room:
-the input and the pin data readable with the bytes `b` and `pb` (read-only cells: the return gives them
-back with the same bytes); the work region owned and holding zero bytes; the text's read-only image. Separating
-conjunction keeps the work region apart from the rest; two read-only parts may share bytes only where they
-agree. -/
-def callPre [Host] (code ro : Program) (k0 k1 : Nat) (a : CallArgs) : SepProp :=
-  pointsToBytesRO a.inp (bytesOf a.b) ∗
-  pointsToBytesRO a.pins (bytesOf a.pb) ∗
-  pointsToBytes a.work (List.replicate a.wlen 0#8) ∗
-  textImage code ro k0 k1
-
-/-- **The memory handed back at the return**: the input and the pin data
-with their bytes unchanged, the work region (any contents now), the image unchanged. -/
-def callPost [Host] (code ro : Program) (k0 k1 : Nat) (a : CallArgs) : SepProp :=
-  pointsToBytesRO a.inp (bytesOf a.b) ∗
-  pointsToBytesRO a.pins (bytesOf a.pb) ∗
-  memRegion a.work a.wlen ∗
-  textImage code ro k0 k1
-
-/-- **A state of the run that has returned with the claim `Claim`**: `pc` is the return address `ra`; Kraken's
-System V return holds
-(`rsp` up by 8, the direction flag clear, `rbx rbp r12..r15` kept, and the memory: the return cell and the stack
-room owned, `callPost` and the untouched frame `R`); `rax` is one of the four codes and `Claim a`
-holds of it. -/
-def ReturnedWith [Host] (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) (k0 k1 : Nat) (a : CallArgs)
-    (R : SepProp) (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
-  st.pc = ra ∧
-  Ret STACK_ROOM (Satisfies (callPost code ro k0 k1 a ∗ R)) ra t st.data ∧
-  st.data.regs.rax.toNat < 4 ∧ Claim a st.data.regs.rax.toBitVec
-
-/-- **The premises of a call**: for every placement of the text (every host program with the `.text` fragment at
-`k0` and the `.rodata`
-fragment at `k1`, every well-formed layout of it), every call arguments `a`, frame `R`, return address `ra` and
-entry state `t` that Kraken's System V call admits with the memory `callPre ∗ R` and the arguments `CallIn`,
-satisfy `Concl`. -/
-def CheckBody (Concl : ∀ [Host], Nat → Nat → CallArgs → SepProp → Int64 → MachineData → Prop)
-    (code ro : Program) : Prop :=
-  ∀ [Host] (k0 k1 : Nat), Code code k0 → Code ro k1 →
-    ∀ (a : CallArgs) (R : SepProp) (ra : Int64) (t : MachineData),
-      Call STACK_ROOM (Satisfies (callPre code ro k0 k1 a ∗ R)) ra t → CallIn a t →
-      Concl k0 k1 a R ra t
-
-/-- **The conclusion at one call**: every run from the entry `cl_check` reaches a state
-that has returned with the claim (`Eventually`: on every path, every value the semantics leaves open). -/
-def CheckConcl (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) [Host] (k0 k1 : Nat) (a : CallArgs)
-    (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
-  Eventually (step1 Host.exe) (ReturnedWith Claim code ro k0 k1 a R ra t) ⟨t, Kraken.Labels.label! ENTRY⟩
-
-/-- **The statement form**: on a 64-bit platform, every call has the conclusion. -/
-def CheckStatementG (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) : Prop :=
-  System.Platform.numBits = 64 → CheckBody (CheckConcl Claim code ro) code ro
+/-! ## A3. The first time a run meets a condition -/
 
 /-- **The run reaches `post` at the first state that meets `stop`** (Kraken's `Eventually` with a stop: on every
 path, every value the semantics leaves open, the run reaches a state that meets `stop`, no earlier state meets
@@ -278,32 +170,6 @@ inductive FirstReach (trans : MachineState → (MachineState → Prop) → Prop)
 as after a `ret` of the call made at `t`. -/
 def BackAt (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
   st.pc = ra ∧ st.data.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8
-
-/-- **The conclusion at one call, at the FIRST return**: for a return address outside
-the written `.text`, the first state that is back at the return address has returned with the claim. -/
-def CheckConclFirst (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) [Host] (k0 k1 : Nat) (a : CallArgs)
-    (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
-  ReturnOutside code k0 ra →
-    FirstReach (step1 Host.exe) (BackAt ra t) (ReturnedWith Claim code ro k0 k1 a R ra t)
-      ⟨t, Kraken.Labels.label! ENTRY⟩
-
-/-- **The statement form at the FIRST return.** -/
-def CheckStatementGFirst (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) : Prop :=
-  System.Platform.numBits = 64 → CheckBody (CheckConclFirst Claim code ro) code ro
-
-/-! ## A4. The base form of the statement -/
-
-/-- **The base form of the statement, for a written text**: the text is
-closed (`ClosedText`), `CheckStatementG ClaimAcc` holds at it (on a 64-bit platform, at every placement, every call
-as Kraken's System V call and `callPre`/`CallIn` say returns on every path, keeps `rbx rbp r12..r15`, `rsp`, the
-direction flag, gives back the input, the pin data and the image
-unchanged, the work region and the stack room with any bytes and every other byte untouched, answers one of the
-four codes, and an ACCEPT means `PureAccepts` of the input), and `CheckStatementGFirst ClaimAcc` holds at it (the
-same at the FIRST return, for every call whose return address is outside the written `.text`). -/
-def AcceptStatementOf (code ro : Program) : Prop :=
-  ClosedText code ro ∧
-  CheckStatementG ClaimAcc code ro ∧
-  CheckStatementGFirst ClaimAcc code ro
 
 end ConLecheX86.Check
 
@@ -341,17 +207,13 @@ def AllP (Rd Wr : Nat → Prop) (Ex : Std.Rco Int64 → Prop) (post : MachineSta
   | .require_write_access r cont => SpanIn Wr r ∧ AllP Rd Wr Ex post (cont ())
   | .require_exec_access p cont => Ex p ∧ AllP Rd Wr Ex post (cont ())
 
-/-- **The checked step**: Kraken's step (the function of part A's `step1`), its access requests checked. -/
+/-- **The checked step**: Kraken's step (`Executable.step`, the function of Kraken's `step1`), its access requests
+checked. -/
 def step1P (Rd Wr : Nat → Prop) (Ex : Std.Rco Int64 → Prop) (e : Executable) (s : MachineState)
     (post : MachineState → Prop) : Prop :=
   AllP Rd Wr Ex post (Executable.step e s .done)
 
-/-! ## B2. What the caller hands over -/
-
-/-- **Writable**: the work region and the stack room with the return cell. -/
-def WriteSet (a : CallArgs) (t : MachineData) (x : Nat) : Prop :=
-  InBlock a.work a.wlen x ∨
-  InBlock (t.regs.rsp.toBitVec - BitVec.ofNat 64 STACK_ROOM) (STACK_ROOM + 8) x
+/-! ## B2. The addresses of the text -/
 
 /-- The bytes of the image of the data directives `ds`, the `i`-th of them at `addr i` (`imageFrom`'s cells). -/
 def ImageAt [Labels] (addr : Nat → Int64) (ds : List Directive) (x : Nat) : Prop :=
@@ -360,10 +222,6 @@ def ImageAt [Labels] (addr : Nat → Int64) (ds : List Directive) (x : Nat) : Pr
 /-- The bytes of the text's read-only image (`textImage`'s cells). -/
 def ImageSet [Host] (code ro : Program) (k0 k1 : Nat) (x : Nat) : Prop :=
   ImageAt (fun i => Host.addrOf (k0 + i)) code x ∨ ImageAt (fun i => Host.addrOf (k1 + i)) ro x
-
-/-- **Readable**: the writable part, the input, the pin data, the text's image. -/
-def ReadSet [Host] (code ro : Program) (k0 k1 : Nat) (a : CallArgs) (t : MachineData) (x : Nat) : Prop :=
-  WriteSet a t x ∨ InBlock a.inp a.b.size x ∨ InBlock a.pins a.pb.size x ∨ ImageSet code ro k0 k1 x
 
 /-- **Executable**: an instruction's span `[pc, pc + size)` lies in the
 `.text` fragment at `k0` of the placement. -/
@@ -375,21 +233,6 @@ def ExecIn [Host] (code : Program) (k0 : Nat) (p : Std.Rco Int64) : Prop :=
 the bytes of the `.text` fragment, as addresses modulo 2^64 (as `InBlock` places every block). -/
 def CodeSet [Host] (code : Program) (k0 : Nat) (x : Nat) : Prop :=
   InBlock (Host.addrOf k0).toBitVec (Host.exe.sizeBefore (k0 + code.length) - Host.exe.sizeBefore k0) x
-
-/-- **The writable part and the text's instruction bytes are apart**: no address of `WriteSet` is an address of
-`CodeSet`. Kraken fetches every instruction
-from the directive list, never from the data memory, so a write over the text's bytes would change what the
-processor runs and nothing that Kraken runs. Both sets are taken modulo 2^64, so no overlap hides behind a wrap.
-The text's DATA image needs no such premise: its cells are in `callPre`, apart from the work region by the
-separating conjunction and from the return cell by Kraken's `Call`. A READ of the text's bytes needs none: where a
-read-only block of `callPre` holds a byte, the processor reads that byte. -/
-def CodeApart [Host] (code : Program) (k0 : Nat) (a : CallArgs) (t : MachineData) : Prop :=
-  ∀ x : Nat, WriteSet a t x → ¬ CodeSet code k0 x
-
-/-- The run of a call, its accesses checked against what the call hands over. -/
-abbrev callStep [Host] (code ro : Program) (k0 k1 : Nat) (a : CallArgs) (t : MachineData) :
-    MachineState → (MachineState → Prop) → Prop :=
-  step1P (ReadSet code ro k0 k1 a t) (WriteSet a t) (ExecIn code k0) Host.exe
 
 /-! ## B3. The processor -/
 
@@ -736,22 +579,7 @@ structure ClosedText (code ro : Program) : Prop where
   base : ConLecheX86.Check.ClosedText code ro
   formsNamed : formsNamedB code = true
 
-instance (code ro : Program) : Decidable (ClosedText code ro) :=
-  if h₁ : ConLecheX86.Check.ClosedText code ro then
-    if h₂ : formsNamedB code = true then isTrue ⟨h₁, h₂⟩ else isFalse fun h => h₂ h.formsNamed
-  else isFalse fun h => h₁ h.base
-
-/-- **The premises of a call (part B)**: part A's `CheckBody` with part A's `CallIn`, and the writable part apart
-from the text's instruction bytes (`CodeApart`). -/
-def CheckBody (Concl : ∀ [Host], Nat → Nat → CallArgs → SepProp → Int64 → MachineData → Prop)
-    (code ro : Program) : Prop :=
-  ∀ [Host] (k0 k1 : Nat), Code code k0 → Code ro k1 →
-    ∀ (a : CallArgs) (R : SepProp) (ra : Int64) (t : MachineData),
-      Call STACK_ROOM (Satisfies (callPre code ro k0 k1 a ∗ R)) ra t → ConLecheX86.Check.CallIn a t →
-      CodeApart code k0 a t →
-      Concl k0 k1 a R ra t
-
-/-! ## B4. The statement (part A's, with the checked step, the processor and the mapped addresses kept) -/
+/-! ## B4. What a return keeps, and the two entries of the two-call form -/
 
 /-- **The machine state a return keeps**: the set of mapped data addresses: no byte became mapped or unmapped.
 It holds at the end of every checked run
@@ -760,46 +588,13 @@ it is stated so that a later semantics that maps or unmaps memory cannot go unno
 def KeptAtReturn (t s : MachineData) : Prop :=
   ∀ x : BitVec 64, x ∈ s.dmem ↔ x ∈ t.dmem
 
-/-- **A state of the run that has returned with the claim `Claim` (part B)**: part A's `ReturnedWith` with
-`KeptAtReturn`. -/
-def ReturnedWith [Host] (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) (k0 k1 : Nat) (a : CallArgs)
-    (R : SepProp) (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
-  st.pc = ra ∧
-  Ret STACK_ROOM (Satisfies (callPost code ro k0 k1 a ∗ R)) ra t st.data ∧
-  V2.KeptAtReturn t st.data ∧
-  st.data.regs.rax.toNat < 4 ∧ Claim a st.data.regs.rax.toBitVec
+/-- The first entry's label of the two-call form (`cl_parse`). -/
+def PARSE_ENTRY : Kraken.Label := "cl_parse"
 
-/-- **The conclusion at one call** (part A's `CheckConcl`, the run's step checked, part B's return). -/
-def CheckConcl (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) [Host] (k0 k1 : Nat) (a : CallArgs)
-    (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
-  Eventually (callStep code ro k0 k1 a t) (V2.ReturnedWith Claim code ro k0 k1 a R ra t)
-    ⟨t, Kraken.Labels.label! ENTRY⟩
+/-- The second entry's label of the two-call form (`cl_fold`). -/
+def FOLD_ENTRY : Kraken.Label := "cl_fold"
 
-/-- **The statement form** (part A's `CheckStatementG`, the run's step checked). -/
-def CheckStatementG (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) : Prop :=
-  System.Platform.numBits = 64 → CheckBody (CheckConcl Claim code ro) code ro
-
-/-- **The conclusion at one call, at the FIRST return** (part A's `CheckConclFirst`, the run's step checked, part
-B's return). -/
-def CheckConclFirst (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) [Host] (k0 k1 : Nat) (a : CallArgs)
-    (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
-  ReturnOutside code k0 ra →
-    FirstReach (callStep code ro k0 k1 a t) (BackAt ra t) (V2.ReturnedWith Claim code ro k0 k1 a R ra t)
-      ⟨t, Kraken.Labels.label! ENTRY⟩
-
-/-- **The statement form at the FIRST return** (part A's `CheckStatementGFirst`, the run's step checked). -/
-def CheckStatementGFirst (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) : Prop :=
-  System.Platform.numBits = 64 → CheckBody (CheckConclFirst Claim code ro) code ro
-
-/-- **THE STATEMENT, for a written text**: part A's `AcceptStatementOf` with every access of
-the run checked (writes only into the work region and the stack room with the return cell; reads only there, in
-the input, the pin data and the text's image; execution only in the written `.text`), no form that needs a
-processor feature beyond x86-64 itself (`formsNamed`; no processor premise), and the set of mapped data
-addresses kept at the return. The closed statement of a
-pinned text is this at the reader's `code` and `rodata` of that text (`AcceptF2`). -/
-def AcceptStatementOf (code ro : Program) : Prop :=
-  V2.ClosedText code ro ∧
-  CheckStatementG ClaimAcc code ro ∧
-  CheckStatementGFirst ClaimAcc code ro
+/-- `cl_parse`'s answer "the region now holds a finished parse" (the layout table's `ANS_PARSED`). Not a verdict. -/
+def PARSED : BitVec 64 := 4#64
 
 end ConLecheX86.Check.V2

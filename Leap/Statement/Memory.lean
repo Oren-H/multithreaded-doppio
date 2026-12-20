@@ -5,7 +5,7 @@ public import Kraken.Mem
 /-!
 # The memory predicates of the statements
 
-The statements (`Leap/Statement/OneCall.lean`, `ConLecheX86.Check.V2.AcceptStatementOf`) say what
+The statements (`Leap/Statement/Strong.lean`) say what
 memory looks like at the call and at the return with these definitions: partial byte heaps, separation-logic
 assertions over them, the points-to of byte lists, the owned region, and `SepProp.Satisfies`, the one link to
 Kraken's memory. They are a module of their own (namespace `X86WP.Heap`) that imports Kraken only, so that the

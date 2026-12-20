@@ -97,7 +97,7 @@ Lean 4.36.0, 2026-12-18, `./check.sh` on the compressed export, from nothing:
 | Step | Time | Note |
 |---|---:|---|
 | check the sha256 of the compressed file, unpack it, check the sha256 of the export | under 1 min | |
-| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | <<being measured>> | 258 build jobs |
+| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | <<being measured>> | 226 build jobs |
 | `lake comparator`: the Lean kernel over the 207,716 declarations of the export | <<being measured>> | one thread |
 
 `lake comparator` as a whole: <<being measured>>, ending with `Your solution is okay!`; then `PROVED 6 of 6`.

@@ -53,9 +53,9 @@ finds, for each of the six, a theorem of the same name and the same type in the 
 no axiom but `propext`, `Quot.sound` and `Classical.choice`, and the Lean kernel accepts every declaration of the
 export (`VERIFY.md`).
 
-In the names, `ConLecheX86` stands for this checker, `Version5` for this version of its assembly, `Text` for an
-assembly program, `V2` for the base form of the statement (the caller hands over the pin data) and `Strong` for
-the form the theorems use, which is built on it.
+In the names, `ConLecheX86` stands for this checker, `Version5` for this version of its assembly and `Text` for an
+assembly program. `Strong` and `V2` are names kept from earlier forms of the statement, because the export of the
+proofs carries them: `Strong` holds the statements the theorems use, `V2` some of the definitions they are built from.
 
 ## Limits
 
@@ -81,7 +81,7 @@ the form the theorems use, which is built on it.
 | `VERIFY.md`, `check.sh`, `proof/` | how to check the proofs: the description, the script that runs the check, and under `proof/` the `SHA256SUMS` of the export of the proofs (the file itself is too large for a git repository) and the configuration of `lake comparator` |
 | `checker/` | the program: `asm/` (the 383 assembly files and their `MANIFEST`), `harness/` (the C harness and the link script), `maker/` (the tool that assembles and links, with the layout table), `bin/` (the binary of record `leap`, an ELF file for Linux x86-64, with its sha256 and its make record), `build.sh` and `remake.sh` |
 | `Makefile` | `make` builds `./leap` from `checker/asm/` and `checker/harness/` |
-| `Leap/` | the Lean files of the statements: `Statement/` (`OneCall.lean` and `TwoCalls.lean`, the base form of the statement of a call and of the two calls; `Strong.lean`, the form the theorems use; `OwnAnd.lean`, what an ACCEPT means; `AtAsm.lean`, the statement at this checker's assembly; `PureChecker.lean`, con-leche's pure checker as the statements name it; `Memory.lean`, the memory predicates), `Asm.lean` and `AsmPinData.lean` (the assembly as Lean reads it) and `AsmReader/` (the reader, with the list of allowed instructions) |
+| `Leap/` | the Lean files of the statements: `Statement/` (`Strong.lean`, the statements of a call and of the two calls; `OneCall.lean`, the definitions they are built from: the text, its closure, its image in memory, the checked step, the processor; `OwnAnd.lean`, what an ACCEPT means; `AtAsm.lean`, the statements at this checker's assembly; `Memory.lean`, the memory predicates; together 1,161 lines, and no definition that the six theorems do not reach), `Asm.lean` and `AsmPinData.lean` (the assembly as Lean reads it) and `AsmReader/` (the reader, with the list of allowed instructions) |
 | `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | the Lake project of the statements: Lean 4.36.0; Kraken at `5d7685b8` and con-leche at `0cc8c865`, fetched by Lake |
 | `THIRD-PARTY-NOTICES.md`, `LICENSES/` | the public projects whose declarations the export holds, and their licences |
 

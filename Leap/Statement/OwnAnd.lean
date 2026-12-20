@@ -1,6 +1,10 @@
 module
 
-public import Leap.Statement.PureChecker
+public import ConLeche.Kernel.CheckDecl
+public import ConLeche.Frontend.ExportC
+public import ConLeche.Frontend.Prelude
+public import ConLeche.Frontend.Prepare
+public import ConLeche.Kernel.NatOpPins
 public import ConLeche.Kernel.Basis
 
 /-!
@@ -11,6 +15,13 @@ con-leche's `And` pin test (`ConLeche.andPinOk`: a record that declares `And`, `
 the toolchain's `And` block fails it; con-leche's program makes this test before each record,
 `ConLeche.Cached.declStep`, and con-leche's pure fold `checkDeclsPure` does not); and con-leche's pure fold, in
 verified mode, accepts the prepared records at con-leche's OWN pin list `natOpPinSets`. DEFINITIONS ONLY.
+
+This module imports only con-leche, at the commit pinned in `lakefile.toml`, and names its functions by their own
+names: the parse `ConLeche.Frontend.parseChunks`, the preparation `ConLeche.Frontend.preparePrelude`, the built-in
+prelude `ConLeche.Frontend.builtinPreludeE`, the pin test `ConLeche.andPinOk`, the pin list `ConLeche.natOpPinSets`
+and the pure fold `ConLeche.checkDeclsPure` at `.verified` with `ConLeche.pureOps .verified`. Nothing here is a copy
+of a con-leche function: the definition composes them in the order con-leche's driver composes them for one export,
+with the pure fold in place of the cached one.
 -/
 
 @[expose] public section
