@@ -1,7 +1,9 @@
-"""file_lean.py: the whole binary as Lean data, and the theorems that tie the section data files to it.
+"""file_lean.py: a whole binary as Lean data, and the theorems that tie the section data files to it.
 
-Leap/Bytes/Binary/Text.lean and Rodata.lean (written by bytes_lean.py) hold the bytes of two sections of the
-binary. This script writes, beside them (default folder Leap/Bytes/Binary):
+bytes_lean.py writes the bytes of the sections of a binary that the theorems are about: Text.lean and Rodata.lean
+of Leap/Bytes/Binary for checker/bin/leap, and StartText.lean, StartRodata.lean, Text.lean and Rodata.lean of
+Leap/Bytes/LeapAsm for checker/bin/leap-asm. This script writes, beside them, for each binary of the table
+BINARIES below:
 
   File.lean          every OTHER byte of the file, and the file as a value of Leap.Bytes.File: its size, the
                      sections with their offsets, the rest
@@ -10,19 +12,22 @@ binary. This script writes, beside them (default folder Leap/Bytes/Binary):
                      SHA-256 (Leap/Bytes/Sha256.lean)
   FileSha.lean       the runs put together: the hash value after the whole chunks of the file
   FileTheorems.lean  the theorems: the SHA-256 and the size of the file; its ELF headers and its program headers;
-                     each section is a loaded segment of the file (address, size, bytes)
+                     for a binary whose line names an entry section, the file's entry address is the address of
+                     that section; each section is a loaded segment of the file (address, size, bytes)
 
 Nothing this script says is trusted, except that the file it read is the file you run: every number it writes
 (the bytes, the hash values on the way, the headers) is checked by Lean's kernel against the others. A wrong byte
-in File.lean, or in Text.lean or Rodata.lean, gives another SHA-256, and Lean refuses the theorem.
+in File.lean, or in a section's data file, gives another SHA-256, and Lean refuses the theorem.
 
-It refuses a binary whose sha256 is not the one given (--sha256) or the one of the SHA256SUMS beside it, and a
-section whose offset in the file is not a multiple of 1024.
+It refuses a binary whose sha256 is not the one its line of the table pins (checker/bin/SHA256SUMS for leap,
+checker/maker/BYTES-SHA256SUMS for leap-asm), a section whose offset in the file is not a multiple of 1024, a
+section that is not the whole of exactly one loaded segment (for a section that is only a part of its segment the
+script states nothing weaker: it stops), and an entry address that is not the address of the entry section.
 
-usage: python3 -I -B checker/maker/file_lean.py            write the files
-       python3 -I -B checker/maker/file_lean.py --check    compare with the files as they are (exit 1: different)
-       options: --binary FILE, --sums FILE, --sha256 HEX, --out DIR, --module M, --namespace NS,
-                --section NAME=CONST@MODULE (repeat; default the two written sections)
+usage: python3 -I -B checker/maker/file_lean.py [leap | leap-asm]...            write the files
+       python3 -I -B checker/maker/file_lean.py --check [leap | leap-asm]...    compare with the files as they
+                                                                                 are (exit 1: different)
+       with no name, every binary of the table
 """
 import argparse
 import hashlib
@@ -50,6 +55,29 @@ K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x9
      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]
 IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
+
+# The binaries. `sums`: the file that pins the binary's sha256 (a line "<sha256>  <file name>"). `out`: the folder
+# of the binary's Lean files, `module` the module prefix of that folder, `namespace` the namespace of its data.
+# `title`: the title of File.lean. `sections`: (section, the name of its Section in Lean, the module of the folder
+# that holds it), as bytes_lean.py writes them. `entry`: the section whose address the file's entry address is,
+# stated as the theorem file_entry; None for the binary of record, whose first instruction is in the harness,
+# compiled from C, of which Lean holds no Section.
+BINARIES = {
+    "leap": dict(
+        file="checker/bin/leap", sums="checker/bin/SHA256SUMS", out="Leap/Bytes/Binary",
+        module="Leap.Bytes.Binary", namespace="Leap.Bytes.Binary", title="The binary of record as a whole file",
+        sections=((".hand.text", "text", "Text"),
+                  (".hand.rodata", "rodata", "Rodata")),
+        entry=None),
+    "leap-asm": dict(
+        file="checker/bin/leap-asm", sums="checker/maker/BYTES-SHA256SUMS", out="Leap/Bytes/LeapAsm",
+        module="Leap.Bytes.LeapAsm", namespace="Leap.Bytes.LeapAsm", title="The binary `leap-asm` as a whole file",
+        sections=((".text", "startText", "StartText"),
+                  (".rodata", "startRodata", "StartRodata"),
+                  (".hand.text", "text", "Text"),
+                  (".hand.rodata", "rodata", "Rodata")),
+        entry=".text"),
+}
 
 
 class Refusal(Exception):
@@ -122,12 +150,20 @@ def lean_head(title, binary_name, sha, imports, what):
             + what + "\n-/\n\n")
 
 
-def make(binary, sha_want, binary_name, module, namespace, sections):
-    with open(binary, "rb") as f:
+def names_list(names):
+    """`a`, `a and b`, `a, b and c`."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def make(b):
+    """The Lean files of a binary of the table: {name under the binary's folder: text}."""
+    binary_name, module, namespace = b["file"], b["module"], b["namespace"]
+    with open(os.path.join(TOP, binary_name), "rb") as f:
         data = f.read()
     sha = hashlib.sha256(data).hexdigest()
-    if sha != sha_want:
-        raise Refusal("%s has the sha256 %s, expected %s" % (binary_name, sha, sha_want))
+    with open(os.path.join(TOP, b["sums"])) as f:
+        if not any(line.split() == [sha, os.path.basename(binary_name)] for line in f):
+            raise Refusal("%s has no line '%s  %s'" % (b["sums"], sha, os.path.basename(binary_name)))
     elf = elf64.Elf(data, symbols=False)
     hdr, segments = program_headers(data)
     size = len(data)
@@ -135,7 +171,7 @@ def make(binary, sha_want, binary_name, module, namespace, sections):
 
     # the sections: their bytes are in the section data files; here only where they are
     secs = []
-    for sec_name, const, mod in sections:
+    for sec_name, const, mod in b["sections"]:
         s = elf.section(sec_name)
         if s is None:
             raise Refusal("no section " + sec_name)
@@ -149,9 +185,20 @@ def make(binary, sha_want, binary_name, module, namespace, sections):
         secs.append(dict(name=sec_name, const=const, mod=mod, off=s.offset, size=s.size, addr=s.addr, seg=seg[0],
                          flags=segments[seg[0]]["flags"]))
     secs.sort(key=lambda s: s["off"])
-    for a, b in zip(secs, secs[1:]):
-        if a["off"] + a["size"] > b["off"]:
-            raise Refusal("%s and %s overlap in the file" % (a["name"], b["name"]))
+    for s, t in zip(secs, secs[1:]):
+        if s["off"] + s["size"] > t["off"]:
+            raise Refusal("%s and %s overlap in the file" % (s["name"], t["name"]))
+
+    # the entry: the address of the first instruction a process of the file executes is the address of a section
+    entry = None
+    if b["entry"] is not None:
+        entry = [s for s in secs if s["name"] == b["entry"]]
+        if len(entry) != 1:
+            raise Refusal("the entry section %s is not a section of the table's line" % b["entry"])
+        entry = entry[0]
+        if hdr["entry"] != entry["addr"]:
+            raise Refusal("the entry address 0x%x is not the address 0x%x of %s"
+                          % (hdr["entry"], entry["addr"], entry["name"]))
 
     # the rest: the file with the sections' bytes as 0, the chunks that are not all a section's
     rest = bytearray(data)
@@ -174,13 +221,13 @@ def make(binary, sha_want, binary_name, module, namespace, sections):
     ns_close = "end %s\n" % namespace
 
     # File.lean
-    out = [lean_head("The binary of record as a whole file", binary_name, sha,
+    out = [lean_head(b["title"], binary_name, sha,
                      ["Leap.Bytes.File"] + ["%s.%s" % (module, s["mod"]) for s in secs],
                      "`file`: the %d bytes of the file. The bytes of the section%s %s are in the data file%s of\n"
                      "%s; every other byte is here, in %d pieces (`fileRest0`, ..): the\n"
                      "number of a piece's first chunk and its chunks, %d bytes to a chunk, each chunk one number\n"
                      "(byte `k` of a chunk `c` is `c / 256 ^ k %% 256`). A byte of a section is 0 in a piece."
-                     % (size, "s" if len(secs) != 1 else "", " and ".join("`%s`" % s["name"] for s in secs),
+                     % (size, "s" if len(secs) != 1 else "", names_list(["`%s`" % s["name"] for s in secs]),
                         "s" if len(secs) != 1 else "", "that section" if len(secs) == 1 else "those sections",
                         len(pieces), CHUNK)),
            "@[expose] public section\n\n", ns_open]
@@ -245,16 +292,17 @@ def make(binary, sha_want, binary_name, module, namespace, sections):
                      "What these theorems say, together: the bytes that Lean holds of `%s`\n"
                      "(`file`: the data files of the sections and `File.lean`) are %d bytes whose SHA-256 is the\n"
                      "sha256 above; read as an ELF-64 file they have %d program headers; and each of the sections\n"
-                     "%s is exactly one loaded segment of that file: its address, its size, its bytes.\n\n"
+                     "%s is exactly one loaded segment of that file: its address, its size, its bytes.%s\n\n"
                      "So that the section data files hold the bytes the loader puts at those addresses rests on:\n"
                      "the file you run has that sha256 (`sha256sum`); `Leap/Bytes/Sha256.lean` is SHA-256, and two\n"
                      "different files do not have the same SHA-256; `Leap/Bytes/File.lean` reads the headers as the\n"
                      "ELF format says; and the loader does what the headers say. `checker/maker/bytes_lean.py` and\n"
                      "this script's own reading of the file are not trusted: Lean's kernel checks every theorem\n"
                      "below by evaluation, with no axiom but `propext` and `Quot.sound`."
-                     % (binary_name, size, len(segments), " and ".join("`%s`" % s["name"] for s in secs))),
+                     % (binary_name, size, len(segments), names_list(["`%s`" % s["name"] for s in secs]),
+                        "" if entry is None else
+                        "\nThe address of the file's first instruction is the address of the section `%s`." % entry["name"])),
            "public section\n\n", ns_open, "open Leap.Bytes\n\n"]
-    r = size % CHUNK
     out.append("/-- **The bytes Lean holds of the file have the file's SHA-256**, and there are %d of them. -/\n" % size)
     out.append("theorem file_sha256 :\n    file.sha256 = 0x%s ∧ file.size = %d := by\n" % (sha, size))
     out.append("  refine ⟨?_, by decide +kernel⟩\n")
@@ -267,6 +315,11 @@ def make(binary, sha_want, binary_name, module, namespace, sections):
     out.append("theorem file_elf :\n    file.isElf64 = true ∧ file.etype = %d ∧ file.machine = %d ∧ file.entry = 0x%x ∧\n"
                "      file.phoff = %d ∧ file.phentsize = %d ∧ file.phnum = %d := by\n  decide +kernel\n\n"
                % (hdr["type"], hdr["machine"], hdr["entry"], hdr["phoff"], hdr["phentsize"], hdr["phnum"]))
+    if entry is not None:
+        out.append("/-- **A process of the file starts at the first byte of the section `%s`**: the address of the file's\n"
+                   "first instruction (`e_entry`) is the address of `%s`, `0x%x`. -/\n"
+                   % (entry["name"], entry["const"], entry["addr"]))
+        out.append("theorem file_entry :\n    file.entry = %s.addr := by\n  decide +kernel\n\n" % entry["const"])
     out.append("/-- **The program headers of the file**: type, flags, offset in the file, address, physical address,\n"
                "bytes in the file, bytes in memory, alignment. -/\n")
     out.append("theorem file_segments :\n    file.segments = [\n      ")
@@ -284,76 +337,64 @@ def make(binary, sha_want, binary_name, module, namespace, sections):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="the whole binary as Lean data, and its SHA-256 and headers as theorems")
-    ap.add_argument("--binary", default=os.path.join(TOP, "checker", "bin", "leap"))
-    ap.add_argument("--sums", default=None, help="the SHA256SUMS that names the binary (default: beside it)")
-    ap.add_argument("--sha256", default=None, help="the sha256 the binary must have (instead of --sums)")
-    ap.add_argument("--out", default=os.path.join(TOP, "Leap", "Bytes", "Binary"))
-    ap.add_argument("--module", default="Leap.Bytes.Binary", help="the Lean module prefix of the folder")
-    ap.add_argument("--namespace", default="Leap.Bytes.Binary", help="the Lean namespace of the data")
-    ap.add_argument("--section", action="append", default=None, metavar="NAME=CONST@MODULE",
-                    help="a section whose bytes are a Section of that name in that module of the folder")
+    ap = argparse.ArgumentParser(description="a whole binary as Lean data, and its SHA-256 and headers as theorems")
+    ap.add_argument("names", nargs="*", help="binaries of the table (default: all): " + ", ".join(BINARIES))
     ap.add_argument("--check", action="store_true", help="write nothing; compare with the files as they are")
     a = ap.parse_args()
-    binary = os.path.abspath(a.binary)
-    rel = os.path.relpath(binary, TOP).replace(os.sep, "/")
-    sections = []
-    for spec in a.section or [".hand.text=text@Text", ".hand.rodata=rodata@Rodata"]:
-        name, _, rest = spec.partition("=")
-        const, _, mod = rest.partition("@")
-        if not (name and const and mod):
-            print("file_lean: bad --section %r (NAME=CONST@MODULE)" % spec)
+    for name in a.names:
+        if name not in BINARIES:
+            print("file_lean: no binary '%s' in the table (%s)" % (name, ", ".join(BINARIES)))
             return 2
-        sections.append((name, const, mod))
-    try:
-        if a.sha256:
-            want = a.sha256.lower()
-        else:
-            sums = a.sums or os.path.join(os.path.dirname(binary), "SHA256SUMS")
-            base = os.path.basename(binary)
-            with open(sums) as f:
-                want = [line.split()[0] for line in f if line.split()[1:] == [base]]
-            if len(want) != 1:
-                raise Refusal("%s has no single line for %s" % (sums, base))
-            want = want[0]
-        files, sha, size, npieces, nparts, secs = make(binary, want, rel, a.module, a.namespace, sections)
-    except (Refusal, ValueError, OSError) as e:
-        print("file_lean: refused: %s" % e)
-        return 2
-    print("file_lean: %s, %d bytes, sha256 %s" % (rel, size, sha))
-    for s in secs:
-        print("file_lean: section %s: %d bytes at the offset 0x%x, segment %d" % (s["name"], s["size"], s["off"], s["seg"]))
-    print("file_lean: the rest in %d pieces; the SHA-256 in %d theorems" % (npieces, nparts))
-    different = 0
-    for name in sorted(files):
-        path = os.path.join(a.out, name)
-        new = files[name].encode("utf-8")
+    different = total = 0
+    for name in a.names or list(BINARIES):
+        b = BINARIES[name]
+        try:
+            files, sha, size, npieces, nparts, secs = make(b)
+        except (Refusal, ValueError, OSError) as e:
+            print("file_lean: %s: refused: %s" % (b["file"], e))
+            return 2
+        print("file_lean: %s, %d bytes, sha256 %s" % (b["file"], size, sha))
+        for s in secs:
+            print("file_lean: section %s: %d bytes at the offset 0x%x, segment %d"
+                  % (s["name"], s["size"], s["off"], s["seg"]))
+        print("file_lean: the rest in %d pieces; the SHA-256 in %d theorems" % (npieces, nparts))
+        out = os.path.join(TOP, b["out"])
+        differ = 0
+        for fname in sorted(files):
+            path = os.path.join(out, fname)
+            new = files[fname].encode("utf-8")
+            if a.check:
+                try:
+                    with open(path, "rb") as f:
+                        old = f.read()
+                except OSError:
+                    old = None
+                if old != new:
+                    differ += 1
+                    print("file_lean: %s: DIFFERENT" % os.path.relpath(path, TOP))
+            else:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as f:
+                    f.write(new)
         if a.check:
-            try:
-                with open(path, "rb") as f:
-                    old = f.read()
-            except OSError:
-                old = None
-            same = old == new
-            different += 0 if same else 1
-            if not same:
-                print("file_lean: %s: DIFFERENT" % os.path.relpath(path, TOP))
+            # a file of FileSha/ that the script does not write is a theorem file nobody compared
+            sha_dir = os.path.join(out, "FileSha")
+            stale = []
+            if os.path.isdir(sha_dir):
+                stale = [n for n in sorted(os.listdir(sha_dir)) if "FileSha/" + n not in files]
+            for n in stale:
+                print("file_lean: %s: not written by the script" % os.path.relpath(os.path.join(sha_dir, n), TOP))
+            differ += len(stale)
+            total += len(stale)
+            print("file_lean: %s: %d files: %s"
+                  % (b["out"], len(files) + len(stale), "SAME" if differ == 0 else "%d DIFFERENT" % differ))
         else:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "wb") as f:
-                f.write(new)
+            print("file_lean: wrote %d files under %s" % (len(files), b["out"]))
+        different += differ
+        total += len(files)
     if a.check:
-        stale = []
-        sha_dir = os.path.join(a.out, "FileSha")
-        if os.path.isdir(sha_dir):
-            stale = [n for n in sorted(os.listdir(sha_dir)) if "FileSha/" + n not in files]
-        for n in stale:
-            print("file_lean: %s: not written by the script" % os.path.relpath(os.path.join(sha_dir, n), TOP))
-        different += len(stale)
-        print("file_lean: %d files: %s" % (len(files), "SAME" if different == 0 else "%d DIFFERENT" % different))
-        print("file_lean: %s" % ("PASS" if different == 0 else "FAIL"))
+        print("file_lean: %s" % ("PASS" if different == 0 else "FAIL: %d of %d files differ" % (different, total)))
         return 1 if different else 0
-    print("file_lean: wrote %d files under %s" % (len(files), os.path.relpath(a.out, TOP)))
     return 0
 
 
