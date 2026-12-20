@@ -115,10 +115,32 @@ Lean 4.36.0, 2026-12-18, `./check.sh` on the compressed export, from nothing:
 | Step | Time | Note |
 |---|---:|---|
 | check the sha256 of the compressed file, unpack it, check the sha256 of the export | under 1 min | |
-| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | <<being measured>> | 226 build jobs |
+| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | <<being measured>> | 228 build jobs |
 | `lake comparator`: the Lean kernel over the 207,716 declarations of the export | <<being measured>> | one thread |
 
 `lake comparator` as a whole: <<being measured>>, ending with `Your solution is okay!`; then `PROVED 6 of 6`.
+
+## The theorems proved in source
+
+Three results stand around the six theorems and are not in the export: they are proved in this repository as Lean
+source, and Lean checks them when it builds them.
+
+```
+lake build Proved          # Leap/Sound.lean, Leap/Bytes/, Leap/Start/Run.lean
+bash checker/bytes.sh      # Leap/Bytes: the data files against the binary, the build, the axioms
+bash checker/forms/forms.sh
+```
+
+| Result | Module | What it adds |
+|---|---|---|
+| an ACCEPT means that the file holds no proof of `False` | `Leap.Sound` | joins the six theorems with con-leche's own theorem; needs con-leche's model, 1,109 build jobs |
+| the two written sections of the binary of record are the program of the six theorems | `Leap.Bytes` | checked by evaluation in Lean's kernel; no axiom but `propext` and `Quot.sound` |
+| the start code in assembly ends every run at the exit, with the status 0 only on an input con-leche accepts | `Leap.Start.Run` | for `checker/bin/leap-asm`, from the point where the command line is read |
+
+On the machine of "Measured", in a fresh clone, `lake build Proved` after `lake build` takes 3 min 14 s (1,204
+build jobs); built one at a time, `Leap.Sound` 1 min 22 s, `Leap.Bytes` 58 s, `Leap.Start.Run` 24 s. Each depends on
+`propext`, `Quot.sound` and `Classical.choice` at most. They take the six
+theorems as premises where they need them (`Leap.Sound`, `Leap.Start.Run`), so they add no hole to the project.
 
 ## The binaries
 

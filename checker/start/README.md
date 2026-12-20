@@ -82,6 +82,9 @@ The theorem assumes:
 | the program is the start code followed by the rest; the six routines' addresses are distinct, and Kraken has no instruction to run at any of them (`OsEntries`) | `Leap/Start/Os.lean` |
 | Kraken's step for the start code's own instructions; it does not check an access against a page's permissions | Kraken |
 
+No theorem shows that these assumptions can hold together, that is, a program, a placement and a state that meet
+all of them: unlike the checker's two statements, this theorem has no witness beside it.
+
 Not proved: the first 85 directives, which read the command line (two loops over the arguments' bytes).
 `Leap/Start/Whole.lean` states what they are to do (`ArgsRead`, a definition) and proves the run from the kernel's
 entry under that one assumption (`start_ends`). The comparison above tests them. Which file a name names is not
