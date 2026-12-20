@@ -10,6 +10,9 @@ public import Leap.Bytes.Sha256
 theorems of `Leap/Bytes/Theorems.lean` are about those bytes. This file says how the WHOLE file is held, so that
 two more things can be theorems (`Leap/Bytes/Binary/FileTheorems.lean`): the bytes Lean holds have the SHA-256 of
 the file, and each of the two sections is a loaded segment of that file, by the file's own headers.
+`Leap/Bytes/LeapAsm/FileTheorems.lean` states the same of `checker/bin/leap-asm` and its four sections, and
+`Leap/Bytes/FileSegment.lean` proves what `Section.IsSegment` gives byte by byte: a byte of the section is the
+byte of the file at the segment's offset.
 
 * `File`: the size of a file, its sections whose bytes are kept as `Section`s (each with its offset in the file),
   and every other byte of the file. `File.chunk` puts the two together: the 1024 bytes of the file from the
