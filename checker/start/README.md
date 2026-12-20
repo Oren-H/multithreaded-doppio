@@ -64,12 +64,13 @@ Each run took 3:01 to 3:19.
 ## What is proved, and what is taken
 
 `Leap/Start/` holds a theorem about this start code, as Lean source (the other theorems of the repository are
-checked from an export): `ConLecheX86.Start.parsed_ends` in `Leap/Start/Run.lean`. From the directive
-`_start__parsed`, where the command line is read, every run of the process ends at `os_exit`; the exit status is
-one of the four answers or 125; and it is 0 only if con-leche's pure checker accepts the bytes of the file the
-process has opened. Both modes are covered. On the way the theorem shows what the table of
-`checker/harness/README.md` only says of the C harness: at each of the three calls the conditions of the checker's
-statement hold.
+checked from an export): `ConLecheX86.Start.start_ends` in `Leap/Start/Whole.lean`. From the kernel's entry state
+every run of the process ends at `os_exit`; the exit status is one of the four answers or 125; and it is 0 only if
+con-leche's pure checker accepts the bytes of the file the process has opened. Both modes are covered. It has two
+parts: `args_read` (`Leap/Start/Args.lean`), the reading of the command line, which ends with a failure or at the
+directive `_start__parsed`; and `parsed_ends` (`Leap/Start/Run.lean`), the run from there. On the way the second
+part shows what the table of `checker/harness/README.md` only says of the C harness: at each of the three calls
+the conditions of the checker's statement hold.
 
 The theorem assumes:
 
@@ -78,18 +79,18 @@ The theorem assumes:
 | the checker's text meets its two statements (`Strong.AcceptStatementOf`, `Strong.TwoStepStatementOf`) | proved in the export (`VERIFY.md`) for `checker/asm` |
 | the operating system: what each of the six calls does (a new mapping is fresh pages, apart from what is mapped and from the binary's own image; anonymous pages hold zero bytes; the file's pages hold the file's bytes; `os_fstat` gives the file's length; `os_exit` ends the run) | `Leap/Start/Os.lean`, definitions |
 | the six routines of `os.s` do those calls: read by eye, 18 instructions | `os.s` |
-| the state where the theorem starts (`Parsed`): the direction flag clear, `rsp` 16-byte aligned, the eight bytes below it mapped and apart from the binary's own image, the text's tables in memory | `Leap/Start/Run.lean` |
+| the kernel's entry state (`StartState`): the first directive of the start code, the direction flag clear, `rsp` 16-byte aligned, 152 bytes of mapped stack below it that are apart from the binary's own image, the text's tables in memory, and the command line at `rsp`: the number of arguments, then the address of each, each argument its bytes and a zero byte | `Leap/Start/Args.lean` |
 | the program is the start code followed by the rest; the six routines' addresses are distinct, and Kraken has no instruction to run at any of them (`OsEntries`) | `Leap/Start/Os.lean` |
 | Kraken's step for the start code's own instructions; it does not check an access against a page's permissions | Kraken |
 
 No theorem shows that these assumptions can hold together, that is, a program, a placement and a state that meet
 all of them: unlike the checker's two statements, this theorem has no witness beside it.
 
-Not proved: the first 85 directives, which read the command line (two loops over the arguments' bytes).
-`Leap/Start/Whole.lean` states what they are to do (`ArgsRead`, a definition) and proves the run from the kernel's
-entry under that one assumption (`start_ends`). The comparison above tests them. Which file a name names is not
-modelled: the theorem is about the bytes of the file that `os_openat` opened.
+What the theorem does not say: that the options are read as the usage line says. The reading of the command line
+is proved to end, with a failure or in the state the rest of the run needs, and to read no byte outside the
+arguments; which argument became the file's name and what number of GiB was read are not in the statement. The
+comparison above tests them. Which file a name names is not modelled: the theorem is about the bytes of the file
+that `os_openat` opened.
 
-`lake build Proved` builds the theorem with the other theorems that are proved here as Lean source
-(`lake build Leap.Start.Run` builds it alone); `lake build Leap.Start.Whole` builds the file with the unproved
-statement.
+`lake build Leap.Start.Whole` builds the theorem with its two parts; `lake build Proved` builds the second part
+with the other theorems that are proved here as Lean source.

@@ -36,8 +36,8 @@ Kraken's public tactic `kstep` steps through the instructions of each stretch; `
 progress lines it prints. No shift count is left open and no instruction has a large displacement in a place the
 proof must compute with, because the start code is written that way (`checker/start/_start.s`).
 
-NOT PROVED: the first 85 directives, which read the command line. `Leap/Start/Whole.lean` states what they are to
-do (`ArgsRead`, a definition) and proves the whole run from the kernel's entry under that one assumption.
+The first 85 directives, which read the command line, are the subject of `Leap/Start/Args.lean` (`args_read`);
+`Leap/Start/Whole.lean` joins the two parts into the run from the kernel's entry (`start_ends`).
 -/
 
 public section
