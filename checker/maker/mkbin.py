@@ -52,7 +52,12 @@ def tool_versions():
     out = {}
     for name, cmd in (("as", ["as", "--version"]), ("ld", ["ld", "--version"]), ("gcc", ["gcc", "--version"]),
                       ("llvm-objdump", ["llvm-objdump", "--version"])):
-        rc, o, e = run(cmd)
+        try:
+            rc, o, e = run(cmd)
+        except FileNotFoundError:
+            # a harness of assembly files alone is made without gcc
+            out[name] = "not on PATH"
+            continue
         lines = [l for l in (o or e).splitlines() if l.strip()]
         out[name] = (lines[1] if name == "llvm-objdump" and len(lines) > 1 else lines[0]).strip() if lines else "?"
     return out
@@ -484,9 +489,16 @@ class Maker:
             if not os.path.isfile(p):
                 continue
             stem, ext = os.path.splitext(name)
-            if ext not in (".c", ".S"):
+            if ext not in (".c", ".S", ".s"):
                 continue
             o = os.path.join(objdir, "H_%s.o" % stem)
+            if ext == ".s":
+                # an assembly file of the harness: GNU as alone, with the flags of the written files; no gcc
+                rc, out, err = run(AS + ["-o", o, p], log=self.cmds)
+                if rc != 0:
+                    raise Refusal(name, "harness assembly failed: " + err.strip())
+                self.hobjs.append(o)
+                continue
             dep = os.path.join(objdir, "H_%s.d" % stem)
             cmd = ["gcc"] + cflags + ["-I", hdir, "-Wa,-I" + hdir, "-Wa,--MD," + dep + ".as", "-MD", "-MF", dep,
                                       "-c", "-o", o, p]
