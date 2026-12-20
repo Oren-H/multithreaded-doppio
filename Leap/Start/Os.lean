@@ -14,11 +14,14 @@ each is taken to do: the contract of the operating system that the theorem of `L
 
 * `Proc`: the state of the process: Kraken's machine state, and the file the process has open (its descriptor and
   its bytes), if any.
+* `HasAt`, `CStr`: bytes at an address of the memory; a name in memory: its bytes, none of them zero, and then a
+  zero byte.
 * `kernel c t file k`: what the call `c` may do from the registers and the memory `t`: `k res mem file'` holds for
   every answer `res`, memory `mem` and open file `file'` that the kernel may leave. A call whose arguments are not
   the ones written below has no meaning here (`False`), so nothing can be proved of a program that makes it.
-  * `os_openat`: read-only. It fails (a negative answer) or it answers a descriptor (not negative) of SOME file,
-    whose bytes `b` the state keeps from then on. Which file the name names is not modelled.
+  * `os_openat`: read-only, of the name `path` that is at `rsi` (`CStr`). It fails (a negative answer) or it
+    answers a descriptor (not negative) of a file whose bytes `b` are bytes that the file system gives that name
+    (`fs path b`); the state keeps them from then on.
   * `os_fstat`, of the open descriptor: it fails, or it answers 0 and has written 144 bytes at the buffer, of
     which the eight at offset 48 are the file's length.
   * `os_mmap`, without a wanted address, at offset 0: it fails (an answer above `-4096`, unsigned), or it answers
@@ -32,12 +35,17 @@ each is taken to do: the contract of the operating system that the theorem of `L
 * `osCall`: a call of a routine as one step: the kernel's part, then the routine's `retq`, which reads the
   return address in the memory the kernel left (`os_fstat` has written its buffer, `os_mmap` has added pages,
   `os_madvise` may have changed a range). `rax` holds the answer, `rsp` is 8 higher, `rcx`, `r11`, the status
-  flags and the vector registers hold anything, every other register and the direction flag are kept.
+  flags and the vector registers hold anything, every other register and the direction flag are kept. A call of
+  `os_openat` is a step only if `may` holds of the name at `rsi`.
 * `sysStep`: the step of the process. At the address of one of the six routines it is `osCall`; anywhere else it is
   Kraken's step (`step1`) of the program. `step1` does not check an access against a page's permissions.
 
-The model has two parameters: the program (the class `Host`) and `image`, the addresses of the binary's own image
-(what the loader mapped from the file), which no new mapping overlaps.
+The model has four parameters: the program (the class `Host`); `image`, the addresses of the binary's own image
+(what the loader mapped from the file), which no new mapping overlaps; `fs`, the file system: `fs path b` says that
+the file named `path` holds the bytes `b`; and `may`, the names the process may open. `may` is no part of the
+kernel's contract. It is a monitor: a state at `os_openat` whose name at `rsi` is not one that `may` allows has no
+step, so a theorem that every run of `sysStep image fs may` ends says besides that the process hands `os_openat`
+no name but one that `may` allows.
 -/
 
 @[expose] public section
@@ -72,6 +80,14 @@ structure Proc where
   m : MachineState
   file : OpenFile
 
+/-- The bytes `bs` are at `a` in `m`. -/
+def HasAt (m : DataMem) (a : BitVec 64) (bs : List UInt8) : Prop :=
+  ∀ i (h : i < bs.length), m[a + BitVec.ofNat 64 i]? = some bs[i]
+
+/-- **A name in memory**: the bytes `s` and then a zero byte are at `p`; `s` holds no zero byte. -/
+def CStr (m : DataMem) (p : BitVec 64) (s : List UInt8) : Prop :=
+  HasAt m p (s ++ [0]) ∧ (0 : UInt8) ∉ s ∧ p.toNat + s.length < 2 ^ 64
+
 /-- The bytes of `n` bytes' pages (4096 bytes each). -/
 def pageUp (n : Nat) : Nat := (n + 4095) / 4096 * 4096
 
@@ -89,14 +105,16 @@ def GivenBack (mem : DataMem) (a : BitVec 64) (n : Nat) (mem' : DataMem) : Prop 
   (∀ x : BitVec 64, ¬ (x - a).toNat < n → mem'[x]? = mem[x]?)
 
 /-- **What a system call may do**: `k res mem file'` for every answer, memory and open file the kernel may leave
-(see the head of this file). -/
-def kernel (image : Nat → Prop) (c : OsCall) (t : MachineData) (file : OpenFile)
-    (k : BitVec 64 → DataMem → OpenFile → Prop) : Prop :=
+(see the head of this file). `fs` is the file system: `fs path b` says that the file named `path` holds the bytes
+`b`. -/
+def kernel (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (c : OsCall) (t : MachineData)
+    (file : OpenFile) (k : BitVec 64 → DataMem → OpenFile → Prop) : Prop :=
   match c with
   | .openat =>
-    t.regs.rdx.toBitVec = 0#64 ∧
-    (∀ res : BitVec 64, res.msb = true → k res t.dmem file) ∧
-    (∀ (res : BitVec 64) (b : ByteArray), res.msb = false → b.size < 2 ^ 63 → k res t.dmem (some (res, b)))
+    t.regs.rdx.toBitVec = 0#64 ∧ ∃ path : List UInt8, CStr t.dmem t.regs.rsi.toBitVec path ∧
+      (∀ res : BitVec 64, res.msb = true → k res t.dmem file) ∧
+      (∀ (res : BitVec 64) (b : ByteArray), res.msb = false → b.size < 2 ^ 63 → fs path b →
+        k res t.dmem (some (res, b)))
   | .fstat =>
     ∃ b : ByteArray, file = some (t.regs.rdi.toBitVec, b) ∧
       (∀ res : BitVec 64, res.msb = true → k res t.dmem file) ∧
@@ -138,17 +156,21 @@ def back (t : MachineData) (res : BitVec 64) (mem : DataMem) (rcx r11 : UInt64) 
 
 /-- **A call of a routine, as one step**: the kernel's part, then the routine's `retq`. For every outcome of the
 kernel's part the return address is readable in the memory the kernel left, and the state returned to the caller
-meets `post`. -/
-def osCall (image : Nat → Prop) (c : OsCall) (p : Proc) (post : Proc → Prop) : Prop :=
-  kernel image c p.m.data p.file fun res mem file =>
+meets `post`. `may`: the names this step lets the process open (a monitor of the proof, no part of the kernel's
+contract): a call of `os_openat` is a step only if `may` holds of the name at `rsi`. -/
+def osCall (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (may : List UInt8 → Prop) (c : OsCall)
+    (p : Proc) (post : Proc → Prop) : Prop :=
+  (c = .openat → ∃ path : List UInt8, CStr p.m.data.dmem p.m.data.regs.rsi.toBitVec path ∧ may path) ∧
+  kernel image fs c p.m.data p.file fun res mem file =>
     ∃ ra : Int64, RetAddr { p.m.data with dmem := mem } ra ∧
       ∀ (rcx r11 : UInt64) (fl : StatusFlags) (z : RegZmms),
         post ⟨⟨back p.m.data res mem rcx r11 fl z, ra⟩, file⟩
 
 /-- **The step of the process**: at the address of exactly one routine, that routine's call; at no routine's
 address, Kraken's step of the program. -/
-def sysStep [Host] (image : Nat → Prop) (p : Proc) (post : Proc → Prop) : Prop :=
-  (∃ c : OsCall, p.m.pc = entry c ∧ (∀ c' : OsCall, p.m.pc = entry c' → c' = c) ∧ osCall image c p post) ∨
+def sysStep [Host] (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (may : List UInt8 → Prop) (p : Proc)
+    (post : Proc → Prop) : Prop :=
+  (∃ c : OsCall, p.m.pc = entry c ∧ (∀ c' : OsCall, p.m.pc = entry c' → c' = c) ∧ osCall image fs may c p post) ∨
   ((∀ c : OsCall, p.m.pc ≠ entry c) ∧ step1 Host.exe p.m fun m' => post ⟨m', p.file⟩)
 
 /-- **The run has ended**: the process is at the entry of `os_exit`. Its exit status is `rdi`. -/

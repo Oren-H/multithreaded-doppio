@@ -65,32 +65,40 @@ Each run took 3:01 to 3:19.
 
 `Leap/Start/` holds a theorem about this start code, as Lean source (the other theorems of the repository are
 checked from an export): `ConLecheX86.Start.start_ends` in `Leap/Start/Whole.lean`. From the kernel's entry state
-every run of the process ends at `os_exit`; the exit status is one of the four answers or 125; and it is 0 only if
-con-leche's pure checker accepts the bytes of the file the process has opened. Both modes are covered. It has two
-parts: `args_read` (`Leap/Start/Args.lean`), the reading of the command line, which ends with a failure or at the
-directive `_start__parsed`; and `parsed_ends` (`Leap/Start/Run.lean`), the run from there. On the way the second
-part shows what the table of `checker/harness/README.md` only says of the C harness: at each of the three calls
-the conditions of the checker's statement hold.
+every run of the process ends at `os_exit`; the exit status is one of the four answers or 125; it is 0 only if
+con-leche's pure checker accepts the bytes of the file the process has opened; and the process hands `os_openat`
+no name but the FILE of its command line (`fileArg`, `Leap/Start/CommandLine.lean`: the first argument after the
+program's name that does not begin with `-`, where `--work-gib` takes the argument after it as its number). Both
+modes are covered. It has two parts: `args_read` (`Leap/Start/Args.lean`), the reading of the command line, which
+ends with a failure or at the directive `_start__parsed` with `rbx` 0 or the address of FILE; and `parsed_ends`
+(`Leap/Start/Run.lean`), the run from there. On the way the second part shows what the table of
+`checker/harness/README.md` only says of the C harness: at each of the three calls the conditions of the checker's
+statement hold.
 
 The theorem assumes:
 
 | Assumption | Where |
 |---|---|
 | the checker's text meets its two statements (`Strong.AcceptStatementOf`, `Strong.TwoStepStatementOf`) | proved in the export (`VERIFY.md`) for `checker/asm` |
-| the operating system: what each of the six calls does (a new mapping is fresh pages, apart from what is mapped and from the binary's own image; anonymous pages hold zero bytes; the file's pages hold the file's bytes; `os_fstat` gives the file's length; `os_exit` ends the run) | `Leap/Start/Os.lean`, definitions |
+| the operating system: what each of the six calls does (`os_openat` opens the file of the name at `rsi`, with bytes that the file system gives that name; a new mapping is fresh pages, apart from what is mapped and from the binary's own image; anonymous pages hold zero bytes; the file's pages hold the file's bytes; `os_fstat` gives the file's length; `os_exit` ends the run). The file system is a parameter of the theorem, a relation between a name and the bytes of its file | `Leap/Start/Os.lean`, definitions |
 | the six routines of `os.s` do those calls: read by eye, 18 instructions. A call of a routine is taken as the kernel's part and then the routine's `retq`, which reads the return address in the memory the kernel left (`osCall`) | `os.s`, `Leap/Start/Os.lean` |
-| the kernel's entry state (`StartState`): the first directive of the start code, the direction flag clear, `rsp` 16-byte aligned, 152 bytes of mapped stack below it that are apart from the binary's own image, the text's tables in memory, and the command line at `rsp`: the number of arguments, then the address of each, each argument its bytes and a zero byte | `Leap/Start/Args.lean` |
+| the kernel's entry state (`StartState`): the first directive of the start code, the direction flag clear, `rsp` 16-byte aligned, 152 bytes of mapped stack below it that are apart from the binary's own image, the text's tables in memory, and the command line at `rsp` (`ArgsAt`): the number of arguments, then the address of each, each argument its bytes and a zero byte; no argument's address is 0, and no byte of an argument is one of the 152 bytes below `rsp` | `Leap/Start/Args.lean`, `Leap/Start/CommandLine.lean` |
 | the program is the start code followed by the rest; the six routines' addresses are distinct, and Kraken has no instruction to run at any of them (`OsEntries`) | `Leap/Start/Os.lean` |
 | Kraken's step for the start code's own instructions; it does not check an access against a page's permissions | Kraken |
 
 No theorem shows that these assumptions can hold together, that is, a program, a placement and a state that meet
 all of them: unlike the checker's two statements, this theorem has no witness beside it.
 
-What the theorem does not say: that the options are read as the usage line says. The reading of the command line
-is proved to end, with a failure or in the state the rest of the run needs, and to read no byte outside the
-arguments; which argument became the file's name and what number of GiB was read are not in the statement. The
-comparison above tests them. Which file a name names is not modelled: the theorem is about the bytes of the file
-that `os_openat` opened.
+What the theorem says of the command line: the name the process hands to `os_openat` is FILE. The theorem is
+about the runs of a step with a monitor (`may`, `Leap/Start/Os.lean`): a call of `os_openat` with another name than
+FILE is no step, so the theorem would be false of a start code that could make one. What it does not say: that the
+two options are read as the usage line says. The reading of the command line is proved to end, with a failure or
+in the state the rest of the run needs, and to read no byte outside the arguments; what number of GiB was read and
+whether `--one-call` was read are not in the statement. The comparison above tests them.
+
+Which bytes the file of a name holds is a parameter of the theorem (the file system `fs`), and the theorem holds
+for every file system: `os_openat` is taken to give an opened file bytes that `fs` gives the name it was handed.
+The conclusion of the theorem speaks of the bytes of the file the process has opened; it does not name `fs`.
 
 `lake build Leap.Start.Whole` builds the theorem with its two parts; `lake build Proved` builds the second part
 with the other theorems that are proved here as Lean source.

@@ -9,11 +9,15 @@ import all Kraken.Separation
 # The memory, byte by byte
 
 The proof of the start code keeps what it knows of Kraken's data memory as facts about single addresses (`Cell`:
-eight bytes are mapped; `HasAt`: these bytes are at this address), which survive a store elsewhere, a new mapping
-and a call. Kraken's rules for a load and a store want the memory split in two (`m =⋆ Eq (bs.At a) ⋆ R`); `focus`
-gives that split from the bytes at an address. A routine of `os.s` returns on the memory the kernel left:
-`retAddr_agree` and the two lemmas after it say that the return address a call has pushed is still the one read
-there, when the kernel's part has left the eight bytes of the return cell alone.
+eight bytes are mapped; `HasAt`, of `Leap/Start/Os.lean`: these bytes are at this address), which survive a store
+elsewhere, a new mapping and a call. Kraken's rules for a load and a store want the memory split in two
+(`m =⋆ Eq (bs.At a) ⋆ R`); `focus` gives that split from the bytes at an address. A routine of `os.s` returns on
+the memory the kernel left: `retAddr_agree` and the two lemmas after it say that the return address a call has
+pushed is still the one read there, when the kernel's part has left the eight bytes of the return cell alone.
+
+Of a name in memory (`CStr`, of `Leap/Start/Os.lean`): `CStr.unique`: an address of a memory holds one name at
+most; `CStr.storeInt`: a store of eight bytes elsewhere keeps the name (the return address that the call of
+`os_openat` pushes leaves the file's name as it was).
 -/
 
 @[expose] public section
@@ -21,10 +25,6 @@ there, when the kernel's part has left the eight bytes of the return cell alone.
 namespace ConLecheX86.Start
 
 open Std Std.ExtHashMap
-
-/-- The bytes `bs` are at `a` in `m`. -/
-def HasAt (m : DataMem) (a : BitVec 64) (bs : List UInt8) : Prop :=
-  ∀ i (h : i < bs.length), m[a + BitVec.ofNat 64 i]? = some bs[i]
 
 /-- The eight bytes at `a` are mapped in `m`. -/
 def Cell (m : DataMem) (a : BitVec 64) : Prop :=
@@ -186,6 +186,46 @@ theorem retAddr_fresh {m : DataMem} {a p : BitVec 64} {bs : List UInt8} (ra : In
       ra = Int64.ofBitVec (BitVec.ofInt 64 v) :=
   retAddr_out ra h hl fun i hi hlt =>
     hfr _ hlt (by rw [← eq_add_of_sub]; exact mem_storeInt (h i hi))
+
+/-- The byte `i` of the bytes at an address. -/
+theorem HasAt.get? {m : DataMem} {a : BitVec 64} {bs : List UInt8} (h : HasAt m a bs) {i : Nat}
+    (hi : i < bs.length) : m[a + BitVec.ofNat 64 i]? = bs[i]? := by
+  rw [List.getElem?_eq_getElem hi]
+  exact h i hi
+
+/-- **An address of a memory holds one name at most**: two names at the same address are equal. -/
+theorem CStr.unique {m : DataMem} {p : BitVec 64} {s t : List UInt8} (hs : CStr m p s) (ht : CStr m p t) :
+    s = t := by
+  have key : ∀ {s t : List UInt8}, CStr m p s → CStr m p t → ¬ s.length < t.length := by
+    intro s t hs ht hlt
+    have h1 := hs.1.get? (i := s.length) (by rw [List.length_append]; exact Nat.lt_succ_self _)
+    have h2 := ht.1.get? (i := s.length) (by rw [List.length_append]; omega)
+    rw [h1, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self, List.getElem?_append_left hlt,
+      List.getElem?_eq_getElem hlt] at h2
+    have h0 : t[s.length] = 0 := (Option.some.inj h2).symm
+    exact ht.2.1 (h0 ▸ List.getElem_mem hlt)
+  have hl : s.length = t.length := by
+    have := key hs ht
+    have := key ht hs
+    omega
+  refine List.ext_getElem hl fun i h1 h2 => ?_
+  have a1 := hs.1.get? (i := i) (by rw [List.length_append]; omega)
+  have a2 := ht.1.get? (i := i) (by rw [List.length_append]; omega)
+  rw [a1, List.getElem?_append_left h1, List.getElem?_append_left h2, List.getElem?_eq_getElem h1,
+    List.getElem?_eq_getElem h2] at a2
+  exact Option.some.inj a2
+
+/-- **A store of eight bytes keeps a name** none of whose bytes, the zero byte counted, is one of the eight. -/
+theorem CStr.storeInt {m : DataMem} {p c : BitVec 64} {s : List UInt8} {v : Int} (h : CStr m p s)
+    (hout : ∀ x : BitVec 64, (x - p).toNat ≤ s.length → ¬ (x - c).toNat < 8) :
+    CStr (Mem.storeInt m c 8 v) p s := by
+  refine ⟨fun i hi => ?_, h.2.1, h.2.2⟩
+  have hi' : i ≤ s.length := by
+    rw [List.length_append] at hi
+    exact Nat.le_of_lt_succ hi
+  have hb := h.2.2
+  rw [getElem?_storeInt_out (by omega) (hout _ (by rw [sub_add_ofNat (by omega)]; exact hi'))]
+  exact h.1 i hi
 
 /-- A byte of the eight below `a` is none of the bytes at `a`. -/
 theorem cell_not_at {a : BitVec 64} {i n : Nat} (hi : i < 8) (hn : n ≤ 2 ^ 63) :

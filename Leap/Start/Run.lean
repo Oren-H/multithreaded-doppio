@@ -17,6 +17,11 @@ the operating system does what `Leap/Start/Os.lean` says. Then from the directiv
 125, and 0 only if con-leche's pure checker, with its own prelude and pin list and the `And` pin test, accepts the
 bytes of the file the process has opened (`PureAcceptsOwnAnd`).
 
+It holds for every file system `fs` and every set `may` of names the process may open (the two parameters of
+`sysStep`). In the state `Parsed`, `rbx` is 0 or the address of a name that `may` allows. With 0 the run ends with
+the failure line of a missing file. Else that name is the one the process hands to `os_openat` (`parsed_run`): no
+byte of it is one of the eight bytes below `rsp`, where the call instruction stores its return address.
+
 The proof follows the start code, one lemma for each stretch between two calls. Each lemma is about a state at a
 numbered directive of `Start.code` and ends by applying the lemma of the next stretch:
 
@@ -60,14 +65,14 @@ variable (rest : Program) [L : WellFormedLayout (Start.code ++ rest)]
 text and tables, and what lies between them). -/
 @[reducible] def host : Host := ⟨Start.code ++ rest, L⟩
 
-variable (image : Nat → Prop)
+variable (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (may : List UInt8 → Prop)
 
 /-- A run of Kraken's step that ends where runs of the process go on is a run of the process. -/
 theorem sys_run (E : @OsEntries (host rest)) {s : MachineState} {file : OpenFile} {post : Proc → Prop}
     (h : Eventually (step1 (Start.code ++ rest).toExecutable)
-      (fun m => Eventually (@sysStep (host rest) image) post ⟨m, file⟩) s) :
-    Eventually (@sysStep (host rest) image) post ⟨s, file⟩ :=
-  @sys_of_step1 (host rest) image E _ s file post h fun _ hm => hm
+      (fun m => Eventually (@sysStep (host rest) image fs may) post ⟨m, file⟩) s) :
+    Eventually (@sysStep (host rest) image fs may) post ⟨s, file⟩ :=
+  @sys_of_step1 (host rest) image fs may E _ s file post h fun _ hm => hm
 
 set_option maxRecDepth 100000 in
 /-- `_start__die` is the directive 224 of the program. -/
@@ -110,10 +115,10 @@ theorem not_125 : ({ toBitVec := 125#64 } : UInt64).toNat ≠ 0 := by decide
 /-- 237: `movl $125, %edi; callq os_exit`. -/
 theorem die_exit (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 237⟩, file⟩ := by
   obtain ⟨bs, hl, hf⟩ := hc.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -123,167 +128,167 @@ theorem die_exit (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile
 /-- 233: the usage line, then `die_exit`. -/
 theorem die_usage (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 233⟩, file⟩ := by
   obtain ⟨bs, hl, hf⟩ := hc.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
-  refine .done _ (@sys_call (host rest) image E .write _ _ _ fun res =>
-    ⟨(Start.code ++ rest).toExecutable.addrOf 237, retAddr_storeInt hc _, ?_⟩)
+  refine .done _ (@sys_call (host rest) image fs may E .write _ _ _ ⟨nofun, fun res =>
+    ⟨(Start.code ++ rest).toExecutable.addrOf 237, retAddr_storeInt hc _, ?_⟩⟩)
   intro rcx r11 fl z
-  exact die_exit rest image E _ file (cell_back hc)
+  exact die_exit rest image fs may E _ file (cell_back hc)
 
 #guard_msgs (drop info) in
 /-- 229: the reason, then `die_usage`. -/
 theorem die_why (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 229⟩, file⟩ := by
   obtain ⟨bs, hl, hf⟩ := hc.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
-  refine .done _ (@sys_call (host rest) image E .write _ _ _ fun res =>
-    ⟨(Start.code ++ rest).toExecutable.addrOf 233, retAddr_storeInt hc _, ?_⟩)
+  refine .done _ (@sys_call (host rest) image fs may E .write _ _ _ ⟨nofun, fun res =>
+    ⟨(Start.code ++ rest).toExecutable.addrOf 233, retAddr_storeInt hc _, ?_⟩⟩)
   intro rcx r11 fl z
-  exact die_usage rest image E _ file (cell_back hc)
+  exact die_usage rest image fs may E _ file (cell_back hc)
 
 #guard_msgs (drop info) in
 /-- 224 (`_start__die`): "leap: ", then `die_why`. Every failure of the start code ends here: three lines on the
 standard error and the exit status 125. -/
 theorem die_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 224⟩, file⟩ := by
   obtain ⟨bs, hl, hf⟩ := hc.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
-  refine .done _ (@sys_call (host rest) image E .write _ _ _ fun res =>
-    ⟨(Start.code ++ rest).toExecutable.addrOf 229, retAddr_storeInt hc _, ?_⟩)
+  refine .done _ (@sys_call (host rest) image fs may E .write _ _ _ ⟨nofun, fun res =>
+    ⟨(Start.code ++ rest).toExecutable.addrOf 229, retAddr_storeInt hc _, ?_⟩⟩)
   intro rcx r11 fl z
-  exact die_why rest image E _ file (cell_back hc)
+  exact die_why rest image fs may E _ file (cell_back hc)
 
 #guard_msgs (drop info) in
 /-- 188 (`_start__no_map`): the reason's address and length, then `die_run`. -/
 theorem die_no_map (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 188⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 192 (`_start__bad_number`): the reason's address and length, then `die_run`. -/
 theorem die_bad_number (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 192⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 196 (`_start__unknown`): the reason's address and length, then `die_run`. -/
 theorem die_unknown (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 196⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 200 (`_start__no_file`): the reason's address and length, then `die_run`. -/
 theorem die_no_file (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 200⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 204 (`_start__no_open`): the reason's address and length, then `die_run`. -/
 theorem die_no_open (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 204⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 208 (`_start__no_size`): the reason's address and length, then `die_run`. -/
 theorem die_no_size (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 208⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 212 (`_start__parse_accept`): the reason's address and length, then `die_run`. -/
 theorem die_parse_accept (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 212⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 216 (`_start__no_give_back`): the reason's address and length, then `die_run`. -/
 theorem die_no_give_back (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 216⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 #guard_msgs (drop info) in
 /-- 220 (`_start__bad_code`): the reason's address and length, then `die_run`. -/
 theorem die_bad_code (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 220⟩, file⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep 3
   tactic =>
   rw [lbl_die rest]
-  exact .done _ (die_run rest image E _ file hc)
+  exact .done _ (die_run rest image fs may E _ file hc)
 
 /-- What an answer of 0 needs: con-leche's pure checker accepts the bytes of the open file. -/
 def Accepts (file : OpenFile) : Prop := ∃ fd b, file = some (fd, b) ∧ PureAcceptsOwnAnd b
@@ -293,10 +298,10 @@ def Accepts (file : OpenFile) : Prop := ∃ fd b, file = some (fd, b) ∧ PureAc
 theorem answer_exit (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) (h4 : d.regs.r14.toNat < 4)
     (hacc : d.regs.r14.toNat = 0 → Accepts file) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 186⟩, file⟩ := by
   obtain ⟨bs, hl, hf⟩ := hc.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -308,10 +313,10 @@ theorem answer_exit (E : @OsEntries (host rest)) (d : MachineData) (file : OpenF
 theorem answer_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64))
     (hacc : d.regs.rax.toNat = 0 → Accepts file) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 176⟩, file⟩ := by
   obtain ⟨bs, hl, hf⟩ := hc.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -323,17 +328,17 @@ theorem answer_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFi
   rw [ja_cond]
   by_cases hgt : (3#64 : BitVec 64).toNat < d.regs.rax.toBitVec.toNat
   · simp only [hgt, decide_true, ↓reduceIte]
-    exact .done _ (die_bad_code rest image E _ file hc)
+    exact .done _ (die_bad_code rest image fs may E _ file hc)
   · simp only [hgt, decide_false, Bool.false_eq_true, ↓reduceIte]
     sym =>
     kstep
     tactic =>
     refine .done _ ?_
-    refine @sys_call (host rest) image E .write _ _ _ ?_
+    refine @sys_call (host rest) image fs may E .write _ _ _ ⟨nofun, ?_⟩
     intro res
     refine ⟨(Start.code ++ rest).toExecutable.addrOf 186, retAddr_storeInt hc _, ?_⟩
     intro rcx r11 fl z
-    refine answer_exit rest image E _ file (cell_back hc) ?_ hacc
+    refine answer_exit rest image fs may E _ file (cell_back hc) ?_ hacc
     have h3 : (3#64 : BitVec 64).toNat = 3 := rfl
     show d.regs.rax.toBitVec.toNat < 4
     omega
@@ -410,12 +415,12 @@ theorem enter_check (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Na
     (hk : ∀ s : MachineData,
       Ret STACK_ROOM (Satisfies (@Strong.callPost (host rest) code ro k0 k1 a ∗ X86WP.Heap.emp)) ra t s →
       V2.KeptAtReturn t s → s.regs.rax.toNat < 4 → Strong.ClaimAcc a s.regs.rax.toBitVec →
-      Eventually (@sysStep (host rest) image) (@Ended (host rest)) ⟨⟨s, ra⟩, file⟩) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+      Eventually (@sysStep (host rest) image fs may) (@Ended (host rest)) ⟨⟨s, ra⟩, file⟩) :
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨t, @Labels.label! (Start.code ++ rest).toExecutable.labels "cl_check"⟩, file⟩ := by
   letI : Host := host rest
   have hrun := hacc.2.1 h64 k0 k1 hcode hro a X86WP.Heap.emp ra t hCall hIn hApart
-  refine @sys_of_step1 (host rest) image E _ _ _ _ (eventually_step1_of_checked hrun) ?_
+  refine @sys_of_step1 (host rest) image fs may E _ _ _ _ (eventually_step1_of_checked hrun) ?_
   rintro ⟨s, pc⟩ ⟨hpc, hret, hkept, h4, hclaim⟩
   dsimp only at hpc
   subst hpc
@@ -431,10 +436,10 @@ theorem one_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
     (d : MachineData) (fd : BitVec 64) (b : ByteArray) (himg : X86WP.Heap.Heap)
     (hI : (@textImage (host rest) code ro k0 k1).holds himg)
     (hr : Ready image himg b d) (h15 : d.regs.r15.toBitVec ≠ 0#64) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 140⟩, some (fd, b)⟩ := by
   obtain ⟨bs, hl, hf⟩ := hr.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -456,7 +461,7 @@ theorem one_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
   have hpg : ∀ x : BitVec 64, (x - d.regs.rbx.toBitVec).toNat < b.size →
       (x - d.regs.rbx.toBitVec).toNat < pageUp b.size := fun x hx => Nat.lt_of_lt_of_le hx (le_pageUp _)
   have hwo : d.regs.r13.toNat ≤ 2 ^ 64 := by have := hr.workOk; omega
-  refine enter_check rest image E hcode hro hacc h64 _ _
+  refine enter_check rest image fs may E hcode hro hacc h64 _ _
     ⟨d.regs.rbx.toBitVec, b, d.regs.r12.toBitVec, d.regs.r13.toNat⟩
     ((Start.code ++ rest).toExecutable.addrOf 149) ⟨?_, hr.df, ?_⟩
     ⟨rfl, hr.inLen, rfl, rfl, hio', hr.workOk, Nat.zero_le _⟩ ?_ ?_
@@ -483,12 +488,12 @@ theorem one_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
       rw [← e]
       exact hy
   · intro s hret hkept h4 hclaim
-    apply sys_run rest image E
+    apply sys_run rest image fs may E
     sym =>
     kstep 1
     tactic =>
     try rw [lbl_answer rest]
-    refine .done _ (answer_run rest image E s _ ?_ fun h0 => ⟨fd, b, rfl, hclaim (BitVec.eq_of_toNat_eq h0)⟩)
+    refine .done _ (answer_run rest image fs may E s _ ?_ fun h0 => ⟨fd, b, rfl, hclaim (BitVec.eq_of_toNat_eq h0)⟩)
     rw [hret.1]
     show Cell s.dmem (d.regs.rsp.toBitVec - 8#64 + 8#64 - 8#64)
     rw [sub_add_sub]
@@ -599,12 +604,12 @@ theorem map_work_run (E : @OsEntries (host rest)) (d : MachineData) (file : Open
     (hz : ¬ 2 ^ 64 - 4096 < d.regs.rax.toNat →
       ZeroPages image himg b d d.regs.rax.toBitVec (pageUp (d.regs.r13.toNat + 2097152)))
     (hk : ∀ d' : MachineData, Ready image himg b d' →
-      Eventually (@sysStep (host rest) image) (@Ended (host rest))
+      Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
         ⟨⟨d', (Start.code ++ rest).toExecutable.addrOf 140⟩, file⟩) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 129⟩, file⟩ := by
   obtain ⟨bs, hl, hfc⟩ := hf.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -616,7 +621,7 @@ theorem map_work_run (E : @OsEntries (host rest)) (d : MachineData) (file : Open
   rw [ja_cond]
   by_cases hgt : (18446744073709547520#64 : BitVec 64).toNat < d.regs.rax.toBitVec.toNat
   · simp only [hgt, decide_true, ↓reduceIte]
-    exact .done _ (die_no_map rest image E _ file hf.cell)
+    exact .done _ (die_no_map rest image fs may E _ file hf.cell)
   · simp only [hgt, decide_false, Bool.false_eq_true, ↓reduceIte]
     sym =>
     kstep
@@ -633,7 +638,7 @@ theorem map_work_run (E : @OsEntries (host rest)) (d : MachineData) (file : Open
         (x - d.regs.rax.toBitVec).toNat < pageUp (d.regs.r13.toNat + 2097152) :=
       fun x hx => block_in hq.1 (by omega) (by omega) hx
     refine .done _ ?_
-    refine @sys_call (host rest) image E .madvise _ _ _ ?_
+    refine @sys_call (host rest) image fs may E .madvise _ _ _ ⟨nofun, ?_⟩
     refine Or.inl ⟨rfl, fun res => ⟨(Start.code ++ rest).toExecutable.addrOf 140, retAddr_storeInt hf.cell _, ?_⟩⟩
     intro rcx r11 fl z
     have hsp : d.regs.rsp.toBitVec - 8#64 + 8#64 = d.regs.rsp.toBitVec := BitVec.sub_add_cancel _ _
@@ -718,12 +723,12 @@ theorem map_input_run (E : @OsEntries (host rest)) (d : MachineData) (file : Ope
     (hin : ¬ 2 ^ 64 - 4096 < d.regs.rax.toNat →
       Input himg b { d with regs := { d.regs with rbx := d.regs.rax } })
     (hk : ∀ d' : MachineData, Ready image himg b d' →
-      Eventually (@sysStep (host rest) image) (@Ended (host rest))
+      Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
         ⟨⟨d', (Start.code ++ rest).toExecutable.addrOf 140⟩, file⟩) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 116⟩, file⟩ := by
   obtain ⟨bs, hl, hfc⟩ := hf.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -735,7 +740,7 @@ theorem map_input_run (E : @OsEntries (host rest)) (d : MachineData) (file : Ope
   rw [ja_cond]
   by_cases hgt : (18446744073709547520#64 : BitVec 64).toNat < d.regs.rax.toBitVec.toNat
   · simp only [hgt, decide_true, ↓reduceIte]
-    exact .done _ (die_no_map rest image E _ file hf.cell)
+    exact .done _ (die_no_map rest image fs may E _ file hf.cell)
   · simp only [hgt, decide_false, Bool.false_eq_true, ↓reduceIte]
     sym =>
     kstep
@@ -767,12 +772,12 @@ theorem map_input_run (E : @OsEntries (host rest)) (d : MachineData) (file : Ope
     have hf2 : Frame image himg { d with regs := { d.regs with rbx := d.regs.rax } } :=
       ⟨hf.df, hf.aligned, hf.cell, hf.cellApart, hf.tablesIn, hf.tablesOff⟩
     refine .done _ ?_
-    refine @sys_call (host rest) image E .mmap _ _ _ ?_
+    refine @sys_call (host rest) image fs may E .mmap _ _ _ ⟨nofun, ?_⟩
     refine ⟨h4, h1, ?_, Or.inl ⟨Or.inr rfl, Or.inr rfl, ?_⟩⟩
     · intro res hres
       refine ⟨(Start.code ++ rest).toExecutable.addrOf 129, retAddr_storeInt hf.cell _, ?_⟩
       intro rcx r11 fl z
-      refine map_work_run rest image E _ file himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _))
+      refine map_work_run rest image fs may E _ file himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _))
         ((hin hnot).keeps hsp rfl rfl (keeps_storeInt _ _ _)) ?_ (fun hn => absurd hres hn) hk
       show (d.regs.r12.toBitVec <<< 30).toNat ≤ 2 ^ 46
       omega
@@ -789,7 +794,7 @@ theorem map_input_run (E : @OsEntries (host rest)) (d : MachineData) (file : Ope
         ((Start.code ++ rest).toExecutable.addrOf 129).toBitVec.toInt).trans
         (keeps_fresh (bs := List.replicate (pageUp vs.toNat) (0 : UInt8)) (by rw [List.length_replicate]; exact hN)
           fun i hi => hfr.2.2.1 i (by rw [List.length_replicate] at hi; exact hi))
-      refine map_work_run rest image E _ file himg b (hf.keeps image rfl hsp hkeep)
+      refine map_work_run rest image fs may E _ file himg b (hf.keeps image rfl hsp hkeep)
         ((hin hnot).keeps hsp rfl rfl hkeep) ?_ (fun _ => ?_) hk
       · show (d.regs.r12.toBitVec <<< 30).toNat ≤ 2 ^ 46
         omega
@@ -890,12 +895,12 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
     (hst : d.regs.rax.toBitVec.msb = false →
       HasAt d.dmem (d.regs.rsp.toBitVec + 48#64) (Int.toBytes 8 b.size))
     (hk : ∀ d' : MachineData, Ready image himg b d' →
-      Eventually (@sysStep (host rest) image) (@Ended (host rest))
+      Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
         ⟨⟨d', (Start.code ++ rest).toExecutable.addrOf 140⟩, some (fd, b)⟩) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 98⟩, some (fd, b)⟩ := by
   obtain ⟨bs, hl, hfc⟩ := hf.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -905,7 +910,7 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
       BitVec.and_self]
   by_cases hneg : d.regs.rax.toBitVec.msb = true
   · simp only [hvt, hneg, ↓reduceIte]
-    exact .done _ (die_no_size rest image E _ _ hf.cell)
+    exact .done _ (die_no_size rest image fs may E _ _ hf.cell)
   · simp only [hvt, hneg, Bool.false_eq_true, ↓reduceIte]
     have hst' := hst (by simpa using hneg)
     have hfs := focus hst' (by rw [Int.toBytes_length]; omega)
@@ -941,12 +946,12 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
       kstep
       tactic =>
       refine .done _ ?_
-      refine @sys_call (host rest) image E .mmap _ _ _ ?_
+      refine @sys_call (host rest) image fs may E .mmap _ _ _ ⟨nofun, ?_⟩
       refine ⟨h5, h3, ?_, Or.inl ⟨Or.inl rfl, Or.inl rfl, ?_⟩⟩
       · intro res hres
         refine ⟨(Start.code ++ rest).toExecutable.addrOf 116, retAddr_storeInt hf.cell _, ?_⟩
         intro rcx r11 fl z
-        exact map_input_run rest image E _ _ himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) h12
+        exact map_input_run rest image fs may E _ _ himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) h12
           (fun hn => absurd hres hn) hk
       · intro q hfr0
         have hfr : Fresh image (Mem.storeInt d.dmem (d.regs.rsp.toBitVec - 8#64) 8
@@ -961,7 +966,7 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
           (keeps_fresh (bs := List.replicate (pageUp 4096) (0 : UInt8))
             (by rw [List.length_replicate]; have := hfr.2.1; omega)
             fun i hi => hfr.2.2.1 i (by rw [List.length_replicate] at hi; exact hi))
-        exact map_input_run rest image E _ _ himg b (hf.keeps image rfl hsp hkeep) h12
+        exact map_input_run rest image fs may E _ _ himg b (hf.keeps image rfl hsp hkeep) h12
           (fun _ => input_empty h0 hS (by have := hfr.2.1; show q.toNat ≤ 2 ^ 63; omega)) hk
     · have hz : (vz == BitVec.zero 64) = false := by
         rw [hvz, beq_eq_false_iff_ne]
@@ -977,12 +982,12 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
       kstep
       tactic =>
       refine .done _ ?_
-      refine @sys_call (host rest) image E .mmap _ _ _ ?_
+      refine @sys_call (host rest) image fs may E .mmap _ _ _ ⟨nofun, ?_⟩
       refine ⟨h5, h3, ?_, Or.inr ⟨b, by rw [← hfd], rfl, rfl, ?_, ?_⟩⟩
       · intro res hres
         refine ⟨(Start.code ++ rest).toExecutable.addrOf 116, retAddr_storeInt hf.cell _, ?_⟩
         intro rcx r11 fl z
-        exact map_input_run rest image E _ _ himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) h12
+        exact map_input_run rest image fs may E _ _ himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) h12
           (fun hn => absurd hres hn) hk
       · show (BitVec.ofNat 64 (BitVec.ofNat 64
           (BitVec.ofInt 64 (Int.ofBytes (Int.toBytes 8 ↑b.size))).toNat).toNat).toNat = b.size
@@ -1000,7 +1005,7 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
           (keeps_fresh (bs := b.data.toList ++ tail)
             (by rw [List.length_append, hdl, htl]; have := hfr.2.1; omega)
             fun i hi => hfr.2.2.1 i (by rw [List.length_append, hdl, htl] at hi; exact hi))
-        exact map_input_run rest image E _ _ himg b (hf.keeps image rfl hsp hkeep) h12
+        exact map_input_run rest image fs may E _ _ himg b (hf.keeps image rfl hsp hkeep) h12
           (fun _ => input_intro image hf hfr htl rfl hsp rfl hS) hk
 
 /-- The eight bytes of the length that `os_fstat` has written at offset 48 of its buffer. -/
@@ -1026,24 +1031,29 @@ theorem buf_not_cell {a x : BitVec 64} (h : (x - a).toNat < 144) : ¬ (x - (a - 
 open X86WP.Heap in
 /-- **The state when the arguments are read** (directive 85, `_start__parsed`): the stack and the tables
 (`Frame`); the text's image has no cell in the 144 bytes at `rsp` (the buffer of `os_fstat`); `r12` is the number
-of GiB, at most 65536. -/
+of GiB, at most 65536; `rbx`, when it is not 0, is the address of a name that the process may open (`may`). No
+byte of that name, the zero byte counted, is one of the eight bytes below `rsp`, so the return address that the
+call of `os_openat` stores there leaves the name as it is. -/
 structure Parsed (himg : Heap) (d : MachineData) : Prop extends Frame image himg d where
   bufOff : ∀ x : BitVec 64, (x - d.regs.rsp.toBitVec).toNat < 144 → himg.phys x = none
   gib : d.regs.r12.toNat ≤ 65536
+  name : d.regs.rbx.toBitVec ≠ 0#64 → ∃ path : List UInt8, CStr d.dmem d.regs.rbx.toBitVec path ∧ may path ∧
+    ∀ x : BitVec 64, (x - d.regs.rbx.toBitVec).toNat ≤ path.length →
+      ¬ (x - (d.regs.rsp.toBitVec - 8#64)).toNat < 8
 
 #guard_msgs (drop info) in
 /-- 92: after `os_openat`. A failure: the failure line. Else `os_fstat` of the descriptor, then `size_run`. -/
 theorem open_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
-    (himg : X86WP.Heap.Heap) (hp : Parsed image himg d)
+    (himg : X86WP.Heap.Heap) (hp : Parsed image may himg d)
     (hfile : d.regs.rax.toBitVec.msb = false → ∃ b, file = some (d.regs.rax.toBitVec, b) ∧ b.size < 2 ^ 63)
     (hk : ∀ (d' : MachineData) (fd : BitVec 64) (b : ByteArray), Ready image himg b d' →
-      Eventually (@sysStep (host rest) image) (@Ended (host rest))
+      Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
         ⟨⟨d', (Start.code ++ rest).toExecutable.addrOf 140⟩, some (fd, b)⟩) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 92⟩, file⟩ := by
   have hf := hp.toFrame
   obtain ⟨bs, hl, hfc⟩ := hf.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -1053,7 +1063,7 @@ theorem open_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile
       BitVec.and_self]
   by_cases hneg : d.regs.rax.toBitVec.msb = true
   · simp only [hvt, hneg, ↓reduceIte]
-    exact .done _ (die_no_open rest image E _ _ hf.cell)
+    exact .done _ (die_no_open rest image fs may E _ _ hf.cell)
   · simp only [hvt, hneg, Bool.false_eq_true, ↓reduceIte]
     obtain ⟨b, rfl, hsz⟩ := hfile (by simpa using hneg)
     have hsp : d.regs.rsp.toBitVec - 8#64 + 8#64 = d.regs.rsp.toBitVec := BitVec.sub_add_cancel _ _
@@ -1061,12 +1071,12 @@ theorem open_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile
     kstep
     tactic =>
     refine .done _ ?_
-    refine @sys_call (host rest) image E .fstat _ _ _ ?_
+    refine @sys_call (host rest) image fs may E .fstat _ _ _ ⟨nofun, ?_⟩
     refine ⟨b, rfl, ?_, ?_⟩
     · intro res hres
       refine ⟨(Start.code ++ rest).toExecutable.addrOf 98, retAddr_storeInt hf.cell _, ?_⟩
       intro rcx r11 fl z
-      exact size_run rest image E _ _ b himg (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) hp.gib rfl hsz
+      exact size_run rest image fs may E _ _ b himg (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) hp.gib rfl hsz
         (fun h => by rw [show (back _ res _ rcx r11 fl z).regs.rax.toBitVec = res from rfl, hres] at h; cases h)
         (hk · _ b)
     · intro before after hb ha
@@ -1076,7 +1086,7 @@ theorem open_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile
         retAddr_out (b := d.regs.rsp.toBitVec) (bs := before ++ (Int.toBytes 8 (b.size : Int) ++ after)) _
           hf.cell (by rw [hlen]; omega) (fun i hi => by rw [hlen]; exact cell_not_at hi (by omega)), ?_⟩
       intro rcx r11 fl z
-      refine size_run rest image E _ _ b himg ⟨hf.df, ?_, ?_, ?_, ?_, ?_⟩ hp.gib rfl hsz
+      refine size_run rest image fs may E _ _ b himg ⟨hf.df, ?_, ?_, ?_, ?_, ?_⟩ hp.gib rfl hsz
         (fun _ => ?_) (hk · _ b)
       · exact hsp ▸ hf.aligned
       · show Cell (Mem.storeBytes _ _ _) (d.regs.rsp.toBitVec - 8#64 + 8#64 - 8#64)
@@ -1103,16 +1113,16 @@ theorem open_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile
 #guard_msgs (drop info) in
 /-- 85 (`_start__parsed`): no file was named: the failure line. Else `os_openat`, then `open_run`. -/
 theorem parsed_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
-    (himg : X86WP.Heap.Heap) (hp : Parsed image himg d)
+    (himg : X86WP.Heap.Heap) (hp : Parsed image may himg d)
     (hk : ∀ (d' : MachineData) (fd : BitVec 64) (b : ByteArray), Ready image himg b d' →
-      Eventually (@sysStep (host rest) image) (@Ended (host rest))
+      Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
         ⟨⟨d', (Start.code ++ rest).toExecutable.addrOf 140⟩, some (fd, b)⟩) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 85⟩, file⟩ := by
   have hf := hp.toFrame
   obtain ⟨bs, hl, hfc⟩ := hf.cell.focus
   have hsp : d.regs.rsp.toBitVec - 8#64 + 8#64 = d.regs.rsp.toBitVec := BitVec.sub_add_cancel _ _
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -1120,28 +1130,41 @@ theorem parsed_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFi
   kstep
   tactic =>
   rename_i vz _
+  have hvz : vz = d.regs.rbx.toBitVec := by
+    simp (config := { zetaDelta := true }) only [Nat.shiftRight_zero, BitVec.ofNat_toNat, BitVec.setWidth_eq,
+      BitVec.and_self]
   by_cases h0 : (vz == BitVec.zero 64) = true
   · simp only [h0, ↓reduceIte]
-    exact .done _ (die_no_file rest image E _ _ hf.cell)
+    exact .done _ (die_no_file rest image fs may E _ _ hf.cell)
   · simp only [h0, Bool.false_eq_true, ↓reduceIte]
+    -- the file's name, in the memory that holds the return address of the call
+    obtain ⟨path, hc, hmay, hoff⟩ := hp.name fun hz => h0 (by rw [hvz, hz]; rfl)
+    have hname : ∀ v : Int, d.regs.rbx.toBitVec ≠ 0#64 → ∃ path : List UInt8,
+        CStr (Mem.storeInt d.dmem (d.regs.rsp.toBitVec - 8#64) 8 v) d.regs.rbx.toBitVec path ∧ may path ∧
+        ∀ x : BitVec 64, (x - d.regs.rbx.toBitVec).toNat ≤ path.length →
+          ¬ (x - (d.regs.rsp.toBitVec - 8#64 + 8#64 - 8#64)).toNat < 8 :=
+      fun v _ => ⟨path, hc.storeInt hoff, hmay, by rw [sub_add_sub]; exact hoff⟩
     sym =>
     kstep
     tactic =>
     refine .done _ ?_
-    refine @sys_call (host rest) image E .openat _ _ _ ?_
-    refine ⟨by simp (config := { zetaDelta := true }), ?_, ?_⟩
+    refine @sys_call (host rest) image fs may E .openat _ _ _
+      ⟨fun _ => ⟨path, hc.storeInt hoff, hmay⟩, by simp (config := { zetaDelta := true }), path,
+        hc.storeInt hoff, ?_, ?_⟩
     · intro res hres
       refine ⟨(Start.code ++ rest).toExecutable.addrOf 92, retAddr_storeInt hf.cell _, ?_⟩
       intro rcx r11 fl z
-      refine open_run rest image E _ _ himg ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), ?_, hp.gib⟩
+      refine open_run rest image fs may E _ _ himg
+        ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), ?_, hp.gib, hname _⟩
         (fun h => by rw [show (back _ res _ rcx r11 fl z).regs.rax.toBitVec = res from rfl, hres] at h; cases h) hk
       show ∀ x : BitVec 64, (x - (d.regs.rsp.toBitVec - 8#64 + 8#64)).toNat < 144 → himg.phys x = none
       rw [hsp]
       exact hp.bufOff
-    · intro res b hres hsz
+    · intro res b hres hsz _
       refine ⟨(Start.code ++ rest).toExecutable.addrOf 92, retAddr_storeInt hf.cell _, ?_⟩
       intro rcx r11 fl z
-      refine open_run rest image E _ _ himg ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), ?_, hp.gib⟩
+      refine open_run rest image fs may E _ _ himg
+        ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), ?_, hp.gib, hname _⟩
         (fun _ => ⟨b, rfl, hsz⟩) hk
       show ∀ x : BitVec 64, (x - (d.regs.rsp.toBitVec - 8#64 + 8#64)).toNat < 144 → himg.phys x = none
       rw [hsp]
@@ -1151,9 +1174,9 @@ theorem parsed_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFi
 theorem sys_of_checked (E : @OsEntries (host rest)) {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop}
     {Q : MachineState → Prop} {s : MachineState} {file : OpenFile} {post : Proc → Prop}
     (h : Eventually (V2.step1P Rd Wr Ex (@Host.exe (host rest))) Q s)
-    (hQ : ∀ m, Q m → Eventually (@sysStep (host rest) image) post ⟨m, file⟩) :
-    Eventually (@sysStep (host rest) image) post ⟨s, file⟩ :=
-  @sys_of_step1 (host rest) image E _ _ _ _ (eventually_step1_of_checked h) hQ
+    (hQ : ∀ m, Q m → Eventually (@sysStep (host rest) image fs may) post ⟨m, file⟩) :
+    Eventually (@sysStep (host rest) image fs may) post ⟨s, file⟩ :=
+  @sys_of_step1 (host rest) image fs may E _ _ _ _ (eventually_step1_of_checked h) hQ
 
 /-- A length plus 4095 without its low 12 bits is the length of its pages. -/
 theorem round_page (x : BitVec 64) (h : x.toNat ≤ 2 ^ 63) :
@@ -1250,10 +1273,10 @@ theorem fold_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Nat}
     (hI : (@textImage (host rest) code ro k0 k1).holds himg)
     (hP : P ⟨d.regs.rbx.toBitVec, b, d.regs.r12.toBitVec, d.regs.r13.toNat⟩ w)
     (hfo : Folding image himg b w d) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 168⟩, some (fd, b)⟩ := by
   obtain ⟨bs, hl, hf⟩ := hfo.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -1262,7 +1285,7 @@ theorem fold_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Nat}
   tactic =>
   refine .done _ ?_
   have hwo : d.regs.r13.toNat ≤ 2 ^ 64 := by have := hfo.workOk; omega
-  refine sys_of_checked rest image E
+  refine sys_of_checked rest image fs may E
     (hfold ⟨d.regs.rbx.toBitVec, b, d.regs.r12.toBitVec, d.regs.r13.toNat⟩ w X86WP.Heap.emp
       ((Start.code ++ rest).toExecutable.addrOf 176) _ hP hfo.wlen ⟨?_, hfo.df, ?_⟩
       ⟨rfl, hfo.inLen, rfl, rfl, hfo.inOk, hfo.workOk, Nat.zero_le _⟩ ?_) ?_
@@ -1290,7 +1313,7 @@ theorem fold_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Nat}
   · rintro ⟨s, pc⟩ ⟨hpc, hret, hkept, h4, hclaim⟩
     dsimp only at hpc
     subst hpc
-    refine answer_run rest image E s _ ?_ fun h0 => ⟨fd, b, rfl, hclaim (BitVec.eq_of_toNat_eq h0)⟩
+    refine answer_run rest image fs may E s _ ?_ fun h0 => ⟨fd, b, rfl, hclaim (BitVec.eq_of_toNat_eq h0)⟩
     rw [hret.1]
     show Cell s.dmem (d.regs.rsp.toBitVec - 8#64 + 8#64 - 8#64)
     rw [sub_add_sub]
@@ -1309,9 +1332,9 @@ theorem after_give_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 :
     (hI : (@textImage (host rest) code ro k0 k1).holds himg)
     (hP : P ⟨d.regs.rbx.toBitVec, b, d.regs.r12.toBitVec, d.regs.r13.toNat⟩ w)
     (hfo : Folding image himg b w d) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 166⟩, some (fd, b)⟩ := by
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -1321,9 +1344,9 @@ theorem after_give_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 :
       BitVec.and_self]
   by_cases hneg : d.regs.rax.toBitVec.msb = true
   · simp only [hvt, hneg, ↓reduceIte]
-    exact .done _ (die_no_give_back rest image E _ _ hfo.cell)
+    exact .done _ (die_no_give_back rest image fs may E _ _ hfo.cell)
   · simp only [hvt, hneg, Bool.false_eq_true, ↓reduceIte]
-    exact .done _ (fold_run rest image E himage hfold _ fd b himg w hI hP (hfo.congr image rfl rfl rfl))
+    exact .done _ (fold_run rest image fs may E himage hfold _ fd b himg w hI hP (hfo.congr image rfl rfl rfl))
 
 #guard_msgs (drop info) in
 open X86WP.Heap in
@@ -1336,12 +1359,12 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
     (d : MachineData) (fd : BitVec 64) (b : ByteArray) (himg : X86WP.Heap.Heap)
     (hI : (@textImage (host rest) code ro k0 k1).holds himg)
     (hr : Ready image himg b d) (h15 : d.regs.r15.toBitVec = 0#64) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 140⟩, some (fd, b)⟩ := by
   letI : Host := host rest
   obtain ⟨P, hparse, hfold⟩ := htwo.2.2.2.1 h64 k0 k1 hcode hro
   obtain ⟨bs, hl, hf⟩ := hr.cell.focus
-  apply sys_run rest image E
+  apply sys_run rest image fs may E
   sym =>
   kstep
   tactic =>
@@ -1366,7 +1389,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
   have hpg : ∀ x : BitVec 64, (x - d.regs.rbx.toBitVec).toNat < b.size →
       (x - d.regs.rbx.toBitVec).toNat < pageUp b.size := fun x hx => Nat.lt_of_lt_of_le hx (le_pageUp _)
   have hwo : d.regs.r13.toNat ≤ 2 ^ 64 := by have := hr.workOk; omega
-  refine sys_of_checked rest image E
+  refine sys_of_checked rest image fs may E
     (hparse ⟨d.regs.rbx.toBitVec, b, d.regs.r12.toBitVec, d.regs.r13.toNat⟩ X86WP.Heap.emp
       ((Start.code ++ rest).toExecutable.addrOf 152) _ ⟨?_, hr.df, ?_⟩
       ⟨rfl, hr.inLen, rfl, rfl, hio', hr.workOk, Nat.zero_le _⟩ ?_) ?_
@@ -1430,7 +1453,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
       · rw [e12', e13']
         exact hr.workApart
     obtain ⟨bs', hl', hf'⟩ := hfo.cell.focus
-    apply sys_run rest image E
+    apply sys_run rest image fs may E
     sym =>
     kstep
     tactic =>
@@ -1443,7 +1466,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
         rw [hvt, h0]
         rfl
       simp only [hz0, ↓reduceIte]
-      exact .done _ (die_parse_accept rest image E _ _ hfo.cell)
+      exact .done _ (die_parse_accept rest image fs may E _ _ hfo.cell)
     · have hz0 : (vt == BitVec.zero 64) = false := by
         rw [hvt]
         exact beq_eq_false_iff_ne.mpr h0
@@ -1475,7 +1498,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
             rw [hvb, beq_iff_eq]
             exact BitVec.eq_of_toNat_eq (hfo.inLen.trans hb0)
           simp only [hzb, ↓reduceIte]
-          exact .done _ (fold_run rest image E himage hfold _ fd b himg w hI hPw' (hfo.congr image rfl rfl rfl))
+          exact .done _ (fold_run rest image fs may E himage hfold _ fd b himg w hI hPw' (hfo.congr image rfl rfl rfl))
         · have hzb : (vb == BitVec.zero 64) = false := by
             rw [hvb, beq_eq_false_iff_ne]
             intro he
@@ -1497,7 +1520,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
             rw [hvs, round_page _ hle]
             exact congrArg pageUp hfo.inLen
           refine .done _ ?_
-          refine @sys_call (host rest) image E .madvise _ _ _ ?_
+          refine @sys_call (host rest) image fs may E .madvise _ _ _ ⟨nofun, ?_⟩
           refine Or.inr ⟨rfl, ?_⟩
           intro res mem hg
           have hcellOut : ∀ i, i < 8 →
@@ -1508,7 +1531,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
           refine ⟨(Start.code ++ rest).toExecutable.addrOf 166,
             retAddr_agree _ hfo.cell (fun i hi => hg.2 _ (hcellOut i hi)), ?_⟩
           intro rcx r11 fl z
-          refine after_give_run rest image E himage hfold _ fd b himg w hI hPw'
+          refine after_give_run rest image fs may E himage hfold _ fd b himg w hI hPw'
             (hfo.given image (n := pageUp b.size)
               (v := ((Start.code ++ rest).toExecutable.addrOf 166).toBitVec.toInt) rfl
               ⟨BitVec.sub_add_cancel _ _, rfl, rfl, rfl, rfl⟩ ?_ ?_ ?_)
@@ -1527,7 +1550,7 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
           have he' : s.regs.rax.toBitVec - 4#64 = 0#64 := he
           bv_omega
         simp only [hz4, ↓reduceIte]
-        exact .done _ (answer_run rest image E _ _ hfo.cell fun hn => absurd (h0 (BitVec.eq_of_toNat_eq hn)) id)
+        exact .done _ (answer_run rest image fs may E _ _ hfo.cell fun hn => absurd (h0 (BitVec.eq_of_toNat_eq hn)) id)
 
 /-- 140: the state is `Ready`: the call of `cl_check` with `--one-call`, the two calls without. -/
 theorem ready_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Nat}
@@ -1537,11 +1560,11 @@ theorem ready_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Nat}
     (h64 : System.Platform.numBits = 64)
     (d : MachineData) (fd : BitVec 64) (b : ByteArray) (himg : X86WP.Heap.Heap)
     (hI : (@textImage (host rest) code ro k0 k1).holds himg) (hr : Ready image himg b d) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 140⟩, some (fd, b)⟩ := by
   by_cases h15 : d.regs.r15.toBitVec = 0#64
-  · exact two_call_run rest image E hcode hro himage htwo h64 d fd b himg hI hr h15
-  · exact one_call_run rest image E hcode hro himage hacc h64 d fd b himg hI hr h15
+  · exact two_call_run rest image fs may E hcode hro himage htwo h64 d fd b himg hI hr h15
+  · exact one_call_run rest image fs may E hcode hro himage hacc h64 d fd b himg hI hr h15
 
 /-- **From the directive `_start__parsed` (85), where the arguments are read, every run of the process ends at
 `os_exit`** with one of the four answers or 125 in `rdi`, and with 0 only if con-leche's pure checker, with its own
@@ -1552,10 +1575,10 @@ theorem parsed_ends (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : Na
     (hacc : Strong.AcceptStatementOf code ro) (htwo : Strong.TwoStepStatementOf code ro)
     (h64 : System.Platform.numBits = 64)
     (d : MachineData) (file : OpenFile) (himg : X86WP.Heap.Heap)
-    (hI : (@textImage (host rest) code ro k0 k1).holds himg) (hp : Parsed image himg d) :
-    Eventually (@sysStep (host rest) image) (@Ended (host rest))
+    (hI : (@textImage (host rest) code ro k0 k1).holds himg) (hp : Parsed image may himg d) :
+    Eventually (@sysStep (host rest) image fs may) (@Ended (host rest))
       ⟨⟨d, (Start.code ++ rest).toExecutable.addrOf 85⟩, file⟩ :=
-  parsed_run rest image E d file himg hp fun d' fd b hr =>
-    ready_run rest image E hcode hro himage hacc htwo h64 d' fd b himg hI hr
+  parsed_run rest image fs may E d file himg hp fun d' fd b hr =>
+    ready_run rest image fs may E hcode hro himage hacc htwo h64 d' fd b himg hI hr
 
 end ConLecheX86.Start

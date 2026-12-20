@@ -15,6 +15,8 @@ two calls is a run of Kraken's step (`step1`); the theorem of the start code is 
   process: Kraken's step does not run at the address of a routine of `os.s` (`OsEntries.noStep`), so no state of
   the run is at one.
 * `sys_call`: at the address of a routine, the routine's call is a step of the process.
+
+The three hold for every file system `fs` and every monitor `may` of `sysStep`.
 -/
 
 public section
@@ -47,13 +49,13 @@ theorem eventually_step1_of_checked {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 �
   | done s hq => exact .done s hq
   | step s mid ht _ ih => exact .step s mid (all_of_allP _ ht) ih
 
-variable [Host] (image : Nat → Prop)
+variable [Host] (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (may : List UInt8 → Prop)
 
 /-- A run of Kraken's step, continued from its end states, is a run of the process. -/
 theorem sys_of_step1 (E : OsEntries) {Q : MachineState → Prop} {s : MachineState} {file : OpenFile}
     {post : Proc → Prop} (h : Eventually (step1 Host.exe) Q s)
-    (hQ : ∀ m, Q m → Eventually (sysStep image) post ⟨m, file⟩) :
-    Eventually (sysStep image) post ⟨s, file⟩ := by
+    (hQ : ∀ m, Q m → Eventually (sysStep image fs may) post ⟨m, file⟩) :
+    Eventually (sysStep image fs may) post ⟨s, file⟩ := by
   induction h with
   | done s hq => exact hQ s hq
   | step s mid ht _ ih =>
@@ -70,8 +72,8 @@ theorem sys_of_step1 (E : OsEntries) {Q : MachineState → Prop} {s : MachineSta
 
 /-- At the address of a routine of `os.s`, its call is a step of the process. -/
 theorem sys_call (E : OsEntries) (c : OsCall) {d : MachineData} {file : OpenFile} {post : Proc → Prop}
-    (h : osCall image c ⟨⟨d, entry c⟩, file⟩ (Eventually (sysStep image) post)) :
-    Eventually (sysStep image) post ⟨⟨d, entry c⟩, file⟩ :=
+    (h : osCall image fs may c ⟨⟨d, entry c⟩, file⟩ (Eventually (sysStep image fs may) post)) :
+    Eventually (sysStep image fs may) post ⟨⟨d, entry c⟩, file⟩ :=
   .step _ _ (Or.inl ⟨c, rfl, fun c' hc' => (E.distinct c c' hc').symm, h⟩) fun _ => id
 
 end ConLecheX86.Start
