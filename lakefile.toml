@@ -25,11 +25,23 @@ rev = "0cc8c865ade2fa816108de13383d024f3fffac2d"
 [[lean_lib]]
 name = "Leap"
 globs = ["Leap.+"]
-needs = ["asm", "allowedList"]
+needs = ["asm", "allowedList", "startManifest", "startText"]
 
 # The theorems to be proved, each with a hole for its proof.
 [[lean_lib]]
 name = "Challenge"
+
+# The theorems that are proved in this repository as Lean source, which Lean checks when it builds them:
+#   Leap.Sound      an ACCEPT means that the file holds no proof of False (from the statements of Challenge.lean);
+#   Leap.Bytes      the two written sections of the binary of record are the program the theorems are about;
+#   Leap.Start.Run  the start code in assembly: from the directive where the command line is read, every run of the
+#                   process ends at os_exit, with the status 0 only on an input that con-leche's pure checker accepts.
+# Their modules are among those of Leap; this target names the ones to build. It is not a default target: the
+# default build is the challenge alone. Leap/Start/Whole.lean, which states the reading of the command line without
+# a proof, is not under it.
+[[lean_lib]]
+name = "Proved"
+roots = ["Leap.Sound", "Leap.Bytes", "Leap.Start.Run"]
 
 [[input_dir]]
 name = "asm"
@@ -38,3 +50,12 @@ path = "checker/asm"
 [[input_file]]
 name = "allowedList"
 path = "Leap/AsmReader/allowed-instructions.tsv"
+
+# The start code that Leap/Start/Text.lean reads, and its MANIFEST.
+[[input_file]]
+name = "startManifest"
+path = "checker/start/MANIFEST"
+
+[[input_file]]
+name = "startText"
+path = "checker/start/_start.s"

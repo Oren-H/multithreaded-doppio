@@ -60,3 +60,33 @@ Run on one machine (Intel Xeon 8488C, Linux 6.12), both binaries on the same com
 The counter counts one more instruction for each page fault, and the number of faults changes from run to run (the
 four runs above ran two at a time). Less the faults, the four counts are within 1,700 of each other, of 198 billion.
 Each run took 3:01 to 3:19.
+
+## What is proved, and what is taken
+
+`Leap/Start/` holds a theorem about this start code, as Lean source (the other theorems of the repository are
+checked from an export): `ConLecheX86.Start.parsed_ends` in `Leap/Start/Run.lean`. From the directive
+`_start__parsed`, where the command line is read, every run of the process ends at `os_exit`; the exit status is
+one of the four answers or 125; and it is 0 only if con-leche's pure checker accepts the bytes of the file the
+process has opened. Both modes are covered. On the way the theorem shows what the table of
+`checker/harness/README.md` only says of the C harness: at each of the three calls the conditions of the checker's
+statement hold.
+
+The theorem assumes:
+
+| Assumption | Where |
+|---|---|
+| the checker's text meets its two statements (`Strong.AcceptStatementOf`, `Strong.TwoStepStatementOf`) | proved in the export (`VERIFY.md`) for `checker/asm` |
+| the operating system: what each of the six calls does (a new mapping is fresh pages, apart from what is mapped and from the binary's own image; anonymous pages hold zero bytes; the file's pages hold the file's bytes; `os_fstat` gives the file's length; `os_exit` ends the run) | `Leap/Start/Os.lean`, definitions |
+| the six routines of `os.s` do those calls: read by eye, 18 instructions | `os.s` |
+| the state where the theorem starts (`Parsed`): the direction flag clear, `rsp` 16-byte aligned, the eight bytes below it mapped and apart from the binary's own image, the text's tables in memory | `Leap/Start/Run.lean` |
+| the program is the start code followed by the rest; the six routines' addresses are distinct, and Kraken has no instruction to run at any of them (`OsEntries`) | `Leap/Start/Os.lean` |
+| Kraken's step for the start code's own instructions; it does not check an access against a page's permissions | Kraken |
+
+Not proved: the first 85 directives, which read the command line (two loops over the arguments' bytes).
+`Leap/Start/Whole.lean` states what they are to do (`ArgsRead`, a definition) and proves the run from the kernel's
+entry under that one assumption (`start_ends`). The comparison above tests them. Which file a name names is not
+modelled: the theorem is about the bytes of the file that `os_openat` opened.
+
+`lake build Proved` builds the theorem with the other theorems that are proved here as Lean source
+(`lake build Leap.Start.Run` builds it alone); `lake build Leap.Start.Whole` builds the file with the unproved
+statement.

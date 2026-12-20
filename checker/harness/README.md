@@ -62,3 +62,8 @@ The maker (`checker/maker/mkbin.py`) compiles every `.c` and `.S` file of this f
 `H_<stem>.o`, assembles the assembly files as one
 unit with GNU as, and links with GNU ld under `link.ld`. The command lines are the lists `HARNESS_CFLAGS`, `AS` and
 `LD` at the top of `mkbin.py`.
+
+**The same start in assembly.** `checker/start/` holds this harness written in assembly (a harness file named `*.s`
+is assembled with GNU as, not compiled), and `checker/bin/leap-asm` is the checker linked with it. For that start the
+rows of the table above are a theorem from the point where the command line is read (`Leap/Start/Run.lean`); its
+README says what the theorem assumes.
