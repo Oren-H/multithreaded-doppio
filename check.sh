@@ -1,5 +1,5 @@
 #!/bin/bash
-# check.sh [<export of the proofs: proof.ndjson or proof.ndjson.zst>] [--paranoid]
+# check.sh [<export of the proofs: proof.ndjson or proof.ndjson.zst>] [--paranoid] [--more-checkers]
 #
 # Checks that the export of the proofs proves every theorem stated in Challenge.lean (VERIFY.md).
 #   1. the export file has the sha256 that proof/SHA256SUMS names (a .zst file is checked and unpacked first);
@@ -9,17 +9,22 @@
 #      statement, allows only the axioms propext, Quot.sound and Classical.choice, and has Lean's kernel check
 #      every declaration of the export. The declarations that Lean reports as using `sorry` in that build are
 #      counted again: they are the holes of Challenge.lean and nothing else.
+#   4. with --more-checkers, two checkers that share no code with the Lean kernel run on the export as well
+#      (proof/more-checkers.sh): Leap, the binary of this repository, and con-leche at the pinned commit, which also
+#      compares each named theorem with its statement a second time. A rejection by either fails the check; a
+#      checker that gives up does not (the verdict of record is the Lean kernel's), and the run says so.
 # Without an argument the export is proof/proof.ndjson, or proof/proof.ndjson.zst when only that is there.
 # The only option passed on to `lake comparator` is --paranoid (every checker bundled with Lean).
 # Exit 0 and a last line "PROVED n of n" when all of this passes; 1 when a check fails; 2 on a usage or tool error.
 set -uo pipefail
 caller=$PWD
 top=$(cd "$(dirname "$0")" && pwd)
-x=""; paranoid=()
+x=""; paranoid=(); more=0
 for a in "$@"; do
   case "$a" in
     --paranoid) paranoid=(--paranoid) ;;
-    -*) echo "check: unknown option $a (the only option is --paranoid)"; exit 2 ;;
+    --more-checkers) more=1 ;;
+    -*) echo "check: unknown option $a (the options are --paranoid and --more-checkers)"; exit 2 ;;
     *)
       [ -z "$x" ] || { echo "check: one export file is expected, a second was given: $a"; exit 2; }
       case "$a" in /*) x=$a ;; *) x=$caller/$a ;; esac ;;
@@ -104,5 +109,16 @@ n_else=$(printf '%s\n' "$uses" | grep . | grep -vc '^warning: Challenge\.lean:' 
 echo "check: declarations that use sorry, as the build reports them: $n_uses, of them outside Challenge.lean: $n_else"
 if [ "$n_uses" != "$named" ] || [ "$n_else" != "0" ]; then
   echo "check: the build's count of declarations with a hole is not the number of named theorems"; echo "FAILED"; exit 1
+fi
+
+# 4. two more checkers
+if [ "$more" = "1" ]; then
+  bash proof/more-checkers.sh "$x"
+  case "$?" in
+    0) echo "check: Leap and con-leche accept the export as well; con-leche compared the $named theorems again" ;;
+    1) echo "check: another checker rejects what the Lean kernel accepts"; echo "FAILED"; exit 1 ;;
+    3) echo "check: another checker did not accept and did not reject; the verdict of record is the Lean kernel's" ;;
+    *) echo "check: proof/more-checkers.sh could not run"; exit 2 ;;
+  esac
 fi
 echo "PROVED $named of $named"

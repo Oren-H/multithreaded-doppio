@@ -19,7 +19,7 @@ the machine of the measurement below it took <<TIME: being measured>>.
 
 ## What the check does
 
-`check.sh` runs three steps.
+`check.sh` runs three steps, and a fourth when it is asked to.
 
 1. **The export is the file this repository names.** Its sha256 is compared with `proof/SHA256SUMS`.
 2. **Every hole is a named theorem.** `Challenge.lean` states six theorems, each with `sorry` in place of its proof.
@@ -39,9 +39,18 @@ the machine of the measurement below it took <<TIME: being measured>>.
 
    It prints `Your solution is okay!` and exits 0 when all of this holds.
 
+4. **With `--more-checkers`: two more checkers, and a second comparison** (`proof/more-checkers.sh`). Leap, the
+   binary of this repository, checks every declaration of the export. con-leche, built here from the commit this
+   repository pins, checks every declaration of the export as well and then compares each of the six theorems of
+   the challenge with the export (`con-leche --verified --compare`): the export holds a theorem of that name, with
+   that statement, over the same definitions. The three checkers share no code: the Lean kernel is C++, con-leche
+   is Lean compiled by Lean, Leap is assembly. A rejection by Leap or by con-leche fails the check. A checker that
+   gives up, declines or cannot run does not: the script says so and the verdict of record stays the Lean
+   kernel's. For this step the challenge is built and exported outside the comparator's sandbox.
+
 `check.sh` takes the export as its argument (the `.ndjson` file or the `.zst` file; without an argument, the one
-under `proof/`) and one option, `--paranoid`, which it passes on: the comparator then also runs the other checkers
-that the toolchain bundles. On this export that run is not expected to pass: the con-leche and the con-ron that Lean
+under `proof/`) and two options. `--more-checkers` adds step 4. `--paranoid` is passed on: the comparator then also
+runs the other checkers that the toolchain bundles. On this export that run is not expected to pass: the con-leche and the con-ron that Lean
 4.36.0 bundles stop when their fuel runs out, lean4lean stops at its recursion limit and nanoda overflows the stack
 of a worker thread, each on one large declaration. None of them rejects a proof; the verdict of record is that of
 the Lean kernel. Two other checkers accept the export: "Other checkers on the export" below.
@@ -53,7 +62,9 @@ repository, have proofs that the Lean kernel accepts, from the three standard ax
 
 It does not establish what the statements mean: that is read in `Leap/Statement/`, Kraken and
 con-leche. It trusts the Lean kernel, the comparator, and the reader of the assembly (`Leap/AsmReader/`), whose
-output the statements name. `README.md`, "Limits", says what the theorems leave open.
+output the statements name. With `--more-checkers` the first two are no longer trusted alone: a wrong acceptance
+then needs the same wrong answer from the Lean kernel, from con-leche and from Leap, and a wrong comparison the
+same from `lake comparator` and from con-leche. `README.md`, "Limits", says what the theorems leave open.
 
 ## The export
 
@@ -88,6 +99,13 @@ and checks declarations in parallel, and Leap runs on one thread. The CPU time i
 
 So the checker accepts the export of the proofs about itself. What an ACCEPT of Leap means is the subject of those
 proofs (`README.md`, "What is proved"); the runs add nothing to them.
+
+`./check.sh --more-checkers` makes these two runs after the comparator's, con-leche in its compare mode. That
+step was tested on small files: a challenge and a solution of one theorem (both accept, the theorem is justified);
+the same with another definition under a name the theorem's statement reaches (con-leche rejects); a solution with
+a hole (neither accepts, neither rejects); and this project's challenge against a file that proves none of its
+theorems (con-leche rejects). It has not been run on the export of the proofs: the two runs of the table were made
+by hand, con-leche without `--compare`, and the memory and time of the step on the export are not measured.
 
 ## Measured
 
