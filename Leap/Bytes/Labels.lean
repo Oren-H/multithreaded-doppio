@@ -37,6 +37,21 @@ def symbolAddr (l : Kraken.Label) : Option Int64 :=
       if k₀ ≤ k then row.findSome? fun (_, k', a) => if k' = k then some a else none else none
     | [] => none).map Int64.ofNat
 
+/-- **The address of the name `l` in a table of symbols**, by the name's number: `symbolAddr` for any table of
+the shape and the order that `checker/maker/bytes_lean.py` writes (rows of name, number of the name, address; the
+rows in descending order of their first number and ascending inside). The labels of a second binary are read
+from its own table with it (`Leap/Bytes/LeapAsm/Labels.lean`). -/
+def symbolAddrIn (table : List (List (String × Nat × Nat))) (l : Kraken.Label) : Option Int64 :=
+  let k := nameKey l
+  (table.findSome? fun row =>
+    match row with
+    | (_, k₀, _) :: _ =>
+      if k₀ ≤ k then row.findSome? fun (_, k', a) => if k' = k then some a else none else none
+    | [] => none).map Int64.ofNat
+
+/-- `symbolAddr` is `symbolAddrIn` at the table of the binary of record. -/
+theorem symbolAddr_eq (l : Kraken.Label) : symbolAddr l = symbolAddrIn Binary.symbols l := rfl
+
 /-- **The labels of the binary of record**: a label is the symbol of its name. -/
 @[instance_reducible] def Binary.labels : Kraken.Labels := ⟨symbolAddr⟩
 
