@@ -18,6 +18,8 @@ for that binary, what the process of `Leap/Binary/Process.lean` runs and where i
   aligned; 152 bytes of mapped stack below `rsp` that are no bytes of the image; the bytes of `.hand.rodata` in
   memory at the section's address (the loader maps the segment); the command line at `rsp`, as the kernel leaves
   it (`ArgsAt`, `Leap/Start/CommandLine.lean`); no file open.
+* `AsmRuns Good`: what the theorems of `Leap/Binary/LeapAsmProof.lean` say of every run of a process, for a
+  meaning `Good` of the status 0.
 -/
 
 @[expose] public section
@@ -25,7 +27,7 @@ for that binary, what the process of `Leap/Binary/Process.lean` runs and where i
 namespace Leap.Machine
 
 open Leap.Bytes
-open ConLecheX86.Start (Proc ArgsAt)
+open ConLecheX86.Start (Proc ArgsAt fileArg)
 
 /-- **The sections of `leap-asm` that the processor executes**: `.text` and `.hand.text`. -/
 def asmCode : List Section := [LeapAsm.startText, LeapAsm.text]
@@ -53,5 +55,15 @@ structure AsmEntry (args : List (List UInt8)) (p : Proc) : Prop where
   args : ArgsAt p.m.data.dmem p.m.data.regs.rsp.toBitVec args
   /-- The process has no file open. -/
   file : p.file = none
+
+/-- **What every run of a process of `leap-asm` comes to**, for a meaning `Good` of the status 0. For every file
+system `fs` and every command line `args`: from the kernel's entry state, every run of the bytes reaches the
+`syscall` of `exit_group`; the status in `rdi` is 0, 1, 2, 3 or 125; and it is 0 only if the command line has a
+FILE (`fileArg`) and the file system gives that name bytes `b` with `Good b`. -/
+def AsmRuns (Good : ByteArray → Prop) : Prop :=
+  ∀ (fs : List UInt8 → ByteArray → Prop) (args : List (List UInt8)) (p : Proc), AsmEntry args p →
+    Eventually (procStep asmCode asmImage fs)
+      (fun q => ∃ status, Exits asmCode q status ∧ (status < 4 ∨ status = 125) ∧
+        (status = 0 → ∃ name b, fileArg (args.drop 1) = some name ∧ fs name b ∧ Good b)) p
 
 end Leap.Machine

@@ -9,7 +9,8 @@ import all Leap.Start.Run
 /-!
 # The process of `leap-asm` ends, and with the status 0 only on a FILE with no proof of `False`
 
-THE THEOREMS: `leap_asm_runs`, `leap_asm_sound`, `leap_asm_text`. From the state in which the kernel enters a
+THE THEOREMS: `leap_asm_runs`, `leap_asm_sound`, `leap_asm_text`, each an `AsmRuns Good`
+(`Leap/Binary/LeapAsm.lean`) for a meaning `Good` of the status 0. From the state in which the kernel enters a
 process of `checker/bin/leap-asm` with the command line `args` (`AsmEntry`), every run of the process that runs
 the bytes of the binary (`procStep`, `Leap/Binary/Process.lean`) reaches a `syscall` with the number of
 `exit_group` in `rax`; the status in `rdi` is one of the four answers or 125; and it is 0 only if the command line
@@ -230,17 +231,22 @@ theorem asm_fetch_unique {pc : Int64} {d d' : Decoded} {next next' : Int64}
 
 /-! ## The theorems -/
 
-variable (fs : List UInt8 → ByteArray → Prop)
+/-- A weaker meaning of the status 0. -/
+theorem AsmRuns.mono {Good Good' : ByteArray → Prop} (h : ∀ b, Good b → Good' b) (hr : AsmRuns Good) :
+    AsmRuns Good' :=
+  fun fs args p hp => eventually_trans _ _ _ _ (hr fs args p hp) fun _ ⟨st, he, hs, hok⟩ =>
+    .done _ ⟨st, he, hs, fun h0 =>
+      let ⟨name, b, hn, hf, hb⟩ := hok h0
+      ⟨name, b, hn, hf, h b hb⟩⟩
 
 /-- **Every run of a process of `leap-asm` ends, and with the status 0 only if con-leche's pure checker accepts
-the bytes of the FILE of its command line.** From the kernel's entry state, every run of the bytes reaches a
-`syscall` with the number of `exit_group`; the status is one of the four answers or 125; with the status 0, the
-command line has a FILE, and the file system gives that name bytes that the pure checker accepts. -/
+the bytes of the FILE of its command line** (`AsmRuns`, `Leap/Binary/LeapAsm.lean`). From the kernel's entry
+state, every run of the bytes reaches a `syscall` with the number of `exit_group`; the status is one of the four
+answers or 125; with the status 0, the command line has a FILE, and the file system gives that name bytes that
+the pure checker accepts. -/
 theorem leap_asm_runs (hA : Strong.AcceptVersion5) (hT : Strong.TwoStepVersion5)
-    (h64 : System.Platform.numBits = 64) {args : List (List UInt8)} {p : Proc} (hp : AsmEntry args p) :
-    Eventually (procStep asmCode asmImage fs)
-      (fun q => ∃ status, Exits asmCode q status ∧ (status < 4 ∨ status = 125) ∧
-        (status = 0 → ∃ name b, fileArg (args.drop 1) = some name ∧ fs name b ∧ PureAcceptsOwnAnd b)) p := by
+    (h64 : System.Platform.numBits = 64) : AsmRuns PureAcceptsOwnAnd := by
+  intro fs args p hp
   have hC : ClosedText ConLecheX86.Text.Version5.code ConLecheX86.Text.Version5.rodata := hA.1.base
   obtain ⟨Kc, hKc⟩ := (asm_chain hC).parts (p := pCode)
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
@@ -256,28 +262,14 @@ universe w
 /-- **A process of `leap-asm` exits with the status 0 only if the FILE of its command line has no proof of
 `False` among its records.** -/
 theorem leap_asm_sound (V : Type w) [ConLeche.SetTheory V] (hA : Strong.AcceptVersion5)
-    (hT : Strong.TwoStepVersion5) (h64 : System.Platform.numBits = 64) {args : List (List UInt8)} {p : Proc}
-    (hp : AsmEntry args p) :
-    Eventually (procStep asmCode asmImage fs)
-      (fun q => ∃ status, Exits asmCode q status ∧ (status < 4 ∨ status = 125) ∧
-        (status = 0 → ∃ name b, fileArg (args.drop 1) = some name ∧ fs name b ∧ Strong.NoProofOfFalse b)) p :=
-  eventually_trans _ _ _ _ (leap_asm_runs fs hA hT h64 hp) fun _ ⟨st, he, hs, hok⟩ =>
-    .done _ ⟨st, he, hs, fun h0 =>
-      let ⟨name, b, hn, hf, hb⟩ := hok h0
-      ⟨name, b, hn, hf, Strong.noProofOfFalse_of_pureAcceptsOwnAnd V hb⟩⟩
+    (hT : Strong.TwoStepVersion5) (h64 : System.Platform.numBits = 64) : AsmRuns Strong.NoProofOfFalse :=
+  (leap_asm_runs hA hT h64).mono fun _ hb => Strong.noProofOfFalse_of_pureAcceptsOwnAnd V hb
 
 /-- **A process of `leap-asm` exits with the status 0 only if the text of the FILE of its command line declares
 no theorem of the type `False`** (con-leche's template, `ConLeche.jsonWithTheoremFalse`). -/
 theorem leap_asm_text (V : Type w) [ConLeche.SetTheory V] (hA : Strong.AcceptVersion5)
-    (hT : Strong.TwoStepVersion5) (h64 : System.Platform.numBits = 64) {args : List (List UInt8)} {p : Proc}
-    (hp : AsmEntry args p) :
-    Eventually (procStep asmCode asmImage fs)
-      (fun q => ∃ status, Exits asmCode q status ∧ (status < 4 ∨ status = 125) ∧
-        (status = 0 → ∃ name b, fileArg (args.drop 1) = some name ∧ fs name b ∧
-          ¬ ConLeche.jsonWithTheoremFalse [b])) p :=
-  eventually_trans _ _ _ _ (leap_asm_sound fs V hA hT h64 hp) fun _ ⟨st, he, hs, hok⟩ =>
-    .done _ ⟨st, he, hs, fun h0 =>
-      let ⟨name, b, hn, hf, hb⟩ := hok h0
-      ⟨name, b, hn, hf, hb.not_json⟩⟩
+    (hT : Strong.TwoStepVersion5) (h64 : System.Platform.numBits = 64) :
+    AsmRuns fun b => ¬ ConLeche.jsonWithTheoremFalse [b] :=
+  (leap_asm_sound V hA hT h64).mono fun _ hb => hb.not_json
 
 end Leap.Machine
