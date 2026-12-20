@@ -29,9 +29,10 @@ each is taken to do: the contract of the operating system that the theorem of `L
     back) the bytes of the range may change, no other byte does, and no byte becomes mapped or unmapped.
   * `os_write`: any answer, no change. The theorem says nothing of what is written.
   * `os_exit`: the run ends; it has no next state.
-* `osCall`: a call of a routine as one step: the kernel's part, then the routine's `retq`. `rax` holds the answer,
-  `rsp` is 8 higher, `rcx`, `r11`, the status flags and the vector registers hold anything, every other register
-  and the direction flag are kept.
+* `osCall`: a call of a routine as one step: the kernel's part, then the routine's `retq`, which reads the
+  return address in the memory the kernel left (`os_fstat` has written its buffer, `os_mmap` has added pages,
+  `os_madvise` may have changed a range). `rax` holds the answer, `rsp` is 8 higher, `rcx`, `r11`, the status
+  flags and the vector registers hold anything, every other register and the direction flag are kept.
 * `sysStep`: the step of the process. At the address of one of the six routines it is `osCall`; anywhere else it is
   Kraken's step (`step1`) of the program. `step1` does not check an access against a page's permissions.
 
@@ -135,11 +136,12 @@ def back (t : MachineData) (res : BitVec 64) (mem : DataMem) (rcx r11 : UInt64) 
       rsp := UInt64.ofBitVec (t.regs.rsp.toBitVec + 8#64) },
     zmms := z, status := fl, df := t.df, dmem := mem }
 
-/-- **A call of a routine, as one step**: the return address is readable, and every outcome of the kernel's part,
-returned to the caller, meets `post`. -/
+/-- **A call of a routine, as one step**: the kernel's part, then the routine's `retq`. For every outcome of the
+kernel's part the return address is readable in the memory the kernel left, and the state returned to the caller
+meets `post`. -/
 def osCall (image : Nat → Prop) (c : OsCall) (p : Proc) (post : Proc → Prop) : Prop :=
-  ∃ ra : Int64, RetAddr p.m.data ra ∧
-    kernel image c p.m.data p.file fun res mem file =>
+  kernel image c p.m.data p.file fun res mem file =>
+    ∃ ra : Int64, RetAddr { p.m.data with dmem := mem } ra ∧
       ∀ (rcx r11 : UInt64) (fl : StatusFlags) (z : RegZmms),
         post ⟨⟨back p.m.data res mem rcx r11 fl z, ra⟩, file⟩
 

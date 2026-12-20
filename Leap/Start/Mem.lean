@@ -11,7 +11,9 @@ import all Kraken.Separation
 The proof of the start code keeps what it knows of Kraken's data memory as facts about single addresses (`Cell`:
 eight bytes are mapped; `HasAt`: these bytes are at this address), which survive a store elsewhere, a new mapping
 and a call. Kraken's rules for a load and a store want the memory split in two (`m =⋆ Eq (bs.At a) ⋆ R`); `focus`
-gives that split from the bytes at an address.
+gives that split from the bytes at an address. A routine of `os.s` returns on the memory the kernel left:
+`retAddr_agree` and the two lemmas after it say that the return address a call has pushed is still the one read
+there, when the kernel's part has left the eight bytes of the return cell alone.
 -/
 
 @[expose] public section
@@ -145,5 +147,49 @@ theorem retAddr_storeInt {m : DataMem} {a : BitVec 64} (h : Cell m a) (ra : Int6
   have hst := Mem.storeInt_sep a 8 bs _ m ⟨hs, hl⟩ ra.toBitVec.toInt
   refine ⟨_, Mem.loadInt_sep _ a 8 _ _ hst (Int.toBytes_length _ _) (by decide), ?_⟩
   rw [BitVec.ofInt_ofBytes_toBytes 64 8 rfl, Int64.ofBitVec_toBitVec]
+
+/-- A load reads the bytes at its address alone. -/
+theorem loadInt_congr {m m' : DataMem} {a : BitVec 64} {n : Nat}
+    (h : ∀ i, i < n → m'[a + BitVec.ofNat 64 i]? = m[a + BitVec.ofNat 64 i]?) :
+    Mem.loadInt m' a n = Mem.loadInt m a n := by
+  have e : (List.range n).map (fun i => m'.get? (a + BitVec.ofNat 64 i)) =
+      (List.range n).map (fun i => m.get? (a + BitVec.ofNat 64 i)) := by
+    apply List.map_congr_left
+    intro i hi
+    rw [get?_eq_getElem?, get?_eq_getElem?]
+    exact h i (List.mem_range.mp hi)
+  unfold Mem.loadInt Mem.loadBytes
+  rw [e]
+
+/-- **The return address a call has pushed is the one the return reads, in any memory that has the eight bytes of
+the return cell as the push left them**: a routine of `os.s` returns after the kernel's part, on the memory the
+kernel left. -/
+theorem retAddr_agree {m m' : DataMem} {a : BitVec 64} (ra : Int64) (h : Cell m a)
+    (hag : ∀ i, i < 8 →
+      m'[a + BitVec.ofNat 64 i]? = (Mem.storeInt m a 8 ra.toBitVec.toInt)[a + BitVec.ofNat 64 i]?) :
+    ∃ v : Int, Mem.loadInt m' a 8 = some v ∧ ra = Int64.ofBitVec (BitVec.ofInt 64 v) := by
+  rw [loadInt_congr hag]
+  exact retAddr_storeInt h ra
+
+/-- The return address after a store of bytes none of which is a byte of the return cell. -/
+theorem retAddr_out {m : DataMem} {a b : BitVec 64} {bs : List UInt8} (ra : Int64) (h : Cell m a)
+    (hl : bs.length ≤ 2 ^ 64) (hout : ∀ i, i < 8 → ¬ (a + BitVec.ofNat 64 i - b).toNat < bs.length) :
+    ∃ v : Int, Mem.loadInt (Mem.storeBytes (Mem.storeInt m a 8 ra.toBitVec.toInt) b bs) a 8 = some v ∧
+      ra = Int64.ofBitVec (BitVec.ofInt 64 v) :=
+  retAddr_agree ra h fun i hi => getElem?_storeBytes_out hl (hout i hi)
+
+/-- The return address after a store of bytes that were not mapped. -/
+theorem retAddr_fresh {m : DataMem} {a p : BitVec 64} {bs : List UInt8} (ra : Int64) (h : Cell m a)
+    (hl : bs.length ≤ 2 ^ 64)
+    (hfr : ∀ i, i < bs.length → (p + BitVec.ofNat 64 i) ∉ Mem.storeInt m a 8 ra.toBitVec.toInt) :
+    ∃ v : Int, Mem.loadInt (Mem.storeBytes (Mem.storeInt m a 8 ra.toBitVec.toInt) p bs) a 8 = some v ∧
+      ra = Int64.ofBitVec (BitVec.ofInt 64 v) :=
+  retAddr_out ra h hl fun i hi hlt =>
+    hfr _ hlt (by rw [← eq_add_of_sub]; exact mem_storeInt (h i hi))
+
+/-- A byte of the eight below `a` is none of the bytes at `a`. -/
+theorem cell_not_at {a : BitVec 64} {i n : Nat} (hi : i < 8) (hn : n ≤ 2 ^ 63) :
+    ¬ (a - 8#64 + BitVec.ofNat 64 i - a).toNat < n := by
+  bv_omega
 
 end ConLecheX86.Start

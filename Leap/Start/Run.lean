@@ -130,9 +130,9 @@ theorem die_usage (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFil
   sym =>
   kstep
   tactic =>
-  refine .done _ (@sys_call (host rest) image E .write _ _ _
+  refine .done _ (@sys_call (host rest) image E .write _ _ _ fun res =>
     ⟨(Start.code ++ rest).toExecutable.addrOf 237, retAddr_storeInt hc _, ?_⟩)
-  intro res rcx r11 fl z
+  intro rcx r11 fl z
   exact die_exit rest image E _ file (cell_back hc)
 
 #guard_msgs (drop info) in
@@ -146,9 +146,9 @@ theorem die_why (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
   sym =>
   kstep
   tactic =>
-  refine .done _ (@sys_call (host rest) image E .write _ _ _
+  refine .done _ (@sys_call (host rest) image E .write _ _ _ fun res =>
     ⟨(Start.code ++ rest).toExecutable.addrOf 233, retAddr_storeInt hc _, ?_⟩)
-  intro res rcx r11 fl z
+  intro rcx r11 fl z
   exact die_usage rest image E _ file (cell_back hc)
 
 #guard_msgs (drop info) in
@@ -163,9 +163,9 @@ theorem die_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile)
   sym =>
   kstep
   tactic =>
-  refine .done _ (@sys_call (host rest) image E .write _ _ _
+  refine .done _ (@sys_call (host rest) image E .write _ _ _ fun res =>
     ⟨(Start.code ++ rest).toExecutable.addrOf 229, retAddr_storeInt hc _, ?_⟩)
-  intro res rcx r11 fl z
+  intro rcx r11 fl z
   exact die_why rest image E _ file (cell_back hc)
 
 #guard_msgs (drop info) in
@@ -330,8 +330,9 @@ theorem answer_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFi
     tactic =>
     refine .done _ ?_
     refine @sys_call (host rest) image E .write _ _ _ ?_
+    intro res
     refine ⟨(Start.code ++ rest).toExecutable.addrOf 186, retAddr_storeInt hc _, ?_⟩
-    intro res rcx r11 fl z
+    intro rcx r11 fl z
     refine answer_exit rest image E _ file (cell_back hc) ?_ hacc
     have h3 : (3#64 : BitVec 64).toNat = 3 := rfl
     show d.regs.rax.toBitVec.toNat < 4
@@ -633,8 +634,8 @@ theorem map_work_run (E : @OsEntries (host rest)) (d : MachineData) (file : Open
       fun x hx => block_in hq.1 (by omega) (by omega) hx
     refine .done _ ?_
     refine @sys_call (host rest) image E .madvise _ _ _ ?_
-    refine ⟨(Start.code ++ rest).toExecutable.addrOf 140, retAddr_storeInt hf.cell _, Or.inl ⟨rfl, ?_⟩⟩
-    intro res rcx r11 fl z
+    refine Or.inl ⟨rfl, fun res => ⟨(Start.code ++ rest).toExecutable.addrOf 140, retAddr_storeInt hf.cell _, ?_⟩⟩
+    intro rcx r11 fl z
     have hsp : d.regs.rsp.toBitVec - 8#64 + 8#64 = d.regs.rsp.toBitVec := BitVec.sub_add_cancel _ _
     refine hk _ ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), hi.keeps hsp rfl rfl (keeps_storeInt _ _ _),
       ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -767,17 +768,23 @@ theorem map_input_run (E : @OsEntries (host rest)) (d : MachineData) (file : Ope
       ⟨hf.df, hf.aligned, hf.cell, hf.cellApart, hf.tablesIn, hf.tablesOff⟩
     refine .done _ ?_
     refine @sys_call (host rest) image E .mmap _ _ _ ?_
-    refine ⟨(Start.code ++ rest).toExecutable.addrOf 129, retAddr_storeInt hf.cell _, h4, h1, ?_,
-      Or.inl ⟨Or.inr rfl, Or.inr rfl, ?_⟩⟩
-    · intro res hres rcx r11 fl z
+    refine ⟨h4, h1, ?_, Or.inl ⟨Or.inr rfl, Or.inr rfl, ?_⟩⟩
+    · intro res hres
+      refine ⟨(Start.code ++ rest).toExecutable.addrOf 129, retAddr_storeInt hf.cell _, ?_⟩
+      intro rcx r11 fl z
       refine map_work_run rest image E _ file himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _))
         ((hin hnot).keeps hsp rfl rfl (keeps_storeInt _ _ _)) ?_ (fun hn => absurd hres hn) hk
       show (d.regs.r12.toBitVec <<< 30).toNat ≤ 2 ^ 46
       omega
-    · intro q hfr0 rcx r11 fl z
+    · intro q hfr0
       have hfr : Fresh image (Mem.storeInt d.dmem (d.regs.rsp.toBitVec - 8#64) 8
           ((Start.code ++ rest).toExecutable.addrOf 129).toBitVec.toInt) q (pageUp vs.toNat) := hfr0
       have hN : pageUp vs.toNat ≤ 2 ^ 64 := by have := hfr.2.1; omega
+      refine ⟨(Start.code ++ rest).toExecutable.addrOf 129,
+        retAddr_fresh (bs := List.replicate (pageUp vs.toNat) (0 : UInt8)) _ hf.cell
+          (by rw [List.length_replicate]; exact hN)
+          (fun i hi => hfr.2.2.1 i (by rw [List.length_replicate] at hi; exact hi)), ?_⟩
+      intro rcx r11 fl z
       have hkeep := (keeps_storeInt (d.regs.rsp.toBitVec - 8#64) d.dmem
         ((Start.code ++ rest).toExecutable.addrOf 129).toBitVec.toInt).trans
         (keeps_fresh (bs := List.replicate (pageUp vs.toNat) (0 : UInt8)) (by rw [List.length_replicate]; exact hN)
@@ -935,14 +942,20 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
       tactic =>
       refine .done _ ?_
       refine @sys_call (host rest) image E .mmap _ _ _ ?_
-      refine ⟨(Start.code ++ rest).toExecutable.addrOf 116, retAddr_storeInt hf.cell _, h5, h3, ?_,
-        Or.inl ⟨Or.inl rfl, Or.inl rfl, ?_⟩⟩
-      · intro res hres rcx r11 fl z
+      refine ⟨h5, h3, ?_, Or.inl ⟨Or.inl rfl, Or.inl rfl, ?_⟩⟩
+      · intro res hres
+        refine ⟨(Start.code ++ rest).toExecutable.addrOf 116, retAddr_storeInt hf.cell _, ?_⟩
+        intro rcx r11 fl z
         exact map_input_run rest image E _ _ himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) h12
           (fun hn => absurd hres hn) hk
-      · intro q hfr0 rcx r11 fl z
+      · intro q hfr0
         have hfr : Fresh image (Mem.storeInt d.dmem (d.regs.rsp.toBitVec - 8#64) 8
             ((Start.code ++ rest).toExecutable.addrOf 116).toBitVec.toInt) q (pageUp 4096) := hfr0
+        refine ⟨(Start.code ++ rest).toExecutable.addrOf 116,
+          retAddr_fresh (bs := List.replicate (pageUp 4096) (0 : UInt8)) _ hf.cell
+            (by rw [List.length_replicate]; have := hfr.2.1; omega)
+            (fun i hi => hfr.2.2.1 i (by rw [List.length_replicate] at hi; exact hi)), ?_⟩
+        intro rcx r11 fl z
         have hkeep := (keeps_storeInt (d.regs.rsp.toBitVec - 8#64) d.dmem
           ((Start.code ++ rest).toExecutable.addrOf 116).toBitVec.toInt).trans
           (keeps_fresh (bs := List.replicate (pageUp 4096) (0 : UInt8))
@@ -965,17 +978,23 @@ theorem size_run (E : @OsEntries (host rest)) (d : MachineData) (fd : BitVec 64)
       tactic =>
       refine .done _ ?_
       refine @sys_call (host rest) image E .mmap _ _ _ ?_
-      refine ⟨(Start.code ++ rest).toExecutable.addrOf 116, retAddr_storeInt hf.cell _, h5, h3, ?_,
-        Or.inr ⟨b, by rw [← hfd], rfl, rfl, ?_, ?_⟩⟩
-      · intro res hres rcx r11 fl z
+      refine ⟨h5, h3, ?_, Or.inr ⟨b, by rw [← hfd], rfl, rfl, ?_, ?_⟩⟩
+      · intro res hres
+        refine ⟨(Start.code ++ rest).toExecutable.addrOf 116, retAddr_storeInt hf.cell _, ?_⟩
+        intro rcx r11 fl z
         exact map_input_run rest image E _ _ himg b (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) h12
           (fun hn => absurd hres hn) hk
       · show (BitVec.ofNat 64 (BitVec.ofNat 64
           (BitVec.ofInt 64 (Int.ofBytes (Int.toBytes 8 ↑b.size))).toNat).toNat).toNat = b.size
         rw [BitVec.ofNat_toNat, BitVec.setWidth_eq, BitVec.ofNat_toNat, BitVec.setWidth_eq]
         exact hS
-      · intro q tail hfr htl rcx r11 fl z
+      · intro q tail hfr htl
         have hdl : b.data.toList.length = b.size := by rw [Array.length_toList]; rfl
+        refine ⟨(Start.code ++ rest).toExecutable.addrOf 116,
+          retAddr_fresh (bs := b.data.toList ++ tail) _ hf.cell
+            (by rw [List.length_append, hdl, htl]; have := hfr.2.1; omega)
+            (fun i hi => hfr.2.2.1 i (by rw [List.length_append, hdl, htl] at hi; exact hi)), ?_⟩
+        intro rcx r11 fl z
         have hkeep := (keeps_storeInt (d.regs.rsp.toBitVec - 8#64) d.dmem
           ((Start.code ++ rest).toExecutable.addrOf 116).toBitVec.toInt).trans
           (keeps_fresh (bs := b.data.toList ++ tail)
@@ -1043,14 +1062,20 @@ theorem open_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFile
     tactic =>
     refine .done _ ?_
     refine @sys_call (host rest) image E .fstat _ _ _ ?_
-    refine ⟨(Start.code ++ rest).toExecutable.addrOf 98, retAddr_storeInt hf.cell _, b, rfl, ?_, ?_⟩
-    · intro res hres rcx r11 fl z
+    refine ⟨b, rfl, ?_, ?_⟩
+    · intro res hres
+      refine ⟨(Start.code ++ rest).toExecutable.addrOf 98, retAddr_storeInt hf.cell _, ?_⟩
+      intro rcx r11 fl z
       exact size_run rest image E _ _ b himg (hf.keeps image rfl hsp (keeps_storeInt _ _ _)) hp.gib rfl hsz
         (fun h => by rw [show (back _ res _ rcx r11 fl z).regs.rax.toBitVec = res from rfl, hres] at h; cases h)
         (hk · _ b)
-    · intro before after hb ha rcx r11 fl z
+    · intro before after hb ha
       have hlen : (before ++ (Int.toBytes 8 (b.size : Int) ++ after)).length = 144 := by
         rw [List.length_append, List.length_append, hb, Int.toBytes_length, ha]
+      refine ⟨(Start.code ++ rest).toExecutable.addrOf 98,
+        retAddr_out (b := d.regs.rsp.toBitVec) (bs := before ++ (Int.toBytes 8 (b.size : Int) ++ after)) _
+          hf.cell (by rw [hlen]; omega) (fun i hi => by rw [hlen]; exact cell_not_at hi (by omega)), ?_⟩
+      intro rcx r11 fl z
       refine size_run rest image E _ _ b himg ⟨hf.df, ?_, ?_, ?_, ?_, ?_⟩ hp.gib rfl hsz
         (fun _ => ?_) (hk · _ b)
       · exact hsp ▸ hf.aligned
@@ -1104,15 +1129,18 @@ theorem parsed_run (E : @OsEntries (host rest)) (d : MachineData) (file : OpenFi
     tactic =>
     refine .done _ ?_
     refine @sys_call (host rest) image E .openat _ _ _ ?_
-    refine ⟨(Start.code ++ rest).toExecutable.addrOf 92, retAddr_storeInt hf.cell _,
-      by simp (config := { zetaDelta := true }), ?_, ?_⟩
-    · intro res hres rcx r11 fl z
+    refine ⟨by simp (config := { zetaDelta := true }), ?_, ?_⟩
+    · intro res hres
+      refine ⟨(Start.code ++ rest).toExecutable.addrOf 92, retAddr_storeInt hf.cell _, ?_⟩
+      intro rcx r11 fl z
       refine open_run rest image E _ _ himg ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), ?_, hp.gib⟩
         (fun h => by rw [show (back _ res _ rcx r11 fl z).regs.rax.toBitVec = res from rfl, hres] at h; cases h) hk
       show ∀ x : BitVec 64, (x - (d.regs.rsp.toBitVec - 8#64 + 8#64)).toNat < 144 → himg.phys x = none
       rw [hsp]
       exact hp.bufOff
-    · intro res b hres hsz rcx r11 fl z
+    · intro res b hres hsz
+      refine ⟨(Start.code ++ rest).toExecutable.addrOf 92, retAddr_storeInt hf.cell _, ?_⟩
+      intro rcx r11 fl z
       refine open_run rest image E _ _ himg ⟨hf.keeps image rfl hsp (keeps_storeInt _ _ _), ?_, hp.gib⟩
         (fun _ => ⟨b, rfl, hsz⟩) hk
       show ∀ x : BitVec 64, (x - (d.regs.rsp.toBitVec - 8#64 + 8#64)).toNat < 144 → himg.phys x = none
@@ -1470,8 +1498,16 @@ theorem two_call_run (E : @OsEntries (host rest)) {code ro : Program} {k0 k1 : N
             exact congrArg pageUp hfo.inLen
           refine .done _ ?_
           refine @sys_call (host rest) image E .madvise _ _ _ ?_
-          refine ⟨(Start.code ++ rest).toExecutable.addrOf 166, retAddr_storeInt hfo.cell _, Or.inr ⟨rfl, ?_⟩⟩
-          intro res mem hg rcx r11 fl z
+          refine Or.inr ⟨rfl, ?_⟩
+          intro res mem hg
+          have hcellOut : ∀ i, i < 8 →
+              ¬ (s.regs.rsp.toBitVec - 8#64 + BitVec.ofNat 64 i - s.regs.rbx.toBitVec).toNat < vs.toNat := by
+            intro i hi hx
+            rw [hN, ebx', ersp] at hx
+            exact hr.inStack _ hx (by rw [sub_add_ofNat (by omega)]; exact hi)
+          refine ⟨(Start.code ++ rest).toExecutable.addrOf 166,
+            retAddr_agree _ hfo.cell (fun i hi => hg.2 _ (hcellOut i hi)), ?_⟩
+          intro rcx r11 fl z
           refine after_give_run rest image E himage hfold _ fd b himg w hI hPw'
             (hfo.given image (n := pageUp b.size)
               (v := ((Start.code ++ rest).toExecutable.addrOf 166).toBitVec.toInt) rfl

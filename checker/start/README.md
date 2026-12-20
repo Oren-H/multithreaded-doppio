@@ -78,7 +78,7 @@ The theorem assumes:
 |---|---|
 | the checker's text meets its two statements (`Strong.AcceptStatementOf`, `Strong.TwoStepStatementOf`) | proved in the export (`VERIFY.md`) for `checker/asm` |
 | the operating system: what each of the six calls does (a new mapping is fresh pages, apart from what is mapped and from the binary's own image; anonymous pages hold zero bytes; the file's pages hold the file's bytes; `os_fstat` gives the file's length; `os_exit` ends the run) | `Leap/Start/Os.lean`, definitions |
-| the six routines of `os.s` do those calls: read by eye, 18 instructions | `os.s` |
+| the six routines of `os.s` do those calls: read by eye, 18 instructions. A call of a routine is taken as the kernel's part and then the routine's `retq`, which reads the return address in the memory the kernel left (`osCall`) | `os.s`, `Leap/Start/Os.lean` |
 | the kernel's entry state (`StartState`): the first directive of the start code, the direction flag clear, `rsp` 16-byte aligned, 152 bytes of mapped stack below it that are apart from the binary's own image, the text's tables in memory, and the command line at `rsp`: the number of arguments, then the address of each, each argument its bytes and a zero byte | `Leap/Start/Args.lean` |
 | the program is the start code followed by the rest; the six routines' addresses are distinct, and Kraken has no instruction to run at any of them (`OsEntries`) | `Leap/Start/Os.lean` |
 | Kraken's step for the start code's own instructions; it does not check an access against a page's permissions | Kraken |
