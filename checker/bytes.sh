@@ -1,15 +1,18 @@
 #!/bin/bash
 # checker/bytes.sh [--quick]
 #
-# Checks the theorems of Leap/Bytes: the two written sections of the binary of record, read back, are the program
-# that the theorems of Challenge.lean are about (Leap/Bytes/README.md).
-#   1. The data files under Leap/Bytes/Binary/ are what checker/maker/bytes_lean.py writes from checker/bin/leap,
-#      and the binary has the sha256 of checker/bin/SHA256SUMS.
+# Checks the theorems of Leap/Bytes (Leap/Bytes/README.md): the sections of the two binaries, read back, are the
+# programs the other theorems are about. For the binary of record, checker/bin/leap: its two written sections are
+# the text of version 5. For checker/bin/leap-asm: the same two sections, and its sections .text and .rodata are
+# the start code, its tables and the six system-call routines.
+#   1. The data files under Leap/Bytes/Binary/ and Leap/Bytes/LeapAsm/ are what checker/maker/bytes_lean.py writes
+#      from the two binaries, and each binary has the sha256 that is pinned for it (checker/bin/SHA256SUMS,
+#      checker/maker/BYTES-SHA256SUMS).
 #   2. No Lean file of Leap/Bytes declares an axiom or uses native evaluation or a hole.
 #   3. `lake build Leap.Bytes`: Lean's kernel checks the theorems.
 #   4. The axioms of the theorems are among propext, Quot.sound and Classical.choice.
-#   5. The files under Leap/Bytes/Version5/ and Leap/Bytes/Version5.lean are what checker/maker/bytes_theorems.lean
-#      writes (into a temporary folder, from the built project).
+#   5. The theorem files (Leap/Bytes/Version5/ and Version5.lean; Leap/Bytes/LeapAsm/Parts/ and Parts.lean) are
+#      what checker/maker/bytes_theorems.lean writes (into a temporary folder, from the built project).
 # With --quick only steps 1 and 2 (no Lean, a few seconds).
 # Last line "bytes: PASS" (exit 0) or "bytes: FAILED" (exit 1); exit 2 on a usage or tool error.
 set -uo pipefail
@@ -47,7 +50,16 @@ rm -f "${TMPDIR:-/tmp}/leap-bytes.$$.log"
 
 # 4. the axioms
 names="Leap.Bytes.text_is_code Leap.Bytes.rodata_is_image Leap.Bytes.binary_is_text Leap.Bytes.symbols_keys
-Leap.Bytes.same_binary Leap.Bytes.resolve_meaning"
+Leap.Bytes.same_binary Leap.Bytes.resolve_meaning Leap.Bytes.decode_pos"
+for n in text_is_code rodata_is_image start_is_code start_rodata_is_image os_routines os_exit_end symbols_keys \
+         same_binary; do
+  names="$names Leap.Bytes.LeapAsm.$n"
+done
+# the six routines of os.s: the symbol's offset and one equation for each instruction
+for r in openat fstat mmap madvise write exit; do
+  last=ret; [ "$r" = "exit" ] && last=jmp
+  for e in at mov syscall $last; do names="$names Leap.Bytes.LeapAsm.os_${r}_$e"; done
+done
 ax=$( { echo "import Leap.Bytes"; for n in $names; do echo "#print axioms $n"; done; } \
       | lake env lean --stdin 2>&1 | tr '\n' ' ' | sed "s/'Leap/\n'Leap/g" | grep . )
 n_ok=0; n_all=0
@@ -68,11 +80,12 @@ want=$(echo $names | wc -w)
 # 5. the theorem files
 work=$(mktemp -d "${TMPDIR:-/tmp}/leap-bytes.XXXXXX") || exit 2
 LEAP_BYTES_OUT=$work lake env lean checker/maker/bytes_theorems.lean || { echo "bytes: the theorem writer failed"; echo "bytes: FAILED"; exit 1; }
-if diff -r -q "$work/Leap/Bytes/Version5" Leap/Bytes/Version5 > /dev/null \
-   && cmp -s "$work/Leap/Bytes/Version5.lean" Leap/Bytes/Version5.lean; then
-  echo "bytes: the $(ls Leap/Bytes/Version5 | wc -l) files of Leap/Bytes/Version5/ and Leap/Bytes/Version5.lean: SAME"
-  rm -rf "$work"
-else
-  echo "bytes: the theorem files DIFFER from what the writer writes (its folder: $work)"; echo "bytes: FAILED"; exit 1
-fi
+for d in Leap/Bytes/Version5 Leap/Bytes/LeapAsm/Parts; do
+  if diff -r -q "$work/$d" "$d" > /dev/null && cmp -s "$work/$d.lean" "$d.lean"; then
+    echo "bytes: the $(ls "$d" | wc -l) files of $d/ and $d.lean: SAME"
+  else
+    echo "bytes: the theorem files of $d DIFFER from what the writer writes (its folder: $work)"; echo "bytes: FAILED"; exit 1
+  fi
+done
+rm -rf "$work"
 echo "bytes: PASS"

@@ -13,7 +13,7 @@ import all Leap.AsmPinData
 Written by `checker/maker/bytes_theorems.lean`; not to be edited (`checker/bytes.sh` compares it with what the
 script writes).
 
-Parts of `ConLecheX86.Text.Version5.code` over the section `.hand.text` of the binary of record: 1 parts, the
+Parts of `ConLecheX86.Text.Version5.code` over the section `.hand.text` of the binary of record: 1 part, the
 directives 37301 to 37507 of 37507. Each theorem is checked by Lean's kernel by evaluation.
 -/
 

@@ -1,24 +1,32 @@
 /-
-bytes_flips.lean: a test of the decoder of Leap/Bytes/Decode.lean on the code section of the binary of record.
+bytes_flips.lean: a test of the decoder of Leap/Bytes/Decode.lean on the executable sections of the binaries.
 
-For every instruction of the text it changes each bit of the instruction's bytes in turn (one bit at a time) and
-asks the decoder again. A change is ACCEPTED when the decoder still reads the same instruction with the same
-length, so that the theorem `Leap.Bytes.text_is_code` would hold of the changed section too. The test prints how
-many changes there are, how many are accepted, and the accepted ones by the place of the changed bit. An accepted
-change should be a bit that a processor ignores or the other encoding of the same instruction; any other line in
-the output is a fault of the decoder.
+For every instruction it changes each bit of the instruction's bytes in turn (one bit at a time) and asks the
+decoder again. A change is ACCEPTED when the decoder still reads the same instruction with the same length, so that
+the theorem about the section would hold of the changed section too. The test prints, for each section, how many
+changes there are, how many are accepted, and the accepted ones by the place of the changed bit. An accepted change
+should be a bit that a processor ignores or the other encoding of the same instruction; any other line in the output
+is a fault of the decoder.
+
+The sections: `.hand.text` of the binary of record, against the text of version 5 (`Leap.Bytes.text_is_code`); and
+`.text` of `leap-asm`, the start code against its text (`Leap.Bytes.LeapAsm.start_is_code`) and then the six
+routines of `checker/start/os.s` as the decoder reads them (`Leap.Bytes.LeapAsm.os_routines`). The section
+`.hand.text` of `leap-asm` holds the bytes of the first.
 
 The test proves nothing and nothing rests on it. It is here because the decoder is trusted and a reader may want to
-see how closely the theorem holds the bytes.
+see how closely the theorems hold the bytes.
 
 usage, from the top of the repository, after `lake build Leap.Bytes`:
 
     lake env lean checker/maker/bytes_flips.lean
 -/
 import Leap.Asm
+import Leap.Start.Text
 import Leap.Bytes.Walk
 import Leap.Bytes.Labels
 import Leap.Bytes.Binary.Text
+import Leap.Bytes.LeapAsm.Labels
+import Leap.Bytes.LeapAsm.StartText
 
 open Leap.Bytes
 
@@ -53,33 +61,57 @@ def place (w : List Nat) (j b : Nat) : String := Id.run do
     return s!"bit {b} of SIB"
   return "a displacement or an immediate"
 
-def run : IO Unit := do
-  let L := Binary.labels
-  let s := Binary.text
-  let mut o := 0
-  let mut instrs := 0
-  let mut changes := 0
-  let mut accepted := 0
-  let mut places : Std.HashMap String Nat := {}
-  for d in ConLecheX86.Text.Version5.code do
+/-- What the test counts in one section. -/
+structure Count where
+  instrs : Nat := 0
+  changes : Nat := 0
+  accepted : Nat := 0
+  places : Std.HashMap String Nat := {}
+
+/-- The changes of one bit of the instruction `dec` of `n` bytes at the front of `w`. -/
+def Count.instr (c : Count) (w : List Nat) (dec : Decoded) (n : Nat) : Count := Id.run do
+  let mut c := { c with instrs := c.instrs + 1 }
+  for j in [0:n] do
+    for b in [0:8] do
+      c := { c with changes := c.changes + 1 }
+      if decode (flipBit w j b) == some (dec, n) then
+        let k := place w j b
+        c := { c with accepted := c.accepted + 1, places := c.places.insert k (c.places.getD k 0 + 1) }
+  return c
+
+/-- The instructions of the text `ds` over the section `s` from the offset `o`: the offset after them. -/
+def text (L : Kraken.Labels) (s : Section) (ds : Program) (o : Nat) (c : Count) : IO (Nat × Count) := do
+  let mut o := o
+  let mut c := c
+  for d in ds do
     if let .instr i := d then
       let w := s.bytes o 15
       let some (dec, n) := decode w | throw <| IO.userError s!"offset {o}: the decoder reads no instruction"
       unless @resolve L ⟨s.at o, s.at (o + n)⟩ i == some dec do
         throw <| IO.userError s!"offset {o}: the decoder does not read the instruction of the text"
-      instrs := instrs + 1
-      for j in [0:n] do
-        for b in [0:8] do
-          changes := changes + 1
-          if decode (flipBit w j b) == some (dec, n) then
-            accepted := accepted + 1
-            let k := place w j b
-            places := places.insert k (places.getD k 0 + 1)
+      c := c.instr w dec n
       o := o + n
-  IO.println s!"bytes_flips: {instrs} instructions, {o} bytes, {changes} changes of one bit"
-  IO.println s!"bytes_flips: refused {changes - accepted}, accepted {accepted}:"
-  for (k, v) in places.toArray.qsort (fun a b => a.1 < b.1) do
+  return (o, c)
+
+/-- The instructions the decoder reads from the offset `o` to the end of the section `s`. -/
+partial def rest (s : Section) (o : Nat) (c : Count) : IO (Nat × Count) := do
+  if o ≥ s.size then return (o, c)
+  let w := s.bytes o 15
+  let some (dec, n) := decode w | throw <| IO.userError s!"offset {o}: the decoder reads no instruction"
+  rest s (o + n) (c.instr w dec n)
+
+def report (what : String) (o : Nat) (c : Count) : IO Unit := do
+  IO.println s!"bytes_flips: {what}: {c.instrs} instructions, {o} bytes, {c.changes} changes of one bit"
+  IO.println s!"bytes_flips: refused {c.changes - c.accepted}, accepted {c.accepted}:"
+  for (k, v) in c.places.toArray.qsort (fun a b => a.1 < b.1) do
     IO.println s!"bytes_flips:   {v}\t{k}"
+
+def run : IO Unit := do
+  let (o, c) ← text Binary.labels Binary.text ConLecheX86.Text.Version5.code 0 {}
+  report "checker/bin/leap, .hand.text" o c
+  let (o, c) ← text LeapAsm.labels LeapAsm.startText ConLecheX86.Text.Start.code 0 {}
+  let (o, c) ← rest LeapAsm.startText o c
+  report "checker/bin/leap-asm, .text" o c
 
 end BytesFlips
 

@@ -1,4 +1,4 @@
-# Leap/Bytes: the bytes of the binary of record are the program the theorems are about
+# Leap/Bytes: the bytes of the binaries are the programs the theorems are about
 
 The six theorems of `Challenge.lean` are about a Lean term: the program that the reader of `Leap/AsmReader/` and
 Kraken's parser make of the 383 assembly files (`ConLecheX86.Text.Version5.code` and `.rodata`). The binary of
@@ -20,24 +20,51 @@ two ends without the files: the bytes of the binary's two written sections, read
 the reader declares: a file's code, or its segments of 256 directives), then put together. No `native_decide`, no
 axiom beyond `propext`, `Quot.sound` and `Classical.choice`; the two main theorems use `propext` and `Quot.sound`.
 
+## The binary `leap-asm`
+
+`checker/bin/leap-asm` is the checker linked with the start code in assembly (`checker/start/`). It has four
+loaded sections, and the theorems of `Leap/Bytes/LeapAsm/Theorems.lean` cover every byte of them, with one
+assignment of addresses to labels for the whole binary: `Leap.Bytes.LeapAsm.labels`, the symbols of its own symbol
+table (3,651 of them).
+
+| Section | Bytes | What it holds | Theorem (`Leap.Bytes.LeapAsm.`) |
+|---|---|---|---|
+| `.text` | 0 to 967 | the start code `ConLecheX86.Text.Start.code` (`_start.s`): 216 instructions, 23 labels | `start_is_code` |
+| `.text` | 967 to 1,016 | the six routines of `os.s`: 18 instructions | `os_routines`; for each routine `os_<name>_at` (its symbol's offset), `os_<name>_mov`, `os_<name>_syscall` and `os_<name>_ret` (`os_exit_jmp`): what the decoder reads at each instruction's offset (`LeapAsm/Os.lean`) |
+| `.rodata` | 460 | the tables of the start code, `ConLecheX86.Text.Start.rodata`: 460 data directives, 12 labels | `start_rodata_is_image` |
+| `.hand.text` | 128,156 | the checker's code `Version5.code`, as in the binary of record | `text_is_code` |
+| `.hand.rodata` | 2,688,800 | the checker's tables `Version5.rodata`, as in the binary of record | `rodata_is_image` |
+
+**Coverage.** `.text`: 234 of 234 instructions (216 of the start code and the 18 of `os.s`), all 1,016 bytes. With
+`.hand.text`, the executable bytes of the binary are 129,172 bytes of 34,160 instructions, each stated in Lean. Of
+these, 34,154 are in Kraken's syntax and have Kraken's meaning. The other six are the `syscall` of the six
+routines: the decoder reads them as `Decoded.syscall` and gives them no meaning (`Leap/Start/Os.lean` states what
+each call is taken to do).
+
+The two written sections hold the bytes of those of the binary of record at the same addresses: the script
+compares them, and the data files of `leap-asm` take the bytes from `Leap/Bytes/Binary/` (`text_rows`,
+`rodata_rows`). Their theorems are proved again for this binary, because the labels are another table.
+
 ## Checking
 
     bash checker/bytes.sh
 
-1. writes the data files again from `checker/bin/leap` and compares them with `Leap/Bytes/Binary/`;
+1. writes the data files again from `checker/bin/leap` and `checker/bin/leap-asm` and compares them with
+   `Leap/Bytes/Binary/` and `Leap/Bytes/LeapAsm/`;
 2. looks for a hole, native evaluation or an axiom in the Lean files of this folder;
-3. `lake build Leap.Bytes`: Lean's kernel checks every theorem;
+3. `lake build Leap.Bytes`: Lean's kernel checks every theorem, for both binaries;
 4. prints the axioms of the theorems;
-5. writes the files of `Leap/Bytes/Version5/` again and compares.
+5. writes the files of `Leap/Bytes/Version5/` and of `Leap/Bytes/LeapAsm/Parts/` again and compares.
 
-On the machine this was written on (192 threads) step 3 takes 58 s after `lake build Challenge`, 10 minutes of
-processor time in all; the largest single file takes 24 s. `bash checker/bytes.sh --quick` runs steps 1 and 2 only.
+On the machine this was written on (192 threads) step 3 takes 60 s after `lake build Challenge`, 21 minutes of
+processor time in all, half of it for each binary; the largest single file takes 26 s.
+`bash checker/bytes.sh --quick` runs steps 1 and 2 only.
 
 ## Files
 
 | Path | What | Trusted |
 |---|---|---|
-| `Decode.lean` | the decoder: what an x86-64 processor reads from the bytes of one instruction, as a table of the opcode rows the binary uses | yes |
+| `Decode.lean` | the decoder: what an x86-64 processor reads from the bytes of one instruction, as a table of the opcode rows the two binaries use | yes |
 | `Section.lean` | a section as Lean data, and how its bytes are read back | yes |
 | `Walk.lean` | `resolve` (an instruction of the text with its labels as addresses), `step` and `walk` (the text laid over a section), `Holds` | `step`, `walk`, `Holds`: yes; `resolve`: no (see `Meaning.lean`) |
 | `Meaning.lean` | what a decoded instruction means (`Decoded.interp`: Kraken's semantics); `resolve_meaning` | `Decoded.interp`: yes |
@@ -46,10 +73,16 @@ processor time in all; the largest single file takes 24 s. `bash checker/bytes.s
 | `Fast.lean` | a faster comparison of a data word, proved to give `Holds` | no |
 | `Version5/`, `Version5.lean` | one theorem per part of the text, and the parts put together. Written by `checker/maker/bytes_theorems.lean` | no: Lean checks them |
 | `Theorems.lean` | the theorems of the table above | |
+| `LeapAsm/StartText.lean`, `StartRodata.lean`, `Text.lean`, `Rodata.lean` | the four sections of `leap-asm`: address, size, bytes (the two written sections take their bytes from `Binary/`). Written by `checker/maker/bytes_lean.py` | yes |
+| `LeapAsm/Symbols.lean`, `LeapAsm/Labels.lean` | the symbols of the four sections, and the labels they give | no: `Holds` checks every address |
+| `LeapAsm/Parts/`, `LeapAsm/Parts.lean` | one theorem per part of the three texts over `leap-asm`, and the parts put together. Written by `checker/maker/bytes_theorems.lean` | no: Lean checks them |
+| `LeapAsm/Os.lean` | the six routines of `os.s`: the offsets of their symbols and what the decoder reads there | |
+| `LeapAsm/Theorems.lean` | the theorems about `leap-asm` | |
 
-Under `checker/`: `maker/bytes_lean.py` (the binary to the data files; trusted, it copies bytes and addresses),
-`maker/bytes_theorems.lean` (the offsets of the parts; not trusted), `maker/bytes_flips.lean` (a test of the
-decoder), `bytes.sh` (the checks above).
+Under `checker/`: `maker/bytes_lean.py` (a binary to its data files; trusted, it copies bytes and addresses),
+`maker/BYTES-SHA256SUMS` (the sha256 of `leap-asm`, which the script asks of the file it reads; that of the binary
+of record is in `bin/SHA256SUMS`), `maker/bytes_theorems.lean` (the offsets of the parts; not trusted),
+`maker/bytes_flips.lean` (a test of the decoder), `bytes.sh` (the checks above).
 
 ## What is trusted, and what no longer is
 
@@ -60,20 +93,21 @@ For these theorems a reader trusts, besides Lean's kernel:
   lines of Lean, written from the opcode map of the processor manuals. It uses neither the assembly text nor the
   assembler nor Kraken's parser, and it answers for every valid encoding of an instruction it covers, so it does
   not depend on the assembler's choice among encodings.
-- **The data files**: that they hold the bytes of the two sections of `checker/bin/leap` at the addresses where the
-  loader puts them. The script that writes them checks the binary's sha256 and that each section is alone in a
-  loaded segment at its own address.
+- **The data files**: that they hold the bytes of the two sections of `checker/bin/leap`, and of the four of
+  `checker/bin/leap-asm`, at the addresses where the loader puts them. The script that writes them checks each
+  binary's sha256 and that each section is alone in a loaded segment at its own address.
 - **The loader**: that the running program has those bytes at those addresses.
 
 No longer trusted, for these bytes: the reader of the assembly text, Kraken's parser, GNU as and GNU ld. Had any of
 them read or assembled an instruction, an operand, a constant or a label differently from the others, the bytes
 would not decode to the program, and the theorems would not hold.
 
-A test of the decoder, outside the proofs: `lake env lean checker/maker/bytes_flips.lean` changes every bit of the
-code section in turn and decodes again. Of 1,025,248 changes of one bit, 1,000,380 make the theorem false. The
-24,868 others are bits a processor ignores (a REX bit the instruction has no use for, the scale of a SIB byte with no
-index, the register field of a `setcc`) or the other encoding of the same instruction (the direction bit of an
-operation whose two operands are one register).
+A test of the decoder, outside the proofs: `lake env lean checker/maker/bytes_flips.lean` changes every bit of a
+code section in turn and decodes again. In `.hand.text`: of 1,025,248 changes of one bit, 1,000,380 make the
+theorem false. The 24,868 others are bits a processor ignores (a REX bit the instruction has no use for, the scale
+of a SIB byte with no index, the register field of a `setcc`) or the other encoding of the same instruction (the
+direction bit of an operation whose two operands are one register). In `.text` of `leap-asm`: of 8,128 changes,
+7,971 make a theorem false, and the 157 others are of the same kinds.
 
 ## What is not said
 
@@ -81,5 +115,8 @@ operation whose two operands are one register).
   placement is one of them (its instruction lengths, its two section addresses, its labels unique) is read off
   `Holds` and `Kraken/Layout.lean`; no theorem here builds that placement.
 - **The file.** That the data files are the binary is checked by a script and a sha256, not by Lean.
-- **The harness**: the sections `.text` and `.rodata` of the binary are under no theorem.
+- **The harness** of the binary of record: its sections `.text` and `.rodata` (compiled C) are under no theorem.
+  `leap-asm` has no such sections: its `.text` and `.rodata` are read here.
+- **The system calls** of `leap-asm`: the bytes of the six `syscall` are read, and what the operating system does
+  at each is outside Lean's model of the processor.
 - **The processor**: that it runs an instruction as Kraken's semantics says.
