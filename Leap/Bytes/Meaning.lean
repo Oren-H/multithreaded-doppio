@@ -21,13 +21,15 @@ open Kraken (Labels label!)
 /-- **What a decoded instruction means** at the addresses `p`: an instruction of Kraken's syntax what Kraken's
 semantics says (`Instr.interp`); a conditional jump over `rel` bytes a jump to the end of the instruction plus
 `rel` when the condition holds, the next instruction when it does not (after the same check that the
-instruction's own bytes may be executed). -/
+instruction's own bytes may be executed). A system call has no meaning here: Kraken has none for it, and what the
+operating system does is not in this model (`unimplemented`, at which no run goes on). -/
 def Decoded.interp [Labels] (d : Decoded) (s : MachineData) (p : Std.Rco Int64)
     (next : MachineData → Effects) (jmp : Int64 → MachineData → Effects) : Effects :=
   match d with
   | .instr i => i.interp s p next jmp
   | .jcc cc rel =>
     Kraken.Effects.require_exec_access p fun _ => if cc.interp s.status then jmp (p.upper + rel) s else next s
+  | .syscall => .unimplemented "syscall: Kraken has no meaning for a system call"
 
 /-- Cutting a 64-bit number to its low `k` bits first does not change its low `k` bits. -/
 theorem truncate_low (x : BitVec 64) (k : Nat) (hk : k ≤ 64) :

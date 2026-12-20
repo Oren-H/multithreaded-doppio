@@ -24,7 +24,9 @@ than the operand-size prefix `66` and REX, no segment, lock or repeat prefix, no
 EVEX, no opcode outside the table below.
 
 What an answer of `decode` means is `Decoded.interp` (`Leap/Bytes/Meaning.lean`): Kraken's semantics of the
-instruction.
+instruction. One row is outside Kraken's syntax: `0F 05`, the system call, which the six routines of
+`checker/start/os.s` execute in the binary `checker/bin/leap-asm`. It is read as `Decoded.syscall`, and no meaning
+is given to it.
 
 The format, in the order of the bytes:
 
@@ -50,6 +52,11 @@ inductive Decoded where
   /-- A conditional jump over `rel` bytes, counted from the end of the instruction. Kraken's syntax names the target
   of a conditional jump by a label and has no form with a number, so the decoder has this one. -/
   | jcc (cc : CondCode) (rel : Int64)
+  /-- The system call `syscall` (`0F 05`): the processor enters the operating system. Kraken's syntax has no such
+  instruction and its semantics no meaning for it; no instruction of a text resolves to it (`resolve`), and
+  `Decoded.interp` gives it no meaning. The decoder reads it so that the bytes of a routine that makes a system call
+  can be stated. -/
+  | syscall
   deriving DecidableEq, Repr
 
 /-- **The prefixes of an instruction.** -/
@@ -289,6 +296,8 @@ def row0F (p : Prefixes) (op : Nat) (bs : List Nat) : Out :=
   -- 0F C8+r  bswap r
   else if 0xC8 ≤ op ∧ op < 0xD0 then ok (.bswap (reg p v (op - 0xC8 + p.b))) bs
   else match op with
+  -- 0F 05  syscall
+  | 0x05 => some (.syscall, bs)
   -- 0F AF  imul Gv, Ev
   | 0xAF => (modrm p bs).bind fun (r, m, rest) => ok (.imul none (.reg (reg p v r)) (.regOrMem (rmAt p v m))) rest
   -- 0F B6  movzx Gv, Eb        0F B7  movzx Gv, Ew
