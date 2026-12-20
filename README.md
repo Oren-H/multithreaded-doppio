@@ -53,6 +53,31 @@ finds, for each of the six, a theorem of the same name and the same type in the 
 no axiom but `propext`, `Quot.sound` and `Classical.choice`, and the Lean kernel accepts every declaration of the
 export (`VERIFY.md`).
 
+### What an ACCEPT is worth
+
+The six theorems end in con-leche's words: an ACCEPT means that con-leche accepts. `Leap/Sound.lean` takes the last
+step, in Lean source with its proof: under the statements of `version5_accept` and `version5_two_step`, an ACCEPT
+means that the file holds no proof of `False`. In full: con-leche's parser reads the input's bytes as records, and no
+record that declares a constant (a definition, a theorem, an opaque, an axiom) declares one of the type `False` or
+of the type `Empty`.
+
+| Theorem | What it says |
+|---|---|
+| `ConLecheX86.Check.Strong.version5_accept_sound` | from `AcceptVersion5`: the one-call statement of the checker's assembly, with this meaning of an ACCEPT |
+| `ConLecheX86.Check.Strong.version5_two_step_sound` | from `TwoStepVersion5`: the same for the two calls |
+| `...acceptStatement_sound`, `...twoStepStatement_sound` | the same step for every assembly program that meets the statements |
+
+The one premise is con-leche's: a model of its set theory (`ConLeche.SetTheory`: extensionality, pairing, union, power
+set, regularity, replacement and an ω-chain of Grothendieck universes). The proof rests on con-leche's theorem
+`ConLeche.Model.no_proof_of_False_pure`. These theorems are not part of the export: Lean checks them when it builds
+the module (`lake build Leap.Sound`), from `propext`, `Quot.sound` and `Classical.choice`.
+
+What this changes for a reader: for the meaning "con-leche accepts", the statements reach 3,190 declarations of
+con-leche, its prelude, its pin list and its checker among them. For the meaning "no proof of `False`" they reach
+877, its parser and its records; the rest are steps of a proof. It is con-leche's own capstone, stated about the
+file: it says nothing of a theorem whose statement is false and is not `False` itself. That an ACCEPT means that
+con-leche accepts stays the stronger statement, and the six theorems are unchanged.
+
 In the names, `ConLecheX86` stands for this checker, `Version5` for this version of its assembly and `Text` for an
 assembly program. `Strong` and `V2` are names kept from earlier forms of the statement, because the export of the
 proofs carries them: `Strong` holds the statements the theorems use, `V2` some of the definitions they are built from.
@@ -72,7 +97,8 @@ proofs carries them: `Strong` holds the statements the theorems use, `V2` some o
 - **What the proof rests on.** Kraken's meaning of the instruction forms used, as published, nothing added; the
   statements; the reader of the assembly (`Leap/AsmReader/`); the Lean kernel and its three axioms. The forms in
   use are 151, on 32 of Kraken's operations (`checker/forms/FORMS.tsv`), and `checker/forms/README.md` records a
-  test of each against a processor.
+  test of each against a processor. `./check.sh --more-checkers` has two more checkers go through the export, so
+  that the Lean kernel and the comparator are not trusted alone (`VERIFY.md`).
 - **No bound on time, none on memory beyond the work region.** NO_CLAIM stands for an out-of-memory end.
 
 ## Layout
@@ -80,11 +106,11 @@ proofs carries them: `Strong` holds the statements the theorems use, `V2` some o
 | Path | What |
 |---|---|
 | `Challenge.lean` | the six theorems, each with a hole in place of its proof |
-| `VERIFY.md`, `check.sh`, `proof/` | how to check the proofs: the description, the script that runs the check, and under `proof/` the `SHA256SUMS` of the export of the proofs (the file itself is too large for a git repository) and the configuration of `lake comparator` |
+| `VERIFY.md`, `check.sh`, `proof/` | how to check the proofs: the description, the script that runs the check, and under `proof/` the `SHA256SUMS` of the export of the proofs (the file itself is too large for a git repository), the configuration of `lake comparator` and `more-checkers.sh` (Leap and con-leche on the export) |
 | `checker/` | the program: `asm/` (the 383 assembly files and their `MANIFEST`), `harness/` (the C harness and the link script), `maker/` (the tool that assembles and links, with the layout table), `bin/` (the binary of record `leap`, an ELF file for Linux x86-64, with its sha256 and its make record), `build.sh` and `remake.sh` |
 | `checker/forms/` | the instruction forms the assembly uses (`FORMS.tsv`, and `forms.sh` that makes the list again) and their test against a processor (`processor_test.py`, `README.md`) |
 | `Makefile` | `make` builds `./leap` from `checker/asm/` and `checker/harness/` |
-| `Leap/` | the Lean files of the statements: `Statement/` (`Strong.lean`, the statements of a call and of the two calls; `OneCall.lean`, the definitions they are built from: the text, its closure, its image in memory, the checked step, the processor; `OwnAnd.lean`, what an ACCEPT means; `AtAsm.lean`, the statements at this checker's assembly; `Memory.lean`, the memory predicates; together 1,161 lines, and no definition that the six theorems do not reach), `Asm.lean` and `AsmPinData.lean` (the assembly as Lean reads it) and `AsmReader/` (the reader, with the list of allowed instructions) |
+| `Leap/` | the Lean files of the statements: `Statement/` (`Strong.lean`, the statements of a call and of the two calls; `OneCall.lean`, the definitions they are built from: the text, its closure, its image in memory, the checked step, the processor; `OwnAnd.lean`, what an ACCEPT means; `AtAsm.lean`, the statements at this checker's assembly; `Memory.lean`, the memory predicates; together 1,161 lines, and no definition that the six theorems do not reach), `Sound.lean` (an ACCEPT means no proof of `False`: theorems with their proofs), `Asm.lean` and `AsmPinData.lean` (the assembly as Lean reads it) and `AsmReader/` (the reader, with the list of allowed instructions) |
 | `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | the Lake project of the statements: Lean 4.36.0; Kraken at `5d7685b8` and con-leche at `0cc8c865`, fetched by Lake |
 | `THIRD-PARTY-NOTICES.md`, `LICENSES/` | the public projects whose declarations the export holds, and their licences |
 
