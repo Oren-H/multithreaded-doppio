@@ -5,6 +5,7 @@ public import ConLeche.Model.IndTier
 public import ConLeche.Model.StreamConsts
 public import ConLeche.Verify.Frontend.Prepare
 public import ConLeche.Verify.Cached.PureRun
+public import ConLeche.Verify.Frontend.FileFalse
 
 /-!
 # What an ACCEPT is worth: no proof of `False` in the file
@@ -28,7 +29,14 @@ premise of the other by hand, and states the result about the FILE, with no chec
 Every other clause of the statements (the call returns on every path, the accesses are checked, the registers are
 kept) is carried over unchanged. The proofs are here, in source.
 
-What a reader has to read of con-leche for this meaning of an ACCEPT: its parser (`Frontend.parseChunks`), the
+A second claim asks for less reading still. `ClaimText a c` is `c = ACCEPT → ¬ ConLeche.jsonWithTheoremFalse [a.b]`:
+the bytes of the file are not con-leche's own template of a JSON file that declares a theorem of the type `False`
+(`ConLeche/Accepts.lean`, the predicate of con-leche's main corollary). It is a statement about the text of the
+file: no parser is in it. It follows from `ClaimSound` by con-leche's `parseChunks_jsonWithTheoremFalse`
+(`version5_accept_text`, `version5_two_step_text`). It says less than `ClaimSound`: the template is one way of
+writing such a theorem, the exporter's.
+
+What a reader has to read of con-leche for the meaning `ClaimSound` of an ACCEPT: its parser (`Frontend.parseChunks`), the
 records it returns (`Declaration`, `ConstantVal`, `Expr`), which constant a record declares
 (`Cached.Declaration.Declares`, six lines), the two names, and the one premise, a model of its `SetTheory`.
 con-leche's prelude, its pin list and its checker are no longer part of the meaning: they are steps of the proof.
@@ -119,6 +127,24 @@ theorem claimSound_of_claimAcc (V : Type w) [SetTheory V] (a : CallArgs) (c : Bi
     (h : ClaimAcc a c) : ClaimSound a c :=
   fun hc => noProofOfFalse_of_pureAcceptsOwnAnd V (h hc)
 
+/-- **The text of the file is not a file that declares a theorem of the type `False`**, in the shape con-leche's
+main corollary names (`ConLeche.jsonWithTheoremFalse`: the exporter's four lines for such a theorem, in order,
+with anything before, between and after them). A statement about the bytes of the file as text: no parser. -/
+def ClaimText (a : CallArgs) (c : BitVec 64) : Prop :=
+  c = ACCEPT → ¬ ConLeche.jsonWithTheoremFalse [a.b]
+
+/-- A file with no proof of `False` among its records is not, as text, a file that declares a theorem of the
+type `False`: such a text parses to a theorem record of that type (`Frontend.parseChunks_jsonWithTheoremFalse`). -/
+theorem NoProofOfFalse.not_json {b : ByteArray} (h : NoProofOfFalse b) : ¬ ConLeche.jsonWithTheoremFalse [b] := by
+  intro hjson
+  obtain ⟨r, hparse, hall⟩ := h
+  obtain ⟨cv, vl, hty, hmem⟩ := Frontend.parseChunks_jsonWithTheoremFalse hjson hparse
+  exact (hall _ hmem cv rfl).1 hty
+
+/-- The claim about the records gives the claim about the text. -/
+theorem claimText_of_claimSound (a : CallArgs) (c : BitVec 64) (h : ClaimSound a c) : ClaimText a c :=
+  fun hc => (h hc).not_json
+
 /-! ## 2. A statement holds at every claim that follows from its own -/
 
 /-- `FirstReach` at a weaker postcondition. -/
@@ -196,5 +222,28 @@ theorem version5_accept_sound (V : Type w) [SetTheory V] (h : AcceptVersion5) :
 theorem version5_two_step_sound (V : Type w) [SetTheory V] (h : TwoStepVersion5) :
     TwoStepStatementWith ClaimSound ConLecheX86.Text.Version5.code ConLecheX86.Text.Version5.rodata :=
   twoStepStatement_sound V h
+
+/-! ## 4. The statements, with an ACCEPT that is about the text of the file -/
+
+/-- **One call, every assembly program**: with the claim `ClaimText`. -/
+theorem acceptStatement_text (V : Type w) [SetTheory V] {code ro : Program}
+    (hS : AcceptStatementOf code ro) : AcceptStatementWith ClaimText code ro :=
+  acceptStatementWith_mono claimText_of_claimSound (acceptStatement_sound V hS)
+
+/-- **Two calls, every assembly program**: with the claim `ClaimText`. -/
+theorem twoStepStatement_text (V : Type w) [SetTheory V] {code ro : Program}
+    (hS : TwoStepStatementOf code ro) : TwoStepStatementWith ClaimText code ro :=
+  twoStepStatementWith_mono claimText_of_claimSound (twoStepStatement_sound V hS)
+
+/-- **One call, the checker's assembly**: an ACCEPT of `cl_check` means that the text of the input is not a file
+that declares a theorem of the type `False`. -/
+theorem version5_accept_text (V : Type w) [SetTheory V] (h : AcceptVersion5) :
+    AcceptStatementWith ClaimText ConLecheX86.Text.Version5.code ConLecheX86.Text.Version5.rodata :=
+  acceptStatement_text V h
+
+/-- **Two calls, the checker's assembly.** -/
+theorem version5_two_step_text (V : Type w) [SetTheory V] (h : TwoStepVersion5) :
+    TwoStepStatementWith ClaimText ConLecheX86.Text.Version5.code ConLecheX86.Text.Version5.rodata :=
+  twoStepStatement_text V h
 
 end ConLecheX86.Check.Strong
