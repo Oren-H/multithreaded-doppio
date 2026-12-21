@@ -150,6 +150,29 @@ theorem walk_le : ∀ {ds : Program} {o o' : Nat}, walk s o ds = some o' → o �
     obtain ⟨o₁, h1, h2⟩ := Option.bind_eq_some_iff.mp h'
     exact Nat.le_trans (step_le s h1) (walk_le h2)
 
+/-- A label of the directives of a walk is, in the labels of the walk, at the address of an offset between the
+two ends of the walk. -/
+theorem walk_label : ∀ {ds : Program} {o o' : Nat}, walk s o ds = some o' →
+    ∀ {l : Kraken.Label}, l ∈ Kraken.Program.labels ds → ∃ a, o ≤ a ∧ a ≤ o' ∧ label? l = some (s.at a)
+  | [], _, _, _, _, hl => nomatch hl
+  | d :: ds, o, o', h, l, hl => by
+    have h' : (step s o d).bind (fun o₁ => walk s o₁ ds) = some o' := h
+    obtain ⟨o₁, h1, h2⟩ := Option.bind_eq_some_iff.mp h'
+    have le1 := step_le s h1
+    have tail : l ∈ Kraken.Program.labels ds → ∃ a, o ≤ a ∧ a ≤ o' ∧ label? l = some (s.at a) := fun hl' => by
+      obtain ⟨a, ha1, ha2, ha3⟩ := walk_label h2 hl'
+      exact ⟨a, Nat.le_trans le1 ha1, ha2, ha3⟩
+    cases d with
+    | label l' =>
+      have hl' : l = l' ∨ l ∈ Kraken.Program.labels ds := by
+        simpa [Kraken.Program.labels, List.filterMap_cons] using hl
+      rcases hl' with rfl | hl'
+      · exact ⟨o, Nat.le_refl _, Nat.le_trans le1 (walk_le s h2), (step_label s h1).2⟩
+      · exact tail hl'
+    | instr i => exact tail (by simpa [Kraken.Program.labels, List.filterMap_cons] using hl)
+    | byteArray arr => exact tail (by simpa [Kraken.Program.labels, List.filterMap_cons] using hl)
+    | word n e => exact tail (by simpa [Kraken.Program.labels, List.filterMap_cons] using hl)
+
 end Walk
 
 /-! ## A part of a program laid over a section -/

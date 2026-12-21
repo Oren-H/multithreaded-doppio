@@ -19,7 +19,9 @@ checker's tables (`.hand.rodata`). `asm_chain` says that they are the parts of a
 for the routines `os_holds`, with their bytes as blocks of data), they lie one after the other, no label is
 defined twice, the instructions name labels of the binary only, and the parts with instructions lie in the two
 code sections. Lean's kernel checks the facts about the labels of the start code by evaluation; those about the
-checker's text are parts of `ClosedText`, which the statements of `Challenge.lean` carry.
+checker's text are parts of `ClosedText`, which the statements of `Challenge.lean` carry. That no label of the
+start code is a label of the checker's text needs no evaluation: `Holds` has each label at an address of its
+part, and the parts lie in sections apart (`start_apart`).
 
 Nothing here is trusted.
 -/
@@ -73,13 +75,6 @@ theorem os_holds : Holds LeapAsm.labels LeapAsm.startText LeapAsm.oOs osPart Lea
 theorem start_nodup : startLabels.Nodup := by decide +kernel
 
 set_option maxRecDepth 1000000 in
-/-- None of them is a label of the checker's text. -/
-theorem start_apart :
-    (startLabels.all fun a => (Kraken.Program.labels (ConLecheX86.Text.Version5.code ++ ConLecheX86.Text.Version5.rodata)).all fun b => a != b) =
-      true := by
-  decide +kernel
-
-set_option maxRecDepth 1000000 in
 /-- The instructions of the start code name its own labels, the routines, its tables and the checker's three
 entries. -/
 theorem start_closed :
@@ -99,6 +94,43 @@ theorem start_ro_data : (Start.rodata.all fun d => !isInstrDir d) = true := by d
 
 /-- The routines, as directives, hold no instruction. -/
 theorem os_data : (osPart.all fun d => !isInstrDir d) = true := by decide
+
+/-! ## The labels of the start code are not labels of the checker's text -/
+
+/-- **Labels of two parts that sections hold at addresses apart are different labels**: `Holds` has each label
+of a part at an address of the part, in the one table of labels. -/
+theorem labels_apart {L : Labels} {s t : Section} {o o' p p' : Nat} {ds es : Program}
+    (h₁ : Holds L s o ds o') (h₂ : Holds L t p es p') (hs : s.addr + o' < 2 ^ 64) (ht : t.addr + p' < 2 ^ 64)
+    (hd : s.addr + o' < t.addr + p ∨ t.addr + p' < s.addr + o)
+    {a b : Kraken.Label} (ha : a ∈ Kraken.Program.labels ds) (hb : b ∈ Kraken.Program.labels es) : a ≠ b := by
+  rintro rfl
+  obtain ⟨x, hx1, hx2, hx⟩ := @walk_label L s _ _ _ h₁ _ ha
+  obtain ⟨y, hy1, hy2, hy⟩ := @walk_label L t _ _ _ h₂ _ hb
+  have e : s.at x = t.at y := Option.some.inj (hx.symm.trans hy)
+  have e2 := congrArg (fun v : Int64 => v.toBitVec.toNat) e
+  simp only [at_toBitVec, BitVec.toNat_ofNat] at e2
+  rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at e2
+  omega
+
+/-- None of the labels of the start code is a label of the checker's text: the binary's table of symbols has the
+first in `.text` and `.rodata` and the second in `.hand.text` and `.hand.rodata`, and those sections lie apart. -/
+theorem start_apart {a b : Kraken.Label} (ha : a ∈ startLabels)
+    (hb : b ∈ Kraken.Program.labels (ConLecheX86.Text.Version5.code ++ ConLecheX86.Text.Version5.rodata)) :
+    a ≠ b := by
+  rw [Kraken.Program.labels, List.filterMap_append] at hb
+  rcases List.mem_append.mp ha with ha | ha
+  · rcases List.mem_append.mp hb with hb | hb
+    · exact labels_apart LeapAsm.start_is_code LeapAsm.text_is_code (by decide) (by decide) (by decide) ha hb
+    · exact labels_apart LeapAsm.start_is_code LeapAsm.rodata_is_image (by decide) (by decide) (by decide) ha hb
+  · rcases List.mem_append.mp ha with ha | ha
+    · rcases List.mem_append.mp hb with hb | hb
+      · exact labels_apart os_holds LeapAsm.text_is_code (by decide) (by decide) (by decide) ha hb
+      · exact labels_apart os_holds LeapAsm.rodata_is_image (by decide) (by decide) (by decide) ha hb
+    · rcases List.mem_append.mp hb with hb | hb
+      · exact labels_apart LeapAsm.start_rodata_is_image LeapAsm.text_is_code (by decide) (by decide) (by decide)
+          ha hb
+      · exact labels_apart LeapAsm.start_rodata_is_image LeapAsm.rodata_is_image (by decide) (by decide)
+          (by decide) ha hb
 
 /-! ## The placement -/
 
@@ -127,7 +159,7 @@ theorem asm_chain (hC : ClosedText ConLecheX86.Text.Version5.code ConLecheX86.Te
   nodup := by
     rw [asm_labels, List.nodup_append]
     refine ⟨start_nodup, hC.labelsNodup, fun a ha b hb => ?_⟩
-    exact bne_iff_ne.mp (List.all_eq_true.mp (List.all_eq_true.mp start_apart a ha) b hb)
+    exact start_apart ha hb
   closed := fun p hp inst hin l hl => by
     rw [asm_labels]
     rcases mem_parts hp with rfl | rfl | rfl | rfl | rfl
