@@ -203,8 +203,11 @@ ends with `Your solution is okay!` after 3 h 1 min, nearly all of it the Lean ke
 accepts the 41,983 declarations of the export of step 1 with its two holes justified by `proof.ndjson`
 (`version5_accept`, `version5_two_step`), in 12 min 14 s on 192 threads with about 195 GB of memory. The whole run:
 3 h 19 min, ending with `CLOSED 9 of 9`. Run by hand on the joined export itself, con-leche accepts its 220,461
-declarations in 9 min 6 s (`con-leche --verified`, 216 GB), and Leap declines after 17 s (`verdict 2`, which is no
-rejection), where it accepts `proof.ndjson` alone.
+declarations in 9 min 6 s (`con-leche --verified`, 216 GB). Leap does not get through it. With its default work
+region, or with 64, 128 or 256 GiB, it declines after 17 s (`verdict 2`). With 512, 1,024 or 2,048 GiB it ends
+after about 7 min with `verdict 3`, each time at 33.0 GB of memory in use; so does `proof.ndjson` alone with
+512 GiB (6 min 18 s, 31.9 GB), which Leap accepts with its default region. Neither answer is a rejection. The
+machine has 743 GB of memory, so these limits are Leap's own.
 
 ## The binaries
 
