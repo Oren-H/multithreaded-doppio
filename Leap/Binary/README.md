@@ -16,13 +16,16 @@ The premises are the statements `AcceptVersion5` and `TwoStepVersion5` (theorems
 Lean is a 64-bit build, and, for the meanings below "con-leche accepts", a model of con-leche's set theory. Lean
 checks the proofs when it builds them (`lake build Proved`; `bash checker/binary.sh` also prints the axioms), from
 `propext`, `Quot.sound` and `Classical.choice`. A second checker goes through them with
-`bash proof/source-checkers.sh` (`VERIFY.md`).
+`bash proof/source-checkers.sh` (`VERIFY.md`): con-leche, and with `--leap` Leap itself, which accepts them.
 
 **Without the two premises.** `Capstone.lean` (at the top of the repository) applies each theorem above to
 `version5_accept` and `version5_two_step`: `Leap.Closed.leap_asm_text` and eight more, with no premise about the
 checker left. There the two are holes of `Challenge.lean`. `proof/closed.sh` joins the export of the proofs with
 the export of those nine theorems into one export, in which they have no hole, and `lake comparator` checks it
-against `Capstone.lean` (`VERIFY.md`, "One export for the theorems at the bytes").
+against `Capstone.lean` (`VERIFY.md`, "One export for the theorems at the bytes"). That export is larger than
+Leap takes in one file. With `--leap` the script also joins the three of the nine that say that con-leche accepts
+(`leap_asm_runs`, `leap_accept`, `leap_two_step`), and Leap accepts that file: the checker checks a proof, with no
+hole, of the theorem about its own run.
 
 ## What a reader of `leap_asm_text` reads
 

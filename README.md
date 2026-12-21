@@ -148,7 +148,9 @@ The two premises can be filled. `Capstone.lean` applies these theorems to `versi
 `version5_two_step` (`Leap.Closed.leap_asm_text` and eight more), and `proof/closed.sh` joins the export of the
 proofs with the export of the theorems proved in source into one export, which `lake comparator` checks against
 `Capstone.lean`: one theorem about the bytes of the binary, from the three axioms, with no hole and no premise
-about the checker (`VERIFY.md`, "One export for the theorems at the bytes").
+about the checker (`VERIFY.md`, "One export for the theorems at the bytes"). Leap itself accepts the joined export
+of `leap_asm_runs`, `leap_accept` and `leap_two_step` (`proof/closed.sh --leap`); the export of all nine is larger
+than Leap takes in one file.
 
 What the proof adds to the parts. The five parts of the binary (the start code, the six routines of the system
 calls, the tables of the start code, the checker's code and its tables) are the parts of one placement of Kraken,
@@ -221,7 +223,7 @@ command line, the 18 instructions of `os.s`, and the script that writes the data
 | Path | What |
 |---|---|
 | `Challenge.lean` | the six theorems, each with a hole in place of its proof |
-| `Capstone.lean`, `proof/closed.sh`, `proof/link.py`, `proof/closed.json` | the theorems at the bytes applied to the six theorems (nine theorems with no premise about the checker), and the script that joins the export of the proofs with the export of those nine into one export and has `lake comparator` check it |
+| `Capstone.lean`, `proof/closed.sh`, `proof/link.py`, `proof/closed.json` | the theorems at the bytes applied to the six theorems (nine theorems with no premise about the checker), and the script that joins the export of the proofs with the export of those nine into one export and has `lake comparator` check it (with `--leap`, Leap on the joined export of three of them) |
 | `VERIFY.md`, `check.sh`, `proof/` | how to check the proofs: the description, the script that runs the check, and under `proof/` the `SHA256SUMS` of the export of the proofs (the file itself is too large for a git repository), the configuration of `lake comparator` and `more-checkers.sh` (Leap and con-leche on the export) |
 | `checker/` | the program: `asm/` (the 383 assembly files and their `MANIFEST`), `harness/` (the C harness and the link script), `maker/` (the tool that assembles and links, with the layout table), `bin/` (the binary of record `leap`, an ELF file for Linux x86-64, with its sha256 and its make record), `build.sh` and `remake.sh` |
 | `checker/start/`, `checker/bin/leap-asm`, `checker/build-asm.sh`, `Leap/Start/` | the start of the process in assembly in the place of the C harness, the binary linked with it and the script that makes it, and the theorem about it with the contract of the operating system it assumes |
