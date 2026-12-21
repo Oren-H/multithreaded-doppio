@@ -49,6 +49,11 @@ name = "Proved"
 roots = ["Leap.Sound", "Leap.Bytes", "Leap.Start.Whole", "Leap.Binary.Leap", "Leap.Binary.LeapAsmProof",
   "Leap.Binary.LeapAsmWitness"]
 
+# The theorems at the bytes applied to the six theorems of Challenge.lean (holes here): what the second export,
+# made by proof/closed.sh, proves without a hole. Not a default target.
+[[lean_lib]]
+name = "Capstone"
+
 [[input_dir]]
 name = "asm"
 path = "checker/asm"

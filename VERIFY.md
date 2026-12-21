@@ -15,7 +15,8 @@ export proves the statements, what that check establishes, and what the export d
 A passing run ends with `PROVED 6 of 6`. It needs Linux (measured on x86-64), [elan](https://github.com/leanprover/elan)
 (Lake then fetches Lean 4.36.0, named in `lean-toolchain`), `git`, `bubblewrap` (`bwrap`), `zstd`, `python3`, a
 network connection for the first run (Lake fetches Kraken and con-leche), about 11 GB of disk and <<MEMORY: being measured>> of memory. On
-the machine of the measurement below it took <<TIME: being measured>>.
+the machine of the measurement below it took 2 h 31 min (with `--more-checkers`, 3 h 6 min, and con-leche then needs
+about 200 GB of memory).
 
 ## What the check does
 
@@ -106,21 +107,24 @@ proofs (`README.md`, "What is proved"); the runs add nothing to them.
 step was tested on small files: a challenge and a solution of one theorem (both accept, the theorem is justified);
 the same with another definition under a name the theorem's statement reaches (con-leche rejects); a solution with
 a hole (neither accepts, neither rejects); and this project's challenge against a file that proves none of its
-theorems (con-leche rejects). It has not been run on the export of the proofs: the two runs of the table were made
-by hand, con-leche without `--compare`, and the memory and time of the step on the export are not measured.
+theorems (con-leche rejects). On the export of the proofs it passes: "Measured" below has the run.
 
 ## Measured
 
 On one machine (Intel Xeon Platinum 8488C, 192 hardware threads, Linux 6.12; other work ran on it at the same time),
-Lean 4.36.0, 2026-12-18, `./check.sh` on the compressed export, from nothing:
+Lean 4.36.0, 2026-12-20, `./check.sh --more-checkers` on the compressed export, with Kraken and con-leche fetched
+before:
 
 | Step | Time | Note |
 |---|---:|---|
 | check the sha256 of the compressed file, unpack it, check the sha256 of the export | under 1 min | |
-| `lake comparator`: fetch Kraken and con-leche, build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | <<being measured>> | 228 build jobs |
-| `lake comparator`: the Lean kernel over the 207,716 declarations of the export | <<being measured>> | one thread |
+| `lake comparator`: build the statements in the sandbox, export them, compare the six theorems and their definitions, check the axioms | about 4 min | 228 build jobs |
+| `lake comparator`: the Lean kernel over the 207,716 declarations of the export | about 2 h 26 min | one thread |
+| `--more-checkers`: Leap on the export | 26 min 34 s | one thread; `verdict 0` |
+| `--more-checkers`: con-leche on the export, and the six theorems compared with it | 9 min 5 s | 192 threads; 200,553 declarations accepted, six theorems justified |
 
-`lake comparator` as a whole: <<being measured>>, ending with `Your solution is okay!`; then `PROVED 6 of 6`.
+`lake comparator` as a whole: 2 h 30 min, ending with `Your solution is okay!`. The whole run: 3 h 6 min, peak memory
+200.6 GB (con-leche's), ending with `PROVED 6 of 6`.
 
 ## The theorems proved in source
 
@@ -134,6 +138,7 @@ bash checker/bytes.sh          # Leap/Bytes: the data files against the binaries
 bash checker/file.sh           # Leap/Bytes: the data files are the files (SHA-256, program headers)
 bash checker/forms/forms.sh
 bash proof/source-checkers.sh  # a second checker on these theorems: con-leche (with --leap, Leap too)
+bash proof/closed.sh proof/proof.ndjson   # the same theorems with the two premises filled from the export
 ```
 
 | Result | Module | What it adds |
@@ -147,9 +152,8 @@ bash proof/source-checkers.sh  # a second checker on these theorems: con-leche (
 On the machine of "Measured", in a fresh clone, `lake build Proved` after `lake build` takes 8 min 31 s (1,468
 build jobs, 65 minutes of processor time), most of it the proofs by evaluation of `Leap.Bytes` and
 `Leap.Binary`. Each depends on `propext`, `Quot.sound` and `Classical.choice` at
-most. They take two of the six theorems as premises where they need them, so they add no hole to the project. To
-have the theorems of `Leap/Binary/` without a premise, apply them to the two theorems of the export; no single
-build does that today, because the proofs are not Lean source.
+most. They take two of the six theorems as premises where they need them, so they add no hole to the project.
+"One export for the theorems at the bytes" below applies them to the two theorems of the export.
 
 **A second checker.** `proof/source-checkers.sh` exports these theorems with everything their proofs use
 (`leanexport`: one file in the format of `proof.ndjson`) and has con-leche, built from the commit this repository
@@ -157,8 +161,49 @@ pins, check every declaration of it. The proofs by evaluation (the walks over th
 files) are evaluated again by con-leche's kernel. On the machine of "Measured", from a fresh clone: the export
 holds the 25 theorems the script names and what their proofs use, 43,317 declarations in 646,078,221 bytes, with
 the three axioms and no other; con-leche accepts it (`accepted 43317 declarations`, exit 0) in 2 min 48 s on 192
-threads, with about 56 GB of memory. With `--leap`, Leap checks the same export on one thread.
-<<LEAP ON THIS EXPORT: being measured>>
+threads, with about 56 GB of memory. The Lean kernel alone (`leanchecker --from-export`) accepts it in 43 min on
+one thread. With `--leap`, Leap checks the same export on one thread: on this export Leap had given no verdict
+after three hours, and that run was ended there, so its verdict and its time on these proofs by evaluation are
+not known.
+
+## One export for the theorems at the bytes
+
+`Capstone.lean` applies the theorems of `Leap/Binary/` to the two theorems they take as premises. That gives nine
+theorems with no premise about the checker left (`Leap.Closed.leap_asm_runs`, `leap_asm_sound`, `leap_asm_text`
+for the whole run of `leap-asm`; `leap_accept`, `leap_two_step` and their four other forms for a call in the
+binary of record). In the source of this repository the two theorems are holes of `Challenge.lean`.
+`proof/closed.sh` makes the export in which they are not, and checks it:
+
+```
+bash proof/closed.sh proof/proof.ndjson [--more-checkers]
+```
+
+1. It exports the nine theorems of `Capstone.lean` with everything their proofs use (`leanexport`). In that
+   export the two theorems are holes.
+2. `proof/link.py` joins it with `proof.ndjson`: every record of `proof.ndjson`, then the records of the second
+   export with their indices moved past the first's. A declaration that `proof.ndjson` has under the same name is
+   left out, so the two theorems are those of `proof.ndjson`, proofs and all; the axiom of a hole is left out too.
+3. `lake comparator --config=proof/closed.json` checks the joined export against `Capstone.lean` as `check.sh`
+   checks `proof.ndjson` against `Challenge.lean`: each of the nine names has there a theorem of the type stated
+   in `Capstone.lean`, over the same definitions, from the three axioms alone, and the Lean kernel accepts every
+   declaration of the joined export.
+4. With `--more-checkers`, con-leche at the pinned commit checks the export of step 1 with its two holes
+   justified by `proof.ndjson` (`--verified --compare`): a second kernel on the nine theorems, which uses neither
+   the joined file nor `proof/link.py`.
+
+A passing run ends with `CLOSED 9 of 9`. The script that joins is not trusted: the joined file is checked as any
+export is, and a declaration of the second export that does not fit what the first declares under the same name
+is an error of the kernel.
+
+On the machine of "Measured", 2026-12-20, with `--more-checkers`: the export of step 1 is 643,023,696 bytes; the
+joined export is 7,777,184,346 bytes (sha256 `7525cd77d60304c1b537ced4518c85f72454ac7e9d256b4a9353777fa348a6bb`),
+with the three axioms and no other: every one of the 130,226,185 records of `proof.ndjson`, and 19,908 declarations
+added to its 207,716 (22,074 declarations of the second export are in `proof.ndjson` already). `lake comparator`
+ends with `Your solution is okay!` after 3 h 1 min, nearly all of it the Lean kernel on one thread. con-leche
+accepts the 41,983 declarations of the export of step 1 with its two holes justified by `proof.ndjson`
+(`version5_accept`, `version5_two_step`), in 12 min 14 s on 192 threads with about 195 GB of memory. The whole run:
+3 h 19 min, ending with `CLOSED 9 of 9`. Leap is not among the checkers of the joined export: run on it by hand,
+it declines after 17 s (`verdict 2`, which is no rejection), where it accepts `proof.ndjson` alone.
 
 ## The binaries
 

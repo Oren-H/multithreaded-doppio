@@ -5,8 +5,8 @@ The files of this folder state and prove what they give for the two binaries, ab
 
 | Theorem | Binary | What it says |
 |---|---|---|
-| `Leap.Machine.leap_asm_text` (`LeapAsmProof.lean`) | `checker/bin/leap-asm` | From the state in which the kernel enters the process with the command line `args`, every run of the bytes reaches a `syscall` with the number of `exit_group` in `rax`. The status in `rdi` is 0, 1, 2, 3 or 125. It is 0 only if the command line has a FILE (`fileArg`) and the file system gives that name bytes that are not, as text, a file that declares a theorem of the type `False`. |
-| `leap_asm_sound`, `leap_asm_runs` | the same | The same with a stronger meaning of the status 0: no record of the file declares a constant of the type `False` or `Empty` (con-leche's parser); con-leche's pure checker accepts the file. |
+| `Leap.Machine.leap_asm_text` (`LeapAsmProof.lean`): `AsmRuns fun b => ¬ ConLeche.jsonWithTheoremFalse [b]` | `checker/bin/leap-asm` | From the state in which the kernel enters the process with the command line `args`, every run of the bytes reaches a `syscall` with the number of `exit_group` in `rax`. The status in `rdi` is 0, 1, 2, 3 or 125. It is 0 only if the command line has a FILE (`fileArg`) and the file system gives that name bytes that are not, as text, a file that declares a theorem of the type `False`. `AsmRuns Good` (`LeapAsm.lean`) is this statement for a meaning `Good` of the status 0. |
+| `leap_asm_sound`: `AsmRuns Strong.NoProofOfFalse`; `leap_asm_runs`: `AsmRuns PureAcceptsOwnAnd` | the same | The same with a stronger meaning of the status 0: no record of the file declares a constant of the type `False` or `Empty` (con-leche's parser); con-leche's pure checker accepts the file. |
 | `Leap.Machine.leap_accept_text`, `leap_two_step_text` (`Leap.lean`) | `checker/bin/leap` | The two statements of the six theorems at the bytes of `.hand.text` and `.hand.rodata` (`Call.lean`): a call of the entry at the offset 0 (two calls: at the offsets 189 and 386) under the conditions of the six theorems returns, and an ACCEPT means that the text of the input declares no theorem of the type `False`. |
 | `leap_accept_sound`, `leap_two_step_sound`, `leap_accept`, `leap_two_step` | the same | The same with the stronger meanings of an ACCEPT. |
 | `Leap.Machine.asm_fetch_unique` | `leap-asm` | The machine fetches one instruction at an address: the two code sections do not overlap. |
@@ -17,6 +17,12 @@ Lean is a 64-bit build, and, for the meanings below "con-leche accepts", a model
 checks the proofs when it builds them (`lake build Proved`; `bash checker/binary.sh` also prints the axioms), from
 `propext`, `Quot.sound` and `Classical.choice`. A second checker goes through them with
 `bash proof/source-checkers.sh` (`VERIFY.md`).
+
+**Without the two premises.** `Capstone.lean` (at the top of the repository) applies each theorem above to
+`version5_accept` and `version5_two_step`: `Leap.Closed.leap_asm_text` and eight more, with no premise about the
+checker left. There the two are holes of `Challenge.lean`. `proof/closed.sh` joins the export of the proofs with
+the export of those nine theorems into one export, in which they have no hole, and `lake comparator` checks it
+against `Capstone.lean` (`VERIFY.md`, "One export for the theorems at the bytes").
 
 ## What a reader of `leap_asm_text` reads
 

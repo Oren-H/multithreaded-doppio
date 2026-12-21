@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Capstone",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Leap.Closed.leap_asm_runs",
+    "Leap.Closed.leap_asm_sound",
+    "Leap.Closed.leap_asm_text",
+    "Leap.Closed.leap_accept",
+    "Leap.Closed.leap_two_step",
+    "Leap.Closed.leap_accept_sound",
+    "Leap.Closed.leap_two_step_sound",
+    "Leap.Closed.leap_accept_text",
+    "Leap.Closed.leap_two_step_text"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
