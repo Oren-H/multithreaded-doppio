@@ -162,9 +162,9 @@ files) are evaluated again by con-leche's kernel. On the machine of "Measured", 
 holds the 25 theorems the script names and what their proofs use, 43,317 declarations in 646,078,221 bytes, with
 the three axioms and no other; con-leche accepts it (`accepted 43317 declarations`, exit 0) in 2 min 48 s on 192
 threads, with about 56 GB of memory. The Lean kernel alone (`leanchecker --from-export`) accepts it in 43 min on
-one thread. With `--leap`, Leap checks the same export on one thread: on this export Leap had given no verdict
-after three hours, and that run was ended there, so its verdict and its time on these proofs by evaluation are
-not known.
+one thread. With `--leap`, Leap checks the same export on one thread: a run of Leap on this export had given no
+verdict after seven hours and was still going when this was written, so its verdict and its time on these proofs
+by evaluation are not known.
 
 ## One export for the theorems at the bytes
 
