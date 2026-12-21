@@ -171,6 +171,8 @@ on one thread, with its smallest work region. On the machine of "Measured", 2026
 The first export holds the three axioms and no other, the two about the files `propext` and `Quot.sound` only.
 The last column is `leanchecker --from-export` on one thread. The script as a whole, with `--leap`: 17 min 47 s,
 ending with `con-leche and Leap accept the three exports (25 theorems)`; con-leche's memory peaks at about 66 GB.
+The script runs the binary of record, `checker/bin/leap`. Run by hand with the same option, `checker/bin/leap-asm`
+gives `verdict 0` on the three exports as well (9 min 38 s, 2 min 29 s, 2 min 43 s).
 
 **Why three exports, and Leap's smallest region.** Leap does not get through one export of all 25 theorems (645 MB)
 with its default work region: two runs, one of each binary, were stopped after ten hours without a verdict. Leap
@@ -184,17 +186,17 @@ counters of the running process:
   emptied at those moments and at no other. A result that finds the table full is dropped (`kr_x_put`).
 - A proof by evaluation needs those results: without them the same terms are reduced again and again. One SHA-256
   theorem (16 chunks of a file) leaves 847,000 results and 7 million application terms. In that export, with
-  the default region, ten of them fill the table of results before any other table is half full. Both runs stood
-  at the third such theorem with the table of results full, and their counts of terms did not move in the twenty
-  minutes they were watched.
+  the default region, ten of them fill the table of results before any other table is half full. The run of
+  `checker/bin/leap` stood at the third such theorem with the table of results full, and its counts of terms did
+  not move in more than ten minutes; the run of `leap-asm` stood at the same theorem with the same counts.
 
-In an export of 12.5 MB the table of number terms is small and fills every six SHA-256 theorems, so the tables are
-emptied in time. With `--work-gib 14` the working memory is 4.4 GiB and fills first: Leap goes through the 644 MB
-export with 8 flushes and the table of results never full (at most 97%, after the one long evaluation left in it,
-`table_dirs`). With the default region Leap accepts that export too, half again as slowly (16 min 42 s against
-10 min 54 s, the two measured side by side), and 775 of its declarations are checked with the table of results
-full. An evaluation that needs the results does not end in that state (a segment theorem that takes 0.3 s was
-stopped after 100 s), so the smallest region is what the script uses.
+In an export of 12.5 MB the table that holds the number terms is small and fills every six SHA-256 theorems, so the
+tables are emptied in time. With `--work-gib 14` the working memory is 4.4 GiB and fills first: Leap goes through
+the 644 MB export with 8 flushes and the table of results never full (at most 97%, after the one long evaluation
+left in it, `table_dirs`). With the default region Leap accepts that export too, half again as slowly (16 min 42 s
+against 10 min 54 s, the two measured side by side), and 775 of its declarations are checked with the table of
+results full. An evaluation that needs the results does not end in that state (a segment theorem that takes 0.3 s
+was stopped after 100 s), so the smallest region is what the script uses.
 
 ## One export for the theorems at the bytes
 
@@ -249,12 +251,15 @@ expressions. With `--leap`, `proof/closed.sh` joins those three with `proof.ndjs
 7,111,149,021 bytes, sha256 `160e6bdce7e305cfc11b02a47870959db5d1b6181d226e088a21c5c1d033e7db`, 209,053
 declarations, 130,238,035 expressions, the three axioms) and runs Leap on the file with `--work-gib 18`: `verdict 0`
 after 35 min 52 s on one thread. So Leap, the program these theorems are about, accepts a proof with no hole that
-every run of `leap-asm` at its bytes ends, with the status 0 only if con-leche accepts the FILE. With
-`--more-checkers`, con-leche checks that the file proves the three theorems as `Capstone.lean` states them
-(`--compare`: 24,266 declarations accepted, the two holes justified by the 209,053 declarations of the file, 10 min
-8 s). The Lean kernel has not replayed this second file; it replays the first, which holds the same three theorems
-among its nine. For the other six theorems Leap checks the two halves in two files: `proof.ndjson` proves their two
-premises, and the first export of "The theorems proved in source" proves the six from those premises.
+every run of `leap-asm` at its bytes ends, with the status 0 only if con-leche accepts the FILE. The script runs the
+binary of record, `checker/bin/leap`. Run by hand on the same file with the same option, `checker/bin/leap-asm`, the
+binary of `leap_asm_runs`, gives `verdict 0` as well (35 min 37 s): an exit with the status 0 of a run that the
+theorem it has just checked is about. With `--more-checkers`, con-leche checks that the file proves the three
+theorems as `Capstone.lean` states them (`--compare`: 24,266 declarations accepted, the two holes justified by the
+209,053 declarations of the file, 10 min 8 s). The Lean kernel has not replayed this second file; it replays the
+first, which holds the same three theorems among its nine. For the other six theorems Leap checks the two halves in
+two files: `proof.ndjson` proves their two premises, and the first export of "The theorems proved in source" proves
+the six from those premises.
 
 Why 18: it is the smallest region with which Leap gets through `proof.ndjson` (with 14, 16 and 17 GiB it ends with
 `verdict 3` after two to four minutes, at one declaration that needs more working memory), and Leap empties a
