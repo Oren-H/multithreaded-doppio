@@ -41,9 +41,6 @@ acceptance by that function. The function also refuses files that a model alone 
 name they do not declare, that hide an unfinished proof in a definition, or (tried on an example) that declare a type
 without the rule that says how to use it.
 
-One name is not counted among the constants: `sorryAx`, Lean's axiom for unfinished proofs. A file that only declares
-it is accepted; con-leche's checking function refuses every use of it.
-
 ```lean
 theorem sound (h64 : System.Platform.numBits = 64) : Soundness binary 0x18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059
 
