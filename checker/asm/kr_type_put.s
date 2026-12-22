@@ -1,5 +1,4 @@
 # @function kr_type_put
-
 .text
 .globl kr_type_put
 .type kr_type_put, @function

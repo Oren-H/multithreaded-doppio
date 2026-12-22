@@ -1,5 +1,4 @@
 # @function ib_install_prefix
-
 .text
 .globl ib_install_prefix
 .type ib_install_prefix, @function

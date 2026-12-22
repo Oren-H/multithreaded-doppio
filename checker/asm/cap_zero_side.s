@@ -1,5 +1,4 @@
 # @function cap_zero_words cap_zero_side
-
 .text
 .globl cap_zero_words
 .type cap_zero_words, @function
@@ -58,7 +57,6 @@ cap_zero_side:
     addq $1, %rsi
     shlq $4, %rsi
     callq cap_zero_words
-
     movq 1480(%r14), %rdi
     movq 656(%r14), %rsi
     shrq $5, %rsi
@@ -68,12 +66,13 @@ cap_zero_side:
     movq 1488(%r14), %rdi
     movl $67108864, %esi
     callq cap_zero_words
-
+    movq 3632(%r14), %rdi
+    movl $33554432, %esi
+    callq cap_zero_words
     movq 1496(%r14), %rdi
     movq 1504(%r14), %rsi
     addq $8, %rsi
     callq cap_zero_words
-
     movq 1536(%r14), %rdi
     movq 1544(%r14), %rsi
     addq $8, %rsi
@@ -83,10 +82,25 @@ cap_zero_side:
     leaq 281018368(%r14), %rdi
     movl $16777216, %esi
     callq cap_zero_words
+    leaq 276824064(%r14), %rdi
+    movq $0, 768(%rdi)
+    leaq 297795584(%r14), %rdi
+    movl $4194304, %esi
+    callq cap_zero_words
+    leaq 37748736(%r14), %rdi
+    movl $16777216, %esi
+    callq cap_zero_words
+    leaq 520093696(%r14), %rdi
+    movl $16777216, %esi
+    callq cap_zero_words
+    movq 1576(%r14), %rdi
+    movl $16777216, %esi
+    callq cap_zero_words
     movq $0, 1560(%r14)
     movq $1, 552(%r14)
     movq $0, 576(%r14)
     movq $0, 1520(%r14)
+    movq $0, 1584(%r14)
     addl $1, 532(%r14)
     jb cap_zero_side__wrap
 cap_zero_side__pins:
@@ -96,6 +110,8 @@ cap_zero_side__pins:
     movq %rax, 72(%r14)
     movq 2192(%r14), %rax
     movq %rax, 80(%r14)
+    movq %rax, 88(%r14)
+    subq $3, 88(%r14)
     addq $1, 2096(%r14)
     addq $8, %rsp
     retq

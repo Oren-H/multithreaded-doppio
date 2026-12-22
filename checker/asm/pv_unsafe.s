@@ -1,5 +1,4 @@
 # @function pv_unsafe
-
         .text
         .globl  pv_unsafe
         .type   pv_unsafe, @function

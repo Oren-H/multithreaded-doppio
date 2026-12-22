@@ -1,5 +1,4 @@
 # @function ib_stream_k_check
-
 .text
 .globl ib_stream_k_check
 .type ib_stream_k_check, @function

@@ -1,5 +1,4 @@
 # @function pn_dump
-
         .text
         .globl  pn_dump
         .type   pn_dump, @function
@@ -134,7 +133,7 @@ pn_dump__op:
         callq   pn_op
         movq    %rax, %rbx
         addq    $1, %r13
-        cmpq    $8, %r13
+        cmpq    $11, %r13
         je      pn_dump__opend
         movq    %rbx, %rdi
         movq    %rbp, %rsi
@@ -162,7 +161,6 @@ pn_dump__opend:
         .size   pn_dump, .-pn_dump
         .section .rodata
 pn_dump__lits:
-
         .byte 123
         .byte 10
         .byte 34
@@ -210,7 +208,6 @@ pn_dump__lits:
         .byte 69
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -227,7 +224,6 @@ pn_dump__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -242,7 +238,6 @@ pn_dump__lits:
         .byte 110
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -259,7 +254,6 @@ pn_dump__lits:
         .byte 110
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -276,7 +270,6 @@ pn_dump__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -296,7 +289,6 @@ pn_dump__lits:
         .byte 115
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -314,7 +306,6 @@ pn_dump__lits:
         .byte 115
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -335,14 +326,12 @@ pn_dump__lits:
         .byte 58
         .byte 91
         .byte 10
-
         .byte 123
         .byte 34
         .byte 111
         .byte 112
         .byte 34
         .byte 58
-
         .byte 44
         .byte 34
         .byte 114
@@ -355,14 +344,11 @@ pn_dump__lits:
         .byte 108
         .byte 34
         .byte 58
-
         .byte 125
         .byte 44
         .byte 10
-
         .byte 125
         .byte 10
-
         .byte 93
         .byte 44
         .byte 10
@@ -374,7 +360,6 @@ pn_dump__lits:
         .byte 58
         .byte 91
         .byte 10
-
         .byte 125
         .byte 10
         .byte 93

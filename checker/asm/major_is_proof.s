@@ -1,5 +1,4 @@
 # @function major_is_proof
-
 .text
 .globl major_is_proof
 .type major_is_proof, @function

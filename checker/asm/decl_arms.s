@@ -1,5 +1,4 @@
 # @function value_check prop_check check_defn_val check_thm_val check_opaque_val check_axiom check_quot quot_arm
-
 .text
 .globl value_check
 .type value_check, @function
@@ -110,8 +109,22 @@ check_defn_val:
     callq nat_op_certify
     jmp check_defn_val__install
 check_defn_val__divmod:
+    cmpl $23, %eax
+    jae check_defn_val__byteop
     movl %ebp, %edi
     callq div_mod_pin
+    jmp check_defn_val__install
+check_defn_val__byteop:
+    subl $23, %eax
+    cmpl $3, %eax
+    jae check_defn_val__oflist
+    movl %eax, %esi
+    movl %ebp, %edi
+    callq byte_op_certify
+    jmp check_defn_val__install
+check_defn_val__oflist:
+    movl %ebp, %edi
+    callq of_list_gate
 check_defn_val__install:
     movq %rbx, %rdi
     callq env_install_defn

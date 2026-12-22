@@ -1,5 +1,4 @@
 # @function ib_rule_out_all
-
 .text
 .globl ib_rule_out_all
 .type ib_rule_out_all, @function

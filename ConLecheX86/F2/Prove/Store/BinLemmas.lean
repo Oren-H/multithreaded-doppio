@@ -1,0 +1,290 @@
+import ConLecheX86.F2.Store.Core2
+import ConLecheX86.F2.Store.Link2
+
+open ConLecheX86.Model
+
+namespace ConLecheX86.Prove.Store
+
+namespace Bin
+
+theorem fields2 (bk : Bin) (us : List (BitVec 32)) (h x y : Nat) :
+    FieldsOK2 us h (.e (bk.node x y)) =
+      (us.getD (h + 1) 0 = BitVec.ofNat 32 x ∧ us.getD (h + 2) 0 = BitVec.ofNat 32 y) := by
+  cases bk <;> rfl
+
+theorem units (bk : Bin) (x y : Nat) : (Node.e (bk.node x y)).units = 3 := by cases bk <;> rfl
+
+theorem small (bk : Bin) (x y : Nat) : (Node.e (bk.node x y)).small = true := by cases bk <;> rfl
+
+theorem place (bk : Bin) (top x y : Nat) : placeU top (Node.e (bk.node x y)) = top := by
+  unfold placeU; rw [bk.small]; rfl
+
+theorem tbl2_setTbl2 (bk : Bin) (i : StoreImg2) (t : HotImg) : bk.tbl2 (bk.setTbl2 i t) = t := by cases bk <;> rfl
+
+theorem tbl2_setTbl2_ne {bk bk' : Bin} (h : bk' ≠ bk) (i : StoreImg2) (t : HotImg) :
+    bk'.tbl2 (bk.setTbl2 i t) = bk'.tbl2 i := by
+  cases bk <;> cases bk' <;> first | rfl | exact absurd rfl h
+
+theorem setTbl2_limit (bk : Bin) (i : StoreImg2) (t : HotImg) : (bk.setTbl2 i t).limit = i.limit := by
+  cases bk <;> rfl
+
+def keyHome : Bin → HotImg → Node → Option (BitVec 64)
+  | .app, t => ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL t
+  | .lam, _ => keyLam
+  | .pi, _ => keyPi
+
+theorem keyHome_isSome (bk : Bin) (t : HotImg) (v : Node) : (bk.keyHome t v).isSome = (bk.key v).isSome := by
+  cases bk
+  · exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_isSome
+  · rfl
+  · rfl
+
+theorem tblOK2 (bk : Bin) {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) :
+    HotOK (bk.keyHome (bk.tbl2 img)) st (bk.tbl2 img) := by
+  cases bk
+  · exact hok.tapp
+  · exact hok.tlam
+  · exact hok.tpi
+
+theorem tbl2_missImgBin2 (bk bk' : Bin) (img : StoreImg2) (x y j : Nat) (w : BitVec 32) :
+    bk'.tbl2 (missImgBin2 bk img x y j w) = bk'.tbl2 (bk.setTbl2 img ((bk.tbl2 img).put j img.top)) := by
+  cases bk' <;> rfl
+
+end Bin
+
+variable {st : Store}
+
+/-! ## The model's intern of a binary node -/
+
+theorem bin_miss_eq2 (bk : Bin) (hwf : st.WF) {x y : Nat}
+    (hmiss : ∀ h v, st.node? h = some v → bk.key v ≠ some (pack x y))
+    (hroom : st.top + 3 ≤ st.cap) :
+    st.intern2 (.e (bk.node x y)) = some (st.top,
+      { nodes := st.nodes.insert st.top ⟨.e (bk.node x y), hdrOf st (.e (bk.node x y))⟩,
+        index := st.index.insert (.e (bk.node x y)) st.top,
+        top := st.top + 3, cap := st.cap,
+        res := if st.resOf (.e (bk.node x y)) then st.res.insert st.top else st.res.erase st.top,
+        decl := st.decl, natRes := st.natRes, strRes := st.strRes }) := by
+  have hi := bin_index_none bk hwf hmiss
+  unfold Store.intern2
+  rw [hi]
+  simp only [bk.units, bk.place, bk.fits, Bool.true_and, decide_eq_true_eq, hroom, ite_true]
+
+theorem bin_miss_of_res2 (bk : Bin) (hwf : st.WF) {x y : Nat}
+    (hmiss : ∀ h v, st.node? h = some v → bk.key v ≠ some (pack x y))
+    (hroom : st.top + 3 ≤ st.cap) :
+    ∃ st', st.intern2 (.e (bk.node x y)) = some (st.top, st') ∧
+      st'.nodes = st.nodes.insert st.top ⟨.e (bk.node x y), hdrOf st (.e (bk.node x y))⟩ ∧
+      st'.top = st.top + 3 ∧ st'.cap = st.cap ∧
+      (∀ h, st'.resBit h = (if h = st.top then st.resOf (.e (bk.node x y)) else st.resBit h)) := by
+  refine ⟨_, bin_miss_eq2 bk hwf hmiss hroom, rfl, rfl, rfl, ?_⟩
+  intro h
+  unfold Store.resBit
+  by_cases hh : h = st.top
+  · subst hh
+    by_cases hr : st.resOf (.e (bk.node x y)) = true
+    · simp [hr]
+    · simp [hr]
+  · have hb : (st.top == h) = false := by simp only [beq_eq_false_iff_ne]; exact fun e => hh e.symm
+    simp only [hh, ite_false]
+    split
+    · simp only [Std.HashSet.contains_insert, hb, Bool.false_or]
+    · simp only [Std.HashSet.contains_erase, hb, Bool.not_false, Bool.true_and]
+
+/-! ## The arena after the miss path -/
+
+/-- The arena after the miss path writes the node's header unit, then its children `x`, `y` (units 1, 2). -/
+theorem ArenaOK2.insert_bin (bk : Bin) {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st us) {x y : Nat}
+    {st' : Store}
+    (hst' : st'.nodes = st.nodes.insert st.top ⟨.e (bk.node x y), hdrOf st (.e (bk.node x y))⟩)
+    (hcap : st'.cap = st.cap) (hroom : st.top + 3 ≤ st.cap)
+    (hres : ∀ h, st'.resBit h = (if h = st.top then st.resOf (.e (bk.node x y)) else st.resBit h))
+    {w : BitVec 32}
+    (hw : HdrOK (w.setWidth 64) (.e (bk.node x y)) (hdrOf st (.e (bk.node x y))) (st.resOf (.e (bk.node x y))))
+    (hfvr : FvrW (w.setWidth 64) us (.e (bk.node x y))) (hk : st.KidsOK (.e (bk.node x y))) :
+    ArenaOK2 st' (((us.set st.top w).set (st.top + 1) (BitVec.ofNat 32 x)).set (st.top + 2) (BitVec.ofNat 32 y)) := by
+  have hlen := har.len
+  have h2 := hwf.top_two
+  have hold : ∀ m, m < st.top →
+      (((us.set st.top w).set (st.top + 1) (BitVec.ofNat 32 x)).set (st.top + 2) (BitVec.ofNat 32 y)).getD m 0 =
+        us.getD m 0 := by
+    intro m hm
+    rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp only [List.length_set, hlen, hcap]
+  · rw [hold 0 (by omega)]; exact har.unit0
+  · rw [hold 1 (by omega)]; exact har.unit1
+  · intro h ent hent
+    rw [nodes_insert hst'] at hent
+    by_cases hh : h = st.top
+    · subst hh
+      simp only [ite_true, Option.some.injEq] at hent
+      subst hent
+      refine ⟨?_, ?_⟩
+      · unfold hdrAt
+        rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_self2 (by omega), hres]
+        simpa using hw
+      · show FieldsOK2 _ st.top (.e (bk.node x y))
+        rw [bk.fields2]
+        refine ⟨?_, ?_⟩
+        · rw [getD_set_ne2 (by omega), getD_set_self2 (by simp only [List.length_set]; omega)]
+        · rw [getD_set_self2 (by simp only [List.length_set]; omega)]
+    · simp only [hh, ite_false] at hent
+      have hsp := hwf.span h ent hent
+      have hwd := Node.units_pos ent.node
+      simp only [Handle] at hsp
+      obtain ⟨hH, hF⟩ := har.node h ent hent
+      refine ⟨?_, ?_⟩
+      · unfold hdrAt at hH ⊢
+        rw [hold h (by omega), hres h]
+        simpa [hh] using hH
+      · exact fieldsOK2_of_eq (fun m hm => hold m (by omega)) hF
+  · intro h ent hent
+    rw [nodes_insert hst'] at hent
+    by_cases hh : h = st.top
+    · subst hh
+      simp only [ite_true, Option.some.injEq] at hent
+      subst hent
+      refine FvrW.of_kidsOK hwf.toWF hk hold ?_ hfvr
+      unfold hdrAt
+      rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_self2 (by omega)]
+    · simp only [hh, ite_false] at hent
+      exact har.fvr_old hwf.toWF hold hent
+
+/-! ## One hot table: hit, miss -/
+
+variable {t : HotImg} {us : List (BitVec 32)}
+
+/-- A HIT: an occupied slot whose node's units 1 and 2 are `x` and `y` names
+the node `bk.node x y` (`st_mk_lam.s:43-46`). -/
+theorem HotOK.hit_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOK bk.key st t) {i : Nat}
+    (hi : i < t.n) (hs : t.slot i ≠ 0) {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32)
+    (hk1 : us.getD (t.slot i + 1) 0 = BitVec.ofNat 32 x) (hk2 : us.getD (t.slot i + 2) 0 = BitVec.ofNat 32 y) :
+    st.node? (t.slot i) = some (.e (bk.node x y)) := by
+  obtain ⟨v, hv, hk'⟩ := ht.sound i hi hs
+  obtain ⟨x', y', rfl⟩ := bk.key_isSome hk'
+  obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
+  have hF := (har.node _ ent hent).2
+  rw [hnode, bk.fields2] at hF
+  rw [hk1, hk2] at hF
+  obtain ⟨-, hx2, -, hy2⟩ := bin_kids_lt bk hwf hv
+  obtain rfl := ofNat32_inj hx hx2 hF.1
+  obtain rfl := ofNat32_inj hy hy2 hF.2
+  exact hv
+
+/-- A MISS: the probe from the key's home met only occupied slots whose
+node's units 1, 2 are not `(x, y)`, then an empty slot. Then no live node has the key `pack x y`. -/
+theorem HotOK.miss_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOK bk.key st t) {x y : Nat}
+    (hx : x < 2 ^ 32) (hy : y < 2 ^ 32)
+    {d0 : Nat} (hz : t.slot (t.walk (t.home (pack x y)) d0) = 0)
+    (hne : ∀ e, e < d0 → ¬ (us.getD (t.slot (t.walk (t.home (pack x y)) e) + 1) 0 = BitVec.ofNat 32 x ∧
+      us.getD (t.slot (t.walk (t.home (pack x y)) e) + 2) 0 = BitVec.ofNat 32 y)) :
+    ∀ h v, st.node? h = some v → bk.key v ≠ some (pack x y) := by
+  intro h v hv hk
+  obtain ⟨d, _, hsl, hpre⟩ := ht.complete h v _ hv hk
+  obtain ⟨x', y', rfl, hk'⟩ := bk.key_eq_some hk
+  obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
+  have hF := (har.node _ ent hent).2
+  rw [hnode, bk.fields2] at hF
+  have hb := handle_bounds hwf hv
+  simp only [Handle] at hb hsl
+  rcases Nat.lt_trichotomy d d0 with hlt | heq | hgt
+  · apply hne d hlt
+    obtain ⟨-, hx', -, hy'⟩ := bin_kids_lt bk hwf hv
+    obtain ⟨rfl, rfl⟩ := pack_inj hx' hy' hx hy hk'
+    rw [hsl]; exact hF
+  · subst heq
+    rw [hsl] at hz
+    omega
+  · exact hpre d0 hgt hz
+
+/-! ## The whole image after the miss path -/
+
+theorem Grow2.missBin (bk : Bin) (img : StoreImg2) (x y j : Nat) (w : BitVec 32) :
+    Grow2 img (missImgBin2 bk img x y j w) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact missImgBin2_length bk img x y j w
+  · intro m hm
+    show (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 x)).set (img.top + 2)
+      (BitVec.ofNat 32 y)).getD m 0 = img.us.getD m 0
+    rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  · show img.top ≤ img.top + 3
+    omega
+  · cases bk <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- The image after the miss path stands for the store `intern2` returns. -/
+theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (hok : StoreImgOK2 st img)
+    {x y : Nat}
+    (hx : (st.decodeE x).isSome) (hy : (st.decodeE y).isSome)
+    (hmiss : ∀ h v, st.node? h = some v → bk.key v ≠ some (pack x y))
+    (hroom : st.top + 3 ≤ st.cap)
+    {d0 : Nat} (hd0 : d0 < (bk.tbl2 img).n)
+    (hz : (bk.tbl2 img).slot ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) = 0)
+    (hnz : ∀ e, e < d0 → (bk.tbl2 img).slot ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) e) ≠ 0)
+    (hlim : (bk.tbl2 img).count < (bk.tbl2 img).limit)
+    {w : BitVec 32}
+    (hw : HdrOK (w.setWidth 64) (.e (bk.node x y)) (hdrOf st (.e (bk.node x y))) (st.resOf (.e (bk.node x y))))
+    (hfvr : FvrW (w.setWidth 64) img.us (.e (bk.node x y))) :
+    ∃ st', st.intern2 (.e (bk.node x y)) = some (st.top, st') ∧
+      StoreImgOK2 st' (missImgBin2 bk img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w) := by
+  have hwf := hok.wf
+  obtain ⟨st', hst, hnodes, htop', hcap', hres⟩ := bin_miss_of_res2 bk hwf hmiss hroom
+  obtain ⟨hwf', hX, -, -⟩ := ConLecheX86.Link.intern2_spec_WF2 hok.wf2 (bk.kidsOK hx hy) hst
+  refine ⟨st', hst, ?_⟩
+  have htopimg := hok.top
+  have hcap := hwf.cap_le
+  have hold : ∀ h v, st.node? h = some v → st'.node? h = some v := fun _ _ hv => hX.node? hv
+  have hnode' : ∀ h, st'.node? h = if h = st.top then some (.e (bk.node x y)) else st.node? h := by
+    intro h
+    unfold Store.node?
+    rw [nodes_insert hnodes]
+    split <;> rfl
+  have htbl : ∀ bk' : Bin, HotOK bk'.key st (bk'.tbl2 img) →
+      HotOK bk'.key st'
+        (bk'.tbl2 (missImgBin2 bk img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w)) := by
+    intro bk' h'
+    rw [Bin.tbl2_missImgBin2]
+    by_cases hb : bk' = bk
+    · subst hb
+      rw [Bin.tbl2_setTbl2, htopimg]
+      exact HotOK.put_bin bk' hwf h' hnodes (by omega) hd0 hz hnz hlim
+    · rw [Bin.tbl2_setTbl2_ne hb]
+      refine HotOK.add_other h' hold ?_
+      intro h v hv
+      rw [hnode'] at hv
+      split at hv
+      · obtain rfl := Option.some.inj hv
+        exact Or.inr (Bin.key_other hb x y)
+      · exact Or.inl hv
+  refine ⟨hwf', ?_, ?_, ?_, ?_, htbl .lam hok.tlam, htbl .pi hok.tpi⟩
+  · show ArenaOK2 _ (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 x)).set (img.top + 2)
+      (BitVec.ofNat 32 y))
+    rw [htopimg]
+    exact ArenaOK2.insert_bin bk hok.wf2 hok.arena hnodes hcap' hroom hres hw hfvr (bk.kidsOK hx hy)
+  · show img.top + 3 = st'.top
+    rw [htopimg, htop']
+  · show (bk.setTbl2 img _).limit = st'.cap
+    rw [Bin.setTbl2_limit, hcap']
+    exact hok.limit
+  · have hb : Bin.app ≠ bk := fun h => hbk h.symm
+    have e : (missImgBin2 bk img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w).tapp =
+        img.tapp := by
+      have := Bin.tbl2_missImgBin2 bk .app img x y ((bk.tbl2 img).walk ((bk.tbl2 img).home (pack x y)) d0) w
+      rw [Bin.tbl2_setTbl2_ne hb] at this
+      exact this
+    rw [e]
+    refine HotOK.add_other hok.tapp hold ?_
+    intro h v hv
+    rw [hnode'] at hv
+    split at hv
+    · obtain rfl := Option.some.inj hv
+      refine Or.inr ?_
+      cases bk
+      · exact absurd rfl hbk
+      · rfl
+      · rfl
+    · exact Or.inl hv
+
+/-! ## The header unit of a new binder node (lam, forallE) -/
+
+end ConLecheX86.Prove.Store

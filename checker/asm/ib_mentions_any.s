@@ -1,5 +1,4 @@
 # @function ib_mentions_any ib_mentions_const ib_mentions_any_go
-
 .text
 .globl ib_mentions_any
 .type ib_mentions_any, @function

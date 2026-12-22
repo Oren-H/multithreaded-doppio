@@ -1,5 +1,4 @@
 # @function ib_check_ctors
-
 .text
 .globl ib_check_ctors
 .type ib_check_ctors, @function

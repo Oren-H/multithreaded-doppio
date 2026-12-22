@@ -1,5 +1,4 @@
 # @function drv_fold
-
 .text
 .globl drv_fold
 .type drv_fold, @function
@@ -26,16 +25,28 @@ drv_fold__loop:
     ja drv_fold__flush
     movq 152(%r14), %rax
     cmpq 2064(%r14), %rax
-    ja drv_fold__flush
+    jb drv_fold__flush
     movq 216(%r14), %rax
     cmpq 2072(%r14), %rax
-    ja drv_fold__flush
+    jb drv_fold__flush
     movq 280(%r14), %rax
     cmpq 2080(%r14), %rax
-    ja drv_fold__flush
+    jb drv_fold__flush
     movq 344(%r14), %rax
     cmpq 2088(%r14), %rax
-    jbe drv_fold__next
+    ja drv_fold__flush
+    movq 584(%r14), %rax
+    subq 576(%r14), %rax
+    cmpq $4194304, %rax
+    jb drv_fold__flush
+    movq 1528(%r14), %rax
+    subq 1520(%r14), %rax
+    cmpq $2097152, %rax
+    jb drv_fold__flush
+    movq 1568(%r14), %rax
+    subq 1560(%r14), %rax
+    cmpq $4194304, %rax
+    jae drv_fold__next
 drv_fold__flush:
     callq cap_flush
 drv_fold__next:

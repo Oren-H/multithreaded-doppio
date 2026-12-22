@@ -1,5 +1,4 @@
 # @function leqv_get
-
 .text
 .globl leqv_get
 .type leqv_get, @function

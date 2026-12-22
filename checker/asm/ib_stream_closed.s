@@ -1,5 +1,4 @@
 # @function ib_stream_closed
-
 .text
 .globl ib_stream_closed
 .type ib_stream_closed, @function

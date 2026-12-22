@@ -1,5 +1,4 @@
 # @function ib_gen_rec_check
-
 .text
 .globl ib_gen_rec_check
 .type ib_gen_rec_check, @function

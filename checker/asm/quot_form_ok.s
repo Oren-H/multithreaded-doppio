@@ -1,5 +1,4 @@
 # @function quot_form_ok
-
         .text
         .globl  quot_form_ok
         .type   quot_form_ok, @function

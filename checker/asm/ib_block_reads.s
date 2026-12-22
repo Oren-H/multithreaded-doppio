@@ -1,5 +1,4 @@
 # @function ib_block_reads
-
 .text
 .globl ib_block_reads
 .type ib_block_reads, @function

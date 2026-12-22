@@ -1,5 +1,4 @@
 # @function ib_check_positivity
-
 .text
 .globl ib_check_positivity
 .type ib_check_positivity, @function

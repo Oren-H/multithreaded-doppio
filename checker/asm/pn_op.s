@@ -1,5 +1,4 @@
 # @function pn_op
-
         .text
         .globl  pn_op
         .type   pn_op, @function
@@ -151,6 +150,9 @@ pn_op__hoff:
         .short 153
         .short 182
         .short 210
+        .short 315
+        .short 342
+        .short 376
         .size pn_op__hoff, .-pn_op__hoff
 pn_op__hlen:
         .byte 28
@@ -161,6 +163,9 @@ pn_op__hlen:
         .byte 29
         .byte 28
         .byte 28
+        .byte 27
+        .byte 34
+        .byte 31
         .size pn_op__hlen, .-pn_op__hlen
 pn_op__field:
         .byte 1
@@ -171,9 +176,11 @@ pn_op__field:
         .byte 3
         .byte 4
         .byte 5
+        .byte 8
+        .byte 9
+        .byte 10
         .size pn_op__field, .-pn_op__field
 pn_op__lits:
-
         .byte 123
         .byte 10
         .byte 34
@@ -202,7 +209,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -231,7 +237,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -260,7 +265,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -295,7 +299,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -331,7 +334,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -361,7 +363,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -390,7 +391,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 123
         .byte 10
         .byte 34
@@ -419,7 +419,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -435,7 +434,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 44
         .byte 10
         .byte 34
@@ -445,7 +443,6 @@ pn_op__lits:
         .byte 34
         .byte 58
         .byte 10
-
         .byte 44
         .byte 34
         .byte 112
@@ -458,10 +455,8 @@ pn_op__lits:
         .byte 58
         .byte 91
         .byte 10
-
         .byte 44
         .byte 10
-
         .byte 93
         .byte 44
         .byte 34
@@ -477,7 +472,6 @@ pn_op__lits:
         .byte 58
         .byte 91
         .byte 10
-
         .byte 123
         .byte 34
         .byte 110
@@ -486,7 +480,6 @@ pn_op__lits:
         .byte 101
         .byte 34
         .byte 58
-
         .byte 44
         .byte 34
         .byte 116
@@ -496,14 +489,103 @@ pn_op__lits:
         .byte 34
         .byte 58
         .byte 10
-
         .byte 125
         .byte 44
         .byte 10
-
         .byte 125
         .byte 10
-
         .byte 93
         .byte 10
+        .byte 123
+        .byte 10
+        .byte 34
+        .byte 111
+        .byte 112
+        .byte 34
+        .byte 58
+        .byte 34
+        .byte 83
+        .byte 116
+        .byte 114
+        .byte 105
+        .byte 110
+        .byte 103
+        .byte 34
+        .byte 44
+        .byte 10
+        .byte 34
+        .byte 112
+        .byte 105
+        .byte 110
+        .byte 78
+        .byte 97
+        .byte 109
+        .byte 101
+        .byte 34
+        .byte 58
+        .byte 123
+        .byte 10
+        .byte 34
+        .byte 111
+        .byte 112
+        .byte 34
+        .byte 58
+        .byte 34
+        .byte 83
+        .byte 116
+        .byte 114
+        .byte 105
+        .byte 110
+        .byte 103
+        .byte 46
+        .byte 111
+        .byte 102
+        .byte 76
+        .byte 105
+        .byte 115
+        .byte 116
+        .byte 34
+        .byte 44
+        .byte 10
+        .byte 34
+        .byte 112
+        .byte 105
+        .byte 110
+        .byte 78
+        .byte 97
+        .byte 109
+        .byte 101
+        .byte 34
+        .byte 58
+        .byte 123
+        .byte 10
+        .byte 34
+        .byte 111
+        .byte 112
+        .byte 34
+        .byte 58
+        .byte 34
+        .byte 67
+        .byte 104
+        .byte 97
+        .byte 114
+        .byte 46
+        .byte 111
+        .byte 102
+        .byte 78
+        .byte 97
+        .byte 116
+        .byte 34
+        .byte 44
+        .byte 10
+        .byte 34
+        .byte 112
+        .byte 105
+        .byte 110
+        .byte 78
+        .byte 97
+        .byte 109
+        .byte 101
+        .byte 34
+        .byte 58
         .size pn_op__lits, .-pn_op__lits

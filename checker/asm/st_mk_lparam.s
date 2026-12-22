@@ -1,5 +1,4 @@
 # @function st_mk_lparam
-
 .text
 .globl st_mk_lparam
 .type st_mk_lparam, @function

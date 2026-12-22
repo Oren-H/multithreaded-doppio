@@ -26,13 +26,13 @@ pa_ind_res__ty:
         callq   pa_rlist
         movq    80(%rbx), %rax
         cmpq    1048(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1024(%r14), %rcx
         movl    (%rcx,%rax,4), %eax
         movq    %rax, 80(%rbx)
         movq    112(%rbx), %rax
         cmpq    1064(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rax,4), %eax
         movq    %rax, 112(%rbx)
@@ -61,18 +61,18 @@ pa_ind_res__ctb:
         je      pa_ind_res__ctn
         movq    16(%rbx), %rax
         cmpq    %rdx, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%rsi,%rax,4), %eax
         movq    %rax, 16(%rbx)
 pa_ind_res__ctn:
         movq    48(%rbx), %rax
         cmpq    %rdx, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%rsi,%rax,4), %eax
         movq    %rax, 48(%rbx)
         movq    72(%rbx), %rax
         cmpq    %r8, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r9,%rax,4), %eax
         movq    %rax, 72(%rbx)
         addq    $80, %rbx
@@ -99,12 +99,12 @@ pa_ind_res__rc:
         movq    1040(%r14), %r9
         movq    56(%rbx), %rax
         cmpq    %r10, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r11,%rax,4), %eax
         movq    %rax, 56(%rbx)
         movq    112(%rbx), %rax
         cmpq    %r8, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r9,%rax,4), %eax
         movq    %rax, 112(%rbx)
         movq    96(%rbx), %rdx
@@ -117,12 +117,12 @@ pa_ind_res__ru:
         jne     cl_decline
         movq    8(%rdx), %rax
         cmpq    %r10, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r11,%rax,4), %eax
         movq    %rax, 8(%rdx)
         movq    24(%rdx), %rax
         cmpq    %r8, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r9,%rax,4), %eax
         movq    %rax, 24(%rdx)
         addq    $32, %rdx

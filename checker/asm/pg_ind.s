@@ -1,5 +1,4 @@
 # @function pg_ind
-
         .text
         .globl  pg_ind
         .type   pg_ind, @function

@@ -1,5 +1,4 @@
 # @function pn_entry
-
         .text
         .globl  pn_entry
         .type   pn_entry, @function
@@ -70,7 +69,6 @@ pn_entry:
         cmpq    %rdx, %rax
         je      pn_entry__lstr
         jmp     cl_exhausted
-
 pn_entry__a:
         leaq    5(%rbx), %rdi
         movq    %rbp, %rsi
@@ -91,7 +89,6 @@ pn_entry__a:
         movq    %r13, %rsi
         callq   st_mk_app
         jmp     pn_entry__retexpr
-
 pn_entry__lam:
         leaq    7(%rbx), %rdi
         movq    %rbp, %rsi
@@ -112,7 +109,6 @@ pn_entry__lam:
         movq    %r13, %rsi
         callq   st_mk_lam
         jmp     pn_entry__retexpr
-
 pn_entry__ns:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -136,7 +132,6 @@ pn_entry__ns:
         movabsq $4294967296, %rcx
         orq     %rcx, %rax
         jmp     pn_entry__ret
-
 pn_entry__c:
         leaq    5(%rbx), %rdi
         movq    %rbp, %rsi
@@ -180,7 +175,6 @@ pn_entry__cend:
         movq    %rax, %rsi
         callq   st_mk_const
         jmp     pn_entry__retexpr
-
 pn_entry__fa:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -201,7 +195,6 @@ pn_entry__fa:
         movq    %r13, %rsi
         callq   st_mk_pi
         jmp     pn_entry__retexpr
-
 pn_entry__b:
         leaq    5(%rbx), %rdi
         callq   ps_nat
@@ -211,7 +204,6 @@ pn_entry__b:
         movq    %rax, %rdi
         callq   st_mk_bvar
         jmp     pn_entry__retexpr
-
 pn_entry__p:
         leaq    5(%rbx), %rdi
         movq    %rbp, %rsi
@@ -237,7 +229,6 @@ pn_entry__p:
         movq    %rax, %rdx
         callq   st_mk_proj
         jmp     pn_entry__retexpr
-
 pn_entry__ln:
         leaq    6(%rbx), %rdi
         callq   ps_nat
@@ -247,7 +238,6 @@ pn_entry__ln:
         movq    %rax, %rdi
         callq   st_mk_natlit
         jmp     pn_entry__retexpr
-
 pn_entry__s:
         leaq    5(%rbx), %rdi
         movq    %rbp, %rsi
@@ -259,7 +249,6 @@ pn_entry__s:
         movq    %rax, %rdi
         callq   st_mk_sort
         jmp     pn_entry__retexpr
-
 pn_entry__ls:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -271,7 +260,6 @@ pn_entry__ls:
         movq    %rax, %rdi
         callq   st_mk_lsucc
         jmp     pn_entry__retlevel
-
 pn_entry__nn:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -291,7 +279,6 @@ pn_entry__nn:
         movabsq $4294967296, %rcx
         orq     %rcx, %rax
         jmp     pn_entry__ret
-
 pn_entry__lp:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -303,7 +290,6 @@ pn_entry__lp:
         movq    %rax, %rdi
         callq   st_mk_lparam
         jmp     pn_entry__retlevel
-
 pn_entry__f:
         leaq    5(%rbx), %rdi
         callq   ps_nat
@@ -321,7 +307,6 @@ pn_entry__f:
         movq    %rax, %rsi
         callq   st_mk_fvar
         jmp     pn_entry__retexpr
-
 pn_entry__le:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -350,7 +335,6 @@ pn_entry__le:
         movq    (%rsp), %rdx
         callq   st_mk_let
         jmp     pn_entry__retexpr
-
 pn_entry__lmax:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -370,7 +354,6 @@ pn_entry__lmax:
         movq    %rax, %rsi
         callq   st_mk_lmax
         jmp     pn_entry__retlevel
-
 pn_entry__limax:
         leaq    6(%rbx), %rdi
         movq    %rbp, %rsi
@@ -390,7 +373,6 @@ pn_entry__limax:
         movq    %rax, %rsi
         callq   st_mk_limax
         jmp     pn_entry__retlevel
-
 pn_entry__lstr:
         leaq    8(%rbx), %rdi
         leaq    9(%rbx), %r13
@@ -404,7 +386,6 @@ pn_entry__lstr:
         movq    %rax, %rdi
         callq   st_mk_strlit
         jmp     pn_entry__retexpr
-
 pn_entry__retlevel:
         movabsq $8589934592, %rcx
         orq     %rcx, %rax

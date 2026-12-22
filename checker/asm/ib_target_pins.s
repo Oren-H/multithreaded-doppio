@@ -12,7 +12,6 @@ ib_target_pins:
     movq %rdi, %rbx
     movq 944(%r14), %rax
     movq %rax, 16(%rsp)
-
     movq 64(%rbx), %r12
     movl 8(%rbx), %ebp
 ib_target_pins__lps:
@@ -41,7 +40,6 @@ ib_target_pins__lpscmp:
     subl $1, %ebp
     jmp ib_target_pins__lps
 ib_target_pins__lpsend:
-
     movq 64(%rbx), %r12
     movl 8(%rbx), %ebp
 ib_target_pins__res:
@@ -64,7 +62,23 @@ ib_target_pins__res:
     je cl_reject
     cmpl 8272(%r14), %eax
     je cl_reject
-    cmpl 8276(%r14), %eax
+    cmpl 8592(%r14), %eax
+    je cl_reject
+    cmpl 8568(%r14), %eax
+    je cl_reject
+    cmpl 8572(%r14), %eax
+    je cl_reject
+    cmpl 8576(%r14), %eax
+    je cl_reject
+    cmpl 8580(%r14), %eax
+    je cl_reject
+    cmpl 8584(%r14), %eax
+    je cl_reject
+    cmpl 8588(%r14), %eax
+    je cl_reject
+    cmpl 8596(%r14), %eax
+    je cl_reject
+    cmpl 8600(%r14), %eax
     je cl_reject
     cmpl 8280(%r14), %eax
     je cl_reject
@@ -108,7 +122,6 @@ ib_target_pins__res:
     subl $1, %ebp
     jmp ib_target_pins__res
 ib_target_pins__resend:
-
     movl 0(%rbx), %edi
     shlq $2, %rdi
     callq ib_alloc
@@ -131,7 +144,6 @@ ib_target_pins__want:
     addl $1, %ebp
     jmp ib_target_pins__want
 ib_target_pins__wantend:
-
     movq 64(%rbx), %rsi
     movl 8(%rbx), %ecx
     movl 0(%rbx), %edx
@@ -149,7 +161,6 @@ ib_target_pins__ownnext:
 ib_target_pins__ownnend:
     cmpl %edx, %eax
     jne cl_reject
-
     movq 24(%rsp), %rdi
     xorl %r8d, %r8d
 ib_target_pins__wantall:
@@ -173,7 +184,6 @@ ib_target_pins__wantfound:
     addl $1, %r8d
     jmp ib_target_pins__wantall
 ib_target_pins__wantallend:
-
     movq 64(%rbx), %rsi
     movl 8(%rbx), %ecx
 ib_target_pins__gotall:
@@ -195,7 +205,6 @@ ib_target_pins__gotnext:
     subl $1, %ecx
     jmp ib_target_pins__gotall
 ib_target_pins__gotallend:
-
     movl 0(%rbx), %eax
     testl %eax, %eax
     jne ib_target_pins__n0mem
@@ -240,7 +249,6 @@ ib_target_pins__dig:
     addl $1, %ebp
     jmp ib_target_pins__mk
 ib_target_pins__mkend:
-
     movq 24(%rsp), %rdi
     movl 0(%rbx), %edx
     xorl %r8d, %r8d
@@ -286,7 +294,6 @@ ib_target_pins__ganext:
     subl $1, %ecx
     jmp ib_target_pins__gaall
 ib_target_pins__gaallend:
-
     movl 8(%rbx), %edi
     shlq $2, %rdi
     callq ib_alloc
@@ -307,7 +314,6 @@ ib_target_pins__ndend:
     callq ib_name_nodup
     testl %eax, %eax
     je cl_reject
-
     movq 40(%rbx), %rsi
     movq 0(%rsi), %rax
     movzwl %ax, %r8d

@@ -1,5 +1,4 @@
 # @function inst_list
-
 .text
 .globl inst_list
 .type inst_list, @function

@@ -10,9 +10,9 @@ pa_app:
         cmpq    1072(%r14), %rdi
         jae     cl_decline
         cmpq    %rax, %rsi
-        jae     cl_exhausted
+        jae     cl_reject
         cmpq    %rax, %rdx
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rsi,4), %edi
         movl    (%rcx,%rdx,4), %esi

@@ -1,5 +1,4 @@
 # @function ib_cons_ctors
-
 .text
 .globl ib_cons_ctors
 .type ib_cons_ctors, @function

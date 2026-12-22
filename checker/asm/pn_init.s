@@ -1,5 +1,4 @@
 # @function pn_init
-
         .text
         .globl  pn_init
         .type   pn_init, @function

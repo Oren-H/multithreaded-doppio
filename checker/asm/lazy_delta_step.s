@@ -1,5 +1,4 @@
 # @function lazy_delta_step
-
 .text
 .globl lazy_delta_step
 .type lazy_delta_step, @function
@@ -27,9 +26,12 @@ lazy_delta_step__ha_done:
     cmpb $4, 0(%r15,%rax,4)
     jne lazy_delta_step__hb_start
     movl 8(%r15,%rax,4), %edi
-    callq env_find
-    testq %rax, %rax
-    je lazy_delta_step__hb_start
+    movl 16(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je lazy_delta_step__ef_a0
+    movq 1248(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+lazy_delta_step__ef_a_k:
     cmpb $2, 0(%rax)
     jne lazy_delta_step__hb_start
     movq 0(%rax), %rcx
@@ -68,9 +70,12 @@ lazy_delta_step__hb_done:
     cmpb $4, 0(%r15,%rax,4)
     jne lazy_delta_step__dispatch
     movl 8(%r15,%rax,4), %edi
-    callq env_find
-    testq %rax, %rax
-    je lazy_delta_step__dispatch
+    movl 16(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je lazy_delta_step__ef_b0
+    movq 1248(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+lazy_delta_step__ef_b_k:
     cmpb $2, 0(%rax)
     jne lazy_delta_step__dispatch
     movq 0(%rax), %rcx
@@ -100,6 +105,14 @@ lazy_delta_step__dispatch:
     jne lazy_delta_step__a_unf
     cmpq $0, 40(%rsp)
     je lazy_delta_step__unknown
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    callq str_of_list_expand
+    testl %eax, %eax
+    je lazy_delta_step__dproj
+    movq %rax, %rbx
+    jmp lazy_delta_step__quick
+lazy_delta_step__dproj:
     movq 0(%rsp), %rax
     cmpb $11, 0(%r15,%rax,4)
     jne lazy_delta_step__unfold_b
@@ -114,6 +127,14 @@ lazy_delta_step__dispatch:
 lazy_delta_step__a_unf:
     cmpq $0, 40(%rsp)
     jne lazy_delta_step__both
+    movq %rbp, %rdi
+    movq %rbx, %rsi
+    callq str_of_list_expand
+    testl %eax, %eax
+    je lazy_delta_step__aproj
+    movq %rax, %rbp
+    jmp lazy_delta_step__quick
+lazy_delta_step__aproj:
     movq 8(%rsp), %rax
     cmpb $11, 0(%r15,%rax,4)
     jne lazy_delta_step__unfold_a
@@ -219,4 +240,14 @@ lazy_delta_step__out:
     popq %rbp
     popq %rbx
     retq
+lazy_delta_step__ef_a0:
+    callq env_find
+    testq %rax, %rax
+    je lazy_delta_step__hb_start
+    jmp lazy_delta_step__ef_a_k
+lazy_delta_step__ef_b0:
+    callq env_find
+    testq %rax, %rax
+    je lazy_delta_step__dispatch
+    jmp lazy_delta_step__ef_b_k
 .size lazy_delta_step, .-lazy_delta_step

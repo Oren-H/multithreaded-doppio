@@ -1,5 +1,4 @@
 # @function pi_desc
-
         .text
         .globl  pi_desc
         .type   pi_desc, @function

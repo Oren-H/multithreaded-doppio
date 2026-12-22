@@ -1,5 +1,4 @@
 # @function ib_large_elim_allowed
-
 .text
 .globl ib_large_elim_allowed
 .type ib_large_elim_allowed, @function

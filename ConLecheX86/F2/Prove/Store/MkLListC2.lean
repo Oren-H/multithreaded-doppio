@@ -1,0 +1,35 @@
+import ConLecheX86.F2.Store.GenMade2
+import ConLecheX86.F2.Store.GenView2
+import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.F2.Store.StoreLemmas2
+import ConLecheX86.F2.Store.InternC2Core
+import ConLecheX86.Prove.Store.FixMakers
+import ConLecheX86.Prove.Store.WordsAt
+
+open X86WP X86WP.Heap X86WP.Mech SepProp
+open ConLecheX86.Model ConLecheX86.Prove.Store
+
+namespace ConLecheX86.F2.Prove.Store.MkLList
+
+variable [XHost]
+
+structure Args where
+  st : Store
+  img : StoreImg2
+  g : GenImg
+  /-- The caller's `k` cells of 32-bit level handles at `rdi`. -/
+  hs : List (BitVec 32)
+
+def mkLListC : Contract Args where
+  pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g ∗
+    ConLecheX86.Prove.Store.pointsToWords32 t.regs.rdi.toBitVec x.hs
+  args x t := GenImgsOK2 x.st x.img x.g ∧ (∀ h ∈ x.hs, (x.st.decodeL h.toNat).isSome) ∧
+    t.regs.rsi.toBitVec.toNat = x.hs.length
+  acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ GenAcc x.g ∧
+    RdOK t.regs.rdi.toBitVec (4 * x.hs.length)
+  post x t s := GenMadePost2 (x.st.internLsC2 (x.hs.map (·.toNat))) x.img x.g []
+      (placeU x.img.top (.ls (x.hs.map (·.toNat)))) t s ∗
+    ConLecheX86.Prove.Store.pointsToWords32 t.regs.rdi.toBitVec x.hs
+  ends _ t a s := MakerEnds t a s
+
+end ConLecheX86.F2.Prove.Store.MkLList

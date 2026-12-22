@@ -1,5 +1,4 @@
 # @function ib_alloc
-
 .text
 .globl ib_alloc
 .type ib_alloc, @function

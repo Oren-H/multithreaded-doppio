@@ -1,5 +1,4 @@
 # @function ib_param_levels
-
         .text
         .globl  ib_param_levels
         .type   ib_param_levels, @function

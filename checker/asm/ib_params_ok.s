@@ -1,5 +1,4 @@
 # @function ib_params_ok
-
 .text
 .globl ib_params_ok
 .type ib_params_ok, @function

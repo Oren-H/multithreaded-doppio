@@ -1,5 +1,4 @@
 # @function lps_eq
-
         .text
         .globl  lps_eq
         .type   lps_eq, @function

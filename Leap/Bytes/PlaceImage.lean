@@ -29,98 +29,16 @@ open ConLecheX86.Start (roBlock holds_roBlock holds_ro_unique)
 open X86WP.Heap
 open Leap.Machine
 
-/-! ## One byte of a reading of several -/
+/-! ## The bytes of a section -/
 
-/-- **Every chunk of the section is a number of `chunkBytes` bytes.** -/
-@[expose] def Section.WF (s : Section) : Prop := ∀ q, s.chunk q < 2 ^ (8 * chunkBytes)
-
-/-- The chunks of a section are numbers of `chunkBytes` bytes when each row's are: a test on the data. -/
-theorem Section.wf_of_rows (s : Section)
-    (h : (s.rows.all fun row => row.all fun c => decide (c < 2 ^ (8 * chunkBytes))) = true) : s.WF := by
-  intro q
-  unfold Section.chunk
-  simp only [List.getD_eq_getElem?_getD]
-  cases hr : s.rows[q / rowChunks]? with
-  | none => exact Nat.two_pow_pos _
-  | some row =>
-    have hrow := List.all_eq_true.mp h row (List.mem_of_getElem? hr)
-    simp only [Option.getD_some]
-    cases hc : row[q % rowChunks]? with
-    | none => exact Nat.two_pow_pos _
-    | some c => exact of_decide_eq_true (List.all_eq_true.mp hrow c (List.mem_of_getElem? hc))
-
-theorem leBytes_getElem? : ∀ (n v j : Nat), j < n → (leBytes n v)[j]? = some (v / 256 ^ j % 256)
-  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
-  | n + 1, v, 0, _ => by simp [leBytes]
-  | n + 1, v, j + 1, h => by
-    rw [leBytes, List.getElem?_cons_succ, leBytes_getElem? n (v / 256) j (by omega),
-      Nat.div_div_eq_div_mul, Nat.pow_succ, Nat.mul_comm]
-
-theorem leBytes_len (n v : Nat) : (leBytes n v).length = n := by
-  induction n generalizing v with
-  | zero => rfl
-  | succ n ih => simp [leBytes, ih]
-
-/-- The byte `j` of the low `n` bytes of `T >>> 8 r`. -/
-theorem shift_byte (T r n j : Nat) (hj : j < n) :
-    (T >>> (8 * r)) % 256 ^ n / 256 ^ j % 256 = T / 2 ^ (8 * (r + j)) % 256 := by
-  have hn : 256 ^ n = 256 ^ j * 256 ^ (n - j) := by rw [← Nat.pow_add]; congr 1; omega
-  have hd : (256 : Nat) ∣ 256 ^ (n - j) := by
-    have : n - j = (n - j - 1) + 1 := by omega
-    rw [this, Nat.pow_succ]
-    exact Nat.dvd_mul_left _ _
-  have h256 : (256 : Nat) ^ j = 2 ^ (8 * j) := by rw [Nat.pow_mul]
-  rw [Nat.shiftRight_eq_div_pow, hn, Nat.mod_mul_right_div_self, Nat.mod_mod_of_dvd _ hd,
-    Nat.div_div_eq_div_mul, h256, ← Nat.pow_add, ← Nat.mul_add]
-
-/-- Past the first of two chunks, a reading is a reading of the second. -/
-theorem cross_byte (c0 c1 C k : Nat) (h0 : c0 < 2 ^ (8 * C)) (hk : C ≤ k) :
-    (c0 + c1 <<< (8 * C)) / 2 ^ (8 * k) % 256 = c1 / 2 ^ (8 * (k - C)) % 256 := by
-  have e : 8 * k = 8 * C + 8 * (k - C) := by omega
-  rw [Nat.shiftLeft_eq, e, Nat.pow_add, ← Nat.div_div_eq_div_mul,
-    Nat.add_mul_div_right _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt h0, Nat.zero_add]
-
-/-- Inside the first of two chunks, the low byte of a reading does not see the second. -/
-theorem low_byte (c1 c2 C r : Nat) (hr : r < C) :
-    (c1 + c2 <<< (8 * C)) / 2 ^ (8 * r) % 256 = c1 / 2 ^ (8 * r) % 256 := by
-  have e : 8 * C = 8 * (C - r) - 8 + 8 + 8 * r := by omega
-  have e2 : c2 * 2 ^ (8 * C) = (c2 * 2 ^ (8 * (C - r) - 8) * 2 ^ 8) * 2 ^ (8 * r) := by
-    rw [e, Nat.pow_add, Nat.pow_add, Nat.mul_assoc, Nat.mul_assoc, Nat.mul_assoc]
-  have h256 : (256 : Nat) = 2 ^ 8 := rfl
-  rw [Nat.shiftLeft_eq, e2, Nat.add_mul_div_right _ _ (Nat.two_pow_pos _), h256, Nat.add_mul_mod_self_right]
-
-/-- **The byte `j` of a reading of `n` bytes at `o` is the reading of one byte at `o + j`**, when the reading does
-not go past the chunk after the one that holds `o`. -/
-theorem Section.num_byte (s : Section) (hwf : s.WF) {o n j : Nat} (hj : j < n)
-    (hn : o % chunkBytes + n ≤ 2 * chunkBytes) : s.num o n / 256 ^ j % 256 = s.num (o + j) 1 := by
-  have hC : chunkBytes = 1024 := rfl
-  have hq := hwf (o / chunkBytes)
-  simp only [Section.num, Nat.pow_one]
-  rw [shift_byte _ _ _ _ hj, Nat.shiftRight_eq_div_pow]
-  by_cases hc : o % chunkBytes + j < chunkBytes
-  · have e1 : (o + j) / chunkBytes = o / chunkBytes := by rw [hC] at hc ⊢; omega
-    have e2 : (o + j) % chunkBytes = o % chunkBytes + j := by rw [hC] at hc ⊢; omega
-    rw [e1, e2]
-  · have e1 : (o + j) / chunkBytes = o / chunkBytes + 1 := by rw [hC] at hc hn ⊢; omega
-    have e2 : (o + j) % chunkBytes = o % chunkBytes + j - chunkBytes := by rw [hC] at hc hn ⊢; omega
-    have hr : o % chunkBytes + j - chunkBytes < chunkBytes := by rw [hC] at hc hn ⊢; omega
-    rw [e1, e2, cross_byte _ _ _ _ hq (by omega), low_byte _ _ _ _ hr]
-
-/-- A reading of at most `chunkBytes` bytes is the bytes of the section at that place. -/
-theorem Section.bytes_range (s : Section) (hwf : s.WF) (o : Nat) {n : Nat} (hn : n ≤ chunkBytes) :
+/-- A reading of some bytes is the bytes of the section at that place. -/
+theorem Section.bytes_range (s : Section) (o : Nat) (n : Nat) :
     (s.bytes o n).map (BitVec.ofNat 8) = range s o (o + n) := by
-  have hC : chunkBytes = 1024 := rfl
-  apply List.ext_getElem?
-  intro j
-  unfold Section.bytes Leap.Machine.range
-  rw [List.getElem?_map, List.getElem?_map, Nat.add_sub_cancel_left]
-  by_cases hj : j < n
-  · rw [leBytes_getElem? n _ j hj, List.getElem?_range hj, Option.map_some, Option.map_some]
-    unfold byteAt
-    rw [s.num_byte hwf hj (by rw [hC] at hn ⊢; omega)]
-  · rw [List.getElem?_eq_none (by rw [leBytes_len]; omega),
-      List.getElem?_eq_none (by rw [List.length_range]; omega)]
-    rfl
+  unfold Section.bytes File.bytes Leap.Machine.range
+  rw [List.map_map, Nat.add_sub_cancel_left]
+  refine List.map_congr_left fun j _ => ?_
+  show BitVec.ofNat 8 (s.file.byte (s.offset + o + j)) = BitVec.ofNat 8 (s.file.byte (s.offset + (o + j)))
+  rw [Nat.add_assoc]
 
 /-- The bytes up to `o'` are the bytes up to `m` and then the bytes from `m`. -/
 theorem range_append (s : Section) {o m o' : Nat} (h1 : o ≤ m) (h2 : m ≤ o') :
@@ -185,20 +103,6 @@ theorem holds_ro_append {Q : SepProp} (a : BitVec 64) (xs ys : List (BitVec 8))
 
 /-! ## The image of a part -/
 
-/-- A directive of a code part: an instruction or a label. -/
-@[expose] def isCodeDir : Directive → Bool
-  | .instr _ => true
-  | .label _ => true
-  | _ => false
-
-/-- A directive of a table part: a label, or a byte array or a word that holds a number, of at most `chunkBytes`
-bytes. -/
-@[expose] def isTableDir : Directive → Bool
-  | .label _ => true
-  | .byteArray arr => decide (arr.size ≤ chunkBytes)
-  | .word n (.int64 _) => decide (n ≤ chunkBytes)
-  | _ => false
-
 theorem emp_sepConj_emp : (emp ∗ emp : SepProp) = emp := by
   apply SepProp.ext
   funext h
@@ -241,7 +145,7 @@ theorem at_toBitVec (s : Section) (o : Nat) : (s.at o).toBitVec = BitVec.ofNat 6
 
 /-- The image of a table directive that `step` has taken is the bytes of the section at its place, with any
 labels (the directive names none). -/
-theorem step_image {L : Labels} (L' : Labels) (s : Section) (hwf : s.WF) {o o' : Nat} {d : Directive}
+theorem step_image {L : Labels} (L' : Labels) (s : Section) {o o' : Nat} {d : Directive}
     (hd : isTableDir d = true) (h : @step L s o d = some o') :
     @dirImage L' d (s.at o) = range s o o' := by
   cases d with
@@ -252,20 +156,20 @@ theorem step_image {L : Labels} (L' : Labels) (s : Section) (hwf : s.WF) {o o' :
     rfl
   | byteArray arr =>
     obtain ⟨rfl, himg⟩ := @step_byteArray L s _ _ _ h
-    rw [← s.bytes_range hwf o (of_decide_eq_true hd), himg]
+    rw [← s.bytes_range o, himg]
     rfl
   | word n e =>
     cases e with
     | int64 v =>
       obtain ⟨rfl, himg⟩ := @step_word L s _ _ _ _ h
-      rw [← s.bytes_range hwf o (of_decide_eq_true hd), himg]
+      rw [← s.bytes_range o, himg]
       rfl
     | _ => exact nomatch hd
 
 /-- **The image of a part of tables is the read-only block of the bytes of the section it is laid over**: from
 the directive `i` of the part on, the block of the bytes from the offset the walk has reached up to the end. -/
 theorem Seg.image_from {L : Labels} {prog : Program} {l : Layout prog} {s : Section} {K o o' : Nat}
-    {ds : Program} (h : Seg L prog l s K o ds o') (hK : prog.toExecutable.addrOf K = s.at o) (hwf : s.WF)
+    {ds : Program} (h : Seg L prog l s K o ds o') (hK : prog.toExecutable.addrOf K = s.at o)
     (hend : s.addr + o' < 2 ^ 64) (L' : Labels) :
     ∀ (rest : Program) (i oi : Nat), ds.drop i = rest → @walk L s o (ds.take i) = some oi →
       (∀ d ∈ rest, isTableDir d = true) →
@@ -299,7 +203,7 @@ theorem Seg.image_from {L : Labels} {prog : Program} {l : Layout prog} {s : Sect
       exact @walk_le L s _ _ _ h5
     have ih' := ih (i + 1) oi' hdrop' h3 fun d hd => htab d (List.mem_cons_of_mem _ hd)
     have haddr := h.addr hK (Nat.le_of_lt hlt) hw
-    have himg := step_image L' s hwf (htab _ List.mem_cons_self) h2
+    have himg := step_image L' s (htab _ List.mem_cons_self) h2
     show (pointsToBytesRO (prog.toExecutable.addrOf (K + i)).toBitVec
       (@dirImage L' ds[i] (prog.toExecutable.addrOf (K + i))) ∗
         @imageFrom L' (fun i => prog.toExecutable.addrOf (K + i)) rest (i + 1)).holds _
@@ -312,10 +216,10 @@ theorem Seg.image_from {L : Labels} {prog : Program} {l : Layout prog} {s : Sect
 
 /-- **The image of a part of tables that fills a section is the section in memory** (`Loaded`). -/
 theorem Seg.image {L : Labels} {prog : Program} {l : Layout prog} {s : Section} {K : Nat} {ds : Program}
-    (h : Seg L prog l s K 0 ds s.size) (hK : prog.toExecutable.addrOf K = s.at 0) (hwf : s.WF)
+    (h : Seg L prog l s K 0 ds s.size) (hK : prog.toExecutable.addrOf K = s.at 0)
     (hend : s.addr + s.size < 2 ^ 64) (htab : ∀ d ∈ ds, isTableDir d = true) (L' : Labels) :
     @imageFrom L' (fun i => prog.toExecutable.addrOf (K + i)) ds 0 = Loaded s := by
-  have hh := h.image_from hK hwf hend L' ds 0 0 rfl rfl htab
+  have hh := h.image_from hK hend L' ds 0 0 rfl rfl htab
   apply SepProp.ext
   funext hp
   apply propext

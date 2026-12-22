@@ -8,10 +8,8 @@ of the number `chunk q` (`chunk q / 256 ^ k % 256`) is byte `1024 * q + k` of th
 as one number of 256 bits, the first byte of the digest the highest, so that it reads in hexadecimal as the
 digest is usually printed.
 
-The theorems of `Leap/Bytes/Binary/File*.lean` say that the bytes Lean holds of the binary of record have the
-SHA-256 of the file `checker/bin/leap`, and those of `Leap/Bytes/LeapAsm/File*.lean` say the same of
-`checker/bin/leap-asm`. Lean's kernel checks that by running this function on all of them, so the
-function is written for the kernel: every word is a `Nat` below `2 ^ 32`, every step is one of the operations on
+That the bytes Lean holds of a binary have the SHA-256 of the file is a theorem that Lean's kernel checks by running
+this function on all of them, so the function is written for the kernel: every word is a `Nat` below `2 ^ 32`, every step is one of the operations on
 numbers that the kernel computes directly (`Nat.add`, `Nat.mod`, `Nat.xor`, `Nat.land`, `Nat.lor`,
 `Nat.shiftLeft`, `Nat.shiftRight`), and the state after each block is computed before the next block is entered
 (`seq`). No machine word, no array.

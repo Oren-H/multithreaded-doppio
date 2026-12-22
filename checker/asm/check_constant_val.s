@@ -1,5 +1,4 @@
 # @function check_constant_val
-
 .text
 .globl check_constant_val
 .type check_constant_val, @function

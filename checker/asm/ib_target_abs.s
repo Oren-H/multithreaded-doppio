@@ -1,5 +1,4 @@
 # @function ib_target_abs ib_target_abs_go
-
 .text
 .globl ib_target_abs
 .type ib_target_abs, @function

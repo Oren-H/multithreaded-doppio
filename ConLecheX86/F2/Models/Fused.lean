@@ -1,0 +1,97 @@
+module
+
+public import ConLecheX86.M3c.Defeq
+
+@[expose] public section
+
+namespace ConLecheX86.Model.M3c
+
+open ConLeche ConLeche.Cached
+
+def fusedTermH (v : H) (args : List H) : RM H := do
+  match args with
+  | [] => pure v
+  | _ :: _ =>
+    match ← viewE v with
+    | .lam _ body => do
+      let st ← betaPeelH body 0 args.toArray 1
+      match st with
+      | .cont e' => pure e'
+      | .done e' => pure e'
+    | _ => Red.mkAppN v args
+
+/-- **`unfold_whnf_c(e, d)`**: `none` (rax 0) exactly where
+`unfoldDefinitionH` answers `none` (the same tests in the same order: the spine head a const, its
+declaration a definition, the level counts equal); otherwise the cheap weak-head step (`whnf_core(·, 1, d)`,
+the knot's `whnfCore true` slot, entered at its entry by a tail jump) of `fusedTermH v args`. No memo of
+its own: the const cache through `constValH` (`const_val_at`), the store's intern table through
+`betaPeelH`/`Red.mkAppN`, and what the cheap weak-head step does. -/
+def unfoldWhnfCH (k : KnotH) (fe : EnvV) (depth : Nat) (e : H) : RM (Option H) := do
+  let hd ← Red.appFn e
+  match ← viewE hd with
+  | .const n us =>
+    match ← findC fe n with
+    | some (.defnInfo cv _ _) =>
+      if (← lsLen us) = cv.lps.length then do
+        let v ← constValH fe hd
+        let args ← Red.appArgs e
+        let a ← fusedTermH v args
+        let r ← k.whnfCore true depth a
+        pure (some r)
+      else pure none
+    | _ => pure none
+  | _ => pure none
+
+section Bodies
+
+variable (eager : Bool) (k : KnotH) (fe : EnvV)
+
+def lazyDeltaStepFH (depth : Nat) (a b : H) : RM DeltaStepH := do
+  match ← unfoldableHeadH fe a, ← unfoldableHeadH fe b with
+  | false, false => pure .unknown
+  | true, false =>
+    match ← Red.strOfListExpandH fe b a with
+    | some b₂ => deltaQuickH k depth a b₂
+    | none =>
+    match ← tryUnfoldProjAppH k depth b with
+    | some b₂ => deltaQuickH k depth a b₂
+    | none =>
+      match ← unfoldWhnfCH k fe depth a with
+      | some a₃ => deltaQuickH k depth a₃ b
+      | none => pure .unknown
+  | false, true =>
+    match ← Red.strOfListExpandH fe a b with
+    | some a₂ => deltaQuickH k depth a₂ b
+    | none =>
+    match ← tryUnfoldProjAppH k depth a with
+    | some a₂ => deltaQuickH k depth a₂ b
+    | none =>
+      match ← unfoldWhnfCH k fe depth b with
+      | some b₃ => deltaQuickH k depth a b₃
+      | none => pure .unknown
+  | true, true => do
+    let ha ← headHintH fe a
+    let hb ← headHintH fe b
+    if ReducibilityHint.lt hb ha then
+      match ← unfoldWhnfCH k fe depth a with
+      | some a₃ => deltaQuickH k depth a₃ b
+      | none => pure .unknown
+    else if ReducibilityHint.lt ha hb then
+      match ← unfoldWhnfCH k fe depth b with
+      | some b₃ => deltaQuickH k depth a b₃
+      | none => pure .unknown
+    else do
+      let same ← sameConstHeadsH a b
+      if ← (if ReducibilityHint.sameRegular ha hb && same then
+          defeqSpineH eager k fe depth a b else pure false) then pure .eq
+      else
+        match ← unfoldWhnfCH k fe depth a with
+        | none => pure .unknown
+        | some a₃ =>
+          match ← unfoldWhnfCH k fe depth b with
+          | none => pure .unknown
+          | some b₃ => deltaQuickH k depth a₃ b₃
+
+end Bodies
+
+end ConLecheX86.Model.M3c

@@ -1,5 +1,4 @@
 # @function env_install_opaque
-
 .text
 .globl env_install_opaque
 .type env_install_opaque, @function

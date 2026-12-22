@@ -1,5 +1,4 @@
 # @function str_lit_to_ctor
-
 .text
 .globl str_lit_to_ctor
 .type str_lit_to_ctor, @function

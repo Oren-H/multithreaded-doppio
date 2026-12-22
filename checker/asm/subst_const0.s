@@ -11,6 +11,8 @@ subst_const0:
         je      subst_const0__const
         cmpl    $5, %eax
         je      subst_const0__app
+        cmpl    $11, %eax
+        je      subst_const0__proj
         movl    %edx, %eax
         retq
 subst_const0__const:
@@ -66,6 +68,30 @@ subst_const0__out:
         popq    %r13
         popq    %r12
         popq    %rbp
+        popq    %rbx
+        retq
+subst_const0__proj:
+        pushq   %rbx
+        pushq   %r12
+        subq    $8, %rsp
+        movl    %edx, %ebx
+        movl    12(%r15,%rbx,4), %r12d
+        cmpl    %ebx, %r12d
+        jae     cl_exhausted
+        movl    %r12d, %edx
+        callq   subst_const0
+        cmpl    %r12d, %eax
+        je      subst_const0__pkeep
+        movl    8(%r15,%rbx,4), %edi
+        movq    24(%r15,%rbx,4), %rsi
+        movl    %eax, %edx
+        callq   st_mk_proj
+        jmp     subst_const0__pout
+subst_const0__pkeep:
+        movl    %ebx, %eax
+subst_const0__pout:
+        addq    $8, %rsp
+        popq    %r12
         popq    %rbx
         retq
         .size   subst_const0, .-subst_const0

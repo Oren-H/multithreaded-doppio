@@ -1,5 +1,4 @@
 # @function cap_flush
-
 .text
 .globl cap_flush
 .type cap_flush, @function
@@ -14,13 +13,13 @@ cap_flush:
     ja cl_exhausted
     movq 152(%r14), %rax
     cmpq 2064(%r14), %rax
-    ja cl_exhausted
+    jb cl_exhausted
     movq 216(%r14), %rax
     cmpq 2072(%r14), %rax
-    ja cl_exhausted
+    jb cl_exhausted
     movq 280(%r14), %rax
     cmpq 2080(%r14), %rax
-    ja cl_exhausted
+    jb cl_exhausted
     movq 344(%r14), %rax
     cmpq 2088(%r14), %rax
     ja cl_exhausted

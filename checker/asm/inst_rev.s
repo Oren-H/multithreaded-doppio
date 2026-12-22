@@ -1,5 +1,4 @@
 # @function inst_rev_range inst1 inst_rev_go
-
 .text
 .globl inst_rev_range
 .type inst_rev_range, @function

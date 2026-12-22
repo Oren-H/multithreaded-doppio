@@ -1,5 +1,4 @@
 # @function struct_eta_full
-
 .text
 .globl struct_eta_full
 .type struct_eta_full, @function

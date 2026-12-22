@@ -1,5 +1,4 @@
 # @function ib_check_block
-
 .text
 .globl ib_check_block
 .type ib_check_block, @function

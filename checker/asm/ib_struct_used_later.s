@@ -1,5 +1,4 @@
 # @function ib_struct_used_later
-
 .text
 .globl ib_struct_used_later
 .type ib_struct_used_later, @function

@@ -1,0 +1,106 @@
+import ConLecheX86Text.Version9
+import Kraken.X64.Parser
+import X86WP.Core
+import ConLecheX86Text.F2
+import ConLecheX86.F2.Prove.Store.GenFix0Code2
+
+open Kraken.X64.Parser
+
+namespace ConLecheX86.F2.Prove.Store.GenFix
+
+/-- `st_gen_fix:` (13 instructions). -/
+def b0 : Program := ⸨prog|
+st_gen_fix:
+  movabsq $11400714819323198485, %r10
+  movq %rdx, %rax
+  imulq %r10, %rax
+  xorq %rsi, %rax
+  xorb %dil, %al
+  imulq %r10, %rax
+  movq %rax, %r10
+  shrq $32, %r10
+  andl $2147483647, %r10d
+  movzbl 336(%r14), %ecx
+  shrq %cl, %rax
+  andq $-8, %rax
+  movq 320(%r14), %rcx⸩
+
+/-- `st_gen_fix__probe:` (3 instructions). -/
+def b1 : Program := ⸨prog|
+st_gen_fix__probe:
+  movq (%rcx,%rax), %r11
+  cmpl %r10d, %r11d
+  je st_gen_fix__tag⸩
+
+/-- `st_gen_fix__chk:` (7 instructions). -/
+def b2 : Program := ⸨prog|
+st_gen_fix__chk:
+  testq %r11, %r11
+  je st_gen_fix__miss
+  addq $8, %rax
+  andq 328(%r14), %rax
+  movq (%rcx,%rax), %r11
+  cmpl %r10d, %r11d
+  jne st_gen_fix__chk⸩
+
+/-- `st_gen_fix__tag:` (9 instructions). -/
+def b3 : Program := ⸨prog|
+st_gen_fix__tag:
+  shrq $32, %r11
+  cmpb %dil, 0(%r15,%r11,4)
+  jne st_gen_fix__chk
+  cmpq %rsi, 8(%r15,%r11,4)
+  jne st_gen_fix__chk
+  testq %r9, %r9
+  je st_gen_fix__hit
+  cmpq %rdx, 24(%r15,%r11,4)
+  jne st_gen_fix__chk⸩
+
+/-- `st_gen_fix__hit:` (2 instructions). -/
+def b4 : Program := ⸨prog|
+st_gen_fix__hit:
+  movl %r11d, %eax
+  retq⸩
+
+/-- `st_gen_fix__miss:` (25 instructions). -/
+def b5 : Program := ⸨prog|
+st_gen_fix__miss:
+  movq 344(%r14), %r11
+  cmpq 352(%r14), %r11
+  jae cl_exhausted
+  movq 72(%r14), %r9
+  leaq 1(%r9,%r8), %r11
+  andq $-2, %r11
+  cmpq 80(%r14), %r11
+  ja cl_exhausted
+  movl $0, (%r15,%r9,4)
+  addq $1, %r9
+  andq $-2, %r9
+  addq $1, 344(%r14)
+  movq %r11, 72(%r14)
+  movq %r9, %r11
+  shlq $32, %r11
+  orq %r10, %r11
+  movq %r11, (%rcx,%rax)
+  shlq $32, %r10
+  orq %r10, %rdi
+  movq %rdi, 0(%r15,%r9,4)
+  movq %rsi, 8(%r15,%r9,4)
+  movq $0, 16(%r15,%r9,4)
+  cmpq $8, %r8
+  jne st_gen_fix__done
+  movq %rdx, 24(%r15,%r9,4)⸩
+
+/-- `st_gen_fix__done:` (2 instructions). -/
+def b6 : Program := ⸨prog|
+st_gen_fix__done:
+  movl %r9d, %eax
+  retq⸩
+
+def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
+
+/-- The text's `st_gen_fix.s` is `st_gen_fix`'s seven blocks above followed by `st_gen_fix0`'s. -/
+theorem code_eq_text : code ++ ConLecheX86.F2.Prove.Store.GenFix0.code = ConLecheX86.Text.Version9.fn.st_gen_fix := by
+  rfl
+
+end ConLecheX86.F2.Prove.Store.GenFix

@@ -1,5 +1,4 @@
 # @function whnf
-
 .text
 .globl whnf
 .type whnf, @function
@@ -46,8 +45,18 @@ whnf__loop:
     xorl %esi, %esi
     movq %r12, %rdx
     callq whnf_core
+whnf__wc:
     movl %eax, %r13d
-    movl %eax, %edi
+    cmpb $5, (%r15,%r13,4)
+    jne whnf__unfold
+    movl 4(%r15,%r13,4), %ecx
+    cmpb $5, (%r15,%rcx,4)
+    jne whnf__rn
+    movl 4(%r15,%rcx,4), %ecx
+    cmpb $4, (%r15,%rcx,4)
+    jne whnf__unfold
+whnf__rn:
+    movl %r13d, %edi
     movq %r12, %rsi
     callq reduce_nat
     testq %rax, %rax
@@ -61,11 +70,10 @@ whnf__loop:
     jmp whnf__loop
 whnf__unfold:
     movl %r13d, %edi
-    callq unfold_def
+    movq %r12, %rdx
+    callq whnf_core_ua
     testq %rax, %rax
-    je whnf__e1
-    movl %eax, %ebp
-    jmp whnf__loop
+    jne whnf__wc
 whnf__e1:
     movl %r13d, %eax
 whnf__put:

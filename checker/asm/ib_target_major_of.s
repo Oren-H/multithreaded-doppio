@@ -1,5 +1,4 @@
 # @function ib_target_major_of
-
 .text
 .globl ib_target_major_of
 .type ib_target_major_of, @function

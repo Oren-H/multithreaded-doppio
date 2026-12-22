@@ -1,5 +1,4 @@
 # @function rule_put
-
 .text
 .globl rule_put
 .type rule_put, @function

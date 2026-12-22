@@ -1,0 +1,6 @@
+{
+  "binary": "checker/bin/leap",
+  "sha256": "18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059",
+  "checker": {"program": "ConLecheX86.Text.Version9", "modules": ["ConLecheX86Text.Version9", "ConLecheX86Text.PinData_7dff9c53"]},
+  "start": {"program": "ConLecheX86.Text.Start", "modules": ["Leap.Start.Text"]}
+}

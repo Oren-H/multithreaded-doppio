@@ -1,5 +1,4 @@
 # @function ib_block_flags_check
-
 .text
 .globl ib_block_flags_check
 .type ib_block_flags_check, @function

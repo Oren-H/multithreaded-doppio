@@ -1,5 +1,4 @@
 # @function ib_with_sort
-
 .text
 .globl ib_with_sort
 .type ib_with_sort, @function

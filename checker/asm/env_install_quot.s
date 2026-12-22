@@ -1,5 +1,4 @@
 # @function env_install_quot
-
 .text
 .globl env_install_quot
 .type env_install_quot, @function

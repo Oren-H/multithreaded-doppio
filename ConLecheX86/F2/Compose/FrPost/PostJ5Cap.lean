@@ -1,0 +1,182 @@
+import ConLecheX86.Hand.Prove.F0.CellsLayout
+import ConLecheX86.F2.Compose.FrPost.FrameJ5
+import ConLecheX86.F2.Compose.FrPost.HalfMKept
+import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
+import ConLecheX86.Prove.View.EntryCells
+import ConLecheX86.Hand.Kept.TblHead
+import ConLecheX86.Hand.Kept.FreeRange
+
+open X86WP X86WP.Heap SepProp
+open ConLecheX86.F2.Model.Layout
+open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at' nb)
+open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
+open ConLecheX86.Prove.F0.LayoutJoinM (genCell)
+open ConLecheX86.F2.Prove.F0.LayoutJoinM (lgLocal)
+open ConLecheX86.Check (CallArgs)
+open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
+open ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5 (lZ liZ)
+
+namespace ConLecheX86.F2.Compose.FrPost.PostJ5Cap
+
+variable [XHost]
+
+/-! ## The lists of the stage-5 frame -/
+
+/-- **The five words of the frame that the kept group takes**: the X-record limit at the map's record count, then
+the four memo words. -/
+def keptFrWords (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
+  [(S_XREC_LIMIT, nb M.cXrec), (S_LOCAL_BASE, at' W M.lmemo), (S_LOCAL_MASK, nb ((2 ^ lgLocal inl - 1) * 2 ^ 5)),
+   (S_LOCAL_SHIFT, nb (59 - lgLocal inl)), (S_LBV_BASE, at' W M.lbv)]
+
+omit [XHost] in
+set_option maxHeartbeats 1000000 in
+set_option maxRecDepth 100000 in
+theorem frWordsJ5_app (M : LMap) (W : BitVec 64) (inl L : Nat) :
+    ConLecheX86.F2.Compose.FrPost.FrameJ5.frWordsJ5 M W inl L =
+      ConLecheX86.F2.Compose.FrPostM.frWords5 M W inl ++ keptFrWords M W inl := by
+  rfl
+
+omit [XHost] in
+/-- **The five kept cells out of the stage-5 frame's cells.** -/
+theorem cellsAt_frWordsJ5_split (M : LMap) (W : BitVec 64) (inl L : Nat) :
+    cellsAt W (ConLecheX86.F2.Compose.FrPost.FrameJ5.frWordsJ5 M W inl L) =
+      cellsAt W (ConLecheX86.F2.Compose.FrPostM.frWords5 M W inl) ∗ cellsAt W (keptFrWords M W inl) := by
+  rw [frWordsJ5_app, ConLecheX86.Prove.F0.Layout.cellsAt_append]
+
+omit [XHost] in
+set_option maxRecDepth 100000 in
+/-- **The two frames' zero words are the same ten.** -/
+theorem zeros_eq :
+    ConLecheX86.F2.Compose.FrPost.FrameJ.frZerosJ = ConLecheX86.F2.Compose.FrPostM.frZeroWords := by
+  decide
+
+omit [XHost] in
+/-- The walk generation's address, as the two sides write it. -/
+theorem gen4_eq (W : BitVec 64) : W + BitVec.ofNat 64 S_OVL_GEN + 4#64 = W + 532#64 := by
+  have h : BitVec.ofNat 64 S_OVL_GEN + 4#64 = 532#64 := by decide
+  rw [BitVec.add_assoc, h]
+
+omit [XHost] in
+set_option maxHeartbeats 1000000 in
+/-- **The stage-5 frame's fifteen areas ARE T15's, LBV's, the free range's and the twelve of stage 5.** -/
+theorem frAreasJ5_split (M : LMap) (W : BitVec 64) :
+    zeroAreas W (ConLecheX86.F2.Compose.FrPost.FrameJ5.frAreasJ5 M) =
+      ((pointsToBytes (at' W M.lmemo) (List.replicate (32 * 2 ^ C_LOCAL_MAXLOG) 0) ∗
+          pointsToBytes (at' W M.lbv) (List.replicate C_LBV_BYTES 0)) ∗
+        zeroAreas W [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)]) ∗
+        zeroAreas W ((ConLecheX86.F2.Compose.FrPostM.frAreas5K M).map Prod.snd) := by
+  simp only [ConLecheX86.F2.Compose.FrPost.FrameJ5.frAreasJ5, ConLecheX86.F2.Compose.FrPostM.frAreas5K,
+    List.map_cons, List.map_nil, zeroAreas, sepConj_emp]
+  ac_rfl
+
+omit [XHost] in
+theorem lgLocal_le (inl : Nat) : lgLocal inl ≤ C_LOCAL_MAXLOG :=
+  Nat.min_le_right _ _
+
+omit [XHost] in
+/-- **T15's sets come out of its zero area**, with the bytes above them left over. -/
+theorem lmemo_area_split (M : LMap) (W : BitVec 64) (inl : Nat) :
+    pointsToBytes (at' W M.lmemo) (List.replicate (32 * 2 ^ C_LOCAL_MAXLOG) 0) =
+      (at' W M.lmemo ↦₆₄* List.replicate (4 * 2 ^ lgLocal inl) (0 : BitVec 64)) ∗
+        ConLecheX86.Prove.View.areaTail W M.lmemo (32 * 2 ^ C_LOCAL_MAXLOG) (4 * 2 ^ lgLocal inl) := by
+  refine ConLecheX86.Prove.View.area_split W M.lmemo _ _ ?_
+  have h2 : 0 < 2 := by omega
+  have h : (2 : Nat) ^ lgLocal inl ≤ 2 ^ C_LOCAL_MAXLOG := Nat.pow_le_pow_right h2 (lgLocal_le inl)
+  omega
+
+omit [XHost] in
+/-- **LBV's table is its whole zero area** (`8 * lbvWords = C_LBV_BYTES`). -/
+theorem lbv_area_split (M : LMap) (W : BitVec 64) :
+    pointsToBytes (at' W M.lbv) (List.replicate C_LBV_BYTES 0) =
+      (at' W M.lbv ↦₆₄* List.replicate ConLecheX86.Prove.F5.Read.lbvWords (0 : BitVec 64)) ∗
+        ConLecheX86.Prove.View.areaTail W M.lbv C_LBV_BYTES ConLecheX86.Prove.F5.Read.lbvWords :=
+  ConLecheX86.Prove.View.area_split W M.lbv _ _ (by decide)
+
+/-! ## Obligation (1) at the layout -/
+
+/-- **What the stage-5 frame holds beyond the two groups**: T15's area above its table and LBV's (empty) tail. -/
+def frJ5Surplus (M : LMap) (W : BitVec 64) (inl : Nat) : SepProp :=
+  ConLecheX86.Prove.View.areaTail W M.lmemo (32 * 2 ^ C_LOCAL_MAXLOG) (4 * 2 ^ lgLocal inl) ∗
+    ConLecheX86.Prove.View.areaTail W M.lbv C_LBV_BYTES ConLecheX86.Prove.F5.Read.lbvWords
+
+omit [XHost] in
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 100000 in
+theorem frLayoutJ5_eq_kee (M : LMap) (a : CallArgs) (L : Nat) :
+    ConLecheX86.F2.Compose.FrPost.FrameJ5.FrLayoutJ5 M (Wof a) a.b.size L ∗
+        ConLecheX86.F2.Compose.FrPost.SideLay M (Wof a) a.b.size =
+      ((ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
+          ConLecheX86.F2.Compose.FrPostM.FrLayout5K M (Wof a) a.b.size) ∗
+        frJ5Surplus M (Wof a) a.b.size) ∗ zeroAreas (Wof a) [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] := by
+  rw [ConLecheX86.F2.Compose.FrPost.FrameJ5.FrLayoutJ5, cellsAt_frWordsJ5_split, frAreasJ5_split,
+    lmemo_area_split M (Wof a) a.b.size, lbv_area_split, zeros_eq, gen4_eq]
+  simp only [ConLecheX86.Compose.FrPostM.keptEntryExtraM, ConLecheX86.F2.Compose.FrPostM.FrLayout5K,
+    ConLecheX86.Compose.Bridge.FrPreSplitM.Cells3,
+    ConLecheX86.Prove.Kept.LCells, ConLecheX86.Prove.F5.Read.LbvImg.cells,
+    ConLecheX86.Prove.F5.Read.sLbvBase, lZ, liZ, frJ5Surplus, keptFrWords, genCell, cellsAt,
+    S_XREC_LIMIT, S_LOCAL_BASE, S_LOCAL_MASK, S_LOCAL_SHIFT, S_LBV_BASE, nb, sepConj_emp]
+  ac_rfl
+
+attribute [local irreducible] ConLecheX86.F2.Prove.Kept.MemoTable.frCells
+
+omit [XHost] in
+/-- The rearrangement of the last step with the free range and the level memo's base word `Ex` (in the cap words'
+share): the zero area `Z` and `Ex` give the tenants' cells `Fc`, which join the head `Th` of the kept memo field;
+the surplus joins `anyHeap`. -/
+theorem perm_drop_frx (Cw Th Ex Fc K F Sur Z R : SepProp) (hz : Z ∗ Ex ⊢ Fc ∗ anyHeap) :
+    (Cw ∗ Th ∗ Ex) ∗ ((((K ∗ F) ∗ Sur) ∗ Z) ∗ R ∗ anyHeap) ⊢ K ∗ (Th ∗ Fc) ∗ Cw ∗ (F ∗ R ∗ anyHeap) := by
+  refine entails_trans (Entails.of_eq (by ac_rfl :
+    (Cw ∗ Th ∗ Ex) ∗ ((((K ∗ F) ∗ Sur) ∗ Z) ∗ R ∗ anyHeap) =
+      (Z ∗ Ex) ∗ (K ∗ Th ∗ Cw ∗ F ∗ R ∗ Sur ∗ anyHeap))) ?_
+  refine entails_trans (sepConj_mono_left hz) ?_
+  refine entails_trans (Entails.of_eq (by ac_rfl :
+    (Fc ∗ anyHeap) ∗ (K ∗ Th ∗ Cw ∗ F ∗ R ∗ Sur ∗ anyHeap) =
+      K ∗ (Th ∗ Fc) ∗ Cw ∗ (F ∗ R ∗ (Sur ∗ anyHeap ∗ anyHeap)))) ?_
+  exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
+    (sepConj_mono_right (entails_anyHeap _)))))
+
+omit [XHost] in
+/-- **The free range's zero area, the level memo's base word and PWM's part give its tenants' cells at the entry
+image at PWM's base `pb`** (`MemoTable.fr_entry_cells`). -/
+theorem fr_zero_entry (S pb : BitVec 64) :
+    zeroAreas S [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗
+        (ConLecheX86.Hand.Kept.FrLx.entryExtra S ∗
+          ((pb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS 0#64) ∗
+            ConLecheX86.Hand.Kept.FrPwm.entryExtra S pb)) ⊢
+      ConLecheX86.F2.Prove.Kept.MemoTable.frCells S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb) ∗ anyHeap := by
+  rw [← sepConj_assoc]
+  exact ConLecheX86.F2.Prove.Kept.MemoTable.fr_entry_cells S pb
+
+/-! ## Obligation (1) at the widened frame -/
+
+theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
+    (hM : ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a = M)
+    (cg : ConLecheX86.Compose.OuterCap.CapG)
+    (hcg : cg = ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ M (Wof a) a.b.size (Lof a))
+    :
+    ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 a ⊢
+      ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
+        ConLecheX86.F2.Prove.Kept.MemoTable.tblAll (Wof a)
+          (ConLecheX86.Hand.KeptTblEntry.tblEntry M (Wof a) a.b.size) ∗
+        ConLecheX86.F2.Compose.OuterCap.capWords (Wof a) cg ∗
+          ConLecheX86.F2.Compose.FrPostM.FrF5K M a := by
+  unfold ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5o
+    ConLecheX86.F2.Compose.FrPost.FrameJ5.CapLay ConLecheX86.F2.Compose.FrPostM.FrF5K
+  rw [hM, hcg, ConLecheX86.Hand.Kept.TblHead.tblAll_eq_head,
+    show (ConLecheX86.Hand.KeptTblEntry.tblEntry M (Wof a) a.b.size).fr =
+      ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm) from rfl]
+  have e : ConLecheX86.F2.Compose.FrPost.FrameJ5.FrLayoutJ5 M (Wof a) a.b.size (Lof a) ∗
+        ConLecheX86.F2.Compose.FrPost.SideLay M (Wof a) a.b.size ∗
+          ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap =
+      (((ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
+          ConLecheX86.F2.Compose.FrPostM.FrLayout5K M (Wof a) a.b.size) ∗
+        frJ5Surplus M (Wof a) a.b.size) ∗ zeroAreas (Wof a) [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)]) ∗
+        ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap := by
+    rw [← frLayoutJ5_eq_kee M a (Lof a)]
+    ac_rfl
+  rw [e]
+  exact perm_drop_frx _ _ _ _ _ _ _ _ _ (fr_zero_entry (Wof a) (at' (Wof a) M.pwm))
+
+end ConLecheX86.F2.Compose.FrPost.PostJ5Cap
+
+/-! ## The axioms of what this file adds -/

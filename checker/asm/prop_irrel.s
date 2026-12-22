@@ -1,5 +1,4 @@
 # @function prop_irrel
-
 .text
 .globl prop_irrel
 .type prop_irrel, @function

@@ -1,5 +1,4 @@
 # @function ib_family_key_checks
-
 .text
 .globl ib_family_key_checks
 .type ib_family_key_checks, @function
@@ -65,7 +64,7 @@ ib_family_key_checks__spine:
     movq 16(%rsp), %rax
     movl (%rax,%r13,4), %esi
     xorl %edx, %edx
-    callq inst1
+    callq inst1_m
     movl %eax, %r12d
     incq %r13
     jmp ib_family_key_checks__spine

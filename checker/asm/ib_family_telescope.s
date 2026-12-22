@@ -1,5 +1,4 @@
 # @function ib_family_telescope
-
 .text
 .globl ib_family_telescope
 .type ib_family_telescope, @function

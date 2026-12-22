@@ -1,5 +1,4 @@
 # @function pm_get
-
 .text
 .globl pm_get
 .type pm_get, @function

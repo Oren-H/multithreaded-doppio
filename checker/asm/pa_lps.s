@@ -25,7 +25,7 @@ pa_lps__loop:
         jae     pa_lps__done
         movq    (%rdi,%rcx,8), %r10
         cmpq    %r8, %r10
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r9,%r10,4), %r10d
         movl    %r10d, 4(%rdx,%rcx,4)
         addq    $1, %rcx

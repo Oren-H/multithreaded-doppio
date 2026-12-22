@@ -1,5 +1,0 @@
-#!/bin/bash
-# make_binary <written .s ...> -o <out.elf> [--entry SYM] [--harness DIR] [--allowed TSV] [--provisional]
-#             [--needs-instruction] | --forms <written .s ...> | --check <written .s ...>
-# Starts mkbin.py (beside this file) with the same arguments; the head of that file describes the options.
-exec python3 -I -B "$(dirname "$(readlink -f "$0")")/mkbin.py" "$@"

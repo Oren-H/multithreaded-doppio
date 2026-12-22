@@ -10,7 +10,7 @@ pa_nnum:
         cmpq    1072(%r14), %rdi
         jae     cl_decline
         cmpq    %rax, %rsi
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1024(%r14), %rax
         movl    (%rax,%rsi,4), %edi
         movq    %rdx, %rsi

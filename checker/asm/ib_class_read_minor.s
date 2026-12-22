@@ -1,5 +1,4 @@
 # @function ib_class_read_minor ib_class_of_motive_var
-
 .text
 .globl ib_class_of_motive_var
 .type ib_class_of_motive_var, @function

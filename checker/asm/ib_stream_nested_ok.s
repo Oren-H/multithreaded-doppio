@@ -1,5 +1,4 @@
 # @function ib_stream_nested_ok
-
 .text
 .globl ib_stream_nested_ok
 .type ib_stream_nested_ok, @function

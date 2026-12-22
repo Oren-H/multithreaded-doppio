@@ -1,5 +1,4 @@
 # @function pv_ctors
-
         .text
         .globl  pv_ctors
         .type   pv_ctors, @function

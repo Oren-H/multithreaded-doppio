@@ -1,5 +1,4 @@
 # @function ib_caps_at
-
 .text
 .globl ib_caps_at
 .type ib_caps_at, @function

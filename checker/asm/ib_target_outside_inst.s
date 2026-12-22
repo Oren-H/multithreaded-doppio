@@ -1,5 +1,4 @@
 # @function ib_target_outside_inst
-
 .text
 .globl ib_target_outside_inst
 .type ib_target_outside_inst, @function

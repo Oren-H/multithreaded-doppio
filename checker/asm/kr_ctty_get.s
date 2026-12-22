@@ -1,5 +1,4 @@
 # @function kr_ctty_get
-
 .text
 .globl kr_ctty_get
 .type kr_ctty_get, @function

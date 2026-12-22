@@ -1,0 +1,58 @@
+# @function ib_stream_recs_check
+.text
+.globl ib_stream_recs_check
+.type ib_stream_recs_check, @function
+ib_stream_recs_check:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $24, %rsp
+    movq 64(%rdi), %rbx
+    movl 8(%rdi), %r12d
+    movq %r12, 0(%rsp)
+    movq 0(%rsi), %rax
+    movq %rax, 8(%rsp)
+    leaq 8(%rsi), %rbp
+    cmpq %rax, %r12
+    jbe ib_stream_recs_check__min
+    movq %rax, %r12
+ib_stream_recs_check__min:
+    testq %r12, %r12
+    je ib_stream_recs_check__len
+ib_stream_recs_check__loop:
+    movq %rbx, %rdi
+    movq 16(%rbp), %rsi
+    callq ib_stream_rules_shape
+    movq %rbx, %rdi
+    movq 16(%rbp), %rsi
+    callq ib_stream_nested_ok
+    testl %eax, %eax
+    je cl_reject
+    movl 4(%rbx), %edx
+    movl 4(%rbp), %ecx
+    cmpl %ecx, %edx
+    je ib_stream_recs_check__rules
+    movq 8(%rbp), %rdi
+    movl 8(%rbx), %esi
+    incq %rsi
+    callq ib_rec_ty_check
+ib_stream_recs_check__rules:
+    movq %rbp, %rdi
+    movq %rbx, %rsi
+    callq ib_stream_rules_check
+    addq $48, %rbx
+    addq $32, %rbp
+    decq %r12
+    jne ib_stream_recs_check__loop
+ib_stream_recs_check__len:
+    movq 0(%rsp), %rax
+    cmpq 8(%rsp), %rax
+    jne cl_exhausted
+    addq $24, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size ib_stream_recs_check, .-ib_stream_recs_check

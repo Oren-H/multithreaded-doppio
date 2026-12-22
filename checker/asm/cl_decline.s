@@ -1,5 +1,4 @@
 # @function cl_decline
-
 .text
 .globl cl_decline
 .type cl_decline, @function

@@ -1,5 +1,4 @@
 # @function lvl_equiv
-
 .text
 .globl lvl_equiv
 .type lvl_equiv, @function
@@ -29,7 +28,7 @@ lvl_equiv:
     movl %r13d, %esi
     xorl %edx, %edx
     movl $10000, %ecx
-    callq lvl_leq_core
+    callq lvl_leq_split
     cmpl $1, %eax
     ja lvl_equiv__out
     movl %eax, %edx
@@ -38,7 +37,7 @@ lvl_equiv:
     movl %r12d, %esi
     xorl %edx, %edx
     movl $10000, %ecx
-    callq lvl_leq_core
+    callq lvl_leq_split
     cmpl $1, %eax
     ja lvl_equiv__out
     movl %eax, %edx

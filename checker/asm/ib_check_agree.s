@@ -1,5 +1,4 @@
 # @function ib_check_agree
-
 .text
 .globl ib_check_agree
 .type ib_check_agree, @function

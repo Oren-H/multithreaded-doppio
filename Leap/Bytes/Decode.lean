@@ -6,9 +6,9 @@ public import Kraken.X64.Syntax
 # The decoder: what an x86-64 processor reads from the bytes of an instruction
 
 `decode bs` reads ONE instruction from the front of the bytes `bs` and gives it in Kraken's syntax
-(`Kraken/X64/Syntax.lean`), with its length in bytes. The theorems of `Leap/Bytes/Theorems.lean` say that the code
-section of the binary of record, decoded by this function instruction after instruction, is the program that the
-theorems of `Challenge.lean` are about.
+(`Kraken/X64/Syntax.lean`), with its length in bytes. The theorems about the bytes say that a code
+section of the binary, decoded by this function instruction after instruction, is the program that the statement
+about the checker's text (`Leap/Statement/TwoCalls.lean`) is about.
 
 **This file is trusted, and nothing proves it.** It is the claim that a processor in 64-bit mode reads these bytes
 as these instructions: which operation, which operands, how many bytes. It is written from the instruction format
@@ -17,7 +17,7 @@ and is meant to be read against them. It does not know the assembly text, the as
 gives an answer for every valid encoding of an instruction it covers, so it does not depend on which encoding an
 assembler chooses.
 
-What it covers: the opcode rows that occur in the code section of the binary of record (its 33,926
+What it covers: the opcode rows that occur in the code section of the checker's version 5 (33,926
 instructions), and the other rows of a family where the family is one rule in the manual (the eight binary
 operations of `00..3F` and of `80`, `81`, `83`; the sixteen conditions). Everything else is `none`: no other prefix
 than the operand-size prefix `66` and REX, no segment, lock or repeat prefix, no address-size prefix, no VEX or
@@ -25,7 +25,7 @@ EVEX, no opcode outside the table below.
 
 What an answer of `decode` means is `Decoded.interp` (`Leap/Bytes/Meaning.lean`): Kraken's semantics of the
 instruction. One row is outside Kraken's syntax: `0F 05`, the system call, which the six routines of
-`checker/start/os.s` execute in the binary `checker/bin/leap-asm`. It is read as `Decoded.syscall`, and no meaning
+`checker/start/os.s` execute. It is read as `Decoded.syscall`, and no meaning
 is given to it.
 
 The format, in the order of the bytes:

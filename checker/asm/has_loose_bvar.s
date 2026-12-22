@@ -1,5 +1,4 @@
 # @function has_loose_bvar has_loose_bvar_in has_loose_bvar_in_go has_loose_bvar_in_go_m
-
 .text
 .globl has_loose_bvar
 .type has_loose_bvar, @function

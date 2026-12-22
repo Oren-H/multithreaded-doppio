@@ -1,5 +1,4 @@
 # @function ib_check_inds
-
 .text
 .globl ib_check_inds
 .type ib_check_inds, @function

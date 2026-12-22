@@ -1,0 +1,526 @@
+import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.Store.MkLetCode2
+import ConLecheX86.F2.Prove.Store.FixMakers2
+import ConLecheX86.Prove.Store.GenLemmas
+import ConLecheX86.F2.Store.Core2
+import ConLecheX86.Prove.Store.GenProbe
+import ConLecheX86.F2.Prove.Store.MkLetHdr2
+import ConLecheX86.Hand.F2.FvrHigh
+import ConLecheX86.Prove.Store.Bits
+import ConLecheX86.Prove.Store.WordsAt
+import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86Text.F2
+import ConLecheX86.M1.LinkInternAux
+import X86WP.Loop.Tactic
+import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.FixLemmas2
+import ConLecheX86.F2.Store.GenHit2
+import ConLecheX86.F2.Store.Tag2
+import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
+
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open ConLecheX86.Model ConLecheX86.Prove.Store
+
+namespace ConLecheX86.F2.Prove.Store.MkLet
+open_if_ns ConLecheX86.Prove.Store.MkLet ConLecheX86.Prove.Store ConLecheX86.Prove
+
+variable [XHost]
+
+/-- The node of the call. -/
+abbrev Args.node (x : Args) : Node := .e (.letE x.ty x.v x.b)
+/-- The slot the probe is at after `d` steps. -/
+abbrev Args.slotAt (x : Args) (d : Nat) : Nat := x.g.walk (x.g.home x.node) d
+
+inductive Cut | entry | probe (d : Nat) | miss (d : Nat)
+
+/-- What holds at the probe head after `d` probes: every earlier probe met an occupied slot holding another
+node. -/
+def ProbeRegs (x : Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
+  s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
+  s.regs.rdi.toBitVec.toNat = x.ty ∧ s.regs.rsi.toBitVec.toNat = x.v ∧ s.regs.rdx.toBitVec.toNat = x.b ∧
+  s.regs.r8.toBitVec = genW1 x.node ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.node) ∧
+  s.regs.r9.toBitVec = x.g.base ∧
+  s.regs.rax.toBitVec.toNat = 8 * x.slotAt d ∧ d < x.g.n ∧
+  (∀ e, e < d → x.g.slot (x.slotAt e) ≠ 0#64 ∧ x.st.node? (x.g.hdl (x.slotAt e)) ≠ some x.node) ∧
+  mkLetC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
+
+def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
+  lab | .entry => "st_mk_let" | .probe _ => "st_mk_let__probe" | .miss _ => "st_mk_let__miss"
+  pre
+    | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
+        mkLetC.args x s ∧ mkLetC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
+    | .probe d => ProbeRegs x t d
+    | .miss d => fun s => ProbeRegs x t d s ∧ x.g.slot (x.slotAt d) = 0#64
+  mem
+    | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (mkLetC.pre x t.noMem ∗ R))
+    | .probe _ | .miss _ => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
+        ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g) ∗ R))
+  meas
+    | .entry => fun _ => 2 ^ 64
+    | .probe d => fun _ => x.g.n - d + 1
+    | .miss _ => fun _ => 0
+
+/-- A live handle lies inside the arena and below `2^32`. -/
+theorem kid_bound {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
+    (hn : (st.nodes[h]?).isSome = true) : h < img.us.length ∧ h < 2 ^ 32 := by
+  obtain ⟨ent, hent⟩ := Option.isSome_iff_exists.mp hn
+  have h1 : h < st.top := lt_top_of_nodes hok.wf hent
+  have h2 := hok.wf.top_le
+  have h3 := hok.wf.cap_le
+  have h4 := hok.arena.len
+  have h5 := hok.limit
+  omega
+
+/-- The key words in the registers: `rsi << 32 | rdi` and `rdx` as T_GEN's `genW1`, `genW3` of the node. -/
+theorem let_keys {x : Args} {di si dx : BitVec 64} (hdi : di.toNat = x.ty) (hsi : si.toNat = x.v)
+    (hdx : dx.toNat = x.b) (ht : x.ty < 2 ^ 32) (hv : x.v < 2 ^ 32) (hb : x.b < 2 ^ 32) :
+    si <<< 32 ||| di = genW1 x.node ∧ dx = genW3 x.node := by
+  refine ⟨key_regs hdi hsi ht hv, ?_⟩
+  show dx = pack x.b 0
+  apply BitVec.eq_of_toNat_eq
+  rw [pack_toNat hb (by decide), hdx]
+  omega
+
+theorem mkLetC_pre (x : Args) (t : MachineData) :
+    mkLetC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+      GenCells t.regs.r14.toBitVec x.g) := rfl
+
+/-- `rax` at the first probe: the home slot's byte offset. -/
+theorem rax0 {v : Node} {g : GenImg} (h1 : 1 ≤ g.lg) (h2 : g.lg ≤ 56) :
+    (genH64 v >>>
+      ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
+        (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64).toNat =
+      8 * g.walk (g.home v) 0 := by
+  rw [shamt8 h1 h2, home8 _ _ h1 h2, GenImg.walk, Nat.add_zero, Nat.mod_eq_of_lt (GenImg.home_lt _ _ h1 h2)]
+
+set_option maxHeartbeats 2000000 in
+theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
+    (t : MachineData) :
+    (cuts x R ra t).Region (mkLetC.Outcome 0 x R ra t) .entry := by
+  xenter hk
+  obtain ⟨hsp, hsaved, hdf, hkept, ⟨⟨hok, hg, hp⟩, hdt, hdv, hdb, hdi, hsi, hdx⟩, hacc, hrs⟩ := hpre
+  obtain ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩ := id hacc
+  have hG' : WrOK x.g.base (8 * x.g.n) := hG
+  obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  rw [mkLetC_pre]
+  simp only [StoreCells2, HotCells, GenCells]
+  rw [← h14, ← h15]
+  obtain ⟨-, ht32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdt)
+  obtain ⟨-, hv32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdv)
+  obtain ⟨-, hb32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdb)
+  obtain ⟨hk1, hk3⟩ := let_keys hdi hsi hdx ht32 hv32 hb32
+  have hH : (s.regs.rdx.toBitVec * 11400714819323198485#64 ^^^ (s.regs.rsi.toBitVec <<< 32 ||| s.regs.rdi.toBitVec) ^^^
+      8#64) * 11400714819323198485#64 = genH64 x.node := by
+    rw [genH64_fix rfl, hk1, hk3]; rfl
+  xrun hk
+  rw [hH]
+  xcut (.probe 0)
+  · refine ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, hsi, hdx, hk1, hash32_reg rfl, rfl,
+      rax0 hg.lg_pos hg.lg_le, Nat.two_pow_pos _, fun e he => absurd he (Nat.not_lt_zero e), hacc, hrs⟩
+  · rw [h14, h15] at hm
+    simp only [StoreCells2, HotCells, GenCells]
+    xsep hm
+  · show x.g.n - 0 + 1 < 2 ^ 64
+    have : x.g.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hg.lg_le
+    omega
+
+omit [XHost] in
+/-- A node with tag 8 is a `letE` node: four words. -/
+theorem tag8_words {v : Node} (h : tagOf v = 8) : v.words = 4 := by
+  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;> simp_all [tagOf, Node.words]
+
+/-- An end at `cl_exhausted`: the contract's end, the caller's frame unchanged. -/
+theorem mk_exh {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} {A C : SepProp}
+    (hsp : st.regs.rsp = t.regs.rsp) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15)
+    (hdf : st.df = false) (hkept : Kept t st) (hm : st.dmem ⊨ A ∗ (C ∗ R)) :
+    mkLetC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := by
+  refine Or.inr ⟨MakerEnds.of_exh hsp h14 h15 hdf hkept, ?_⟩
+  rw [← SepProp.sepConj_assoc] at hm
+  exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm
+
+omit [XHost] in
+/-- The slot word the miss block writes: the new handle in the high half, the hash in the low half. -/
+theorem slot_word (v : Node) {h : Nat} (hh : h < 2 ^ 32) :
+    BitVec.ofNat 64 h <<< 32 ||| BitVec.ofNat 64 (hash32 v) = slotWord v h := by
+  have h32 := hash32_lt v
+  unfold slotWord
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
+    Nat.mod_eq_of_lt (show h < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show hash32 v < 2 ^ 64 by omega)]
+  have e := Nat.shiftLeft_add_eq_or_of_lt h32 h
+  rw [Nat.shiftLeft_eq] at e ⊢
+  rw [Nat.mod_eq_of_lt (show h * 2 ^ 32 < 2 ^ 64 by omega), ← e]
+  have : h * 2 ^ 32 + hash32 v < 2 ^ 64 := by omega
+  omega
+
+/-- A return of `st_mk_let`: what the contract's outcome asks, from the result and the memory. -/
+theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' : Store) (img' : StoreImg2)
+    (g' : GenImg) (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
+    (hres : x.st.mkLetE2 x.ty x.v x.b = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧
+      GenOK st' g' ∧ PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧ g'.lg = x.g.lg ∧
+      (∀ w ∈ [2], Fresh02 x.img img' st.regs.rax.toBitVec.toNat w) ∧ Pad02 x.img img' st.regs.rax.toBitVec.toNat)
+    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
+    mkLetC.Outcome 0 x R ra t ⟨st, ra⟩ := by
+  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
+  apply sysv_ret_mem (by omega)
+  simp only [mkLetC, GenMadePost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
+  refine SepProp.Satisfies.mono
+    (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
+  exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right g'
+    (SepProp.pure_intro hres)))
+
+omit [XHost] in
+/-- The tag byte compare at a unit: `setWidth 8 u = n` is `u % 256 = n`. -/
+theorem tag8_iff {u : BitVec 32} {n : Nat} (hn : n < 2 ^ 8) :
+    BitVec.setWidth 8 u = BitVec.ofNat 8 n ↔ u.toNat % 256 = n := by
+  constructor
+  · intro h
+    have := congrArg BitVec.toNat h
+    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn] at this
+    simpa using this
+  · intro h
+    apply BitVec.eq_of_toNat_eq
+    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn]
+    simpa using h
+
+set_option hygiene false in
+/-- The exit to the next probe (`st_mk_let__next`), once `hs` (the slot is occupied) and `hne` (its node is not
+the call's) are in context. -/
+local macro "next_exit" : tactic => `(tactic| (
+  have hd1 : d + 1 < x.g.n := by
+    refine Nat.lt_of_not_le fun hc => ?_
+    obtain ⟨de, hde, hz⟩ := hg.exists_empty (x.g.home x.node)
+    rcases Nat.lt_or_ge de d with h | h
+    · exact (hprev de h).1 hz
+    · have e : de = d := by omega
+      rw [e] at hz; exact hs hz
+  xcut (.probe (d + 1))
+  · refine ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, hsi, hdx, hr8, hr10, hr9, ?_, hd1, ?_, hacc,
+      hrs⟩
+    · show ((s.regs.rax.toBitVec + 8#64) &&& BitVec.ofNat 64 ((x.g.n - 1) * 8)).toNat = 8 * x.slotAt (d + 1)
+      rw [wrap8 x.g hrax hwl hg.lg_le]; exact congrArg (8 * ·) (GenImg.walk_succ _ _ _).symm
+    · intro e he
+      rcases Nat.lt_or_ge e d with h | h
+      · exact hprev e h
+      · have e' : e = d := by omega
+        rw [e']; exact ⟨hs, hne⟩
+  · rw [h14, h15, hr9] at hm
+    simp only [StoreCells2, HotCells, GenCells]
+    xsep hm
+  · show x.g.n - (d + 1) + 1 < x.g.n - d + 1
+    omega))
+
+attribute [local irreducible] ConLecheX86.Prove.Store.u64At in
+set_option maxHeartbeats 8000000 in
+theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
+    (t : MachineData) (d : Nat) (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp : PayloadOK2 x.st x.img.us)
+    (ht32 : x.ty < 2 ^ 32) (hv32 : x.v < 2 ^ 32) (hb32 : x.b < 2 ^ 32) :
+    (cuts x R ra t).Region (mkLetC.Outcome 0 x R ra t) (.probe d) := by
+  xenter hk
+  obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hr8, hr10, hr9, hrax, hd, hprev, hacc, hrs⟩ := hpre
+  obtain ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩ := id hacc
+  have hG' : WrOK s.regs.r9.toBitVec (8 * x.g.n) := by rw [hr9]; exact hG
+  obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  simp only [StoreCells2, HotCells, GenCells]
+  rw [← h14, ← h15, ← hr9]
+  have hwl : x.slotAt d < x.g.n := x.g.walk_lt _ _
+  have hlen : x.g.slots.length = x.g.n := hg.len
+  have hi8 : s.regs.rax.toBitVec.toNat / 8 = x.slotAt d := by omega
+  have hlenw : x.st.top ≤ x.img.us.length := by
+    have := hok.wf.top_le; have := hok.wf.cap_le; have := hok.arena.len; omega
+  have hh32 : hash32 x.node < 2 ^ 32 := hash32_lt _
+  xrun hk
+  ·
+    have hz : x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = 0#64 := by assumption
+    xcut (.miss d)
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, hsi, hdx, hr8, hr10, hr9, hrax, hd, hprev,
+        hacc, hrs⟩, ?_⟩
+      show x.g.slots.getD (x.slotAt d) 0#64 = 0#64
+      rw [← hi8]; exact hz
+    · rw [h14, h15, hr9] at hm
+      simp only [StoreCells2, HotCells, GenCells]
+      xsep hm
+    · show 0 < x.g.n - d + 1
+      omega
+  ·
+    have hnz : (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 == 0#64) = false := by assumption
+    have hs : x.g.slot (x.slotAt d) ≠ 0#64 := by
+      intro h0; unfold GenImg.slot at h0; rw [hi8, h0] at hnz; exact absurd hnz (by decide)
+    obtain ⟨v', hv', hin', hh1, hhl, hhw, hlow⟩ := hg.occupied hok.wf hwl hs
+    have hhd : (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat = x.g.hdl (x.slotAt d) := by
+      rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hi8]; rfl
+    obtain ⟨ent', hent', hev'⟩ := node?_eq_some hv'
+    have hspan := hok.wf2.span _ ent' hent'
+    have hsm : v'.small = false := inGen_not_small2 hin'
+    have hu4 : 4 ≤ v'.units := by
+      have := gen_two_le_words v'; unfold Node.units; rw [hsm]; simp only [Bool.false_eq_true, ite_false]; omega
+    have hlenu : x.img.us.length = x.st.cap := hok.arena.len
+    have htopc := hok.wf2.top_le
+    have hcap32 := hok.wf2.cap_le
+    rw [hev'] at hspan
+    obtain ⟨-, hspan⟩ := hspan
+    simp only [Handle] at hspan
+    have hW4 : (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat + 4 ≤ x.img.us.length := by
+      rw [hhd]; omega
+    have hW32 : (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat < 2 ^ 32 := by
+      rw [hhd]; exact hhl
+    have hhd' : x.g.hdl (x.slotAt d) = (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat := hhd.symm
+    have hh :(x.g.slot (x.slotAt d)).toNat % 2 ^ 32 = hash32 x.node := by
+      have hlo : BitVec.setWidth 32 (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) = BitVec.setWidth 32 s.regs.r10.toBitVec := by assumption
+      have := congrArg BitVec.toNat hlo
+      simp only [BitVec.toNat_setWidth, hr10, BitVec.toNat_ofNat] at this
+      rw [hi8] at this
+      show (x.g.slots.getD (x.slotAt d) 0#64).toNat % 2 ^ 32 = hash32 x.node
+      omega
+    xrun hk
+    ·
+      have htg : BitVec.setWidth 8 (x.img.us.getD (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat 0#32) = 8#8 := by
+        assumption
+      have hw1 : u64At x.img.us ((x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat + 2) = s.regs.r8.toBitVec := by
+        assumption
+      rw [hhd] at htg hw1
+      rw [hr8] at hw1
+      have htag : (x.img.us.getD (x.g.hdl (x.slotAt d)) 0#32).toNat % 256 = 8 := (tag8_iff (by decide)).mp htg
+      have htag8 : fld (hdrAt x.img.us (x.g.hdl (x.slotAt d))) 0 8 = 8 := (fld_hdrAt_tag _ _).trans htag
+      have h4 : v'.words = 4 := tag8_words ((tag_of_live2 hok.arena hv').symm.trans htag8)
+      have hu8 : v'.units = 8 := by unfold Node.units; rw [hsm, h4]; rfl
+      have hW8 : (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat + 8 ≤ x.img.us.length := by
+        rw [hhd]; omega
+      have hw3 : genKey3 x.node = true → u64At x.img.us (x.g.hdl (x.slotAt d) + 6) ≠ genW3 x.node →
+          x.st.node? (x.g.hdl (x.slotAt d)) ≠ some x.node := fun hk3 hne3 =>
+        hg.next_fix2 hok.wf hok.arena hp rfl hwl hs (Or.inr (Or.inr (Or.inr ⟨hk3, hne3⟩)))
+      have hdx3 : s.regs.rdx.toBitVec = genW3 x.node := (let_keys hdi hsi hdx ht32 hv32 hb32).2
+      xrun hk
+      ·
+        have he3 : u64At x.img.us ((x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat + 6) = s.regs.rdx.toBitVec := by
+          assumption
+        rw [hhd, hdx3] at he3
+        have hv := hg.hit_fix2 hok.wf hok.arena hp (v := x.node) rfl ⟨ht32, hv32, hb32⟩ hwl hs hh htag8 hw1
+          (fun _ => he3)
+        have hval : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32))).toNat = x.g.hdl (x.slotAt d) := by
+          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hhd]; omega
+        have hlt : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32))).toNat < x.img.top := by
+          rw [hval, hok.top]; omega
+        xend
+        refine mk_ret x.st x.img x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
+          ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_⟩ ?_
+        · show x.st.intern2 x.node = some ((BitVec.setWidth 64 (BitVec.setWidth 32 (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32))).toNat, x.st)
+          rw [hval]; exact intern2_hit hok.wf hv
+        · intro w _ hle
+          exact absurd hle (Nat.not_le.mpr hlt)
+        · intro hgt
+          exact absurd hgt (Nat.lt_asymm hlt)
+        · show m ⊨ _
+          simp only [StoreCells2, HotCells, GenCells]
+          rw [hsp, h14, h15, hr9] at hm
+          xsep hm
+      ·
+        have he3 : (u64At x.img.us ((x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat + 6) == s.regs.rdx.toBitVec) = false := by
+          assumption
+        rw [hhd, hdx3] at he3
+        have hne : x.st.node? (x.g.hdl (x.slotAt d)) ≠ some x.node :=
+          hw3 rfl (fun h => by rw [h] at he3; simp at he3)
+        next_exit
+    ·
+      have htg : (BitVec.setWidth 8 (x.img.us.getD (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat 0#32) == 8#8) = false := by
+        assumption
+      rw [hhd] at htg
+      have hne : x.st.node? (x.g.hdl (x.slotAt d)) ≠ some x.node := by
+        refine hg.next_fix2 hok.wf hok.arena hp rfl hwl hs (Or.inr (Or.inl fun he => ?_))
+        have he' : (x.img.us.getD (x.g.hdl (x.slotAt d)) 0#32).toNat % 256 = 8 := (fld_hdrAt_tag _ _).symm.trans he
+        have := (tag8_iff (n := 8) (by decide)).mpr he'
+        rw [this] at htg; simp at htg
+      next_exit
+    ·
+      have hw1 : (u64At x.img.us ((x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 >>> 32).toNat + 2) == s.regs.r8.toBitVec) = false := by
+        assumption
+      rw [hhd, hr8] at hw1
+      have hne : x.st.node? (x.g.hdl (x.slotAt d)) ≠ some x.node := by
+        refine hg.next_fix2 hok.wf hok.arena hp rfl hwl hs (Or.inr (Or.inr (Or.inl fun he => ?_)))
+        rw [he] at hw1; simp at hw1
+      next_exit
+  ·
+    have hnz : (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 == 0#64) = false := by assumption
+    have hs : x.g.slot (x.slotAt d) ≠ 0#64 := by
+      intro h0; unfold GenImg.slot at h0; rw [hi8, h0] at hnz; exact absurd hnz (by decide)
+    have hlo : (BitVec.setWidth 32 (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) ==
+        BitVec.setWidth 32 s.regs.r10.toBitVec) = false := by assumption
+    have hne : x.st.node? (x.g.hdl (x.slotAt d)) ≠ some x.node := by
+      refine hg.next_fix2 hok.wf hok.arena hp rfl hwl hs (Or.inl fun he => ?_)
+      rw [hr10] at hlo
+      have : BitVec.setWidth 32 (x.g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) =
+          BitVec.setWidth 32 (BitVec.ofNat 64 (hash32 x.node)) := by
+        apply BitVec.eq_of_toNat_eq
+        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat, hi8]
+        unfold GenImg.slot at he
+        rw [he, Nat.mod_mod_of_dvd _ (by decide), Nat.mod_eq_of_lt (by omega)]
+      rw [this] at hlo; simp at hlo
+    next_exit
+
+omit [XHost] in
+/-- The header word the miss block builds in `r11d` from the three kids' header units is
+`hdrLet` of their 64-bit header views. -/
+theorem hdrLet_units (a b c h : BitVec 32) :
+    hdrLet (a.setWidth 64) (b.setWidth 64) (c.setWidth 64) h =
+      BitVec.setWidth 64 ((((a ||| b ||| c) &&& 3840#32 ||| rngLet a b c) ||| h) ||| 8#32) := by
+  have e : ∀ u : BitVec 32, (u.setWidth 64).setWidth 32 = u := fun u => by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_setWidth]
+    have := u.isLt
+    omega
+  simp only [hdrLet, e]
+
+attribute [local irreducible] ConLecheX86.Prove.Store.u64At in
+set_option maxHeartbeats 8000000 in
+theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
+    (t : MachineData) (d : Nat) (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp : PayloadOK2 x.st x.img.us)
+    (ht32 : x.ty < 2 ^ 32) (hv32 : x.v < 2 ^ 32) (hb32 : x.b < 2 ^ 32)
+    (htw : x.ty < x.img.us.length) (hvw : x.v < x.img.us.length) (hbw : x.b < x.img.us.length)
+    (hdt : (x.st.decodeE x.ty).isSome) (hdv : (x.st.decodeE x.v).isSome) (hdb : (x.st.decodeE x.b).isSome) :
+    (cuts x R ra t).Region (mkLetC.Outcome 0 x R ra t) (.miss d) := by
+  xenter hk
+  obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hr8, hr10, hr9, hrax, hd, hprev, hacc, hrs⟩, hz⟩ := hpre
+  obtain ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩ := id hacc
+  have hG' : WrOK s.regs.r9.toBitVec (8 * x.g.n) := by rw [hr9]; exact hG
+  obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  simp only [StoreCells2, HotCells, GenCells]
+  rw [← h14, ← h15, ← hr9]
+  have hwl : x.slotAt d < x.g.n := x.g.walk_lt _ _
+  have hlen : x.g.slots.length = x.g.n := hg.len
+  have hdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hsi' : s.regs.rsi.toBitVec.toNat < x.img.us.length := by omega
+  have hdx' : s.regs.rdx.toBitVec.toNat < x.img.us.length := by omega
+  xrun hk
+  ·
+    xend; exact mk_exh hsp h14 h15 hdf hkept hm
+  ·
+    xend; exact mk_exh hsp h14 h15 hdf hkept hm
+  · have hcnt : (BitVec.ofNat 64 x.g.count).ult (BitVec.ofNat 64 x.g.limit) = true := by assumption
+    have hroom : (BitVec.ofNat 64 x.img.limit).ult (BitVec.ofNat 64 x.img.top + 9#64 &&& 18446744073709551614#64) =
+        false := by assumption
+    have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
+    have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; omega
+    have htopc : x.img.top ≤ x.img.limit := by rw [hok.top, hok.limit]; exact hok.wf2.top_le
+    have hroom8 : x.img.top + x.img.top % 2 + 8 ≤ x.img.us.length := by
+      have h := GenChunkMk.ult_false hroom
+      rw [GenChunkMk.and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at h
+      omega
+    have htl : x.img.top < x.img.us.length := by omega
+    have hplace := GenChunkMk.place_code (top := x.img.top) (by omega)
+    have hdx3 : s.regs.rdx.toBitVec = genW3 x.node := (let_keys hdi hsi hdx ht32 hv32 hb32).2
+    xrun hk
+    rw [hplace]
+    have hP : (BitVec.ofNat 64 (x.img.top + x.img.top % 2)).toNat = x.img.top + x.img.top % 2 := by
+      rw [BitVec.toNat_ofNat]; omega
+    have hT : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; omega
+    xrun hk
+    xend
+    have hpl : placeU x.img.top x.node = x.img.top + x.img.top % 2 := rfl
+    have hplS : placeU x.st.top x.node = x.st.top + x.st.top % 2 := rfl
+    have hun : x.node.units = 8 := rfl
+    have hwOK : HdrOK v x.node (hdrOf x.st x.node) (x.st.resOf x.node) := by
+      rw [← hv, hdi, hsi, hdx, hr10]
+      have e10 : BitVec.ofNat 64 (hash32 x.node) <<< 32 = BitVec.ofNat 64 (hash32 x.node * 2 ^ 32) := by
+        apply BitVec.eq_of_toNat_eq
+        rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
+        have := hash32_lt x.node; omega
+      rw [e10]
+      obtain ⟨kc, hkc, ekc⟩ := hcLet_toNat (x.img.us.getD x.ty 0#32) (x.img.us.getD x.v 0#32) (x.img.us.getD x.b 0#32)
+      have H := hdrLet_ok hok.arena hdt hdv hdb ekc hkc
+      have L := hdrLet_lt (hdrAt x.img.us x.ty) (hdrAt x.img.us x.v) (hdrAt x.img.us x.b) ekc hkc
+      simp only [hdrAt, hdrLet_units] at H L
+      exact HdrOK.or_high L H _ (hash32_lt _)
+    have hfvrOK : FvrW v x.img.us x.node := by
+      rw [← hv, hdi, hsi, hdx, hr10]
+      have e10 : BitVec.ofNat 64 (hash32 x.node) <<< 32 = BitVec.ofNat 64 (hash32 x.node * 2 ^ 32) := by
+        apply BitVec.eq_of_toNat_eq
+        rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
+        have := hash32_lt x.node; omega
+      rw [e10]
+      obtain ⟨kc, hkc, ekc⟩ := hcLet_toNat (x.img.us.getD x.ty 0#32) (x.img.us.getD x.v 0#32) (x.img.us.getD x.b 0#32)
+      have F := hdrLet_fvr x.img.us x.ty x.v x.b ekc hkc
+      have L := hdrLet_lt (hdrAt x.img.us x.ty) (hdrAt x.img.us x.v) (hdrAt x.img.us x.b) ekc hkc
+      simp only [hdrAt, hdrLet_units] at F L
+      exact FvrW.or_high L F _ (hash32_lt _)
+    have hz' : x.g.slot (x.g.walk (x.g.home x.node) d) = 0#64 := hz
+    have hnz : ∀ e, e < d → x.g.slot (x.g.walk (x.g.home x.node) e) ≠ 0#64 := fun e he => (hprev e he).1
+    have habs := hg.absent hok.wf (v := x.node) rfl hz' (fun e he => (hprev e he).2)
+    have hroom' : placeU x.st.top x.node + x.node.units ≤ x.st.cap := by
+      rw [hplS, hun]; have := hok.top; have := hok.limit; omega
+    have hlim : x.g.count < x.g.limit := by
+      have := hg.limit_lt; have := hg.limit
+      have hn : x.g.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hg.lg_le
+      simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hcnt
+      omega
+    obtain ⟨st', hint, hok', hg', hp'⟩ := StoreImgOK2.miss_fix hok hg hp (v := x.node) rfl ⟨hdt, hdv, hdb⟩ rfl
+      habs hroom' hwOK hfvrOK trivial hd hz' hnz hlim
+    have hg'' : GenOK st' (x.g.put (x.slotAt d) (slotWord x.node (x.img.top + x.img.top % 2))) := by
+      rw [hok.top]; exact hg'
+    have hrx : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat =
+        x.img.top + x.img.top % 2 := by
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    refine mk_ret st' (fixImg2 x.img x.node v) (x.g.put (x.slotAt d) (slotWord x.node (x.img.top + x.img.top % 2)))
+      (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
+      ⟨?_, hok', hg'', hp', Grow2.fix x.img x.node v rfl, rfl, rfl, ?_, ?_⟩ ?_
+    · show x.st.intern2 x.node = some ((BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat, st')
+      rw [hrx, hok.top]; exact hint
+    · intro w hw2 _
+      simp only [List.mem_singleton] at hw2
+      subst hw2
+      show u64At (fixWs2 x.img.us x.img.top x.node v)
+        ((BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat + 2 * 2) = 0
+      rw [hrx, ← hpl]
+      exact fixWs2_w2 (by rw [hpl]; omega)
+    · intro hlt
+      have hlt' : x.img.top < placeU x.img.top x.node := by rw [hpl, ← hrx]; exact hlt
+      exact fixWs2_pad hlt' htl
+    · show m ⊨ _
+      have hi8 : s.regs.rax.toBitVec.toNat / 8 = x.slotAt d := by omega
+      have h32 : x.img.top + x.img.top % 2 < 2 ^ 32 := by omega
+      have h9 : BitVec.ofNat 64 x.img.top + 9#64 &&& 18446744073709551614#64 =
+          BitVec.ofNat 64 (x.img.top + x.img.top % 2 + 8) := by
+        apply BitVec.eq_of_toNat_eq
+        rw [GenChunkMk.and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+        omega
+      have hc1 : BitVec.ofNat 64 x.g.count + 1#64 = BitVec.ofNat 64 (x.g.count + 1) := by
+        apply BitVec.eq_of_toNat_eq
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
+        omega
+      have e3 : x.img.top + x.img.top % 2 + 2 + 1 = x.img.top + x.img.top % 2 + 3 := rfl
+      have e5 : x.img.top + x.img.top % 2 + 4 + 1 = x.img.top + x.img.top % 2 + 5 := rfl
+      have e7 : x.img.top + x.img.top % 2 + 6 + 1 = x.img.top + x.img.top % 2 + 7 := rfl
+      rw [hT, hP, e3, e5, e7, hr8, hdx3, hi8, hr10, slot_word _ h32, h9, hc1, hsp, h14, h15, hr9] at hm
+      simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]
+      simp only [fixImg2, fixWs2, GenImg.put, Node.words, ite_true]
+      rw [hpl, hun]
+      xsep hm
+
+/-- **`st_mk_let` meets its contract** on every host that holds its code, at every placement `k`. -/
+theorem mkLet_meets_code {k : Nat} (hk : XInfixAt code k) :
+    mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let") := by
+  intro x R ra t hcall hargs hacc hstk
+  have hmem := sysv_call_heap (by omega) hcall
+  obtain ⟨_, hdf, _⟩ := hcall
+  obtain ⟨⟨hok, hg, hp⟩, hdt, hdv, hdb, -, -, -⟩ := id hargs
+  obtain ⟨htw, ht32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdt)
+  obtain ⟨hvw, hv32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdv)
+  obtain ⟨hbw, hb32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdb)
+  exact (cuts x R ra t).runs_label (fun
+      | .entry => r_entry hk x R ra t
+      | .probe d => r_probe hk x R ra t d hok hg hp ht32 hv32 hb32
+      | .miss d => r_miss hk x R ra t d hok hg hp ht32 hv32 hb32 htw hvw hbw hdt hdv hdb)
+    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem
+
+omit [XHost] in
+/-- The blocks above are the reader's reading of the text's `st_mk_let.s`. -/
+theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.st_mk_let := by rfl
+
+theorem st_mk_let_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k) :
+    mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let") :=
+  mkLet_meets_code (code_eq_text ▸ hk)
+
+end ConLecheX86.F2.Prove.Store.MkLet

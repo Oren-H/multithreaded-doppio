@@ -1,5 +1,4 @@
 # @function lvl_simplify lvl_combining
-
 .text
 .globl lvl_simplify
 .type lvl_simplify, @function

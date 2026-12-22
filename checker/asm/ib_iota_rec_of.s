@@ -1,5 +1,4 @@
 # @function ib_iota_rec_of ib_pi_tele
-
 .text
 .globl ib_iota_rec_of
 .type ib_iota_rec_of, @function

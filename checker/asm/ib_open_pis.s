@@ -1,5 +1,4 @@
 # @function ib_open_pis
-
 .text
 .globl ib_open_pis
 .type ib_open_pis, @function

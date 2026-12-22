@@ -1,5 +1,4 @@
 # @function of_reduce_ax_ok
-
         .text
         .globl  of_reduce_ax_ok
         .type   of_reduce_ax_ok, @function
@@ -40,7 +39,6 @@ of_reduce_ax_ok__nat:
         je      of_reduce_ax_ok__no
         movl    8420(%r14), %edi
         leaq    13824(%r14), %rsi
-
 of_reduce_ax_ok__stored:
         movl    $1, %edx
         xorl    %ecx, %ecx

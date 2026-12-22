@@ -1,5 +1,4 @@
 # @function ib_check_tables
-
 .text
 .globl ib_check_tables
 .type ib_check_tables, @function

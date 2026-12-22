@@ -1,5 +1,4 @@
 # @function ib_class_prefix_binders
-
 .text
 .globl ib_class_prefix_binders
 .type ib_class_prefix_binders, @function

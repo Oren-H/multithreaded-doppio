@@ -115,7 +115,6 @@ nat_op_guard__out:
         .globl  nat_op_tbl
         .type   nat_op_tbl, @object
 nat_op_tbl:
-
         .long   8300
         .long   0
         .long   8488
@@ -128,7 +127,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8304
         .long   0
         .long   8552
@@ -141,7 +139,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8308
         .long   0
         .long   8552
@@ -154,7 +151,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8312
         .long   0
         .long   8552
@@ -167,7 +163,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8316
         .long   0
         .long   8552
@@ -180,7 +175,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8320
         .long   3
         .long   8556
@@ -193,7 +187,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8324
         .long   3
         .long   8556
@@ -206,7 +199,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8328
         .long   1
         .long   8552
@@ -219,7 +211,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8332
         .long   257
         .long   8552
@@ -232,7 +223,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8336
         .long   513
         .long   8552
@@ -245,7 +235,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8340
         .long   769
         .long   8552
@@ -258,7 +247,6 @@ nat_op_tbl:
         .long   8332
         .long   8340
         .long   0
-
         .long   8344
         .long   1025
         .long   8552
@@ -271,7 +259,6 @@ nat_op_tbl:
         .long   8328
         .long   8332
         .long   8344
-
         .long   8348
         .long   1281
         .long   8552
@@ -284,7 +271,6 @@ nat_op_tbl:
         .long   8332
         .long   8348
         .long   0
-
         .long   8352
         .long   1537
         .long   8552
@@ -297,7 +283,6 @@ nat_op_tbl:
         .long   0
         .long   0
         .long   0
-
         .long   8356
         .long   1793
         .long   8552

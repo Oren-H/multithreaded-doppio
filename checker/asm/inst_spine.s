@@ -1,5 +1,4 @@
 # @function inst_spine
-
 .text
 .globl inst_spine
 .type inst_spine, @function

@@ -14,13 +14,13 @@ os_openat:
     retq
 .size os_openat, .-os_openat
 
-.globl os_fstat
-.type os_fstat, @function
-os_fstat:
-    movl $5, %eax
+.globl os_read
+.type os_read, @function
+os_read:
+    movl $0, %eax
     syscall
     retq
-.size os_fstat, .-os_fstat
+.size os_read, .-os_read
 
 .globl os_mmap
 .type os_mmap, @function

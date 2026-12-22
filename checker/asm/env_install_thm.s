@@ -1,5 +1,4 @@
 # @function env_install_thm
-
 .text
 .globl env_install_thm
 .type env_install_thm, @function

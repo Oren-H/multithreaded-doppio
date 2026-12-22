@@ -1,5 +1,4 @@
 # @function is_prop_type
-
 .text
 .globl is_prop_type
 .type is_prop_type, @function

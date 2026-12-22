@@ -1,0 +1,127 @@
+module
+
+public import ConLecheX86.M4a.Top
+public import ConLecheX86.M4a.Env
+public import ConLeche.Kernel.CheckerBase
+public import ConLeche.Verify.Shift
+public import ConLeche.Kernel.CheckDecl
+public import ConLeche.Verify.EnvExt.Reads
+public import ConLecheX86.M2.ResOK
+public import ConLecheX86.M3k.Iface
+
+@[expose] public section
+
+namespace ConLecheX86.Model
+
+open ConLeche
+
+def leqDecode {CS : Type} (store : CS → Store) (u v : Handle) : WM CS (Option Bool) := fun s =>
+  match (store s).decodeL u, (store s).decodeL v with
+  | some a, some b => .ok (some (Level.leq a b), s)
+  | _, _ => .error .exhausted
+
+theorem leqDecode_ok {CS : Type} {store : CS → Store} {u v : Handle} {s s' : CS} {lu lv : Level}
+    {r : Option Bool} (hu : (store s).decodeL u = some lu) (hv : (store s).decodeL v = some lv)
+    (h : leqDecode store u v s = .ok (r, s')) : s' = s ∧ r = some (Level.leq lu lv) := by
+  simp only [leqDecode, hu, hv, Except.ok.injEq, Prod.mk.injEq] at h
+  exact ⟨h.2.symm, h.1.symm⟩
+
+/-- **The core, as the declaration level sees it.** -/
+structure CoreI where
+  /-- The core's state: M1's store and the memo tables. -/
+  CS : Type
+  store : CS → Store
+  /-- The state with its store replaced (an install writes the name word; an arm interns a term). -/
+  withStore : CS → Store → CS
+  /-- `inferType` at the view, depth, term (con-leche's `opI`: full inference, eager `false`). -/
+  infer : EnvV → Nat → Handle → WM CS Handle
+  /-- `ensureSort`: the LEVEL handle of the sort the term's whnf is (con-leche's `opS`). -/
+  ensureSort : EnvV → Nat → Handle → WM CS Handle
+  /-- `isDefEq` (con-leche's `opB`). -/
+  defeq : EnvV → Nat → Handle → Handle → WM CS Bool
+  /-- `whnf` (con-leche's `opW`). -/
+  whnf : EnvV → Nat → Handle → WM CS Handle
+  /-- `Level.isEquiv` on two level handles (`isEquivLH`: handle compare, memo, search); every answer is `some _`. -/
+  isEquivL : Handle → Handle → WM CS (Option Bool)
+  /-- `Level.leq` on two level handles; every
+  answer is `some _`. Default: `leqDecode` (decode, `Level.leq`, the state unchanged). -/
+  leqL : Handle → Handle → WM CS (Option Bool) := leqDecode store
+  /-- The state after an overlay change: the machine's `S_OVL_GEN + 1`, the T15 generation's
+  bump at every overlay push and at every pop that pops. No default: each core says what its state does, so that
+  no state silently keeps a stale generation. -/
+  bumpGen : CS → CS
+
+namespace CoreI
+
+variable (C : CoreI)
+
+/-- Run a store function that may give up (M1's `intern`: `none` = full) inside the core's state. -/
+def liftStore {α : Type} (f : Store → Option (α × Store)) : WM C.CS α := fun s =>
+  match f (C.store s) with
+  | some (a, st') => .ok (a, C.withStore s st')
+  | none => .error .exhausted
+
+end CoreI
+
+/-- The store `st'` differs from `st` at most in the meta words an install writes: the name words
+(`decl`) and the two literal bits. Every decode is the same. -/
+def Store.MetaOnly (st st' : Store) : Prop :=
+  st' = { st with decl := st'.decl, natRes := st'.natRes, strRes := st'.strRes }
+
+structure CoreSpec (C : CoreI) (KOK : Env → Env → EnvV → C.CS → Prop) : Prop where
+  infer : ∀ {P env : Env} {s s' : C.CS} {V : EnvV} {d : Nat} {h r : Handle} {e : Expr},
+    EnvWF env → KOK P env V s → (C.store s).decodeE h = some e → Expr.WScoped d e →
+    C.infer V d h s = .ok (r, s') →
+      KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧
+      ∃ v, (C.store s').decodeE r = some v ∧ Expr.WScoped d v ∧
+        (pureOps .verified).inferType env d e = .ok v
+  ensureSort : ∀ {P env : Env} {s s' : C.CS} {V : EnvV} {d : Nat} {h r : Handle} {e : Expr},
+    EnvWF env → KOK P env V s → (C.store s).decodeE h = some e → Expr.WScoped d e →
+    C.ensureSort V d h s = .ok (r, s') →
+      KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧
+      ∃ u, (C.store s').decodeL r = some u ∧ (pureOps .verified).ensureSort env d e = .ok u
+  defeq : ∀ {P env : Env} {s s' : C.CS} {V : EnvV} {d : Nat} {a b : Handle} {ea eb : Expr}
+      {x : Bool},
+    EnvWF env → KOK P env V s → (C.store s).decodeE a = some ea → (C.store s).decodeE b = some eb →
+    Expr.WScoped d ea → Expr.WScoped d eb →
+    C.defeq V d a b s = .ok (x, s') →
+      KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧
+        (pureOps .verified).isDefEq env d ea eb = .ok x
+  whnf : ∀ {P env : Env} {s s' : C.CS} {V : EnvV} {d : Nat} {h r : Handle} {e : Expr},
+    EnvWF env → KOK P env V s → (C.store s).decodeE h = some e → Expr.WScoped d e →
+    C.whnf V d h s = .ok (r, s') →
+      KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧
+      ∃ v, (C.store s').decodeE r = some v ∧ Expr.WScoped d v ∧
+        (pureOps .verified).whnf env d e = .ok v
+  isEquivL : ∀ {P env : Env} {s s' : C.CS} {V : EnvV} {u v : Handle} {lu lv : Level}
+      {r : Option Bool},
+    KOK P env V s → (C.store s).decodeL u = some lu → (C.store s).decodeL v = some lv →
+    C.isEquivL u v s = .ok (r, s') →
+      KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧ r = some (Level.isEquiv lu lv)
+  /-- `Level.leq` on two level handles, in `isEquivL`'s form. -/
+  leqL : ∀ {P env : Env} {s s' : C.CS} {V : EnvV} {u v : Handle} {lu lv : Level}
+      {r : Option Bool},
+    KOK P env V s → (C.store s).decodeL u = some lu → (C.store s).decodeL v = some lv →
+    C.leqL u v s = .ok (r, s') →
+      KOK P env V s' ∧ (C.store s).Ext (C.store s') ∧ r = some (Level.leq lu lv)
+  phase : ∀ {P env env' : Env} {V V' : EnvV} {s : C.CS}, KOK P env V s → Link.Kept.EnvExtT P env → Link.Kept.EnvExtT P env' →
+    V'.base = V.base → EnvOKV (C.store s) V' env' → KOK P env' V' (C.bumpGen s)
+  /-- the store accessor reads what `withStore` wrote -/
+  store_with : ∀ (s : C.CS) (st : Store), C.store (C.withStore s st) = st
+  store_bump : ∀ (s : C.CS), C.store (C.bumpGen s) = C.store s
+  bump : ∀ {P env V s}, KOK P env V s → KOK P env V (C.bumpGen s)
+  /-- a second `withStore` replaces the first -/
+  with_with : ∀ (s : C.CS) (a b : Store), C.withStore (C.withStore s a) b = C.withStore s b
+  /-- `KOK`'s fields the declaration level reads -/
+  wf : ∀ {P env V s}, KOK P env V s → (C.store s).WF
+  base : ∀ {P env V s}, KOK P env V s → EnvOK (C.store s) V.base P
+  view : ∀ {P env V s}, KOK P env V s → EnvOKV (C.store s) V env
+  res : ∀ {P env V s}, KOK P env V s → (C.store s).ResOK P
+  /-- an intern between core calls keeps `KOK` -/
+  grow : ∀ {P env V s} {st' : Store}, KOK P env V s → Link.Kept.Grows (C.store s) st' → st'.WF →
+    KOK P env V (C.withStore s st')
+  install : ∀ {P P' : Env} {V V' : EnvV} {s : C.CS} {st' : Store},
+    KOK P P V s → V.ovl = [] → Link.Kept.EnvExtT P P' → (C.store s).MetaOnly st' →
+    st'.ResOK P → EnvOK st' V'.base P' → EnvOKV st' V' P' → KOK P' P' V' (C.withStore s st')
+
+end ConLecheX86.Model

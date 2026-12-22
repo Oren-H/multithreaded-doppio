@@ -1,5 +1,4 @@
 # @function lvl_equiv_list
-
 .text
 .globl lvl_equiv_list
 .type lvl_equiv_list, @function

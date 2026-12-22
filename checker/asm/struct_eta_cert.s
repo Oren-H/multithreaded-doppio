@@ -1,5 +1,4 @@
 # @function struct_eta_cert
-
 .text
 .globl struct_eta_cert
 .type struct_eta_cert, @function

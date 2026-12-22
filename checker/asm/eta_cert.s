@@ -1,5 +1,4 @@
 # @function eta_cert
-
 .text
 .globl eta_cert
 .type eta_cert, @function

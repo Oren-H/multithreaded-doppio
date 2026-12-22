@@ -1,5 +1,4 @@
 # @function st_mk_bignat
-
 .text
 .globl st_mk_bignat
 .type st_mk_bignat, @function

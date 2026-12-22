@@ -1,5 +1,4 @@
 # @function ib_key_in ib_nest_ds_closed ib_nest_walk_stack ib_nest_accept_group ib_nest_ctor_nf ib_nest_tbl
-
 .text
 .globl ib_key_in
 .type ib_key_in, @function

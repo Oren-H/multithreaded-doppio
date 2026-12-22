@@ -1,0 +1,99 @@
+import ConLecheX86.Carry.Tie
+import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
+import ConLecheX86.F2.Flush.Tiers2Pin
+import ConLecheX86.F2.Compose.SketchC
+import ConLecheX86.Hand.Own.Claim
+
+open X86WP X86WP.Heap X86WP.Mech SepProp
+open X86WP (XHost XInfixAt)
+open ConLecheX86.Check (CallArgs SliceOk PureAccepts Code)
+open ConLecheX86.Check.V2 (InBlock)
+open ConLecheX86.Compose (HostOf)
+open ConLecheX86.Prove.F9.ClCheck (Wof Lof BootOK GrantAcc padOf)
+open ConLecheX86.Prove.F9.Top (TopModel FrontGhost FrontOutE)
+open ConLecheX86.Prove.F9.Flush (FlushI)
+open ConLecheX86.Prove.F9.ClCheckCap (frontPure)
+open ConLecheX86.F2.Entries
+open ConLecheX86.F2.Entries.BridgeProof
+open ConLecheX86.F2.Compose.B (C R)
+open ConLecheX86.F2.Compose.C (PartsF2 KeepCells)
+
+namespace ConLecheX86.F2.Compose.Supply
+
+set_option maxRecDepth 100000 in
+theorem f2_entry_layout_infix : ConLecheX86.Text.Version9.fn.entry_layout <:+: ConLecheX86.Text.Version9.code := by
+  delta ConLecheX86.Text.Version9.code
+  infix_tree
+
+theorem ret_in_elm (a : CallArgs) (hB : BootOK a) (hE : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
+    (hS : SliceOk a.work a.wlen) : ∀ j, j < 8 →
+    InBlock a.work a.wlen (((ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64).toNat + j) % 2 ^ 64) := by
+  intro j hj
+  obtain ⟨_, h8, hlt, _⟩ := ConLecheX86.F2.Prove.F9.ClCheck.ELM.stack_facts hE
+  have hp := ConLecheX86.Prove.F9.ClCheck.padOf_lt a.work
+  have hB' : (padOf a.work).toNat + 2097152 ≤ a.wlen := hB
+  have hS' : a.work.toNat + a.wlen ≤ 2 ^ 64 := hS
+  have hL : Lof a = a.wlen - (padOf a.work).toNat := rfl
+  have hw := a.work.isLt
+  refine ⟨(padOf a.work).toNat + (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 + j, by omega, ?_⟩
+  unfold ConLecheX86.F2.Prove.F9.ClCheck.ELM.top
+  simp only [Wof, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
+  omega
+
+variable [XHost]
+
+noncomputable def partsF2 (hEL : ConLecheX86.F2.Prove.F0.LayoutJoinM.EntryLayoutJoinMeets) [HostOf C R]
+    (k0 k1 : Nat)
+    (M : CallArgs → TopModel) (L : ∀ a, FlushI (M a).I) (E : ∀ a, (M a).I.G → Prop)
+    (fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (M a).I (L a)).Meets 0
+      (Kraken.Labels.label! "drv_fold"))
+    (Xt : ∀ _ : CallArgs, BitVec 64 → BitVec 64 → SepProp)
+    (F : ConLecheX86.F2.Prove.F9.ClCheckJoin.FrSideTJE C R M E k0 k1
+      (fun a => Xt a (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)))
+    (tier : ∀ a, (M a).I.P.St → (M a).I.P.St)
+    (TierOk : ∀ a, (M a).I.P.St → Prop)
+    (acceptT : ∀ a σ rs g0 σn gn, (M a).I.P.front a.b a.pb = .ok (σ, rs) → TierOk a σ →
+      (∀ r ∈ rs, (L a).LiveF (tier a σ) g0 r) →
+      ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldF (M a).I (L a).Fl (tier a σ) g0 rs σn gn → ConLecheX86.Hand.Own.Claim.AccPins a.b a.pb)
+    (TI : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierI (M a).I)
+    (TL : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierLaw (M a).I (TI a) (tier a) (TierOk a) (L a).LiveF (Xt a))
+    (hT : ∀ (a : CallArgs) (q : FrontGhost (M a).I),
+      frontPure (M a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
+        (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q → E a q.g0 →
+      ∀ g', (TL a).GtR (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) q.σ0 q.g0 g' →
+      (M a).I.V (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (tier a q.σ0) g' ⊢
+        ⌜((L a).bnd (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (tier a q.σ0) g').small = 0 ∨
+          (L a).Tiled (tier a q.σ0) g'⌝ ∗ (M a).I.V (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (tier a q.σ0) g')
+    (hFp : ∀ (a : CallArgs) (q : FrontGhost (M a).I),
+      frontPure (M a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
+        (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q → E a q.g0 → (TL a).Fp q.σ0 q.g0)
+    (hfr2 : ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a →
+      e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →
+      e.regs.rsp.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
+      ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a → BootOK a → SliceOk a.inp a.b.size →
+      a.pb.size < 2 ^ 64 → SliceOk a.work a.wlen → a.b.size < 2 ^ 64 → a.pb.size < 2 ^ 64 →
+      GrantAcc C R k0 k1 a → F.side.frC.res (F.side.frx a) e e' → ConLecheX86.Hand.Own.PinCells.PinsAt a →
+      F.side.frC.post (F.side.frx a) e e' ∗ F.side.FrF a ⊢
+        SupportedIn (RegionCell C R k0 k1 a)
+            (FrontOutE (M a).I (E a) a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
+              (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e ∗
+              Xt a (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) ∗
+          KeepCells a (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
+          anyHeap) :
+    PartsF2 C R k0 k1 :=
+  let hk := (HostOf.placed (code := C) (ro := R) f2_entry_layout_infix).choose_spec
+  let hct := ConLecheX86.F2.Flush.Tiers2Pin.cap_tiers_meets_f2 (ro := R)
+  { toPartsCE := ConLecheX86.F2.Prove.F9.ClCheckJoin.partsJ_ofTE hEL hk M L E fold Xt F tier TierOk acceptT
+      TI TL hct hT hFp
+    fr_post2 := hfr2
+    ret_in := ret_in_elm
+    ct_acc2 := fun a e hS _ _ _ _ _ hW =>
+      ConLecheX86.F2.Prove.F9.ClCheckCap.tiersDE_acc M TI _ _ _ a e hS hW
+    ct_post2 := fun a e e' hS _ _ _ _ _ _ =>
+      ConLecheX86.F2.Prove.F9.ClCheckCap.tiersDE_post M TI _ _ _ tier TierOk (fun a => (L a).LiveF) Xt TL
+        (fun a σ g => ((L a).bnd (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ g).small = 0 ∨
+          (L a).Tiled σ g)
+        a (hT a) (hFp a) e e' hS }
+
+end ConLecheX86.F2.Compose.Supply

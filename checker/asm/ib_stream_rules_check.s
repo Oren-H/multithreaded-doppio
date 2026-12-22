@@ -1,5 +1,4 @@
 # @function ib_stream_rules_check ib_rule_agree
-
 .text
 .globl ib_rule_agree
 .type ib_rule_agree, @function

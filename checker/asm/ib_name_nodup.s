@@ -1,5 +1,4 @@
 # @function ib_name_nodup
-
 .text
 .globl ib_name_nodup
 .type ib_name_nodup, @function

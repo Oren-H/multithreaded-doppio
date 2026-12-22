@@ -1,5 +1,4 @@
 # @function prepare_major
-
 .text
 .globl prepare_major
 .type prepare_major, @function
@@ -16,10 +15,6 @@ prepare_major:
     movq %rcx, 16(%rsp)
     testl $256, 0(%rdi)
     jne prepare_major__m2c
-    movl %edx, %eax
-    xorl %ebx, %ebx
-    cmpb $10, 0(%r15,%rdx,4)
-    je prepare_major__notctor
     callq major_to_ctor
     movq %rax, %rbx
     movq %rdx, %rbp
@@ -37,11 +32,6 @@ prepare_major:
     movl 8(%r15,%rcx,4), %edx
     cmpl 8212(%r14), %edx
     jne prepare_major__out
-    jmp prepare_major__proof
-prepare_major__notctor:
-    movq %rax, %rbx
-    xorl %ebp, %ebp
-    xorl %r12d, %r12d
 prepare_major__proof:
     movl %ebx, %edi
     movq 0(%rsp), %rsi

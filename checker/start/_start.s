@@ -1,44 +1,44 @@
 # _start.s: the start code of the binary. The kernel enters the process here.
 #
-# It reads the command line (leap FILE [--work-gib N] [--one-call]), opens FILE and maps it read-only, maps a
-# fresh work region, calls the checker (cl_parse and then cl_fold; with --one-call, cl_check), prints
+# It reads the command line (leap FILE [--work-gib N]), opens FILE and reads it to its end into fresh memory, maps
+# a fresh work region, calls cl_parse, gives the input's memory back, calls cl_fold with the same arguments, prints
 # "verdict <n>" and exits with <n>: 0 ACCEPT, 1 REJECT, 2 DECLINE, 3 NO_CLAIM. A failure of its own prints a line
 # and the usage on the standard error and exits with 125.
 #
+# The input is what `read` gave, call after call, until it answered 0. No size is asked for: a pipe or a file of
+# /proc reports the size 0. The memory for the input is as large as the work region (N GiB, of which a run uses
+# what the input fills). An input that fills it is refused with 125: no part of an input is ever checked as if it
+# were the whole. `read` is therefore never called with the length 0.
+#
 # Every instruction here is in Kraken's syntax and on the list of allowed instructions; Lean reads this file
 # (Leap/Start/Text.lean) as it reads the checker's. The six system calls are the routines of os.s (os_openat,
-# os_fstat, os_mmap, os_madvise, os_write, os_exit), which this file calls with the kernel's own argument
+# os_read, os_mmap, os_madvise, os_write, os_exit), which this file calls with the kernel's own argument
 # registers (rdi, rsi, rdx, r10, r8, r9).
 #
-# At the entry the kernel leaves rsp 16-byte aligned, argc at 0(%rsp), argv[i] at 8(%rsp,i,8). The code takes
-# 144 bytes of stack for the buffer of fstat, and each call uses the 8 bytes below them. Nothing else is stored.
-# The answer's line is found with two `leaq 0(%rsi,%rax,8), %rsi` (the lines are 16 bytes apart). A number is
-# rounded down to a multiple of 2 MiB (of 4096) by taking away its low 21 (12) bits: `andq $2097151` of a copy,
-# then `subq`.
-# Registers: r14 argc, then the file descriptor, then the answer; rbp the argument index, then the input's
-# length; rbx the name of FILE, then the input's address; r12 the number of GiB, then the work region's address;
-# r13 the work region's length; r15 1 with --one-call, else 0.
+# At the entry the kernel leaves rsp 16-byte aligned, argc at 0(%rsp), argv[i] at 8(%rsp,i,8). The code does not
+# move rsp: each call uses the 8 bytes below it, and nothing else is stored on the stack.
+# The answer's line is found with two `leaq 0(%rsi,%rax,8), %rsi` (the lines are 16 bytes apart). An address is
+# rounded down to a multiple of 2 MiB by taking away its low 21 bits: `andq $2097151` of a copy, then `subq`.
+# Registers: r14 argc, then the file descriptor, then the answer; rbp the argument index, then the number of bytes
+# read; rbx the name of FILE, then the input's address; r12 the number of GiB, then the work region's address;
+# r13 the length of the work region and of the input's memory.
 
 .text
 .globl _start
 .type _start, @function
 _start:
-    subq $144, %rsp
-    movq 144(%rsp), %r14
+    movq 0(%rsp), %r14
     xorl %ebx, %ebx
     movl $21, %r12d
-    xorl %r15d, %r15d
     movl $1, %ebp
 _start__arg:
     cmpq %r14, %rbp
     jae _start__parsed
-    movq 152(%rsp,%rbp,8), %rsi
+    movq 8(%rsp,%rbp,8), %rsi
     cmpb $45, 0(%rsi)
     jne _start__file
     cmpb $45, 1(%rsi)
     jne _start__unknown
-    cmpb $111, 2(%rsi)
-    je _start__one
     cmpb $119, 2(%rsi)
     jne _start__unknown
     cmpb $111, 3(%rsi)
@@ -60,7 +60,7 @@ _start__arg:
     incq %rbp
     cmpq %r14, %rbp
     jae _start__unknown
-    movq 152(%rsp,%rbp,8), %rsi
+    movq 8(%rsp,%rbp,8), %rsi
     xorl %r12d, %r12d
 _start__digit:
     movzbl 0(%rsi), %eax
@@ -81,25 +81,6 @@ _start__number:
     cmpq $65536, %r12
     ja _start__bad_number
     jmp _start__next
-_start__one:
-    cmpb $110, 3(%rsi)
-    jne _start__unknown
-    cmpb $101, 4(%rsi)
-    jne _start__unknown
-    cmpb $45, 5(%rsi)
-    jne _start__unknown
-    cmpb $99, 6(%rsi)
-    jne _start__unknown
-    cmpb $97, 7(%rsi)
-    jne _start__unknown
-    cmpb $108, 8(%rsi)
-    jne _start__unknown
-    cmpb $108, 9(%rsi)
-    jne _start__unknown
-    cmpb $0, 10(%rsi)
-    jne _start__unknown
-    movl $1, %r15d
-    jmp _start__next
 _start__file:
     testq %rbx, %rbx
     jne _start__unknown
@@ -117,32 +98,41 @@ _start__parsed:
     testq %rax, %rax
     js _start__no_open
     movq %rax, %r14
-    movq %rax, %rdi
-    movq %rsp, %rsi
-    callq os_fstat
-    testq %rax, %rax
-    js _start__no_size
-    movq 48(%rsp), %rbp
+    movq %r12, %r13
+    shlq $30, %r13
     xorl %edi, %edi
-    movl $1, %edx
-    xorl %r9d, %r9d
-    testq %rbp, %rbp
-    je _start__empty
-    movq %rbp, %rsi
-    movl $2, %r10d
-    movq %r14, %r8
-    jmp _start__map_input
-_start__empty:
-    movl $4096, %esi
-    movl $34, %r10d
+    movq %r13, %rsi
+    movl $3, %edx
+    movl $16418, %r10d
     movq $-1, %r8
-_start__map_input:
+    xorl %r9d, %r9d
     callq os_mmap
     cmpq $-4096, %rax
     ja _start__no_map
     movq %rax, %rbx
-    movq %r12, %r13
-    shlq $30, %r13
+    movq %rbx, %rdi
+    movq %r13, %rsi
+    movl $14, %edx
+    callq os_madvise
+    xorl %ebp, %ebp
+_start__read:
+    movq %r14, %rdi
+    movq %rbx, %rsi
+    addq %rbp, %rsi
+    movq %r13, %rdx
+    subq %rbp, %rdx
+    callq os_read
+    testq %rax, %rax
+    js _start__no_read
+    je _start__read_all
+    addq %rax, %rbp
+    cmpq %r13, %rbp
+    jb _start__read
+_start__too_large:
+    leaq _start__why_too_large(%rip), %r14
+    movl $58, %r15d
+    jmp _start__die
+_start__read_all:
     xorl %edi, %edi
     movq %r13, %rsi
     addq $2097152, %rsi
@@ -168,29 +158,17 @@ _start__map_input:
     xorl %ecx, %ecx
     movq %r12, %r8
     movq %r13, %r9
-    testq %r15, %r15
-    je _start__two
-    callq cl_check
-    jmp _start__answer
-_start__two:
     callq cl_parse
     testq %rax, %rax
     je _start__parse_accept
     cmpq $4, %rax
     jne _start__answer
-    testq %rbp, %rbp
-    je _start__fold
     movq %rbx, %rdi
-    movq %rbp, %rsi
-    addq $4095, %rsi
-    movq %rsi, %rdx
-    andq $4095, %rdx
-    subq %rdx, %rsi
+    movq %r13, %rsi
     movl $4, %edx
     callq os_madvise
     testq %rax, %rax
     js _start__no_give_back
-_start__fold:
     movq %rbx, %rdi
     movq %rbp, %rsi
     xorl %edx, %edx
@@ -230,9 +208,9 @@ _start__no_open:
     leaq _start__why_no_open(%rip), %r14
     movl $26, %r15d
     jmp _start__die
-_start__no_size:
-    leaq _start__why_no_size(%rip), %r14
-    movl $38, %r15d
+_start__no_read:
+    leaq _start__why_no_read(%rip), %r14
+    movl $26, %r15d
     jmp _start__die
 _start__parse_accept:
     leaq _start__why_parse_accept(%rip), %r14
@@ -257,7 +235,7 @@ _start__die:
     callq os_write
     movl $2, %edi
     leaq _start__usage(%rip), %rsi
-    movl $46, %edx
+    movl $33, %edx
     callq os_write
     movl $125, %edi
     callq os_exit
@@ -440,8 +418,8 @@ _start__why_no_open:
     .byte 105
     .byte 108
     .byte 101
-# "cannot read the size of the input file"
-_start__why_no_size:
+# "cannot read the input file"
+_start__why_no_read:
     .byte 99
     .byte 97
     .byte 110
@@ -458,18 +436,6 @@ _start__why_no_size:
     .byte 104
     .byte 101
     .byte 32
-    .byte 115
-    .byte 105
-    .byte 122
-    .byte 101
-    .byte 32
-    .byte 111
-    .byte 102
-    .byte 32
-    .byte 116
-    .byte 104
-    .byte 101
-    .byte 32
     .byte 105
     .byte 110
     .byte 112
@@ -480,6 +446,66 @@ _start__why_no_size:
     .byte 105
     .byte 108
     .byte 101
+# "the input is not smaller than the work region (--work-gib)"
+_start__why_too_large:
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 105
+    .byte 110
+    .byte 112
+    .byte 117
+    .byte 116
+    .byte 32
+    .byte 105
+    .byte 115
+    .byte 32
+    .byte 110
+    .byte 111
+    .byte 116
+    .byte 32
+    .byte 115
+    .byte 109
+    .byte 97
+    .byte 108
+    .byte 108
+    .byte 101
+    .byte 114
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 97
+    .byte 110
+    .byte 32
+    .byte 116
+    .byte 104
+    .byte 101
+    .byte 32
+    .byte 119
+    .byte 111
+    .byte 114
+    .byte 107
+    .byte 32
+    .byte 114
+    .byte 101
+    .byte 103
+    .byte 105
+    .byte 111
+    .byte 110
+    .byte 32
+    .byte 40
+    .byte 45
+    .byte 45
+    .byte 119
+    .byte 111
+    .byte 114
+    .byte 107
+    .byte 45
+    .byte 103
+    .byte 105
+    .byte 98
+    .byte 41
 # "cl_parse answered ACCEPT, which only cl_fold may answer"
 _start__why_parse_accept:
     .byte 99
@@ -635,7 +661,7 @@ _start__why_bad_code:
     .byte 101
     .byte 114
     .byte 115
-# "\nusage: leap FILE [--work-gib N] [--one-call]\n"
+# "\nusage: leap FILE [--work-gib N]\n"
 _start__usage:
     .byte 10
     .byte 117
@@ -668,19 +694,6 @@ _start__usage:
     .byte 98
     .byte 32
     .byte 78
-    .byte 93
-    .byte 32
-    .byte 91
-    .byte 45
-    .byte 45
-    .byte 111
-    .byte 110
-    .byte 101
-    .byte 45
-    .byte 99
-    .byte 97
-    .byte 108
-    .byte 108
     .byte 93
     .byte 10
 # The four answer lines, 16 bytes each: the start code prints the first 10 bytes of the line of the answer.

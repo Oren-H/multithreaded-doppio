@@ -1,5 +1,4 @@
 # @function ib_class_former_ty
-
 .text
 .globl ib_class_former_ty
 .type ib_class_former_ty, @function

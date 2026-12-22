@@ -1,12 +1,17 @@
 # @function cv_resolve unres_class uc_go
-
 .text
 .globl cv_resolve
 .type cv_resolve, @function
 cv_resolve:
     pushq %rbx
     movl %edi, %ebx
+    cmpq $0, 536(%r14)
+    jne cv_resolve__ovl
+    callq res_walk
+    jmp cv_resolve__test
+cv_resolve__ovl:
     callq consts_resolve
+cv_resolve__test:
     testl %eax, %eax
     je cv_resolve__fail
     popq %rbx
@@ -30,14 +35,8 @@ unres_class:
     sete %r12b
     movq 928(%r14), %rbx
     addq $5242880, %rbx
-    movl $8204, %edi
-    movl $3, %esi
-    callq cr_names
-    testl %eax, %eax
-    je unres_class__str
-    movl $8256, %edi
-    movl $7, %esi
-    callq cr_names
+    movl $2, %edi
+    callq lit_ok
     testl %eax, %eax
     jne unres_class__sorry
 unres_class__str:
@@ -105,6 +104,8 @@ uc_go__const:
     setne %al
     retq
 uc_go__strlit:
+    cmpl $0, 12(%r15,%rdi,4)
+    jne uc_go__one
     xorl %eax, %eax
     testl %r13d, %r13d
     setne %al

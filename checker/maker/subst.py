@@ -37,13 +37,12 @@ TMPL = os.path.join(HERE, "layout", "tmpl")
 
 
 def text_dir():
-    """The folder of the pinned text: the third column of the make record's row."""
+    """The folder of the pinned text: the third column of the make record's row. Only --check and the writing mode
+    need it; --print, the maker's mode, works without a make record."""
     with open(os.path.join(CHECKER, "bin", "MADE-FROM.tsv"), encoding="utf-8") as f:
         rows = [line.rstrip("\n").split("\t") for line in f if line.strip()]
     return os.path.join(os.path.dirname(CHECKER), rows[1][2])
 
-
-SRC = text_dir()
 
 TOKEN = re.compile(r"@([A-Za-z_][A-Za-z0-9_]*)@")
 
@@ -156,7 +155,7 @@ def main(argv):
             if not b.endswith(".s.in"):
                 continue
             t = os.path.join(TMPL, b)
-            s = os.path.join(SRC, stem_of(t) + ".s")
+            s = os.path.join(text_dir(), stem_of(t) + ".s")
             try:
                 want = subst_text(t, vals)
             except SystemExit:
@@ -177,7 +176,7 @@ def main(argv):
     if not argv or argv[0].startswith("--"):
         die("usage: subst.py --print [--table <R0.tsv>] [--set NAME=VALUE]... <template> | subst.py <template>... | subst.py --check")
     for t in argv:
-        s = os.path.join(SRC, stem_of(t) + ".s")
+        s = os.path.join(text_dir(), stem_of(t) + ".s")
         text = subst_text(t, vals)
         with open(s, "w", encoding="utf-8") as f:
             f.write(text)

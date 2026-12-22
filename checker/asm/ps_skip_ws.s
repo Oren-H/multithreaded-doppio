@@ -1,5 +1,4 @@
 # @function ps_skip_ws
-
         .text
         .globl  ps_skip_ws
         .type   ps_skip_ws, @function

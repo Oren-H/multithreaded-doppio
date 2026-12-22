@@ -1,0 +1,210 @@
+import ConLecheX86.F2.Prove.F9.ArmsWholeRead
+import ConLecheX86.F2.Prove.F9.IfaceWholeM
+import ConLecheX86.F2.Prove.F0.LayoutMap
+import ConLecheX86.F2.Prove.F0.LayoutFactsM
+import ConLecheX86.M1.Layout
+import ConLecheX86.F2.Prove.Env.Base
+import ConLecheX86.F2.Prove.Env.Step
+import ConLecheX86.F2.Prove.Env.View
+import ConLecheX86.F2.Prove.F0.LayoutFacts
+import ConLecheX86.F2.Prove.F0.LayoutSpec
+import ConLecheX86.F2.Prove.F0.LayoutSpecM
+import ConLecheX86.F2.Prove.F7.EnvKView
+import ConLecheX86.F2.Prove.F7.KFacts
+import ConLecheX86.F2.Prove.F7.Knot
+import ConLecheX86.F2.Prove.F9.ArmsBase2
+import ConLecheX86.F2.Prove.F9.ArmsIface2
+import ConLecheX86.F2.Prove.F9.IfaceWhole
+import ConLecheX86.F2.Prove.Kept.ModelRel
+import ConLecheX86.F2.Prove.View.Whole
+import ConLecheX86.F2.Prove.View.WholeM
+import ConLecheX86.F2.Store.Views2
+import ConLecheX86.F2.Store.Whole2
+import ConLecheX86.F2.Gen.OpenIf
+
+open X86WP X86WP.Heap X86WP.Mech SepProp
+open X86WP (XHost)
+open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
+open_if_ns ConLecheX86.F2.Model
+open ConLecheX86.F2.Prove.F9.IfaceWhole (CW St St.rs fvW Outer DG LiveW)
+open ConLecheX86.Prove.F9.IfaceWhole (sat_pure_ofW)
+open ConLecheX86.Prove.View hiding WholeImg WholeCells WholeRep WholeAcc WholeLaws wholeKView wEnvCells wEnvOK
+  wEnvAcc wEnv wT wTGeom KeptW keptCellsW keptAccW keptGeomW KeptOKW keptOKW
+open_if_ns ConLecheX86.F2.Prove.View
+open ConLecheX86.Prove.Store (StoreCells2 StoreImgOK2)
+open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
+open ConLecheX86.Model.Layout (W_END W_ARENA)
+
+namespace ConLecheX86.F2.Prove.F9.Arms.WholeReadM
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.Arms
+
+open ConLecheX86.F2.Prove.F9.Arms.Whole
+open ConLecheX86.F2.Prove.F9.Arms.WholeRead (SatHlb satHlb_of)
+open ConLecheX86.F2.Prove.F9.IfaceWholeM (VW VRW PureW RestW InvW v_whole inv_ofW)
+open ConLecheX86.Prove.F9.IfaceWholeM (AccW)
+
+variable [XHost] {L2 : Lim2} (O : Outer L2)
+
+/-! ## The H area -/
+
+theorem harea_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O)
+    (hH : hOKW (fvW σ) σ.rs.store g.w.hs) (hlen : 8192 + 4 * g.w.hs.length ≤ M.endB) :
+    ∃ (hs : List (BitVec 32)) (F : SepProp), VW O M S B σ g = (((S + 8192#64) ↦₃₂* hs) ∗ F) ∧
+      HOK (fvW σ).wk hs ∧ (AccW M.toLMap S B → RdOK (S + 8192#64) (4 * hs.length)) := by
+  refine ⟨g.w.hs, StoreCells2 B S g.w.img ∗ wT.cells S g.w.tv ∗ wEnvCells S B g.w.env ∗
+    F2.Prove.View.WholeM.keptCellsW M S B g.w.kept ∗ RestW O M S B σ g, ?_, (by first | exact hH.wk | exact hH), ?_⟩
+  · rw [v_whole]
+    simp only [F2.Prove.View.WholeM.WholeCells, ConLecheX86.F2.Prove.F9.Arms.WholeRead.words32_eq]
+    ac_rfl
+  · intro hA
+    exact (RdOK.of_wr hA.1).sub 8192 _ hlen
+
+/-! ## The header unit of a live node -/
+
+theorem hdr_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
+    (hI : StoreImgOK2 σ.rs.store g.w.img) (hl : LiveW σ h) (hsat : SatHlb σ.rs.store h)
+    (hacc : AccW M.toLMap S B → F2.Prove.View.WholeM.WholeAcc M S B g.w) :
+    ∃ (u : BitVec 32) (F : SepProp), VW O M S B σ g = (((B + BitVec.ofNat 64 (4 * h)) ↦₃₂ u) ∗ F) ∧
+      HdrOK (KW L2) (fun st h => (looseBVarInS st (2 ^ 32 - 1) h 0).getD true) σ.rs.store h (u.setWidth 64) ∧
+      (AccW M.toLMap S B → RdOK (B + BitVec.ofNat 64 (4 * h)) 4) := by
+  obtain ⟨hlv, hl32⟩ := hl
+  obtain ⟨ent, hent⟩ : ∃ ent, σ.rs.store.nodes[h]? = some ent := by
+    cases hn : σ.rs.store.nodes[h]? with
+    | none => simp [Store.node?, hn] at hlv
+    | some ent => exact ⟨ent, rfl⟩
+  obtain ⟨_, hsp⟩ := hI.wf2.span h ent hent
+  have hwd := Node.units_pos ent.node
+  have htl := hI.wf2.top_le
+  have hlen : h < g.w.img.us.length := by
+    rw [hI.arena.len]
+    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 0 < b) => (by omega : a < d)) _ _ _ _ hsp htl hwd
+  have hH := (hI.arena.node h ent hent).1
+  have hlbr : σ.rs.store.lbr h = ent.hdr.lbr := by simp [Store.lbr, Store.hdrD, Store.hdr?, hent]
+  have hfv : σ.rs.store.hasFV h = ent.hdr.fv := by simp [Store.hasFV, Store.hdrD, Store.hdr?, hent]
+  have hrange : rangeOf ((g.w.img.us.getD h 0#32).setWidth 64) = ent.hdr.lbr := hH.lbr
+  have hr16 : rangeOf ((g.w.img.us.getD h 0#32).setWidth 64) < 2 ^ 16 := Nat.mod_lt _ (by decide)
+  refine ⟨g.w.img.us.getD h 0#32,
+    (((B ↦₃₂* g.w.img.us.take h) ∗ ((B + BitVec.ofNat 64 (4 * h) + 4#64) ↦₃₂* g.w.img.us.drop (h + 1))) ∗
+      ((S + 72#64) ↦₆₄ BitVec.ofNat 64 g.w.img.top) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 g.w.img.limit) ∗ ((S + 88#64) ↦₆₄ BitVec.ofNat 64 (g.w.img.limit - 3)) ∗
+      ConLecheX86.Prove.Store.HotCellsApp2 S g.w.img.tapp ∗
+      ConLecheX86.Prove.Store.HotCellsLam2 S g.w.img.tlam ∗
+      ConLecheX86.Prove.Store.HotCellsPi2 S g.w.img.tpi) ∗
+      wT.cells S g.w.tv ∗ wEnvCells S B g.w.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) g.w.hs ∗
+      F2.Prove.View.WholeM.keptCellsW M S B g.w.kept ∗ RestW O M S B σ g, ?_, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  · rw [v_whole]
+    simp only [F2.Prove.View.WholeM.WholeCells, StoreCells2]
+    rw [X86WP.Heap.WordList.words32_cell B g.w.img.us h hlen]
+    ac_rfl
+  · intro h0
+    show closedH σ.rs.store h = some true
+    unfold closedH
+    rw [hlbr, ← hrange, h0]
+    simp [satLbr]
+  · intro h1 h2
+    show closedH σ.rs.store h = some false
+    unfold closedH
+    rw [hlbr, ← hrange]
+    have : rangeOf ((g.w.img.us.getD h 0#32).setWidth 64) < satLbr := by simp only [satLbr]; omega
+    simp only [this, ite_true, Option.some.injEq, beq_eq_false_iff_ne, ne_eq]
+    omega
+  · intro h3
+    exact hsat (by rw [hlbr, ← hrange, h3]; simp [satLbr])
+  · show σ.rs.store.hasFV h = true ↔ _
+    rw [hfv]
+    have e := hH.fv
+    simp only [ConLecheX86.Prove.Store.fld] at e
+    rw [← e]
+    simp [ConLecheX86.Prove.Store.hdrAt]
+  · intro hA
+    exact (RdOK.of_wr (hacc hA).1.2.1).sub (4 * h) 4
+      ((fun (x y : Nat) (hx : x < y) => (by omega : 4 * x + 4 ≤ 4 * y)) h g.w.img.us.length hlen)
+
+/-! ## Word 2 of a live name node -/
+
+theorem nflag_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (n : Handle)
+    (hI : StoreImgOK2 σ.rs.store g.w.img) (hn : ∃ v, σ.rs.store.node? n = some (.n v)) (hn32 : n < 2 ^ 32)
+    (hF : NFlagOK σ.wk n (ConLecheX86.Prove.Store.u64At g.w.img.us (n + 4)))
+    (hacc : AccW M.toLMap S B → F2.Prove.View.WholeM.WholeAcc M S B g.w) :
+    ∃ (w : BitVec 64) (F : SepProp), VW O M S B σ g = (((B + BitVec.ofNat 64 (4 * n + 16)) ↦₆₄ w) ∗ F) ∧
+      NFlagOK (fvW σ).wk n w ∧ (AccW M.toLMap S B → RdOK (B + BitVec.ofNat 64 (4 * n + 16)) 8) := by
+  obtain ⟨v, hv⟩ := hn
+  obtain ⟨ent, hent, hnode⟩ : ∃ ent, σ.rs.store.nodes[n]? = some ent ∧ ent.node = .n v := by
+    cases hm : σ.rs.store.nodes[n]? with
+    | none => simp [Store.node?, hm] at hv
+    | some ent => simp [Store.node?, hm] at hv; exact ⟨ent, rfl, hv⟩
+  obtain ⟨_, hsp⟩ := hI.wf2.span n ent hent
+  have hw6 : 6 ≤ ent.node.units := by
+    rw [hnode]; cases v <;> simp [Node.units, Node.small, Node.words]
+  have htl := hI.wf2.top_le
+  have hlen : n + 4 + 1 < g.w.img.us.length := by
+    rw [hI.arena.len]
+    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 6 ≤ b) => (by omega : a + 4 + 1 < d)) _ _ _ _ hsp htl hw6
+  have e4 : 4 * (n + 4) = 4 * n + 16 := (fun (x : Nat) => (by omega : 4 * (x + 4) = 4 * x + 16)) n
+  refine ⟨ConLecheX86.Prove.Store.u64At g.w.img.us (n + 4),
+    (((B ↦₃₂* g.w.img.us.take (n + 4)) ∗
+        ((B + BitVec.ofNat 64 (4 * n + 16) + 8#64) ↦₃₂* g.w.img.us.drop (n + 4 + 2))) ∗
+      ((S + 72#64) ↦₆₄ BitVec.ofNat 64 g.w.img.top) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 g.w.img.limit) ∗ ((S + 88#64) ↦₆₄ BitVec.ofNat 64 (g.w.img.limit - 3)) ∗
+      ConLecheX86.Prove.Store.HotCellsApp2 S g.w.img.tapp ∗
+      ConLecheX86.Prove.Store.HotCellsLam2 S g.w.img.tlam ∗
+      ConLecheX86.Prove.Store.HotCellsPi2 S g.w.img.tpi) ∗
+      wT.cells S g.w.tv ∗ wEnvCells S B g.w.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) g.w.hs ∗
+      F2.Prove.View.WholeM.keptCellsW M S B g.w.kept ∗ RestW O M S B σ g, ?_, hF, ?_⟩
+  · rw [v_whole]
+    simp only [F2.Prove.View.WholeM.WholeCells, StoreCells2]
+    rw [ConLecheX86.Prove.Store.WordsU.words32_pair B g.w.img.us (n + 4) hlen, e4]
+    ac_rfl
+  · intro hA
+    exact (RdOK.of_wr (hacc hA).1.2.1).sub (4 * n + 16) 8
+      ((fun (x y : Nat) (hx : x + 4 + 1 < y) => (by omega : 4 * x + 16 + 8 ≤ 4 * y)) n g.w.img.us.length hlen)
+
+/-! ## In the fields' own terms: from a memory that holds the view -/
+
+theorem pureW_of_sat (M : LMap) {S B : BitVec 64} {σ : St L2} {g : DG O}
+    (hm : ∃ (m : Mem 64) (R : SepProp), Satisfies (VW O M S B σ g ∗ R) m) : PureW O M S B σ g := by
+  obtain ⟨m, F, h⟩ := hm
+  have e : (VW O M S B σ g ∗ F) = ((⌜PureW O M S B σ g⌝ ∗ (F2.Prove.View.WholeM.WholeCells M S B g.w ∗
+      ConLecheX86.Prove.F7.KnotWords S g.lim g.phi false ∗ O.cells S B σ g.o)) ∗ F) := by
+    rw [v_whole]; simp only [RestW]; ac_rfl
+  rw [e] at h
+  exact sat_pure_ofW h
+
+/-- The view's pure part (`InvW M`) read off a memory that holds the view (`inv_ofW`), over the map. -/
+theorem invW_of_sat (M : LMap) {S B : BitVec 64} {σ : St L2} {g : DG O}
+    (hm : ∃ (m : Mem 64) (R : SepProp), Satisfies (VW O M S B σ g ∗ R) m) : InvW O M σ g := by
+  obtain ⟨m, R, h⟩ := hm
+  exact inv_ofW O M S B σ g m R h
+
+/-- Word 2 of every name node of the image carries its flag number, over the map (`WholeRep M`'s third
+conjunct is `wEnvOK`, `EnvOKW.flags`; the map enters only the fifth). -/
+theorem flags_of_rep {M : LMap} {σ : St L2} {x : ConLecheX86.F2.Prove.View.WholeImg}
+    (hR : F2.Prove.View.WholeM.WholeRep M L2 (fvW σ) x σ.rs) :
+    ∀ n v, σ.rs.store.node? n = some (.n v) → NFlagOK σ.wk n (ConLecheX86.Prove.Store.u64At x.img.us (n + 4)) :=
+  fun n v hv => ConLecheX86.F2.Prove.F7.EnvOKW.flags hR.2.2.1 n v hv
+
+theorem harea_W (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O)
+    (hm : ∃ (m : Mem 64) (R : SepProp), Satisfies (VW O M S B σ g ∗ R) m) :
+    ∃ (hs : List (BitVec 32)) (F : SepProp), VW O M S B σ g = (((S + 8192#64) ↦₃₂* hs) ∗ F) ∧
+      HOK (fvW σ).wk hs ∧ (AccW M.toLMap S B → RdOK (S + 8192#64) (4 * hs.length)) := by
+  have hI := invW_of_sat O M hm
+  exact harea_of O M S B σ g hI.1.2.2.2.1 hI.2
+
+theorem hdr_W (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
+    (hl : LiveW σ h ∧ (σ.rs.store.decodeE h).isSome = true)
+    (hm : ∃ (m : Mem 64) (R : SepProp), Satisfies (VW O M S B σ g ∗ R) m) :
+    ∃ (u : BitVec 32) (F : SepProp), VW O M S B σ g = (((B + BitVec.ofNat 64 (4 * h)) ↦₃₂ u) ∗ F) ∧
+      HdrOK (KW L2) (fun st h => (looseBVarInS st (2 ^ 32 - 1) h 0).getD true) σ.rs.store h (u.setWidth 64) ∧
+      (AccW M.toLMap S B → RdOK (B + BitVec.ofNat 64 (4 * h)) 4) := by
+  have hP := pureW_of_sat O M hm
+  have hI := hP.1.1
+  exact hdr_of O M S B σ g h hI hl.1 (satHlb_of hI.wf hl.2) hP.2.1
+
+theorem nflag_W (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (n : Handle)
+    (hl : LiveW σ n ∧ ∃ v, σ.rs.store.node? n = some (.n v))
+    (hm : ∃ (m : Mem 64) (R : SepProp), Satisfies (VW O M S B σ g ∗ R) m) :
+    ∃ (w : BitVec 64) (F : SepProp), VW O M S B σ g = (((B + BitVec.ofNat 64 (4 * n + 16)) ↦₆₄ w) ∗ F) ∧
+      NFlagOK (fvW σ).wk n w ∧ (AccW M.toLMap S B → RdOK (B + BitVec.ofNat 64 (4 * n + 16)) 8) := by
+  have hP := pureW_of_sat O M hm
+  obtain ⟨v, hv⟩ := hl.2
+  exact nflag_of O M S B σ g n hP.1.1 hl.2 hl.1.2 (flags_of_rep hP.1 n v hv) hP.2.1
+
+end ConLecheX86.F2.Prove.F9.Arms.WholeReadM

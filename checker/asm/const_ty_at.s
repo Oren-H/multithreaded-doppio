@@ -1,5 +1,4 @@
 # @function const_ty_at
-
 .text
 .globl const_ty_at
 .type const_ty_at, @function
@@ -27,7 +26,7 @@ const_ty_at:
     movq %r8, %rdx
 const_ty_at__n:
     movl 16(%rax), %ecx
-    callq inst_lparams
+    callq inst_lparams_x
     movl %eax, %ebp
     movl %ebx, %edi
     movl %eax, %esi

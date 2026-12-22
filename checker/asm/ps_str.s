@@ -1,5 +1,4 @@
 # @function ps_str
-
         .text
         .globl  ps_str
         .type   ps_str, @function
@@ -12,9 +11,9 @@ ps_str__fnext:
         addq    $1, %rdx
 ps_str__fast:
         movzbl  (%rdx), %eax
-        movzbl  (%r8,%rax), %ecx
-        testl   %ecx, %ecx
+        cmpb    $0, (%r8,%rax)
         je      ps_str__fnext
+        movzbl  (%r8,%rax), %ecx
         cmpl    $1, %ecx
         jne     ps_str__fother
         movq    %rdx, %rax
@@ -27,7 +26,7 @@ ps_str__fother:
         cmpl    $4, %ecx
         je      ps_str__utf8
         cmpl    $2, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         movq    1616(%r14), %r10
         xorl    %r9d, %r9d
         movl    $1, %r11d
@@ -69,7 +68,7 @@ ps_str__cother2:
         cmpl    $4, %ecx
         je      ps_str__utf8
         cmpl    $2, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
 ps_str__esc:
         movzbl  1(%rdx), %eax
         cmpl    $117, %eax
@@ -97,7 +96,7 @@ ps_str__esc:
         je      ps_str__estore
         movl    $9, %ecx
         cmpl    $116, %eax
-        jne     cl_exhausted
+        jne     cl_reject
 ps_str__estore:
         cmpq    2176(%r14), %r9
         jae     cl_exhausted
@@ -109,23 +108,23 @@ ps_str__u:
         movzbl  2(%rdx), %eax
         movzbl  256(%r8,%rax), %eax
         cmpl    $15, %eax
-        ja      cl_exhausted
+        ja      cl_reject
         movzbl  3(%rdx), %ecx
         movzbl  256(%r8,%rcx), %ecx
         cmpl    $15, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         shll    $4, %eax
         orl     %ecx, %eax
         movzbl  4(%rdx), %ecx
         movzbl  256(%r8,%rcx), %ecx
         cmpl    $15, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         shll    $4, %eax
         orl     %ecx, %eax
         movzbl  5(%rdx), %ecx
         movzbl  256(%r8,%rcx), %ecx
         cmpl    $15, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         shll    $4, %eax
         orl     %ecx, %eax
         cmpl    $55296, %eax
@@ -141,23 +140,23 @@ ps_str__u:
         movzbl  8(%rdx), %edi
         movzbl  256(%r8,%rdi), %edi
         cmpl    $15, %edi
-        ja      cl_exhausted
+        ja      cl_reject
         movzbl  9(%rdx), %ecx
         movzbl  256(%r8,%rcx), %ecx
         cmpl    $15, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         shll    $4, %edi
         orl     %ecx, %edi
         movzbl  10(%rdx), %ecx
         movzbl  256(%r8,%rcx), %ecx
         cmpl    $15, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         shll    $4, %edi
         orl     %ecx, %edi
         movzbl  11(%rdx), %ecx
         movzbl  256(%r8,%rcx), %ecx
         cmpl    $15, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         shll    $4, %edi
         orl     %ecx, %edi
         subl    $56320, %edi
@@ -322,18 +321,17 @@ ps_str__bad:
         cmpl    $1, %ecx
         je      cl_reject
         cmpl    $3, %ecx
-        je      cl_exhausted
+        je      cl_reject
         cmpl    $2, %ecx
         jne     ps_str__bnext
         cmpb    $32, 1(%rdx)
-        jb      cl_exhausted
+        jb      cl_reject
         addq    $1, %rdx
 ps_str__bnext:
         addq    $1, %rdx
         jmp     ps_str__bad
         .size   ps_str, .-ps_str
         .section .rodata
-
 ps_str__cls:
         .byte   3
         .byte   3

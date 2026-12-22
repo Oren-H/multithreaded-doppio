@@ -13,9 +13,9 @@ pa_proj:
         shrq    $32, %r8
         jne     cl_decline
         cmpq    1048(%r14), %rsi
-        jae     cl_exhausted
+        jae     cl_reject
         cmpq    %rax, %rcx
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1024(%r14), %r8
         movl    (%r8,%rsi,4), %edi
         movq    %rdx, %rsi

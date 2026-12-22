@@ -12,7 +12,7 @@ pa_decl:
         movq    %rdi, %rbx
         movq    16(%rbx), %rax
         cmpq    1048(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1024(%r14), %rcx
         movl    (%rcx,%rax,4), %r12d
         movq    24(%rbx), %rdi
@@ -21,7 +21,7 @@ pa_decl:
         movq    %rax, %r13
         movq    40(%rbx), %rax
         cmpq    1064(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rax,4), %ebp
         movq    0(%rbx), %rax
@@ -39,7 +39,7 @@ pa_decl:
 pa_decl__thm:
         movq    48(%rbx), %rax
         cmpq    1064(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rax,4), %edx
         shlq    $32, %rdx
@@ -55,7 +55,7 @@ pa_decl__def:
         jne     cl_decline
         movq    48(%rbx), %rax
         cmpq    1064(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rax,4), %edx
         shlq    $32, %rdx
@@ -82,7 +82,7 @@ pa_decl__opq:
         jne     cl_decline
         movq    48(%rbx), %rax
         cmpq    1064(%r14), %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %rcx
         movl    (%rcx,%rax,4), %edx
         shlq    $32, %rdx
@@ -96,12 +96,12 @@ pa_decl__quot:
         cmpq    $4, %rax
         je      pa_decl__q4
         cmpq    $3, %rax
-        jne     cl_exhausted
+        jne     cl_reject
         movzwl  (%rcx), %eax
         cmpl    $28265, %eax
-        jne     cl_exhausted
+        jne     cl_reject
         cmpb    $100, 2(%rcx)
-        jne     cl_exhausted
+        jne     cl_reject
         movl    $3, %eax
         jmp     pa_decl__q
 pa_decl__q4:
@@ -114,7 +114,7 @@ pa_decl__q4:
         je      pa_decl__q
         movl    $2, %eax
         cmpl    $1952868716, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
 pa_decl__q:
         shlq    $8, %rax
         orq     $5, %rax

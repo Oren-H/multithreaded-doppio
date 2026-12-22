@@ -1,5 +1,4 @@
 # @function ib_crec_make
-
 .text
 .globl ib_crec_make
 .type ib_crec_make, @function

@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""processor_test.py <Kraken checkout> <FORMS.tsv> [--cases N] [--seed S] [--jobs J] [--controls C] [--out FILE]
+"""processor_test.py <Kraken folder> <FORMS.tsv> [--cases N] [--seed S] [--jobs J] [--controls C] [--out FILE]
 
-Tests Kraken's meaning of every instruction form of FORMS.tsv against the processor this runs on.
+Tests the instruction semantics (Kraken) for every instruction form of FORMS.tsv against the processor this runs on.
 
-For each form it writes N small programs: registers and memory loaded with random values, the flags set by a
-compare of two random values, one instruction of the form with operands of the form's kinds, and a load of
-every memory operand back into a register. Each program runs twice, on the processor and in Kraken's semantics
-(Kraken's own harness: Kraken/X64/Test/asm_tests.py and its runner krakenrunner_x64), and the two final states
-are compared: the 16 general registers and the flags the instruction does not leave undefined.
+For each form it writes N small programs: registers and memory loaded with random values, the flags set by a compare of
+two random values, one instruction of the form with operands of the form's kinds, and a load of every memory operand back
+into a register. Each program runs on the processor, as a child process that makes no system call but `write` and `exit`;
+and the semantics is evaluated on the same program (Kraken's own test harness, Kraken/X64/Test/asm_tests.py). The two
+final states are compared: the 16 general registers and every flag that the instruction does not leave undefined.
 
-A control follows: C programs run on the processor as written and in Kraken with one planted change (another
-value in a register, or the carry flag set instead of cleared); each has to be reported as a difference.
+A control follows: C programs run on the processor as written, and the semantics is evaluated with one planted change
+(another value in a register, or the carry flag set instead of cleared); each has to be reported as a difference.
 
-Needs: Linux on x86-64, GNU as and ld, Python 3.12 or later (Kraken's harness), and Kraken's runner built: from
-the top of this repository `lake build @Kraken/krakenrunner_x64`, then `.lake/packages/Kraken` is the checkout.
+Needs Linux on x86-64, GNU as and ld, Python 3.12 or later. checker/forms/test.sh builds what is needed and calls this.
+The programs go into one temporary folder, which is made and discarded by this run (TMPDIR says where).
 Exit 0 when every case agrees and every control is reported; 1 otherwise.
-What it does not test: memory but through loads back, `rip`-relative operands, `bsr` with a source of zero,
-a division that faults.
+What it does not test: memory but through loads back, operands relative to the instruction pointer, `bsr` with a source of
+zero, a division that faults, and `syscall`, which has no meaning in the instruction semantics.
 """
 import argparse
 import concurrent.futures
@@ -63,7 +63,9 @@ def imm(rng: random.Random, bits: int) -> int:
     return rng.randint(lo, hi)
 
 
-def undefined_flags(mn: str) -> list:
+def undefined_flags(mn: str, kinds: str = "") -> list:
+    if mn[:3] in ("shl", "shr") and "," not in kinds:
+        return ["af"]                                  # a shift by one: the overflow flag is defined
     for root, flags in (("and", ["af"]), ("or", ["af"]), ("xor", ["af"]), ("test", ["af"]),
                         ("shl", ["of", "af"]), ("shr", ["of", "af"]),
                         ("imul", ["sf", "zf", "af", "pf"]), ("mul", ["sf", "zf", "af", "pf"]),
@@ -209,7 +211,7 @@ def make_case(mn: str, kinds: str, rng: random.Random) -> str:
         ops = [operand(c, mn, k) for k in ks]
         body = [f"{mn} {', '.join(ops)}" if ops else mn]
     c.load("r13", val64(rng))                  # a witness the instruction does not touch
-    flags = undefined_flags(mn)
+    flags = undefined_flags(mn, kinds)
     first = "# Undefined flags: " + ", ".join(flags) if flags else "# no undefined flag"
     return "\n".join([first] + head + c.setup + body + c.after) + "\n"
 
@@ -249,7 +251,7 @@ def main() -> int:
     forms = []
     for line in args.forms.read_text().splitlines()[1:]:
         f = line.split("\t")
-        if len(f) >= 2:
+        if len(f) >= 2 and f[0] != "syscall":           # a system call has no meaning in the instruction semantics
             forms.append((f[0], f[1]))
     rng = random.Random(args.seed)
     jobs = []

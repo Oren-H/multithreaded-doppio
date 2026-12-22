@@ -1,5 +1,4 @@
 # @function ib_class_fields_agree ib_class_nodes_agree
-
 .text
 .globl ib_class_fields_agree
 .type ib_class_fields_agree, @function

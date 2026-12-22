@@ -1,5 +1,4 @@
 # @function ib_class_rules_ok ib_class_rules_of ib_class_rule_check
-
 .text
 .globl ib_class_rules_ok
 .type ib_class_rules_ok, @function

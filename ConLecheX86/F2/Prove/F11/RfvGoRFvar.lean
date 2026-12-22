@@ -1,0 +1,181 @@
+import ConLecheX86.F2.Prove.F11.RfvGoREntry
+import ConLecheX86.F2.Prove.Env.Base
+import ConLecheX86.F2.Prove.Env.Contracts
+import ConLecheX86.F2.Prove.Env.Step
+import ConLecheX86.F2.Prove.Env.View
+import ConLecheX86.F2.Prove.F11.ReplacePure
+import ConLecheX86.F2.Prove.F11.RfvCode
+import ConLecheX86.F2.Prove.F11.RfvGoCuts
+import ConLecheX86.F2.Prove.F11.Tier
+import ConLecheX86.F2.Prove.F11.View
+import ConLecheX86.F2.Prove.F11.WalkArena
+import ConLecheX86.F2.Prove.F7.KCall
+import ConLecheX86.F2.Prove.F7.KOut
+import ConLecheX86.F2.Prove.F7.Knot
+import ConLecheX86.F2.Prove.F9.PinsB.Iface
+import ConLecheX86.F2.Prove.F9.PinsC.Iface
+import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.F2.Prove.Store.BvarView
+import ConLecheX86.F2.Prove.Store.GenMakers2
+import ConLecheX86.F2.Prove.Store.GenMakersVC
+import ConLecheX86.F2.Prove.Store.GenView
+import ConLecheX86.F2.Prove.Store.MakerC
+import ConLecheX86.F2.Prove.Store.MakersVC
+import ConLecheX86.F2.Prove.Store.MkApp2
+import ConLecheX86.F2.Prove.Store.MkApp2Code
+import ConLecheX86.F2.Store.StoreLemmas2
+import ConLecheX86.F2.Store.Tables2
+import ConLecheX86.F2.Store.Views2
+import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Prove.Walk.LiftModel
+import ConLecheX86.F2.Prove.Walk.Wrap
+import ConLecheX86.F2.Prove.F9.PinListPass2Spec
+import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64.Parser
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
+open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store
+  ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
+
+namespace ConLecheX86.F2.Prove.F11.Rfv.GoM
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rfv ConLecheX86.Prove.F11.Rfv.GoM
+
+open ConLecheX86.Prove.F11.Replace ConLecheX86.F2.Prove.F11.RfvCode
+open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.Rfv
+
+/-- The index of an `fvar` node, unit `h + 2` (`movl 8(%r15,%rdi,4), %edi`): the low half of the
+field `u64At us (h + 2) = pack i ty`. -/
+private theorem fv_lo {us : List (BitVec 32)} {r : BitVec 64} {h i ty : Nat} (hr : r.toNat = h)
+    (hf : u64At us (h + 2) = pack i ty) (hi : i < 2 ^ 32) (hty : ty < 2 ^ 32) :
+    (BitVec.setWidth 64 (us.getD (r.toNat + 2) 0#32)).toNat = i := by
+  have hn := congrArg BitVec.toNat hf
+  have h0 := (us.getD (h + 2) 0).isLt
+  simp only [u64At, pack] at hn
+  rw [BitVec.toNat_append_eq_mul_add, BitVec.toNat_ofNat] at hn
+  have : i + ty * 2 ^ 32 < 2 ^ 64 := by omega
+  rw [Nat.mod_eq_of_lt this] at hn
+  rw [hr, BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl]
+  omega
+
+variable [XHost]
+
+set_option maxHeartbeats 4000000 in
+theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (V : Tables2) (dm dd : Nat) (hb : RBelow V dm dd)
+    (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData) (i ty : Nat) :
+    (ConLecheX86.F2.Prove.F11.Rfv.GoM.cuts V dm dd x R ra t).Region ((goC V dm dd).Outcome dd x R ra t) (.fvar i ty) := by
+  xenter hk
+  obtain ⟨⟨hsp, hdi, hsaved, hdf, hkept, hE, hge⟩, hv⟩ := hpre
+  obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
+  have hroom := hE.room hge
+  have hl48 := hE.lim48
+  have hd64 := hE.dd64
+  have h48 : 48 + dm ≤ dd := by omega
+  have hfo : u64At x.img.us (hOf t + 2) = pack i ty := ConLecheX86.F2.Prove.F11.viewE_fields hE.iok.arena hv
+  have hn := node_of_viewE hv
+  have hi32 : i < 2 ^ 32 := by
+    obtain ⟨ent, he, hent⟩ := entry_of_viewE hv
+    have hf := hE.iok.wf.fits _ ent he
+    rw [hent] at hf
+    simpa [Node.fits] using hf
+  have hh32 : t.regs.rdi.toBitVec.toNat < 2 ^ 32 := hE.h32
+  have hty : ty < 2 ^ 32 := by
+    have h1 : ty + 3 ≤ t.regs.rdi.toBitVec.toNat := (echildF hE.iok.wf hv).2
+    omega
+  have hrdi : s.regs.rdi.toBitVec.toNat = hOf t := by rw [hdi]
+  have hlo := fv_lo hrdi hfo hi32 hty
+  have hrdi' : s.regs.rdi.toBitVec.toNat = t.regs.rdi.toBitVec.toNat := hrdi
+  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by
+    have := (MkApp.kid_facts2 hE.iok hE.hdec).2.1; simp only [hOf] at this; omega
+  obtain ⟨hwS, hwB, -, -, -⟩ := id hE.sacc
+  rw [← h14] at hwS
+  rw [← h15] at hwB
+  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 16) (by omega)
+  rw [← hsp] at hrs hws
+  simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+  rw [split16 _ (by omega) hd64, ← hsp, ← h14, ← h15, ← hbx]
+  xnormt
+  as_aux_lemma =>
+    xrun hk
+    xcallHe ((hb (dd - 16) (by omega)).2.1) with x (frame := F1)
+    case F1 =>
+      exact ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
+    case hd => omega
+    case hmem =>
+      simp only [fvAtC, RCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, WalkCells, StoreCells2,
+        HotCells]
+      xnormt
+      xent
+    case hal => have := hE.al; rw [hsp]; bv_omega
+    case hdf => exact hdf
+    case hargs =>
+      simp only [fvAtC, REntry, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      refine ⟨⟨hE.iok, hE.vok, hE.fok, by rw [h12]; exact hE.lvl, by rw [h12]; exact hE.r12, hE.wlen, hE.wnw,
+        hE.memo, hE.stamps, hE.lim48, ?_⟩, by rw [hlo]; exact hi32⟩
+      intro _
+      have : (s.regs.rsp.toBitVec - 8#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [hsp]; bv_omega
+      omega
+    case hacc =>
+      simp only [fvAtC, RAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      rw [h14, h15]
+      exact ⟨hE.sacc, hE.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
+    case hstk =>
+      show StackAt (dd - 16) (s.regs.rsp.toBitVec - 8#64 - 8#64)
+      exact stack_kid hE.stk (j := 16) (by omega) hd64 (by rw [hsp]; bv_omega)
+    case hend =>
+      intro ra' a' s' hends hm'
+      exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
+    case hret =>
+      intro s' _
+      refine wpS_openE fun o => wpS_openE fun st1 => wpS_openE fun img1 => wpS_openE fun vi1 =>
+        wpS_openE fun ws1 => wpS_pure fun hφ => ?_
+      simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64] at hφ
+      obtain ⟨hrun, hrax, hok1, hvok1, hvacc1, hgr1, hlen1, hmemo1, hst1, hlive1⟩ := hφ
+      rw [hlo, h12] at hrun
+      rw [h14] at hvacc1
+      have hg1 := ConLecheX86.F2.Prove.F11.Replace.fvAt_grows hE.iok.wf2 (hE.fok_at (Ext.refl _)) hrun
+      have hG : ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x t.regs.r14.toBitVec ⟨st1, img1, vi1, ws1⟩ :=
+        ⟨hok1, hvok1, hvacc1, hgr1, hg1.2.1, hlen1, hmemo1, hst1, hlive1⟩
+      have hmodel := ConLecheX86.F2.Prove.F11.Replace.rfv_fvar (f := fOf x t) hv
+      rw [hrun] at hmodel
+      simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64, RCells, WalkCells, StoreCells2,
+        HotCells]
+      xrun hk
+      ·
+        rename_i hnz
+        cases o with
+        | none =>
+          simp only [optH] at hrax
+          have : BitVec.setWidth 32 s'.regs.rax.toBitVec = 0#32 := by
+            apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, hrax]; rfl
+          rw [this] at hnz; exact absurd hnz (by decide)
+        | some r =>
+          simp only [optH] at hrax
+          xend
+          refine go_ret' ⟨st1, img1, vi1, ws1⟩ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl
+            ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) (by rw [hrax]; exact hmodel) hG ?_
+          rw [split16 _ (by omega) hd64]
+          simp only [GCells, RCells, StoreCells2, HotCells, WalkCells]
+          rw [← hsp, ← h14, ← h15, ← hbx]
+          xsep hm
+      ·
+        rename_i hz
+        cases o with
+        | some r =>
+          simp only [optH] at hrax
+          have hb1 := dec_bounds hok1 (hg1.2.2 r rfl)
+          have : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = r := by
+            simp only [BitVec.toNat_setWidth, hrax]; omega
+          rw [hz] at this; simp at this; omega
+        | none =>
+          xend
+          refine go_ret' ⟨st1, img1, vi1, ws1⟩ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl
+            ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) ?_ hG ?_
+          · show ConLecheX86.F2.Prove.F11.Replace.rfv _ _ _ = some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, st1)
+            rw [zext_rdi (by omega), hrdi]; exact hmodel
+          · rw [split16 _ (by omega) hd64]
+            simp only [GCells, RCells, StoreCells2, HotCells, WalkCells]
+            rw [← hsp, ← h14, ← h15, ← hbx]
+            xsep hm
+
+end ConLecheX86.F2.Prove.F11.Rfv.GoM

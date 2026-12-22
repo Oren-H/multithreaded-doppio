@@ -1,5 +1,4 @@
 # @function pin_eqe pin_eql pin_eqll
-
         .text
         .globl  pin_eqe
         .type   pin_eqe, @function
@@ -124,7 +123,6 @@ pin_eql__two:
 pin_eql__pop:
         addq    $24, %rsp
         retq
-
 pin_eql__param:
         movl    8(%r15,%rdi,4), %edi
         movl    8(%r15,%rsi,4), %esi

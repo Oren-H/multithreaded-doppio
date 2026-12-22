@@ -1,5 +1,4 @@
 # @function kr_fresh
-
 .text
 .globl kr_fresh
 .type kr_fresh, @function

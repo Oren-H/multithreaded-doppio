@@ -1,5 +1,4 @@
 # @function leqv_put
-
 .text
 .globl leqv_put
 .type leqv_put, @function

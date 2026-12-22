@@ -1,5 +1,4 @@
 # @function decl_step
-
 .text
 .globl decl_step
 .type decl_step, @function
@@ -9,11 +8,7 @@ decl_step:
     subq $8, %rsp
     movl %edi, %ebx
     movq 1256(%r14), %r12
-    callq b3_and_pin_ok
-    testl %eax, %eax
-    je cl_reject
-    movl %ebx, %edi
-    callq decl_kind
+    callq decl_gate
     movl %ebx, %edi
     callq basis_names_ok
     testl %eax, %eax

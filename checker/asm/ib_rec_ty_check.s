@@ -1,5 +1,4 @@
 # @function ib_rec_ty_check ib_stream_pre
-
 .text
 .globl ib_stream_pre
 .type ib_stream_pre, @function
@@ -29,12 +28,11 @@ ib_stream_pre:
     popq %rbx
     retq
 ib_stream_pre__unres:
-    movl 8288(%r14), %edi
-    movq %rbp, %rsi
-    callq ib_mentions_const
-    testl %eax, %eax
-    jne cl_decline
-    jmp cl_reject
+    movq %rbp, %rdi
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp unres_class
 .size ib_stream_pre, .-ib_stream_pre
 
 .globl ib_rec_ty_check

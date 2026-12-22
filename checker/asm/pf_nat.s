@@ -1,5 +1,4 @@
 # @function pf_nat
-
         .text
         .globl  pf_nat
         .type   pf_nat, @function
@@ -38,7 +37,7 @@ pf_nat:
         retq
 pf_nat__zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         retq
@@ -46,17 +45,17 @@ pf_nat__nodigit:
         cmpb    $29, %al
         jne     pf_nat__none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         retq
 pf_nat__long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx

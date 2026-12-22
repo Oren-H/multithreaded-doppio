@@ -1,5 +1,4 @@
 # @function st_gen_var
-
 .text
 .globl st_gen_var
 .type st_gen_var, @function
@@ -10,13 +9,18 @@ st_gen_var:
     movabsq $11400714819323198485, %r10
     movzbl 0(%r9,%rsi,8), %eax
     imulq %r10, %rax
-    leaq 1(%rsi), %rcx
+    xorq 8(%r9,%rsi,8), %rax
+    imulq %r10, %rax
+    leaq 2(%rsi), %rcx
+    cmpq %rdi, %rcx
+    jae st_gen_var__hashed
 st_gen_var__hash:
     xorq (%r9,%rcx,8), %rax
     imulq %r10, %rax
     addq $1, %rcx
     cmpq %rdi, %rcx
     jb st_gen_var__hash
+st_gen_var__hashed:
     movq %rax, %r10
     shrq $32, %r10
     orl $-2147483648, %r10d
@@ -43,7 +47,12 @@ st_gen_var__tag:
     cmpb %cl, 0(%r15,%r11,4)
     jne st_gen_var__next
     leaq (%r15,%r11,4), %r11
-    leaq 1(%rsi), %rcx
+    movq 8(%r11,%rsi,8), %rdx
+    cmpq %rdx, 8(%r9,%rsi,8)
+    jne st_gen_var__next
+    leaq 2(%rsi), %rcx
+    cmpq %rdi, %rcx
+    jae st_gen_var__hit
 st_gen_var__cmp:
     movq (%r11,%rcx,8), %rdx
     cmpq %rdx, (%r9,%rcx,8)
@@ -51,6 +60,7 @@ st_gen_var__cmp:
     addq $1, %rcx
     cmpq %rdi, %rcx
     jb st_gen_var__cmp
+st_gen_var__hit:
     movl 4(%r8,%rax), %eax
     retq
 st_gen_var__miss:

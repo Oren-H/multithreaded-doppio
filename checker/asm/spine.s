@@ -1,5 +1,4 @@
 # @function spine_len spine_fill
-
 .text
 .globl spine_len
 .type spine_len, @function

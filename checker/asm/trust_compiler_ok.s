@@ -1,5 +1,4 @@
 # @function trust_compiler_ok
-
         .text
         .globl  trust_compiler_ok
         .type   trust_compiler_ok, @function

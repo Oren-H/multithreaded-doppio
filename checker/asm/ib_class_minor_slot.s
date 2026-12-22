@@ -1,5 +1,4 @@
 # @function ib_class_minor_slot
-
 .text
 .globl ib_class_minor_slot
 .type ib_class_minor_slot, @function

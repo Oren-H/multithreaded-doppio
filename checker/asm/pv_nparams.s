@@ -1,5 +1,4 @@
 # @function pv_nparams
-
         .text
         .globl  pv_nparams
         .type   pv_nparams, @function

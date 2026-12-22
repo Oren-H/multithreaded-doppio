@@ -1,5 +1,4 @@
 # @function pv_names_eq
-
         .text
         .globl  pv_names_eq
         .type   pv_names_eq, @function

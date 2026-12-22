@@ -10,11 +10,11 @@ pa_let:
         cmpq    1072(%r14), %rdi
         jae     cl_decline
         cmpq    %rax, %rdx
-        jae     cl_exhausted
+        jae     cl_reject
         cmpq    %rax, %rcx
-        jae     cl_exhausted
+        jae     cl_reject
         cmpq    %rax, %r8
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1040(%r14), %r9
         movl    (%r9,%rdx,4), %edi
         movl    (%r9,%rcx,4), %esi

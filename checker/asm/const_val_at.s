@@ -1,5 +1,4 @@
 # @function const_val_at
-
 .text
 .globl const_val_at
 .type const_val_at, @function
@@ -29,7 +28,7 @@ const_val_at:
     movq %r8, %rdx
 const_val_at__n:
     movl 20(%rax), %ecx
-    callq inst_lparams
+    callq inst_lparams_x
     movl %eax, %ebp
     movl %ebx, %edi
     movl %eax, %esi

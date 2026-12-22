@@ -1,5 +1,4 @@
 # @function env_find
-
 .text
 .globl env_find
 .type env_find, @function

@@ -1,5 +1,4 @@
 # @function stuck_irrel
-
 .text
 .globl stuck_irrel
 .type stuck_irrel, @function

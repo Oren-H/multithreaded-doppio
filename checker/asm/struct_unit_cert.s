@@ -1,5 +1,4 @@
 # @function struct_unit_cert
-
 .text
 .globl struct_unit_cert
 .type struct_unit_cert, @function

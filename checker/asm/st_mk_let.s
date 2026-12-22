@@ -1,5 +1,4 @@
 # @function st_mk_let
-
 .text
 .globl st_mk_let
 .type st_mk_let, @function

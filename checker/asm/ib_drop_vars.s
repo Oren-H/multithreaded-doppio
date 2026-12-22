@@ -1,5 +1,4 @@
 # @function ib_drop_vars
-
 .text
 .globl ib_drop_vars
 .type ib_drop_vars, @function
@@ -18,7 +17,7 @@ ib_drop_vars__loop:
     movl %ebp, %edi
     movl %eax, %esi
     xorl %edx, %edx
-    callq inst1
+    callq inst1_m
     movl %eax, %ebp
     subq $1, %rbx
     jmp ib_drop_vars__loop

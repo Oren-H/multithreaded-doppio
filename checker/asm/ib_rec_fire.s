@@ -1,5 +1,4 @@
 # @function ib_rec_fire
-
 .text
 .globl ib_rec_fire
 .type ib_rec_fire, @function

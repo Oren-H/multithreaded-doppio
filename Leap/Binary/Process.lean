@@ -16,16 +16,15 @@ other. A whole process also enters the operating system. This file adds that ste
   the vector registers hold anything afterwards; every other register and the direction flag are kept. A
   `syscall` with another number in `rax`, or with arguments the contract does not name, has no next state here,
   and neither has `exit_group`.
-* `procStep secs image fs`: one step of the process. The machine fetches the instruction at `pc` from the code
+* `procStep secs image`: one step of the process. The machine fetches the instruction at `pc` from the code
   sections `secs` (`Fetch`); a `syscall` is `sysCall`; any other instruction runs as Kraken's semantics runs what
-  the decoder gave (`run`) and leaves the open file alone. No access is checked against a page's permissions.
+  the decoder gave (`run`) and leaves the record of the input alone. No access is checked against a page's
+  permissions.
 * `Exits secs p status`: the process is at a `syscall` with the number of `exit_group` in `rax` and `status` in
   `rdi`: it is about to end with that exit status.
 
 `image` is the set of the addresses of the binary's own loaded sections; the contract of `mmap` says that no
-fresh page holds one of them. `fs` is the file system: `fs path b` says that the file named `path` holds the bytes
-`b`; the contract of `openat` says that the bytes of the open file are bytes the file system gives the name the
-call was handed.
+fresh page holds one of them.
 -/
 
 @[expose] public section
@@ -38,7 +37,7 @@ open ConLecheX86.Start (Proc OsCall kernel)
 /-- **The number of a system call** in Linux on x86-64. -/
 def sysNumber : OsCall → Nat
   | .openat => 257
-  | .fstat => 5
+  | .read => 0
   | .mmap => 9
   | .madvise => 28
   | .write => 1
@@ -54,20 +53,18 @@ def afterCall (t : MachineData) (res : BitVec 64) (mem : DataMem) (rcx r11 : UIn
 
 /-- **The instruction `syscall`**: `rax` holds the number of one of the six calls, and for every outcome of the
 kernel's part the process goes on at the next instruction. -/
-def sysCall (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (p : Proc) (next : Int64)
-    (post : Proc → Prop) : Prop :=
+def sysCall (image : Nat → Prop) (p : Proc) (next : Int64) (post : Proc → Prop) : Prop :=
   ∃ c : OsCall, p.m.data.regs.rax.toNat = sysNumber c ∧
-    kernel image fs c p.m.data p.file fun res mem file =>
+    kernel image c p.m.data p.input fun res mem input =>
       ∀ (rcx r11 : UInt64) (fl : StatusFlags) (z : RegZmms),
-        post ⟨⟨afterCall p.m.data res mem rcx r11 fl z, next⟩, file⟩
+        post ⟨⟨afterCall p.m.data res mem rcx r11 fl z, next⟩, input⟩
 
 /-- **One step of the process that runs the bytes of `secs`.** -/
-def procStep (secs : List Section) (image : Nat → Prop) (fs : List UInt8 → ByteArray → Prop) (p : Proc)
-    (post : Proc → Prop) : Prop :=
+def procStep (secs : List Section) (image : Nat → Prop) (p : Proc) (post : Proc → Prop) : Prop :=
   ∃ d next, Fetch secs p.m.pc d next ∧
     match d with
-    | .syscall => sysCall image fs p next post
-    | d => Kraken.Effects.All (fun m => post ⟨m, p.file⟩) (run d p.m next)
+    | .syscall => sysCall image p next post
+    | d => Kraken.Effects.All (fun m => post ⟨m, p.input⟩) (run d p.m next)
 
 /-- **The process is about to exit with the status `status`**: it is at a `syscall`, `rax` holds the number of
 `exit_group` and `rdi` holds `status`. -/

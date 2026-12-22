@@ -1,5 +1,4 @@
 # @function iota_index_ok
-
 .text
 .globl iota_index_ok
 .type iota_index_ok, @function

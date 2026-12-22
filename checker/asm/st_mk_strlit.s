@@ -1,5 +1,4 @@
 # @function st_mk_strlit
-
 .text
 .globl st_mk_strlit
 .type st_mk_strlit, @function

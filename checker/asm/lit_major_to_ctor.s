@@ -1,5 +1,4 @@
 # @function lit_major_to_ctor
-
 .text
 .globl lit_major_to_ctor
 .type lit_major_to_ctor, @function
@@ -8,15 +7,8 @@ lit_major_to_ctor:
     jb cl_exhausted
     movl %edi, %eax
     movzbl 0(%r15,%rax,4), %ecx
-    cmpl $10, %ecx
-    je lit_major_to_ctor__str
     cmpl $9, %ecx
     je lit_major_to_ctor__nat
-    retq
-lit_major_to_ctor__str:
-    subq $8, %rsp
-    callq proj_lit_to_ctor
-    addq $8, %rsp
     retq
 lit_major_to_ctor__nat:
     pushq %rbx

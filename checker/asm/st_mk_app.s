@@ -1,13 +1,10 @@
 # @function st_mk_app st_mk_app_swk
-
 .text
 .globl st_mk_app
 .type st_mk_app, @function
-
 st_mk_app:
-    movq %rsi, %r9
-    shlq $32, %r9
-    orq %rdi, %r9
+    shlq $32, %rsi
+    leaq (%rsi,%rdi), %r9
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -31,6 +28,7 @@ st_mk_app__hit:
     retq
 st_mk_app__miss:
     movl 0(%r15,%rdi,4), %edi
+    shrq $32, %rsi
     movl 0(%r15,%rsi,4), %r10d
     movl %edi, %ecx
     orl %r10d, %ecx
@@ -45,15 +43,12 @@ st_mk_app__miss:
     cmovbl 2360(%r14), %edi
     leal 5(%rcx,%rdi), %ecx
     movw %cx, %r11w
-    movq 152(%r14), %rcx
-    cmpq 160(%r14), %rcx
-    jae cl_exhausted
+    subq $1, 152(%r14)
+    jb cl_exhausted
     movq 72(%r14), %rax
-    leaq 3(%rax), %r10
-    cmpq 80(%r14), %r10
+    cmpq 88(%r14), %rax
     ja cl_exhausted
-    addq $1, 152(%r14)
-    movq %r10, 72(%r14)
+    addq $3, 72(%r14)
     movl %eax, (%r8,%rdx,4)
     movl %r11d, 0(%r15,%rax,4)
     movq %r9, 4(%r15,%rax,4)
@@ -74,6 +69,9 @@ st_mk_app_swk__pe:
     testl %eax, %eax
     jne st_mk_app_swk__step
 st_mk_app_swk__miss:
+    movl %r9d, %esi
+    movq %r9, %rdi
+    shrq $32, %rdi
     movl 0(%r15,%rsi,4), %esi
     movl 0(%r15,%rdi,4), %r10d
     movl %esi, %ecx
@@ -89,15 +87,12 @@ st_mk_app_swk__miss:
     cmovbl 2360(%r14), %esi
     leal 5(%rcx,%rsi), %ecx
     movw %cx, %r11w
-    movq 152(%r14), %rcx
-    cmpq 160(%r14), %rcx
-    jae cl_exhausted
+    subq $1, 152(%r14)
+    jb cl_exhausted
     movq 72(%r14), %rax
-    leaq 3(%rax), %r10
-    cmpq 80(%r14), %r10
+    cmpq 88(%r14), %rax
     ja cl_exhausted
-    addq $1, 152(%r14)
-    movq %r10, 72(%r14)
+    addq $3, 72(%r14)
     movl %eax, (%r8,%rdx,4)
     movl %r11d, 0(%r15,%rax,4)
     movq %r9, 4(%r15,%rax,4)

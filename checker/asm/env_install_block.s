@@ -1,5 +1,4 @@
 # @function env_install_block
-
 .text
 .globl env_install_block
 .type env_install_block, @function

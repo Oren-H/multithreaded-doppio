@@ -1,5 +1,4 @@
 # @function cl_exhausted
-
 .text
 .globl cl_exhausted
 .type cl_exhausted, @function

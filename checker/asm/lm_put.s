@@ -1,5 +1,4 @@
 # @function lm_put
-
 .text
 .globl lm_put
 .type lm_put, @function

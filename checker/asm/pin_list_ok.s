@@ -1,5 +1,4 @@
 # @function pin_list_ok pin_link_ok blk_member
-
         .text
         .globl  pin_list_ok
         .type   pin_list_ok, @function
@@ -28,7 +27,6 @@ pin_list_ok:
         leaq    8(%rdi), %rbx
         movq    %rsi, %r12
         xorl    %ebp, %ebp
-
 pin_list_ok__m:
         cmpq    40(%rsp), %rbp
         je      pin_list_ok__links
@@ -136,7 +134,6 @@ pin_list_ok__next:
         addq    $128, %r12
         addq    $1, %rbp
         jmp     pin_list_ok__m
-
 pin_list_ok__links:
         cmpq    $0, 40(%rsp)
         je      pin_list_ok__yes

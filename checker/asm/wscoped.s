@@ -1,5 +1,4 @@
 # @function wscoped wscoped_go
-
 .text
 .globl wscoped
 .type wscoped, @function
@@ -36,24 +35,19 @@ wscoped_go__loop:
     je wscoped_go__fvar
     cmpb $11, %al
     je wscoped_go__proj
-    movabsq $-9223372036854775808, %rdx
-    orq %rdi, %rdx
     movabsq $11400714819323198485, %rcx
-    imulq %rdx, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq 928(%r14), %rcx
-    addq $3145728, %rcx
-    cmpq %rdx, 0(%rcx)
+    imulq %rdi, %rcx
+    shrq $40, %rcx
+    andq $-8, %rcx
+    leaq 37748736(%r14,%rcx), %rcx
+    movq 0(%rcx), %rdx
+    cmpl %edi, %edx
     jne wscoped_go__miss
-    movl 532(%r14), %r9d
-    cmpl %r9d, 8(%rcx)
-    jne wscoped_go__miss
-    movl 12(%rcx), %r9d
-    cmpq %rsi, %r9
+    shrq $32, %rdx
+    cmpq %rsi, %rdx
     jbe wscoped_go__true
 wscoped_go__miss:
-    pushq %rdx
+    pushq %rdi
     pushq %rcx
     pushq %rbx
     pushq %rbp
@@ -95,10 +89,9 @@ wscoped_go__out1:
     movq %r8, %r9
     shrq $32, %r9
     jne wscoped_go__true
-    movq %rdx, 0(%rcx)
-    movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
-    movl %r8d, 12(%rcx)
+    shlq $32, %r8
+    orq %rdx, %r8
+    movq %r8, 0(%rcx)
 wscoped_go__true:
     movl $1, %eax
     retq

@@ -1,68 +1,57 @@
 # @function st_mk_pi
-
 .text
 .globl st_mk_pi
 .type st_mk_pi, @function
 st_mk_pi:
-    movq %rsi, %rdx
-    shlq $32, %rdx
-    orq %rdi, %rdx
+    shlq $32, %rsi
+    leaq (%rsi,%rdi), %r9
     movabsq $11400714819323198485, %rax
-    imulq %rdx, %rax
-    movzbl 272(%r14), %ecx
-    shrq %cl, %rax
-    andq $-4, %rax
+    imulq %r9, %rax
+    mulq 2352(%r14)
     movq 256(%r14), %r8
 st_mk_pi__probe:
-    movl (%r8,%rax), %ecx
-    testl %ecx, %ecx
+    movl (%r8,%rdx,4), %eax
+    testl %eax, %eax
     je st_mk_pi__miss
-    cmpq %rdx, 4(%r15,%rcx,4)
+    cmpq %r9, 4(%r15,%rax,4)
     je st_mk_pi__hit
 st_mk_pi__pn:
-    addq $4, %rax
-    andq 264(%r14), %rax
-    movl (%r8,%rax), %ecx
-    testl %ecx, %ecx
+    addq $1, %rdx
+    andq 2344(%r14), %rdx
+    movl (%r8,%rdx,4), %eax
+    testl %eax, %eax
     je st_mk_pi__miss
-    cmpq %rdx, 4(%r15,%rcx,4)
+    cmpq %r9, 4(%r15,%rax,4)
     jne st_mk_pi__pn
 st_mk_pi__hit:
-    movl %ecx, %eax
     retq
 st_mk_pi__miss:
-    movl 0(%r15,%rdi,4), %r9d
+    movl 0(%r15,%rdi,4), %edi
+    shrq $32, %rsi
     movl 0(%r15,%rsi,4), %r10d
-    movl %r9d, %ecx
+    movl %edi, %ecx
     orl %r10d, %ecx
     andl $3840, %ecx
-    movl %r10d, %r11d
-    subl $65536, %r11d
-    cmovbl %r10d, %r11d
-    cmpl $4294901760, %r10d
+    leal -65536(%r10), %r11d
+    cmpl $4294836224, %r11d
     cmovael %r10d, %r11d
-    cmpl %r9d, %r11d
-    cmovbl %r9d, %r11d
-    cmpw %r10w, %r9w
-    cmovbl %r10d, %r9d
-    andl $61440, %r9d
-    addw $4096, %r9w
-    cmovbl 2360(%r14), %r9d
-    leal 7(%rcx,%r9), %ecx
+    cmpl %edi, %r11d
+    cmovbl %edi, %r11d
+    cmpw %r10w, %di
+    cmovbl %r10d, %edi
+    andl $61440, %edi
+    addw $4096, %di
+    cmovbl 2360(%r14), %edi
+    leal 7(%rcx,%rdi), %ecx
     movw %cx, %r11w
-    movq 280(%r14), %r9
-    cmpq 288(%r14), %r9
-    jae cl_exhausted
-    movq 72(%r14), %rcx
-    leaq 3(%rcx), %r10
-    cmpq 80(%r14), %r10
+    subq $1, 280(%r14)
+    jb cl_exhausted
+    movq 72(%r14), %rax
+    cmpq 88(%r14), %rax
     ja cl_exhausted
-    addq $1, 280(%r14)
-    movq %r10, 72(%r14)
-    movl %ecx, (%r8,%rax)
-    movl %r11d, 0(%r15,%rcx,4)
-    movl %edi, 4(%r15,%rcx,4)
-    movl %esi, 8(%r15,%rcx,4)
-    movl %ecx, %eax
+    addq $3, 72(%r14)
+    movl %eax, (%r8,%rdx,4)
+    movl %r11d, 0(%r15,%rax,4)
+    movq %r9, 4(%r15,%rax,4)
     retq
 .size st_mk_pi, .-st_mk_pi

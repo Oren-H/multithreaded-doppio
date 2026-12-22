@@ -1,5 +1,4 @@
 # @function ib_iota_parts_of
-
 .text
 .globl ib_iota_parts_of
 .type ib_iota_parts_of, @function

@@ -1,5 +1,4 @@
 # @function leaf_guard leaf_go
-
 .text
 .globl leaf_guard
 .type leaf_guard, @function
@@ -30,14 +29,14 @@ leaf_guard__room:
     jb leaf_guard__wrap1
 leaf_guard__run1:
     movl %ebp, %edi
-    movq %rsp, %rsi
+    movq %rsp, %rbp
     callq leaf_go
     movq $1, 4104(%rsp)
     addl $1, 532(%r14)
     jb leaf_guard__wrap2
 leaf_guard__run2:
     movl %ebx, %edi
-    movq %rsp, %rsi
+    movq %rsp, %rbp
     callq leaf_go
     xorl %eax, %eax
     movq 4112(%rsp), %rcx
@@ -58,7 +57,6 @@ leaf_guard__wrap2:
 .globl leaf_go
 .type leaf_go, @function
 leaf_go:
-    movl %edi, %edi
     movl 0(%r15,%rdi,4), %eax
     testl $256, %eax
     je leaf_go__ret
@@ -67,23 +65,19 @@ leaf_go:
     shrq $44, %rcx
     andq $-16, %rcx
     addq 928(%r14), %rcx
-    addq $12582912, %rcx
     movl 532(%r14), %edx
-    cmpq %rdi, 0(%rcx)
+    cmpq %rdi, 12582912(%rcx)
     jne leaf_go__enter
-    cmpl %edx, 8(%rcx)
+    cmpl %edx, 12582920(%rcx)
     je leaf_go__ret
 leaf_go__enter:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
-    movq %rdi, 0(%rcx)
-    movl %edx, 8(%rcx)
-    movl $1, 12(%rcx)
+    movq %rdi, 12582912(%rcx)
+    movl %edx, 12582920(%rcx)
+    movl $1, 12582924(%rcx)
     pushq %rbx
-    pushq %rbp
-    pushq %r12
     movq %rdi, %rbx
-    movq %rsi, %rbp
     cmpb $5, %al
     je leaf_go__two
     cmpb $6, %al
@@ -99,28 +93,20 @@ leaf_go__enter:
     jmp leaf_go__out
 leaf_go__two:
     movl 4(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
     callq leaf_go
     movl 8(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
-    popq %r12
-    popq %rbp
     popq %rbx
     jmp leaf_go
 leaf_go__let:
     movl 8(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
     callq leaf_go
     movl 12(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
     callq leaf_go
     movl 24(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
     callq leaf_go
     jmp leaf_go__out
 leaf_go__proj:
     movl 12(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
     callq leaf_go
     jmp leaf_go__out
 leaf_go__fvar:
@@ -160,11 +146,8 @@ leaf_go__hit:
     movq %r9, 4112(%rbp)
 leaf_go__type:
     movl 12(%r15,%rbx,4), %edi
-    movq %rbp, %rsi
     callq leaf_go
 leaf_go__out:
-    popq %r12
-    popq %rbp
     popq %rbx
 leaf_go__ret:
     retq

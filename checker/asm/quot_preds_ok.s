@@ -1,5 +1,4 @@
 # @function quot_preds_ok
-
         .text
         .globl  quot_preds_ok
         .type   quot_preds_ok, @function
@@ -32,7 +31,6 @@ quot_preds_ok:
         je      quot_preds_ok__ctor
         cmpq    $3, %rbx
         je      quot_preds_ok__ind
-
         andl    %ebp, %eax
         andl    %r12d, %eax
         jmp     quot_preds_ok__out

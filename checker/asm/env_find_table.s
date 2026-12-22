@@ -1,5 +1,4 @@
 # @function env_find_table
-
 .text
 .globl env_find_table
 .type env_find_table, @function

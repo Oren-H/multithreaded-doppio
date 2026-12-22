@@ -1,5 +1,4 @@
 # @function ib_class_gen_rule ib_close_lams
-
 .text
 .globl ib_close_lams
 .type ib_close_lams, @function

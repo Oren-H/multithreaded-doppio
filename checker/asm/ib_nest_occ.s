@@ -1,5 +1,4 @@
 # @function ib_nest_occ ib_nest_occ_go
-
 .text
 .globl ib_nest_occ
 .type ib_nest_occ, @function

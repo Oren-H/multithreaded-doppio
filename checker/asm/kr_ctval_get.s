@@ -1,5 +1,4 @@
 # @function kr_ctval_get
-
 .text
 .globl kr_ctval_get
 .type kr_ctval_get, @function

@@ -1,5 +1,4 @@
 # @function ib_target_class_match
-
 .text
 .globl ib_target_class_match
 .type ib_target_class_match, @function

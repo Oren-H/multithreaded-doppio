@@ -1,5 +1,4 @@
 # @function iota_rec
-
 .text
 .globl iota_rec
 .type iota_rec, @function

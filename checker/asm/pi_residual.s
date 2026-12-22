@@ -1,5 +1,4 @@
 # @function pi_residual
-
 .text
 .globl pi_residual
 .type pi_residual, @function

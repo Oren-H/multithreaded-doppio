@@ -1,5 +1,4 @@
 # @function lit_ok
-
 .text
 .globl lit_ok
 .type lit_ok, @function
@@ -29,13 +28,29 @@ lit_ok__ovl:
     callq env_find
     testq %rax, %rax
     je lit_ok__no
-    testl $2, %ebx
-    je lit_ok__found
-    movl 8256(%r14), %edi
+    testl $1, %ebx
+    jne lit_ok__found
+    movl 8568(%r14), %edi
     callq env_find
     testq %rax, %rax
     je lit_ok__no
-    movl 8260(%r14), %edi
+    movl 8572(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl 8576(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl 8580(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl 8584(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl 8588(%r14), %edi
     callq env_find
     testq %rax, %rax
     je lit_ok__no
@@ -51,7 +66,13 @@ lit_ok__ovl:
     callq env_find
     testq %rax, %rax
     je lit_ok__no
-    movl 8276(%r14), %edi
+    testl $2, %ebx
+    je lit_ok__found
+    movl 8256(%r14), %edi
+    callq env_find
+    testq %rax, %rax
+    je lit_ok__no
+    movl 8592(%r14), %edi
     callq env_find
     testq %rax, %rax
     je lit_ok__no

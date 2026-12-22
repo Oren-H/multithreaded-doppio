@@ -1,5 +1,4 @@
 # @function ib_struct_proj_bodies
-
 .text
 .globl ib_struct_proj_bodies
 .type ib_struct_proj_bodies, @function

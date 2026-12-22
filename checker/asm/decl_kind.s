@@ -1,5 +1,4 @@
 # @function decl_kind
-
 .text
 .globl decl_kind
 .type decl_kind, @function

@@ -1,5 +1,4 @@
 # @function st_mk_nanon
-
 .text
 .globl st_mk_nanon
 .type st_mk_nanon, @function

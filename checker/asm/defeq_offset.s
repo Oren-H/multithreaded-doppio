@@ -1,5 +1,4 @@
 # @function defeq_offset
-
 .text
 .globl defeq_offset
 .type defeq_offset, @function

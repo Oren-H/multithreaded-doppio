@@ -1,10 +1,5 @@
+# what a build and check.sh write
 .lake/
-/out/
+check-out-*/
 __pycache__/
-/proof/proof.ndjson
-/proof/proof.ndjson.zst
-# the output of `make`; the second line keeps the folder Leap/ visible where file names ignore case
-/leap
-!/Leap/
-/leap.make.log
-/leap.new
+*.pyc

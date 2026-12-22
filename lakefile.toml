@@ -1,72 +1,76 @@
-# Leap: the statements of the checker's theorems as a Lake project: what a reader reads and what `lake comparator`
-# builds as the challenge. The proofs are not here as Lean source; they are checked from an export (see VERIFY.md).
+# Leap: the theorem about the checker's binary, with every proof, as one Lake project.
 name = "leap"
 version = "0.1.0"
-defaultTargets = ["Challenge"]
+defaultTargets = ["Leap"]
+# Most files of the proof have no `module` line, but import Kraken, whose files have one. Without this option Lake prints a warning about it for
+# every file above such an import, over and over.
+allowNonModules = true
 
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
 
-# The instruction semantics: Kraken as its authors publish it, fetched by Lake at this commit and only imported.
+# The instruction semantics.
 [[require]]
 name = "Kraken"
-git = "https://github.com/AeneasVerif/kraken"
-rev = "5d7685b828054c8e13c46061889c62ba64091da6"
+path = "kraken/5d7685b8-lean-4.37.0"
 
-# The specification: con-leche, whose pure checker the statements name.
+# The specification: con-leche, whose plain checking function, parser and definition of a model the theorem names.
 [[require]]
 name = "con-leche"
 git = "https://github.com/leanprover/con-leche"
-rev = "0cc8c865ade2fa816108de13383d024f3fffac2d"
+rev = "e3f386afa3429c9cae6e8f1280710eb23a120683"
 
-# Everything under Leap/: the statements (Leap/Statement/), the assembly as Lean reads it (Leap/Asm.lean, whose
-# `asm_text` command reads checker/asm/ and the list of allowed instructions) and the reader (Leap/AsmReader/).
+# The headline theorem, the contract of the system calls, the start code's proof, the bytes of the binary.
 [[lean_lib]]
 name = "Leap"
 globs = ["Leap.+"]
-needs = ["asm", "allowedList", "startManifest", "startText"]
+needs = ["checkerText", "startText", "allowedList"]
 
-# The theorems to be proved, each with a hole for its proof.
+# The proofs about the checker's assembly.
+# These five libraries are compiled with Elab.async off, as they were when the proofs were made, and `Leap` without the option: with it Lean
+# numbers some helpers that it makes itself (reg.match_2, reg.match_3) in another order.
 [[lean_lib]]
-name = "Challenge"
+name = "ConLecheX86"
+globs = ["ConLecheX86.+"]
+leanOptions = { weak.Elab.async = false }
 
-# The theorems that are proved in this repository as Lean source, which Lean checks when it builds them:
-#   Leap.Sound                an ACCEPT means that the file holds no proof of False (from the statements of
-#                             Challenge.lean);
-#   Leap.Bytes                the loaded sections of the two binaries are the programs the theorems are about, and
-#                             the data files are the files (their SHA-256, their program headers);
-#   Leap.Start.Whole          the start code in assembly: from the kernel's entry state every run of the process ends
-#                             at os_exit, with the status 0 only on an input that con-leche's pure checker accepts,
-#                             and the file it opens is the FILE of the command line;
-#   Leap.Binary.Leap          the statements of a call at the bytes of the binary of record;
-#   Leap.Binary.LeapAsmProof  the whole process of leap-asm at its bytes;
-#   Leap.Binary.LeapAsmWitness  a kernel's entry state of leap-asm exists, for every command line.
-# Their modules are among those of Leap; this target names the ones to build. It is not a default target: the
-# default build is the challenge alone.
+# The assembly as Lean reads it, and the reader.
 [[lean_lib]]
-name = "Proved"
-roots = ["Leap.Sound", "Leap.Bytes", "Leap.Start.Whole", "Leap.Binary.Leap", "Leap.Binary.LeapAsmProof",
-  "Leap.Binary.LeapAsmWitness"]
+name = "ConLecheX86Text"
+globs = ["ConLecheX86Text.+"]
+needs = ["checkerText", "tables", "allowedList"]
+leanOptions = { weak.Elab.async = false }
 
-# The theorems at the bytes applied to the six theorems of Challenge.lean (holes here): what the second export,
-# made by proof/closed.sh, proves without a hole. Not a default target.
 [[lean_lib]]
-name = "Capstone"
+name = "AsmRead"
+globs = ["AsmRead.*"]
+leanOptions = { weak.Elab.async = false }
+
+# The rules for reasoning about assembly, and the definitions of the statement.
+[[lean_lib]]
+name = "X86WP"
+globs = ["X86WP.+"]
+leanOptions = { weak.Elab.async = false }
+
+[[lean_lib]]
+name = "ConLecheStatement"
+globs = ["ConLecheStatement.+"]
+leanOptions = { weak.Elab.async = false }
 
 [[input_dir]]
-name = "asm"
+name = "checkerText"
 path = "checker/asm"
+
+# The tables of the checker that one module reads by themselves.
+[[input_dir]]
+name = "tables"
+path = "text"
+
+[[input_dir]]
+name = "startText"
+path = "checker/start"
 
 [[input_file]]
 name = "allowedList"
-path = "Leap/AsmReader/allowed-instructions.tsv"
-
-# The start code that Leap/Start/Text.lean reads, and its MANIFEST.
-[[input_file]]
-name = "startManifest"
-path = "checker/start/MANIFEST"
-
-[[input_file]]
-name = "startText"
-path = "checker/start/_start.s"
+path = "tools/asmread/allowed-instructions.tsv"

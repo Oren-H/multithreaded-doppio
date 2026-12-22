@@ -1,5 +1,4 @@
 # @function env_lit_res
-
 .text
 .globl env_lit_res
 .type env_lit_res, @function
@@ -10,9 +9,17 @@ env_lit_res:
     je env_lit_res__set
     cmpl 8212(%r14), %edi
     je env_lit_res__set
-    cmpl 8256(%r14), %edi
+    cmpl 8568(%r14), %edi
     je env_lit_res__set
-    cmpl 8260(%r14), %edi
+    cmpl 8572(%r14), %edi
+    je env_lit_res__set
+    cmpl 8576(%r14), %edi
+    je env_lit_res__set
+    cmpl 8580(%r14), %edi
+    je env_lit_res__set
+    cmpl 8584(%r14), %edi
+    je env_lit_res__set
+    cmpl 8588(%r14), %edi
     je env_lit_res__set
     cmpl 8264(%r14), %edi
     je env_lit_res__set
@@ -20,7 +27,9 @@ env_lit_res:
     je env_lit_res__set
     cmpl 8272(%r14), %edi
     je env_lit_res__set
-    cmpl 8276(%r14), %edi
+    cmpl 8256(%r14), %edi
+    je env_lit_res__set
+    cmpl 8592(%r14), %edi
     je env_lit_res__set
     cmpl 8280(%r14), %edi
     je env_lit_res__set
@@ -37,10 +46,22 @@ env_lit_res__set:
     cmpl $0, 16(%r15,%rcx,4)
     je env_lit_res__store
     movl $1, %edx
-    movl 8256(%r14), %ecx
+    movl 8568(%r14), %ecx
     cmpl $0, 16(%r15,%rcx,4)
     je env_lit_res__store
-    movl 8260(%r14), %ecx
+    movl 8572(%r14), %ecx
+    cmpl $0, 16(%r15,%rcx,4)
+    je env_lit_res__store
+    movl 8576(%r14), %ecx
+    cmpl $0, 16(%r15,%rcx,4)
+    je env_lit_res__store
+    movl 8580(%r14), %ecx
+    cmpl $0, 16(%r15,%rcx,4)
+    je env_lit_res__store
+    movl 8584(%r14), %ecx
+    cmpl $0, 16(%r15,%rcx,4)
+    je env_lit_res__store
+    movl 8588(%r14), %ecx
     cmpl $0, 16(%r15,%rcx,4)
     je env_lit_res__store
     movl 8264(%r14), %ecx
@@ -52,7 +73,11 @@ env_lit_res__set:
     movl 8272(%r14), %ecx
     cmpl $0, 16(%r15,%rcx,4)
     je env_lit_res__store
-    movl 8276(%r14), %ecx
+    orl $4, %edx
+    movl 8256(%r14), %ecx
+    cmpl $0, 16(%r15,%rcx,4)
+    je env_lit_res__store
+    movl 8592(%r14), %ecx
     cmpl $0, 16(%r15,%rcx,4)
     je env_lit_res__store
     movl 8280(%r14), %ecx

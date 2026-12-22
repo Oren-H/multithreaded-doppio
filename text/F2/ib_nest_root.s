@@ -1,0 +1,38 @@
+# @function ib_nest_root
+.text
+.globl ib_nest_root
+.type ib_nest_root, @function
+ib_nest_root:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    subq $136, %rsp
+    movq %rdi, 0(%rsp)
+    leaq 80(%rdi), %rax
+    movq %rax, 8(%rsp)
+    movl 4(%rdi), %eax
+    movl 0(%rdi), %r8d
+    leaq (%rax,%r8), %r9
+    movq %r9, 16(%rsp)
+    movl 60(%rdi), %r9d
+    movq %r9, 24(%rsp)
+    movq 32(%rdi), %r9
+    movq %r9, 32(%rsp)
+    movq %rax, 40(%rsp)
+    movq 8(%rdi), %r10
+    movq %r10, 48(%rsp)
+    movq %r8, 56(%rsp)
+    movq 72(%rdi), %r10
+    movq %r10, 64(%rsp)
+    movq $0, 72(%rsp)
+    movq $1, 80(%rsp)
+    leaq 88(%rsp), %rdi
+    movq $1, 0(%rdi)
+    movq %r9, 8(%rdi)
+    movq %rax, 16(%rdi)
+    movq %r10, 24(%rdi)
+    movq %r8, 32(%rdi)
+    movq %rsp, %rdi
+    callq ib_nest_ctors
+    addq $136, %rsp
+    retq
+.size ib_nest_root, .-ib_nest_root

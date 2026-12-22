@@ -1,5 +1,4 @@
 # @function ib_nest_holes
-
 .text
 .globl ib_nest_holes
 .type ib_nest_holes, @function

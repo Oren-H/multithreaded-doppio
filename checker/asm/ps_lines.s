@@ -1,5 +1,4 @@
 # @function ps_lines
-
         .text
         .globl  ps_lines
         .type   ps_lines, @function
@@ -12,6 +11,10 @@ ps_lines:
         movq    %rdi, %rbx
         movq    %rsi, %rbp
         movq    $-1, %r12
+        movl    $48, %r13d
+        movq    $0, 0(%rsp)
+        movq    $-1, 8(%rsp)
+        movq    $0, 16(%rsp)
         jmp     ps_lines__next
 ps_lines__gen:
         movq    %rbx, %rdi
@@ -87,8 +90,8 @@ ps_lines__n1_sep:
         leaq    -1(%r13), %rcx
         cmpq    %rcx, %rax
         jne     ps_lines__t6m_fn
-        testq   %r12, %r12
-        js      ps_lines__t6m_fn
+        cmpb    $48, %r13b
+        je      ps_lines__t6m_fn
         leaq    -1(%r12), %rax
         leaq    8(%rdi), %rdx
 ps_lines__t6j_fn:
@@ -109,20 +112,44 @@ ps_lines__m1_sep:
         leaq    8(%rdi), %rdx
         addq    $1, %r12
         cmpb    $57, %r13b
-        je      ps_lines__t6i_app
+        je      ps_lines__t6c_app
         addq    $1, %r13
 ps_lines__t6j_app:
         cmpw    $2685, (%rdx)
         jne     ps_lines__gen
         leaq    2(%rdx), %rbx
-        movq    %rax, %rdi
-        movq    %r9, %rsi
-        movq    %r8, %rdx
-        callq   pa_app
-        jmp     ps_lines__next
+        movq    1064(%r14), %rcx
+        cmpq    %rcx, %rax
+        jne     cl_decline
+        cmpq    1072(%r14), %rax
+        jae     cl_decline
+        cmpq    %rcx, %r9
+        jae     cl_reject
+        cmpq    %rcx, %r8
+        jae     cl_reject
+        movq    1040(%r14), %rcx
+        movl    (%rcx,%r9,4), %edi
+        movl    (%rcx,%r8,4), %esi
+        callq   st_mk_app
+        movq    1064(%r14), %rcx
+        movq    1040(%r14), %rdx
+        movl    %eax, (%rdx,%rcx,4)
+        addq    $1, 1064(%r14)
+        cmpq    %rbp, %rbx
+        je      ps_lines__done
+        movq    (%rbx), %rax
+        movabsq $8879447481631449723, %rcx
+        cmpq    %rcx, %rax
+        je      ps_lines__app
+        cmpl    $1701388923, %eax
+        je      ps_lines__ie
+        movabsq $7812726597704098427, %rcx
+        cmpq    %rcx, %rax
+        je      ps_lines__pi
+        jmp     ps_lines__gen
 ps_lines__n1_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__n1_ret
@@ -130,17 +157,17 @@ ps_lines__n1_nodigit:
         cmpb    $29, %al
         jne     ps_lines__n1_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__n1_ret
 ps_lines__n1_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -195,7 +222,7 @@ ps_lines__ie:
         leaq    8(%rdi), %rdx
         addq    $1, %r12
         cmpb    $57, %r13b
-        je      ps_lines__t6i_lam
+        je      ps_lines__t6c_lam
         addq    $1, %r13
 ps_lines__t6j_lam:
         movq    %rax, %r10
@@ -251,6 +278,17 @@ ps_lines__lbody:
         jne     ps_lines__gen
         leaq    8(%rdx), %rdi
         movq    (%rdi), %rax
+        movq    %rax, %rcx
+        bswapq  %rcx
+        leaq    -2(%r13), %rdx
+        cmpq    %rdx, %rcx
+        jne     ps_lines__lbm
+        cmpb    $50, %r13b
+        jb      ps_lines__lbm
+        leaq    -2(%r12), %rax
+        leaq    8(%rdi), %rdx
+        jmp     ps_lines__m2_ret
+ps_lines__lbm:
         movabsq $3472328296227680304, %rcx
         xorq    %rcx, %rax
         movabsq $8536140394893047414, %rdx
@@ -364,11 +402,24 @@ ps_lines__m4_sep:
         cmpb    $10, 2(%rdx)
         jne     ps_lines__gen
         leaq    3(%rdx), %rbx
-        movq    %rax, %rcx
-        movq    %r10, %rdi
-        movq    %r9, %rsi
-        movq    %r11, %rdx
-        callq   pa_lam
+ps_lines__lam_mk:
+        movq    1064(%r14), %rcx
+        cmpq    %rcx, %r10
+        jne     cl_decline
+        cmpq    1072(%r14), %r10
+        jae     cl_decline
+        cmpq    %rcx, %rax
+        jae     cl_reject
+        cmpq    %rcx, %r8
+        jae     cl_reject
+        movq    1040(%r14), %rdx
+        movl    (%rdx,%rax,4), %edi
+        movl    (%rdx,%r8,4), %esi
+        callq   st_mk_lam
+        movq    1064(%r14), %rcx
+        movq    1040(%r14), %rdx
+        movl    %eax, (%rdx,%rcx,4)
+        addq    $1, 1064(%r14)
         jmp     ps_lines__next
 ps_lines__pi:
         cmpl    $574975084, 6(%rbx)
@@ -422,6 +473,17 @@ ps_lines__pbody:
         jne     ps_lines__gen
         leaq    8(%rdx), %rdi
         movq    (%rdi), %rax
+        movq    %rax, %rcx
+        bswapq  %rcx
+        leaq    -1(%r13), %rdx
+        cmpq    %rdx, %rcx
+        jne     ps_lines__pbm
+        cmpb    $49, %r13b
+        jb      ps_lines__pbm
+        leaq    -1(%r12), %rax
+        leaq    8(%rdi), %rdx
+        jmp     ps_lines__m5_ret
+ps_lines__pbm:
         movabsq $3472328296227680304, %rcx
         xorq    %rcx, %rax
         movabsq $8536140394893047414, %rdx
@@ -546,17 +608,30 @@ ps_lines__m7_sep:
         leaq    8(%rdi), %rdx
         addq    $1, %r12
         cmpb    $57, %r13b
-        je      ps_lines__t6i_pi
+        je      ps_lines__t6c_pi
         addq    $1, %r13
 ps_lines__t6j_pi:
         cmpw    $2685, (%rdx)
         jne     ps_lines__gen
         leaq    2(%rdx), %rbx
-        movq    %rax, %rdi
-        movq    %r9, %rsi
-        movq    %r11, %rdx
-        movq    %r10, %rcx
-        callq   pa_pi
+ps_lines__pi_mk:
+        movq    1064(%r14), %rcx
+        cmpq    %rcx, %rax
+        jne     cl_decline
+        cmpq    1072(%r14), %rax
+        jae     cl_decline
+        cmpq    %rcx, %r10
+        jae     cl_reject
+        cmpq    %rcx, %r8
+        jae     cl_reject
+        movq    1040(%r14), %rdx
+        movl    (%rdx,%r10,4), %edi
+        movl    (%rdx,%r8,4), %esi
+        callq   st_mk_pi
+        movq    1064(%r14), %rcx
+        movq    1040(%r14), %rdx
+        movl    %eax, (%rdx,%rcx,4)
+        addq    $1, 1064(%r14)
         jmp     ps_lines__next
 ps_lines__t6m_fn:
         movq    (%rdi), %rax
@@ -593,53 +668,218 @@ ps_lines__t6m_fn:
 ps_lines__m1_ret:
         jmp     ps_lines__t6j_fn
 ps_lines__t6m_app:
+        movq    16(%rsp), %rcx
+        movq    (%rdi,%rcx), %rax
+        bswapq  %rax
+        cmpq    0(%rsp), %rax
+        jne     ps_lines__t6p_app
+        movzbl  (%rdi), %eax
+        cmpb    12(%rsp), %al
+        jne     ps_lines__t6p_app
+        movl    8(%rsp), %eax
+        leaq    8(%rdi,%rcx), %rdx
+        addl    $1, 8(%rsp)
+        cmpb    $57, 0(%rsp)
+        je      ps_lines__t6z_app
+        addq    $1, 0(%rsp)
+        jmp     ps_lines__t6j_app
+ps_lines__t6z_app:
+        movq    $0, 0(%rsp)
+        movq    $0, 16(%rsp)
+        jmp     ps_lines__t6j_app
+ps_lines__t6p_app:
         callq   pf_nat
-        leaq    1(%rax), %r12
         leaq    -10000000(%rax), %rcx
         cmpq    $90000000, %rcx
-        jae     ps_lines__t6i_app
+        jae     ps_lines__t6n_app
+        leaq    1(%rax), %r12
         movq    (%rdi), %r13
         bswapq  %r13
         cmpb    $57, %r13b
-        je      ps_lines__t6i_app
+        je      ps_lines__t6c_app
         addq    $1, %r13
+        jmp     ps_lines__t6j_app
+ps_lines__t6n_app:
+        leaq    -100(%rax), %rcx
+        cmpq    $999999900, %rcx
+        jae     ps_lines__t6j_app
+        movq    %rdx, %rcx
+        subq    %rdi, %rcx
+        subq    $8, %rcx
+        movq    (%rdi,%rcx), %rsi
+        bswapq  %rsi
+        cmpb    $57, %sil
+        je      ps_lines__t6j_app
+        addq    $1, %rsi
+        movq    %rsi, 0(%rsp)
+        movq    %rcx, 16(%rsp)
+        leal    1(%rax), %esi
+        movl    %esi, 8(%rsp)
+        movzbl  (%rdi), %esi
+        movb    %sil, 12(%rsp)
         jmp     ps_lines__t6j_app
 ps_lines__t6i_app:
         movq    $-1, %r12
+        movl    $48, %r13d
         jmp     ps_lines__t6j_app
 ps_lines__t6m_lam:
+        movq    16(%rsp), %rcx
+        movq    (%rdi,%rcx), %rax
+        bswapq  %rax
+        cmpq    0(%rsp), %rax
+        jne     ps_lines__t6p_lam
+        movzbl  (%rdi), %eax
+        cmpb    12(%rsp), %al
+        jne     ps_lines__t6p_lam
+        movl    8(%rsp), %eax
+        leaq    8(%rdi,%rcx), %rdx
+        addl    $1, 8(%rsp)
+        cmpb    $57, 0(%rsp)
+        je      ps_lines__t6z_lam
+        addq    $1, 0(%rsp)
+        jmp     ps_lines__t6j_lam
+ps_lines__t6z_lam:
+        movq    $0, 0(%rsp)
+        movq    $0, 16(%rsp)
+        jmp     ps_lines__t6j_lam
+ps_lines__t6p_lam:
         callq   pf_nat
-        leaq    1(%rax), %r12
         leaq    -10000000(%rax), %rcx
         cmpq    $90000000, %rcx
-        jae     ps_lines__t6i_lam
+        jae     ps_lines__t6n_lam
+        leaq    1(%rax), %r12
         movq    (%rdi), %r13
         bswapq  %r13
         cmpb    $57, %r13b
-        je      ps_lines__t6i_lam
+        je      ps_lines__t6c_lam
         addq    $1, %r13
+        jmp     ps_lines__t6j_lam
+ps_lines__t6n_lam:
+        leaq    -100(%rax), %rcx
+        cmpq    $999999900, %rcx
+        jae     ps_lines__t6j_lam
+        movq    %rdx, %rcx
+        subq    %rdi, %rcx
+        subq    $8, %rcx
+        movq    (%rdi,%rcx), %rsi
+        bswapq  %rsi
+        cmpb    $57, %sil
+        je      ps_lines__t6j_lam
+        addq    $1, %rsi
+        movq    %rsi, 0(%rsp)
+        movq    %rcx, 16(%rsp)
+        leal    1(%rax), %esi
+        movl    %esi, 8(%rsp)
+        movzbl  (%rdi), %esi
+        movb    %sil, 12(%rsp)
         jmp     ps_lines__t6j_lam
 ps_lines__t6i_lam:
         movq    $-1, %r12
+        movl    $48, %r13d
         jmp     ps_lines__t6j_lam
 ps_lines__t6m_pi:
+        movq    16(%rsp), %rcx
+        movq    (%rdi,%rcx), %rax
+        bswapq  %rax
+        cmpq    0(%rsp), %rax
+        jne     ps_lines__t6p_pi
+        movzbl  (%rdi), %eax
+        cmpb    12(%rsp), %al
+        jne     ps_lines__t6p_pi
+        movl    8(%rsp), %eax
+        leaq    8(%rdi,%rcx), %rdx
+        addl    $1, 8(%rsp)
+        cmpb    $57, 0(%rsp)
+        je      ps_lines__t6z_pi
+        addq    $1, 0(%rsp)
+        jmp     ps_lines__t6j_pi
+ps_lines__t6z_pi:
+        movq    $0, 0(%rsp)
+        movq    $0, 16(%rsp)
+        jmp     ps_lines__t6j_pi
+ps_lines__t6p_pi:
         callq   pf_nat
-        leaq    1(%rax), %r12
         leaq    -10000000(%rax), %rcx
         cmpq    $90000000, %rcx
-        jae     ps_lines__t6i_pi
+        jae     ps_lines__t6n_pi
+        leaq    1(%rax), %r12
         movq    (%rdi), %r13
         bswapq  %r13
         cmpb    $57, %r13b
-        je      ps_lines__t6i_pi
+        je      ps_lines__t6c_pi
         addq    $1, %r13
+        jmp     ps_lines__t6j_pi
+ps_lines__t6n_pi:
+        leaq    -100(%rax), %rcx
+        cmpq    $999999900, %rcx
+        jae     ps_lines__t6j_pi
+        movq    %rdx, %rcx
+        subq    %rdi, %rcx
+        subq    $8, %rcx
+        movq    (%rdi,%rcx), %rsi
+        bswapq  %rsi
+        cmpb    $57, %sil
+        je      ps_lines__t6j_pi
+        addq    $1, %rsi
+        movq    %rsi, 0(%rsp)
+        movq    %rcx, 16(%rsp)
+        leal    1(%rax), %esi
+        movl    %esi, 8(%rsp)
+        movzbl  (%rdi), %esi
+        movb    %sil, 12(%rsp)
         jmp     ps_lines__t6j_pi
 ps_lines__t6i_pi:
         movq    $-1, %r12
+        movl    $48, %r13d
+        jmp     ps_lines__t6j_pi
+ps_lines__t6c_app:
+        movabsq $4123389851770370361, %rcx
+        cmpq    %rcx, %r13
+        je      ps_lines__t6i_app
+        addq    $1, %r13
+        movabsq $-4123389851770370362, %rcx
+        addq    %rcx, %r13
+        movabsq $-9187201950435737472, %rcx
+        andq    %r13, %rcx
+        shrq    $7, %rcx
+        imulq   $246, %rcx, %rcx
+        subq    %rcx, %r13
+        movabsq $3472328296227680304, %rcx
+        addq    %rcx, %r13
+        jmp     ps_lines__t6j_app
+ps_lines__t6c_lam:
+        movabsq $4123389851770370361, %rcx
+        cmpq    %rcx, %r13
+        je      ps_lines__t6i_lam
+        addq    $1, %r13
+        movabsq $-4123389851770370362, %rcx
+        addq    %rcx, %r13
+        movabsq $-9187201950435737472, %rcx
+        andq    %r13, %rcx
+        shrq    $7, %rcx
+        imulq   $246, %rcx, %rcx
+        subq    %rcx, %r13
+        movabsq $3472328296227680304, %rcx
+        addq    %rcx, %r13
+        jmp     ps_lines__t6j_lam
+ps_lines__t6c_pi:
+        movabsq $4123389851770370361, %rcx
+        cmpq    %rcx, %r13
+        je      ps_lines__t6i_pi
+        addq    $1, %r13
+        movabsq $-4123389851770370362, %rcx
+        addq    %rcx, %r13
+        movabsq $-9187201950435737472, %rcx
+        andq    %r13, %rcx
+        shrq    $7, %rcx
+        imulq   $246, %rcx, %rcx
+        subq    %rcx, %r13
+        movabsq $3472328296227680304, %rcx
+        addq    %rcx, %r13
         jmp     ps_lines__t6j_pi
 ps_lines__m1_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m1_ret
@@ -647,17 +887,17 @@ ps_lines__m1_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m1_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m1_ret
 ps_lines__m1_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -700,7 +940,7 @@ ps_lines__m1_none:
         jmp     ps_lines__m1_ret
 ps_lines__m2_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m2_ret
@@ -708,17 +948,17 @@ ps_lines__m2_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m2_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m2_ret
 ps_lines__m2_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -762,7 +1002,7 @@ ps_lines__m2_none:
         jmp     ps_lines__m2_ret
 ps_lines__m3_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m3_ret
@@ -770,17 +1010,17 @@ ps_lines__m3_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m3_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m3_ret
 ps_lines__m3_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -824,7 +1064,7 @@ ps_lines__m3_none:
         jmp     ps_lines__m3_ret
 ps_lines__m4_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m4_ret
@@ -832,17 +1072,17 @@ ps_lines__m4_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m4_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m4_ret
 ps_lines__m4_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -884,7 +1124,7 @@ ps_lines__m4_none:
         jmp     ps_lines__m4_ret
 ps_lines__m5_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m5_ret
@@ -892,17 +1132,17 @@ ps_lines__m5_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m5_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m5_ret
 ps_lines__m5_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -946,7 +1186,7 @@ ps_lines__m5_none:
         jmp     ps_lines__m5_ret
 ps_lines__m6_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m6_ret
@@ -954,17 +1194,17 @@ ps_lines__m6_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m6_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m6_ret
 ps_lines__m6_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx
@@ -1008,7 +1248,7 @@ ps_lines__m6_none:
         jmp     ps_lines__m6_ret
 ps_lines__m7_zero:
         cmpl    $8, %ecx
-        jne     cl_exhausted
+        jne     cl_reject
         xorl    %eax, %eax
         leaq    1(%rdi), %rdx
         jmp     ps_lines__m7_ret
@@ -1016,17 +1256,17 @@ ps_lines__m7_nodigit:
         cmpb    $29, %al
         jne     ps_lines__m7_none
         cmpw    $29, %ax
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  2(%rdi), %ecx
         subl    $48, %ecx
         cmpl    $9, %ecx
-        jbe     cl_exhausted
+        jbe     cl_reject
         xorl    %eax, %eax
         leaq    2(%rdi), %rdx
         jmp     ps_lines__m7_ret
 ps_lines__m7_long:
         testb   %al, %al
-        je      cl_exhausted
+        je      cl_reject
         imulq   $2561, %rax, %rax
         shrq    $8, %rax
         movabsq $71777214294589695, %rcx

@@ -1,21 +1,14 @@
 # @function inst_rev_range_m inst1_m inst_rev_go_m inst_rev_go_p
-
 .text
 .globl inst_rev_range_m
 .type inst_rev_range_m, @function
 inst_rev_range_m:
-    movl %edi, %eax
-    testq %rdx, %rdx
-    je inst_rev_range_m__ret
     movzwl 2(%r15,%rdi,4), %r8d
-    cmpq $65535, %r8
-    jae inst_rev_range_m__go
     cmpq %rcx, %r8
-    jbe inst_rev_range_m__ret
+    jbe inst_rev_range_m__lo
 inst_rev_range_m__go:
-    cmpq $65535, %rcx
-    jae cl_exhausted
-    cmpq $4, %rdx
+    leaq -1(%rdx), %r8
+    cmpq $3, %r8
     ja inst_rev_range_m__kb
     leaq (%rdx,%rcx,8), %r10
     shlq $32, %r10
@@ -65,10 +58,15 @@ inst_rev_range_m__imrun:
     shlq $32, %r9
     orq %r9, %r8
     movq %r8, 3840(%r14)
+    pushq %r13
+    subq $8, %rsp
     addl $1, 532(%r14)
     jb inst_rev_range_m__mmwrap
 inst_rev_range_m__mmrun:
+    movl 532(%r14), %r13d
     callq inst_rev_go_m
+    addq $8, %rsp
+    popq %r13
     popq %rbp
     movq 3584(%r14), %r8
     movq %rax, 24(%r8)
@@ -84,7 +82,7 @@ inst_rev_range_m__mmret:
     movq %rax, 24(%r8)
     retq
 inst_rev_range_m__kb:
-    cmpq $12, %rdx
+    cmpq $11, %r8
     ja inst_rev_range_m__base
     leaq (%rdx,%rcx,8), %r10
     shlq $32, %r10
@@ -195,24 +193,33 @@ inst_rev_range_m__kcm6:
     movq %r8, 56(%r9)
     jmp inst_rev_range_m__kcrun
 inst_rev_range_m__base:
+    testq %rdx, %rdx
+    je inst_rev_range_m__ret0
     movq %rsi, 448(%r14)
     movq %rdx, 456(%r14)
     pushq %rbp
     movq %rcx, %rbp
     cmpb $240, 1(%r15,%rdi,4)
     jb inst_rev_range_m__plain
-    cmpq $65536, %rdx
-    jae inst_rev_range_m__plain
     movq %rdx, %r8
+    cmpq $65536, %rdx
+    jb inst_rev_range_m__key
+    xorl %r8d, %r8d
+inst_rev_range_m__key:
     shlq $48, %r8
     movq %rbp, %r9
     shlq $32, %r9
     orq %r9, %r8
     movq %r8, 3840(%r14)
+    pushq %r13
+    subq $8, %rsp
     addl $1, 532(%r14)
     jb inst_rev_range_m__wrap
 inst_rev_range_m__run:
+    movl 532(%r14), %r13d
     callq inst_rev_go_m
+    addq $8, %rsp
+    popq %r13
     popq %rbp
     retq
 inst_rev_range_m__wrap:
@@ -223,16 +230,24 @@ inst_rev_range_m__plain:
     popq %rbp
 inst_rev_range_m__ret:
     retq
+inst_rev_range_m__ret0:
+    movl %edi, %eax
+    retq
+inst_rev_range_m__lo:
+    cmpq $65535, %r8
+    jb inst_rev_range_m__ret0
+    testq %rdx, %rdx
+    je inst_rev_range_m__ret0
+    jmp cl_exhausted
 .size inst_rev_range_m, .-inst_rev_range_m
 .globl inst1_m
 .type inst1_m, @function
 inst1_m:
-    movl %edi, %eax
     movzwl 2(%r15,%rdi,4), %r8d
-    cmpq $65535, %r8
-    jae inst1_m__go
     cmpq %rdx, %r8
-    jbe inst1_m__ret
+    ja inst1_m__go
+    cmpq $65535, %r8
+    jb inst1_m__ret
 inst1_m__go:
     cmpq $65535, %rdx
     jae cl_exhausted
@@ -277,8 +292,13 @@ inst1_m__mmrun:
     orq %r9, %r8
     movq %r8, 3840(%r14)
     pushq %rbp
+    pushq %r13
+    subq $8, %rsp
     movq %rdx, %rbp
+    movl 532(%r14), %r13d
     callq inst_rev_go_m
+    addq $8, %rsp
+    popq %r13
     popq %rbp
 inst1_m__mmret:
     movq 3584(%r14), %r8
@@ -290,6 +310,7 @@ inst1_m__mmwrap:
     addq $8, %rsp
     jmp inst1_m__mmrun
 inst1_m__ret:
+    movl %edi, %eax
     retq
 .size inst1_m, .-inst1_m
 .globl inst_rev_go_m
@@ -304,8 +325,7 @@ inst_rev_go_m:
     addq 928(%r14), %rcx
     cmpq %rdx, 0(%rcx)
     jne inst_rev_go_m__miss
-    movl 532(%r14), %r9d
-    cmpl %r9d, 8(%rcx)
+    cmpl %r13d, 8(%rcx)
     jne inst_rev_go_m__miss
     movl 12(%rcx), %eax
     retq
@@ -314,8 +334,7 @@ inst_rev_go_m__miss:
     jb cl_exhausted
     pushq %rdx
     pushq %rcx
-    movl 0(%r15,%rdi,4), %eax
-    cmpb $5, %al
+    cmpb $5, 0(%r15,%rdi,4)
     jne inst_rev_go_m__notapp
     pushq %rbx
     movq %rdi, %rbx
@@ -335,8 +354,7 @@ inst_rev_go_m__app_fw:
     callq inst_rev_go_m
 inst_rev_go_m__app_a:
     shlq $32, %rax
-    orq %rbx, %rax
-    movq %rax, %r9
+    leaq (%rax,%rbx), %r9
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -344,17 +362,13 @@ inst_rev_go_m__app_a:
     movl (%r8,%rdx,4), %eax
     cmpq %r9, 4(%r15,%rax,4)
     je inst_rev_go_m__out
-    movq %r9, %rdi
-    shrq $32, %rdi
-    movl %ebx, %esi
     callq st_mk_app_swk
 inst_rev_go_m__out:
     popq %rbx
     popq %rcx
     popq %rdx
     movq %rdx, 0(%rcx)
-    movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
+    movl %r13d, 8(%rcx)
     movl %eax, 12(%rcx)
     retq
 inst_rev_go_m__app_fc:
@@ -396,6 +410,7 @@ inst_rev_go_m__app_fx:
     callq inst_rev_go_m
     jmp inst_rev_go_m__app_fw
 inst_rev_go_m__notapp:
+    movl 0(%r15,%rdi,4), %eax
     cmpb $6, %al
     je inst_rev_go_m__bin
     cmpb $7, %al
@@ -433,8 +448,6 @@ inst_rev_go_m__bvar:
     orq %r9, %r8
     movq %r8, 3840(%r14)
     movl %eax, %edi
-    cmpb $240, 1(%r15,%rdi,4)
-    jb inst_rev_go_m__re_p
     callq inst_rev_go_m
     addq $8, %rsp
     popq %rdx
@@ -442,13 +455,6 @@ inst_rev_go_m__bvar:
     popq %rdx
     movq %rdx, 456(%r14)
     retq
-inst_rev_go_m__re_p:
-    callq inst_rev_go_p
-    addq $8, %rsp
-    popq %rdx
-    movq %rdx, 3840(%r14)
-    popq %rdx
-    movq %rdx, 456(%r14)
 inst_rev_go_m__bvret:
     retq
 inst_rev_go_m__lower:
@@ -584,18 +590,50 @@ inst_rev_go_m__proj:
 .globl inst_rev_go_p
 .type inst_rev_go_p, @function
 inst_rev_go_p:
-    movl 0(%r15,%rdi,4), %eax
-    cmpb $5, %al
+    cmpb $5, 0(%r15,%rdi,4)
     jne inst_rev_go_p__notapp
+    movl 4(%r15,%rdi,4), %esi
+    cmpw %bp, 2(%r15,%rsi,4)
+    ja inst_rev_go_p__app_g
+    movl 8(%r15,%rdi,4), %edi
+    cmpb $1, 0(%r15,%rdi,4)
+    jne inst_rev_go_p__app_gc
+    movq 8(%r15,%rdi,4), %rcx
+    subq %rbp, %rcx
+    cmpq 456(%r14), %rcx
+    jae inst_rev_go_p__app_gc
+    movq 448(%r14), %r8
+    negq %rcx
+    movl -4(%r8,%rcx,4), %eax
+    je inst_rev_go_p__app_e
+    cmpw %bp, 2(%r15,%rax,4)
+    ja inst_rev_go_p__app_gc
+inst_rev_go_p__app_e:
+    shlq $32, %rax
+    leaq (%rax,%rsi), %r9
+    movabsq $11400714819323198485, %rax
+    imulq %r9, %rax
+    mulq 2320(%r14)
+    movq 128(%r14), %r8
+    movl (%r8,%rdx,4), %eax
+    cmpq %r9, 4(%r15,%rax,4)
+    jne inst_rev_go_p__app_ek
+    retq
+inst_rev_go_p__app_ek:
+    jmp st_mk_app_swk
+inst_rev_go_p__app_gc:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    movl %esi, %ebx
+    callq inst_rev_go_p
+    jmp inst_rev_go_p__app_a
+inst_rev_go_p__app_g:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
     pushq %rbx
     movq %rdi, %rbx
-    movl 4(%r15,%rdi,4), %edi
-    cmpw %bp, 2(%r15,%rdi,4)
-    jbe inst_rev_go_p__app_fc
-    cmpb $1, 0(%r15,%rdi,4)
-    je inst_rev_go_p__app_fv
+    movl %esi, %edi
     callq inst_rev_go_p
 inst_rev_go_p__app_fw:
     movl 8(%r15,%rbx,4), %edi
@@ -607,8 +645,7 @@ inst_rev_go_p__app_fw:
     callq inst_rev_go_p
 inst_rev_go_p__app_a:
     shlq $32, %rax
-    orq %rbx, %rax
-    movq %rax, %r9
+    leaq (%rax,%rbx), %r9
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -619,18 +656,8 @@ inst_rev_go_p__app_a:
     popq %rbx
     retq
 inst_rev_go_p__appk:
-    movq %r9, %rdi
-    shrq $32, %rdi
-    movl %ebx, %esi
     popq %rbx
     jmp st_mk_app_swk
-inst_rev_go_p__app_fc:
-    xchgq %rbx, %rdi
-    movl 8(%r15,%rdi,4), %edi
-    cmpb $1, 0(%r15,%rdi,4)
-    je inst_rev_go_p__app_av
-    callq inst_rev_go_p
-    jmp inst_rev_go_p__app_a
 inst_rev_go_p__app_ac:
     movl %edi, %eax
     jmp inst_rev_go_p__app_a
@@ -648,21 +675,8 @@ inst_rev_go_p__app_av:
 inst_rev_go_p__app_ax:
     callq inst_rev_go_p
     jmp inst_rev_go_p__app_a
-inst_rev_go_p__app_fv:
-    movq 8(%r15,%rdi,4), %rcx
-    subq %rbp, %rcx
-    cmpq 456(%r14), %rcx
-    jae inst_rev_go_p__app_fx
-    movq 448(%r14), %r8
-    negq %rcx
-    movl -4(%r8,%rcx,4), %eax
-    je inst_rev_go_p__app_fw
-    cmpw %bp, 2(%r15,%rax,4)
-    jbe inst_rev_go_p__app_fw
-inst_rev_go_p__app_fx:
-    callq inst_rev_go_p
-    jmp inst_rev_go_p__app_fw
 inst_rev_go_p__notapp:
+    movl 0(%r15,%rdi,4), %eax
     cmpb $1, %al
     je inst_rev_go_p__bvar
     cmpb $6, %al
@@ -691,7 +705,7 @@ inst_rev_go_p__bvar:
     negq %rcx
     pushq 456(%r14)
     pushq 3840(%r14)
-    subq $8, %rsp
+    pushq %r13
     movq %rcx, 456(%r14)
     movq %rcx, %r8
     shlq $48, %r8
@@ -705,8 +719,9 @@ inst_rev_go_p__bvar:
     addl $1, 532(%r14)
     jb inst_rev_go_p__wrap
 inst_rev_go_p__re_m:
+    movl 532(%r14), %r13d
     callq inst_rev_go_m
-    addq $8, %rsp
+    popq %r13
     popq %rdx
     movq %rdx, 3840(%r14)
     popq %rdx

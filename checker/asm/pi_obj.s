@@ -1,5 +1,4 @@
 # @function pi_obj
-
         .text
         .globl  pi_obj
         .type   pi_obj, @function
@@ -18,7 +17,7 @@ pi_obj:
         movq    %rax, %r12
         xorl    %r13d, %r13d
         cmpb    $123, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
         leaq    1(%rbx), %rdi
         callq   ps_skip_ws
         movq    %rdx, %rbx
@@ -35,12 +34,12 @@ pi_obj__member:
         movq    %rax, (%rsp)
         movl    16(%rax), %ecx
         testq   %rcx, %r13
-        jne     cl_exhausted
+        jne     cl_reject
         orq     %rcx, %r13
         movq    %rbx, %rdi
         callq   ps_skip_ws
         cmpb    $58, (%rdx)
-        jne     cl_exhausted
+        jne     cl_reject
         leaq    1(%rdx), %rdi
         callq   ps_skip_ws
         movq    %rdx, %rdi
@@ -83,13 +82,13 @@ pi_obj__after:
         jmp     pi_obj__member
 pi_obj__end:
         cmpb    $125, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
 pi_obj__close:
         movq    8(%r12), %rcx
         movq    %r13, %rax
         andq    %rcx, %rax
         cmpq    %rcx, %rax
-        jne     cl_exhausted
+        jne     cl_reject
         movq    %r13, (%rbp)
         movq    %r13, %rax
         leaq    1(%rbx), %rdx

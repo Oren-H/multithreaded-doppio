@@ -1,5 +1,4 @@
 # @function defeq_binders
-
 .text
 .globl defeq_binders
 .type defeq_binders, @function

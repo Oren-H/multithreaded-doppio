@@ -1,5 +1,4 @@
 # @function walk_wrap
-
 .text
 .globl walk_wrap
 .type walk_wrap, @function

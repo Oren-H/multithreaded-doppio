@@ -1,5 +1,4 @@
 # @function prop_pw prop_pw_lsub
-
 .text
 .globl prop_pw
 .type prop_pw, @function
@@ -12,9 +11,9 @@ prop_pw__app:
     cmpb $5, 0(%r15,%rdi,4)
     je prop_pw__app
 prop_pw__head:
-    movzbl 0(%r15,%rdi,4), %eax
-    cmpl $4, %eax
+    cmpb $4, 0(%r15,%rdi,4)
     je prop_pw__const
+    movzbl 0(%r15,%rdi,4), %eax
     cmpl $2, %eax
     je prop_pw__fvar
     cmpl $6, %eax
@@ -63,6 +62,25 @@ prop_pw__ret0:
     xorl %eax, %eax
     retq
 prop_pw__const:
+    movabsq $11400714819323198485, %rax
+    imulq %rdi, %rax
+    shrq $40, %rax
+    andq $-8, %rax
+    movq 1576(%r14), %rcx
+prop_pw__pwm_probe:
+    movq (%rcx,%rax), %rdx
+    testq %rdx, %rdx
+    je prop_pw__pwm_miss
+    cmpl %edi, %edx
+    je prop_pw__pwm_hit
+    addq $8, %rax
+    andq $16777208, %rax
+    jmp prop_pw__pwm_probe
+prop_pw__pwm_hit:
+    shrq $32, %rdx
+    movl %edx, %eax
+    retq
+prop_pw__pwm_miss:
     movl 8(%r15,%rdi,4), %ecx
     movl 16(%r15,%rcx,4), %eax
     testl %eax, %eax
@@ -73,9 +91,9 @@ prop_pw__const_found:
     movl 12(%rax), %ecx
     movl (%rdx,%rcx,8), %ecx
     movl 12(%r15,%rdi,4), %esi
-    cmpq 8(%r15,%rsi,4), %rcx
-    jne prop_pw__ret0
     movl %edi, %r8d
+    cmpq 8(%r15,%rsi,4), %rcx
+    jne prop_pw__r0
     movl 16(%rax), %edi
 prop_pw__tsp:
     movl %edi, %esi
@@ -84,13 +102,19 @@ prop_pw__tsp:
     jne prop_pw__tsp_npi
 prop_pw__tsp_pi:
     movl 8(%r15,%rdi,4), %edi
-    addq $1, %r11
+    cmpb $7, 0(%r15,%rdi,4)
+    jne prop_pw__tsp_pio
+    movl 8(%r15,%rdi,4), %edi
+    addq $2, %r11
     cmpb $7, 0(%r15,%rdi,4)
     je prop_pw__tsp_pi
+    jmp prop_pw__tsp_npi
+prop_pw__tsp_pio:
+    addq $1, %r11
 prop_pw__tsp_npi:
     movzbl 0(%r15,%rdi,4), %eax
     cmpl $3, %eax
-    je prop_pw__ret1
+    je prop_pw__r1
     xorl %r10d, %r10d
     cmpl $5, %eax
     jne prop_pw__htp
@@ -106,20 +130,20 @@ prop_pw__htp:
     cmpl $1, %eax
     je prop_pw__htp_bvar
     cmpl $2, %eax
-    jne prop_pw__ret0
+    jne prop_pw__r0
     movl 12(%r15,%rdi,4), %esi
     xorl %r9d, %r9d
     jmp prop_pw__peel
 prop_pw__htp_bvar:
     movq 8(%r15,%rdi,4), %rax
     cmpq %r11, %rax
-    jae prop_pw__ret0
+    jae prop_pw__r0
     movq %r11, %rcx
     subq %rax, %rcx
     subq $1, %rcx
 prop_pw__bd:
     cmpb $7, 0(%r15,%rsi,4)
-    jne prop_pw__ret0
+    jne prop_pw__r0
     subq $1, %rcx
     jb prop_pw__bd_dom
     movl 8(%r15,%rsi,4), %esi
@@ -138,7 +162,7 @@ prop_pw__htp_slow:
     popq %r8
     popq %rdi
     testq %rax, %rax
-    je prop_pw__ret0
+    je prop_pw__r0
     jmp prop_pw__htp_found
 prop_pw__htp_const:
     movl 8(%r15,%rdi,4), %ecx
@@ -152,7 +176,7 @@ prop_pw__htp_found:
     movl (%rdx,%rcx,8), %ecx
     movl 12(%r15,%rdi,4), %esi
     cmpq 8(%r15,%rsi,4), %rcx
-    jne prop_pw__ret0
+    jne prop_pw__r0
     movl %edi, %r9d
     movl 16(%rax), %esi
 prop_pw__peel:
@@ -227,7 +251,7 @@ prop_pw__uw_done:
     testq %r10, %r10
     je prop_pw__res
     cmpb $7, 0(%r15,%rsi,4)
-    jne prop_pw__ret0
+    jne prop_pw__r0
     movl 8(%r15,%rsi,4), %esi
     subq $1, %r10
     jne prop_pw__peel_k
@@ -253,12 +277,12 @@ prop_pw__uw_slow:
     jmp prop_pw__uw_done
 prop_pw__res:
     cmpb $3, 0(%r15,%rsi,4)
-    jne prop_pw__ret0
+    jne prop_pw__r0
 prop_pw__res_sort:
     movl 8(%r15,%rsi,4), %edi
     movzbl 0(%r15,%rdi,4), %eax
     cmpl $17, %eax
-    je prop_pw__ret1
+    je prop_pw__r1
     cmpl $16, %eax
     je prop_pw__c1
     cmpl $20, %eax
@@ -271,14 +295,15 @@ prop_pw__res_sort:
     popq %r8
     popq %rdi
     testl %eax, %eax
-    je prop_pw__ret1
+    je prop_pw__r1
     cmpl $1, %eax
     jne prop_pw__c2
 prop_pw__c1:
-    shrq $32, %r8
-    jne prop_pw__ret0
+    movq %r8, %rcx
+    shrq $32, %rcx
+    jne prop_pw__r0
     movl $2, %eax
-    retq
+    jmp prop_pw__out
 prop_pw__c2:
     pushq %rbx
     pushq %rbp
@@ -302,10 +327,11 @@ prop_pw__c2_out:
 prop_pw__c2_cls:
     movl %ebx, %edi
     callq lvl_zeroness
-    shrq $32, %rbp
+    movq %rbp, %rcx
+    shrq $32, %rcx
     testl %eax, %eax
     je prop_pw__c2_one
-    testq %rbp, %rbp
+    testq %rcx, %rcx
     jne prop_pw__c2_zero
     cmpl $1, %eax
     jne prop_pw__c2_one
@@ -317,9 +343,58 @@ prop_pw__c2_zero:
 prop_pw__c2_one:
     movl $1, %eax
 prop_pw__c2_ret:
+    movq %rbp, %r8
     popq %r12
     popq %rbp
     popq %rbx
+    jmp prop_pw__out
+prop_pw__r0:
+    xorl %eax, %eax
+    jmp prop_pw__out
+prop_pw__r1:
+    movl $1, %eax
+prop_pw__out:
+    testl %r8d, %r8d
+    je prop_pw__out_ret
+    movl %r8d, %edi
+    movl 8(%r15,%rdi,4), %ecx
+    movl 16(%r15,%rcx,4), %edx
+    testl %edx, %edx
+    je prop_pw__out_ret
+    movq 1248(%r14), %rcx
+    leaq (%rcx,%rdx,8), %rdx
+    movl 16(%rdx), %esi
+    testl $1024, 0(%r15,%rsi,4)
+    jne prop_pw__out_ret
+    cmpb $7, 0(%r15,%rsi,4)
+    jne prop_pw__out_app
+prop_pw__out_pi:
+    movl 8(%r15,%rsi,4), %esi
+    cmpb $7, 0(%r15,%rsi,4)
+    je prop_pw__out_pi
+prop_pw__out_app:
+    cmpb $5, 0(%r15,%rsi,4)
+    jne prop_pw__out_hd
+prop_pw__out_app_l:
+    movl 4(%r15,%rsi,4), %esi
+    cmpb $5, 0(%r15,%rsi,4)
+    je prop_pw__out_app_l
+prop_pw__out_hd:
+    cmpb $4, 0(%r15,%rsi,4)
+    jne prop_pw__out_put
+    movl 8(%r15,%rsi,4), %ecx
+    movl 16(%r15,%rcx,4), %edx
+    testl %edx, %edx
+    je prop_pw__out_ret
+    movq 1248(%r14), %rcx
+    leaq (%rcx,%rdx,8), %rdx
+    movl 16(%rdx), %esi
+    testl $1024, 0(%r15,%rsi,4)
+    jne prop_pw__out_ret
+prop_pw__out_put:
+    movl %eax, %esi
+    jmp pwm_put
+prop_pw__out_ret:
     retq
 .size prop_pw, .-prop_pw
 .type prop_pw_lsub, @function

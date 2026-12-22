@@ -1,7 +1,7 @@
 module
 
 public import Kraken.X64.Semantics
-public import Leap.Statement.OneCall
+public import Leap.Statement.Call
 public import Leap.Bytes.Section
 public import Leap.Bytes.Decode
 
@@ -156,5 +156,21 @@ theorem Holds.append {L : Labels} {s : Section} {o o' o'' : Nat} {ds es : Progra
   unfold Holds at *
   rw [walk_append, h₁]
   exact h₂
+
+/-! ## The two kinds of parts -/
+
+/-- A directive of a code part: an instruction or a label. -/
+def isCodeDir : Directive → Bool
+  | .instr _ => true
+  | .label _ => true
+  | _ => false
+
+/-- A directive of a table part: a label, or a byte array or a word that holds a number, of at most `chunkBytes`
+bytes. -/
+def isTableDir : Directive → Bool
+  | .label _ => true
+  | .byteArray arr => decide (arr.size ≤ chunkBytes)
+  | .word n (.int64 _) => decide (n ≤ chunkBytes)
+  | _ => false
 
 end Leap.Bytes

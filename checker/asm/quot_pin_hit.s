@@ -1,5 +1,4 @@
 # @function quot_hit_at quot_lifted quot_pin_hit
-
         .text
         .globl  quot_hit_at
         .type   quot_hit_at, @function

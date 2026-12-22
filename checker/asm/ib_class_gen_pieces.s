@@ -1,5 +1,4 @@
 # @function ib_gen_get_d ib_gen_binders ib_gen_slot_var ib_gen_mot_var ib_tmaj_at ib_gen_major ib_gen_motive_ty ib_gen_ih_parts
-
 .text
 .globl ib_gen_get_d
 .type ib_gen_get_d, @function

@@ -1,5 +1,4 @@
 # @function lps_nodup
-
         .text
         .globl  lps_nodup
         .type   lps_nodup, @function

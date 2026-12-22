@@ -1,5 +1,4 @@
 # @function ib_nest_seeds
-
 .text
 .globl ib_nest_seeds
 .type ib_nest_seeds, @function

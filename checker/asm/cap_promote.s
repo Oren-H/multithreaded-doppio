@@ -9,10 +9,15 @@ cap_promote:
     pushq %r12
     pushq %r13
     subq $8, %rsp
+    addl $1, 532(%r14)
+    jb cap_promote__wrap
+cap_promote__gen:
     movq 2104(%r14), %rax
     movq %rax, 72(%r14)
     movq 2112(%r14), %rax
     movq %rax, 80(%r14)
+    movq %rax, 88(%r14)
+    subq $3, 88(%r14)
     movq 1272(%r14), %r12
 cap_promote__crec:
     cmpq 1256(%r14), %r12
@@ -78,10 +83,12 @@ cap_promote__done:
     popq %rbx
     retq
 
+cap_promote__wrap:
+    callq walk_wrap
+    jmp cap_promote__gen
 .size cap_promote, .-cap_promote
 .globl cap_promote_field
 .type cap_promote_field, @function
-
 cap_promote_field:
     movl (%rbx,%rdi), %eax
     cmpq 2048(%r14), %rax
@@ -97,7 +104,6 @@ cap_promote_field__ret:
 .size cap_promote_field, .-cap_promote_field
 .globl cap_promote_kid
 .type cap_promote_kid, @function
-
 cap_promote_kid:
     cmpq 2048(%r14), %rdi
     jb cap_promote_kid__keep
@@ -144,7 +150,6 @@ cap_promote_list__ret:
 .size cap_promote_list, .-cap_promote_list
 .globl cap_promote_rules
 .type cap_promote_rules, @function
-
 cap_promote_rules:
     testl %edi, %edi
     je cap_promote_rules__ret
@@ -188,7 +193,6 @@ cap_promote_rules__ret:
 .size cap_promote_rules, .-cap_promote_rules
 .globl cap_promote_fire
 .type cap_promote_fire, @function
-
 cap_promote_fire:
     movzbl (%rdi), %eax
     cmpl $1, %eax
@@ -253,7 +257,6 @@ cap_promote_fire__out:
 .size cap_promote_fire, .-cap_promote_fire
 .globl cap_promote_proj
 .type cap_promote_proj, @function
-
 cap_promote_proj:
     testl %edi, %edi
     je cap_promote_proj__ret
@@ -298,6 +301,19 @@ cap_promote_proj__ret:
 cap_promote_go:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
+    movabsq $11400714819323198485, %rcx
+    imulq %rdi, %rcx
+    shrq $44, %rcx
+    andq $-16, %rcx
+    addq 928(%r14), %rcx
+    cmpq %rdi, 14680064(%rcx)
+    jne cap_promote_go__miss
+    movl 532(%r14), %eax
+    cmpl %eax, 14680072(%rcx)
+    jne cap_promote_go__miss
+    movl 14680076(%rcx), %eax
+    retq
+cap_promote_go__miss:
     pushq %rbx
     movq %rdi, %rbx
     movl (%r15,%rbx,4), %eax
@@ -415,10 +431,18 @@ cap_promote_go__lparam:
     callq st_mk_lparam
     jmp cap_promote_go__out
 cap_promote_go__strlit:
+    cmpl $0, 12(%r15,%rbx,4)
+    jne cap_promote_go__bytelit
     movl 8(%r15,%rbx,4), %edi
     callq cap_promote_kid
     movq %rax, %rdi
     callq st_mk_strlit
+    jmp cap_promote_go__out
+cap_promote_go__bytelit:
+    movl 8(%r15,%rbx,4), %edi
+    callq cap_promote_kid
+    movq %rax, %rdi
+    callq st_mk_bytelit
     jmp cap_promote_go__out
 
 cap_promote_go__lmax:
@@ -557,7 +581,7 @@ cap_promote_go__bignat_mk:
     movq %r9, %rbx
     callq st_mk_bignat
     addq %rbx, %rsp
-    jmp cap_promote_go__out
+    jmp cap_promote_go__ret
 
 cap_promote_go__tstr:
     movq 8(%r15,%rbx,4), %rdx
@@ -588,7 +612,7 @@ cap_promote_go__tstr_mk:
     movq %r9, %rbx
     callq st_intern_str
     addq %rbx, %rsp
-    jmp cap_promote_go__out
+    jmp cap_promote_go__ret
 
 cap_promote_go__llist:
     pushq %rbp
@@ -639,6 +663,16 @@ cap_promote_go__llist_mk:
     jmp cap_promote_go__out
 
 cap_promote_go__out:
+    movabsq $11400714819323198485, %rcx
+    imulq %rbx, %rcx
+    shrq $44, %rcx
+    andq $-16, %rcx
+    addq 928(%r14), %rcx
+    movq %rbx, 14680064(%rcx)
+    movl 532(%r14), %edx
+    movl %edx, 14680072(%rcx)
+    movl %eax, 14680076(%rcx)
+cap_promote_go__ret:
     popq %rbx
     retq
 .size cap_promote_go, .-cap_promote_go

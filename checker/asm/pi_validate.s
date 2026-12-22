@@ -1,5 +1,4 @@
 # @function pi_validate
-
         .text
         .globl  pi_validate
         .type   pi_validate, @function

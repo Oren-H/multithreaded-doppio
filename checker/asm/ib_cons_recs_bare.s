@@ -1,5 +1,4 @@
 # @function ib_cons_recs_bare
-
 .text
 .globl ib_cons_recs_bare
 .type ib_cons_recs_bare, @function

@@ -1,5 +1,4 @@
 # @function ib_class_fields_of
-
 .text
 .globl ib_class_fields_of
 .type ib_class_fields_of, @function

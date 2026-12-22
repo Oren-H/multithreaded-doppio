@@ -1,5 +1,4 @@
 # @function ib_lvl_eq
-
 .text
 .globl ib_lvl_eq
 .type ib_lvl_eq, @function

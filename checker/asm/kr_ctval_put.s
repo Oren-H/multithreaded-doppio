@@ -1,5 +1,4 @@
 # @function kr_ctval_put
-
 .text
 .globl kr_ctval_put
 .type kr_ctval_put, @function

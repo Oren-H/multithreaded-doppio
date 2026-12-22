@@ -1,5 +1,4 @@
 # @function proof_irrel
-
 .text
 .globl proof_irrel
 .type proof_irrel, @function

@@ -1,5 +1,4 @@
 # @function ib_former_shape
-
 .text
 .globl ib_former_shape
 .type ib_former_shape, @function

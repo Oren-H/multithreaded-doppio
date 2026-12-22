@@ -1,5 +1,4 @@
 # @function ib_class_majors
-
 .text
 .globl ib_class_majors
 .type ib_class_majors, @function

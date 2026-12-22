@@ -1,5 +1,4 @@
 # @function ib_check_idx_sorts
-
 .text
 .globl ib_check_idx_sorts
 .type ib_check_idx_sorts, @function

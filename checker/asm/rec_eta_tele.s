@@ -1,5 +1,4 @@
 # @function rec_eta_tele
-
 .text
 .globl rec_eta_tele
 .type rec_eta_tele, @function

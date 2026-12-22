@@ -1,5 +1,4 @@
 # @function env_find_proj
-
 .text
 .globl env_find_proj
 .type env_find_proj, @function

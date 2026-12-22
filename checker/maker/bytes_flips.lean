@@ -1,5 +1,5 @@
 /-
-bytes_flips.lean: a test of the decoder of Leap/Bytes/Decode.lean on the executable sections of the binaries.
+bytes_flips.lean: a test of the decoder of Leap/Bytes/Decode.lean on the executable sections of the binary.
 
 For every instruction it changes each bit of the instruction's bytes in turn (one bit at a time) and asks the
 decoder again. A change is ACCEPTED when the decoder still reads the same instruction with the same length, so that
@@ -8,25 +8,21 @@ changes there are, how many are accepted, and the accepted ones by the place of 
 should be a bit that a processor ignores or the other encoding of the same instruction; any other line in the output
 is a fault of the decoder.
 
-The sections: `.hand.text` of the binary of record, against the text of version 5 (`Leap.Bytes.text_is_code`); and
-`.text` of `leap-asm`, the start code against its text (`Leap.Bytes.LeapAsm.start_is_code`) and then the six
-routines of `checker/start/os.s` as the decoder reads them (`Leap.Bytes.LeapAsm.os_routines`). The section
-`.hand.text` of `leap-asm` holds the bytes of the first.
+The sections: `.hand.text` against the checker's text; and `.text`, the start code against its text and then the six
+routines of `checker/start/os.s` as the decoder reads them.
 
 The test proves nothing and nothing rests on it. It is here because the decoder is trusted and a reader may want to
 see how closely the theorems hold the bytes.
 
-usage, from the top of the repository, after `lake build Leap.Bytes`:
+usage, from the top of the repository, after checker/bytes-layer.sh:
 
     lake env lean checker/maker/bytes_flips.lean
 -/
-import Leap.Asm
-import Leap.Start.Text
+import Lean
 import Leap.Bytes.Walk
-import Leap.Bytes.Labels
-import Leap.Bytes.Binary.Text
-import Leap.Bytes.LeapAsm.Labels
-import Leap.Bytes.LeapAsm.StartText
+import Leap.Bytes.Binary.Data
+import Leap.Bytes.Binary.Symbols
+import Leap.Bytes.Binary.Texts
 
 open Leap.Bytes
 
@@ -106,12 +102,19 @@ def report (what : String) (o : Nat) (c : Count) : IO Unit := do
   for (k, v) in c.places.toArray.qsort (fun a b => a.1 < b.1) do
     IO.println s!"bytes_flips:   {v}\t{k}"
 
-def run : IO Unit := do
-  let (o, c) ← text Binary.labels Binary.text ConLecheX86.Text.Version5.code 0 {}
-  report "checker/bin/leap, .hand.text" o c
-  let (o, c) ← text LeapAsm.labels LeapAsm.startText ConLecheX86.Text.Start.code 0 {}
-  let (o, c) ← rest LeapAsm.startText o c
-  report "checker/bin/leap-asm, .text" o c
+/-- The program that the abbreviation `c` of `Texts.lean` stands for. -/
+unsafe def evalText (c : Lean.Name) : Lean.MetaM Program := do
+  let some v := (← Lean.getEnv).find? c >>= (·.value?) | throwError "bytes_flips: {c} has no value"
+  Lean.Meta.evalExpr Program (.const ``Program []) v
+
+unsafe def runUnsafe : Lean.MetaM Unit := do
+  let (o, c) ← text Binary.labels Binary.text (← evalText ``Binary.checkerCode) 0 {}
+  report ".hand.text" o c
+  let (o, c) ← text Binary.labels Binary.startText (← evalText ``Binary.startCode) 0 {}
+  let (o, c) ← rest Binary.startText o c
+  report ".text" o c
+
+@[implemented_by runUnsafe] opaque run : Lean.MetaM Unit
 
 end BytesFlips
 

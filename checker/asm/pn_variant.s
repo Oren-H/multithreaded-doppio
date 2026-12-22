@@ -1,5 +1,4 @@
 # @function pn_variant
-
         .text
         .globl  pn_variant
         .type   pn_variant, @function

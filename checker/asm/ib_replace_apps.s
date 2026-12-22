@@ -1,5 +1,4 @@
 # @function ib_replace_apps ib_replace_apps_go ib_ph_app ib_canon_sub
-
 .text
 .globl ib_replace_apps
 .type ib_replace_apps, @function

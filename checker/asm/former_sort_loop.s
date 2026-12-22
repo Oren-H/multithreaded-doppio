@@ -1,5 +1,4 @@
 # @function former_sort_loop
-
 .text
 .globl former_sort_loop
 .type former_sort_loop, @function

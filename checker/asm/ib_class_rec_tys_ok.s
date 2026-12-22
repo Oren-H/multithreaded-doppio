@@ -1,5 +1,4 @@
 # @function ib_class_rec_tys_ok
-
 .text
 .globl ib_class_rec_tys_ok
 .type ib_class_rec_tys_ok, @function

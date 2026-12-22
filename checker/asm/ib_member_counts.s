@@ -1,5 +1,4 @@
 # @function ib_member_counts
-
 .text
 .globl ib_member_counts
 .type ib_member_counts, @function

@@ -1,5 +1,4 @@
 # @function lvl_leq lvl_leq_core
-
 .text
 .globl lvl_leq
 .type lvl_leq, @function
@@ -19,22 +18,47 @@ lvl_leq:
     addq $8, %rsp
     popq %rbp
     popq %rbx
-    jmp lvl_leq_core
+    jmp lvl_leq_split
 .size lvl_leq, .-lvl_leq
 .globl lvl_leq_core
 .type lvl_leq_core, @function
 lvl_leq_core:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
+    movl %esi, %eax
+    shlq $32, %rax
+    orq %rdi, %rax
+    movl %ecx, %ecx
+    leaq (%rdx,%rcx), %r8
+    shlq $20, %r8
+    xorq %rax, %r8
+    movabsq $11400714819323198485, %r9
+    imulq %r9, %r8
+    shrq $40, %r8
+    andq $-32, %r8
+    leaq 520093696(%r14,%r8), %r8
+    cmpq %rax, 0(%r8)
+    jne lvl_leq_core__miss
+    cmpq %rdx, 8(%r8)
+    jne lvl_leq_core__miss
+    cmpl %ecx, 16(%r8)
+    jne lvl_leq_core__miss
+    movl 20(%r8), %eax
+    retq
+lvl_leq_core__miss:
     pushq %rbx
     pushq %rbp
     pushq %r12
     pushq %r13
-    subq $24, %rsp
+    subq $56, %rsp
     movl %edi, %ebx
     movl %esi, %ebp
     movq %rdx, %r12
     movl %ecx, %r13d
+    movq %r8, 24(%rsp)
+    movq %rax, 32(%rsp)
+    movq %r12, 40(%rsp)
+    movq %r13, 48(%rsp)
 lvl_leq_core__top:
     testl %r13d, %r13d
     je lvl_leq_core__none
@@ -216,7 +240,7 @@ lvl_leq_core__bycases:
     leaq 4(%rsp), %rsi
     movl $1, %edx
     movl %ebx, %ecx
-    callq lvl_subst
+    callq lvl_subst_m
     movl %eax, %edi
     callq lvl_simplify
     movl %eax, 8(%rsp)
@@ -224,7 +248,7 @@ lvl_leq_core__bycases:
     leaq 4(%rsp), %rsi
     movl $1, %edx
     movl %ebp, %ecx
-    callq lvl_subst
+    callq lvl_subst_m
     movl %eax, %edi
     callq lvl_simplify
     movl %eax, %esi
@@ -241,7 +265,7 @@ lvl_leq_core__bycases:
     leaq 4(%rsp), %rsi
     movl $1, %edx
     movl %ebx, %ecx
-    callq lvl_subst
+    callq lvl_subst_m
     movl %eax, %edi
     callq lvl_simplify
     movl %eax, 8(%rsp)
@@ -249,7 +273,7 @@ lvl_leq_core__bycases:
     leaq 4(%rsp), %rsi
     movl $1, %edx
     movl %ebp, %ecx
-    callq lvl_subst
+    callq lvl_subst_m
     movl %eax, %edi
     callq lvl_simplify
     movl %eax, %ebp
@@ -264,7 +288,16 @@ lvl_leq_core__false:
 lvl_leq_core__none:
     movl $2, %eax
 lvl_leq_core__out:
-    addq $24, %rsp
+    movq 24(%rsp), %rcx
+    movq 32(%rsp), %rdx
+    movq %rdx, 0(%rcx)
+    movq 40(%rsp), %rdx
+    movq %rdx, 8(%rcx)
+    movl 48(%rsp), %edx
+    movl %edx, 16(%rcx)
+    movl %eax, 20(%rcx)
+lvl_leq_core__ret:
+    addq $56, %rsp
     popq %r13
     popq %r12
     popq %rbp

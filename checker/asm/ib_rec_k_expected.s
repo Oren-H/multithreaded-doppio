@@ -1,5 +1,4 @@
 # @function ib_rec_k_expected ib_block_nested_bit
-
 .text
 .globl ib_rec_k_expected
 .type ib_rec_k_expected, @function

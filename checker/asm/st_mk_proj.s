@@ -1,5 +1,4 @@
 # @function st_mk_proj
-
 .text
 .globl st_mk_proj
 .type st_mk_proj, @function

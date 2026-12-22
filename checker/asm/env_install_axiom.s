@@ -1,5 +1,4 @@
 # @function env_install_axiom
-
 .text
 .globl env_install_axiom
 .type env_install_axiom, @function

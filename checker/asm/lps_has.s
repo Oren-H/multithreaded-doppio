@@ -1,5 +1,4 @@
 # @function lps_has
-
         .text
         .globl  lps_has
         .type   lps_has, @function

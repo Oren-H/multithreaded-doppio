@@ -1,5 +1,4 @@
 # @function pv_flat
-
         .text
         .globl  pv_flat
         .type   pv_flat, @function

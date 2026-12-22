@@ -1,21 +1,16 @@
-# Third-party material in the export of the proofs
+# Third-party material in this repository
 
-The export of the proofs (`proof.ndjson`, `VERIFY.md`) is closed under dependencies. Besides the proofs it holds, as
-terms of the Lean kernel, the declarations of three public projects that the statements and the proofs use. They were
-read from a build of those sources and written in the export format unchanged; each stays under its own licence.
+Six public projects are used here. This page says what of each is in the repository as a file, and what is only
+fetched or built.
 
-| Project | In the export | Licence | Copy of the licence |
-|---|---:|---|---|
-| Lean 4, release v4.36.0 (https://github.com/leanprover/lean4): its libraries `Init` and `Std` | 13,308 declarations | Apache License 2.0 | `LICENSES/Lean-LICENSE` |
-| con-leche at commit `0cc8c865ade2fa816108de13383d024f3fffac2d` (https://github.com/leanprover/con-leche) | 10,421 declarations | Apache License 2.0 | `LICENSES/con-leche-LICENSE` |
-| Kraken at commit `5d7685b828054c8e13c46061889c62ba64091da6` (https://github.com/AeneasVerif/kraken) | 1,713 declarations | MIT License, Copyright (c) 2026 AeneasVerif | `LICENSES/Kraken-LICENSE` |
+| Project | What is here | Licence |
+|---|---|---|
+| con-leche (https://github.com/leanprover/con-leche), commit `e3f386afa3429c9cae6e8f1280710eb23a120683` | its tables of pinned definitions, as data lines of the assembly file `checker/asm/pn_data.s`, and so in the binary `checker/bin/leap` and in its bytes as Lean data (`Leap/Bytes/Binary/`). The library itself is fetched by Lake and not copied | Apache License 2.0, `LICENSES/con-leche-LICENSE` |
+| con-ron (https://github.com/leanprover/con-ron), commit `27711c4d1d27fbde2db91f499705f6bb8f504dde` | parts of the proof of the checker follow its proofs: 71 Lean files name it in a line at their head | Apache License 2.0, `LICENSES/con-ron-LICENSE` |
+| con-agua (https://github.com/leanprover/con-agua), commit `1dece27ea7fc485b4aa679bd5d4b24e2f224f69c` | one Lean file of the proof of the checker says in a line at its head that it follows it in part | Apache License 2.0, `LICENSES/con-agua-LICENSE` |
+| Batteries (https://github.com/leanprover-community/batteries), commit `b4b25a3886a16daacaf6615c2eea7170a6e8f458` | three Lean files of the proof of the checker hold lemmas or a definition taken over from it; each names it in a line at its head. The library itself is not used | Apache License 2.0, `LICENSES/Batteries-LICENSE` |
+| Kraken (https://github.com/AeneasVerif/kraken), commit `5d7685b828054c8e13c46061889c62ba64091da6` | <<C4: either nothing, fetched by Lake; or a copy with three changed lines in one proof, `kraken/`>> | MIT License, Copyright (c) 2026 AeneasVerif, `LICENSES/Kraken-LICENSE` |
+| Lean 4 (https://github.com/leanprover/lean4), release v4.37.0 | nothing; elan installs it | Apache License 2.0, `LICENSES/Lean-LICENSE` |
 
-The other 182,274 declarations of the export are this work's: the statements' own definitions and the proofs.
-
-Material of public projects that is in this repository as a file: con-leche's pin data. The assembly file
-`checker/asm/pn_data.s` holds, as data lines, the bytes of con-leche's four pin files (`pins/` of con-leche at the
-commit above, in the order of its `natOpPinSets`), each after its byte length as one 8-byte little-endian word;
-`checker/maker/PIN-DATA.tsv` records their length and sha256. They are under con-leche's licence (Apache License
-2.0, `LICENSES/con-leche-LICENSE`); the binary holds them.
-
-The export was written by an exporter derived from `leanexport` of Lean 4 (Apache License 2.0).
+The export that `check.sh` makes holds declarations of Lean's library, of con-leche and of Kraken as kernel terms. It
+is made on your machine and is not part of the repository; whoever passes it on passes these licences on with it.

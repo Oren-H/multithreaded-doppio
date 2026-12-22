@@ -1,5 +1,4 @@
 # @function ib_target_k53 ib_target_k53_erase ib_target_ctor_at
-
 .text
 .globl ib_target_k53
 .type ib_target_k53, @function

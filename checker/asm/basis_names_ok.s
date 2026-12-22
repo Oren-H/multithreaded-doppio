@@ -1,5 +1,4 @@
 # @function basis_names_ok basis_reserved basis_hit_at
-
         .text
         .globl  basis_names_ok
         .type   basis_names_ok, @function
@@ -63,7 +62,6 @@ basis_names_ok__ind:
         callq   basis_hit_at
         testl   %eax, %eax
         jne     basis_names_ok__false
-
         movq    (%rbx), %rax
         movzwl  %ax, %ebp
         movq    %rax, %rcx

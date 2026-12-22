@@ -1,5 +1,4 @@
 # @function ib_strip_pis ib_strip_lams ib_strip_pis_body ib_strip_lams_body ib_strip_go ib_pi_result
-
 .text
 .globl ib_strip_pis
 .type ib_strip_pis, @function

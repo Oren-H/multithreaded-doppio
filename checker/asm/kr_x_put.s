@@ -1,5 +1,4 @@
 # @function kr_x_put
-
 .text
 .globl kr_x_put
 .type kr_x_put, @function
@@ -14,11 +13,11 @@ kr_x_put:
     je kr_x_put__guard
     retq
 kr_x_put__eager:
-    movl $3, %r9d
-    cmpl $0, %esi
-    je kr_x_put__guard
     movl $2, %r9d
     cmpl $2, %esi
+    je kr_x_put__guard
+    movl $3, %r9d
+    cmpl $0, %esi
     je kr_x_put__guard
     movl $4, %r9d
     cmpl $3, %esi
@@ -59,17 +58,14 @@ kr_x_put__new:
     movq 552(%r14), %r10
     cmpq 2152(%r14), %r10
     jae kr_x_put__done
-    movq 888(%r14), %r11
-    addq $1, %rcx
-    movq %rcx, 576(%r14)
-    leaq 1(%r10), %rsi
-    movq %rsi, 552(%r14)
+    addq $1, 576(%r14)
+    addq $1, 552(%r14)
     movq %r10, %rsi
     shlq $32, %rsi
     orq %rdi, %rsi
     movq %rsi, (%r8,%rax)
     shlq $5, %r10
-    addq %r11, %r10
+    addq 888(%r14), %r10
     movq $0, (%r10)
     movq $0, 8(%r10)
     movq $0, 16(%r10)

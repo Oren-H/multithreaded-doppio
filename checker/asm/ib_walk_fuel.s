@@ -1,5 +1,4 @@
 # @function ib_walk_fuel ib_depth ib_depth_go
-
 .text
 .globl ib_walk_fuel
 .type ib_walk_fuel, @function

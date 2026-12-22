@@ -1,5 +1,4 @@
 # @function ib_check_sum_ctor
-
 .text
 .globl ib_check_sum_ctor
 .type ib_check_sum_ctor, @function

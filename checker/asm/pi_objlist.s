@@ -1,5 +1,4 @@
 # @function pi_objlist
-
         .text
         .globl  pi_objlist
         .type   pi_objlist, @function
@@ -29,7 +28,7 @@ pi_objlist__start:
         movq    %rax, (%rbp)
         xorl    %r13d, %r13d
         cmpb    $91, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
         leaq    1(%rbx), %rdi
         callq   ps_skip_ws
         movq    %rdx, %rbx
@@ -73,7 +72,7 @@ pi_objlist__read:
         jmp     pi_objlist__elem
 pi_objlist__end:
         cmpb    $93, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
 pi_objlist__close:
         movq    %r13, 8(%rbp)
         leaq    1(%rbx), %rdx

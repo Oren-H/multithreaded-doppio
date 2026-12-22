@@ -1,5 +1,4 @@
 # @function ib_class_minor_ty
-
 .text
 .globl ib_class_minor_ty
 .type ib_class_minor_ty, @function

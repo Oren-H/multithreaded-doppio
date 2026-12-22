@@ -1,0 +1,168 @@
+module
+public import ConLecheX86.M3a.WhnfCore
+public import ConLecheX86.M3c.Whnf
+
+@[expose] public section
+
+namespace ConLecheX86.Hand.Model.ProjLazy
+
+open ConLeche
+open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH
+
+/-- The answer of `kr_x_seen(pe)` (`kr_x_seen.s`) at `s`: the key's R bit clear (the machine's `F_NRES` set) 2; a
+record of `pe` its mark `seen` (the raw word of slot 7, `XR_SLOT_SEEN`); no record and room (`xPut`'s own limits, the
+machine's `S_XMAP_LIMIT` and `S_XREC_LIMIT` tests) 0; no record and no room 2. -/
+def seenAns (s : RState) (pe : Handle) : Nat :=
+  if s.store.resBit pe then
+    match s.xrec[pe]? with
+    | some x => x.seen
+    | none => if s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim then 0 else 2
+  else 2
+
+def seenPut (s : RState) (pe : Handle) : RState :=
+  if s.store.resBit pe then s.xPut pe fun x => { x with seen := 1 } else s
+
+/-- **The model of `kr_x_seen(pe)`**: the answer `seenAns` and the write `seenPut`. -/
+def xSeenH (pe : Handle) : RM Nat := do
+  let s ← get
+  set (seenPut s pe)
+  pure (seenAns s pe)
+
+/-- `xSeenH` as a state function. -/
+theorem xSeenH_run (pe : Handle) (s : RState) : xSeenH pe s = .ok (seenAns s pe, seenPut s pe) := rfl
+
+section
+
+variable (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat)
+
+/-- The body under exactly `n` leading lambdas of `t`, or `none`. -/
+def peelLamsH : Nat → Handle → RM (Option Handle)
+  | 0, t => pure (some t)
+  | n + 1, t => do
+    match ← Red.view t with
+    | .lam _ body => peelLamsH n body
+    | _ => pure none
+
+def opNameH (c : Handle) : Bool :=
+  (M3c.natBinOpOfH? fe c).isSome || M3c.wkIs fe c .byteArraySizeName || M3c.wkIs fe c .byteArrayGetAsNatName
+
+/-- `proj_lazy` from the head `h` of `pe` and its argument count `na`, after the probe. -/
+def projLazyAtH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option Handle) := do
+  match ← Red.view h with
+  | .const c us =>
+    if na = 2 ∧ (← M3c.levelsNilQH us) ∧ opNameH fe c then pure none else
+    if na = 1 ∧ (← M3c.levelsNilQH us) ∧ (M3c.wkIs fe c .natSuccName ∨ M3c.wkIs fe c .byteArraySizeName) then pure none else
+    match ← Red.findC fe c with
+    | some (.defnInfo cv _ _) =>
+      if (← Red.lsLen us) = cv.lps.length then do
+        let v ← M3c.constValH fe h
+        match ← peelLamsH na v with
+        | some b =>
+          match ← Red.view b with
+          | .strLit _ => pure none
+          | _ =>
+            match ← reduceProjCoreH fe sn i b with
+            | none => pure none
+            | some f => do
+              match ← Red.view (← Red.appFn b) with
+              | .const kk _ =>
+                if M3c.wkIs fe kk .natSuccName ∨ opNameH fe kk then pure none
+                else if na = 0 then pure (some f)
+                else do
+                  let a ← xSeenH pe
+                  if 1 < a then pure none
+                  else do
+                    let args ← Red.appArgsArr pe
+                    if a = 0 then do
+                      let r ← Red.instRevRange f args 0 na
+                      pure (some r)
+                    else do
+                      let e' ← Red.instRevRange b args 0 na
+                      putUM fe eager .whnf pe e'
+                      reduceProjCoreH fe sn i e'
+              | _ => pure none
+        | none => pure none
+      else pure none
+    | _ => pure none
+  | _ => pure none
+
+/-- **The model of `proj_lazy(pe, sn, i, d)`**: the field of the one-delta case, or `none`. The tower's `whnf` memo
+is probed first, right after the tag test (`proj_lazy__probe`). -/
+def projLazyH (sn : Handle) (i : Nat) (pe : Handle) : RM (Option Handle) := do
+  match ← Red.view pe with
+  | .app _ _ => do
+    match ← probeU fe eager .whnf pe with
+    | some _ => pure none
+    | none => do
+      let na ← Red.numArgs pe
+      let h ← Red.appFn pe
+      projLazyAtH fe eager sn i pe h na
+  | .const _ _ => do
+    match ← probeU fe eager .whnf pe with
+    | some _ => pure none
+    | none => projLazyAtH fe eager sn i pe pe 0
+  | _ => pure none
+
+/-- `whnfCoreStepH` with the one-delta lazy projection first in the full mode's projection step. -/
+def whnfCoreStepP (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
+  match ← Red.view e with
+  | .sort _ | .fvar .. | .forallE .. | .lam .. | .const .. | .natLit _ | .strLit _ =>
+    pure (.done e)
+  | .app _ _ =>
+    if ← Red.isStuckHead h then whnfStuckH fe eager k d h e
+    else do
+      let args ← Red.appArgsArr e
+      let v ← k.whnfCore cheap d h
+      whnfAppH fe eager k d v args 0
+  | .proj sn i pe => do
+    match ← (if cheap then pure none else projLazyH fe eager sn i pe) with
+    | some f => pure (.cont f)
+    | none =>
+      let c ← if cheap then k.whnfCore true d pe else k.whnf d pe
+      match ← reduceProjCoreH fe sn i c with
+      | some m' => pure (.cont m')
+      | none => pure (.done e)
+  | .letE _ v b => do
+    let e' ← Red.inst1 b v
+    pure (.cont e')
+  | .bvar _ => throw .decline
+
+/-- `whnfCoreLoopH` over `whnfCoreStepP`. -/
+def whnfCoreLoopP (cheap : Bool) : Nat → List Handle → Handle → RM Handle
+  | 0, _, _ => throw .exhausted
+  | n + 1, pend, e => do
+    let v ← Red.view e
+    if easyN v then
+      storeChainFH fe eager cheap pend [] e
+      pure e
+    else
+      let h ← Red.appFn e
+      let hv ← Red.view h
+      let key := keyN hv v
+      match ← (if key && !cheap then whnfCoreLookupH fe eager false e else pure none) with
+      | some r =>
+        storeChainFH fe eager cheap pend [] r
+        pure r
+      | none =>
+        match ← whnfCoreStepP fe eager k d cheap h e with
+        | .done r =>
+          let st := !cheap && storesDone key v e r
+          storeChainFH fe eager cheap (pushKey st e pend) [] r
+          pure r
+        | .cont e' =>
+          let st := !cheap && key
+          whnfCoreLoopP cheap n (pushKey st e pend) e'
+
+/-- In the cheap mode the step is `whnfCoreStepH`'s. -/
+theorem whnfCoreStepP_cheap (h e : Handle) :
+    whnfCoreStepP fe eager k d true h e = whnfCoreStepH fe eager k d true h e := by
+  unfold whnfCoreStepP whnfCoreStepH
+  rfl
+
+end
+
+def whnfCoreBodyP (fe : EnvV) (eager : Bool) (k : KnotH) (cheap : Bool) (d : Nat) (e : Handle) :
+    RM Handle :=
+  whnfCoreLoopP fe eager k d cheap whnfCoreLoopFuel [] e
+
+end ConLecheX86.Hand.Model.ProjLazy

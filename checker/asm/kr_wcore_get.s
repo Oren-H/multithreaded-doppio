@@ -1,12 +1,10 @@
 # @function kr_wcore_get
-
 .text
 .globl kr_wcore_get
 .type kr_wcore_get, @function
 kr_wcore_get:
     cmpb $0, 1240(%r14)
     jne kr_wcore_get__eager
-
     movzbl 0(%r15,%rdi,4), %eax
     subl $5, %eax
     cmpl $2, %eax
@@ -25,7 +23,6 @@ kr_wcore_get__phase:
 kr_wcore_get__eager:
     movl $2, %esi
     jmp kr_x_get
-
 kr_wcore_get__t2m:
     pushq %rcx
     pushq %rdx

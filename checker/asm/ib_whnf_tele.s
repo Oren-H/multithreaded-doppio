@@ -1,5 +1,4 @@
 # @function ib_whnf_tele
-
         .text
         .globl  ib_whnf_tele
         .type   ib_whnf_tele, @function
@@ -38,7 +37,7 @@ ib_whnf_tele__loop:
         movl    %ebx, %edi
         movl    %eax, %esi
         xorl    %edx, %edx
-        callq   inst1
+        callq   inst1_m
         movl    %eax, %ebx
         addq    $1, %r12
         subq    $1, %rbp

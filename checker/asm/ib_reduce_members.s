@@ -1,5 +1,4 @@
 # @function ib_reduce_members
-
 .text
 .globl ib_reduce_members
 .type ib_reduce_members, @function
@@ -48,15 +47,19 @@ ib_reduce_members__mem:
     cmpb $3, (%r15,%rax,4)
     je ib_reduce_members__next
     movl 0(%rbp), %eax
-    cmpl 8260(%r14), %eax
+    cmpl 8592(%r14), %eax
     je cl_decline
     cmpl 8268(%r14), %eax
     je cl_decline
     cmpl 8272(%r14), %eax
     je cl_decline
-    cmpl 8280(%r14), %eax
-    je cl_decline
     cmpl 8360(%r14), %eax
+    je cl_decline
+    cmpl 8572(%r14), %eax
+    je cl_decline
+    cmpl 8580(%r14), %eax
+    je cl_decline
+    cmpl 8588(%r14), %eax
     je cl_decline
     movl 0(%rbp), %edi
     movq 24(%rbp), %rsi

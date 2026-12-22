@@ -1,5 +1,4 @@
 # @function st_mk_limax
-
 .text
 .globl st_mk_limax
 .type st_mk_limax, @function
@@ -11,8 +10,6 @@ st_mk_limax:
     shlq $32, %rsi
     orq %rdi, %rsi
     movl %eax, %edi
-    xorl %edx, %edx
     movl $6, %r8d
-    xorl %r9d, %r9d
-    jmp st_gen_fix
+    jmp st_gen_fix0
 .size st_mk_limax, .-st_mk_limax

@@ -1,5 +1,4 @@
 # @function consts_resolve cr_go cr_go_set cr_find cr_names
-
 .text
 .globl consts_resolve
 .type consts_resolve, @function
@@ -71,16 +70,7 @@ cr_go__natlit:
     movl $3, %esi
     jmp cr_names
 cr_go__strlit:
-    pushq %rbp
-    movl $8204, %edi
-    movl $3, %esi
-    callq cr_names
-    testl %eax, %eax
-    je cr_go__pop
-    movl $8256, %edi
-    movl $7, %esi
-    callq cr_names
-    jmp cr_go__pop
+    jmp lit_stored
 cr_go__compound:
     movabsq $11400714819323198485, %rcx
     imulq %rdi, %rcx

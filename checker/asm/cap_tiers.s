@@ -1,5 +1,4 @@
 # @function cap_tiers
-
 .text
 .globl cap_tiers
 .type cap_tiers, @function
@@ -26,6 +25,8 @@ cap_tiers:
     movq %r8, 2056(%r14)
     movq %rcx, 72(%r14)
     movq %rdx, 80(%r14)
+    movq %rdx, 88(%r14)
+    subq $3, 88(%r14)
 cap_tiers__ret:
     retq
 .size cap_tiers, .-cap_tiers

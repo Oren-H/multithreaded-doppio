@@ -1,5 +1,4 @@
 # @function pn_sarr
-
         .text
         .globl  pn_sarr
         .type   pn_sarr, @function

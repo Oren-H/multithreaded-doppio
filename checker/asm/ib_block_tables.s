@@ -1,5 +1,4 @@
 # @function ib_block_tables
-
 .text
 .globl ib_block_tables
 .type ib_block_tables, @function

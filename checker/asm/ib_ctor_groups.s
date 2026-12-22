@@ -1,5 +1,4 @@
 # @function ib_ctor_groups
-
 .text
 .globl ib_ctor_groups
 .type ib_ctor_groups, @function

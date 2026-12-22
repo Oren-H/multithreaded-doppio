@@ -66,7 +66,7 @@ nat_big__mul:
 	leaq	-1(%rsi,%rcx), %r10
 	cmpq	$16777216, %r10
 	ja	nat_big__reject
-	cmpq	$67108864, %rax
+	cmpq	$1073741824, %rax
 	ja	nat_big__decline
 nat_big__mul_go:
 	callq	nat_mul
@@ -195,8 +195,22 @@ nat_big__pow_bits:
 	incq	%r10
 	shrq	%rax
 	jne	nat_big__pow_bits
+	cmpq	$1, %rsi
+	jne	nat_big__pow_gen
+	movq	(%rdi), %rax
+	leaq	-1(%rax), %rdx
+	testq	%rdx, %rax
+	jne	nat_big__pow_gen
+	decq	%r10
+	leaq	-1(%rcx), %rdx
+	imulq	%r10, %rdx
+	movq	%r8, %rcx
+	movq	%r9, %r8
+	callq	nat_shl
+	jmp	nat_big__fit
+nat_big__pow_gen:
 	imulq	%rcx, %r10
-	cmpq	$1048576, %r10
+	cmpq	$4194304, %r10
 	ja	nat_big__decline
 	movq	%rcx, %rdx
 	movq	%r8, %rcx

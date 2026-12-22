@@ -1,5 +1,4 @@
 # @function lm_get
-
 .text
 .globl lm_get
 .type lm_get, @function

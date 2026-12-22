@@ -1,5 +1,4 @@
 # @function ib_nest_crest ib_nest_canon_crest
-
 .text
 .globl ib_nest_crest
 .type ib_nest_crest, @function

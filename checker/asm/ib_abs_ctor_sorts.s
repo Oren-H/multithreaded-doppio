@@ -1,5 +1,4 @@
 # @function ib_abs_ctor_sorts
-
 .text
 .globl ib_abs_ctor_sorts
 .type ib_abs_ctor_sorts, @function

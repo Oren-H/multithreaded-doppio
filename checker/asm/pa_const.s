@@ -10,7 +10,7 @@ pa_const:
         cmpq    1072(%r14), %rdi
         jae     cl_decline
         cmpq    1048(%r14), %rsi
-        jae     cl_exhausted
+        jae     cl_reject
         pushq   %rbx
         pushq   %rbp
         pushq   %r12
@@ -51,5 +51,5 @@ pa_const__undef:
         popq    %r12
         popq    %rbp
         popq    %rbx
-        jmp     cl_exhausted
+        jmp     cl_reject
         .size   pa_const, .-pa_const

@@ -1,5 +1,4 @@
 # @function pv_tele
-
         .text
         .globl  pv_tele
         .type   pv_tele, @function

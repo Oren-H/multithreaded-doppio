@@ -1,5 +1,4 @@
 # @function iota_certs_full
-
 .text
 .globl iota_certs_full
 .type iota_certs_full, @function

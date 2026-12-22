@@ -1,11 +1,10 @@
 # @function pi_key
-
         .text
         .globl  pi_key
         .type   pi_key, @function
 pi_key:
         cmpb    $34, (%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         addq    $1, %rdi
         xorl    %eax, %eax
         xorl    %r8d, %r8d
@@ -21,7 +20,7 @@ pi_key__n8:
         orl     $32, %r10d
         subl    $97, %r10d
         cmpl    $25, %r10d
-        ja      cl_exhausted
+        ja      cl_reject
         shlq    $8, %rax
         orq     %r9, %rax
         addl    $1, %ecx
@@ -32,7 +31,7 @@ pi_key__next:
         cmpl    $34, %r9d
         je      pi_key__end
         cmpl    $15, %ecx
-        jae     cl_exhausted
+        jae     cl_reject
         cmpl    $92, %r9d
         je      pi_key__esc
         addq    $1, %rdi
@@ -41,7 +40,7 @@ pi_key__char:
         orl     $32, %r10d
         subl    $97, %r10d
         cmpl    $25, %r10d
-        ja      cl_exhausted
+        ja      cl_reject
         shlq    $8, %r8
         movq    %rax, %r10
         shrq    $56, %r10
@@ -52,15 +51,15 @@ pi_key__char:
         jmp     pi_key__next
 pi_key__esc:
         cmpb    $117, 1(%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         cmpb    $48, 2(%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         cmpb    $48, 3(%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         movzbl  4(%rdi), %r9d
         subl    $48, %r9d
         cmpl    $7, %r9d
-        ja      cl_exhausted
+        ja      cl_reject
         movzbl  5(%rdi), %r10d
         movl    %r10d, %r11d
         subl    $48, %r11d
@@ -69,7 +68,7 @@ pi_key__esc:
         orl     $32, %r10d
         subl    $97, %r10d
         cmpl    $5, %r10d
-        ja      cl_exhausted
+        ja      cl_reject
         leal    10(%r10), %r11d
 pi_key__hex:
         shll    $4, %r9d
@@ -84,7 +83,7 @@ pi_key__end:
         xorl    %r10d, %r10d
 pi_key__scan:
         cmpl    %edx, %r10d
-        jae     cl_exhausted
+        jae     cl_reject
         cmpq    (%rsi), %rax
         jne     pi_key__skip
         cmpq    8(%rsi), %r8

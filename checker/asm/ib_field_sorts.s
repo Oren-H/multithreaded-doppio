@@ -1,5 +1,4 @@
 # @function ib_field_sorts
-
         .text
         .globl  ib_field_sorts
         .type   ib_field_sorts, @function

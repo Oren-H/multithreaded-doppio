@@ -1,5 +1,4 @@
 # @function ib_stream_rules_shape
-
 .text
 .globl ib_stream_rules_shape
 .type ib_stream_rules_shape, @function

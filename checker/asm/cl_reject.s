@@ -1,5 +1,4 @@
 # @function cl_reject
-
 .text
 .globl cl_reject
 .type cl_reject, @function

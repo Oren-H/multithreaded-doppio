@@ -1,5 +1,4 @@
 # @function pin_cv_ok pin_crec_ok
-
         .text
         .globl  pin_cv_ok
         .type   pin_cv_ok, @function

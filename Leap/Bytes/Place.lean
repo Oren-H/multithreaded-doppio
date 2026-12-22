@@ -7,10 +7,10 @@ public import Kraken.X64.OmniSemantics
 /-!
 # A placement of Kraken from the bytes of a binary
 
-`Holds L s o ds o'` (`Leap/Bytes/Walk.lean`) says that the directives `ds` are what a section holds. The theorems
-of `Challenge.lean` are about a placement of Kraken: a program with a layout (`Kraken/Layout.lean`), in which each
+`Holds L s o ds o'` (`Leap/Bytes/Walk.lean`) says that the directives `ds` are what a section holds. The statement
+about the checker's text is about a placement of Kraken: a program with a layout (`Kraken/Layout.lean`), in which each
 instruction has a size and each directive an address. This file joins the two. Nothing here is trusted: it is the
-proof that the binary's own placement is one of the placements of those theorems.
+proof that the binary's own placement is one of the placements of that statement.
 
 * `instrSizeAt`: the size the layout gives an instruction: the length of what `decode` reads at its place.
 * `seg_addr`: in a program that holds `ds` at the index `K`, with those sizes and with `ds` laid over a section
@@ -268,7 +268,6 @@ theorem label (h : Seg L prog l s K o ds o') (hK : prog.toExecutable.addrOf K = 
   exact (@step_label L s _ _ _ h2).2
 
 end Seg
-
 
 /-! ## What `resolve` gives names no label -/
 

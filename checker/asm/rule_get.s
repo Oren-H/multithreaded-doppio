@@ -1,5 +1,4 @@
 # @function rule_get
-
 .text
 .globl rule_get
 .type rule_get, @function

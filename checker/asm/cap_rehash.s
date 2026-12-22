@@ -1,5 +1,4 @@
 # @function cap_rehash
-
 .text
 .globl cap_rehash
 .type cap_rehash, @function
@@ -21,9 +20,12 @@ cap_rehash:
     movq 328(%r14), %rsi
     addq $8, %rsi
     callq cap_zero_words
-    movq $0, 152(%r14)
-    movq $0, 216(%r14)
-    movq $0, 280(%r14)
+    movq 160(%r14), %rax
+    movq %rax, 152(%r14)
+    movq 224(%r14), %rax
+    movq %rax, 216(%r14)
+    movq 288(%r14), %rax
+    movq %rax, 280(%r14)
     movq $0, 344(%r14)
     movq 2104(%r14), %r8
     movq 2048(%r14), %r9
@@ -205,7 +207,7 @@ cap_rehash__aprobe:
     jmp cap_rehash__aprobe
 cap_rehash__aput:
     movl %edi, (%r11,%rax)
-    addq $1, 152(%r14)
+    subq $1, 152(%r14)
     jmp cap_rehash__next
 cap_rehash__lam:
     movl 8(%r15,%rdi,4), %edx
@@ -227,7 +229,7 @@ cap_rehash__lprobe:
     jmp cap_rehash__lprobe
 cap_rehash__lput:
     movl %edi, (%r11,%rax)
-    addq $1, 216(%r14)
+    subq $1, 216(%r14)
     jmp cap_rehash__next
 cap_rehash__pi:
     movl 8(%r15,%rdi,4), %edx
@@ -249,7 +251,7 @@ cap_rehash__pprobe:
     jmp cap_rehash__pprobe
 cap_rehash__pput:
     movl %edi, (%r11,%rax)
-    addq $1, 280(%r14)
+    subq $1, 280(%r14)
 cap_rehash__next:
     addq %rsi, %rdi
 cap_rehash__test:

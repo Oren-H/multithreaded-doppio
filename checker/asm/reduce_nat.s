@@ -1,5 +1,4 @@
 # @function reduce_nat
-
 .text
 .globl reduce_nat
 .type reduce_nat, @function
@@ -39,7 +38,7 @@ reduce_nat__full:
     subl $8, %eax
     jbe reduce_nat__none
     cmpl $14, %eax
-    ja reduce_nat__none
+    ja reduce_nat__byte
     subl $1, %eax
     movl %ebx, %edi
     movl %eax, %ebx
@@ -76,7 +75,7 @@ reduce_nat__one:
     jne reduce_nat__none
     movl 8(%r15,%rax,4), %edx
     cmpl 8212(%r14), %edx
-    jne reduce_nat__none
+    jne reduce_nat__byte
     movl $1, %edi
     callq lit_ok
     testl %eax, %eax
@@ -104,4 +103,10 @@ reduce_nat__ret:
 reduce_nat__none0:
     xorl %eax, %eax
     retq
+reduce_nat__byte:
+    movq %r12, %rsi
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp reduce_byte
 .size reduce_nat, .-reduce_nat

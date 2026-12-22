@@ -1,5 +1,4 @@
 # @function ib_class_fe_r
-
 .text
 .globl ib_class_fe_r
 .type ib_class_fe_r, @function

@@ -1,5 +1,4 @@
 # @function ib_minors_from
-
 .text
 .globl ib_minors_from
 .type ib_minors_from, @function

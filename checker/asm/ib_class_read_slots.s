@@ -1,5 +1,4 @@
 # @function ib_class_read_slots
-
 .text
 .globl ib_class_read_slots
 .type ib_class_read_slots, @function
@@ -142,7 +141,7 @@ ib_class_read_slots__next:
     movq 56(%rsp), %rdi
     movl %eax, %esi
     xorl %edx, %edx
-    callq inst1
+    callq inst1_m
     movl %eax, %ebp
     addq $1, %rbx
     addq $24, %r13

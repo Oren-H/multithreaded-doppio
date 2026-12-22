@@ -8,7 +8,6 @@ nat_divmod:
 	jb	nat_divmod__small
 	cmpq	$1, %rcx
 	jne	nat_divmod__long
-
 	movq	(%rdx), %r10
 	xorl	%edx, %edx
 	movq	%rsi, %rcx
@@ -26,7 +25,6 @@ nat_divmod__w_end:
 	sbbq	%rdx, %rdx
 	negq	%rdx
 	jmp	nat_divmod__strip_q
-
 nat_divmod__small:
 	xorl	%r10d, %r10d
 nat_divmod__s_loop:
@@ -40,7 +38,6 @@ nat_divmod__s_end:
 	xorl	%eax, %eax
 	movq	%rsi, %rdx
 	retq
-
 nat_divmod__long:
 	movq	%rcx, %r10
 	xorl	%r11d, %r11d

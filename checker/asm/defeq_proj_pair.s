@@ -1,5 +1,4 @@
 # @function defeq_proj_pair
-
 .text
 .globl defeq_proj_pair
 .type defeq_proj_pair, @function

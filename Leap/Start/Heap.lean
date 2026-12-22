@@ -1,6 +1,7 @@
 module
 
 public import Leap.Start.Mem
+public import Leap.Statement.TwoCalls
 public import Kraken.X64.SysV
 import all Kraken.Separation
 
@@ -8,7 +9,7 @@ import all Kraken.Separation
 # The memory a call of the checker is handed
 
 The statements of the checker say what memory a call is handed with the heap predicates of
-`Leap/Statement/Memory.lean` (`callPre`, `callPreFold`). This module builds those predicates from byte facts about
+`ConLecheStatement/TwoCalls.lean` (`callPre`, `callPreFold`). This module builds those predicates from byte facts about
 Kraken's memory:
 
 * `roBlock`, `rwBlock`: the heap of a block of read-only (owned) cells, in closed form; `holds_roBlock`,
@@ -168,7 +169,7 @@ theorem call_mem {m : DataMem} {a : BitVec 64} {P : SepProp} (ra : Int64) (hc : 
   rw [Owned.zero, emp_sep]
   exact hs
 
-/-- **The memory of a one-call entry or of the first of two calls** (`Strong.callPre`, with no frame): the input's
+/-- **The memory of the first call** (`Strong.callPre`, with no frame): the input's
 bytes, the work region's zero bytes and the text's image, each apart from the others. -/
 theorem satisfies_callPre [Host] {code ro : Program} {k0 k1 : Nat} {a : Strong.CallArgs} {himg : Heap}
     {m : DataMem} (hI : (textImage code ro k0 k1).holds himg) (hk : himg.KMatches m)

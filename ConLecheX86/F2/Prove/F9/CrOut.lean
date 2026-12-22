@@ -1,0 +1,167 @@
+import ConLecheX86.F2.Prove.F9.CrCuts
+import ConLecheX86.F2.Store.Tag2
+import ConLecheX86.Prove.F9.LpOut
+import ConLecheX86.Prove.F0.GiveUp
+import ConLecheX86.F2.Gen.OpenIf
+
+open X86WP X86WP.Heap X86WP.Mech SepProp
+open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Env
+
+namespace ConLecheX86.F2.Prove.F9.Cr
+open_if_ns ConLecheX86.Prove.F9.Cr ConLecheX86.Prove.F9 ConLecheX86.Prove
+
+/-- The entry's area and fuel keep what the post asks. -/
+theorem aokf_init {ans : Handle → Option Bool} {x : CArgs} (hl : x.aws.length = aWords)
+    (hm : MemoOK (CrP ans) crKind x.gen x.aws) (hs : StampsLe x.gen x.aws) : AOKf ans x x.aws x.f :=
+  ⟨⟨hl, hm, hs, fun k _ _ => LiveFrom.refl k x.gen x.aws⟩, Nat.le_refl _⟩
+
+variable [XHost]
+
+omit [XHost] in
+theorem post_intro {ans : Handle → Option Bool} {x : CArgs} {aws : List (BitVec 64)} {f : Nat} {r : BitVec 64}
+    (hok : AOKf ans x aws f) : CrCells x aws f r ⊢ ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
+      ⌜AOK ans x aws' ∧ f' ≤ x.f⌝ ∗ CrCells x aws' f' r :=
+  X86WP.Heap.Entails.sepExists_right aws (X86WP.Heap.Entails.sepExists_right f (SepProp.pure_intro hok))
+
+/-- **A return with nothing pushed.** -/
+theorem cr_ret0 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {aws : List (BitVec 64)} {f : Nat} {b : Bool}
+    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOKf ans x aws f)
+    (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
+    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
+      (CrCells x aws f t.regs.rsp.toBitVec ∗ R)) :
+    (crGoX ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
+  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hans, hres⟩⟩
+  apply sysv_ret_mem (by omega)
+  refine SepProp.Satisfies.mono ?_ hm
+  exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
+    (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (post_intro hok)))
+
+omit [XHost] in
+/-- The word pushed below `r` and the area below it are the area up to `r`. -/
+theorem frame1_merge {lo r : BitVec 64} (hlo : lo.toNat + 8 ≤ r.toNat) (a : BitVec 64) :
+    ((r - 8#64) ↦₆₄ a) ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) ⊢ memRegion lo (r.toNat - lo.toNat) := by
+  have hr := r.isLt
+  have e8 : (r - 8#64).toNat = r.toNat - 8 := by
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [memRegion_split_below (n := 8) hlo, e8]
+  have e0 : r - BitVec.ofNat 64 8 = r - 8#64 := rfl
+  rw [e0]
+  exact SepProp.sepConj_mono_left (pointsTo64_memRegion (r - 8#64) a)
+
+/-- **A return after the pop** (`cr_go__pop`): the pushed word goes back into the stack area. -/
+theorem cr_ret1 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {aws : List (BitVec 64)} {f : Nat} {b : Bool} (hlo : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat)
+    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOKf ans x aws f)
+    (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
+    (hm : st.dmem ⊨ Mem1 x R ra t aws f) :
+    (crGoX ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
+  refine cr_ret0 (aws := aws) (f := f) hrsp hdf hsaved hkept hok hans hres (SepProp.Satisfies.mono ?_ hm)
+  simp only [Mem1, CrCells]
+  have hm1 := frame1_merge hlo t.regs.rbp.toBitVec
+  rw [memRegion_zero]
+  refine SepProp.entails_trans (Q := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ emp ∗
+        ((StoreCells2 x.B x.S x.img ∗ EnvCells x.S x.e ∗ FuelCell x.S f ∗ LitCell x.S x.lr ∗
+          ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.hs ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗
+          ((x.S + 532#64) ↦₃₂ x.gen) ∗ (x.A ↦₆₄* aws)) ∗
+          (((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+            memRegion x.lo ((t.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R)) (by xent) ?_
+  refine SepProp.entails_trans (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono
+    (SepProp.entails_refl _) (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left hm1)))) ?_
+  xent
+
+/-- **A give-up** (`cl_exhausted`), with `r14`, `r15` as at the call. -/
+theorem cr_exh {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {P : SepProp} (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
+    (hkept : Kept t st) (hm : st.dmem ⊨ P ∗ R) :
+    (crGoX ans).Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
+  Or.inr ⟨⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, h14, h15, hdf, hkept⟩, rfl⟩,
+    SepProp.Satisfies.mono (SepProp.sepConj_mono_left (X86WP.Heap.SepProp.entails_anyHeap _)) hm⟩
+
+/-- `cr_exh` with the memory as the region's assertion has it (`A ∗ (B ∗ R)`). -/
+theorem cr_exh2 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {A B : SepProp} (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
+    (hkept : Kept t st) (hm : st.dmem ⊨ A ∗ (B ∗ R)) :
+    (crGoX ans).Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
+  cr_exh (P := A ∗ B) h14 h15 hdf hkept (by rw [SepProp.sepConj_assoc]; exact hm)
+
+/-! ## The tag tests and the base test -/
+
+omit [XHost] in
+/-- The tag byte of a live node's header unit. -/
+theorem rd_tag2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
+    (hv : st.node? h = some v) : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 (tagOf v) := by
+  obtain ⟨ent, hent, rfl⟩ := node?_eq_some hv
+  have ht := har.tag_byte hent
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+  have hlt := ConLecheX86.Prove.F10.B3.rd_tagOf_lt ent.node
+  exact ht.trans (Nat.mod_eq_of_lt (by omega)).symm
+
+omit [XHost] in
+theorem tag_of {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
+    (hv : st.node? h = some v) {k : Nat} (hk : k < 256)
+    (ht : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 k) : tagOf v = k :=
+  ConLecheX86.Prove.F9.Lp.tag_eq ((rd_tag2 har hv).symm.trans ht) hk
+
+omit [XHost] in
+/-- Bit 10 of a word, read through its low 32 bits and the mask `1024`, is the header field `fld w 10 1`. -/
+theorem rd_and1024_iff (w : BitVec 64) :
+    (BitVec.setWidth 32 w &&& 1024#32 = 0#32) ↔ ¬ (ConLecheX86.Prove.Store.fld w 10 1 = 1) := by
+  unfold ConLecheX86.Prove.Store.fld
+  have key : (BitVec.setWidth 32 w &&& 1024#32 = 0#32) ↔ w.getLsbD 10 = false := by
+    constructor
+    · intro h
+      have := congrArg (fun x => x.getLsbD 10) h
+      simpa [BitVec.getLsbD_and, BitVec.getLsbD_setWidth] using this
+    · intro h
+      apply BitVec.eq_of_getLsbD_eq
+      intro i hi
+      simp only [BitVec.getLsbD_and, BitVec.getLsbD_setWidth, BitVec.getLsbD_zero]
+      by_cases h10 : i = 10
+      · subst h10
+        rw [BitVec.getLsbD_eq_getElem (by omega)] at h
+        simp [h]
+      · have : (1024#32).getLsbD i = false := by
+          rw [BitVec.getLsbD_ofNat]
+          have : Nat.testBit 1024 i = false := by
+            rw [show (1024 : Nat) = 2 ^ 10 by rfl, Nat.testBit_two_pow]
+            simp; omega
+          simp [this]
+        simp [this]
+  rw [key, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq]
+  simp
+
+omit [XHost] in
+/-- **The R bit**: F_NRES clear iff the node is in the store's R set. -/
+theorem rd_res {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
+    (hv : st.node? h = some v) :
+    (us.getD h 0#32 &&& 1024#32 = 0#32) ↔ st.resBit h = true := by
+  obtain ⟨ent, hent, rfl⟩ := node?_eq_some hv
+  have hn : (ConLecheX86.Prove.Store.fld (hdrAt us h) 10 1 = 1) = (st.resBit h = false) :=
+    (har.node h ent hent).1.nres
+  have hw : BitVec.setWidth 32 (hdrAt us h) = us.getD h 0#32 := by
+    unfold hdrAt; exact BitVec.setWidth_setWidth_of_le _ (by decide)
+  rw [← hw, rd_and1024_iff, hn]
+  simp
+
+omit [XHost] in
+/-- A live node lies in the arena units, from unit 2, in at least 3 units; the arena has at most `2 ^ 32` units. -/
+theorem rd_live2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : Node}
+    (hv : st.node? h = some v) :
+    2 ≤ h ∧ h + v.units ≤ img.us.length ∧ 3 ≤ v.units ∧ img.us.length ≤ 2 ^ 32 := by
+  obtain ⟨ent, hent, rfl⟩ := node?_eq_some hv
+  have h1 := hok.wf2.span h ent hent
+  have h2 := hok.wf2.top_le
+  have h3 := hok.wf2.cap_le
+  have h4 := hok.arena.len
+  have h5 : 3 ≤ ent.node.units := by
+    unfold Node.units; split
+    · omega
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+  simp only [Handle] at *
+  omega
+
+end ConLecheX86.F2.Prove.F9.Cr

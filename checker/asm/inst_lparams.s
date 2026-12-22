@@ -1,9 +1,7 @@
 # @function inst_lparams inst_lparams_go
-
 .text
 .globl inst_lparams
 .type inst_lparams, @function
-
 inst_lparams:
     movl %ecx, %eax
     testl $512, 0(%r15,%rcx,4)
@@ -50,13 +48,12 @@ inst_lparams_go:
     shrq $44, %rcx
     andq $-16, %rcx
     addq 928(%r14), %rcx
-    addq $14680064, %rcx
-    cmpq %rdi, 0(%rcx)
+    cmpq %rdi, 14680064(%rcx)
     jne inst_lparams_go__miss
     movl 532(%r14), %r9d
-    cmpl %r9d, 8(%rcx)
+    cmpl %r9d, 14680072(%rcx)
     jne inst_lparams_go__miss
-    movl 12(%rcx), %eax
+    movl 14680076(%rcx), %eax
     retq
 inst_lparams_go__miss:
     cmpq 56(%r14), %rsp
@@ -91,18 +88,15 @@ inst_lparams_go__app_a:
     movl (%r8,%rdx,4), %eax
     cmpq %r9, 4(%r15,%rax,4)
     je inst_lparams_go__out
-    movq %r9, %rdi
-    shrq $32, %rdi
-    movl %r13d, %esi
     callq st_mk_app_swk
 inst_lparams_go__out:
     popq %r13
     popq %rcx
     popq %rdx
-    movq %rdx, 0(%rcx)
+    movq %rdx, 14680064(%rcx)
     movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
-    movl %eax, 12(%rcx)
+    movl %r9d, 14680072(%rcx)
+    movl %eax, 14680076(%rcx)
     retq
 inst_lparams_go__app_fs:
     movl %edi, %eax

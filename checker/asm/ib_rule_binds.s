@@ -1,5 +1,4 @@
 # @function ib_rule_binds
-
 .text
 .globl ib_rule_binds
 .type ib_rule_binds, @function

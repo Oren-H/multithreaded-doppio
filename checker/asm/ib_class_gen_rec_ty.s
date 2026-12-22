@@ -1,5 +1,4 @@
 # @function ib_class_gen_rec_ty
-
 .text
 .globl ib_class_gen_rec_ty
 .type ib_class_gen_rec_ty, @function

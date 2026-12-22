@@ -1,5 +1,4 @@
 # @function env_install_cv
-
 .text
 .globl env_install_cv
 .type env_install_cv, @function

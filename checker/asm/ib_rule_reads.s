@@ -1,5 +1,4 @@
 # @function ib_rule_reads
-
 .text
 .globl ib_rule_reads
 .type ib_rule_reads, @function

@@ -1,5 +1,4 @@
 # @function kr_x_get
-
 .text
 .globl kr_x_get
 .type kr_x_get, @function

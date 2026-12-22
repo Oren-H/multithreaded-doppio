@@ -1,152 +1,153 @@
-mnemonic	operands	uses	semantics
-adcq	imm,r64	5	Kraken 5d7685b8 Operation.adc
-adcq	r64,r64	2	Kraken 5d7685b8 Operation.adc
-addl	imm,m32	29	Kraken 5d7685b8 Operation.add
-addl	imm,r32	47	Kraken 5d7685b8 Operation.add
-addl	r32,r32	2	Kraken 5d7685b8 Operation.add
-addq	imm,m64	43	Kraken 5d7685b8 Operation.add
-addq	imm,r64	1148	Kraken 5d7685b8 Operation.add
-addq	m64,r64	116	Kraken 5d7685b8 Operation.add
-addq	r64,m64	2	Kraken 5d7685b8 Operation.add
-addq	r64,r64	315	Kraken 5d7685b8 Operation.add
-addw	imm,r16	4	Kraken 5d7685b8 Operation.add
-andl	imm,m32	1	Kraken 5d7685b8 Operation.and
-andl	imm,r32	96	Kraken 5d7685b8 Operation.and
-andl	m32,r32	1	Kraken 5d7685b8 Operation.and
-andl	r32,m32	2	Kraken 5d7685b8 Operation.and
-andl	r32,r32	6	Kraken 5d7685b8 Operation.and
-andq	imm,r64	117	Kraken 5d7685b8 Operation.and
-andq	m64,r64	30	Kraken 5d7685b8 Operation.and
-andq	r64,r64	58	Kraken 5d7685b8 Operation.and
-bsrq	r64,r64	28	Kraken 5d7685b8 Operation.bsr
-bswapq	r64	17	Kraken 5d7685b8 Operation.bswap
-callq	label	2089	Kraken 5d7685b8 Operation.call
-cmovael	r32,r32	3	Kraken 5d7685b8 Operation.cmovcc
-cmovaeq	r64,r64	1	Kraken 5d7685b8 Operation.cmovcc
-cmoval	r32,r32	2	Kraken 5d7685b8 Operation.cmovcc
-cmovaq	r64,r64	31	Kraken 5d7685b8 Operation.cmovcc
-cmovbl	m32,r32	4	Kraken 5d7685b8 Operation.cmovcc
-cmovbl	r32,r32	16	Kraken 5d7685b8 Operation.cmovcc
-cmovbq	r64,r64	23	Kraken 5d7685b8 Operation.cmovcc
-cmovel	r32,r32	3	Kraken 5d7685b8 Operation.cmovcc
-cmoveq	m64,r64	1	Kraken 5d7685b8 Operation.cmovcc
-cmovnel	r32,r32	1	Kraken 5d7685b8 Operation.cmovcc
-cmovneq	r64,r64	2	Kraken 5d7685b8 Operation.cmovcc
-cmpb	imm,m8	381	Kraken 5d7685b8 Operation.cmp
-cmpb	imm,r8	187	Kraken 5d7685b8 Operation.cmp
-cmpb	m8,r8	1	Kraken 5d7685b8 Operation.cmp
-cmpb	r8,m8	6	Kraken 5d7685b8 Operation.cmp
-cmpb	r8,r8	6	Kraken 5d7685b8 Operation.cmp
-cmpl	imm,m32	113	Kraken 5d7685b8 Operation.cmp
-cmpl	imm,r32	812	Kraken 5d7685b8 Operation.cmp
-cmpl	m32,r32	261	Kraken 5d7685b8 Operation.cmp
-cmpl	r32,m32	61	Kraken 5d7685b8 Operation.cmp
-cmpl	r32,r32	116	Kraken 5d7685b8 Operation.cmp
-cmpq	imm,m64	104	Kraken 5d7685b8 Operation.cmp
-cmpq	imm,r64	195	Kraken 5d7685b8 Operation.cmp
-cmpq	m64,r64	360	Kraken 5d7685b8 Operation.cmp
-cmpq	r64,m64	117	Kraken 5d7685b8 Operation.cmp
-cmpq	r64,r64	596	Kraken 5d7685b8 Operation.cmp
-cmpw	imm,m16	17	Kraken 5d7685b8 Operation.cmp
-cmpw	imm,r16	10	Kraken 5d7685b8 Operation.cmp
-cmpw	r16,m16	25	Kraken 5d7685b8 Operation.cmp
-cmpw	r16,r16	4	Kraken 5d7685b8 Operation.cmp
-decq	m64	6	Kraken 5d7685b8 Operation.dec
-decq	r64	67	Kraken 5d7685b8 Operation.dec
-divl	r32	1	Kraken 5d7685b8 Operation.div
-divq	r64	7	Kraken 5d7685b8 Operation.div
-imulq	imm,m64,r64	6	Kraken 5d7685b8 Operation.imul
-imulq	imm,r64,r64	122	Kraken 5d7685b8 Operation.imul
-imulq	r64,r64	97	Kraken 5d7685b8 Operation.imul
-incq	r64	59	Kraken 5d7685b8 Operation.inc
-ja	label	170	Kraken 5d7685b8 Operation.jcc
-jae	label	362	Kraken 5d7685b8 Operation.jcc
-jb	label	381	Kraken 5d7685b8 Operation.jcc
-jbe	label	157	Kraken 5d7685b8 Operation.jcc
-je	label	2038	Kraken 5d7685b8 Operation.jcc
-jmp	label	1315	Kraken 5d7685b8 Operation.jmp
-jne	label	1463	Kraken 5d7685b8 Operation.jcc
-jns	label	4	Kraken 5d7685b8 Operation.jcc
-js	label	9	Kraken 5d7685b8 Operation.jcc
-leal	m32,r32	14	Kraken 5d7685b8 Operation.lea
-leaq	m64,r64	966	Kraken 5d7685b8 Operation.lea
-movabsq	imm64,r64	346	Kraken 5d7685b8 Operation.mov
-movb	imm,m8	5	Kraken 5d7685b8 Operation.mov
-movb	m8,r8	1	Kraken 5d7685b8 Operation.mov
-movb	r8,m8	22	Kraken 5d7685b8 Operation.mov
-movl	imm,m32	54	Kraken 5d7685b8 Operation.mov
-movl	imm,r32	596	Kraken 5d7685b8 Operation.mov
-movl	m32,r32	2546	Kraken 5d7685b8 Operation.mov
-movl	r32,m32	427	Kraken 5d7685b8 Operation.mov
-movl	r32,r32	1289	Kraken 5d7685b8 Operation.mov
-movq	imm,m64	190	Kraken 5d7685b8 Operation.mov
-movq	imm,r64	17	Kraken 5d7685b8 Operation.mov
-movq	m64,r64	2205	Kraken 5d7685b8 Operation.mov
-movq	r64,m64	1527	Kraken 5d7685b8 Operation.mov
-movq	r64,r64	2258	Kraken 5d7685b8 Operation.mov
-movw	r16,r16	4	Kraken 5d7685b8 Operation.mov
-movzbl	m8,r32	306	Kraken 5d7685b8 Operation.movzx
-movzbl	r8,r32	14	Kraken 5d7685b8 Operation.movzx
-movzwl	m16,r32	44	Kraken 5d7685b8 Operation.movzx
-movzwl	r16,r32	41	Kraken 5d7685b8 Operation.movzx
-mulq	m64	6	Kraken 5d7685b8 Operation.mul
-mulq	r64	4	Kraken 5d7685b8 Operation.mul
-negl	r32	10	Kraken 5d7685b8 Operation.neg
-negq	r64	31	Kraken 5d7685b8 Operation.neg
-notl	r32	1	Kraken 5d7685b8 Operation.not
-orl	imm,r32	44	Kraken 5d7685b8 Operation.or
-orl	m32,r32	4	Kraken 5d7685b8 Operation.or
-orl	r32,r32	33	Kraken 5d7685b8 Operation.or
-orq	imm,m64	1	Kraken 5d7685b8 Operation.or
-orq	imm,r64	16	Kraken 5d7685b8 Operation.or
-orq	m64,r64	23	Kraken 5d7685b8 Operation.or
-orq	r64,m64	2	Kraken 5d7685b8 Operation.or
-orq	r64,r64	138	Kraken 5d7685b8 Operation.or
-popq	r64	1202	Kraken 5d7685b8 Operation.pop
-pushq	imm	2	Kraken 5d7685b8 Operation.push
-pushq	m64	4	Kraken 5d7685b8 Operation.push
-pushq	r64	1192	Kraken 5d7685b8 Operation.push
-retq	-	748	Kraken 5d7685b8 Operation.ret
-sbbl	r32,r32	7	Kraken 5d7685b8 Operation.sbb
-sbbq	imm,m64	1	Kraken 5d7685b8 Operation.sbb
-sbbq	r64,m64	1	Kraken 5d7685b8 Operation.sbb
-sbbq	r64,r64	7	Kraken 5d7685b8 Operation.sbb
-setb	r8	2	Kraken 5d7685b8 Operation.setcc
-sete	r8	24	Kraken 5d7685b8 Operation.setcc
-setne	r8	19	Kraken 5d7685b8 Operation.setcc
-shll	imm,r32	28	Kraken 5d7685b8 Operation.shl
-shlq	cl,r64	39	Kraken 5d7685b8 Operation.shl
-shlq	imm,r64	298	Kraken 5d7685b8 Operation.shl
-shrl	imm,r32	19	Kraken 5d7685b8 Operation.shr
-shrl	r32	1	Kraken 5d7685b8 Operation.shr
-shrq	cl,r64	34	Kraken 5d7685b8 Operation.shr
-shrq	imm,r64	277	Kraken 5d7685b8 Operation.shr
-shrq	m64	1	Kraken 5d7685b8 Operation.shr
-shrq	r64	26	Kraken 5d7685b8 Operation.shr
-subl	imm,m32	3	Kraken 5d7685b8 Operation.sub
-subl	imm,r32	110	Kraken 5d7685b8 Operation.sub
-subl	m32,r32	2	Kraken 5d7685b8 Operation.sub
-subl	r32,r32	25	Kraken 5d7685b8 Operation.sub
-subq	imm,m64	34	Kraken 5d7685b8 Operation.sub
-subq	imm,r64	469	Kraken 5d7685b8 Operation.sub
-subq	m64,r64	57	Kraken 5d7685b8 Operation.sub
-subq	r64,m64	2	Kraken 5d7685b8 Operation.sub
-subq	r64,r64	173	Kraken 5d7685b8 Operation.sub
-testb	imm,m8	7	Kraken 5d7685b8 Operation.test
-testb	imm,r8	9	Kraken 5d7685b8 Operation.test
-testb	r8,r8	20	Kraken 5d7685b8 Operation.test
-testl	imm,m32	92	Kraken 5d7685b8 Operation.test
-testl	imm,r32	83	Kraken 5d7685b8 Operation.test
-testl	r32,m32	8	Kraken 5d7685b8 Operation.test
-testl	r32,r32	460	Kraken 5d7685b8 Operation.test
-testq	imm,r64	4	Kraken 5d7685b8 Operation.test
-testq	r64,r64	425	Kraken 5d7685b8 Operation.test
-testw	r16,r16	2	Kraken 5d7685b8 Operation.test
-xchgq	r64,r64	2	Kraken 5d7685b8 Operation.xchg
-xorb	r8,r8	1	Kraken 5d7685b8 Operation.xor
-xorl	imm,r32	20	Kraken 5d7685b8 Operation.xor
-xorl	r32,r32	896	Kraken 5d7685b8 Operation.xor
-xorq	imm,r64	2	Kraken 5d7685b8 Operation.xor
-xorq	m64,r64	4	Kraken 5d7685b8 Operation.xor
-xorq	r64,m64	1	Kraken 5d7685b8 Operation.xor
-xorq	r64,r64	17	Kraken 5d7685b8 Operation.xor
+mnemonic	operands	uses	rip-relative
+adcq	imm,r64	5	0
+adcq	r64,r64	2	0
+addl	imm,m32	34	0
+addl	imm,r32	52	0
+addl	r32,r32	2	0
+addq	imm,m64	52	0
+addq	imm,r64	1259	0
+addq	m64,r64	136	0
+addq	r64,m64	2	0
+addq	r64,r64	335	0
+addw	imm,r16	4	0
+andl	imm,m32	1	0
+andl	imm,r32	100	0
+andl	m32,r32	1	0
+andl	r32,m32	2	0
+andl	r32,r32	6	0
+andq	imm,r64	152	0
+andq	m64,r64	43	0
+andq	r64,r64	61	0
+bsrq	r64,r64	31	0
+bswapq	r64	25	0
+callq	label	2347	0
+cmovael	r32,r32	3	0
+cmovaeq	r64,r64	1	0
+cmoval	r32,r32	2	0
+cmovaq	r64,r64	33	0
+cmovbl	m32,r32	4	0
+cmovbl	r32,r32	14	0
+cmovbq	r64,r64	23	0
+cmovel	r32,r32	3	0
+cmoveq	m64,r64	1	0
+cmoveq	r64,r64	2	0
+cmovnel	r32,r32	1	0
+cmovneq	r64,r64	2	0
+cmpb	imm,m8	534	0
+cmpb	imm,r8	213	0
+cmpb	m8,r8	4	0
+cmpb	r8,m8	11	0
+cmpb	r8,r8	3	0
+cmpl	imm,m32	139	0
+cmpl	imm,r32	849	0
+cmpl	m32,r32	288	0
+cmpl	r32,m32	78	0
+cmpl	r32,r32	142	0
+cmpq	imm,m64	113	0
+cmpq	imm,r64	269	0
+cmpq	m64,r64	403	1
+cmpq	r64,m64	149	0
+cmpq	r64,r64	648	0
+cmpw	imm,m16	24	0
+cmpw	imm,r16	10	0
+cmpw	r16,m16	25	0
+cmpw	r16,r16	4	0
+decq	m64	6	0
+decq	r64	68	0
+divl	r32	1	0
+divq	r64	7	0
+imulq	imm,m64,r64	6	0
+imulq	imm,r64,r64	123	0
+imulq	r64,r64	129	0
+incq	r64	62	0
+ja	label	199	0
+jae	label	413	0
+jb	label	457	0
+jbe	label	165	0
+je	label	2420	0
+jmp	label	1522	0
+jne	label	1707	0
+jns	label	4	0
+js	label	13	0
+leal	m32,r32	22	0
+leaq	m64,r64	1097	74
+movabsq	imm64,r64	402	0
+movb	imm,m8	6	0
+movb	m8,r8	1	0
+movb	r8,m8	27	0
+movl	imm,m32	69	0
+movl	imm,r32	736	0
+movl	m32,r32	2875	0
+movl	r32,m32	480	0
+movl	r32,r32	1464	0
+movq	imm,m64	228	0
+movq	imm,r64	21	0
+movq	m64,r64	2406	3
+movq	r64,m64	1630	0
+movq	r64,r64	2416	0
+movw	r16,r16	4	0
+movzbl	m8,r32	349	0
+movzbl	r8,r32	15	0
+movzwl	m16,r32	43	0
+movzwl	r16,r32	38	0
+mulq	m64	9	0
+mulq	r64	4	0
+negl	r32	10	0
+negq	r64	33	0
+notl	r32	1	0
+orl	imm,r32	48	0
+orl	m32,r32	4	0
+orl	r32,r32	34	0
+orq	imm,m64	1	0
+orq	imm,r64	17	0
+orq	m64,r64	23	0
+orq	r64,m64	2	0
+orq	r64,r64	156	0
+popq	r64	1290	0
+pushq	imm	2	0
+pushq	m64	4	0
+pushq	r64	1279	0
+retq	-	835	0
+sbbq	imm,m64	1	0
+sbbq	r64,m64	1	0
+sbbq	r64,r64	7	0
+setb	r8	2	0
+sete	r8	18	0
+setne	r8	18	0
+shll	imm,r32	30	0
+shlq	cl,r64	43	0
+shlq	imm,r64	335	0
+shrl	imm,r32	19	0
+shrl	r32	1	0
+shrq	cl,r64	49	0
+shrq	imm,r64	321	0
+shrq	m64	1	0
+shrq	r64	33	0
+subl	imm,m32	3	0
+subl	imm,r32	123	0
+subl	m32,r32	2	0
+subl	r32,r32	25	0
+subq	imm,m64	58	0
+subq	imm,r64	515	0
+subq	m64,r64	61	0
+subq	r64,m64	2	0
+subq	r64,r64	199	0
+syscall	-	6	0
+testb	imm,m8	10	0
+testb	imm,r8	9	0
+testb	r8,r8	20	0
+testl	imm,m32	133	0
+testl	imm,r32	78	0
+testl	r32,m32	2	0
+testl	r32,r32	558	0
+testq	imm,r64	7	0
+testq	r64,r64	495	0
+testw	r16,r16	2	0
+xchgq	r64,r64	1	0
+xorb	r8,r8	2	0
+xorl	imm,r32	13	0
+xorl	r32,r32	972	0
+xorq	imm,r64	4	0
+xorq	m64,r64	7	0
+xorq	r64,m64	1	0
+xorq	r64,r64	26	0

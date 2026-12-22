@@ -1,5 +1,4 @@
 # @function ib_member_flags_check
-
 .text
 .globl ib_member_flags_check
 .type ib_member_flags_check, @function

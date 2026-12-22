@@ -1,5 +1,4 @@
 # @function std_axiom_ok
-
         .text
         .globl  std_axiom_ok
         .type   std_axiom_ok, @function
@@ -66,7 +65,6 @@ std_axiom_ok__choice:
         testl   %eax, %eax
         je      std_axiom_ok__no
         leaq    13184(%r14), %rcx
-
 std_axiom_ok__cv:
         movq    %rbx, %rdi
         movq    %rbp, %rsi

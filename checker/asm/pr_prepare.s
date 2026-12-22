@@ -1,5 +1,4 @@
 # @function pr_prepare
-
 .text
 .globl pr_prepare
 .type pr_prepare, @function
@@ -10,7 +9,7 @@ pr_prepare:
     pushq %r13
     subq $8, %rsp
     movq 1088(%r14), %r10
-    cmpq $6, %r10
+    cmpq $5, %r10
     jb cl_exhausted
     movq 1096(%r14), %rax
     cmpq %rax, %r10
@@ -25,8 +24,8 @@ pr_prepare__n_ok:
     movq 1112(%r14), %r12
     movq $0, (%r11)
     movq $0, 8(%r11)
-    movq $0, 16(%r11)
-    movl $6, %ebx
+    movl $0, 16(%r11)
+    movl $5, %ebx
 pr_prepare__a_rec:
     cmpq %r10, %rbx
     je pr_prepare__a_done
@@ -40,7 +39,7 @@ pr_prepare__a_rec:
     movzbl 20(%r15,%rdx,4), %ecx
     andl $31, %ecx
     subl $1, %ecx
-    cmpl $5, %ecx
+    cmpl $4, %ecx
     ja pr_prepare__a_next
     cmpl $0, (%r11,%rcx,4)
     jne pr_prepare__a_next
@@ -74,7 +73,7 @@ pr_prepare__a_mem:
     movzbl 20(%r15,%rdx,4), %ecx
     andl $31, %ecx
     subl $1, %ecx
-    cmpl $5, %ecx
+    cmpl $4, %ecx
     ja pr_prepare__a_step
     cmpl $0, (%r11,%rcx,4)
     jne pr_prepare__a_step
@@ -99,14 +98,14 @@ pr_prepare__a_next:
 pr_prepare__a_done:
     xorl %ecx, %ecx
 pr_prepare__c_k:
-    cmpl $5, %ecx
+    cmpl $4, %ecx
     je pr_prepare__c_done
     movl (%r11,%rcx,4), %eax
     leal 1(%rcx), %edx
     testl %eax, %eax
     je pr_prepare__c_knext
 pr_prepare__c_j:
-    cmpl $6, %edx
+    cmpl $5, %edx
     je pr_prepare__c_knext
     cmpl (%r11,%rdx,4), %eax
     je cl_decline
@@ -121,10 +120,9 @@ pr_prepare__c_done:
     movl 8(%r11), %r12d
     movl 12(%r11), %r13d
     movl 16(%r11), %esi
-    movl 20(%r11), %edi
     movq %r10, %r8
-    movl $6, %eax
-    movl $6, %edx
+    movl $5, %eax
+    movl $5, %edx
 pr_prepare__b_rec:
     cmpq %r8, %rax
     je pr_prepare__b_done
@@ -139,8 +137,6 @@ pr_prepare__b_rec:
     je pr_prepare__b_next
     cmpl %ecx, %esi
     je pr_prepare__b_next
-    cmpl %ecx, %edi
-    je pr_prepare__b_next
     movl %eax, (%r11,%rdx,4)
     addq $1, %rdx
 pr_prepare__b_next:
@@ -150,7 +146,7 @@ pr_prepare__b_done:
     movq %rdx, 1200(%r14)
     xorl %ecx, %ecx
 pr_prepare__f_k:
-    cmpl $6, %ecx
+    cmpl $5, %ecx
     je pr_prepare__f_done
     movl (%r11,%rcx,4), %eax
     testl %eax, %eax

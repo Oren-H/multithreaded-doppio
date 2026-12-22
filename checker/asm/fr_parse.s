@@ -1,5 +1,4 @@
 # @function fr_parse
-
         .text
         .globl  fr_parse
         .type   fr_parse, @function

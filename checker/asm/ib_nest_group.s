@@ -1,5 +1,4 @@
 # @function ib_nest_group_ctors ib_nest_frame_mates ib_nest_grow_group
-
 .text
 .globl ib_nest_group_ctors
 .type ib_nest_group_ctors, @function

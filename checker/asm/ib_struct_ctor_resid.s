@@ -1,5 +1,4 @@
 # @function ib_struct_ctor_resid
-
         .text
         .globl  ib_struct_ctor_resid
         .type   ib_struct_ctor_resid, @function

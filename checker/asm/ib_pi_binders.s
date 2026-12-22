@@ -1,5 +1,4 @@
 # @function ib_pi_binders
-
 .text
 .globl ib_pi_binders
 .type ib_pi_binders, @function

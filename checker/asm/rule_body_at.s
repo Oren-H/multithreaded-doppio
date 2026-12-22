@@ -1,5 +1,4 @@
 # @function rule_body_at
-
 .text
 .globl rule_body_at
 .type rule_body_at, @function

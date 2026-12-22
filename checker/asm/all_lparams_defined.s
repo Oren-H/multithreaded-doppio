@@ -1,5 +1,4 @@
 # @function all_lparams_defined lp_go lp_go_set
-
 .text
 .globl all_lparams_defined
 .type all_lparams_defined, @function
@@ -23,6 +22,15 @@ all_lparams_defined:
     callq lpu_subset
     jmp all_lparams_defined__out
 all_lparams_defined__other:
+    movq 0(%rsp), %rdi
+    callq lpu2_go
+    testq %rdx, %rdx
+    js all_lparams_defined__fall
+    movq %r12, %rdi
+    movq %rax, %rsi
+    callq lpu2_subset
+    jmp all_lparams_defined__out
+all_lparams_defined__fall:
     movq %r12, %rdi
     movq 0(%rsp), %rsi
 all_lparams_defined__base:

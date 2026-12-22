@@ -1,0 +1,124 @@
+import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.F0.LayoutCapM
+import ConLecheX86.Prove.F0.LayoutJoinM
+import ConLecheX86Text.F2
+import ConLecheX86.Hand.Prove.F0.MemoLayout
+import ConLecheX86.Hand.Prove.F0.LxLayout
+import ConLecheX86.Hand.Prove.F0.BindIdx
+import ConLecheX86.Hand.Prove.F0.PwmWords
+
+open X86WP X86WP.Heap X86WP.Mech SepProp
+open ConLecheX86.F2.Model.Layout
+open ConLecheX86.Prove.F0.Layout (at' nb xOf logOf cellsAt hotLimit)
+open ConLecheX86.F2.Prove.F0.LayoutMap
+open ConLecheX86.F2.Prove.F0.LayoutM (lgT2M lgT1M limOf)
+open ConLecheX86.Prove.F0.LayoutM (lgAppM)
+open ConLecheX86.F2.Prove.F0.LayoutCapM
+open ConLecheX86.Hand.Prove.F0.MemoLayout (lgInstM)
+open ConLecheX86.F2.Prove.F0.TappLimit (tappLimit)
+open ConLecheX86.Hand.Prove.F0.LxLayout (lxWordsM lxOffs)
+open ConLecheX86.Hand.Prove.F0.BindIdx (bindWordsM bindOffs)
+open ConLecheX86.Hand.Prove.F0.PwmWords (pwmWordsM pwmOffs)
+
+namespace ConLecheX86.F2.Prove.F0.LayoutJoinM
+
+/-! ## 1. The memo line's words -/
+
+def lgLocal (inl : Nat) : Nat := logOf (xOf inl / 2 ^ C_LOCAL_DIVLOG) C_LOCAL_MINLOG C_LOCAL_MAXLOG
+
+/-- The four 64-bit words of the memo line, in the text's store order (full 452-458). -/
+def memoWordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
+  [(S_LOCAL_BASE, at' W M.lmemo), (S_LOCAL_MASK, nb ((2 ^ lgLocal inl - 1) * 2 ^ 5)),
+   (S_LOCAL_SHIFT, nb (59 - lgLocal inl)), (S_LBV_BASE, at' W M.lbv)]
+
+/-- Their offsets. -/
+def memoOffs : List Nat := [S_LOCAL_BASE, S_LOCAL_MASK, S_LOCAL_SHIFT, S_LBV_BASE]
+
+/-- T_APP's three 64-bit index words at log `lg` (full 220-228, small 729-737). -/
+def tappWords (lg : Nat) : List (Nat × BitVec 64) :=
+  [(S_TAPP_MASKI, nb (2 ^ lg - 1)), (S_TAPP_SHIFTI, nb (EL_SH_HOT - lg + EL_LG_HOT)), (S_TAPP_CAP, nb (tappLimit lg))]
+
+/-- A side table's four written words (8-byte slots, as XMAP): base, mask, shift, limit. -/
+def sideWords (oB oM oS oL : Nat) (base : BitVec 64) (lg : Nat) : List (Nat × BitVec 64) :=
+  [(oB, base), (oM, nb ((2 ^ lg - 1) * 2 ^ EL_LG_GEN)), (oS, nb (EL_SH_GEN - lg)), (oL, nb (limOf lg))]
+
+def f2WordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
+  tappWords (lgAppM M.toLMap inl) ++
+  sideWords S_T2M_BASE S_T2M_MASK S_T2M_SHIFT S_T2M_LIMIT (at' W M.t2m) (lgT2M M inl) ++
+  sideWords S_T1M_BASE S_T1M_MASK S_T1M_SHIFT S_T1M_LIMIT (at' W M.t1m) (lgT1M M inl)
+
+/-- Their offsets. -/
+def f2Offs : List Nat :=
+  [S_TAPP_MASKI, S_TAPP_SHIFTI, S_TAPP_CAP, S_T2M_BASE, S_T2M_MASK, S_T2M_SHIFT, S_T2M_LIMIT,
+   S_T1M_BASE, S_T1M_MASK, S_T1M_SHIFT, S_T1M_LIMIT]
+
+/-! ## 3. The instantiation memo's three words -/
+
+/-- The instantiation memo tables' three words at the INST table's log `lgInstM M inl` (`half = 2 ^ lgInstM M inl
+* 8`, one table's bytes): the first table's mask `half - 32` (32-byte slots), the second table's mask `half - 64`
+(64-byte slots), and the second table's base, `half` past the INST area's base `W' + M.inst`. -/
+def imWordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
+  [(S_IM_MASK, nb (2 ^ lgInstM M inl * 8 - 32)), (S_IM_MASK2, nb (2 ^ lgInstM M inl * 8 - 64)),
+   (S_IM_BASE2, at' W M.inst + nb (2 ^ lgInstM M inl * 8))]
+
+/-! ## 3b. The arena limit's second word -/
+
+/-- The state word that holds the arena limit less three (the room test of `st_mk_app`'s miss blocks). -/
+def S_ARENA_LIMIT_APP : Nat := 88
+
+/-- The arena limit's second word: `S_ARENA_LIMIT_APP := M.arenaLimit - 3`. -/
+def appWordsM (M : LMap) : List (Nat × BitVec 64) := [(S_ARENA_LIMIT_APP, nb (M.arenaLimit - 3))]
+
+/-! ## 4. The whole 64-bit list and the u32 cells -/
+
+def writesJoinM (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
+  writesCapM M W inl L ++ memoWordsM M W inl ++ f2WordsM M W inl ++ imWordsM M W inl ++ lxWordsM M W inl ++
+    bindWordsM M W inl ++ appWordsM M ++ pwmWordsM M W inl
+
+/-- The 64-bit offsets written: the same list in both answers. -/
+def offsJoinM : List Nat := (writesJoinM full 0 0 W_END).map Prod.fst
+
+/-- A u32 cell at `base + o`. -/
+def u32At (base : BitVec 64) (o : Nat) (v : BitVec 32) : SepProp := (base + BitVec.ofNat 64 o) ↦₃₂ v
+
+def readCells (S : BitVec 64) (x : ConLecheX86.Prove.F0.Layout.Args) : SepProp :=
+  ((S + BitVec.ofNat 64 S_WBASE) ↦₆₄ x.W) ∗ ((S + BitVec.ofNat 64 S_IN_LEN) ↦₆₄ nb x.inl) ∗
+    ((S + BitVec.ofNat 64 S_WORK_LEN) ↦₆₄ nb x.L)
+
+structure Args2 extends ConLecheX86.Prove.F0.Layout.Args where
+  oldB1 : BitVec 32
+
+/-- The arena cell at the chosen map, on a return only. -/
+def b1Cell (x : Args2) (v : BitVec 32) : SepProp :=
+  if W_SMALL_MIN ≤ x.L then u32At (at' x.W (ofL x.L).arena) OFF_B1 v else emp
+
+/-! ## 5. The contract -/
+
+def entryLayoutJoinC [XHost] : Contract Args2 where
+  pre x t := readCells t.regs.r14.toBitVec x.toArgs ∗
+    cellsAt t.regs.r14.toBitVec (offsJoinM.map fun o => (o, x.old o)) ∗
+    u32At t.regs.r14.toBitVec S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32) ∗
+    u32At t.regs.r14.toBitVec S_HSAT ((x.old S_HSAT).setWidth 32) ∗
+    b1Cell x x.oldB1
+  args x _ := x.inl < 2 ^ 64 ∧ x.L < 2 ^ 64
+  post x t _ := readCells t.regs.r14.toBitVec x.toArgs ∗
+    cellsAt t.regs.r14.toBitVec (writesJoinM (ofL x.L) x.W x.inl x.L) ∗
+    u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
+    u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗
+    b1Cell x 0#32
+  res x _ _ := W_SMALL_MIN ≤ x.L
+  ends x t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted" ∧
+    x.L < W_SMALL_MIN ∧ s.regs.rsp = t.regs.rsp
+  acc x t := WrOK t.regs.r14.toBitVec 4096 ∧
+    (W_SMALL_MIN ≤ x.L → WrOK (at' x.W (ofL x.L).arena + BitVec.ofNat 64 OFF_B1) 4)
+
+/-! ## 6. The obligation and the closing -/
+
+/-- **The row's real obligation**: the text's `entry_layout` meets the contract. -/
+def EntryLayoutJoinMeets [XHost] : Prop :=
+  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.entry_layout k →
+    entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout")
+
+/-! ## 7. Facts about the words -/
+
+end ConLecheX86.F2.Prove.F0.LayoutJoinM

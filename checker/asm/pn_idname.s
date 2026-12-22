@@ -1,5 +1,4 @@
 # @function pn_idname
-
         .text
         .globl  pn_idname
         .type   pn_idname, @function

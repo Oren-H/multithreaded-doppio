@@ -1,5 +1,4 @@
 # @function ib_fvar_range ib_fvr_go
-
 .text
 .globl ib_fvar_range
 .type ib_fvar_range, @function

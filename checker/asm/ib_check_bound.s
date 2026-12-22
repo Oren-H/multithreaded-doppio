@@ -1,5 +1,4 @@
 # @function ib_check_bound
-
 .text
 .globl ib_check_bound
 .type ib_check_bound, @function

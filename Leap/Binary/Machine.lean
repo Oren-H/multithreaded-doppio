@@ -1,13 +1,13 @@
 module
 
 public import Leap.Bytes.Meaning
-public import Leap.Statement.OneCall
+public import Leap.Statement.Call
 
 /-!
 # The machine that runs the bytes
 
-DEFINITIONS ONLY. The six theorems of `Challenge.lean` are about a Lean term, a Kraken program at any placement.
-The statements of `Leap/Binary/` are about bytes: the sections of a binary at the addresses where the loader puts
+DEFINITIONS ONLY. The statement about the checker's text (`Leap/Statement/TwoCalls.lean`) is about a Lean term, a
+Kraken program at any placement. The theorems about the binary are about bytes: the sections of a binary at the addresses where the loader puts
 them. This file says how such bytes run.
 
 * `Loaded s`: the bytes of the section `s` are in memory, read-only, at the section's address (the loader maps
@@ -33,7 +33,7 @@ open Leap.Bytes
 open ConLecheX86.Check
 
 /-- **The byte at the offset `i` of a section**, as the reading of one byte there. -/
-def byteAt (s : Section) (i : Nat) : BitVec 8 := BitVec.ofNat 8 (s.num i 1)
+def byteAt (s : Section) (i : Nat) : BitVec 8 := BitVec.ofNat 8 (s.byte i)
 
 /-- **The bytes of a section from the offset `o` up to the offset `o'`.** -/
 def range (s : Section) (o o' : Nat) : List (BitVec 8) := (List.range (o' - o)).map fun j => byteAt s (o + j)

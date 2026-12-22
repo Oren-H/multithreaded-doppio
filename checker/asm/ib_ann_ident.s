@@ -1,5 +1,4 @@
 # @function ib_ann_ident
-
 .text
 .globl ib_ann_ident
 .type ib_ann_ident, @function

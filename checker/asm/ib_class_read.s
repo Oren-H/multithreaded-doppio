@@ -1,5 +1,4 @@
 # @function ib_class_read
-
 .text
 .globl ib_class_read
 .type ib_class_read, @function

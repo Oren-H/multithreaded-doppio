@@ -8,7 +8,7 @@ public import Leap.Bytes.Walk
 `Holds` compares what `decode` reads from the bytes with `resolve` of the instruction of the text. This file shows
 that `resolve` changes nothing that Kraken's semantics looks at: at the same addresses and with the same labels,
 the resolved instruction has the meaning of the instruction of the text (`resolve_meaning`). So `resolve` is not
-a part of what the theorems of `Leap/Bytes/Theorems.lean` ask a reader to trust: what is left to trust is that a
+a part of what the theorems about the bytes ask a reader to trust: what is left to trust is that a
 processor runs the bytes as `Decoded.interp` says of what `decode` reads from them.
 -/
 

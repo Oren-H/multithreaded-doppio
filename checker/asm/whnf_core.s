@@ -4,27 +4,20 @@
 .globl whnf_core
 .type whnf_core, @function
 whnf_core:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
-    subq $1, 64(%r14)
+    subq $2, 64(%r14)
     jb cl_exhausted
     movzbl (%r15,%rdi,4), %eax
     cmpl $5, %eax
     je whnf_core__fa
     cmpl $11, %eax
-    je whnf_core__slow
+    je whnf_core__eproj
     cmpl $8, %eax
     je whnf_core__slow
     cmpl $1, %eax
     je whnf_core__slow
-    subq $1, 64(%r14)
-    jb cl_exhausted
     movl %edi, %eax
     retq
-
 whnf_core__fa:
-    subq $1, 64(%r14)
-    jb cl_exhausted
     movq %rdx, %r9
     movl %edi, %edx
     xorl %eax, %eax
@@ -36,12 +29,9 @@ whnf_core__fa_loop:
     addq $2, %rax
     cmpb $5, 0(%r15,%rdx,4)
     je whnf_core__fa_loop
-    jmp whnf_core__fa_head
-whnf_core__fa_one:
-    leaq 1(%rax), %rax
 whnf_core__fa_head:
     cmpb $4, 0(%r15,%rdx,4)
-    jne whnf_core__fa_slow
+    jne whnf_core__fa_np
     movl 8(%r15,%rdx,4), %r8d
     movl 16(%r15,%r8,4), %r10d
     testl %r10d, %r10d
@@ -51,7 +41,54 @@ whnf_core__fa_head:
     je whnf_core__fa_slow
     movl %edi, %eax
     retq
+whnf_core__fa_one:
+    leaq 1(%rax), %rax
+    cmpb $4, 0(%r15,%rdx,4)
+    jne whnf_core__fa_np
+    movl 8(%r15,%rdx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je whnf_core__fa_slow
+    movq 1248(%r14), %r11
+    cmpb $6, 0(%r11,%r10,8)
+    je whnf_core__fa_slow
+    movl %edi, %eax
+    retq
+whnf_core__fa_np:
+    testl %esi, %esi
+    je whnf_core__fa_slow
+    cmpb $11, 0(%r15,%rdx,4)
+    jne whnf_core__fa_slow
+    movl 12(%r15,%rdx,4), %ecx
+whnf_core__fa_np_walk:
+    cmpb $5, 0(%r15,%rcx,4)
+    jne whnf_core__fa_np_head
+whnf_core__fa_np_walk_l:
+    movl 4(%r15,%rcx,4), %ecx
+    cmpb $5, 0(%r15,%rcx,4)
+    je whnf_core__fa_np_walk_l
+whnf_core__fa_np_head:
+    cmpb $4, 0(%r15,%rcx,4)
+    jne whnf_core__fa_slow
+    movl 8(%r15,%rcx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je whnf_core__fa_slow
+    movq 1248(%r14), %r11
+    cmpb $5, 0(%r11,%r10,8)
+    je whnf_core__fa_slow
+    cmpb $6, 0(%r11,%r10,8)
+    je whnf_core__fa_slow
+    subq $4, 64(%r14)
+    jb cl_exhausted
+    leaq -160(%rsp), %r8
+    cmpq 56(%r14), %r8
+    jb cl_exhausted
+    movl %edi, %eax
+    retq
 whnf_core__fa_slow:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     pushq %rbx
     pushq %rbp
     pushq %r12
@@ -64,7 +101,76 @@ whnf_core__fa_slow:
     movl %edi, %ebx
     xorl %r12d, %r12d
     jmp whnf_core__app_k
-whnf_core__slow:
+whnf_core__eproj:
+    testl %esi, %esi
+    je whnf_core__slow_proj
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    movl 12(%r15,%rdi,4), %ecx
+whnf_core__eps_walk:
+    cmpb $5, 0(%r15,%rcx,4)
+    jne whnf_core__eps_head
+whnf_core__eps_walk_l:
+    movl 4(%r15,%rcx,4), %ecx
+    cmpb $5, 0(%r15,%rcx,4)
+    je whnf_core__eps_walk_l
+whnf_core__eps_head:
+    cmpb $4, 0(%r15,%rcx,4)
+    jne whnf_core__eps_try
+    movl 8(%r15,%rcx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je whnf_core__eps_try
+    movq 1248(%r14), %r11
+    cmpb $5, 0(%r11,%r10,8)
+    je whnf_core__eps_try
+    cmpb $6, 0(%r11,%r10,8)
+    je whnf_core__eps_try
+    subq $2, 64(%r14)
+    jb cl_exhausted
+    leaq -32(%rsp), %r8
+    cmpq 56(%r14), %r8
+    jb cl_exhausted
+    movl %edi, %eax
+    retq
+whnf_core__eps_try:
+    pushq %rbx
+    subq $16, %rsp
+    movq %rdx, 0(%rsp)
+    movl %esi, 8(%rsp)
+    movl %edi, %ebx
+    movl 12(%r15,%rdi,4), %edi
+    movl $1, %esi
+    callq whnf_core
+    movl %eax, %edx
+    movl 8(%r15,%rbx,4), %edi
+    movq 24(%r15,%rbx,4), %rsi
+    movq 0(%rsp), %rcx
+    callq reduce_proj
+    testq %rax, %rax
+    jne whnf_core__eproj_more
+    movl %ebx, %eax
+    addq $16, %rsp
+    popq %rbx
+    retq
+whnf_core__eproj_more:
+    movq 0(%rsp), %rdx
+    movl 8(%rsp), %esi
+    addq $16, %rsp
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $88, %rsp
+    movq %rsp, %rbp
+    movq %rdx, 0(%rbp)
+    movl %esi, %esi
+    movq %rsi, 8(%rbp)
+    movl %eax, %ebx
+    xorl %r12d, %r12d
+    jmp whnf_core__loop
+whnf_core__slow_proj:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     pushq %rbx
     pushq %rbp
     pushq %r12
@@ -76,9 +182,29 @@ whnf_core__slow:
     movq %rsi, 8(%rbp)
     movl %edi, %ebx
     xorl %r12d, %r12d
+    jmp whnf_core__proj
+whnf_core__app_sl_one:
+    addq $1, %rax
+    jmp whnf_core__app_k
+whnf_core__slow:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    subq $88, %rsp
+    movq %rsp, %rbp
+    movq %rdx, 0(%rbp)
+    movl %esi, %esi
+    movq %rsi, 8(%rbp)
+    movl %edi, %ebx
+    xorl %r12d, %r12d
+    jmp whnf_core__loop_t
 whnf_core__loop:
     subq $1, 64(%r14)
     jb cl_exhausted
+whnf_core__loop_t:
     movzbl (%r15,%rbx,4), %eax
     cmpl $5, %eax
     je whnf_core__app
@@ -91,8 +217,16 @@ whnf_core__loop:
     movl %ebx, %r13d
     jmp whnf_core__finish
 whnf_core__app:
-    movl %ebx, %edi
-    callq spine_len
+    movl %ebx, %edx
+    xorl %eax, %eax
+whnf_core__app_sl:
+    movl 4(%r15,%rdx,4), %edx
+    cmpb $5, 0(%r15,%rdx,4)
+    jne whnf_core__app_sl_one
+    movl 4(%r15,%rdx,4), %edx
+    addq $2, %rax
+    cmpb $5, 0(%r15,%rdx,4)
+    je whnf_core__app_sl
 whnf_core__app_k:
     movq %rax, 16(%rbp)
     movq %rdx, 32(%rbp)
@@ -101,16 +235,21 @@ whnf_core__app_k:
     je whnf_core__ns
     cmpl $11, %ecx
     je whnf_core__ns
+    cmpl $4, %ecx
+    je whnf_core__app_c
     cmpl $8, %ecx
     je whnf_core__ns
     cmpl $1, %ecx
     je whnf_core__ns
-    cmpl $4, %ecx
-    jne whnf_core__done_e
+    jmp whnf_core__done_e
+whnf_core__app_c:
     movl 8(%r15,%rdx,4), %edi
-    callq env_find
-    testq %rax, %rax
-    je whnf_core__done_e
+    movl 16(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je whnf_core__ef_a0
+    movq 1248(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+whnf_core__ef_a_k:
     cmpb $6, 0(%rax)
     jne whnf_core__done_e
     movq 32(%rbp), %rcx
@@ -174,12 +313,54 @@ whnf_core__ns:
     cmpl $0, 8(%rbp)
     jne whnf_core__ns_go
     movl %ebx, %edi
+    cmpb $0, 1240(%r14)
+    jne whnf_core__ns_kw_call
+    movzbl 0(%r15,%rdi,4), %eax
+    subl $5, %eax
+    cmpl $2, %eax
+    jbe whnf_core__ns_kw_t2m
+    movl 20(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    jne whnf_core__ns_kw_hit
+whnf_core__ns_kw_miss:
+    cmpq $0, 536(%r14)
+    je whnf_core__ns_go
+whnf_core__ns_kw_call:
     callq kr_wcore_get
     testl %eax, %eax
     je whnf_core__ns_go
+whnf_core__ns_kw_hit:
     movl %eax, %r13d
     jmp whnf_core__finish
+whnf_core__ns_kw_t2m:
+    movabsq $11400714819323198485, %rax
+    imulq %rdi, %rax
+    movzbl 1512(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 1496(%r14), %rcx
+whnf_core__ns_kw_probe:
+    movq (%rcx,%rax), %rdx
+    testq %rdx, %rdx
+    je whnf_core__ns_kw_t2miss
+    cmpl %edi, %edx
+    je whnf_core__ns_kw_t2hit
+    addq $8, %rax
+    andq 1504(%r14), %rax
+    jmp whnf_core__ns_kw_probe
+whnf_core__ns_kw_t2hit:
+    shrq $32, %rdx
+    movl %edx, %eax
+    testl %eax, %eax
+    jne whnf_core__ns_kw_hit
+    jmp whnf_core__ns_kw_miss
+whnf_core__ns_kw_t2miss:
+    xorl %eax, %eax
+    jmp whnf_core__ns_kw_miss
 whnf_core__ns_go:
+    movq 32(%rbp), %rdi
+    cmpb $6, (%r15,%rdi,4)
+    jne whnf_core__ns_call
     movq 16(%rbp), %rax
     leaq 15(,%rax,4), %rcx
     andq $-16, %rcx
@@ -192,30 +373,65 @@ whnf_core__buf_ns:
     subq %rcx, %rsp
     movq %rcx, 24(%rbp)
     movq %rsp, %r13
-    movl %ebx, %edi
+    movl %ebx, %ecx
     movq %r13, %rsi
     movq 16(%rbp), %rdx
 whnf_core__wm2f1l:
-    movl 8(%r15,%rdi,4), %eax
-    movl 4(%r15,%rdi,4), %edi
+    movl 8(%r15,%rcx,4), %eax
+    movl 4(%r15,%rcx,4), %ecx
     movl %eax, -4(%rsi,%rdx,4)
     subq $1, %rdx
     jne whnf_core__wm2f1l
-    movq 32(%rbp), %rdi
-    cmpb $6, (%r15,%rdi,4)
-    jne whnf_core__ns_call
 whnf_core__ns_lam:
     subq $1, 64(%r14)
     jb cl_exhausted
     jmp whnf_core__peel0
 whnf_core__ns_call:
+    cmpl $0, 8(%rbp)
+    jne whnf_core__ns_cc
+    cmpb $11, 0(%r15,%rdi,4)
+    jne whnf_core__ns_cc
+    cmpb $0, 1240(%r14)
+    jne whnf_core__ns_cc
+    movl 20(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je whnf_core__ns_cc
+    subq $2, 64(%r14)
+    jb cl_exhausted
+    leaq -8(%rsp), %r8
+    cmpq 56(%r14), %r8
+    jb cl_exhausted
+    jmp whnf_core__ns_cr
+whnf_core__ns_cc:
     movq 8(%rbp), %rsi
     movq 0(%rbp), %rdx
     callq whnf_core
+whnf_core__ns_cr:
     cmpl 32(%rbp), %eax
     je whnf_core__same_h
     movl %eax, %edi
     movq %rdi, 32(%rbp)
+    movq 16(%rbp), %rax
+    leaq 15(,%rax,4), %rcx
+    andq $-16, %rcx
+    movq %rsp, %r8
+    subq 56(%r14), %r8
+    jb cl_exhausted
+    cmpq %r8, %rcx
+    ja cl_exhausted
+whnf_core__buf_nc:
+    subq %rcx, %rsp
+    movq %rcx, 24(%rbp)
+    movq %rsp, %r13
+    movl %ebx, %ecx
+    movq %r13, %rsi
+    movq 16(%rbp), %rdx
+whnf_core__wm2f3l:
+    movl 8(%r15,%rcx,4), %eax
+    movl 4(%r15,%rcx,4), %ecx
+    movl %eax, -4(%rsi,%rdx,4)
+    subq $1, %rdx
+    jne whnf_core__wm2f3l
     cmpb $6, (%r15,%rdi,4)
     jne whnf_core__nl
 whnf_core__peel0:
@@ -227,9 +443,13 @@ whnf_core__peel:
     je whnf_core__peel_end
     cmpb $6, (%r15,%rdi,4)
     jne whnf_core__peel_end
+whnf_core__peel_l:
     movl 8(%r15,%rdi,4), %edi
     addq $1, %rsi
-    jmp whnf_core__peel
+    cmpq %rcx, %rsi
+    je whnf_core__peel_end
+    cmpb $6, (%r15,%rdi,4)
+    je whnf_core__peel_l
 whnf_core__peel_end:
     movq %rsi, 56(%rbp)
     movq %rsi, %rdx
@@ -253,9 +473,12 @@ whnf_core__nl:
     movq %rax, 56(%rbp)
     movq %rdx, 64(%rbp)
     movl 8(%r15,%rdx,4), %edi
-    callq env_find
-    testq %rax, %rax
-    je whnf_core__acc
+    movl 16(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    je whnf_core__ef_b0
+    movq 1248(%r14), %rdx
+    leaq (%rdx,%rax,8), %rax
+whnf_core__ef_b_k:
     cmpb $6, 0(%rax)
     jne whnf_core__acc
     movq 64(%rbp), %rcx
@@ -328,7 +551,6 @@ whnf_core__iota_none:
     addq 24(%rbp), %rsp
     jmp whnf_core__done_key
 whnf_core__same_h:
-    addq 24(%rbp), %rsp
     movl %ebx, %eax
     jmp whnf_core__done_key
 whnf_core__acc:
@@ -345,10 +567,8 @@ whnf_core__done_key:
     cmpl %ebx, %r13d
     je whnf_core__finish
 whnf_core__done_push:
-    movq %rsp, %r8
-    subq 56(%r14), %r8
-    jb cl_exhausted
-    cmpq $16, %r8
+    leaq -16(%rsp), %r8
+    cmpq 56(%r14), %r8
     jb cl_exhausted
 whnf_core__push_done:
     subq $16, %rsp
@@ -358,10 +578,8 @@ whnf_core__push_done:
 whnf_core__cont_key:
     cmpl $0, 8(%rbp)
     jne whnf_core__next
-    movq %rsp, %r8
-    subq 56(%r14), %r8
-    jb cl_exhausted
-    cmpq $16, %r8
+    leaq -16(%rsp), %r8
+    cmpq 56(%r14), %r8
     jb cl_exhausted
 whnf_core__push_cont:
     subq $16, %rsp
@@ -374,16 +592,54 @@ whnf_core__proj:
     cmpl $0, 8(%rbp)
     jne whnf_core__proj_go
     movl %ebx, %edi
+    cmpb $0, 1240(%r14)
+    jne whnf_core__proj_kw_call
+    movzbl 0(%r15,%rdi,4), %eax
+    subl $5, %eax
+    cmpl $2, %eax
+    jbe whnf_core__proj_kw_t2m
+    movl 20(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    jne whnf_core__proj_kw_hit
+whnf_core__proj_kw_miss:
+    cmpq $0, 536(%r14)
+    je whnf_core__proj_go
+whnf_core__proj_kw_call:
     callq kr_wcore_get
     testl %eax, %eax
     je whnf_core__proj_go
+whnf_core__proj_kw_hit:
     movl %eax, %r13d
     jmp whnf_core__finish
+whnf_core__proj_kw_t2m:
+    movabsq $11400714819323198485, %rax
+    imulq %rdi, %rax
+    movzbl 1512(%r14), %ecx
+    shrq %cl, %rax
+    andq $-8, %rax
+    movq 1496(%r14), %rcx
+whnf_core__proj_kw_probe:
+    movq (%rcx,%rax), %rdx
+    testq %rdx, %rdx
+    je whnf_core__proj_kw_t2miss
+    cmpl %edi, %edx
+    je whnf_core__proj_kw_t2hit
+    addq $8, %rax
+    andq 1504(%r14), %rax
+    jmp whnf_core__proj_kw_probe
+whnf_core__proj_kw_t2hit:
+    shrq $32, %rdx
+    movl %edx, %eax
+    testl %eax, %eax
+    jne whnf_core__proj_kw_hit
+    jmp whnf_core__proj_kw_miss
+whnf_core__proj_kw_t2miss:
+    xorl %eax, %eax
+    jmp whnf_core__proj_kw_miss
 whnf_core__proj_go:
     movl 12(%r15,%rbx,4), %edi
     cmpl $0, 8(%rbp)
     jne whnf_core__proj_cheap
-
     movl 8(%r15,%rbx,4), %esi
     movq 24(%r15,%rbx,4), %rdx
     movq 0(%rbp), %rcx
@@ -395,6 +651,32 @@ whnf_core__proj_go:
     callq whnf
     jmp whnf_core__proj_c
 whnf_core__proj_cheap:
+    movl %edi, %ecx
+whnf_core__pcs_walk:
+    cmpb $5, 0(%r15,%rcx,4)
+    jne whnf_core__pcs_head
+    movl 4(%r15,%rcx,4), %ecx
+    jmp whnf_core__pcs_walk
+whnf_core__pcs_head:
+    cmpb $4, 0(%r15,%rcx,4)
+    jne whnf_core__pcs_try
+    movl 8(%r15,%rcx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je whnf_core__pcs_try
+    movq 1248(%r14), %r11
+    cmpb $5, 0(%r11,%r10,8)
+    je whnf_core__pcs_try
+    cmpb $6, 0(%r11,%r10,8)
+    je whnf_core__pcs_try
+    subq $2, 64(%r14)
+    jb cl_exhausted
+    leaq -8(%rsp), %r8
+    cmpq 56(%r14), %r8
+    jb cl_exhausted
+    movl %ebx, %r13d
+    jmp whnf_core__finish
+whnf_core__pcs_try:
     movl $1, %esi
     movq 0(%rbp), %rdx
     callq whnf_core
@@ -443,4 +725,14 @@ whnf_core__ret:
     popq %rbp
     popq %rbx
     retq
+whnf_core__ef_a0:
+    callq env_find
+    testq %rax, %rax
+    je whnf_core__done_e
+    jmp whnf_core__ef_a_k
+whnf_core__ef_b0:
+    callq env_find
+    testq %rax, %rax
+    je whnf_core__acc
+    jmp whnf_core__ef_b_k
 .size whnf_core, .-whnf_core

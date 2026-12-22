@@ -1,0 +1,160 @@
+import ConLecheX86.Compose.Bridge.B17
+import ConLecheX86.F2.Compose.Bridge.B17
+import ConLecheX86.F2.Prove.F11.G0.Strip
+import ConLecheX86.Compose.Bridge.Room
+import ConLecheX86.F2.Prove.F11.Nest.EForm
+import ConLecheX86.Prove.F11.G0.Strip
+import ConLecheX86.F2.Compose.Bridge.KeptDefs
+import ConLecheX86.F2.Compose.Bridge.KeptLbv
+import ConLecheX86.F2.Prove.Env.Base
+import ConLecheX86.F2.Prove.Env.Contracts
+import ConLecheX86.F2.Prove.Env.Step
+import ConLecheX86.F2.Prove.Env.View
+import ConLecheX86.F2.Prove.F11.G0.Contracts
+import ConLecheX86.F2.Prove.F11.KCallees
+import ConLecheX86.F2.Prove.F11.StreamForm
+import ConLecheX86.F2.Prove.F11.Tier
+import ConLecheX86.F2.Prove.F11.TierCall
+import ConLecheX86.F2.Prove.F11.View
+import ConLecheX86.F2.Prove.F11.WalkArena
+import ConLecheX86.F2.Prove.F7.EnvKView
+import ConLecheX86.F2.Prove.F7.Infer.EntryModel
+import ConLecheX86.F2.Prove.F7.Infer.Sig
+import ConLecheX86.F2.Prove.F7.KArm
+import ConLecheX86.F2.Prove.F7.KCall
+import ConLecheX86.F2.Prove.F7.KCallX
+import ConLecheX86.F2.Prove.F7.KFacts
+import ConLecheX86.F2.Prove.F7.KOut
+import ConLecheX86.F2.Prove.F7.Knot
+import ConLecheX86.F2.Prove.F7.OffCycle
+import ConLecheX86.F2.Prove.Kept.Fresh
+import ConLecheX86.F2.Prove.Kept.ModelRel
+import ConLecheX86.F2.Prove.Kept.ResWalkDefs
+import ConLecheX86.F2.Prove.Lvl.Zeroness
+import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open X86WP X86WP.Heap X86WP.Mech SepProp
+open X86WP (XHost XInfixAt)
+open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
+open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
+open ConLecheX86.Prove.F7 (LiveE resOH)
+
+namespace ConLecheX86.F2.Prove.F11
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
+
+variable (T : TierI) [XHost]
+
+/-- **`ib_strip_pis_body(rdi k, rsi e)`** in the `ibEC` form: `stripPisBodyIC T nd`'s signature and model (word for
+word), the image's environment unchanged at the return (`x'.env = a.x.env`). -/
+def stripPisBodyEC (nd : Nat) : Contract (IArgs T NE) :=
+  ibEC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
+             LiveE σ.store x.e,
+           res := resOH, need := nd }
+    (fun x _ => do
+      let r ← @stripPis RState T.I x.n x.e
+      pure (r.map (·.2)))
+    (fun _ => True) (fun a _ _ x' => x'.env = a.x.env)
+
+end ConLecheX86.F2.Prove.F11
+
+namespace ConLecheX86.F2.Compose.Bridge.StripBodyEC
+open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
+
+open_if_ns ConLecheX86.F2.Prove.F11
+
+variable [XHost]
+
+/-- **The `ibEC` form of a body strip** at the tier's context, the environment image kept. -/
+def stripBodyEC (T : TierI) (strip : Nat → Handle → AM RState (Option (List Handle × Handle))) (nd : Nat) :
+    Contract (IArgs T ConLecheX86.Prove.F11.NE) :=
+  ibEC T { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.n ∧ t.regs.rsi.toBitVec.toNat = x.e ∧
+             LiveE σ.store x.e,
+           res := resOH, need := nd }
+    (fun x _ => do
+      let r ← strip x.n x.e
+      pure (r.map (·.2)))
+    (fun _ => True) (fun a _ _ x' => x'.env = a.x.env)
+
+theorem stripPisBodyEC_eq (T : TierI) (nd : Nat) :
+    stripPisBodyEC T nd = stripBodyEC T (@stripPis RState T.I) nd := rfl
+
+theorem stripBodyEC_of_stripBodyC {T : TierI} {d nd : Nat} (hnd : d ≤ nd) {e : Int64}
+    (strip : Nat → Handle → AM RState (Option (List Handle × Handle)))
+    (hlv : ∀ (s : RState), (T.I.store s).WF → ∀ (n : Nat) (h : Handle) (r : List Handle × Handle)
+      (s' : RState), LiveE (T.I.store s) h → (strip n h).run s = .ok (some r, s') →
+        LiveE (T.I.store s) r.2 ∧ s' = s)
+    (h : (@ConLecheX86.F2.Prove.F11.G0.stripBodyC _ RState T.I strip).Meets d e) :
+    (stripBodyEC T strip nd).Meets 0 e := by
+  refine ConLecheX86.Prove.F11.StreamClosedK.meets_refine_res (meets_area h) ?_
+  intro y t m R hargs hacc _
+  obtain ⟨⟨h14, h15, ⟨hrdi, hrsi, hlive⟩, hrep, -, -, hneed, hroom⟩, -⟩ := hargs
+  have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
+  obtain ⟨hka, hra, -, harea⟩ := hacc
+  have hst : T.I.store y.σ = y.σ.store := T.store_eq y.σ
+  refine ⟨(⟨y.σ, y.x.img, y.rt⟩, y.lo),
+    ConLecheX86.F2.Compose.Bridge.B17.frameS T.V y.S y.B y.x y.lim y.φ y.rb y.rt y.rl,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  ·
+    exact ConLecheX86.F2.Compose.Bridge.B17.pre_split h14 h15 y.x y.lim y.φ y.rb y.rt y.rl _
+  ·
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · show ConLecheX86.F2.Prove.F11.G0.ArenaR (T.I.store y.σ) y.x.img
+      rw [hst]; exact ⟨hrep.1.wf2, hrep.1.arena⟩
+    · show ((T.I.store y.σ).viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome
+      rw [hst, hrsi]; exact hlive
+    · show y.lo.toNat + d ≤ t.noMem.regs.rsp.toBitVec.toNat
+      omega
+  ·
+    refine ⟨⟨?_, ?_⟩, harea⟩
+    · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
+      rw [h15]; exact RdOK.of_wr hka.1.2.1
+    · show RdOK (t.noMem.regs.r14.toBitVec + 944#64) 8
+      rw [h14]; exact RdOK.of_wr hra.2.1
+  ·
+    intro s hr
+    obtain ⟨r, hrun, hax⟩ := hr
+    have hrun' : (strip y.a.n y.a.e).run y.σ = .ok (r, y.σ) := by
+      rw [← hrdi, ← hrsi]; exact hrun
+    have hm : ((do
+        let q ← strip y.a.n y.a.e
+        pure (q.map (·.2))) : RM (Option Handle)).run y.σ = .ok (r.map (·.2), y.σ) := by
+      rw [StateT.run_bind, hrun']; rfl
+    have hres : resOH (r.map (·.2)) y.σ s := by
+      cases r with
+      | none => exact hax
+      | some p =>
+        refine ⟨hax, ?_⟩
+        have hwf : (T.I.store y.σ).WF := by rw [hst]; exact hrep.1.wf
+        have hl : LiveE (T.I.store y.σ) y.a.e := by rw [hst]; exact hlive
+        have := (hlv y.σ hwf y.a.n y.a.e p y.σ hl hrun').1
+        rw [hst] at this
+        exact this
+    refine entails_trans (ConLecheX86.F2.Compose.Bridge.B17.post_join h14 h15 y.x y.lim y.φ y.rb y.rt y.rl _) ?_
+    exact Entails.sepExists_right (r.map (·.2)) (Entails.sepExists_right y.σ (Entails.sepExists_right y.x
+      (Entails.sepExists_right y.φ (Entails.sepExists_right y.rt (SepProp.pure_intro
+        ⟨⟨hm, hres, hrep, ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T (ConLecheX86.F2.Prove.F7.KGeom.refl y.x), hka,
+          Store.Ext.refl _, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _, Nat.le_refl _, hroom⟩, rfl⟩)))))
+  ·
+    intro _ _; trivial
+  ·
+    intro _ _ he; exact False.elim he
+
+theorem stripPisBodyEC_of_stripPisBodyC {T : TierI} {d nd : Nat} (hnd : d ≤ nd) {e : Int64}
+    (h : (@ConLecheX86.F2.Prove.F11.G0.stripPisBodyC _ RState T.I).Meets d e) :
+    (stripPisBodyEC T nd).Meets 0 e := by
+  rw [stripPisBodyEC_eq]
+  exact stripBodyEC_of_stripBodyC hnd (@stripPis RState T.I)
+    (fun _ hwf => ConLecheX86.Compose.Bridge.B17.stripPis_live (I := T.I) hwf) h
+
+/-! ## The supplies: from the text -/
+
+theorem stripPisBodyEC_text (T : TierI) (nd : Nat) {k_sp : Nat}
+    (h_sp : XInfixAt ConLecheX86.Text.F2.fn.ib_strip_pis k_sp) :
+    (stripPisBodyEC T nd).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body") :=
+  stripPisBodyEC_of_stripPisBodyC (T := T) (Nat.zero_le nd)
+    (@ConLecheX86.F2.Prove.F11.G0.Strip.ib_strip_pis_body_meets _ RState T.I k_sp h_sp)
+
+end ConLecheX86.F2.Compose.Bridge.StripBodyEC
+
+/-! Axiom guards: every theorem of this file on the three standard axioms. -/

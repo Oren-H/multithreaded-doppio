@@ -1,0 +1,495 @@
+import ConLecheX86.Prove.F9.IfaceWholeM
+import ConLecheX86.Prove.F9.FlushIface
+import ConLecheX86.M2.FlushEnv
+import ConLecheX86.M2.FlushTiles
+import ConLecheX86.Prove.F9.DeclStepInl
+import ConLecheX86.Prove.Env.Frame
+import ConLecheX86.Prove.F11.BelowKeep.Base
+import ConLecheX86.Compose.BelowTop.Final
+import ConLecheX86.Prove.F9.DeclStepNames
+import ConLecheX86.Prove.F9.DeclStepNamesGate
+import ConLecheX86.Prove.F9.BoolsLow
+
+open X86WP X86WP.Heap SepProp
+open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Store
+open ConLecheX86.Link.Kept (DecKept RenAt mapM_ren)
+open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws RecLiveW RecHandlesW LiveN LiveE LiveW GrowsW)
+open ConLecheX86.Prove.F0.LayoutMap (LMap)
+
+/-- The handle fields of a declaration record (every handle `Store.decD` reads). -/
+def ConLecheX86.Model.DeclH.hs : DeclH → List Handle
+  | .axiomDecl v => v.hs
+  | .defnDecl v x _ => x :: v.hs
+  | .thmDecl v x => x :: v.hs
+  | .opaqueDecl v x => x :: v.hs
+  | .quotDecl _ v => v.hs
+  | .indDecl b _ => b.flatMap CInfoH.hs
+
+namespace ConLecheX86.Prove.F9.FlushInst
+
+theorem cv_name_mem_hs (c : CInfoH) : c.cv.name ∈ c.hs := by
+  cases c <;> simp [CInfoH.hs, CValH.hs, CInfoH.cv]
+
+theorem names_mem_hs {r : DeclH} {h : Handle} (hm : h ∈ r.names) : h ∈ r.hs := by
+  cases r with
+  | indDecl b _ =>
+    simp only [DeclH.names, List.mem_map] at hm
+    obtain ⟨c, hc, rfl⟩ := hm
+    simp only [DeclH.hs, List.mem_flatMap]
+    exact ⟨c, hc, cv_name_mem_hs c⟩
+  | _ => simp_all [DeclH.names, DeclH.hs, CValH.hs]
+
+theorem cv_mapH_id (cv : CValH) : cv.mapH (fun h => h) = cv := by
+  cases cv; simp [CValH.mapH]
+
+theorem fire_mapH_id (f : RecRuleFireH) : f.mapH (fun h => h) = f := by
+  cases f <;> simp [RecRuleFireH.mapH]
+
+theorem rule_mapH_id (r : RecRuleH) : r.mapH (fun h => h) = r := by
+  cases r; simp [RecRuleH.mapH, fire_mapH_id]
+
+theorem caps_mapH_id (c : IndCapsH) : c.mapH (fun h => h) = c := by
+  cases c; simp [IndCapsH.mapH]
+
+theorem ci_mapH_id (c : CInfoH) : c.mapH (fun h => h) = c := by
+  have hr : (RecRuleH.mapH fun h => h) = id := funext rule_mapH_id
+  cases c <;> simp [CInfoH.mapH, cv_mapH_id, caps_mapH_id, hr]
+
+theorem renAt_id {st st' : Store} {K : Handle → Bool} (hk : DecKept st st' K) {h : Handle} (hK : K h = true) :
+    RenAt st st' (fun h => h) h :=
+  RenAt.of_kept hk hK rfl
+
+theorem decCV_kept {st st' : Store} {K : Handle → Bool} (hk : DecKept st st' K) {cv : CValH} {v : ConstantVal}
+    (hK : ∀ h ∈ cv.hs, K h = true) (hd : st.decCV cv = some v) : st'.decCV cv = some v := by
+  have := ConLecheX86.Link.Kept.decCV_ren (fun h hh => renAt_id hk (hK h hh)) hd
+  rwa [cv_mapH_id] at this
+
+theorem decCI_kept {st st' : Store} {K : Handle → Bool} (hk : DecKept st st' K) {c : CInfoH} {v : ConstantInfo}
+    (hK : ∀ h ∈ c.hs, K h = true) (hd : st.decCI c = some v) : st'.decCI c = some v := by
+  have := ConLecheX86.Link.Kept.decCI_ren (fun h hh => renAt_id hk (hK h hh)) hd
+  rwa [ci_mapH_id] at this
+
+/-- **A record whose handles are all in `K` decodes as before** on a store that keeps the decodes on `K`. -/
+theorem decD_kept {st st' : Store} {K : Handle → Bool} (hk : DecKept st st' K) {r : DeclH} {D : Declaration}
+    (hK : ∀ h ∈ r.hs, K h = true) (hd : st.decD r = some D) : st'.decD r = some D := by
+  cases r with
+  | axiomDecl cv =>
+    simp only [Store.decD] at hd ⊢
+    cases h1 : st.decCV cv with
+    | none => simp [h1] at hd
+    | some a =>
+      simp only [h1, Option.bind_eq_bind, Option.bind_some, Option.pure_def] at hd
+      cases hd
+      simp [decCV_kept hk (fun h hh => hK h (by simpa [DeclH.hs] using hh)) h1]
+  | defnDecl cv x hint =>
+    simp only [Store.decD] at hd ⊢
+    cases h1 : st.decCV cv with
+    | none => simp [h1] at hd
+    | some a =>
+      cases h2 : st.decodeE x with
+      | none => simp [h1, h2] at hd
+      | some b =>
+        simp only [h1, h2, Option.bind_eq_bind, Option.bind_some, Option.pure_def] at hd
+        cases hd
+        have e1 := decCV_kept hk (fun h hh => hK h (by simp [DeclH.hs, hh])) h1
+        have e2 := hk.e x b (hK x (by simp [DeclH.hs])) h2
+        simp [e1, e2]
+  | thmDecl cv x =>
+    simp only [Store.decD] at hd ⊢
+    cases h1 : st.decCV cv with
+    | none => simp [h1] at hd
+    | some a =>
+      cases h2 : st.decodeE x with
+      | none => simp [h1, h2] at hd
+      | some b =>
+        simp only [h1, h2, Option.bind_eq_bind, Option.bind_some, Option.pure_def] at hd
+        cases hd
+        have e1 := decCV_kept hk (fun h hh => hK h (by simp [DeclH.hs, hh])) h1
+        have e2 := hk.e x b (hK x (by simp [DeclH.hs])) h2
+        simp [e1, e2]
+  | opaqueDecl cv x =>
+    simp only [Store.decD] at hd ⊢
+    cases h1 : st.decCV cv with
+    | none => simp [h1] at hd
+    | some a =>
+      cases h2 : st.decodeE x with
+      | none => simp [h1, h2] at hd
+      | some b =>
+        simp only [h1, h2, Option.bind_eq_bind, Option.bind_some, Option.pure_def] at hd
+        cases hd
+        have e1 := decCV_kept hk (fun h hh => hK h (by simp [DeclH.hs, hh])) h1
+        have e2 := hk.e x b (hK x (by simp [DeclH.hs])) h2
+        simp [e1, e2]
+  | quotDecl k cv =>
+    simp only [Store.decD] at hd ⊢
+    cases h1 : st.decCV cv with
+    | none => simp [h1] at hd
+    | some a =>
+      simp only [h1, Option.bind_eq_bind, Option.bind_some, Option.pure_def] at hd
+      cases hd
+      simp [decCV_kept hk (fun h hh => hK h (by simpa [DeclH.hs] using hh)) h1]
+  | indDecl b nP =>
+    simp only [Store.decD] at hd ⊢
+    cases h1 : b.mapM st.decCI with
+    | none => simp [h1] at hd
+    | some cs =>
+      simp only [h1, Option.bind_eq_bind, Option.bind_some, Option.pure_def] at hd
+      cases hd
+      have e1 : (b.map (fun c => c)).mapM st'.decCI = some cs :=
+        mapM_ren (fun c hc y hy => decCI_kept hk
+          (fun h hh => hK h (by simp only [DeclH.hs, List.mem_flatMap]; exact ⟨c, hc, hh⟩)) hy) h1
+      simp only [List.map_id'] at e1
+      simp [e1]
+
+end ConLecheX86.Prove.F9.FlushInst
+
+namespace ConLecheX86.Prove.F9.FlushInst
+
+section
+variable [X86WP.XHost] (O : Outer)
+
+/-! ## 2. The cap words, the tiling fact, the persistent records, the flush's store part -/
+
+/-- **The two cap words the flush interface reads**, as projections of the outer part's ghost: the promotion top
+(`S_PROMO_TOP`) and the scratch base (`S_SCR_BASE`, the word at `S + 2048`). An install keeps both (only
+`cap_tiers` and the flush write them). -/
+structure CapView where
+  pt : O.O → Nat
+  sb : O.O → Nat
+  pt_grows : ∀ σ o σ' o', O.grows σ o σ' o' → pt o' = pt o
+  sb_grows : ∀ σ o σ' o', O.grows σ o σ' o' → sb o' = sb o
+  /-- the promotion limit (`S_PROMO_LIMIT`), which `cap_tiers` sets to the scratch base -/
+  pl : O.O → Nat
+  pl_grows : ∀ σ o σ' o', O.grows σ o σ' o' → pl o' = pl o
+  /-- the scan mark (`S_ENV_SCAN`) as the word the cap part holds; no declaration step writes it -/
+  es : O.O → BitVec 64
+  es_grows : ∀ σ o σ' o', O.grows σ o σ' o' → es o' = es o
+  ae : O.O → Nat
+  ae_grows : ∀ σ o σ' o', O.grows σ o σ' o' → ae o' = ae o
+
+variable {O} (C : CapView O)
+
+/-- **The well-known names and the two inline handles lie below `P`.** -/
+abbrev WkInlBelow (σ : St) (P : Nat) : Prop := (∀ k, σ.wk.get k < P) ∧ σ.inl.1 < P ∧ σ.inl.2 < P
+
+/-- **The scan mark as a CREC word offset in ENV**: `(S_ENV_SCAN - eb) / 8`. -/
+def scanW (g : DG O) : Nat := (C.es g.o - g.w.env.eb).toNat / 8
+
+omit [X86WP.XHost] in
+/-- A prefix keeps the entries it has. -/
+theorem prefix_get? {α : Type} {l l' : List α} (h : l <+: l') {k : Nat} (hk : k < l.length) : l'[k]? = l[k]? := by
+  obtain ⟨t, rfl⟩ := h
+  exact List.getElem?_append_left hk
+
+/-- **The records below the scan mark**: the
+first `n` records of ENV, where record `n` starts at the scan mark. Each of them has its handles below `sb`, its words below the top, and, if it is an IND with a table, its table's
+words below the top and the table's handles below `sb`. Stated with the bounds so that a step which keeps ENV's words
+below the old top keeps it (`ScanBelow.step`); with the offsets increasing (`EnvRep.off_mono`) it gives the facts by
+offset (`ScanBelow.of_lt`). -/
+def ScanBelow (σ : St) (e : ConLecheX86.Prove.Env.EnvImg) (ss sb : Nat) : Prop :=
+  ∃ n, n ≤ e.off.length ∧ n ≤ σ.env.consts.size ∧ (e.off[n]?).getD e.et = ss ∧
+    ∀ k, k < n → ∀ (c : CInfoH) (o : Nat), σ.env.consts[k]? = some c → e.off[k]? = some o →
+      (∀ h ∈ CInfoH.hs c, h < sb) ∧ o + 6 ≤ e.et ∧
+      (ConLecheX86.Prove.Env.kindOf e.ews o = 4 → ConLecheX86.Prove.Env.c5Of e.ews o ≠ 0 →
+        ConLecheX86.Prove.Env.c5Of e.ews o + ConLecheX86.Prove.Env.tableWords
+            (ConLecheX86.Prove.Store.fld (e.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0) 32 32) ≤ e.et ∧
+          ∀ h ∈ ProjTableH.hs (ConLecheX86.Prove.Env.tableAt e.ews (ConLecheX86.Prove.Env.c5Of e.ews o) c), h < sb)
+
+/-- **A step that grows ENV keeps the records below the scan mark**: the constants and the offsets as prefixes, the
+first new record at the old top, ENV's words below the old top in place, the top not lower. -/
+theorem ScanBelow.step {σ σ' : St} {e e' : ConLecheX86.Prove.Env.EnvImg} {ss sb : Nat}
+    (hcons : σ.env.consts.toList <+: σ'.env.consts.toList) (hoff : e.off <+: e'.off)
+    (hnew : (e'.off[e.off.length]?).getD e'.et = e.et)
+    (hews : ∀ j, j < e.et → e'.ews.getD j 0#64 = e.ews.getD j 0#64) (het : e.et ≤ e'.et)
+    (h : ScanBelow σ e ss sb) : ScanBelow σ' e' ss sb := by
+  obtain ⟨n, hn1, hn2, hn3, hn4⟩ := h
+  have hlc : σ.env.consts.size ≤ σ'.env.consts.size := by
+    have := hcons.length_le
+    simp only [Array.length_toList] at this
+    exact this
+  refine ⟨n, Nat.le_trans hn1 hoff.length_le, Nat.le_trans hn2 hlc, ?_, ?_⟩
+  · rcases Nat.lt_or_ge n e.off.length with hlt | hge
+    · rw [prefix_get? hoff hlt]
+      rw [List.getElem?_eq_getElem hlt] at hn3 ⊢
+      exact hn3
+    · have hn : n = e.off.length := Nat.le_antisymm hn1 hge
+      rw [hn, hnew]
+      rw [hn, List.getElem?_eq_none (Nat.le_refl _)] at hn3
+      exact hn3
+  · intro k hk c o hc ho
+    have hk1 : k < e.off.length := Nat.lt_of_lt_of_le hk hn1
+    have hk2 : k < σ.env.consts.toList.length := by
+      simp only [Array.length_toList]; exact Nat.lt_of_lt_of_le hk hn2
+    have hc0 : σ.env.consts[k]? = some c := by
+      rw [← Array.getElem?_toList] at hc ⊢
+      rw [prefix_get? hcons hk2] at hc
+      exact hc
+    have ho0 : e.off[k]? = some o := by
+      rw [prefix_get? hoff hk1] at ho
+      exact ho
+    obtain ⟨a1, a2, a3⟩ := hn4 k hk c o hc0 ho0
+    have hw : ConLecheX86.Prove.Env.AgreeBelow e.ews e'.ews e.et := fun j hj => hews j hj
+    have hkind : ConLecheX86.Prove.Env.kindOf e'.ews o = ConLecheX86.Prove.Env.kindOf e.ews o := by
+      unfold ConLecheX86.Prove.Env.kindOf; rw [hw o (by omega)]
+    have hc5 : ConLecheX86.Prove.Env.c5Of e'.ews o = ConLecheX86.Prove.Env.c5Of e.ews o := by
+      unfold ConLecheX86.Prove.Env.c5Of; rw [hw (o + 5) (by omega)]
+    refine ⟨a1, by omega, fun h4 h5 => ?_⟩
+    rw [hkind] at h4
+    rw [hc5] at h5 ⊢
+    obtain ⟨b1, b2⟩ := a3 h4 h5
+    have hhead : e'.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0 =
+        e.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0 :=
+      hw _ (by unfold ConLecheX86.Prove.Env.tableWords at b1; omega)
+    rw [hhead, ConLecheX86.Prove.Env.tableAt_frame c b1 hw]
+    exact ⟨by omega, b2⟩
+
+structure TiledW (σ : St) (g : DG O) : Prop where
+  tiled : σ.rs.store.TiledTo (C.pt g.o)
+  pos : 1 ≤ C.pt g.o
+  pt_sb : C.pt g.o ≤ C.sb g.o
+  sb_lt : C.sb g.o ≤ 2 ^ 32
+  sb_cap : C.sb g.o ≤ σ.rs.store.cap
+  wkinl : WkInlBelow σ (C.pt g.o)
+  /-- the promotion limit is the scratch base (`cap_tiers` writes both; nothing else writes `S_PROMO_LIMIT`) -/
+  pl_sb : C.pl g.o = C.sb g.o
+  /-- the scan mark is a CREC word address in ENV: `S_ENV_SCAN - eb` is a multiple of 8 -/
+  es_dvd : 8 ∣ (C.es g.o - g.w.env.eb).toNat
+  /-- the scan mark is at or below ENV's top (`ZoneOK.scan`) -/
+  ss_le : (C.es g.o - g.w.env.eb).toNat / 8 ≤ g.w.env.et
+  /-- ENV's words lie below `2^64` -/
+  env_fit : g.w.env.eb.toNat + 8 * g.w.env.ews.length < 2 ^ 64
+  /-- the records below the scan mark -/
+  scan_below : ScanBelow σ g.w.env (scanW C g) (C.sb g.o)
+  /-- TiledW stage 2: no node in the zone between the promotion top
+  and the scratch base. Set where the store is retopped to the scratch base (the entry, the flush's zero step),
+  kept by a declaration step because it changes nothing below the old top. -/
+  z_empty : ∀ h : Handle, C.pt g.o ≤ h → h < C.sb g.o → σ.rs.store.nodes[h]? = none
+  /-- the store's top is at or above the scratch base (the retop writes it; a declaration step only grows it) -/
+  sb_top : C.sb g.o ≤ σ.rs.store.top
+  /-- the store's nodes lie below its top and its index points at its nodes -/
+  stok : ConLecheX86.Prove.F11.BelowKeep.StOK σ.rs.store
+  /-- every constant's name is below the promotion top: names are the front's handles, a step's new constant is named by
+  its `LiveF` record, and the promotion keeps every handle below the scratch base -/
+  names_low : ∀ (k : Nat) (c : CInfoH), σ.env.consts[k]? = some c → c.cv.name < C.pt g.o
+  /-- the dead fire records at or above the scan mark have live handles, for any words agreeing with ENV below its
+  top and any store whose top is not lower and which keeps this one's nodes -/
+  fire_dead : ∀ (k o : Nat), g.w.env.off[k]? = some o → scanW C g ≤ o →
+    ∀ (ws : List (BitVec 64)) (st : Store), (∀ j, j < g.w.env.et → ws.getD j 0#64 = g.w.env.ews.getD j 0#64) →
+      σ.rs.store.top ≤ st.top → (∀ x, (σ.rs.store.node? x).isSome → (st.node? x).isSome) →
+        ConLecheX86.Prove.Env.Laid.FireDead ws st o
+  cap_end : σ.rs.store.cap = C.ae g.o
+  /-- **the empty level list and the two boolean constants are interned below the promotion top**: one existential, by
+  NODE VALUE, so a step pays it from the node agreement below the top alone (`BoolsLow.mono`). That EVERY
+  handle holding such a node is below the top follows at the consumer from the store's interning, so it is not
+  a field here -/
+  bools_low : ConLecheX86.Prove.Cap16.ZeroAfter.BoolsLow σ.rs.store σ.wk (C.pt g.o)
+  /-- **the two inline handles decode**: the
+  anonymous name sits at `σ.inl.1` and the zero level at `σ.inl.2`. `wkinl` (the sixth field) says WHERE the two
+  handles sit; this says WHAT they decode to, which no other field gives. It is `BInv.inl`'s statement at this
+  state -/
+  inl : ConLecheX86.Link.InlineOK σ.rs.store σ.inl.1 σ.inl.2
+  /-- **every pinned slot that decodes holds a handle below the promotion top**: a raw slot (`BV.r`) is read by `Dec` as a bare number, with no store and
+  no decode, so it is kept for free and is excluded from the statement rather than bounded -/
+  pins_low : PinsLow g.w.hs (C.pt g.o)
+
+def RecBelow (P : Nat) (r : DeclH) : Prop := ∀ h ∈ r.hs, h < P
+
+/-- **A live record of the persistent tier** (`FlushI.LiveF` at the whole view). -/
+def LiveFW (σ : St) (g : DG O) (r : DeclH) : Prop := RecLiveW σ r ∧ RecBelow (C.pt g.o) r
+
+/-- **What a flush does to the store**, as the two flush laws read it: the promotion top does not go down, the
+decodes and the nodes below the old top are kept, and the new state is tiled at the new top. -/
+def FlStoreW (σ : St) (g : DG O) (σ' : St) (g' : DG O) : Prop :=
+  C.pt g.o ≤ C.pt g'.o ∧ DecKept σ.rs.store σ'.rs.store (fun h => decide (h < C.pt g.o)) ∧
+    (∀ h, h < C.pt g.o → σ'.rs.store.node? h = σ.rs.store.node? h) ∧ TiledW C σ' g'
+
+/-- The outer part's growth out of `GrowsW`. -/
+theorem growsW_o {O : Outer} {σ σ' : St} {g g' : DG O} (h : GrowsW O σ g σ' g') : O.grows σ g.o σ' g'.o := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -, -⟩ := h
+  exact h
+
+/-! ## 3. The laws -/
+
+/-- A declaration step keeps the tiling fact: the store grows (`TiledTo.of_ext`), the cap words stay. -/
+theorem tiledW_step {σ σ' : St} {g g' : DG O} (hT : TiledW C σ g) (hg : GrowsW O σ g σ' g')
+    (hl : σ'.inl = σ.inl)
+    (hkb : ConLecheX86.Prove.F11.BelowKeep.StOK σ.rs.store → ConLecheX86.Prove.F11.BelowKeep.StOK σ'.rs.store ∧
+      (∀ h : Handle, h < σ.rs.store.top → σ'.rs.store.nodes[h]? = σ.rs.store.nodes[h]?) ∧
+      σ.rs.store.top ≤ σ'.rs.store.top)
+    {r : DeclH} (hrb : RecBelow (C.pt g.o) r)
+    (hnm : ∀ (k : Nat) (c : CInfoH), σ'.env.consts[k]? = some c → σ.env.consts[k]? = some c ∨ c.cv.name ∈ r.names) :
+    TiledW C σ' g' := by
+  have hp := C.pt_grows _ _ _ _ (growsW_o hg)
+  have hs := C.sb_grows _ _ _ _ (growsW_o hg)
+  have hq := C.pl_grows _ _ _ _ (growsW_o hg)
+  have hE := C.es_grows _ _ _ _ (growsW_o hg)
+  have hA := C.ae_grows _ _ _ _ (growsW_o hg)
+  have heb : g'.w.env.eb = g.w.env.eb := hg.2.2.2.2.1.1
+  have het : g.w.env.et ≤ g'.w.env.et := hg.2.2.2.2.2.1
+  have hlen : g'.w.env.ews.length = g.w.env.ews.length := hg.2.2.2.2.1.2.1
+  have hss : scanW C g' = scanW C g := by unfold scanW; rw [hE, heb]
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := hT
+  obtain ⟨k1, k2, k3⟩ := hkb h14
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, k1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hp]; exact ConLecheX86.Link.Kept.TiledTo.of_ext hg.1 h1
+  · rw [hp]; exact h2
+  · rw [hp, hs]; exact h3
+  · rw [hs]; exact h4
+  · rw [hs, hg.1.cap]; exact h5
+  · rw [hp]
+    exact ⟨fun k => by rw [hg.2.2.1]; exact h6.1 k, by rw [hl]; exact h6.2.1, by rw [hl]; exact h6.2.2⟩
+  · rw [hq, hs]; exact h7
+  · rw [hE, heb]; exact h8
+  · rw [hE, heb]; exact Nat.le_trans h9 het
+  · rw [heb, hlen]; exact h10
+  · rw [hss, hs]
+    exact ScanBelow.step hg.2.1 hg.2.2.2.2.2.2.2.1 hg.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hg.2.2.2.2.2.2.1 het h11
+  · rw [hp, hs]
+    intro h ha hb
+    rw [k2 h (Nat.lt_of_lt_of_le hb h13)]
+    exact h12 h ha hb
+  · rw [hs]; exact Nat.le_trans h13 k3
+  · rw [hp]
+    intro k c hc
+    rcases hnm k c hc with h | h
+    · exact h15 k c h
+    · exact hrb _ (names_mem_hs h)
+  ·
+    rw [hss]
+    intro k o ho hle ws st hws htop hnode
+    by_cases hb : g.w.env.off.length ≤ k
+    · exact hg.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 k o hb ho ws st hws htop hnode
+    · have hlt : k < g.w.env.off.length := Nat.lt_of_not_le hb
+      have hob : g.w.env.off[k]? = some o := by
+        obtain ⟨t, ht⟩ := hg.2.2.2.2.2.2.2.1
+        rw [← ht, List.getElem?_append_left hlt] at ho; exact ho
+      exact h16 k o hob hle ws st
+        (fun j hj => (hws j (Nat.lt_of_lt_of_le hj het)).trans (hg.2.2.2.2.2.2.1 j hj))
+        (Nat.le_trans hg.1.top htop)
+        (fun x hx => hnode x (ConLecheX86.Prove.F9.IfaceWhole.ext_node_isSome hg.1 hx))
+  ·
+    rw [hg.1.cap, hA]; exact h17
+  ·
+    exact ConLecheX86.Prove.Cap16.ZeroAfter.BoolsLow.mono (fun _ _ _ e => hg.1.node? e) hg.2.2.1
+      (Nat.le_of_eq hp.symm) h18
+  ·
+    rw [hl]; exact ConLecheX86.Link.InlineOK.ext hg.1 h19
+  ·
+    rw [hg.2.2.2.2.2.2.2.2.2.2.2.1, hp]; exact h20
+
+omit [X86WP.XHost] in
+/-- A node handle below the old top: its node and its liveness are kept. -/
+theorem liveW_kept {σ σ' : St} {P : Nat} (hn : ∀ h, h < P → σ'.rs.store.node? h = σ.rs.store.node? h)
+    {h : Handle} (hP : h < P) (hl : LiveW σ h) : LiveW σ' h := by
+  obtain ⟨h1, h2⟩ := hl
+  exact ⟨by rw [hn h hP]; exact h1, h2⟩
+
+omit [X86WP.XHost] in
+theorem liveN_kept {σ σ' : St} {P : Nat} (hn : ∀ h, h < P → σ'.rs.store.node? h = σ.rs.store.node? h)
+    {h : Handle} (hP : h < P) (hl : LiveN σ h) : LiveN σ' h := by
+  obtain ⟨h1, v, h2⟩ := hl
+  exact ⟨liveW_kept hn hP h1, v, by rw [hn h hP]; exact h2⟩
+
+omit [X86WP.XHost] in
+theorem liveE_kept {σ σ' : St} {P : Nat} (hn : ∀ h, h < P → σ'.rs.store.node? h = σ.rs.store.node? h)
+    (hk : DecKept σ.rs.store σ'.rs.store (fun h => decide (h < P))) {h : Handle} (hP : h < P) (hl : LiveE σ h) :
+    LiveE σ' h := by
+  obtain ⟨h1, h2⟩ := hl
+  refine ⟨liveW_kept hn hP h1, ?_⟩
+  obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp h2
+  rw [hk.e h x (by simpa using hP) hx]
+  rfl
+
+omit [X86WP.XHost] in
+/-- **The record stays live across a flush**: its handles are below the old top, where the flush keeps every
+decode and every node. -/
+theorem recLiveW_kept {σ σ' : St} {P : Nat} (hn : ∀ h, h < P → σ'.rs.store.node? h = σ.rs.store.node? h)
+    (hk : DecKept σ.rs.store σ'.rs.store (fun h => decide (h < P))) {r : DeclH} (hb : RecBelow P r)
+    (hl : RecLiveW σ r) : RecLiveW σ' r := by
+  obtain ⟨hd, hh⟩ := hl
+  refine ⟨?_, ?_⟩
+  · obtain ⟨D, hD⟩ := Option.isSome_iff_exists.mp hd
+    rw [decD_kept hk (fun h hm => by simpa using hb h hm) hD]
+    rfl
+  · cases r with
+    | axiomDecl cv =>
+      obtain ⟨a, b⟩ := hh
+      exact ⟨liveN_kept hn (hb _ (by simp [DeclH.hs, CValH.hs])) a,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs, CValH.hs])) b⟩
+    | defnDecl cv v hint =>
+      obtain ⟨⟨a, b⟩, c⟩ := hh
+      exact ⟨⟨liveN_kept hn (hb _ (by simp [DeclH.hs, CValH.hs])) a,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs, CValH.hs])) b⟩,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs])) c⟩
+    | thmDecl cv v =>
+      obtain ⟨⟨a, b⟩, c⟩ := hh
+      exact ⟨⟨liveN_kept hn (hb _ (by simp [DeclH.hs, CValH.hs])) a,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs, CValH.hs])) b⟩,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs])) c⟩
+    | opaqueDecl cv v =>
+      obtain ⟨⟨a, b⟩, c⟩ := hh
+      exact ⟨⟨liveN_kept hn (hb _ (by simp [DeclH.hs, CValH.hs])) a,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs, CValH.hs])) b⟩,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs])) c⟩
+    | quotDecl k cv =>
+      obtain ⟨a, b⟩ := hh
+      exact ⟨liveN_kept hn (hb _ (by simp [DeclH.hs, CValH.hs])) a,
+        liveE_kept hn hk (hb _ (by simp [DeclH.hs, CValH.hs])) b⟩
+    | indDecl b nP => trivial
+
+/-- **A flush keeps a live record of the persistent tier.** -/
+theorem liveFW_flush {σ σ' : St} {g g' : DG O} {r : DeclH} (hl : LiveFW C σ g r) (hF : FlStoreW C σ g σ' g') :
+    LiveFW C σ' g' r := by
+  obtain ⟨hpt, hk, hn, -⟩ := hF
+  exact ⟨recLiveW_kept hn hk hl.2 hl.1, fun h hm => Nat.lt_of_lt_of_le (hl.2 h hm) hpt⟩
+
+end
+
+/-! ## 4. The interface -/
+
+section
+variable [X86WP.XHost] (M : LMap) (O : Outer) {rd : ConLecheX86.Model.Parse.LineReader}
+  {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray} (L : IfaceWholeLaws rd room cap preB)
+
+/-- **The view part of a flush interface**: the eleven words of the boundary test split out of the view. At the
+whole view it needs the cap words' cells (the outer part for the cap words), so it is a parameter here. -/
+structure BndSplit (I : ConLecheX86.Prove.F9.Decl.Iface) where
+  bnd : BitVec 64 → BitVec 64 → I.P.St → I.G → ConLecheX86.Prove.F9.Flush.BndW
+  VB : BitVec 64 → BitVec 64 → I.P.St → I.G → X86WP.Heap.SepProp
+  v_bnd : ∀ S B s g, I.V S B s g = (ConLecheX86.Prove.F9.Flush.BndCells S (bnd S B s g) ∗ VB S B s g)
+  /-- The small flag among the eleven words is kept by the layout's growth (`FlushI.small_step`). -/
+  small_grows : ∀ S B s g s' g', I.Grows s g s' g' → (bnd S B s' g').small = (bnd S B s g).small
+
+/-- A declaration step at the per-map interface keeps a live record of the persistent tier: liveness by the model
+law `live_kind`, the handles below the top because the top stays. -/
+theorem liveFW_step (C : CapView O) {σ σ' : St} {g g' : DG O} {r r0 : DeclH} (hl : LiveFW C σ g r)
+    (hs : ConLecheX86.Model.declStep (ConLecheX86.Prove.F9.IfaceWholeM.ifaceWhole M O L).P r0 σ = .ok ((), σ'))
+    (hg : GrowsW O σ g σ' g') : LiveFW C σ' g' r := by
+  refine ⟨(ConLecheX86.Prove.F9.IfaceWholeM.ifaceWhole M O L).live_kind σ g σ' g' r hl.1 hg, ?_⟩
+  rw [RecBelow, C.pt_grows _ _ _ _ (growsW_o hg)]
+  exact hl.2
+
+/-- **THE FLUSH INTERFACE AT THE WHOLE-STATE VIEW**, over the map `M`: for the cap words `C`, the view part `V`,
+and any flush relation `Fl` that does to the store what `FlStoreW` says. -/
+def flushW (C : CapView O) (V : BndSplit (ConLecheX86.Prove.F9.IfaceWholeM.ifaceWhole M O L))
+    (Fl : St → DG O → St → DG O → Prop) (hFl : ∀ σ g σ' g', Fl σ g σ' g' → FlStoreW C σ g σ' g') :
+    ConLecheX86.Prove.F9.Flush.FlushI (ConLecheX86.Prove.F9.IfaceWholeM.ifaceWhole M O L) where
+  Fl := Fl
+  LiveF := LiveFW C
+  liveF_live _ _ _ h := h.1
+  liveF_step _ _ _ _ _ _ hl hs hg := liveFW_step M O L C hl hs hg
+  liveF_flush _ _ _ _ _ hl hF := liveFW_flush C hl (hFl _ _ _ _ hF)
+  bnd := V.bnd
+  VB := V.VB
+  v_bnd := V.v_bnd
+  small_step S B s g s' g' _ _ hg := V.small_grows S B s g s' g' hg
+  Tiled := TiledW C
+  tiled_step _ _ _ _ _ hT hI hL hs hg := tiledW_step C hT hg
+    (ConLecheX86.Prove.Cap16.Inl.declStep_inl (rd := rd) (room := room) (cap := cap) (preB := preB) hs)
+    (fun hok => ConLecheX86.Compose.BelowTop.DeclStep.declStep_below_stOK hok hs)
+    hL.2 (ConLecheX86.Prove.Cap16.Names.declStep_names ConLecheX86.Prove.Cap16.Names.gateQuotOK_m3 hI.1.1.wf hs)
+  tiled_flush _ _ _ _ _ hF := (hFl _ _ _ _ hF).2.2.2
+
+end
+
+end ConLecheX86.Prove.F9.FlushInst

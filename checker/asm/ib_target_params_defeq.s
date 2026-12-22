@@ -1,5 +1,4 @@
 # @function ib_target_params_defeq
-
 .text
 .globl ib_target_params_defeq
 .type ib_target_params_defeq, @function

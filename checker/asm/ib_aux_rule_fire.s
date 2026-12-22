@@ -1,5 +1,4 @@
 # @function ib_aux_rule_fire
-
 .text
 .globl ib_aux_rule_fire
 .type ib_aux_rule_fire, @function

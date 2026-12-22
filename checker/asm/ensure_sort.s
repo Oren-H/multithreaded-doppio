@@ -1,5 +1,4 @@
 # @function ensure_sort
-
 .text
 .globl ensure_sort
 .type ensure_sort, @function

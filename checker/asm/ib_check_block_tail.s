@@ -1,5 +1,4 @@
 # @function ib_check_block_tail
-
 .text
 .globl ib_check_block_tail
 .type ib_check_block_tail, @function

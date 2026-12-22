@@ -1,5 +1,4 @@
 # @function pm_put
-
 .text
 .globl pm_put
 .type pm_put, @function
@@ -9,6 +8,8 @@ pm_put:
     testl $1024, 0(%r15,%rsi,4)
     jne pm_put__fresh
 pm_put__write:
+    xorl %r11d, %r11d
+pm_put__store:
     movq %rsi, %r8
     shlq $32, %r8
     orq %rdi, %r8
@@ -23,6 +24,7 @@ pm_put__write:
     addl $1, %edx
     shll $8, %ecx
     orl %ecx, %edx
+    orq %r11, %rdx
     movq 0(%rax), %r9
     movq 8(%rax), %r10
     movq %r9, 16(%rax)
@@ -54,6 +56,16 @@ pm_put__fresh_ok:
     popq %rdi
     jmp pm_put__write
 pm_put__skip:
-    addq $24, %rsp
+    popq %rdx
+    popq %rsi
+    popq %rdi
+    cmpq $0, 536(%r14)
+    je pm_put__ret
+    movl 528(%r14), %r11d
+    shlq $24, %r11
+    orq $2, %r11
+    shlq $8, %r11
+    jmp pm_put__store
+pm_put__ret:
     retq
 .size pm_put, .-pm_put

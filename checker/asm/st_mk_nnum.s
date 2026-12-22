@@ -1,5 +1,4 @@
 # @function st_mk_nnum
-
 .text
 .globl st_mk_nnum
 .type st_mk_nnum, @function

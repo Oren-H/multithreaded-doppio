@@ -1,5 +1,4 @@
 # @function ib_stream_recs_check
-
 .text
 .globl ib_stream_recs_check
 .type ib_stream_recs_check, @function

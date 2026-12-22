@@ -1,5 +1,4 @@
 # @function quick_defeq
-
 .text
 .globl quick_defeq
 .type quick_defeq, @function
@@ -10,7 +9,9 @@ quick_defeq:
     movzbl 0(%r15,%rsi,4), %ecx
     cmpl %ecx, %eax
     jne quick_defeq__mixed
-    cmpl $5, %eax
+    movl $1736, %r8d
+    shrq %cl, %r8
+    testl $1, %r8d
     je quick_defeq__none
     cmpl $7, %eax
     je quick_defeq__bind

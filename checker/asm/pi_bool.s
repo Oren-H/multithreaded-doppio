@@ -1,5 +1,4 @@
 # @function pi_bool
-
         .text
         .globl  pi_bool
         .type   pi_bool, @function
@@ -8,9 +7,9 @@ pi_bool:
         cmpl    $0x65757274, %eax
         je      pi_bool__true
         cmpl    $0x736c6166, %eax
-        jne     cl_exhausted
+        jne     cl_reject
         cmpb    $101, 4(%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         leaq    5(%rdi), %rdx
         xorl    %eax, %eax
         retq

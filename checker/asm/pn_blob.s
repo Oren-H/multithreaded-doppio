@@ -1,5 +1,4 @@
 # @function pn_blob
-
         .text
         .globl  pn_blob
         .type   pn_blob, @function
@@ -71,7 +70,6 @@ pn_blob__close:
         .size   pn_blob, .-pn_blob
         .section .rodata
 pn_blob__lits:
-
         .byte 123
         .byte 34
         .byte 114
@@ -80,7 +78,6 @@ pn_blob__lits:
         .byte 116
         .byte 34
         .byte 58
-
         .byte 44
         .byte 34
         .byte 101
@@ -94,10 +91,8 @@ pn_blob__lits:
         .byte 58
         .byte 91
         .byte 10
-
         .byte 44
         .byte 10
-
         .byte 10
         .byte 93
         .byte 125

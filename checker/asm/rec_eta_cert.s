@@ -1,5 +1,4 @@
 # @function rec_eta_cert
-
 .text
 .globl rec_eta_cert
 .type rec_eta_cert, @function

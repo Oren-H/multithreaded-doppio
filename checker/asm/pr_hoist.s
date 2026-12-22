@@ -1,5 +1,4 @@
 # @function pr_hoist
-
 .text
 .globl pr_hoist
 .type pr_hoist, @function
@@ -13,7 +12,7 @@ pr_hoist:
     movq %rax, 0(%rsp)
     movq 1088(%r14), %rcx
     movq %rcx, 256(%rsp)
-    cmpq $6, %rax
+    cmpq $5, %rax
     jb cl_exhausted
     cmpq %rcx, %rax
     ja cl_exhausted
@@ -619,7 +618,6 @@ pr_hoist__ret:
 .section .rodata
 .type pr_hoist__deps, @object
 pr_hoist__deps:
-
     .byte 1
     .byte 0
     .byte 0
@@ -628,7 +626,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 1
     .byte 1
     .byte 0
@@ -637,7 +634,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 2
     .byte 0
     .byte 2
@@ -646,7 +642,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 2
     .byte 1
     .byte 3
@@ -655,7 +650,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 3
     .byte 1
     .byte 3
@@ -664,7 +658,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 1
     .byte 5
     .byte 0
@@ -673,7 +666,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 1
     .byte 6
     .byte 0
@@ -682,7 +674,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 4
     .byte 0
     .byte 2
@@ -691,7 +682,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 4
     .byte 0
     .byte 2
@@ -700,7 +690,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 3
     .byte 6
     .byte 8
@@ -709,7 +698,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 6
     .byte 1
     .byte 3
@@ -718,7 +706,6 @@ pr_hoist__deps:
     .byte 8
     .byte 10
     .byte 0
-
     .byte 7
     .byte 1
     .byte 2
@@ -727,7 +714,6 @@ pr_hoist__deps:
     .byte 7
     .byte 8
     .byte 11
-
     .byte 6
     .byte 1
     .byte 3
@@ -736,7 +722,6 @@ pr_hoist__deps:
     .byte 8
     .byte 12
     .byte 0
-
     .byte 4
     .byte 2
     .byte 3
@@ -745,7 +730,6 @@ pr_hoist__deps:
     .byte 0
     .byte 0
     .byte 0
-
     .byte 4
     .byte 2
     .byte 6

@@ -1,5 +1,4 @@
 # @function st_mk_bvar
-
 .text
 .globl st_mk_bvar
 .type st_mk_bvar, @function

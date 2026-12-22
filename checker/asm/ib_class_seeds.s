@@ -1,5 +1,4 @@
 # @function ib_class_seeds
-
 .text
 .globl ib_class_seeds
 .type ib_class_seeds, @function

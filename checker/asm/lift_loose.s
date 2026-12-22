@@ -1,5 +1,4 @@
 # @function lift_loose lift_go
-
 .text
 .globl lift_loose
 .type lift_loose, @function
@@ -50,13 +49,12 @@ lift_go:
     shrq $44, %rcx
     andq $-16, %rcx
     addq 928(%r14), %rcx
-    addq $3145728, %rcx
-    cmpq %rdx, 0(%rcx)
+    cmpq %rdx, 3145728(%rcx)
     jne lift_go__miss
     movl 532(%r14), %r9d
-    cmpl %r9d, 8(%rcx)
+    cmpl %r9d, 3145736(%rcx)
     jne lift_go__miss
-    movl 12(%rcx), %eax
+    movl 3145740(%rcx), %eax
     retq
 lift_go__miss:
     pushq %rdx
@@ -94,10 +92,10 @@ lift_go__out:
     popq %rbx
     popq %rcx
     popq %rdx
-    movq %rdx, 0(%rcx)
+    movq %rdx, 3145728(%rcx)
     movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
-    movl %eax, 12(%rcx)
+    movl %r9d, 3145736(%rcx)
+    movl %eax, 3145740(%rcx)
     retq
 lift_go__notapp:
     cmpb $6, %al
@@ -114,10 +112,7 @@ lift_go__notapp:
 lift_go__bvar:
     movq 8(%r15,%rdi,4), %rdi
     addq %r13, %rdi
-    subq $8, %rsp
-    callq st_mk_bvar
-    addq $8, %rsp
-    retq
+    jmp st_mk_bvar
 lift_go__bin:
     pushq %rbx
     pushq %rbp

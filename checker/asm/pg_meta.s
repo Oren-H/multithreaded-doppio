@@ -1,5 +1,4 @@
 # @function pg_meta pg_skip_str
-
         .text
         .globl  pg_meta
         .type   pg_meta, @function
@@ -15,7 +14,7 @@ pg_meta:
         movq    %rax, (%rsp)
         xorl    %ebp, %ebp
         cmpb    $123, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
 pg_meta__value:
         movzbl  (%rbx), %eax
         cmpl    $34, %eax
@@ -39,7 +38,7 @@ pg_meta__int:
         je      pg_meta__zero
         subl    $49, %eax
         cmpl    $8, %eax
-        ja      cl_exhausted
+        ja      cl_reject
 pg_meta__digits:
         addq    $1, %rbx
         movzbl  (%rbx), %eax
@@ -52,21 +51,21 @@ pg_meta__zero:
         addq    $1, %rbx
         subl    $48, %eax
         cmpl    $9, %eax
-        jbe     cl_exhausted
+        jbe     cl_reject
         jmp     pg_meta__after
 pg_meta__null:
         cmpl    $0x6c6c756e, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
         addq    $4, %rbx
         jmp     pg_meta__after
 pg_meta__true:
         cmpl    $0x65757274, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
         addq    $4, %rbx
         jmp     pg_meta__after
 pg_meta__false:
         cmpl    $0x65736c61, 1(%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
         addq    $5, %rbx
         jmp     pg_meta__after
 pg_meta__str:
@@ -102,13 +101,13 @@ pg_meta__obj:
         jmp     pg_meta__after
 pg_meta__member:
         cmpb    $34, (%rbx)
-        jne     cl_exhausted
+        jne     cl_reject
         leaq    1(%rbx), %rdi
         callq   pg_skip_str
         movq    %rdx, %rdi
         callq   ps_skip_ws
         cmpb    $58, (%rdx)
-        jne     cl_exhausted
+        jne     cl_reject
         leaq    1(%rdx), %rdi
         callq   ps_skip_ws
         movq    %rdx, %rbx
@@ -124,7 +123,7 @@ pg_meta__after:
         je      pg_meta__comma
         movzbl  -1(%r12,%rbp), %ecx
         cmpl    %ecx, %eax
-        jne     cl_exhausted
+        jne     cl_reject
         subq    $1, %rbp
         addq    $1, %rbx
         jmp     pg_meta__after
@@ -153,7 +152,7 @@ pg_skip_str__next:
         cmpl    $92, %eax
         je      pg_skip_str__esc
         cmpl    $32, %eax
-        jb      cl_exhausted
+        jb      cl_reject
         cmpl    $128, %eax
         jae     pg_skip_str__utf8
         addq    $1, %rdi
@@ -180,7 +179,7 @@ pg_skip_str__esc:
         cmpl    $114, %eax
         je      pg_skip_str__two
         cmpl    $116, %eax
-        jne     cl_exhausted
+        jne     cl_reject
 pg_skip_str__two:
         addq    $2, %rdi
         jmp     pg_skip_str__next
@@ -197,7 +196,7 @@ pg_skip_str__h1:
         orl     $32, %eax
         subl    $97, %eax
         cmpl    $5, %eax
-        ja      cl_exhausted
+        ja      cl_reject
         addl    $10, %eax
 pg_skip_str__h1d:
         shll    $4, %ecx
@@ -210,11 +209,11 @@ pg_skip_str__h1d:
         cmpl    $0xe000, %ecx
         jae     pg_skip_str__next
         cmpl    $0xdc00, %ecx
-        jae     cl_exhausted
+        jae     cl_reject
         cmpb    $92, (%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         cmpb    $117, 1(%rdi)
-        jne     cl_exhausted
+        jne     cl_reject
         addq    $2, %rdi
         xorl    %ecx, %ecx
         movl    $4, %r8d
@@ -227,7 +226,7 @@ pg_skip_str__h2:
         orl     $32, %eax
         subl    $97, %eax
         cmpl    $5, %eax
-        ja      cl_exhausted
+        ja      cl_reject
         addl    $10, %eax
 pg_skip_str__h2d:
         shll    $4, %ecx
@@ -237,14 +236,14 @@ pg_skip_str__h2d:
         jne     pg_skip_str__h2
         subl    $0xdc00, %ecx
         cmpl    $1023, %ecx
-        ja      cl_exhausted
+        ja      cl_reject
         jmp     pg_skip_str__next
 pg_skip_str__utf8:
         movl    $128, %ecx
         movl    $191, %edx
         xorl    %r8d, %r8d
         cmpl    $194, %eax
-        jb      cl_exhausted
+        jb      cl_reject
         cmpl    $223, %eax
         jbe     pg_skip_str__b1
         movl    $1, %r8d
@@ -269,14 +268,14 @@ pg_skip_str__f1:
         cmpl    $243, %eax
         jbe     pg_skip_str__b1
         cmpl    $244, %eax
-        jne     cl_exhausted
+        jne     cl_reject
         movl    $143, %edx
 pg_skip_str__b1:
         movzbl  1(%rdi), %eax
         cmpl    %ecx, %eax
-        jb      cl_exhausted
+        jb      cl_reject
         cmpl    %edx, %eax
-        ja      cl_exhausted
+        ja      cl_reject
         addq    $2, %rdi
         testl   %r8d, %r8d
         je      pg_skip_str__next
@@ -284,7 +283,7 @@ pg_skip_str__cont:
         movzbl  (%rdi), %eax
         subl    $128, %eax
         cmpl    $63, %eax
-        ja      cl_exhausted
+        ja      cl_reject
         addq    $1, %rdi
         subl    $1, %r8d
         jne     pg_skip_str__cont

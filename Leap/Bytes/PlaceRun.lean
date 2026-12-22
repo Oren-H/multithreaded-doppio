@@ -9,7 +9,7 @@ public import Leap.Binary.Machine
 `Leap/Bytes/Place.lean` joins a part of a Kraken program with the section that holds it. This file takes the
 whole program: when every instruction of the program is an instruction of such a part (`Placed`), a step of
 Kraken's program is a step of the machine that runs the bytes (`Leap.Machine.step`), or no step at all, and so a
-run of the program is a run of the bytes (`Placed.eventually`, `Placed.firstReach`, and the same with no access
+run of the program is a run of the bytes (`Placed.eventually`, and the same with no access
 checked, `Placed.eventuallyAll`). Nothing here is trusted.
 -/
 
@@ -202,19 +202,6 @@ theorem Placed.eventually (P : Placed L prog secs) {Rd Rd' Wr Wr' : Nat → Prop
     rcases P.step1P hR hW hE ht with hm | hs
     · exact ih s hm
     · exact .step s mid hs ih
-
-/-- **The same at the first state that meets `stop`.** -/
-theorem Placed.firstReach (P : Placed L prog secs) {Rd Rd' Wr Wr' : Nat → Prop} {Ex : Std.Rco Int64 → Prop}
-    (hR : ∀ x, Rd x → Rd' x) (hW : ∀ x, Wr x → Wr' x) (hE : ∀ p, Ex p → InCode secs p)
-    {stop Q : MachineState → Prop} {s : MachineState}
-    (h : FirstReach (V2.step1P Rd Wr Ex prog.toExecutable) stop Q s) :
-    FirstReach (Leap.Machine.step secs Rd' Wr') stop Q s := by
-  induction h with
-  | done s hs hq => exact .done s hs hq
-  | step s mid hn ht _ ih =>
-    rcases P.step1P hR hW hE ht with hm | hs
-    · exact ih s hm
-    · exact .step s mid hn hs ih
 
 /-- **A run of Kraken's program is a run of the bytes** (no access checked). -/
 theorem Placed.eventuallyAll (P : Placed L prog secs) {Q : MachineState → Prop} {s : MachineState}

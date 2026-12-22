@@ -1,5 +1,4 @@
 # @function ib_nest_inst_type
-
 .text
 .globl ib_nest_inst_type
 .type ib_nest_inst_type, @function

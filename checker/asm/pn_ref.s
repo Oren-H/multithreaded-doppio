@@ -1,5 +1,4 @@
 # @function pn_ref
-
         .text
         .globl  pn_ref
         .type   pn_ref, @function

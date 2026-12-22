@@ -1,5 +1,4 @@
 # @function pn_str
-
         .text
         .globl  pn_str
         .type   pn_str, @function

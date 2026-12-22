@@ -1,5 +1,4 @@
 # @function st_intern_str
-
 .text
 .globl st_intern_str
 .type st_intern_str, @function

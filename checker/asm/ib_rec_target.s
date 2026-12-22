@@ -1,5 +1,4 @@
 # @function ib_rec_target
-
 .text
 .globl ib_rec_target
 .type ib_rec_target, @function

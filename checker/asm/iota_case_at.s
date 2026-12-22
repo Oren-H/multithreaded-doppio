@@ -1,5 +1,4 @@
 # @function iota_case_at
-
 .text
 .globl iota_case_at
 .type iota_case_at, @function

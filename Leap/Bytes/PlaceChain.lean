@@ -1,13 +1,13 @@
 module
 
-public import Leap.Bytes.PlaceTwo
+public import Leap.Bytes.PlaceRun
+public import Leap.Bytes.PlaceImage
 
 /-!
 # The placement of a binary of several parts
 
-`Leap/Bytes/PlaceTwo.lean` places a checker: one code section and one table section. A whole binary has more
-parts: the start code and the routines of the system calls in `.text`, the tables of the start code, the checker's
-code, the checker's tables. This file places any number of them.
+A binary has several parts: the start code and the routines of the system calls in `.text`, the tables of the start
+code, the checker's code, the checker's tables. This file places any number of them.
 
 * `Part`: the directives that a section holds between two offsets.
 * `chainProg p0 ps`: the program of the placement: the directives of the first part, and for every further part
@@ -29,6 +29,17 @@ namespace Leap.Bytes
 open Kraken (Labels label? label! Layout WellFormedLayout)
 open ConLecheX86.Check
 open Leap.Machine
+
+/-- The bytes between two parts, as one block of data. -/
+@[expose] def gapDir (n : Nat) : Directive := .byteArray ⟨Array.replicate n 0⟩
+
+theorem sizeBefore_zero (e : Executable) : e.sizeBefore 0 = 0 := by
+  simp [Kraken.Executable.sizeBefore]
+
+theorem size_eq_sizeBefore (p : Program) [l : Layout p] :
+    Kraken.Program.size p = p.toExecutable.sizeBefore p.length := by
+  rw [← Kraken.Program.map_size_toExecutable_eq, Kraken.Executable.sizeBefore, List.take_of_length_le]
+  simp [Layout.apply]
 
 /-- **A part of a binary**: the directives `ds`, which the section `s` holds from the offset `o` to the offset
 `o'`. -/

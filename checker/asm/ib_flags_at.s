@@ -1,5 +1,4 @@
 # @function ib_flags_at
-
 .text
 .globl ib_flags_at
 .type ib_flags_at, @function

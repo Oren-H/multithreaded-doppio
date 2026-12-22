@@ -1,5 +1,4 @@
 # @function ib_check_tele
-
 .text
 .globl ib_check_tele
 .type ib_check_tele, @function

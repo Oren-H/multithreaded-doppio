@@ -1,5 +1,4 @@
 # @function lazy_delta_proj
-
 .text
 .globl lazy_delta_proj
 .type lazy_delta_proj, @function

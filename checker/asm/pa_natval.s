@@ -10,7 +10,7 @@ pa_natval:
         cmpq    1072(%r14), %rdi
         jae     cl_decline
         testq   %rdx, %rdx
-        je      cl_exhausted
+        je      cl_reject
         cmpq    $19, %rdx
         ja      pa_natval__big
         xorl    %eax, %eax
@@ -21,7 +21,7 @@ pa_natval__loop:
         movzbl  (%rsi,%rcx), %r8d
         subl    $48, %r8d
         cmpl    $9, %r8d
-        ja      cl_exhausted
+        ja      cl_reject
         imulq   $10, %rax, %rax
         addq    %r8, %rax
         addq    $1, %rcx
@@ -40,7 +40,7 @@ pa_natval__chk:
         movzbl  (%rsi,%rcx), %r8d
         subl    $48, %r8d
         cmpl    $9, %r8d
-        ja      cl_exhausted
+        ja      cl_reject
         addq    $1, %rcx
         jmp     pa_natval__chk
 pa_natval__dec:

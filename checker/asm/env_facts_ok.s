@@ -1,5 +1,4 @@
 # @function env_facts_ok
-
 .text
 .globl env_facts_ok
 .type env_facts_ok, @function

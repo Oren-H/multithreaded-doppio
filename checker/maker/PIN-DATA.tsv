@@ -1,2 +1,2 @@
 table	length_table	bytes	sha256	what
-pn_data__bytes	pn_data__len	2660850	d69d6933b51b140d599d94417e7f48712397ef8a0882b1436275a87db8a6857e	con-leche's pin data: its four pin files (pins/ of con-leche at commit 0cc8c865, in the order of natOpPinSets), each after its byte length as one 8-byte little-endian word, concatenated
+pn_data__bytes	pn_data__len	4413142	67727e92c91743da74e5ca40f30f51a0cae9653741f4dda6fb7fddb0f2b2d2dd	layout L1 at con-leche e3f386af (this run's pin): con-leche's 5 pin dumps (pins/, natOpPinSets' order), each after its byte length as one 8-byte little-endian word (tools/maker/pn_data.py)

@@ -1,5 +1,4 @@
 # @function kr_wcore_put
-
 .text
 .globl kr_wcore_put
 .type kr_wcore_put, @function
@@ -9,14 +8,12 @@ kr_wcore_put:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_wcore_put__fresh
 kr_wcore_put__write:
-
     movzbl 0(%r15,%rdi,4), %eax
     subl $5, %eax
     cmpl $2, %eax
     jbe kr_wcore_put__t2m
     movl %esi, 20(%r15,%rdi,4)
     retq
-
 kr_wcore_put__t2m:
     movabsq $11400714819323198485, %rax
     imulq %rdi, %rax
@@ -37,13 +34,10 @@ kr_wcore_put__new:
     movq 1520(%r14), %rcx
     cmpq 1528(%r14), %rcx
     jae kr_wcore_put__done
-    addq $1, %rcx
-    movq %rcx, 1520(%r14)
+    addq $1, 1520(%r14)
+    movl %edi, (%r8,%rax)
 kr_wcore_put__store:
-    movl %esi, %edx
-    shlq $32, %rdx
-    orq %rdi, %rdx
-    movq %rdx, (%r8,%rax)
+    movl %esi, 4(%r8,%rax)
 kr_wcore_put__done:
     retq
 kr_wcore_put__fresh:

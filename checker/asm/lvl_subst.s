@@ -1,14 +1,11 @@
 # @function lvl_subst lvl_subst_go
-
 .text
 .globl lvl_subst
 .type lvl_subst, @function
 lvl_subst:
     movl %ecx, %eax
-    testl $512, 0(%r15,%rax,4)
-    je lvl_subst__ret0
     cmpb $20, 0(%r15,%rax,4)
-    jne lvl_subst__full
+    jne lvl_subst__np
     testq %rdx, %rdx
     je lvl_subst__ret0
     movl 8(%r15,%rax,4), %r9d
@@ -24,6 +21,9 @@ lvl_subst__ret0:
 lvl_subst__found:
     movl (%rsi,%r8,4), %eax
     retq
+lvl_subst__np:
+    testl $512, 0(%r15,%rax,4)
+    je lvl_subst__ret0
 lvl_subst__full:
     pushq %rbx
     pushq %rbp
@@ -43,10 +43,10 @@ lvl_subst__full:
 lvl_subst_go:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
-    testl $512, 0(%r15,%rdi,4)
-    je lvl_subst_go__self
     cmpb $20, 0(%r15,%rdi,4)
     je lvl_subst_go__param
+    testl $512, 0(%r15,%rdi,4)
+    je lvl_subst_go__self
     movzbl 0(%r15,%rdi,4), %ecx
     cmpl $17, %ecx
     je lvl_subst_go__succ

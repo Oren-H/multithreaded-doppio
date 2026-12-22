@@ -1,5 +1,4 @@
 # @function ib_install
-
 .text
 .globl ib_install
 .type ib_install, @function

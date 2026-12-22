@@ -1,11 +1,27 @@
 # @function lvl_zeroness
-
 .text
 .globl lvl_zeroness
 .type lvl_zeroness, @function
 lvl_zeroness:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
+    movl %edi, %edi
+    movzbl 0(%r15,%rdi,4), %eax
+    cmpl $17, %eax
+    je lvl_zeroness__r0
+    cmpl $18, %eax
+    jne lvl_zeroness__full
+    movl 8(%r15,%rdi,4), %ecx
+    movzbl 0(%r15,%rcx,4), %eax
+    cmpl $17, %eax
+    jne lvl_zeroness__full
+    leaq -32(%rsp), %rcx
+    cmpq 56(%r14), %rcx
+    jb cl_exhausted
+lvl_zeroness__r0:
+    xorl %eax, %eax
+    retq
+lvl_zeroness__full:
     pushq %rbx
     pushq %rbp
     subq $8, %rsp

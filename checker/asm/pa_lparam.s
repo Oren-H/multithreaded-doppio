@@ -10,7 +10,7 @@ pa_lparam:
         cmpq    1072(%r14), %rdi
         jae     cl_decline
         cmpq    1048(%r14), %rsi
-        jae     cl_exhausted
+        jae     cl_reject
         movq    1024(%r14), %rdx
         movl    (%rdx,%rsi,4), %edi
         subq    $8, %rsp

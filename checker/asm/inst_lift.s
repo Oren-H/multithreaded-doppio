@@ -1,5 +1,4 @@
 # @function inst_lift inst_lift_go
-
 .text
 .globl inst_lift
 .type inst_lift, @function
@@ -16,8 +15,13 @@ inst_lift__go:
     addl $1, 532(%r14)
     jb inst_lift__wrap
 inst_lift__begun:
+    movq %rdx, %r8
+    shrq $32, %r8
+    jne cl_exhausted
     movq %rsi, 472(%r14)
-    movq %rdx, 480(%r14)
+    movl %edx, 480(%r14)
+    movl 532(%r14), %r8d
+    movl %r8d, 484(%r14)
     movq %rcx, %rsi
     subq $8, %rsp
     callq inst_lift_go
@@ -46,13 +50,12 @@ inst_lift_go:
     shrq $44, %rcx
     andq $-16, %rcx
     addq 928(%r14), %rcx
-    addq $4194304, %rcx
-    cmpq %rdx, 0(%rcx)
+    cmpq %rdx, 4194304(%rcx)
     jne inst_lift_go__miss
-    movl 532(%r14), %r9d
-    cmpl %r9d, 8(%rcx)
+    movl 484(%r14), %r9d
+    cmpl %r9d, 4194312(%rcx)
     jne inst_lift_go__miss
-    movl 12(%rcx), %eax
+    movl 4194316(%rcx), %eax
     retq
 inst_lift_go__miss:
     pushq %rdx
@@ -90,10 +93,10 @@ inst_lift_go__out:
     popq %rbx
     popq %rcx
     popq %rdx
-    movq %rdx, 0(%rcx)
-    movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
-    movl %eax, 12(%rcx)
+    movq %rdx, 4194304(%rcx)
+    movl 484(%r14), %r9d
+    movl %r9d, 4194312(%rcx)
+    movl %eax, 4194316(%rcx)
     retq
 inst_lift_go__notapp:
     cmpb $6, %al
@@ -112,7 +115,7 @@ inst_lift_go__bvar:
     cmpq %rsi, %rcx
     jb inst_lift_go__self
     subq %rsi, %rcx
-    movq 480(%r14), %rdx
+    movl 480(%r14), %edx
     cmpq %rdx, %rcx
     jae inst_lift_go__lower
     movq 472(%r14), %r8
@@ -122,6 +125,12 @@ inst_lift_go__bvar:
     subq $8, %rsp
     callq lift_loose
     addq $8, %rsp
+    movl 532(%r14), %r8d
+    cmpl %r8d, 484(%r14)
+    ja inst_lift_go__carry
+    retq
+inst_lift_go__carry:
+    movl %r8d, 484(%r14)
     retq
 inst_lift_go__lower:
     movq 8(%r15,%rdi,4), %rdi

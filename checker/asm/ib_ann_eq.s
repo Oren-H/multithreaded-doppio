@@ -1,5 +1,4 @@
 # @function ib_ann_eq
-
 .text
 .globl ib_ann_eq
 .type ib_ann_eq, @function

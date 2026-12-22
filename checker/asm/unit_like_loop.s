@@ -1,5 +1,4 @@
 # @function unit_like_loop unit_like_struct
-
 .text
 .globl unit_like_loop
 .type unit_like_loop, @function
@@ -90,7 +89,7 @@ unit_like_struct:
     jbe unit_like_struct__nok
     movq %r8, %rdx
 unit_like_struct__nok:
-    callq inst_lparams
+    callq inst_lparams_x
     movq %r12, %rcx
 unit_like_struct__peel:
     testq %rcx, %rcx

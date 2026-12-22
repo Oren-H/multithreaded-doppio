@@ -1,5 +1,4 @@
 # @function pv_flags
-
         .text
         .globl  pv_flags
         .type   pv_flags, @function

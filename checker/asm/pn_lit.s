@@ -1,5 +1,4 @@
 # @function pn_lit
-
         .text
         .globl  pn_lit
         .type   pn_lit, @function

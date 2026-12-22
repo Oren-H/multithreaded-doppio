@@ -1,5 +1,4 @@
 # @function st_mk_natlit
-
 .text
 .globl st_mk_natlit
 .type st_mk_natlit, @function
@@ -10,8 +9,6 @@ st_mk_natlit:
     jne st_mk_natlit__res
     orl $1024, %edi
 st_mk_natlit__res:
-    xorl %edx, %edx
     movl $6, %r8d
-    xorl %r9d, %r9d
-    jmp st_gen_fix
+    jmp st_gen_fix0
 .size st_mk_natlit, .-st_mk_natlit

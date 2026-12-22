@@ -1,5 +1,4 @@
 # @function pv_alls
-
         .text
         .globl  pv_alls
         .type   pv_alls, @function

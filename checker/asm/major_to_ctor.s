@@ -1,5 +1,4 @@
 # @function major_to_ctor ctor_view
-
 .text
 .globl ctor_view
 .type ctor_view, @function
@@ -81,15 +80,13 @@ major_to_ctor:
     callq env_find_table
     movq %rax, 72(%rbp)
     testq %rax, %rax
-    je major_to_ctor__and
+    je major_to_ctor__stuck
     movq 48(%rbp), %rcx
     testl $65536, 0(%rcx)
-    je major_to_ctor__and
+    je major_to_ctor__stuck
     movl 0(%rax), %edx
     cmpq 80(%rbp), %rdx
-    jne major_to_ctor__and
-    cmpl 8292(%r14), %edx
-    je major_to_ctor__and
+    jne major_to_ctor__stuck
     movq 32(%rbp), %rcx
     movl 12(%rcx), %ecx
     movq 40(%rbp), %rdx
@@ -100,24 +97,18 @@ major_to_ctor:
     leaq (%rdx,%rcx,8), %rdi
     movl (%rsi), %ecx
     cmpl (%rdi), %ecx
-    jne major_to_ctor__and
+    jne major_to_ctor__stuck
     xorl %edx, %edx
 major_to_ctor__lps:
     cmpq %rcx, %rdx
     je major_to_ctor__eta_mode
     movl 4(%rsi,%rdx,4), %eax
     cmpl 4(%rdi,%rdx,4), %eax
-    jne major_to_ctor__and
+    jne major_to_ctor__stuck
     addq $1, %rdx
     jmp major_to_ctor__lps
 major_to_ctor__eta_mode:
     movq $1, 104(%rbp)
-    jmp major_to_ctor__tmaj
-major_to_ctor__and:
-    movl 88(%rbp), %eax
-    cmpl 8284(%r14), %eax
-    jne major_to_ctor__stuck
-    movq $2, 104(%rbp)
 major_to_ctor__tmaj:
     movl 16(%rbp), %edi
     movl $1, %esi
@@ -148,27 +139,9 @@ major_to_ctor__tmaj:
     movl (%rsi,%rcx,8), %ecx
     cmpq %rcx, %r8
     jne major_to_ctor__stuck
-    testq %rdx, %rdx
-    jne major_to_ctor__and2
     cmpq 96(%rbp), %rax
     jb major_to_ctor__stuck
     xorl %ebx, %ebx
-    jmp major_to_ctor__buf
-major_to_ctor__and2:
-    cmpq 96(%rbp), %rax
-    jne major_to_ctor__stuck
-    movq 72(%rbp), %rcx
-    testq %rcx, %rcx
-    je major_to_ctor__stuck
-    cmpl $2, 4(%rcx)
-    jne major_to_ctor__stuck
-    movl 0(%rcx), %edx
-    cmpq 80(%rbp), %rdx
-    jne major_to_ctor__stuck
-    movl 8(%rcx), %edx
-    cmpq 96(%rbp), %rdx
-    jne major_to_ctor__stuck
-    movl $2, %ebx
     jmp major_to_ctor__buf
 major_to_ctor__eta:
     movq 72(%rbp), %rcx
@@ -181,12 +154,6 @@ major_to_ctor__eta:
     movl (%rsi,%rcx,8), %ecx
     cmpq %rcx, %r8
     jne major_to_ctor__stuck
-    movq 48(%rbp), %rdi
-    movq 56(%rbp), %rsi
-    movq 112(%rbp), %rdx
-    callq family_never_zero
-    testl %eax, %eax
-    je major_to_ctor__stuck
     movq 72(%rbp), %rcx
     movl 4(%rcx), %ebx
 major_to_ctor__buf:

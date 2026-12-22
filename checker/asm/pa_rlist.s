@@ -12,7 +12,7 @@ pa_rlist__loop:
         jae     pa_rlist__done
         movq    (%rdi,%rcx,8), %rax
         cmpq    %rdx, %rax
-        jae     cl_exhausted
+        jae     cl_reject
         movl    (%r8,%rax,4), %eax
         movq    %rax, (%rdi,%rcx,8)
         addq    $1, %rcx

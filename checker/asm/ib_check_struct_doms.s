@@ -1,5 +1,4 @@
 # @function ib_check_struct_doms
-
         .text
         .globl  ib_check_struct_doms
         .type   ib_check_struct_doms, @function
