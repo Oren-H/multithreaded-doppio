@@ -1,31 +1,54 @@
-# checker/start-tests: the start code against Linux
+# checker/start-tests: does Linux do what the theorem takes as given?
 
-    bash checker/start-tests/build.sh <new tools folder>
-    bash checker/start-tests/all.sh <binary> <tools folder> <exports folder> <new out folder> ['<other binary> {}']
+The theorem about `checker/bin/leap` follows the program from its start to its exit. One of the things it has to take
+as given (the main page lists them) is what Linux does when the program asks it for something. The program asks in six
+ways only: open a file (`openat`), read it (`read`), get memory (`mmap`), advise on memory (`madvise`), print (`write`),
+exit (`exit_group`). `Leap/Start/Os.lean` writes down what each of them may do.
 
-`<exports folder>`: small export files, for example `tests/e2e` of con-leche. `<other binary>`: a command that runs
-the same checker text under another start; its exit status is compared on every export. The whole takes about a
-minute. The inputs that the tests make stay in the out folder, with one table `results.tsv` per process.
+A proof cannot look at Linux, so these tests do. They run the program on a real kernel, watch its calls and compare
+them with that text. In two rounds on Linux 6.18, 15,546 runs together, none failed. That is evidence, not a proof: it
+speaks of the runs that were made.
 
-`trace.c` runs the binary under ptrace and compares every system call with the contract that the theorem assumes
-(`Leap/Start/Os.lean`) and with the sequence in `checker/start/README.md`: the arguments of each call, the registers
-it keeps, that new pages were not mapped before and hold zeros, that `read` leaves the bytes before its buffer
-alone, that giving the input back leaves the work region alone, that no byte of the stack changes but the eight
-below `rsp`. It can also cut reads short, make a chosen call fail and run a command between two calls.
-`filter.c` starts a program under a filter that answers one system call with 0. Both are test programs in C.
+The code that makes these calls is the start code (`checker/start/`), the part of the program that runs first: it
+reads the command line, reads FILE into memory, calls the checker and exits with its answer.
 
-| Group of `run.py` | What |
+## Run the tests
+
+From the top of the repository, after a `lake build` (it fetches con-leche, whose small test files are used here):
+
+    bash checker/start-tests/build.sh /tmp/leap-tools
+    bash checker/start-tests/all.sh checker/bin/leap /tmp/leap-tools .lake/packages/con-leche/tests/e2e /tmp/leap-out
+
+The two folders in `/tmp` must not exist yet. It takes about a minute on a large machine and ends with `all: PASS`. It
+needs gcc, for two small helper programs that are no part of `leap`, and Python 3. `SEED=2` in front of the second
+command chooses other random cases. A fifth argument, a command with `{}` in the place of the file, names another
+checker whose answers have to be the same.
+
+## What is tried
+
+| Group | What |
 |---|---|
-| `answers` | every export: the bytes read are the file's; the exit status is that of the other binary |
-| `kinds` | FILE is a pipe, a FIFO, the standard input, a file of `/proc` or `/sys`, a device with and without an end, a directory, a link, a socket, a moved file, a memory file, a file that cannot be read; the standard descriptors are closed |
-| `short` | reads cut at random; writers that deliver in pieces |
-| `replace` | FILE is renamed over, appended to, cut or rewritten at chosen places of the run, and by a process that writes all the time |
-| `errors` | each call fails, `read` at its first, second, third and fifth call with seven error numbers; too little address space |
-| `sizes` | an input one byte smaller than its memory, as large, larger, with an accepted beginning and a rejected end; inputs larger than one `read` can give |
-| `cmdline` | about 6,000 command lines: the exit status, the message, the name opened and N, against the definition of the command line (`command_line` in `run.py`); FILE against the definition `fileArg` of the Lean text |
-| `entry` | environments and names of 170 lengths; a large environment; an empty argument vector |
-| `filter` | a launcher that answers calls in the kernel's place: what the theorem's stated premise excludes |
+| `answers` | every test file: the program has read exactly the bytes of the file |
+| `kinds` | FILE is not an ordinary file: a pipe, the standard input, a device, a directory, a link, a socket, a file of `/proc`, a file that may not be read |
+| `short` | `read` hands over the file in small pieces, cut at random |
+| `replace` | FILE is replaced, extended, cut or rewritten while the program runs |
+| `errors` | a call fails, or there is too little memory: the run ends with 125, "nothing checked"; where only the advice on large pages or the printing fails, the answer stays |
+| `sizes` | FILE is one byte smaller than the memory for it, as large, or larger: it is read as a whole, or the run ends with 125 |
+| `cmdline` | about 6,000 command lines: the exit status, the message and the file that is opened |
+| `entry` | program names and environments of many lengths, an empty argument list |
+| `filter` | a filter answers in the place of Linux (see below) |
 
-In every run that ends with 0 to 3 (`filter` apart) the bytes that `read` gave are written to a regular file, and
-the same binary must give the same status on it. So on no kind of FILE does the process accept bytes that it does
-not accept as a regular file.
+In the groups `kinds`, `short`, `replace` and `entry`, the bytes that the program read are also written to an ordinary
+file, and the program has to give the same answer on it.
+
+## When something else answers in the place of Linux
+
+The theorem holds when Linux itself answers the calls and nobody else writes into the memory of the program: that is
+so when you start `leap` in the ordinary way. It is not so under a filter, a tracer or a debugger that makes up answers.
+Example: a filter says "end of the file" before anything was read. Then `leap` sees an empty file and accepts it: an
+empty file declares nothing, so nothing in it is wrong, but FILE was not looked at. The group `filter` passes when
+this happens. (The tests watch the program with a tracer too; where it changes an answer, it gives one that
+Linux may give as well.)
+
+This takes nothing from the guarantee for a file that you check yourself: whoever can put such a thing around `leap`
+could as well run another program in its place.

@@ -12,8 +12,7 @@ compiler and the runtime are not part of that proof. Leap carries the guarantee 
 bytes of the finished program file.
 
 An example. Lean can write a theorem, with everything it rests on, into a file for proof checkers, an *export*. Take
-these two lines as `Example.lean` in a Lean 4.37.0 project of yours; `leap` below is `checker/bin/leap` of this
-repository.
+these two lines as `Example.lean` in a Lean 4.37.0 project; `leap` below is `checker/bin/leap` of this repository.
 
 ```
 theorem two : 1 + 1 = 2 := rfl
@@ -54,16 +53,17 @@ SHA-256 `18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059`. In w
 
 A model is the usual way to show that there is no contradiction: in a model `False` is the empty set, so nothing can
 prove it. If you do not know con-leche you can skip line 1: lines 2 and 3 need its parser and its definition of a
-model, not its checker. The checking function in line 1 is con-leche's plain one, its specification; con-leche's
-program runs a faster form, with theorems of its own. The function is stricter than "has a model": it also refuses a
-name that is not declared.
+model, not its checker. But line 1 says more: it also rules out `sorry` (next paragraph) and names that are not
+declared. Its checking function is con-leche's plain one; con-leche's program runs a faster form, with theorems of its
+own.
 
 **What about `sorry` and axioms?** A file that uses `sorry` anywhere is never accepted, nor is one with an axiom that
-is not Lean's own (Lean has `propext`, `Classical.choice`, `Quot.sound` and three about compiled code; `native_decide`
-adds others). This follows from line 1; that the status is then 2 is what our tests show. Lean's library declares the
-axiom behind `sorry`, `sorryAx`, so the export of a whole module contains it even when nothing uses it. That unused
-declaration alone does not make Leap refuse the file, whatever type the file writes for it; any declaration that
-mentions it does. Lines 2 and 3 are about every other constant (`constantsOf` in the Lean text below).
+is not Lean's own. (Lean's own are accepted: `propext`, `Classical.choice`, `Quot.sound` and three about compiled
+code. `native_decide` adds others.) This follows from line 1; that the status is then 2 is what our tests show. Lean's
+library declares the axiom behind `sorry`, `sorryAx`, so the export of a whole module contains it even when nothing
+uses it. That unused declaration alone does not make Leap refuse the file, whatever type the file writes for it; any
+declaration that mentions it does. Lines 2 and 3 are about every other constant (`constantsOf` in the Lean text
+below).
 
 In Lean, the theorem and the definition `Leap.Soundness` (`Leap/Headline/Statement.lean`):
 
@@ -90,9 +90,10 @@ def Soundness (f : File) (digest : Nat) : Prop :=
       p)
 ```
 
-The part with `∃ p, Entry` says that for every command line there is a state that fits our description of how Linux
-starts the program; without it the rest could be about nothing. "Every run" (`Eventually`) means every answer that
-Linux may give, a short read or an error at any point, and every value that the processor leaves undefined.
+The part with `∃ p, Entry` says that for every command line (no zero byte inside an argument, fewer than 2^32
+arguments and bytes) there is a state that fits our description of how Linux starts the program; so the rest is not
+about nothing. "Every run" (`Eventually`) means every answer that Linux may give, a short read or an error at any
+point, and every value that the processor leaves undefined.
 
 
 All of the proof is Lean source: this repository, with a copy of Kraken (below) in `kraken/`, and con-leche, which
@@ -112,7 +113,7 @@ behaves as it assumes.
 | nobody else changes the memory of the process | `step` in `Leap/Headline/Process.lean` | the memory is private, and Leap starts no thread. Not in our description are page permissions, signal handlers and the alignment-check flag: a forbidden access ends the process, which is not a yes, and Linux starts every program without handlers and with the flag off |
 | Linux starts the process in the state we describe | `Entry` in the same file, `ArgsAt` in `Leap/Start/CommandLine.lean` | in 2,931 starts on Linux every condition held |
 | the file you run is the file of the theorem | `Leap/Headline/File.lean`, `Leap/Bytes/Sha256.lean`, about 160 lines without comments | `check.sh` puts the SHA-256 of the file on your disk into the statement; that names one file as long as nobody can make two with one SHA-256 |
-| the conclusion means what you take it to mean | con-leche: `ConLeche/Frontend/ExportC.lean` (the parser), `ConLeche/IsModel.lean`, `ConLeche/SetTheory/` | line 2 is the conclusion of con-leche's own main theorem, word for word; line 3 is ours, in con-leche's terms |
+| the conclusion means what you think | con-leche: `ConLeche/Frontend/ExportC.lean` (the parser), `ConLeche/IsModel.lean`, `ConLeche/SetTheory/` | line 2 is the conclusion of con-leche's own main theorem, word for word; line 3 is ours, in con-leche's terms |
 | a set theory exists: Zermelo-Fraenkel with an endless chain of universes | the same | it is believed, and no proof in Lean can show it; con-leche's theorem has the same premise |
 | Lean's kernel is right about the proof | the kernel, and the three axioms | `check.sh` gives the proof to con-leche too, and to Leap: one voice more, not needed |
 
@@ -137,13 +138,14 @@ into Lean, or any lemma.
 
 - **A correct file can be refused.** The theorem is about the status 0 and says nothing about the other answers. That
   correct files get a yes is tested, not proved; Leap's own proof, an export of 8.3 GB, gets one.
-- **A run can take long.** That every run ends is proved; how long it takes, and with how much memory, is not. On some
-  small files the time multiplies with every level of sharing or nesting: on a valid one of 2,411 bytes, which
-  con-leche accepts in 0.05 seconds, Leap had no answer in 40 minutes.
+- **A run can take long.** On Mathlib, the largest test of the Lean Kernel Arena, Leap says yes after about two and a
+  half minutes on one thread, and uses 13.1 GiB of memory at its peak (AMD EPYC 9R14). That every run ends is proved;
+  how long it takes, and with how much memory, is not. On some small files the time multiplies with every level of
+  sharing or nesting: on a valid one of 2,411 bytes, which con-leche accepts in 0.05 seconds, Leap had no answer in 40
+  minutes.
 - **One declaration can be too large.** Leap then ends with the status 3. A theorem whose proof is a chain of `have`
-  steps, all used at the end, is accepted with 3,542 steps and gets the status 3 from 3,543 on; con-leche accepts it
-  in 1.3 seconds. The table that fills has 6,291,456 places for a file below about 262 MB, 50.3 million from about 1
-  GB on.
+  steps, all used at the end, is accepted with 3,542 steps and not with 3,543; con-leche accepts it in 1.3 seconds.
+  The table that fills has 6,291,456 places for a file below about 262 MB, 50.3 million from about 1 GB on.
 - **A process can be stopped, or wait.** It can wait for ever, on a pipe nobody writes to or on a terminal. A signal
   can end it: from outside, for lack of memory, or from its own `write` when nobody reads its output.
 - **Lean has to be a 64-bit program.** This is about the Lean that reads the theorem; Leap itself runs no Lean. It is

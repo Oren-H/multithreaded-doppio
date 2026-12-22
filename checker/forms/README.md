@@ -1,56 +1,54 @@
-# The instruction forms of the binary, and their test on a processor
+# Does a real processor do what the theorem assumes?
 
-The theorem is about the bytes of `checker/bin/leap`. What these bytes do is said by two definitions that a reader trusts:
-the decoder (`Leap/Bytes/Decode.lean`: which instruction a processor reads from given bytes) and the instruction semantics
-(Kraken: what an instruction does). This folder says which part of them the binary uses, and tests that part against a
-processor. It is a test: no proof takes anything from it.
+The theorem of this repository is about the bytes of a program, `checker/bin/leap`. What the bytes do is said by two
+definitions: the **decoder** (`Leap/Bytes/Decode.lean`) says which instruction they are, and the **semantics** says what that
+instruction does. The semantics is [Kraken](https://github.com/AeneasVerif/kraken), a public Lean model of x86-64 by other
+authors. If one of them were wrong, the theorem would be true of a machine that does not exist. Lean cannot check that.
 
-## The forms in use
+So this folder compares the semantics with a processor and the decoder with an assembler. **In 30,200 random programs and
+32,000 instructions nothing differed**; "Limits" says what did not run. This is a test, beside the proof: the proof does not
+use it.
 
-`FORMS.tsv` lists every instruction form of the binary, the start code included, made from its bytes by
-`forms_of_binary.py`: the mnemonic, the kinds of its operands, how many instructions have the form, and how many of them
-have an operand relative to the instruction pointer. The
-binary has 38,243 instructions of 152 forms and 74 mnemonics; 78 of them, in 3 forms, have an operand relative to the
-instruction pointer. No form needs a processor feature beyond x86-64.
+## What was compared
 
-One form, `syscall`, has no meaning in the instruction semantics: what a system call does is said by the contract
-(`Leap/Start/Os.lean`). It is not part of this test.
+A *form* is an instruction with the kinds of its operands: `addq m64,r64` adds 8 bytes of memory to a 64-bit register. The
+program has 38,243 instructions of 152 forms (`FORMS.tsv`, listed by `llvm-objdump`, not by our decoder).
 
-## The test
+**The semantics, 151 forms.** Example: a test program for `addq m64,r64` sets the flags by a compare, puts random numbers into
+memory and a register, runs `addq -424(%rsp), %r11`, and loads the memory back. It runs on the processor and in the semantics
+(the theorem's own definitions, compiled). At the end the 16 general registers, and so the memory, and the flags have to be
+equal. All 30,200 programs, 200 for each form, agreed. In 200 more, the semantics got a changed register or changed flags: all
+200 were reported.
 
-    bash checker/forms/test.sh [<cases per form>] [<seed>] [<new output folder>]
+**The decoder, 141 forms** (all but `syscall` and ten jumps and calls). GNU as assembled 32,000 instructions of such programs.
+The decoder read 31,800 as written and none otherwise. The other 200 it does not know: encodings of their own for `push` of a
+32-bit constant, `xchg` with `rax` and `test` of `al` with a constant. `checker/bin/leap` has none of them.
 
-1. The list of the forms is made again and compared with `FORMS.tsv`.
-2. **The semantics against the processor** (`processor_test.py`). For each form it writes small programs: registers and
-   memory with random values, the flags set by a compare, one instruction of the form, and a load of every memory operand
-   back into a register. Each program runs on the processor, and the semantics is evaluated on the same program. The final
-   states are compared: the 16 general registers and every flag that the instruction does not leave undefined. A control
-   follows, with one planted change in what the semantics is given: every planted difference has to be reported.
-3. **The decoder against an assembler** (`decoder_lines.py`, `DecoderTest.lean`). The instructions of these programs,
-   without the branches, are assembled by GNU as; the decoder has to read from the bytes the instruction that the text
-   says, with its length. An encoding that the decoder's table does not have is refused and listed: a refusal can make a
-   theorem unprovable, never false.
+**The program's own bytes** are covered by more than a test. GNU as made them from the text in `checker/asm` and
+`checker/start`, and Lean proves that the decoder reads from them the instructions that Kraken's parser reads in that text,
+with every jump target and address (`Leap/Bytes/Binary/Layer.lean`; `os.s`, six short routines, stands in Lean as bytes).
 
-It needs Linux on x86-64, Python 3.12 or later, GNU as, ld, objcopy and objdump, and llvm-objdump.
+**`syscall`**, the last form, calls Linux. What Linux then does is an assumption of its own (`Leap/Start/Os.lean`).
 
-### Measured
+## Run it
 
-AMD EPYC 9R14 (microcode 0xa10115b), Linux 6.18, GNU as 2.41, natively, for the binary with the SHA-256
-`18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059`; 100 cases for each form:
+    bash checker/forms/test.sh [<programs per form>] [<seed>] [<new output folder>]
 
-| Test | Seed 1 | Seed 2 |
-|---|---|---|
-| the semantics against the processor: 151 forms, 15,100 cases | 15,100 agree, 0 differ | 15,100 agree, 0 differ |
-| its control: 100 planted differences | 100 reported | 100 reported |
-| the decoder against GNU as: 16,000 instructions of 141 forms (all but the ten with a label, and `syscall`) | 15,892 read as the text says, 0 otherwise, 108 refused | 15,908 as the text says, 0 otherwise, 92 refused |
+Run it after `lake build`. Without arguments it takes 100 programs per form and seed 1, about a quarter of an hour, and ends
+with `forms: PASS`. The figures above add up `test.sh 100 1` and `test.sh 100 2`. It needs Linux on x86-64, Python 3.12 or later,
+GNU as, ld, objcopy and objdump, and llvm-objdump.
 
-The refused ones are encodings that the binary does not have: `push` of a 32-bit constant, `xchg` with `rax`, `test` of `al`
-with a constant.
+Measured on an AMD EPYC 9R14 (microcode 0xa10115b), Linux 6.18, GNU as 2.41, for the program with SHA-256
+`18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059`.
 
-## What the test does not do
+## Limits
 
-- It samples the inputs, on one processor.
-- It compares memory only through loads back into registers.
-- It does not run an operand relative to the instruction pointer (FORMS.tsv counts them: the binary addresses its tables that
-  way), `bsr` with a source of zero (the result is undefined there) or a division that faults.
-- The branches are tested by which instructions ran: a register is set on the path that a taken branch skips.
+- **It is a sample,** on one processor.
+- **Memory** is compared where the instruction should read or write. A write to another place would not be noticed.
+- **Flags** that Intel's manual leaves undefined are not compared. The semantics leaves them open too, and the theorem holds
+  for every value of them.
+- **Addresses counted from the instruction** (`%rip`, 78 instructions) did not run. That each names the right place is proved
+  (see above); how a processor adds them up is taken from the manual.
+- **A division that faults** did not run. The theorem says that it never happens.
+- **`bsrq` of zero** did not run; Intel's manual leaves its result undefined. The proof uses `bsrq` only where it has shown that
+  the source is not zero.
