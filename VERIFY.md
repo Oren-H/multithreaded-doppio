@@ -1,18 +1,19 @@
 # Checking the proof
 
-The whole proof is Lean source: this repository, and con-leche<< and Kraken: C4>>, which Lake fetches at a pinned
+The whole proof is Lean source: this repository, with a copy of Kraken in `kraken/`, and con-leche, which Lake
+fetches at a pinned
 commit. This page says how to check it, what a passing check establishes, and what is left for you to read.
 
 ## In short
 
 ```
-git clone <<ADDRESS>> && cd leap
+git clone https://github.com/leanprover/leap && cd leap
 ./check.sh
 ```
 
 A passing run ends with a line that begins with `CHECKED:` and exits with 0. It needs Linux on x86-64,
 [elan](https://github.com/leanprover/elan) (Lake then fetches Lean 4.37.0, named in `lean-toolchain`), `git`,
-`python3`, a network connection for the first run (Lake fetches con-leche<<, Kraken: C4>>), about 45 GB of disk (Lean
+`python3`, a network connection for the first run (Lake fetches con-leche), about 45 GB of disk (Lean
 and the export with it), and memory for the build: Lake starts one Lean per hardware thread, and with 192 of them the
 build has had a peak of 267 GiB. On the machine of "Measured" below the whole check takes about an hour and a half.
 

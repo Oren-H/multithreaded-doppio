@@ -72,7 +72,8 @@ Part 1 shows that starting states exist, so that part 2 does not speak of none; 
 not proved. "Every run" means every value the processor's semantics leaves undefined and every answer the operating
 system may give to a system call: a short read, an error, an end of the file at any point.
 
-The proof is Lean source, all of it: this repository, and con-leche<< and Kraken: C4>>, which Lake fetches at a pinned
+The proof is Lean source, all of it: this repository, with a copy of Kraken in `kraken/`, and con-leche, which Lake
+fetches at a pinned
 commit. It uses the axioms `propext`, `Quot.sound` and `Classical.choice` and no other. `check.sh` gives the whole
 proof to two more checkers: con-leche, and Leap itself, the program it is about (`VERIFY.md`).
 
@@ -194,13 +195,15 @@ Four parts, each a Lean theorem of its own.
 | `text/` | single functions of older versions of the checker, about which lemmas of the proof are stated |
 | `checker/asm/`, `checker/start/` | the assembly: the checker, one file per function, and the start of the process |
 | `checker/bin/` | the binary |
-| <<`kraken/` | the instruction semantics: C4>> |
+| `kraken/`, `footing/` | the instruction semantics: a copy of Kraken's public commit; the change to one proof in it |
 | `checker/build-start.sh`, `checker/maker/` | the script that assembles and links the binary again |
 | `check.sh`, `check.conf`, `VERIFY.md`, `tools/check-planted/` | the check, and the test of the script that makes it |
 | `THIRD-PARTY-NOTICES.md`, `LICENSES/` | what comes from other projects, and their licences |
 
 ## Licences
 
-<<LICENCE OF THIS WORK: the owner's decision>> Kraken (MIT) and con-leche (Apache License 2.0) are used as their
-authors publish them<<, Kraken with the change named in ...: C4>>. con-leche's tables of pinned definitions are part
+`<<LICENCE OF THIS WORK: to be stated here and in a LICENSE file before publication>>`
+Kraken (MIT) and con-leche (Apache License 2.0) are used as their
+authors publish them, Kraken with two lines of one proof replaced by three so that it builds under this Lean
+(`kraken/5d7685b8-lean-4.37.0/ORIGIN`). con-leche's tables of pinned definitions are part
 of the assembly. `THIRD-PARTY-NOTICES.md` has the details.
