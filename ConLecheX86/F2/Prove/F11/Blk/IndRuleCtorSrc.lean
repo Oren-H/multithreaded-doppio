@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F11.Blk.IndInstPremises
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Blk.IndRuleCtorSrc
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open_if_ns ConLecheX86.Prove.F11.Drv.CheckBlock
 open_if_ns ConLecheX86.F2.Prove.F11.Drv.CheckBlock

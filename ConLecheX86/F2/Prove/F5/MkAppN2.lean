@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.MkAppNC2
 import ConLecheX86.Prove.Store.MkApp
 import ConLecheX86.Prove.Store.AccGrow
@@ -17,6 +17,8 @@ import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
+
+open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.F2.Prove.Store ConLecheX86.Prove.Exit
@@ -78,7 +80,7 @@ mk_app_n__two:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.mk_app_n := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.mk_app_n := by rfl
 
 /-- The cell address at the loop head: with `rbx = b + 4 j` and `rbp = i - j + n` (mod `2^64`),
 `rbx + rbp * 4 = b + 4 i + 4 n`. -/
@@ -893,7 +895,7 @@ theorem mkAppN_meets_code {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : T
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs,
       hacc, hstk⟩ hmem
 
-theorem mk_app_n_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.mk_app_n k) (V : Tables2)
+theorem mk_app_n_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k) (V : Tables2)
     (hV : TablesKeep2 V) {dg : Nat} (hdg : dg + 32 < 2 ^ 64)
     (hmk : MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app")) :
     (mkAppNC V).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n") :=

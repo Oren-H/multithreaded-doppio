@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.Compose.Bridge.MakerLListX
 import ConLecheX86.Prove.Store.MkLListLemmas
@@ -26,6 +26,8 @@ import ConLecheX86.F2.Compose.Bridge.PartMakerLeafM
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
@@ -185,7 +187,7 @@ theorem mkLListK_g4_of_mkLListCRM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (
       xentU
     · exact ConLecheX86.F2.Compose.Bridge.LeafMakersA.intern_atC2 hst hset hm'
 
-theorem mkLListK_g4_of_textM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_llist k)
+theorem mkLListK_g4_of_textM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k)
     (hvar : ConLecheX86.Hand.Prove.Store.GenVarLs.genVarLsC.Meets 0 (Kraken.Labels.label! "st_gen_var_ls"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nd : Nat) :

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Compose.PinsF2MSupp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Entries (SupportedIn)
 

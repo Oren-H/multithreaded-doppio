@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.NotExpr2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashW3Key
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16
@@ -176,7 +178,7 @@ theorem r_notlevel {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (
       ScanInv2.widen_nw hinv hok.1.wf2 hentv (by omega) (by rw [hnodev]; exact hkind)
     xcut (Cut2.w3key img g h v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv6, hv, hlt, ⟨hnra, hnrc⟩, hkey3⟩
+        hinv6, hv, hlt, ⟨hnra, hnrc⟩, hkey3, notLet_of_tag (by omega)⟩
     · exact hm
     · exact room_lt (by omega)
   ·
@@ -191,7 +193,7 @@ theorem r_notlevel {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (
       ScanInv2.widen_nw hinv hok.1.wf2 hentv (by rw [hnodev, hu6]; exact Nat.le_refl 6) (by rw [hnodev]; exact hkind)
     xcut (Cut2.fix img g h 6 v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv6, hv, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
+        hinv6, ⟨hv, letBehindB_tag (by omega)⟩, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
       · rw [hw3]
       · first | rfl | decide | simp
     · exact hm
@@ -208,7 +210,7 @@ theorem r_notlevel {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (
       ScanInv2.widen_nw hinv hok.1.wf2 hentv (by rw [hnodev, hu6]; exact Nat.le_refl 6) (by rw [hnodev]; exact hkind)
     xcut (Cut2.fix img g h 6 v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv6, hv, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
+        hinv6, ⟨hv, letBehindB_tag (by omega)⟩, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
       · rw [hw3]
       · first | rfl | decide | simp
     · exact hm

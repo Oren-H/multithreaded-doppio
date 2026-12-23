@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Kept.ImView
 import ConLecheX86.Pilot.WordArrays
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Hand.KeptTblArea
@@ -55,9 +57,9 @@ theorem geom_zmask_eq {m : TblImg} (hg : TblGeom m) :
 variable [XHost]
 
 /-- **The area's write grant is the two tables'.** -/
-theorem acc_join {m : TblImg} (ha : TblAcc m) (hg : TblGeom m) :
+theorem acc_join {m : TblImg} {S : BitVec 64} (ha : TblAcc S m) (hg : TblGeom m) :
     WrOK m.base (8 * (m.ws ++ m.ws2).length) := by
-  obtain ⟨h1, h2⟩ := ha
+  obtain ⟨h1, h2, -⟩ := ha
   rw [geom_base2_eq hg] at h2
   rw [List.length_append, Nat.mul_add]
   intro j hj

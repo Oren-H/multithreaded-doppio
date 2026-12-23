@@ -14,6 +14,8 @@ import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP.Heap X86WP.Mech X86WP.Loop ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F7.LitOk (slotsOf slotH NamesAt LitBasis)

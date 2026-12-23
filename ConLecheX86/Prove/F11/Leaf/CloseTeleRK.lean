@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.TierKeep
 import ConLecheX86.Compose.Bridge.KWofRm
 import X86WP.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

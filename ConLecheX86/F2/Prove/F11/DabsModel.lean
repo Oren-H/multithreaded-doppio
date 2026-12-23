@@ -15,6 +15,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.TierBridge
 import ConLecheX86.F2.Prove.Walk.LiftModel
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 

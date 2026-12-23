@@ -3,6 +3,8 @@ import ConLecheX86.Hand.Lx.Contracts
 import ConLecheX86.Hand.Lx.KIlpX
 import ConLecheX86.Hand.Kept.FrLx
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F5c

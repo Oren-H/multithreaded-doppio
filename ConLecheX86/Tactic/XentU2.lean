@@ -2,6 +2,8 @@ import X86WP.Tactic
 import X86WP.Heap.Extra
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Lean Meta Elab Tactic
 
 open X86WP.Tac in

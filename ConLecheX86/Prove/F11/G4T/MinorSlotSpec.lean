@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import X86WP.Heap.Lend
@@ -5,6 +6,8 @@ import Kraken.X64.Parser
 import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.M4b.GenRec
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP.Mech

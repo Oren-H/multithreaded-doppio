@@ -5,6 +5,8 @@ import ConLecheX86.M3b.Runs
 import ConLecheX86.Prove.F7.KZero
 import ConLecheX86.Prove.F7.FormerSortLoop
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche
 
 namespace ConLecheX86.Prove.F7.FnzModel

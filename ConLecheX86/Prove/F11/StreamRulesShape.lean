@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.StreamRec
 import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 

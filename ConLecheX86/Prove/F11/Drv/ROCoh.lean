@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.KCallees
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap SepProp

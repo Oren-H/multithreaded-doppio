@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Entries.Contracts
 import ConLecheX86.Prove.F9.ClCheckCapE
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs bytesOf textImage)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)

@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.F5.InstLiftGoE
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F5.InstLiftGoRMiss
 import ConLecheX86.Prove.F5.InstLiftGoRNotapp
 import ConLecheX86.Prove.F5.InstLiftGoROut
@@ -24,6 +25,8 @@ import ConLecheX86.F2.Prove.F5.InstLiftGoRApp
 import ConLecheX86.F2.Prove.F5.InstLiftGoRBin
 import ConLecheX86.F2.Prove.F5.InstLiftGoRLet
 import ConLecheX86.F2.Prove.F5.InstLiftGoRProj
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -72,9 +75,11 @@ theorem instLiftGo_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.I
       ⟨rfl, hdf, hal, hargs, hacc, hstk, hdd⟩ hmem
   · exact Contract.Meets.of_large hdd _
 
-/-- **`inst_lift_go` meets `instLiftGoC V mk dd` at every reservation `dd`**, relative to the other tables' keep lemmas and declaration
-words, `lift_loose` at every reservation, the makers at `mk`, and the compound arms' regions. -/
-theorem instLiftGo_meets_all_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k) {V : Tables2} {mk : Nat}
+/-- **`inst_lift_go` and `inst_lift_go_e` meet their contracts at every reservation `dd`** (strong induction on `dd`: both
+walks call at `dd - 48`; at the same `dd` the edge walk leaves its variables to `inst_lift_go`), relative to the other tables'
+keep lemmas and declaration words, `lift_loose` at every reservation, the makers at `mk`, and the compound arms' regions. -/
+theorem instLiftGo_meets_all_of {k ke : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k)
+    (hke : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go_e ke) {V : Tables2} {mk : Nat}
     (keep : TablesKeep2 V) (decl : ConLecheX86.F2.Prove.Walk.VDecl V)
     (loose : ∀ dd', (ConLecheX86.F2.Prove.Walk.LiftLoose.liftLooseKC V mk dd').Meets (dd' + 16) (Kraken.Labels.label! "lift_loose"))
     (app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets mk (Kraken.Labels.label! "st_mk_app"))
@@ -84,18 +89,22 @@ theorem instLiftGo_meets_all_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5
     (lett : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets mk (Kraken.Labels.label! "st_mk_let"))
     (proj : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets mk (Kraken.Labels.label! "st_mk_proj"))
     (harm : ∀ dd, ArmRegions V mk dd) :
-    ∀ dd, (instLiftGoC V mk dd).Meets dd (Kraken.Labels.label! "inst_lift_go") := by
+    ∀ dd, (instLiftGoC V mk dd).Meets dd (Kraken.Labels.label! "inst_lift_go") ∧
+      (instLiftGoEC V mk dd).Meets dd (Kraken.Labels.label! "inst_lift_go_e") := by
   intro dd
   induction dd using Nat.strongRecOn with
   | _ dd ih =>
-    exact instLiftGo_meets_code hk
-      ⟨keep, decl, fun h48 => ih (dd - 48) (by omega), loose, app, lam, pi, bvar, lett, proj⟩ (harm dd)
+    have cal : Callees V mk dd :=
+      ⟨keep, decl, fun h48 => (ih (dd - 48) (by omega)).1, fun h48 => (ih (dd - 48) (by omega)).2, loose, app, lam, pi, bvar,
+        lett, proj⟩
+    have go := instLiftGo_meets_code hk cal (harm dd)
+    exact ⟨go, E.instLiftGoE_meets_code hke cal go⟩
 
 /-- **`inst_lift` meets `instLiftC V mk dd` at the reservation `dd + 16`, for every `dd`,** at every placement
 `k` of the pinned text `inst_lift.s`, relative to the
 other tables' keep lemmas and declaration words, `lift_loose` at every reservation, the makers at `mk`,
 `walk_wrap`, and the compound arms' regions of `inst_lift_go`. -/
-theorem inst_lift_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.inst_lift k) {V : Tables2} {mk : Nat}
+theorem inst_lift_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) {V : Tables2} {mk : Nat}
     (keep : TablesKeep2 V) (decl : ConLecheX86.F2.Prove.Walk.VDecl V)
     (loose : ∀ dd', (ConLecheX86.F2.Prove.Walk.LiftLoose.liftLooseKC V mk dd').Meets (dd' + 16) (Kraken.Labels.label! "lift_loose"))
     (app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets mk (Kraken.Labels.label! "st_mk_app"))
@@ -108,7 +117,8 @@ theorem inst_lift_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn
     (harm : ∀ dd, ArmRegions V mk dd) :
     ∀ dd, (instLiftC V mk dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") := fun dd =>
   instLift_meets hk
-    (instLiftGo_meets_all_of (ConLecheX86.F2.Prove.F5.InstLiftCode.go_infix hk) keep decl loose app lam pi bvar lett proj harm dd) hwrap
+    (instLiftGo_meets_all_of (ConLecheX86.F2.Prove.F5.InstLiftCode.go_infix hk)
+      (ConLecheX86.F2.Prove.F5.InstLiftCode.go_e_infix hk) keep decl loose app lam pi bvar lett proj harm dd).1 hwrap
 
 /-- **The compound arms' regions hold at every reservation**. -/
 theorem arm_regions (V : Tables2) (mk dd : Nat) : ArmRegions V mk dd := by
@@ -134,7 +144,7 @@ theorem arm_regions (V : Tables2) (mk dd : Nat) : ArmRegions V mk dd := by
 `k` of the pinned text `inst_lift.s`, relative to the
 other tables' keep lemmas and declaration words, `lift_loose` at every reservation, the makers at `mk` and
 `walk_wrap`. -/
-theorem inst_lift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.inst_lift k) {V : Tables2} {mk : Nat}
+theorem inst_lift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) {V : Tables2} {mk : Nat}
     (keep : TablesKeep2 V) (decl : ConLecheX86.F2.Prove.Walk.VDecl V)
     (loose : ∀ dd', (ConLecheX86.F2.Prove.Walk.LiftLoose.liftLooseKC V mk dd').Meets (dd' + 16) (Kraken.Labels.label! "lift_loose"))
     (app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets mk (Kraken.Labels.label! "st_mk_app"))

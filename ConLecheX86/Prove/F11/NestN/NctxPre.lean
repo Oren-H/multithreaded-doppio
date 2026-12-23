@@ -13,6 +13,8 @@ import ConLecheX86.Prove.F11.RoomTile
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Compose.Bridge.B14
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -67,10 +69,6 @@ macro_rules
 @[irreducible] def Pad (X : BitVec 64) (n : Nat) : SepProp :=
   memRegion (X + BitVec.ofNat 64 (128 + 12 * n)) (round8 (128 + 12 * n) - (128 + 12 * n))
 
-/-- **The four u32 arrays' bytes held a second time**, as one atom: the NAMES, PARAMS,
-NIDXS and FORMER-TYPES arrays frozen into `NctxPre` give their bytes to room spans (`nctxPre_freezes_own_room`).
-Irreducible, like `Pad`, so that the region's stepping and frame tactics see one opaque factor (a first build
-with the plain factors in the frame ran the region's elaboration past 27 minutes and 28 GB). -/
 @[irreducible] def ArrRoom (Anm Apar Anx Afm : BitVec 64) (lnm lpv lnx lfm : Nat) : SepProp :=
   RoomBytes Anm (4 * lnm) ∗ RoomBytes Apar (4 * lpv) ∗ RoomBytes Anx (4 * lnx) ∗ RoomBytes Afm (4 * lfm)
 

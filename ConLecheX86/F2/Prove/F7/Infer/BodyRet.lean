@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -100,7 +102,7 @@ theorem bret_wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64
   wpS_conseq (fun _ hm => SepProp.Satisfies.mono he hm) h
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- The one cut of the epilogue: the answer, the model state, the image, the fuel. -/
 inductive BRetCut (V : KView) where
@@ -109,14 +111,14 @@ inductive BRetCut (V : KView) where
 def bret_cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts (BRetCut (ConLecheX86.F2.Prove.F7.KView.withEnv W)) where
   lab | .ret .. => "infer_body__ret"
-  pre | .ret v σ' x' φ' => RetPre W K n y t v σ' x' φ'
+  pre | .ret v σ' x' φ' => RetPre L W K n y t v σ' x' φ'
   mem | .ret _ _ x' φ' => fun _ => SepProp.Satisfies (RetMem W y R ra t x' φ')
   meas | .ret .. => fun _ => 0
 
 theorem bret_region {k : Nat} (hk : XInfixAt InferBody.code k) (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD)
     (R : SepProp) (ra : Int64) (t : MachineData) (v : Handle) (σ' : RState) (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (φ' : Nat) :
-    (bret_cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) (.ret v σ' x' φ') := by
+    (bret_cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) (.ret v σ' x' φ') := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hax, hentry, hmod, hlive, hrep, hgeo, hext, hφ, hext_pk⟩ := hpre
   obtain ⟨hS14, hB15, hal, hlim, harea, hlo, -, -, -, -⟩ := hentry
@@ -152,9 +154,9 @@ theorem bret_region {k : Nat} (hk : XInfixAt InferBody.code k) (n : Nat) (y : KA
 /-- **`infer_body__ret` meets its interface**: from the state an arm leaves at the label,
 every run returns with `infer_body`'s outcome. -/
 theorem body_ret {k : Nat} (hk : XInfixAt InferBody.code k) (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD)
-    (R : SepProp) (ra : Int64) (t : MachineData) : RetGoal W K n y R ra t := by
+    (R : SepProp) (ra : Int64) (t : MachineData) : RetGoal L W K n y R ra t := by
   intro v σ' x' φ' s hpre m hm
-  exact (bret_cuts W K n y R ra t).runs_label (fun | .ret v σ' x' φ' => bret_region W K hk n y R ra t v σ' x' φ')
+  exact (bret_cuts L W K n y R ra t).runs_label (fun | .ret v σ' x' φ' => bret_region L W K hk n y R ra t v σ' x' φ')
     (.ret v σ' x' φ') rfl (s := { s with dmem := m }) hpre hm
 
 end

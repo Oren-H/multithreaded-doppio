@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F10.BiInit.Step
 import ConLecheX86.F2.Prove.F10.BiInit.Cuts
 import ConLecheX86.F2.Model2.Copy1
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F10.BiInit (HRel hrel_upd)

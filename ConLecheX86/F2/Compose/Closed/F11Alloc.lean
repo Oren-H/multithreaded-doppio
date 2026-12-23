@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.F11Edges.Alloc
 import ConLecheX86.F2.Compose.Bridge.MakerK
 import ConLecheX86.F2.Prove.F7.Infer.Sig
@@ -19,6 +19,8 @@ import ConLecheX86.Compose.Bridge.MentAnyI
 import ConLecheX86.F2.Prove.Store.MkLListROC2
 import ConLecheX86.F2.Prove.Store.MkLListRO2
 import ConLecheX86.F2.Prove.Store.GenMk0Full2
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.Closed.F11Alloc
 

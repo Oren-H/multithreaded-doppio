@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierLawSm
 import ConLecheX86.F2.M4a.FrontPacked
@@ -37,6 +38,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St fvW)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
@@ -56,7 +59,7 @@ theorem front_capAt [XHost] {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader
     (h : (ConLecheX86.F2.Link.theCheckerM3RAtU5R L2 rd room cap preB ini).front b pb = .ok (σ, rs)) :
     σ.core.store.cap = cap :=
   ConLecheX86.Link.frontH_capMkF2
-    (C := ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+    (C := ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
     (prep := ConLecheX86.Model.Prep.prepH) (init := ini) hinis h
 
 /-! ## The hypothesis record and the four groups at the twin front -/
@@ -78,6 +81,10 @@ structure RetopHypAt (σ : St L2) (x : F2.Prove.View.WholeImg) (wt : List (BitVe
   limit : M.arenaLimit ≤ M.arenaWords
   zero : ConLecheX86.Prove.Store.TabsZeroOK2 x.img x.tv.gen
   pads : ConLecheX86.Model.Store.FrontPads2 σ.rs.store x.img.us
+  /-- The unit at the front's top is 0 (`cap_tiers` wrote it). -/
+  zunit : (x.img.us ++ wt).getD x.img.top 0 = 0
+  /-- The unit behind it is 0 too. -/
+  zunit1 : (x.img.us ++ wt).getD (x.img.top + 1) 0 = 0
 
 /-- **Group (a) at the twin front**: `RetopA`'s conclusion under `RetopHypAt`. -/
 def RetopAAt : Prop :=
@@ -128,13 +135,6 @@ def RetopDAt : Prop :=
 def PureRetopAt : Prop :=
   RetopAAt M L2 rd room cap preB ini ∧ RetopBAt M L2 rd room cap preB ini ∧
     RetopCAt M L2 rd room cap preB ini ∧ RetopDAt M L2 rd room cap preB ini
-
-end
-
-section
-variable [XHost] {M : LMap} {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader}
-  {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray} {σ : St L2}
-  {x : F2.Prove.View.WholeImg} {wt : List (BitVec 32)}
 
 end
 

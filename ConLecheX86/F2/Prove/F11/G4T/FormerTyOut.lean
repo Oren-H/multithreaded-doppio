@@ -31,6 +31,8 @@ import ConLecheX86.F2.Prove.F11.LeafCall
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -62,8 +64,7 @@ section Crec
 open ConLecheX86.Prove.Env (EnvAcc ListAt KindAt)
 open ConLecheX86.F2.Prove.Env (EnvRep)
 
-/-- **The CREC at `(rax, rdx)` of the image**: word `o` of one word list `ws` at `rdx` (ENV's or the
-record area's), the facts the stepper's reads ask, `EnvCells` as that list and the rest, and every counted list of
+/-- **The CREC at `(rax, rdx)` of the image**: word `o` of one word list `ws` at `rdx`, the facts the stepper's reads ask, `EnvCells` as that list and the rest, and every counted list of
 `ws` below `lim` a list of the image (`Leaf.EnvListAt`). -/
 theorem crec_list {st : Store} {V : EnvV} {img : StoreImg2} {S : BitVec 64} {e : EnvImg} {c : CInfoH}
     {rax rdx : BitVec 64} (hrep : EnvRep st V img e) (hacc : EnvAcc e) (h : CRecAt e c rax rdx) :

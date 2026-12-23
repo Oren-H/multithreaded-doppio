@@ -24,6 +24,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -46,6 +48,50 @@ theorem wpS_rax_rdx [XHost] {rest : Program} {Q : MachineData → Prop} {E : Int
   have e : { s with regs := { s.regs with rax := UInt64.ofBitVec a, rdx := UInt64.ofBitVec d } } = s := by
     rw [← ha, ← hd, UInt64.ofBitVec_toBitVec, UInt64.ofBitVec_toBitVec]
   rw [e] at h; exact h
+
+theorem sub_toNat (r : BitVec 64) (n : Nat) (h : n ≤ r.toNat) : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
+  have := r.isLt
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
+  omega
+
+/-- One 8-byte cell taken off the top of the stack area. -/
+theorem step8 {lo r : BitVec 64} {k : Nat} (h : lo.toNat + k + 8 ≤ r.toNat) :
+    memRegion lo ((r - BitVec.ofNat 64 k).toNat - lo.toNat) =
+      memRegion (r - BitVec.ofNat 64 (k + 8)) 8 ∗
+        memRegion lo ((r - BitVec.ofNat 64 (k + 8)).toNat - lo.toNat) := by
+  have hr := r.isLt
+  have e1 : (r - BitVec.ofNat 64 k).toNat = r.toNat - k := sub_toNat r k (by omega)
+  have e2 : (r - BitVec.ofNat 64 (k + 8)).toNat = r.toNat - (k + 8) := sub_toNat r (k + 8) (by omega)
+  have e3 : r - BitVec.ofNat 64 k - BitVec.ofNat 64 8 = r - BitVec.ofNat 64 (k + 8) := by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
+    omega
+  rw [memRegion_split_below (lo := lo) (r := r - BitVec.ofNat 64 k) (n := 8) (by rw [e1]; omega), e3, e1, e2,
+    show r.toNat - k - 8 = r.toNat - (k + 8) from by omega]
+
+/-- **The frame of `unfold_def`**: the four pushed registers, the 8 bytes of padding, and the rest of the
+stack area. -/
+theorem frame_split40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
+    memRegion lo (r.toNat - lo.toNat) =
+      memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗
+        (memRegion (r - 32#64) 8 ∗ (memRegion (r - 40#64) 8 ∗
+          memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
+  have e0 : memRegion lo (r.toNat - lo.toNat) =
+      memRegion lo ((r - BitVec.ofNat 64 0).toNat - lo.toNat) := by
+    rw [show r - BitVec.ofNat 64 0 = r by apply BitVec.eq_of_toNat_eq; simp]
+  rw [e0, step8 (k := 0) (by omega), step8 (k := 8) (by omega), step8 (k := 16) (by omega),
+    step8 (k := 24) (by omega), step8 (k := 32) (by omega)]
+
+/-- The caller's frame of `unfold_def` at a call made from its body. -/
+def Fr (r0 ra v13 v12 vbp vbx : BitVec 64) (R : SepProp) : SepProp :=
+  ((r0 - 32#64) ↦₆₄ v13 ∗ (r0 - 24#64) ↦₆₄ v12 ∗ (r0 - 16#64) ↦₆₄ vbp ∗ (r0 - 8#64) ↦₆₄ vbx ∗ r0 ↦₆₄ ra ∗
+    memRegion (r0 - 40#64) 8) ∗ R
+
+/-- A callee's give-up: the caller's frame is dropped into `anyHeap`, `R` stays. -/
+theorem any_drop {F R X : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ F) (h : F ⊢ R ∗ X) : m ⊨ anyHeap ∗ R := by
+  have h1 := Satisfies.mono (sepConj_mono_right h) hm
+  rw [sepConj_comm R X, ← sepConj_assoc] at h1
+  exact Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) h1
 
 /-! ## The buffer: a region of `4k` bytes as `k` u32 cells and back -/
 
@@ -214,6 +260,20 @@ theorem hi32_fld (w : BitVec 64) :
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Store.fld]
   omega
 
+/-- A callee's arguments: the caller's `S`, `B`, `fe`, tower and stack area, a new image, state and
+fuel, the callee's own argument. -/
+def re {α β : Type} [XHost] {V : KView} (x : KArgs V α) (xi : KImg V) (σ : RState) (φ : Nat) (a : β) :
+    KArgs V β :=
+  { S := x.S, B := x.B, fe := x.fe, x := xi, σ := σ, φ := φ, e := x.e, lo := x.lo, lim := x.lim,
+    a := a }
+
+/-- The reservation of a callee below the 40-byte frame. -/
+theorem need_sub40 {lo r : BitVec 64} {nu d : Nat} (h : lo.toNat + nu ≤ r.toNat) (hnu : 40 + d + 8 ≤ nu)
+    (h40 : 40 ≤ r.toNat) : lo.toNat + d + 8 ≤ (r - 40#64).toNat := by
+  have := r.isLt
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
+  omega
+
 /-- The low half of a word, zero-extended, as the field it reads. -/
 theorem lo32_fld (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = Store.fld w 0 32 := by
@@ -262,8 +322,40 @@ theorem idx12 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : 8 * c + 12 < 2 
   rw [BitVec.toNat_add, BitVec.toNat_mul, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   omega
 
+theorem sub40_8 (r : BitVec 64) (h : 48 ≤ r.toNat) : r - 40#64 - 8#64 = r - BitVec.ofNat 64 48 := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+
+theorem sub40_al (r : BitVec 64) (h : 40 ≤ r.toNat) (hal : r.toNat % 16 = 8) :
+    (r - 40#64).toNat % 16 = 0 := by
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+
+theorem sub40_nat (r : BitVec 64) (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+
 /-! ## The cut table -/
 
 variable [XHost] (W : KView)
+
+/-- A return of `unfold_def`: the frame's cells back into the stack area, the return cell as a region. -/
+theorem ret_out {nu : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) Handle} {R : SepProp} {ra : Int64}
+    {t s st : MachineData} (v : Option Handle) (σ' : RState) (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ' : Nat)
+    (hsp : s.regs.rsp = t.regs.rsp) (h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat)
+    (hrsp : st.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
+    (hres : M3c.unfoldDefinitionHF2 x.fe x.a x.σ = .ok (v, σ') ∧ resOH v σ' st.noMem ∧
+      KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe x' σ' ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x x' ∧ x.σ.store.Ext σ'.store ∧
+      φ' ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img x'.img)
+    {P : SepProp} (hm : st.dmem ⊨ P)
+    (hP : P ⊢ memRegion s.regs.rsp.toBitVec 8 ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x' ∗
+      KnotWords x.S x.lim φ' x.e ∗ emp ∗
+      (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec - 16#64) 8 ∗
+        (memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗
+          (memRegion (s.regs.rsp.toBitVec - 40#64) 8 ∗
+            memRegion x.lo ((s.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat))))))) ∗ R)) :
+    (ConLecheX86.F2.Prove.F7.Whnf.udC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nu).Outcome 0 x R ra t ⟨st, ra⟩ := by
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' (by rw [hrsp, hsp]) hdf hsaved hkept hres ?_
+  rw [← hsp, frame_split40 h40]
+  exact Satisfies.mono hP hm
 
 end ConLecheX86.F2.Prove.F7.UnfoldDef

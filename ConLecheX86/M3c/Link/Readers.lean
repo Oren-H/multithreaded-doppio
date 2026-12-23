@@ -1,3 +1,4 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 module
 
 public import ConLecheX86.M3c.Link.Base
@@ -544,7 +545,8 @@ theorem unfoldDefinitionH_spec {d : Nat} {e : H} {E : Expr} (henv : EnvWF env) (
           have hcvr : Runs P env fe s₀ (constValAtFH fe (constValMissH fe) hd) (fun st r => ∃ cv val hint,
               env.find? N = some (.defnInfo cv val hint) ∧
                 st.decodeE r = some (val.instantiateLevelParams cv.levelParams US)) :=
-            triple_iff_run.mp (constValAtFH_step rd_constValMiss s₀ hd N US hs hhd)
+            triple_iff_run.mp (constValAtFH_step rd_constValMiss s₀ hd N US hs hhd fun _ _ _ hf' => by
+              rw [hfind] at hf'; cases hf'; exact hlen.trans hl.symm)
           refine Runs.bind hcvr fun w s₁ _ hs₁ x₁ hw₁ => ?_
           obtain ⟨cv', val', hint', hf', hw'⟩ := hw₁
           rw [hfind] at hf'; cases hf'

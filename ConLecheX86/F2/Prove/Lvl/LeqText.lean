@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP
@@ -394,6 +396,6 @@ def code : Program := b_leq ++ b_core ++ b_c_miss ++ b_c_top ++ b_c_c2 ++ b_c_re
   b_c_r6do ++ b_c_bycases ++ b_c_true ++ b_c_false ++ b_c_none ++ b_c_out ++ b_c_ret
 
 set_option maxRecDepth 16384 in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.lvl_leq := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lvl_leq := by rfl
 
 end ConLecheX86.F2.Prove.Lvl.Leq

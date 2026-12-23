@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Env.RecordArea
 import ConLecheX86.F2.Prove.Env.TestModel
 import ConLecheX86.F2.Prove.F9.PinsC.NatShapeBase
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

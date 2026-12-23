@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.WcallK2
@@ -21,6 +21,13 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.Prove.F7.WhnfUaCall
 import ConLecheX86.F2.Prove.F7.ReduceNatBase
+import ConLecheX86.F2.Prove.F7.ReduceNatBinEntry
+import ConLecheX86.F2.Prove.F7.NatTest
+import ConLecheX86.Hand.Prove.F7.ProjLazyAppBase
+import ConLecheX86.F2.Models.Head.Machine
+import ConLecheX86.F2.Prove.F7.Infer.AppMem
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -75,6 +82,18 @@ whnf__full:
   callq kr_x_get
   testl %eax, %eax
   jne whnf__ret
+  cmpw $0, 2(%r15,%rbx,4)
+  jne whnf__open
+  movl %ebx, %edi
+  movq %r12, %rsi
+  xorl %edx, %edx
+  callq wm_run
+  testl %eax, %eax
+  jne whnf__put⸩
+
+/-- `whnf__open:` (1 instruction). -/
+def b0o : Program := ⸨prog|
+whnf__open:
   movl %ebx, %ebp⸩
 
 def b1 : Program := ⸨prog|
@@ -93,10 +112,18 @@ whnf__wc:
   jne whnf__unfold
   movl 4(%r15,%r13,4), %ecx
   cmpb $5, (%r15,%rcx,4)
-  jne whnf__rn
+  jne whnf__r1
   movl 4(%r15,%rcx,4), %ecx
   cmpb $4, (%r15,%rcx,4)
-  jne whnf__unfold⸩
+  jne whnf__unfold
+  movl 12(%r15,%rcx,4), %edx
+  cmpq $0, 8(%r15,%rdx,4)
+  jne whnf__unfold
+  movl 8(%r15,%rcx,4), %edx
+  movzbl 20(%r15,%rdx,4), %edx
+  andl $31, %edx
+  subl $8, %edx
+  jbe whnf__unfold⸩
 
 def b1r : Program := ⸨prog|
 whnf__rn:
@@ -148,7 +175,21 @@ whnf__easy:
   movl %edi, %eax
   retq⸩
 
-def code : Program := b0 ++ b0t ++ b0f ++ b1 ++ b1w ++ b1r ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
+def b7 : Program := ⸨prog|
+whnf__r1:
+  cmpb $4, (%r15,%rcx,4)
+  jne whnf__unfold
+  movl 12(%r15,%rcx,4), %edx
+  cmpq $0, 8(%r15,%rdx,4)
+  jne whnf__unfold
+  movl 8(%r15,%rcx,4), %edx
+  cmpl 8212(%r14), %edx
+  je whnf__rn
+  cmpl 8596(%r14), %edx
+  jne whnf__unfold
+  jmp whnf__rn⸩
+
+def code : Program := b0 ++ b0t ++ b0f ++ b0o ++ b1 ++ b1w ++ b1r ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
 
 /-- A live expression node is not handle 0 and lies below `2^32`; its first three units lie inside the arena. -/
 theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) :
@@ -252,6 +293,79 @@ theorem notlit_of_tag {σ : RState} {us : List (BitVec 32)} (har : ArenaOK2 σ.s
 variable (V : KView) (K : EnvV → Nat → Bool → KnotH) [XHost]
 
 /-! ## The cut table -/
+
+/-- **`whnf`'s body**: a closed term is run by `run`; an open one, or one for which `run` has no room, goes through the loop. -/
+noncomputable def bodyR (run : Handle → RM (Option (Handle × Bool))) (k : KnotH) (fe : EnvV) (d : Nat) (i : Handle) : RM Handle := do
+  let loop : RM Handle := M3c.whnfLoopFHF2 k fe d whnfLoopFuel i
+  if (← ConLecheX86.Link.Head.lbrM i) = 0 then
+    match ← run i with
+    | some (v, _) => pure v
+    | none => loop
+  else loop
+
+section BodyR
+
+variable {run : Handle → RM (Option (Handle × Bool))} {probe : Handle → RM (Option Handle)} {put : Handle → Handle → RM Unit} {k : KnotH} {fe : EnvV}
+  {d : Nat} {i : Handle} {σ σ₁ σ₂ : RState}
+
+omit [XHost] in
+theorem slot_miss (h : σ.store.isWhnfEasy i = false) (hp : probe i σ = .ok (none, σ₁)) :
+    slotH probe put (bodyR run k fe d) i σ = (do let r ← bodyR run k fe d i; put i r; pure r : RM Handle) σ₁ := by
+  simp [slotH, h, hp, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind]
+
+omit [XHost] in
+/-- An open term: the loop. -/
+theorem slot_open (h : σ.store.isWhnfEasy i = false) (hp : probe i σ = .ok (none, σ₁)) (hl : σ₁.store.lbr i ≠ 0) :
+    slotH probe put (bodyR run k fe d) i σ = tailH k fe d put i whnfLoopFuel i σ₁ := by
+  rw [slot_miss h hp]
+  simp [bodyR, ConLecheX86.Link.Head.lbrM, hl, tailH, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure, Except.bind]
+
+omit [XHost] in
+theorem slot_noroom (h : σ.store.isWhnfEasy i = false) (hp : probe i σ = .ok (none, σ₁)) (hl : σ₁.store.lbr i = 0) (hr : run i σ₁ = .ok (none, σ₂)) :
+    slotH probe put (bodyR run k fe d) i σ = tailH k fe d put i whnfLoopFuel i σ₂ := by
+  rw [slot_miss h hp]
+  simp [bodyR, ConLecheX86.Link.Head.lbrM, hl, hr, tailH, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure,
+    Except.bind]
+
+omit [XHost] in
+theorem slot_run {v : Handle} {b : Bool} (h : σ.store.isWhnfEasy i = false) (hp : probe i σ = .ok (none, σ₁)) (hl : σ₁.store.lbr i = 0)
+    (hr : run i σ₁ = .ok (some (v, b), σ₂)) : slotH probe put (bodyR run k fe d) i σ = putRet put i v σ₂ := by
+  rw [slot_miss h hp]
+  simp [bodyR, ConLecheX86.Link.Head.lbrM, hl, hr, putRet, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure, StateT.pure, Except.pure,
+    Except.bind]
+
+end BodyR
+
+structure WR where
+  t : Handle
+  d : Nat
+
+def resWR (v : Option (Handle × Bool)) (σ' : RState) (s : MachineData) : Prop :=
+  match v with
+  | none => s.regs.rax.toBitVec.toNat = 0
+  | some (h, _) => s.regs.rax.toBitVec.toNat = h ∧ LiveE σ'.store h
+
+/-- **The run of a closed term**, as `whnf` calls it: `rdx` = 0, no field is wanted. -/
+def runC (m : EnvV → Bool → Nat → Handle → RM (Option (Handle × Bool))) (nw f : Nat) : Contract (KArgs V WR) :=
+  rmC V { regs := fun σ x t => t.regs.rdi.toBitVec.toNat = x.t ∧ t.regs.rsi.toBitVec.toNat = x.d ∧ t.regs.rdx.toBitVec.toNat = 0 ∧ LiveE σ.store x.t ∧
+            σ.store.lbr x.t = 0,
+          res := resWR, need := nw } (fun x fe e => m fe e x.d x.t) f
+
+omit [XHost] in
+/-- A node's stored range, as the 16-bit test reads it. -/
+theorem lbr_test {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) :
+    (BitVec.setWidth 16 (img.us.getD h 0#32 >>> 16) = 0#16 ↔ st.lbr h = 0) := by
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
+  have h1 := ConLecheX86.F2.Prove.F7.Infer.Body.App.rng_lbr hok hv
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth] at h1
+  have h2 := (img.us.getD h 0#32 >>> 16).isLt
+  constructor
+  · intro hz
+    have := congrArg BitVec.toNat hz
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; omega
+  · intro h0
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
 
 inductive Cut (V : KView) where
   | entry
@@ -404,8 +518,9 @@ def cuts (probeW : EnvV → Bool → Handle → RM (Option Handle))
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle → RM (Option Handle))
     (putW : EnvV → Bool → Handle → Handle → RM Unit)
+    (run : EnvV → Bool → KnotH → Nat → Handle → RM (Option (Handle × Bool)))
     (hK : ∀ fe f e d i, (K fe (f + 1) e).whnf d i =
-      slotH (probeW fe e) (putW fe e) (fun i => M3c.whnfLoopHF2 (K fe f e) fe d whnfLoopFuel i) i)
+      slotH (probeW fe e) (putW fe e) (bodyR (run fe e (K fe f e) d) (K fe f e) fe d) i)
     (n : Nat) (y : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V K probeW putW n y R ra t).Region ((whnfC V K n).Outcome 0 y R ra t) .entry := by
   xenter hk
@@ -480,11 +595,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Han
 set_option maxHeartbeats 4000000 in
 theorem r_full {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle → RM (Option Handle))
     (putW : EnvV → Bool → Handle → Handle → RM Unit)
+    (run : EnvV → Bool → KnotH → Nat → Handle → RM (Option (Handle × Bool)))
     (hK : ∀ fe f e d i, (K fe (f + 1) e).whnf d i =
-      slotH (probeW fe e) (putW fe e) (fun i => M3c.whnfLoopHF2 (K fe f e) fe d whnfLoopFuel i) i)
-    {ng : Nat} (hng : ng + 48 ≤ cStackSlack)
+      slotH (probeW fe e) (putW fe e) (bodyR (run fe e (K fe f e) d) (K fe f e) fe d) i)
+    {ng nw : Nat} (hng : ng + 48 ≤ cStackSlack) (hnw : nw + 48 ≤ cStackSlack)
     (hget : (getC V probeW ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
-    (n : Nat) (y : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) :
+    (hrun : ∀ f, KnotBelow V K (f + 1) → (runC V (fun fe e => run fe e (K fe f e)) nw f).Meets 0 (Kraken.Labels.label! "wm_run"))
+    (n : Nat) (hbelow : KnotBelow V K n) (y : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V K probeW putW n y R ra t).Region ((whnfC V K n).Outcome 0 y R ra t) .full := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hlive⟩, hrep, hn, htop, hlo, -⟩,
@@ -552,29 +669,94 @@ theorem r_full {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Hand
     simp only [KAt, KnotWords, LimitCell, FuelCell, TowerCell]
     have hφ1'' : φ1 ≤ y.φ - 1 := hφ1'
     have hsp40 : 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have hacc1 : KAcc V y.S y.B x1 := hacc.of_geom hgeo1
+    have hB1 : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := h15 ▸ hacc1.1.2.1
+    have hlive1 := hlive.ext hext1
+    obtain ⟨-, -, -, hi1, -⟩ := live_facts hrep1.1 hlive1
+    have hbxi := zext32 hdi hi32
+    have hbx1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < x1.img.us.length := by rw [hbxi]; omega
+    have hmark := hbx1
+    rw [KCells_eq_at V x1 h15]
     xrun hk
     ·
-      rename_i hz
-      cases v1 with
-      | some r =>
-        obtain ⟨hr1, hr2⟩ := hres1
-        obtain ⟨hr0, -, -, -, hr32⟩ := live_facts hrep1.1 hr2
-        exact absurd (low32_eq0 hr1 hr32 hz) hr0
-      | none =>
-      xcut (.loop f σ1 x1 φ1 whnfLoopFuel y.a.i)
-      · refine ⟨by rw [hrt], rfl, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, zext32 hdi hi32, hsi,
-          zext32 hdi hi32, ?_, ?_, by rw [hrt]; exact hal, by rw [hrt]; omega, by rw [hrt]; exact harea,
-          hlo, htop, rfl, ?_, hrep1, hgeo1, hext1, by omega, hext1_pk, by rw [whnfLoopFuel_eq]; omega,
-          hlive.ext hext1, hlive.ext hext1, hacc.of_geom hgeo1, by omega⟩
-        · rw [← hsaved.2.2.2.2.1]; exact h14
-        · rw [← hsaved.2.2.2.2.2]; exact h15
-        · rw [hK]; exact slot_miss_tail hne hm1
-      · simp only [FrameCells, KnotWords, LimitCell, FuelCell, TowerCell]
-        rw [hrt, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
-        xsep hm
-      · show 3 * φ1 + 1 < 2 ^ 64; unfold fuelTop at htop; omega
+      have hz : BitVec.setWidth 32 s1.regs.rax.toBitVec = 0#32 := by assumption
+      have hc : BitVec.setWidth 16 (x1.img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat 0#32 >>> 16) = 0#16 := by assumption
+      rw [hbxi] at hc
+      have hcl : σ1.store.lbr y.a.i = 0 := (lbr_test hrep1.1 hlive1).mp hc
+      have hmiss : v1 = none := by
+        cases v1 with
+        | none => rfl
+        | some r =>
+          obtain ⟨hr1, hr2⟩ := hres1
+          obtain ⟨hr0, -, -, -, hr32⟩ := live_facts hrep1.1 hr2
+          exact absurd (low32_eq0 hr1 hr32 hz) hr0
+      subst hmiss
+      wcallK2 (hrun f hbelow) with (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨y.a.i, y.a.d⟩⟩ : KArgs V WR) (frame := F2)
+      case hmem =>
+        simp only [KAt, KnotWords, LimitCell, FuelCell, TowerCell]
+        rw [KCells_eq_at V x1 h15, h56, h64]
+        xent
+      case h14 => exact h14
+      case h15 => exact h15
+      case hregs => exact ⟨(by first | exact zext32 hdi hi32 | exact zext32 hbxi hi32), hsi, (by first | rfl | decide), hlive1, hcl⟩
+      case hrep => exact hrep1
+      case hn => show φ1 ≤ f; omega
+      case htop => show φ1 ≤ fuelTop; omega
+      case hlo => exact hlo
+      case hneed => show y.lo.toNat + nw + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; unfold cStackSlack at hlo hnw; omega
+      case hacc => exact hacc1
+      case hxacc => trivial
+      case harea =>
+        have := harea.below (n := 48) (by unfold cStackSlack at hlo; omega)
+        rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by bv_omega] at this
+      case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; omega
+      case hdf => rfl
+      case hend =>
+        intro ra' a' s' hg' hm'
+        exact Runs.done (Or.inl (rmC.out_end_of V hg' hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hkept (end_any hm' (by xent))))
+      case hret =>
+        intro s2 v2 σ2 x2 φ2 hm2 hres2 hrep2 hgeo2 hext2 hφ2' hext2_pk
+        simp only [KAt, KnotWords, LimitCell, FuelCell, TowerCell]
+        have hφ2'' : φ2 ≤ φ1 := hφ2'
+        xrun hk
+        all_goals first
+        |
+          have hz2 : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
+          cases v2 with
+          | some r =>
+            obtain ⟨hr1, hr2⟩ := hres2
+            obtain ⟨hr0, -, -, -, hr32⟩ := live_facts hrep2.1 hr2
+            exact absurd (low32_eq0 hr1 hr32 hz2) hr0
+          | none =>
+          xcut (.loop f σ2 x2 φ2 whnfLoopFuel y.a.i)
+          · refine ⟨by rw [hrt], rfl, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, zext32 hdi hi32, hsi,
+              (by first | exact zext32 hdi hi32 | exact zext32 hbxi hi32), ?_, ?_, by rw [hrt]; exact hal, by rw [hrt]; omega, by rw [hrt]; exact harea,
+              hlo, htop, rfl, ?_, hrep2, hgeo1.trans hgeo2, hext1.trans hext2, by omega, ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk,
+              by rw [whnfLoopFuel_eq]; omega, hlive1.ext hext2, hlive1.ext hext2, hacc1.of_geom hgeo2, by omega⟩
+            · rw [← hsaved.2.2.2.2.1]; exact h14
+            · rw [← hsaved.2.2.2.2.2]; exact h15
+            · rw [hK]; exact slot_noroom hne hm1 hcl hm2
+          · simp only [FrameCells, KnotWords, LimitCell, FuelCell, TowerCell]
+            rw [hrt, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
+            xsep hm
+          · show 3 * φ2 + 1 < 2 ^ 64; unfold fuelTop at htop; omega
+        |
+          have hz2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
+          rcases v2 with _ | ⟨r, b⟩
+          · exact absurd (low32_ne0 hres2 hz2) id
+          obtain ⟨hr1, hr2⟩ := hres2
+          xcut (.put σ2 x2 φ2 r)
+          · refine ⟨by rw [hrt], rfl, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, zext32 hdi hi32, hr1, ?_, ?_, by rw [hrt]; exact hal, by rw [hrt]; omega,
+              by rw [hrt]; exact harea, hlo, htop, ?_, hrep2, hgeo1.trans hgeo2, hext1.trans hext2, by omega,
+              ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk, hr2, hlive1.ext hext2, hacc1.of_geom hgeo2⟩
+            · rw [← hsaved.2.2.2.2.1]; exact h14
+            · rw [← hsaved.2.2.2.2.2]; exact h15
+            · rw [hK]; exact slot_run hne hm1 hcl hm2
+          · simp only [FrameCells, KnotWords, LimitCell, FuelCell, TowerCell]
+            rw [hrt, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
+            xsep hm
     ·
-      rename_i hz
+      have hz : (BitVec.setWidth 32 s1.regs.rax.toBitVec == 0#32) = false := by assumption
       cases v1 with
       | none => exact absurd (low32_ne0 hres1 hz) id
       | some r =>
@@ -592,7 +774,32 @@ theorem r_full {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Hand
           (A := KCells V y.S y.B x1) (B := KnotWords y.S y.lim φ1 y.e)
           (C := { regs := HD.regs, res := resH : KSig HD Handle }.xcells y.a) hlo' (SepProp.Satisfies.mono ?_ hm)
         simp only [KnotWords, LimitCell, FuelCell, TowerCell]
+        rw [KCells_eq_at V x1 h15]
         xent
+    ·
+      have hz : BitVec.setWidth 32 s1.regs.rax.toBitVec = 0#32 := by assumption
+      have hc : (BitVec.setWidth 16 (x1.img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat 0#32 >>> 16) == 0#16) = false := by assumption
+      rw [hbxi] at hc
+      have hop : σ1.store.lbr y.a.i ≠ 0 := fun h0 => by
+        rw [(lbr_test hrep1.1 hlive1).mpr h0] at hc; exact absurd hc (by decide)
+      cases v1 with
+      | some r =>
+        obtain ⟨hr1, hr2⟩ := hres1
+        obtain ⟨hr0, -, -, -, hr32⟩ := live_facts hrep1.1 hr2
+        exact absurd (low32_eq0 hr1 hr32 hz) hr0
+      | none =>
+      xcut (.loop f σ1 x1 φ1 whnfLoopFuel y.a.i)
+      · refine ⟨by rw [hrt], rfl, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, zext32 hdi hi32, hsi,
+          zext32 hdi hi32, ?_, ?_, by rw [hrt]; exact hal, by rw [hrt]; omega, by rw [hrt]; exact harea,
+          hlo, htop, rfl, ?_, hrep1, hgeo1, hext1, by omega, hext1_pk, by rw [whnfLoopFuel_eq]; omega,
+          hlive.ext hext1, hlive.ext hext1, hacc.of_geom hgeo1, by omega⟩
+        · rw [← hsaved.2.2.2.2.1]; exact h14
+        · rw [← hsaved.2.2.2.2.2]; exact h15
+        · rw [hK]; exact slot_open hne hm1 hop
+      · simp only [FrameCells, KnotWords, LimitCell, FuelCell, TowerCell]
+        rw [KCells_eq_at V x1 h15, hrt, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
+        xsep hm
+      · show 3 * φ1 + 1 < 2 ^ 64; unfold fuelTop at htop; omega
 
 theorem r_put {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle → RM (Option Handle))
     (putW : EnvV → Bool → Handle → Handle → RM Unit) {np : Nat} (hnp : np + 48 ≤ cStackSlack)
@@ -732,7 +939,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Hand
     · show 3 * φ1 + 3 < 3 * φc + 1; omega
 
 set_option maxHeartbeats 4000000 in
-theorem r_wc {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle → RM (Option Handle))
+theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView V) (probeW : EnvV → Bool → Handle → RM (Option Handle))
     (putW : EnvV → Bool → Handle → Handle → RM Unit)
     (n : Nat) (y : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData)
     (f : Nat) (σc : RState) (cur mf : Nat) (σ1 : RState) (x1 : KImg V) (φ1 v1 : Nat) :
@@ -744,11 +951,14 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle
   obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hl1
   obtain ⟨-, hfl, -, hv3, hv32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
+  have hSr : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hBw : WrOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB ▸ hacc1.1.2.1
   have h13 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = v1 := zext32 hax hv32
   have h13l : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat + 3 ≤ x1.img.us.length := by
     omega
   rw [KCells_eq_at V _ hB.symm]
+  simp only [KRest]
+  rw [hSr]
   xrun hk
   ·
     have h5 : (BitVec.setWidth 8 (x1.img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat
@@ -763,6 +973,8 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle
         htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_notapp hv hne, hrep1, hgeo1, hext1, hφ,
         hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
     · rw [KCells_eq_at V _ hB.symm]
+      simp only [KRest]
+      rw [hSr]
       xsep hm
     · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
   ·
@@ -781,51 +993,205 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle
       rw [h13]; exact unit_val hkid.1 hf132
     generalize BitVec.setWidth 64 (x1.img.us.getD
       ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat + 1) 0#32) = r1 at hrcx ⊢
+    have hr1 := hrcx
     have hr13 : r1.toNat + 3 ≤ x1.img.us.length := by omega
+    have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x1.hs.length) := by
+      rw [← hSr]; exact hacc1.2.2.2.1
     xrun hk
     ·
-      xcut (.rn f σc cur mf σ1 x1 φ1 v1)
-      · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo,
-          htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
-      · rw [KCells_eq_at V _ hB.symm]
-        xsep hm
-      · show 3 * φ1 + 2 < 3 * φ1 + 3; omega
-    ·
       have h5e : BitVec.setWidth 8 (x1.img.us.getD r1.toNat 0#32) = 5#8 := by assumption
-      rw [hrcx] at h5e
+      rw [hr1] at h5e
       obtain ⟨f2, aa, rfl⟩ := (ConLecheX86.F2.Prove.F5.Spine.tag_app_iff ev1).mp
         (ConLecheX86.F2.Prove.F7.ReduceNat.tag8_eq hok.arena hv1 h5e)
-      have hkid1 : x1.img.us.getD (f1 + 1) 0 = BitVec.ofNat 32 f2 ∧
-          x1.img.us.getD (f1 + 2) 0 = BitVec.ofNat 32 aa := hfl1
+      have hkid1 : x1.img.us.getD (f1 + 1) 0 = BitVec.ofNat 32 f2 ∧ x1.img.us.getD (f1 + 2) 0 = BitVec.ofNat 32 aa := hfl1
       obtain ⟨-, -, hf2l, -⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids hok.wf hv1
       obtain ⟨ev2, hv2⟩ := Option.isSome_iff_exists.mp hf2l
       obtain ⟨-, -, -, hf23, hf232⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv2
-      have hrcx2 : (BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 1) 0#32)).toNat = f2 := by
-        rw [hrcx]; exact unit_val hkid1.1 hf232
-      generalize BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 1) 0#32) = r2 at hrcx2 ⊢
+      have hr2 : (BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 1) 0#32)).toNat = f2 := by
+        rw [hr1]; exact unit_val hkid1.1 hf232
+      generalize BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 1) 0#32) = r2 at hr2 ⊢
       have hr23 : r2.toNat + 3 ≤ x1.img.us.length := by omega
       xrun hk
       ·
         have h4 : (BitVec.setWidth 8 (x1.img.us.getD r2.toNat 0#32) == 4#8) = false := by assumption
-        rw [hrcx2] at h4
+        rw [hr2] at h4
         have hnc : ∀ c us, ev2 ≠ .const c us := by
           intro c us he
           exact absurd ((ConLecheX86.Prove.F7.ReduceNat.tag_const_iff ev2).mpr ⟨c, us, he⟩)
             (ConLecheX86.F2.Prove.F7.ReduceNat.tag8_ne hok.arena hv2 h4)
         xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
-        · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea,
-            hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_b_head hv hv1 hv2 hnc, hrep1, hgeo1,
-            hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+        · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_b_head hv hv1 hv2 hnc, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
         · rw [KCells_eq_at V _ hB.symm]
+          simp only [KRest]
+          rw [hSr]
           xsep hm
         · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
       ·
-        xcut (.rn f σc cur mf σ1 x1 φ1 v1)
-        · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea,
-            hlo, htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+        have h4 : BitVec.setWidth 8 (x1.img.us.getD r2.toNat 0#32) = 4#8 := by assumption
+        rw [hr2] at h4
+        obtain ⟨c, us, rfl⟩ := (ConLecheX86.Prove.F7.ReduceNat.tag_const_iff ev2).mp
+          (ConLecheX86.F2.Prove.F7.ReduceNat.tag8_eq hok.arena hv2 h4)
+        obtain ⟨⟨nv, hcn⟩, ⟨ls, hus⟩, hcn32, hus32, hpk2⟩ := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.viewE_const2 hok hv2
+        obtain ⟨-, hcn6, -⟩ := ConLecheX86.F2.Prove.F7.ReduceNat.name_facts hok hcn
+        obtain ⟨-, hus4, -, -, -⟩ := ConLecheX86.F2.Prove.F7.ReduceNat.ls_facts hok hus
+        have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hcn32 hus32
+        have hend := (ConLecheX86.Prove.Store.live_facts2 hok hv2).2.2.2.1
+        have hu8 : (Node.e (NodeE.const c us)).units = 8 := by simp [Node.units, Node.small, Node.words]
+        rw [hu8] at hend
+        have hr28 : r2.toNat + 8 ≤ x1.img.us.length := by omega
+        xrun hk
+        have hrU : (BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 3) 0#32)).toNat = us := by
+          rw [hr2]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32
+        generalize BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 3) 0#32) = rU at hrU ⊢
+        have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by omega
+        xstep
+        ·
+          rename_i hz0
+          have hlsne : ls ≠ [] := ConLecheX86.F2.Prove.F7.ReduceNat.ls_ne_nil_of_nz hok hus hrU hz0
+          clear hz0
+          have hnn : σ1.store.viewLs? us ≠ some [] := by rw [hus]; exact fun he => hlsne (Option.some.inj he)
+          xrun hk
+          xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
+          · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_b_lv hv hv1 hv2 hnn, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+          · rw [KCells_eq_at V _ hB.symm]
+            simp only [KRest]
+            rw [hSr]
+            xsep hm
+          · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+        ·
+          rename_i hz0
+          have hnil : ls = [] := ConLecheX86.F2.Prove.F7.ReduceNat.ls_nil_of_zero hok hus hrU hz0
+          clear hz0
+          subst hnil
+          have hF := hRn y.fe x1 σ1 hrep1
+          have hrC : (BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 2) 0#32)).toNat = c := by
+            rw [hr2]; exact ConLecheX86.Prove.Store.unit_val hu23.1 hcn32
+          generalize BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 2) 0#32) = rC at hrC ⊢
+          have hrC6 : rC.toNat + 6 ≤ x1.img.us.length := by omega
+          have hz64 := ConLecheX86.F2.Prove.F7.ReduceNat.be_flag_eq (us := x1.img.us) hrC
+          have hF32 : (u64At x1.img.us (rC.toNat + 4) >>> 32).toNat % 32 < 32 := Nat.mod_lt _ (by decide)
+          xrun hk
+          ·
+            rename_i hjbe
+            simp only [ConLecheX86.F2.Prove.F7.ReduceNat.flag_val] at hjbe
+            have h8 := ConLecheX86.Prove.F7.ReduceNat.fl_le8 hF32 hjbe
+            xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
+            · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_b_flag hF hv hv1 hv2 hus hcn (by omega), hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+            · rw [KCells_eq_at V _ hB.symm]
+              simp only [KRest]
+              rw [hSr]
+              xsep hm
+            · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+          ·
+            xcut (.rn f σc cur mf σ1 x1 φ1 v1)
+            · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+            · rw [KCells_eq_at V _ hB.symm]
+              simp only [KRest]
+              rw [hSr]
+              xsep hm
+            · show 3 * φ1 + 2 < 3 * φ1 + 3; omega
+    ·
+      have h5e : (BitVec.setWidth 8 (x1.img.us.getD r1.toNat 0#32) == 5#8) = false := by assumption
+      have h4 : (BitVec.setWidth 8 (x1.img.us.getD r1.toNat 0#32) == 4#8) = false := by assumption
+      rw [hr1] at h5e h4
+      have hna : ∀ f a, ev1 ≠ .app f a := by
+        intro f a he
+        exact absurd ((ConLecheX86.F2.Prove.F5.Spine.tag_app_iff ev1).mpr ⟨f, a, he⟩)
+          (ConLecheX86.F2.Prove.F7.ReduceNat.tag8_ne hok.arena hv1 h5e)
+      have hnc : ∀ c us, ev1 ≠ .const c us := by
+        intro c us he
+        exact absurd ((ConLecheX86.Prove.F7.ReduceNat.tag_const_iff ev1).mpr ⟨c, us, he⟩)
+          (ConLecheX86.F2.Prove.F7.ReduceNat.tag8_ne hok.arena hv1 h4)
+      xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
+      · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_head_other hv hv1 hnc hna, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+      · rw [KCells_eq_at V _ hB.symm]
+        simp only [KRest]
+        rw [hSr]
+        xsep hm
+      · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+    ·
+      have h4 : BitVec.setWidth 8 (x1.img.us.getD r1.toNat 0#32) = 4#8 := by assumption
+      rw [hr1] at h4
+      obtain ⟨c, us, rfl⟩ := (ConLecheX86.Prove.F7.ReduceNat.tag_const_iff ev1).mp
+        (ConLecheX86.F2.Prove.F7.ReduceNat.tag8_eq hok.arena hv1 h4)
+      obtain ⟨⟨nv, hcn⟩, ⟨ls, hus⟩, hcn32, hus32, hpk2⟩ := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.viewE_const2 hok hv1
+      obtain ⟨-, hus4, -, -, -⟩ := ConLecheX86.F2.Prove.F7.ReduceNat.ls_facts hok hus
+      have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hcn32 hus32
+      have hend := (ConLecheX86.Prove.Store.live_facts2 hok hv1).2.2.2.1
+      have hu8 : (Node.e (NodeE.const c us)).units = 8 := by simp [Node.units, Node.small, Node.words]
+      rw [hu8] at hend
+      have hr18 : r1.toNat + 8 ≤ x1.img.us.length := by omega
+      xrun hk
+      have hrU : (BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 3) 0#32)).toNat = us := by
+        rw [hr1]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32
+      generalize BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 3) 0#32) = rU at hrU ⊢
+      have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by omega
+      xstep
+      ·
+        rename_i hz0
+        have hlsne : ls ≠ [] := ConLecheX86.F2.Prove.F7.ReduceNat.ls_ne_nil_of_nz hok hus hrU hz0
+        clear hz0
+        have hnn : σ1.store.viewLs? us ≠ some [] := by rw [hus]; exact fun he => hlsne (Option.some.inj he)
+        xrun hk
+        xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
+        · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_s_lv hv hv1 hnn, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
         · rw [KCells_eq_at V _ hB.symm]
+          simp only [KRest]
+          rw [hSr]
           xsep hm
-        · show 3 * φ1 + 2 < 3 * φ1 + 3; omega
+        · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+      ·
+        rename_i hz0
+        have hnil : ls = [] := ConLecheX86.F2.Prove.F7.ReduceNat.ls_nil_of_zero hok hus hrU hz0
+        clear hz0
+        subst hnil
+        have hF := hRn y.fe x1 σ1 hrep1
+        have hrC : (BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 2) 0#32)).toNat = c := by
+          rw [hr1]; exact ConLecheX86.Prove.Store.unit_val hu23.1 hcn32
+        generalize BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 2) 0#32) = rC at hrC ⊢
+        have h5s := @id ((x1.hs.getD 5 0).toNat = y.fe.wk.get .natSuccName) hF.1
+        obtain ⟨us0, hz70, -⟩ := hF.2.1
+        have h70 := @id (70 < x1.hs.length) (ConLecheX86.Prove.F7.ReduceNat.slot70 hok.wf hz70)
+        have hR5 : RdOK (s.regs.r14.toBitVec + 8212#64) 4 :=
+          RdOK.within hHr (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; omega)
+        xstep 1
+        xstep
+        ·
+          xcut (.rn f σc cur mf σ1 x1 φ1 v1)
+          · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+          · rw [KCells_eq_at V _ hB.symm]
+            simp only [KRest]
+            rw [hSr]
+            xsep hm
+          · show 3 * φ1 + 2 < 3 * φ1 + 3; omega
+        ·
+          rename_i hne5
+          have hc5 := @id (c ≠ (x1.hs.getD 5 0).toNat) (ConLecheX86.Prove.F7.ReduceNat.slot_ne hrC hcn32 hne5)
+          have hs := ConLecheX86.F2.Prove.F7.ReduceNat.wk_false h5s hc5
+          have h101 := @id (101 < x1.hs.length) hF.2.2.2.2.2
+          have hR101 : RdOK (s.regs.r14.toBitVec + 8596#64) 4 :=
+            RdOK.within hHr (by rw [ConLecheX86.Hand.Prove.F7.ProjLazy.ap_hs_off101]; omega)
+          have hsz := @id ((x1.hs.getD 101 0).toNat = y.fe.wk.get .byteArraySizeName) hF.2.2.2.2.1
+          xrun hk
+          all_goals first
+            | (rename_i hneS
+               have hcS := @id (c ≠ (x1.hs.getD 101 0).toNat) (ConLecheX86.Prove.F7.ReduceNat.slot_ne hrC hcn32 hneS)
+               have hz := ConLecheX86.F2.Prove.F7.ReduceNat.wk_false hsz hcS
+               xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
+               · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_s_other hv hv1 hus hs hz, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+               · rw [KCells_eq_at V _ hB.symm]
+                 simp only [KRest]
+                 rw [hSr]
+                 xsep hm
+               · show 3 * φ1 + 1 < 3 * φ1 + 3; omega)
+            | (
+               xcut (.rn f σc cur mf σ1 x1 φ1 v1)
+               · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+               · rw [KCells_eq_at V _ hB.symm]
+                 simp only [KRest]
+                 rw [hSr]
+                 xsep hm
+               · show 3 * φ1 + 2 < 3 * φ1 + 3; omega)
 
 theorem r_rn {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle → RM (Option Handle))
     (putW : EnvV → Bool → Handle → Handle → RM Unit) {nr : Nat} (hnr : nr + 48 ≤ cStackSlack)
@@ -1045,13 +1411,15 @@ theorem r_unf {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handl
 family below `n` (`whnf_core` at rank `n - 1`), `reduce_nat` and `whnf_core_ua` at rank `n - 1` (from the family
 below `n`), and `kr_x_get`, `kr_x_put` at `fuelTop`, when the knot's whnf slot at every level `f + 1` is the memo
 slot around M3c's loop over level `f` (`hK`; the model's knot: `today_slot`). -/
-theorem whnf_meets_code {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Handle → RM (Option Handle))
+theorem whnf_meets_code {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView V) (probeW : EnvV → Bool → Handle → RM (Option Handle))
     (putW : EnvV → Bool → Handle → Handle → RM Unit)
+    (run : EnvV → Bool → KnotH → Nat → Handle → RM (Option (Handle × Bool)))
     (hK : ∀ fe f e d i, (K fe (f + 1) e).whnf d i =
-      slotH (probeW fe e) (putW fe e) (fun i => M3c.whnfLoopHF2 (K fe f e) fe d whnfLoopFuel i) i)
-    {ng np nr nua : Nat} (hng : ng + 48 ≤ cStackSlack) (hnp : np + 48 ≤ cStackSlack)
+      slotH (probeW fe e) (putW fe e) (bodyR (run fe e (K fe f e) d) (K fe f e) fe d) i)
+    {ng nw np nr nua : Nat} (hng : ng + 48 ≤ cStackSlack) (hnw : nw + 48 ≤ cStackSlack) (hnp : np + 48 ≤ cStackSlack)
     (hnr : nr + 48 ≤ cStackSlack) (hnua : nua + 48 ≤ cStackSlack)
     (hget : (getC V probeW ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
+    (hrun : ∀ f, KnotBelow V K (f + 1) → (runC V (fun fe e => run fe e (K fe f e)) nw f).Meets 0 (Kraken.Labels.label! "wm_run"))
     (hput : (putC V putW np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (hrn : ∀ f, KnotBelow V K (f + 1) → (rnC V K nr f).Meets 0 (Kraken.Labels.label! "reduce_nat"))
     (hua : ∀ f, KnotBelow V K (f + 1) →
@@ -1063,10 +1431,10 @@ theorem whnf_meets_code {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K probeW putW n y R ra t).runs_label
     (fun
-      | .entry => r_entry V K hk probeW putW hK n y R ra t
-      | .full => r_full V K hk probeW putW hK hng hget n y R ra t
+      | .entry => r_entry V K hk probeW putW run hK n y R ra t
+      | .full => r_full V K hk probeW putW run hK hng hnw hget hrun n hbelow y R ra t
       | .loop f σc xc φc mf cur => r_loop V K hk probeW putW n hbelow y R ra t f σc xc φc mf cur
-      | .wc f σc cur mf σ1 x1 φ1 v1 => r_wc V K hk probeW putW n y R ra t f σc cur mf σ1 x1 φ1 v1
+      | .wc f σc cur mf σ1 x1 φ1 v1 => r_wc V K hk hRn probeW putW n y R ra t f σc cur mf σ1 x1 φ1 v1
       | .rn f σc cur mf σ1 x1 φ1 v1 => r_rn V K hk probeW putW hnr hrn n hbelow y R ra t f σc cur mf σ1 x1 φ1 v1
       | .unf f σc cur mf σ1 v1 σ2 x2 φ2 =>
           r_unf V K hk probeW putW hnua hua n hbelow y R ra t f σc cur mf σ1 v1 σ2 x2 φ2
@@ -1076,7 +1444,7 @@ theorem whnf_meets_code {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool
 
 omit [XHost] in
 /-- The blocks are the reader's reading of the pinned text's `whnf.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.whnf := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.whnf := by rfl
 
 /-- **`whnf` meets its contract.** The code the reader reads from the pinned text's `whnf.s`,
 placed anywhere in any host program, meets the layer's `whnfC V K n` (the knot form `rmC` at rank `n`,
@@ -1084,19 +1452,21 @@ over any view `V` and any knot `K` whose whnf slot is the memo slot around M3c's
 holds and the code at `reduce_nat`, `whnf_core_ua`, `kr_x_get`, `kr_x_put` meets theirs: for every model state the
 bytes stand for (`KRep`), every live handle `i` in `rdi` and depth `d` in `rsi`, the call returns `rax` = the value
 of `(K fe n eager).whnf d i` with the new state's image in memory, or ends at a give-up. -/
-theorem whnf_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.whnf k)
+theorem whnf_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.whnf k) (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView V)
     (probeW : EnvV → Bool → Handle → RM (Option Handle)) (putW : EnvV → Bool → Handle → Handle → RM Unit)
+    (run : EnvV → Bool → KnotH → Nat → Handle → RM (Option (Handle × Bool)))
     (hK : ∀ fe f e d i, (K fe (f + 1) e).whnf d i =
-      slotH (probeW fe e) (putW fe e) (fun i => M3c.whnfLoopHF2 (K fe f e) fe d whnfLoopFuel i) i)
-    {ng np nr nua : Nat} (hng : ng + 48 ≤ cStackSlack) (hnp : np + 48 ≤ cStackSlack)
+      slotH (probeW fe e) (putW fe e) (bodyR (run fe e (K fe f e) d) (K fe f e) fe d) i)
+    {ng nw np nr nua : Nat} (hng : ng + 48 ≤ cStackSlack) (hnw : nw + 48 ≤ cStackSlack) (hnp : np + 48 ≤ cStackSlack)
     (hnr : nr + 48 ≤ cStackSlack) (hnua : nua + 48 ≤ cStackSlack)
     (hget : (getC V probeW ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
+    (hrun : ∀ f, KnotBelow V K (f + 1) → (runC V (fun fe e => run fe e (K fe f e)) nw f).Meets 0 (Kraken.Labels.label! "wm_run"))
     (hput : (putC V putW np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (hrn : ∀ f, KnotBelow V K (f + 1) → (rnC V K nr f).Meets 0 (Kraken.Labels.label! "reduce_nat"))
     (hua : ∀ f, KnotBelow V K (f + 1) →
       (ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.uaC V K nua f).Meets 0 (Kraken.Labels.label! "whnf_core_ua"))
     (n : Nat) (hbelow : KnotBelow V K n) :
     (whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf") :=
-  whnf_meets_code V K (code_eq_text ▸ hk) probeW putW hK hng hnp hnr hnua hget hput hrn hua n hbelow
+  whnf_meets_code V K (code_eq_text ▸ hk) hRn probeW putW run hK hng hnw hnp hnr hnua hget hrun hput hrn hua n hbelow
 
 end ConLecheX86.F2.Prove.F7.Whnf

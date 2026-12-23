@@ -5,6 +5,8 @@ import ConLecheX86.FlushCone.Cap16.PartEnvFacts
 import ConLecheX86.FlushCone.Cap16.PartFireLive
 import ConLecheX86.FlushCone.Cap16.PartEnvGate
 
+open Kraken.X64
+
 open X86WP (XHost)
 open X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store

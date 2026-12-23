@@ -108,6 +108,8 @@ import ConLecheX86.Prove.F11.G4.Calls
 import ConLecheX86.Prove.F11.Leaf.CloseTeleRK
 import ConLecheX86.Prove.F11.Leaf.CloseTele
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.Part151e
 open_if_ns ConLecheX86.Compose.F11Edges.Part151e
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.F11Edges

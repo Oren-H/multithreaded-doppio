@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteRecFire
 import ConLecheX86.F2.FlushCone.Cap16.PromoteRecRho
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open ConLecheX86.Model

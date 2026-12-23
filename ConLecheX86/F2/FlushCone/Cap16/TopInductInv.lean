@@ -21,6 +21,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

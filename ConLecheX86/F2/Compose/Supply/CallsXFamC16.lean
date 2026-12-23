@@ -11,6 +11,8 @@ import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Model (DeclH Lim2)

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Drv.PrefixBindersDeclKeepClose
 import ConLecheX86.Prove.F11.Drv.ClassRecTysDeclKeepClose
 import ConLecheX86.Prove.F11.Drv.ClassGenRuleDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

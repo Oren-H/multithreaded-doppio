@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F9.ClEnvGeomM
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Prove.View.InitWholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof padOf)
@@ -41,7 +43,7 @@ theorem pureW_topJ5_call {code ro} {k0 k1 : Nat}
     (hg : ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ room preB (xgJ5 a) g (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a))
     (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) a.b.size))
-    (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) a.b.size)) :
+    (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc (Wof a) (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) a.b.size)) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (ConLecheX86.F2.Compose.FrPostM.OFM (mapOf a) (Lof a)) (mapOf a)
       (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ
       (ConLecheX86.F2.Compose.FrPostM.g0OfM (mapOf a) (Lof a) (Wof a) a.b.size g.p3.st g.img g.vi.1 g.vi.2 g.hs
@@ -74,12 +76,52 @@ theorem pureW_topJ5_call {code ro} {k0 k1 : Nat}
   have hpwA : (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).pwm).toNat % 8 = 0 := by
     rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) (mapOf a).pwm (by omega)]
     omega
+  have hxin : (mapOf a).xstk + (mapOf a).cXstk ≤ (mapOf a).endB :=
+    hM.ok.inside ((mapOf a).xstk, (mapOf a).cXstk)
+      (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
+        List.mem_append, List.mem_cons, true_or, or_true])
+  have hxsz : (ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk)).toNat -
+      (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk).toNat = (mapOf a).cXstk :=
+    ConLecheX86.F2.Prove.F9.FrPreLCellsM.xstk_size hM (Wof a) hW
+  have hxc : 0 < (mapOf a).cXstk := by
+    rcases hM with ⟨h, -⟩ | ⟨h, -, -⟩ <;> rw [h]
+    · show 0 < ConLecheX86.F2.Model.Layout.C_XSTK; decide
+    · show 0 < ConLecheX86.F2.Model.Layout.C_XSTK_SM; decide
+  have hxle : (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk).toNat ≤
+      (ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk)).toNat := by omega
+  have hxw : WrOK (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk)
+      ((ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk)).toNat -
+        (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk).toNat) := by
+    rw [hxsz]; exact WrOK.sub hWr (mapOf a).xstk _ (by omega)
+  have hxlow : ConLecheX86.Hand.Kept.FrXs.LOW ≤ (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk).toNat := by
+    have h1 : ConLecheX86.Hand.Kept.FrXs.LOW ≤ (mapOf a).xstk := by
+      rcases hM with ⟨h, -⟩ | ⟨h, -, -⟩ <;> rw [h]
+      · show ConLecheX86.Hand.Kept.FrXs.LOW ≤ ConLecheX86.F2.Model.Layout.W_XSTK; decide
+      · show ConLecheX86.Hand.Kept.FrXs.LOW ≤ ConLecheX86.F2.Model.Layout.W_XSTK_SM; decide
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) (mapOf a).xstk (by omega)]
+    omega
+  have hx8 : (ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk).toNat % 8 = 0 := by
+    have h1 : (mapOf a).xstk % 8 = 0 := by
+      rcases hM with ⟨h, -⟩ | ⟨h, -, -⟩ <;> rw [h]
+      · show ConLecheX86.F2.Model.Layout.W_XSTK % 8 = 0; decide
+      · show ConLecheX86.F2.Model.Layout.W_XSTK_SM % 8 = 0; decide
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) (mapOf a).xstk (by omega)]
+    omega
+  have hxend : (ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk)).toNat + 65536 ≤ 2 ^ 64 := by
+    have h1 : (mapOf a).xstk + (mapOf a).cXstk + 65536 ≤ (mapOf a).endB := by
+      have h0 := hM.small_le_endB
+      rcases hM with ⟨h, -⟩ | ⟨h, -, -⟩
+      · rw [h]; decide
+      · refine Nat.le_trans ?_ h0
+        rw [h]; show ConLecheX86.F2.Model.Layout.W_XSTK_SM + ConLecheX86.F2.Model.Layout.C_XSTK_SM + 65536 ≤ _; decide
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) ((mapOf a).xstk + (mapOf a).cXstk) (by omega)]
+    omega
   exact ConLecheX86.F2.Compose.FrPost.PureTopJ5.pureW_topJ5_lim2 hM hR a (xgJ5 a) g σ _ pins cg
     (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) a.b.size) hrs hfv hg
     hgr hh hwk hbl0 (ConLecheX86.F2.Compose.FrPost.TableRunJ5.hzE_J5 a hW hal)
     (ConLecheX86.F2.Compose.FrPost.TableRunJ5.hfuel_J5 a) hW hal hWr
     (ConLecheX86.F2.Compose.FrPost.PureTopJ5.geomJ5_of hM a g.p3.st hW hal hWr)
-    (by simp [ConLecheX86.Hand.KeptTblEntry.tblEntry]) (by simp [ConLecheX86.Hand.KeptTblEntry.tblEntry]) hmg rfl
-    ⟨hmi, ConLecheX86.F2.Prove.Kept.MemoTable.FrAcc.entry hfrW hfrB hal hpwW hpwA⟩
+    (by simp [ConLecheX86.Hand.KeptTblEntry.tblEntry]) (by simp [ConLecheX86.Hand.KeptTblEntry.tblEntry]) rfl hmg rfl
+    ⟨hmi, ConLecheX86.F2.Prove.Kept.MemoTable.FrAcc.entry hfrW hfrB hal hpwW hpwA hxle hxw hxlow hx8 hxend⟩
 
 end ConLecheX86.F2.Compose.FrPost.PureTopJ5Call

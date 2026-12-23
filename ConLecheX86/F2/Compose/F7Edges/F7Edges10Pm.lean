@@ -1,9 +1,12 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.F7Edges.F7Edges10Pm
 import ConLecheX86.F2.Compose.Bridge.KeptGet
 import ConLecheX86.F2.Prove.F7.DefeqC
 import ConLecheX86.F2.Prove.F7.Infer.Entry
 import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -88,7 +91,7 @@ theorem pmGetK_of_meets (K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 V) (
       exact SepProp.entails_refl _
 
 theorem pmGetK_meets_f2 (K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 V) (nd : Nat) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.pm_get k) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pm_get k) :
     (ConLecheX86.F2.Prove.F7.DefeqC.pmGetK V nd).Meets 0 (Kraken.Labels.label! "pm_get") :=
   pmGetK_of_meets K nd (ConLecheX86.F2.Prove.Kept.PmGet.pm_get_meets_f2 hk)
 

@@ -3,6 +3,8 @@ import ConLecheX86.Isa.DomKeep
 import ConLecheX86.Isa.LinkTopHeap
 import ConLecheX86.Isa.FirstReturnV2
 
+open Kraken.X64
+
 namespace ConLecheX86.Engine
 
 open ConLecheX86.Check

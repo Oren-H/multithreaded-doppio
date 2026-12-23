@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M4b.Base
 import ConLecheX86.M3k.Core
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -14,7 +16,7 @@ namespace ConLecheX86.Prove.F11
 /-! ## M4b's context on the knot's state -/
 
 /-- **M4b's context on the knot's state at the tower `e`**: the store is `RState.store`, the core's four entry points are the slots of `K fe knotFuel e`, the level
-comparisons the model's (M3k v4: `isEquivLH`, `leqLH`), the constant check `ccv`. -/
+comparisons the model's, the constant check `ccv`. -/
 @[reducible] def indCtxK (K : EnvV → Nat → Bool → KnotH)
     (ccv : EnvV → CValH → Bool → Bool → Bool → RM Unit) (e : Bool) : IndCtx RState where
   store := RState.store

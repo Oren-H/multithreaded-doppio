@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Walk.GoModel
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Hand.Prove.Walk.LbrApp

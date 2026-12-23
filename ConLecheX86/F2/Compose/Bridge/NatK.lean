@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.View.RBitsIntern
 import ConLecheX86.F2.Model2.RepairC2Back
 import ConLecheX86.F2.Model2.RepairResOK
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 (KnotWords LiveE)

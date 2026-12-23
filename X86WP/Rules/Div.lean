@@ -3,6 +3,8 @@ module
 public import X86WP.Rules.Int2
 import X86WP.Attr
 
+open Kraken.X64
+
 @[expose] public section
 
 set_option linter.unusedSimpArgs false

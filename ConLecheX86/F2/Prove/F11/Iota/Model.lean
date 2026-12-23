@@ -8,6 +8,8 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Iota.Model
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLeche ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F11.Iota

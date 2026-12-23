@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Walk.LiftGoC
+import ConLecheX86.F2.Prove.Walk.LiftGoEC
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.Store.MakersVC
@@ -11,6 +12,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Walk.LiftGoCuts
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -105,10 +108,12 @@ inductive Cut (V : Tables2)
   | appA (f a f' : Nat) (st1 : Store) (ls : LS V)
   | bin (ty b : Nat)
   | binT (ty b : Nat) (ls : LS V)
+  | binE (ty b ty' : Nat) (ls : LS V)
   | binB (ty b ty' : Nat) (st1 : Store) (ls : LS V)
   | lett (ty v b : Nat)
   | letT (ty v b : Nat) (ls : LS V)
   | letV (ty v b ty' : Nat) (st1 : Store) (ls : LS V)
+  | lettE (ty v b ty' v' : Nat) (st1 : Store) (ls : LS V)
   | letB (ty v b ty' v' : Nat) (st1 st2 : Store) (ls : LS V)
   | proj
   | out (r : Nat) (ls : LS V)
@@ -122,9 +127,9 @@ def cuts (V : Tables2) (m dd : Nat) (x : LiftArgs V) (R : SepProp) (ra : Int64) 
   lab
     | .entry => "lift_go" | .bvar => "lift_go__bvar" | .miss => "lift_go__miss" | .notapp => "lift_go__notapp"
     | .appF .. => "lift_go__app_f" | .appA .. => "lift_go__app_a"
-    | .bin .. => "lift_go__bin" | .binT .. => "lift_go__bin_t" | .binB .. => "lift_go__bin_b"
+    | .bin .. => "lift_go__bin" | .binT .. => "lift_go__bin_t" | .binE .. => "lift_go__bin_e" | .binB .. => "lift_go__bin_b"
     | .lett .. => "lift_go__let" | .letT .. => "lift_go__let_t" | .letV .. => "lift_go__let_v"
-    | .letB .. => "lift_go__let_b" | .proj => "lift_go__proj" | .out .. => "lift_go__out"
+    | .lettE .. => "lift_go__let_e" | .letB .. => "lift_go__let_b" | .proj => "lift_go__proj" | .out .. => "lift_go__out"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
@@ -160,9 +165,13 @@ def cuts (V : Tables2) (m dd : Nat) (x : LiftArgs V) (R : SepProp) (ra : Int64) 
         (x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.lam ty b) ∨ x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.forallE ty b)) ∧
         lwE x.amount ty (ConLecheX86.Prove.Walk.LiftGo.cOf t) x.st = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         LS.OK x t.regs.r14.toBitVec ls
+    | .binE ty b ty' ls => fun s => Arm m dd x t s ∧
+        (x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.lam ty b) ∨ x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.forallE ty b)) ∧
+        ConLecheX86.Prove.Walk.LiftGo.cOf t + 1 = satLbr ∧
+        lwE x.amount ty (ConLecheX86.Prove.Walk.LiftGo.cOf t) x.st = some (ty', ls.st) ∧ s.regs.r12.toBitVec.toNat = ty' ∧
+        (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
     | .binB ty b ty' st1 ls => fun s => Arm m dd x t s ∧
         (x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.lam ty b) ∨ x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.forallE ty b)) ∧
-        ConLecheX86.Prove.Walk.LiftGo.cOf t + 1 < satLbr ∧
         lwE x.amount ty (ConLecheX86.Prove.Walk.LiftGo.cOf t) x.st = some (ty', st1) ∧ s.regs.r12.toBitVec.toNat = ty' ∧
         lwE x.amount b (ConLecheX86.Prove.Walk.LiftGo.cOf t + 1) st1 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
@@ -176,8 +185,13 @@ def cuts (V : Tables2) (m dd : Nat) (x : LiftArgs V) (R : SepProp) (ra : Int64) 
         lwE x.amount ty (ConLecheX86.Prove.Walk.LiftGo.cOf t) x.st = some (ty', st1) ∧ s.regs.r12.toBitVec.toNat = ty' ∧
         lwE x.amount v (ConLecheX86.Prove.Walk.LiftGo.cOf t) st1 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
+    | .lettE ty v b ty' v' st1 ls => fun s => Arm m dd x t s ∧ x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.letE ty v b) ∧
+        ConLecheX86.Prove.Walk.LiftGo.cOf t + 1 = satLbr ∧
+        lwE x.amount ty (ConLecheX86.Prove.Walk.LiftGo.cOf t) x.st = some (ty', st1) ∧ lwE x.amount v (ConLecheX86.Prove.Walk.LiftGo.cOf t) st1 = some (v', ls.st) ∧
+        s.regs.r12.toBitVec.toNat = ty' + v' * 2 ^ 32 ∧
+        Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ (ls.st.decodeE v').isSome ∧
+        ty' < 2 ^ 32 ∧ v' < 2 ^ 32 ∧ LS.OK x t.regs.r14.toBitVec ls
     | .letB ty v b ty' v' st1 st2 ls => fun s => Arm m dd x t s ∧ x.st.viewE? (ConLecheX86.Prove.Walk.LiftGo.hOf t) = some (.letE ty v b) ∧
-        ConLecheX86.Prove.Walk.LiftGo.cOf t + 1 < satLbr ∧
         lwE x.amount ty (ConLecheX86.Prove.Walk.LiftGo.cOf t) x.st = some (ty', st1) ∧ lwE x.amount v (ConLecheX86.Prove.Walk.LiftGo.cOf t) st1 = some (v', st2) ∧
         s.regs.r12.toBitVec.toNat = ty' + v' * 2 ^ 32 ∧
         lwE x.amount b (ConLecheX86.Prove.Walk.LiftGo.cOf t + 1) st2 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
@@ -193,22 +207,23 @@ def cuts (V : Tables2) (m dd : Nat) (x : LiftArgs V) (R : SepProp) (ra : Int64) 
     | .entry | .bvar | .miss => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ ((liftGoC V m dd).pre x t.noMem ∗ R))
     | .notapp | .bin .. | .lett .. | .proj => fun _ => SepProp.Satisfies (Mem2 dd x R ra t)
-    | .appF _ _ ls | .appA _ _ _ _ ls | .binT _ _ ls | .binB _ _ _ _ ls | .letT _ _ _ ls | .letV _ _ _ _ _ ls
-    | .letB _ _ _ _ _ _ _ ls | .out _ ls => fun _ => SepProp.Satisfies (Mem5 dd x R ra t ls)
+    | .appF _ _ ls | .appA _ _ _ _ ls | .binT _ _ ls | .binE _ _ _ ls | .binB _ _ _ _ ls | .letT _ _ _ ls | .letV _ _ _ _ _ ls
+    | .lettE _ _ _ _ _ _ ls | .letB _ _ _ _ _ _ _ ls | .out _ ls => fun _ => SepProp.Satisfies (Mem5 dd x R ra t ls)
   meas
     | .entry => fun _ => 22 | .bvar => fun _ => 21 | .miss => fun _ => 21 | .notapp => fun _ => 19 | .bin .. => fun _ => 18 | .lett .. => fun _ => 18
     | .proj => fun _ => 18
     | .appF .. => fun _ => 10 | .appA .. => fun _ => 9
-    | .binT .. => fun _ => 10 | .binB .. => fun _ => 9
-    | .letT .. => fun _ => 11 | .letV .. => fun _ => 10 | .letB .. => fun _ => 9
+    | .binT .. => fun _ => 11 | .binE .. => fun _ => 10 | .binB .. => fun _ => 9
+    | .letT .. => fun _ => 12 | .letV .. => fun _ => 11 | .lettE .. => fun _ => 10 | .letB .. => fun _ => 9
     | .out .. => fun _ => 1
 
 /-- **What the regions assume**: the other tables' keep lemmas and declaration words, the walk itself at the
-reservation `dd - 48` (the induction hypothesis), the makers at the reservation `mk`. -/
+reservation `dd - 48` (the induction hypothesis), the question at the depth `satLbr` there, the makers at the reservation `mk`. -/
 structure Callees (V : Tables2) (mk dd : Nat) : Prop where
   keep : TablesKeep2 V
   decl : VDecl V
   go : 48 ≤ dd → (liftGoC V mk (dd - 48)).Meets (dd - 48) (Kraken.Labels.label! "lift_go")
+  edge : 48 ≤ dd → (liftGoEC (dd - 48)).Meets (dd - 48) (Kraken.Labels.label! "lift_go_e")
   app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets mk (Kraken.Labels.label! "st_mk_app")
   lam : (ConLecheX86.F2.Prove.Store.binC Store.mkLam2).Meets mk (Kraken.Labels.label! "st_mk_lam")
   pi : (ConLecheX86.F2.Prove.Store.binC Store.mkForallE2).Meets mk (Kraken.Labels.label! "st_mk_pi")

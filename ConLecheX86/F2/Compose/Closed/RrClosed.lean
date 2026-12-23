@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.BrdTopM
 import ConLecheX86.F2.Prove.F11.Iota.AnnEq
@@ -16,6 +16,8 @@ import ConLecheX86.F2.Prove.F11.Iota.RecOf
 import ConLecheX86.F2.Prove.F11.Iota.MinorsFromLoop
 import ConLecheX86.F2.Prove.F11.Iota.RecOfTele
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -44,8 +46,8 @@ theorem partsAtClosedCallees : ConLecheX86.F2.Compose.Closed.PartsAtM.ClosedCall
   walkCallees_c3 := @fun ro _ _ i0 st0 _ hdm =>
     ConLecheX86.F2.Compose.Closed.PartLiftGo.walkCallees_c3 (ro := ro) i0 st0 hdm
 
-theorem hBR_closed : ConLecheX86.F2.Compose.Closed.BrdTopM.HBlockReads ConLecheX86.Text.Version9.rodata :=
-  ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis.ib_block_reads_c3m_dis2 (ro := ConLecheX86.Text.Version9.rodata)
+theorem hBR_closed : ConLecheX86.F2.Compose.Closed.BrdTopM.HBlockReads ConLecheX86.Text.Version14.rodata :=
+  ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis.ib_block_reads_c3m_dis2 (ro := ConLecheX86.Text.Version14.rodata)
     (fun T L _ hk nd nd1 nd2 h64 hnd1 hnd2 hal hsl hsf hmf hsp hdv =>
       ConLecheX86.F2.Prove.F11.Iota.RecOf.ib_iota_rec_of_meets T L hk nd nd1 nd2 h64 hnd1 hnd2
         hal hsl hsf hmf hsp hdv)
@@ -67,7 +69,7 @@ theorem rr_of (ann_ident : ConLecheX86.F2.Compose.Closed.BrdTopM.HAnnIdent) :
 
 section Consumer
 
-variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
 
 end Consumer
 

@@ -6,6 +6,8 @@ import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F1.Blocks
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 
 namespace ConLecheX86.Prove.F1

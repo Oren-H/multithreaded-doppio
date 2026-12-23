@@ -40,6 +40,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.Prove.F11.Drv.CheckBlockModel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11

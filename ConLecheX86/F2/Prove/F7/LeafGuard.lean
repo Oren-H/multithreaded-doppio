@@ -16,6 +16,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -137,6 +139,14 @@ def cuts (x : GuardArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut
 
 /-! ## The call rule of `leafGoC` -/
 
+omit [XHost] in
+/-- The generation as `movl 532(%r14), %r11d` leaves it in the register. -/
+theorem gen_reg (gen : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 gen) = gen := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_setWidth]
+  have := gen.isLt
+  omega
+
 theorem wpS_callGo {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64} {N : Nat}
     (htgt : ∀ mm, SepProp.Satisfies P mm → ∀ pr,
@@ -148,7 +158,8 @@ theorem wpS_callGo {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     (hargs : s.regs.rdi.toBitVec.toNat = y.e ∧ y.e < N ∧ StoreImgOK2 y.st y.img ∧
       (y.st.decodeE y.e).isSome ∧ BlkOK y.m y.b ∧ y.mws.length = aWords ∧
       y.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StampsLe y.gen y.mws ∧ DeadExcept leafKind y.gen y.mws ∧
-      MemoLE y.st y.m y.b y.gen y.mws y.e ∧ y.lo.toNat + 32 ≤ y.lim.toNat)
+      MemoLE y.st y.m y.b y.gen y.mws y.e ∧ y.lo.toNat + 32 ≤ y.lim.toNat ∧
+      s.regs.r10.toBitVec = y.wbase ∧ BitVec.setWidth 32 s.regs.r11.toBitVec = y.gen)
     (hacc : RdOK s.regs.r15.toBitVec (4 * y.img.us.length) ∧ RdOK (s.regs.r14.toBitVec + 56#64) 8 ∧
       RdOK (s.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (s.regs.r14.toBitVec + 928#64) 8 ∧
       WrOK y.wbase (8 * aWords) ∧ WrOK s.regs.rbp.toBitVec 4120 ∧
@@ -213,18 +224,20 @@ theorem r_run1 {k : Nat} (hk : XInfixAt code k)
   rw [← h14] at haccLim haccGen haccBase
   rw [← h15] at haccB
   obtain ⟨-, -, -, -, hfab32⟩ := live_facts2 hwf0 (Option.isSome_iff_exists.1 hvfab).choose_spec
+  simp only [WalkCells]
+  rw [← h14]
   xrun hk
   refine wpS_callGo (F := FrameG ra t s.regs.rsp.toBitVec ∗ R) (by xtgt)
     (hgo (t.regs.rdi.toBitVec.toNat + 1))
     (⟨x.st, x.img, x.lim, gen, x.wbase, ws, x.lo, false, b, t.regs.rdi.toBitVec.toNat⟩ : GoArgs)
     ?hmem ?hargs ?hacc (by omega) hdf ?hstk ?hret ?hend
   case hmem =>
-    simp only [leafGoC, GoMem, X86WP.Mech.callEntry, Reg64s.get64, Reg64s.set64]
+    simp only [leafGoC, GoMem, WalkCells, X86WP.Mech.callEntry, Reg64s.get64, Reg64s.set64]
     rw [h14, h15, hsplit]
     xent
   case hargs =>
     refine ⟨Whnf.zext32 (hbp rfl) hfab32, Nat.lt_succ_self _, hwf0, ?_, hblk, hwlen, hwb,
-      hdead.stampsLe, hdead.deadExcept _, hdead.memoLE _ _ _ _, holim⟩
+      hdead.stampsLe, hdead.deadExcept _, hdead.memoLE _ _ _ _, holim, rfl, gen_reg gen⟩
     exact Mdl.decodeE_isSome_of_live hwf0.wf hvfab
   case hacc =>
     simp only [leafGoC, X86WP.Mech.callEntry, Reg64s.get64, Reg64s.set64]
@@ -429,18 +442,20 @@ theorem r_run2 {k : Nat} (hk : XInfixAt code k)
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat) := by
     rw [memRegion_split_below (n := 8) (by omega), hsub8]
+  simp only [WalkCells]
+  rw [← h14]
   xrun hk
   refine wpS_callGo (F := FrameG ra t s.regs.rsp.toBitVec ∗ R) (by xtgt)
     (hgo (t.regs.rsi.toBitVec.toNat + 1))
     (⟨x.st, x.img, x.lim, gen, x.wbase, ws, x.lo, true, b, t.regs.rsi.toBitVec.toNat⟩ : GoArgs)
     ?hmem ?hargs ?hacc (by omega) hdf ?hstk ?hret ?hend
   case hmem =>
-    simp only [GoMem, X86WP.Mech.callEntry, Reg64s.get64, Reg64s.set64]
+    simp only [GoMem, WalkCells, X86WP.Mech.callEntry, Reg64s.get64, Reg64s.set64]
     rw [h14, h15, hsplit]
     xent
   case hargs =>
     refine ⟨Whnf.zext32 hbx hbase32, Nat.lt_succ_self _, hwf0, ?_, hblk, hwlen, hwb,
-      hdead.stampsLe, hdead.deadExcept _, hdead.memoLE _ _ _ _, holim⟩
+      hdead.stampsLe, hdead.deadExcept _, hdead.memoLE _ _ _ _, holim, rfl, gen_reg gen⟩
     exact Mdl.decodeE_isSome_of_live hwf0.wf hvbase
   case hacc =>
     simp only [X86WP.Mech.callEntry, Reg64s.get64, Reg64s.set64]

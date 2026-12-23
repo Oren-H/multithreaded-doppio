@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.F7.LoopC
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.Hand.Prove.Env.FindInline
 import ConLecheX86.F2.Prove.F7.QuickDefeq
@@ -26,10 +27,14 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Model2.U5
-import ConLecheX86.F2.Prove.F10.UnfoldWhnfC2
+import ConLecheX86.Prove.F7.OffCycle
+import ConLecheX86.F2.Models.Fused
+import ConLecheX86.F2.Prove.F7.WhnfCoreModel
+import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC
 import ConLecheX86.F2.Prove.F7.FindStable
-import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -44,6 +49,7 @@ open_if_ns ConLecheX86.Prove
 
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
+open ConLecheX86.F2.Prove.F7.Loop (UnfoldM stepUC uwlC HDL limW resUW costUW wpS_callKJ)
 
 noncomputable section
 
@@ -73,7 +79,7 @@ lazy_delta_step__ha:
   cmpb $5, 0(%r15,%rax,4)
   je lazy_delta_step__ha⸩
 
-/-- `lazy_delta_step__ha_done:` (10 instructions; `env_find`'s path P in place of its call). -/
+/-- `lazy_delta_step__ha_done:` (20 instructions). -/
 def b2 : Program := ⸨prog|
 lazy_delta_step__ha_done:
   movq %rax, 0(%rsp)
@@ -81,110 +87,62 @@ lazy_delta_step__ha_done:
   cmpb $4, 0(%r15,%rax,4)
   jne lazy_delta_step__hb_start
   movl 8(%r15,%rax,4), %edi
-  movl 16(%r15,%rdi,4), %eax
-  testl %eax, %eax
+  movl 16(%r15,%rdi,4), %ecx
+  testl %ecx, %ecx
   je lazy_delta_step__ef_a0
   movq 1248(%r14), %rdx
-  leaq (%rdx,%rax,8), %rax⸩
-
-/-- `lazy_delta_step__ef_a_k:` (9 instructions). -/
-def b2k : Program := ⸨prog|
-lazy_delta_step__ef_a_k:
-  cmpb $2, 0(%rax)
+  movzwl (%rdx,%rcx,8), %esi
+  cmpb $2, %sil
   jne lazy_delta_step__hb_start
-  movq 0(%rax), %rcx
-  shrq $8, %rcx
-  movzbl %cl, %ecx
-  cmpl $1, %ecx
-  jne lazy_delta_step__ha_reg
-  movq $2, 24(%rsp)
-  jmp lazy_delta_step__ha_unf⸩
-
-/-- `lazy_delta_step__ha_reg:` (6 instructions). -/
-def b3 : Program := ⸨prog|
-lazy_delta_step__ha_reg:
-  movq $0, 24(%rsp)
-  cmpl $2, %ecx
-  jne lazy_delta_step__ha_unf
-  movq $1, 24(%rsp)
-  movq 24(%rax), %rcx
-  movq %rcx, 32(%rsp)⸩
-
-/-- `lazy_delta_step__ha_unf:` (7 instructions). -/
-def b4 : Program := ⸨prog|
-lazy_delta_step__ha_unf:
-  movl 12(%rax), %ecx
+  movl %esi, 24(%rsp)
+  movq %rcx, 32(%rsp)
+  movl 12(%rdx,%rcx,8), %ecx
   movl (%rdx,%rcx,8), %ecx
-  movq 0(%rsp), %rsi
-  movl 12(%r15,%rsi,4), %esi
+  movl 12(%r15,%rax,4), %esi
   cmpq 8(%r15,%rsi,4), %rcx
   jne lazy_delta_step__hb_start
   movq $1, 16(%rsp)⸩
 
 /-- `lazy_delta_step__hb_start:` (3 instructions). -/
-def b5 : Program := ⸨prog|
+def b3 : Program := ⸨prog|
 lazy_delta_step__hb_start:
   movq %rbp, %rax
   cmpb $5, 0(%r15,%rax,4)
   jne lazy_delta_step__hb_done⸩
 
 /-- `lazy_delta_step__hb:` (3 instructions). -/
-def b6 : Program := ⸨prog|
+def b4 : Program := ⸨prog|
 lazy_delta_step__hb:
   movl 4(%r15,%rax,4), %eax
   cmpb $5, 0(%r15,%rax,4)
   je lazy_delta_step__hb⸩
 
-/-- `lazy_delta_step__hb_done:` (10 instructions; `env_find`'s path P in place of its call). -/
-def b7 : Program := ⸨prog|
+/-- `lazy_delta_step__hb_done:` (20 instructions). -/
+def b5 : Program := ⸨prog|
 lazy_delta_step__hb_done:
   movq %rax, 8(%rsp)
   movq $0, 40(%rsp)
   cmpb $4, 0(%r15,%rax,4)
   jne lazy_delta_step__dispatch
   movl 8(%r15,%rax,4), %edi
-  movl 16(%r15,%rdi,4), %eax
-  testl %eax, %eax
+  movl 16(%r15,%rdi,4), %ecx
+  testl %ecx, %ecx
   je lazy_delta_step__ef_b0
   movq 1248(%r14), %rdx
-  leaq (%rdx,%rax,8), %rax⸩
-
-/-- `lazy_delta_step__ef_b_k:` (9 instructions). -/
-def b7k : Program := ⸨prog|
-lazy_delta_step__ef_b_k:
-  cmpb $2, 0(%rax)
+  movzwl (%rdx,%rcx,8), %esi
+  cmpb $2, %sil
   jne lazy_delta_step__dispatch
-  movq 0(%rax), %rcx
-  shrq $8, %rcx
-  movzbl %cl, %ecx
-  cmpl $1, %ecx
-  jne lazy_delta_step__hb_reg
-  movq $2, 48(%rsp)
-  jmp lazy_delta_step__hb_unf⸩
-
-/-- `lazy_delta_step__hb_reg:` (6 instructions). -/
-def b8 : Program := ⸨prog|
-lazy_delta_step__hb_reg:
-  movq $0, 48(%rsp)
-  cmpl $2, %ecx
-  jne lazy_delta_step__hb_unf
-  movq $1, 48(%rsp)
-  movq 24(%rax), %rcx
-  movq %rcx, 56(%rsp)⸩
-
-/-- `lazy_delta_step__hb_unf:` (7 instructions). -/
-def b9 : Program := ⸨prog|
-lazy_delta_step__hb_unf:
-  movl 12(%rax), %ecx
+  movl %esi, 48(%rsp)
+  movq %rcx, 56(%rsp)
+  movl 12(%rdx,%rcx,8), %ecx
   movl (%rdx,%rcx,8), %ecx
-  movq 8(%rsp), %rsi
-  movl 12(%r15,%rsi,4), %esi
+  movl 12(%r15,%rax,4), %esi
   cmpq 8(%r15,%rsi,4), %rcx
   jne lazy_delta_step__dispatch
   movq $1, 40(%rsp)⸩
 
 /-- `lazy_delta_step__dispatch:` (11 instructions). -/
-def b10 : Program := ⸨prog|
+def b6 : Program := ⸨prog|
 lazy_delta_step__dispatch:
   cmpq $0, 16(%rsp)
   jne lazy_delta_step__a_unf
@@ -199,7 +157,7 @@ lazy_delta_step__dispatch:
   jmp lazy_delta_step__quick⸩
 
 /-- `lazy_delta_step__dproj:` (11 instructions). -/
-def b10p : Program := ⸨prog|
+def b7 : Program := ⸨prog|
 lazy_delta_step__dproj:
   movq 0(%rsp), %rax
   cmpb $11, 0(%r15,%rax,4)
@@ -214,7 +172,7 @@ lazy_delta_step__dproj:
   jmp lazy_delta_step__quick⸩
 
 /-- `lazy_delta_step__a_unf:` (9 instructions). -/
-def b11 : Program := ⸨prog|
+def b8 : Program := ⸨prog|
 lazy_delta_step__a_unf:
   cmpq $0, 40(%rsp)
   jne lazy_delta_step__both
@@ -227,7 +185,7 @@ lazy_delta_step__a_unf:
   jmp lazy_delta_step__quick⸩
 
 /-- `lazy_delta_step__aproj:` (11 instructions). -/
-def b11p : Program := ⸨prog|
+def b9 : Program := ⸨prog|
 lazy_delta_step__aproj:
   movq 8(%rsp), %rax
   cmpb $11, 0(%r15,%rax,4)
@@ -241,18 +199,20 @@ lazy_delta_step__aproj:
   movq %rax, %rbp
   jmp lazy_delta_step__quick⸩
 
-/-- `lazy_delta_step__both:` (27 instructions). -/
-def b12 : Program := ⸨prog|
+/-- `lazy_delta_step__both:` (29 instructions). -/
+def b10 : Program := ⸨prog|
 lazy_delta_step__both:
-  movq 48(%rsp), %rax
-  movq 24(%rsp), %rcx
-  cmpq %rcx, %rax
-  jb lazy_delta_step__unfold_a
-  ja lazy_delta_step__unfold_b
-  cmpq $1, %rax
+  movl 48(%rsp), %eax
+  movl 24(%rsp), %ecx
+  cmpl %ecx, %eax
+  jne lazy_delta_step__hdiff
+  cmpb $2, 49(%rsp)
   jne lazy_delta_step__same
+  movq 1248(%r14), %rdx
   movq 56(%rsp), %rax
+  movq 24(%rdx,%rax,8), %rax
   movq 32(%rsp), %rcx
+  movq 24(%rdx,%rcx,8), %rcx
   cmpq %rcx, %rax
   jb lazy_delta_step__unfold_a
   ja lazy_delta_step__unfold_b
@@ -273,16 +233,18 @@ lazy_delta_step__both:
   jne lazy_delta_step__eq⸩
 
 /-- `lazy_delta_step__same:` (13 instructions). -/
-def b13 : Program := ⸨prog|
+def b11 : Program := ⸨prog|
 lazy_delta_step__same:
   movq %rbx, %rdi
   movq %r12, %rdx
+  movq $-1, %r10
   callq unfold_whnf_c
   testq %rax, %rax
   je lazy_delta_step__unknown
   movq %rax, %rbx
   movq %rbp, %rdi
   movq %r12, %rdx
+  movq $-1, %r10
   callq unfold_whnf_c
   testq %rax, %rax
   je lazy_delta_step__unknown
@@ -290,10 +252,11 @@ lazy_delta_step__same:
   jmp lazy_delta_step__quick⸩
 
 /-- `lazy_delta_step__unfold_a:` (7 instructions). -/
-def b14 : Program := ⸨prog|
+def b12 : Program := ⸨prog|
 lazy_delta_step__unfold_a:
   movq %rbx, %rdi
   movq %r12, %rdx
+  movq $-1, %r10
   callq unfold_whnf_c
   testq %rax, %rax
   je lazy_delta_step__unknown
@@ -301,17 +264,18 @@ lazy_delta_step__unfold_a:
   jmp lazy_delta_step__quick⸩
 
 /-- `lazy_delta_step__unfold_b:` (6 instructions). -/
-def b15 : Program := ⸨prog|
+def b13 : Program := ⸨prog|
 lazy_delta_step__unfold_b:
   movq %rbp, %rdi
   movq %r12, %rdx
+  movq $-1, %r10
   callq unfold_whnf_c
   testq %rax, %rax
   je lazy_delta_step__unknown
   movq %rax, %rbp⸩
 
 /-- `lazy_delta_step__quick:` (6 instructions). -/
-def b16 : Program := ⸨prog|
+def b14 : Program := ⸨prog|
 lazy_delta_step__quick:
   cmpb $5, 0(%r15,%rbx,4)
   jne lazy_delta_step__qc
@@ -321,7 +285,7 @@ lazy_delta_step__quick:
   jne lazy_delta_step__qn⸩
 
 /-- `lazy_delta_step__qc:` (8 instructions). -/
-def b16c : Program := ⸨prog|
+def b15 : Program := ⸨prog|
 lazy_delta_step__qc:
   movq %rbx, %rdi
   movq %rbp, %rsi
@@ -333,7 +297,7 @@ lazy_delta_step__qc:
   je lazy_delta_step__diff⸩
 
 /-- `lazy_delta_step__qn:` (5 instructions). -/
-def b16n : Program := ⸨prog|
+def b16 : Program := ⸨prog|
 lazy_delta_step__qn:
   movq %rbp, %rdx
   shlq $32, %rdx
@@ -342,24 +306,24 @@ lazy_delta_step__qn:
   jmp lazy_delta_step__out⸩
 
 /-- `lazy_delta_step__eq:` (2 instructions). -/
-def b17 : Program := ⸨prog|
+def b16c : Program := ⸨prog|
 lazy_delta_step__eq:
   movl $1, %eax
   jmp lazy_delta_step__out⸩
 
 /-- `lazy_delta_step__diff:` (2 instructions). -/
-def b18 : Program := ⸨prog|
+def b16n : Program := ⸨prog|
 lazy_delta_step__diff:
   movl $2, %eax
   jmp lazy_delta_step__out⸩
 
 /-- `lazy_delta_step__unknown:` (1 instructions). -/
-def b19 : Program := ⸨prog|
+def b17 : Program := ⸨prog|
 lazy_delta_step__unknown:
   movl $3, %eax⸩
 
 /-- `lazy_delta_step__out:` (6 instructions). -/
-def b20 : Program := ⸨prog|
+def b18 : Program := ⸨prog|
 lazy_delta_step__out:
   addq $72, %rsp
   popq %r13
@@ -368,26 +332,73 @@ lazy_delta_step__out:
   popq %rbx
   retq⸩
 
-/-- `lazy_delta_step__ef_a0:` (4 instructions): `a`'s name word 0, the old call out of line. -/
-def b21 : Program := ⸨prog|
+/-- `lazy_delta_step__ef_a0:` (19 instructions). -/
+def b19 : Program := ⸨prog|
 lazy_delta_step__ef_a0:
   callq env_find
   testq %rax, %rax
   je lazy_delta_step__hb_start
-  jmp lazy_delta_step__ef_a_k⸩
+  movzwl (%rax), %esi
+  cmpb $2, %sil
+  jne lazy_delta_step__hb_start
+  movl %esi, 24(%rsp)
+  movq %rax, %rcx
+  subq 1248(%r14), %rcx
+  sarq $3, %rcx
+  movq %rcx, 32(%rsp)
+  movl 12(%rax), %ecx
+  movl (%rdx,%rcx,8), %ecx
+  movq (%rsp), %rsi
+  movl 12(%r15,%rsi,4), %esi
+  cmpq 8(%r15,%rsi,4), %rcx
+  jne lazy_delta_step__hb_start
+  movq $1, 16(%rsp)
+  jmp lazy_delta_step__hb_start⸩
 
-/-- `lazy_delta_step__ef_b0:` (4 instructions): `b`'s name word 0, the old call out of line. -/
-def b22 : Program := ⸨prog|
+/-- `lazy_delta_step__ef_b0:` (19 instructions). -/
+def b20 : Program := ⸨prog|
 lazy_delta_step__ef_b0:
   callq env_find
   testq %rax, %rax
   je lazy_delta_step__dispatch
-  jmp lazy_delta_step__ef_b_k⸩
+  movzwl (%rax), %esi
+  cmpb $2, %sil
+  jne lazy_delta_step__dispatch
+  movl %esi, 48(%rsp)
+  movq %rax, %rcx
+  subq 1248(%r14), %rcx
+  sarq $3, %rcx
+  movq %rcx, 56(%rsp)
+  movl 12(%rax), %ecx
+  movl (%rdx,%rcx,8), %ecx
+  movq 8(%rsp), %rsi
+  movl 12(%r15,%rsi,4), %esi
+  cmpq 8(%r15,%rsi,4), %rcx
+  jne lazy_delta_step__dispatch
+  movq $1, 40(%rsp)
+  jmp lazy_delta_step__dispatch⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b2k ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b7k ++ b8 ++ b9 ++ b10 ++ b10p ++ b11 ++ b11p ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b16c ++ b16n ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22
+/-- `lazy_delta_step__hdiff:` (9 instructions). -/
+def b21 : Program := ⸨prog|
+lazy_delta_step__hdiff:
+  cmpb $1, 49(%rsp)
+  je lazy_delta_step__unfold_b
+  cmpb $1, 25(%rsp)
+  je lazy_delta_step__unfold_a
+  cmpb $2, 49(%rsp)
+  je lazy_delta_step__unfold_b
+  cmpb $2, 25(%rsp)
+  je lazy_delta_step__unfold_a
+  jmp lazy_delta_step__same⸩
 
+/-- The text of the routine: its blocks in order. -/
+def code : Program :=
+  b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b16c ++
+  b16n ++ b17 ++ b18 ++ b19 ++ b20 ++ b21
+
+set_option maxRecDepth 100000 in
 /-- The blocks are the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.lazy_delta_step := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lazy_delta_step := by rfl
 
 section Model
 
@@ -536,91 +547,91 @@ theorem headIsProj_run {σ : RState} {a hd : Handle} {v : NodeE} (hh : Red.appFn
 
 section Runs
 
-variable (eager : Bool) (k : KnotH) (fe : EnvV) (d : Nat)
+variable (eager : Bool) (k : KnotH) (fe : EnvV) (uw : Nat → Option Nat → H → RM (Option (H × Nat))) (d : Nat)
 
 def contU (a b : Handle) : RM DeltaStepH := do
-  match ← M3c.unfoldWhnfCHF2 k fe d a with
-  | some a₃ => deltaQuickHF2 k d a₃ b
+  match ← uw d none a with
+  | some (a₃, _) => deltaQuickHF2 k d a₃ b
   | none => pure .unknown
 
 def contV (a b : Handle) : RM DeltaStepH := do
-  match ← M3c.unfoldWhnfCHF2 k fe d b with
-  | some b₃ => deltaQuickHF2 k d a b₃
+  match ← uw d none b with
+  | some (b₃, _) => deltaQuickHF2 k d a b₃
   | none => pure .unknown
 
 def contS (a b : Handle) : RM DeltaStepH := do
-  match ← M3c.unfoldWhnfCHF2 k fe d a with
+  match ← uw d none a with
   | none => pure .unknown
-  | some a₃ =>
-    match ← M3c.unfoldWhnfCHF2 k fe d b with
+  | some (a₃, _) =>
+    match ← uw d none b with
     | none => pure .unknown
-    | some b₃ => deltaQuickHF2 k d a₃ b₃
+    | some (b₃, _) => deltaQuickHF2 k d a₃ b₃
 
-variable {eager k fe d}
+variable {eager k fe uw d}
 
 theorem step_ff {a b : Handle} {σ : RState} (ha : unfoldableHeadH fe a σ = .ok (false, σ))
-    (hb : unfoldableHeadH fe b σ = .ok (false, σ)) : lazyDeltaStepFHF2 eager k fe d a b σ = .ok (.unknown, σ) := by
-  unfold lazyDeltaStepFHF2; rm_simp [ha, hb] <;> try rfl
+    (hb : unfoldableHeadH fe b σ = .ok (false, σ)) : lazyDeltaStepUHF2 eager k fe uw d a b σ = .ok (.unknown, σ) := by
+  unfold lazyDeltaStepUHF2; rm_simp [ha, hb] <;> try rfl
 
 theorem step_tf_lit {a b b' : Handle} {σ σ₁ : RState} (ha : unfoldableHeadH fe a σ = .ok (true, σ))
     (hb : unfoldableHeadH fe b σ = .ok (false, σ)) (hx : Red.strOfListExpandHF2 fe b a σ = .ok (some b', σ₁)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = deltaQuickHF2 k d a b' σ₁ := by
-  unfold lazyDeltaStepFHF2; rm_simp [ha, hb, hx] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = deltaQuickHF2 k d a b' σ₁ := by
+  unfold lazyDeltaStepUHF2; rm_simp [ha, hb, hx] <;> try rfl
 
 theorem step_tf_proj {a b b' : Handle} {σ σ₀ σ₁ : RState} (ha : unfoldableHeadH fe a σ = .ok (true, σ))
     (hb : unfoldableHeadH fe b σ = .ok (false, σ)) (hx : Red.strOfListExpandHF2 fe b a σ = .ok (none, σ₀))
     (hp : headIsProjH b σ₀ = .ok (true, σ₀)) (hw : k.whnfCore false d b σ₀ = .ok (b', σ₁)) (hne : b' ≠ b) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = deltaQuickHF2 k d a b' σ₁ := by
-  unfold lazyDeltaStepFHF2 tryUnfoldProjAppH; rm_simp [ha, hb, hx, hp, hw, hne] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = deltaQuickHF2 k d a b' σ₁ := by
+  unfold lazyDeltaStepUHF2 tryUnfoldProjAppH; rm_simp [ha, hb, hx, hp, hw, hne] <;> try rfl
 
 theorem step_tf_same {a b : Handle} {σ σ₀ σ₁ : RState} (ha : unfoldableHeadH fe a σ = .ok (true, σ))
     (hb : unfoldableHeadH fe b σ = .ok (false, σ)) (hx : Red.strOfListExpandHF2 fe b a σ = .ok (none, σ₀))
     (hp : headIsProjH b σ₀ = .ok (true, σ₀)) (hw : k.whnfCore false d b σ₀ = .ok (b, σ₁)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contU k fe d a b σ₁ := by
-  unfold lazyDeltaStepFHF2 tryUnfoldProjAppH contU; rm_simp [ha, hb, hx, hp, hw] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contU k uw d a b σ₁ := by
+  unfold lazyDeltaStepUHF2 tryUnfoldProjAppH contU; rm_simp [ha, hb, hx, hp, hw] <;> try rfl
 
 theorem step_tf_np {a b : Handle} {σ σ₀ : RState} (ha : unfoldableHeadH fe a σ = .ok (true, σ))
     (hb : unfoldableHeadH fe b σ = .ok (false, σ)) (hx : Red.strOfListExpandHF2 fe b a σ = .ok (none, σ₀))
     (hp : headIsProjH b σ₀ = .ok (false, σ₀)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contU k fe d a b σ₀ := by
-  unfold lazyDeltaStepFHF2 tryUnfoldProjAppH contU; rm_simp [ha, hb, hx, hp] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contU k uw d a b σ₀ := by
+  unfold lazyDeltaStepUHF2 tryUnfoldProjAppH contU; rm_simp [ha, hb, hx, hp] <;> try rfl
 
 theorem step_ft_lit {a b a' : Handle} {σ σ₁ : RState} (ha : unfoldableHeadH fe a σ = .ok (false, σ))
     (hb : unfoldableHeadH fe b σ = .ok (true, σ)) (hx : Red.strOfListExpandHF2 fe a b σ = .ok (some a', σ₁)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = deltaQuickHF2 k d a' b σ₁ := by
-  unfold lazyDeltaStepFHF2; rm_simp [ha, hb, hx] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = deltaQuickHF2 k d a' b σ₁ := by
+  unfold lazyDeltaStepUHF2; rm_simp [ha, hb, hx] <;> try rfl
 
 theorem step_ft_proj {a b a' : Handle} {σ σ₀ σ₁ : RState} (ha : unfoldableHeadH fe a σ = .ok (false, σ))
     (hb : unfoldableHeadH fe b σ = .ok (true, σ)) (hx : Red.strOfListExpandHF2 fe a b σ = .ok (none, σ₀))
     (hp : headIsProjH a σ₀ = .ok (true, σ₀)) (hw : k.whnfCore false d a σ₀ = .ok (a', σ₁)) (hne : a' ≠ a) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = deltaQuickHF2 k d a' b σ₁ := by
-  unfold lazyDeltaStepFHF2 tryUnfoldProjAppH; rm_simp [ha, hb, hx, hp, hw, hne] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = deltaQuickHF2 k d a' b σ₁ := by
+  unfold lazyDeltaStepUHF2 tryUnfoldProjAppH; rm_simp [ha, hb, hx, hp, hw, hne] <;> try rfl
 
 theorem step_ft_same {a b : Handle} {σ σ₀ σ₁ : RState} (ha : unfoldableHeadH fe a σ = .ok (false, σ))
     (hb : unfoldableHeadH fe b σ = .ok (true, σ)) (hx : Red.strOfListExpandHF2 fe a b σ = .ok (none, σ₀))
     (hp : headIsProjH a σ₀ = .ok (true, σ₀)) (hw : k.whnfCore false d a σ₀ = .ok (a, σ₁)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contV k fe d a b σ₁ := by
-  unfold lazyDeltaStepFHF2 tryUnfoldProjAppH contV; rm_simp [ha, hb, hx, hp, hw] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contV k uw d a b σ₁ := by
+  unfold lazyDeltaStepUHF2 tryUnfoldProjAppH contV; rm_simp [ha, hb, hx, hp, hw] <;> try rfl
 
 theorem step_ft_np {a b : Handle} {σ σ₀ : RState} (ha : unfoldableHeadH fe a σ = .ok (false, σ))
     (hb : unfoldableHeadH fe b σ = .ok (true, σ)) (hx : Red.strOfListExpandHF2 fe a b σ = .ok (none, σ₀))
     (hp : headIsProjH a σ₀ = .ok (false, σ₀)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contV k fe d a b σ₀ := by
-  unfold lazyDeltaStepFHF2 tryUnfoldProjAppH contV; rm_simp [ha, hb, hx, hp] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contV k uw d a b σ₀ := by
+  unfold lazyDeltaStepUHF2 tryUnfoldProjAppH contV; rm_simp [ha, hb, hx, hp] <;> try rfl
 
 theorem step_tt_lt {a b : Handle} {σ : RState} {ha' hb' : ReducibilityHint}
     (ha : unfoldableHeadH fe a σ = .ok (true, σ)) (hb : unfoldableHeadH fe b σ = .ok (true, σ))
     (hha : headHintH fe a σ = .ok (ha', σ)) (hhb : headHintH fe b σ = .ok (hb', σ))
     (hlt : ReducibilityHint.lt hb' ha' = true) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contU k fe d a b σ := by
-  unfold lazyDeltaStepFHF2 contU; rm_simp [ha, hb, hha, hhb, hlt] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contU k uw d a b σ := by
+  unfold lazyDeltaStepUHF2 contU; rm_simp [ha, hb, hha, hhb, hlt] <;> try rfl
 
 theorem step_tt_gt {a b : Handle} {σ : RState} {ha' hb' : ReducibilityHint}
     (ha : unfoldableHeadH fe a σ = .ok (true, σ)) (hb : unfoldableHeadH fe b σ = .ok (true, σ))
     (hha : headHintH fe a σ = .ok (ha', σ)) (hhb : headHintH fe b σ = .ok (hb', σ))
     (hlt : ReducibilityHint.lt hb' ha' = false) (hgt : ReducibilityHint.lt ha' hb' = true) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contV k fe d a b σ := by
-  unfold lazyDeltaStepFHF2 contV; rm_simp [ha, hb, hha, hhb, hlt, hgt] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contV k uw d a b σ := by
+  unfold lazyDeltaStepUHF2 contV; rm_simp [ha, hb, hha, hhb, hlt, hgt] <;> try rfl
 
 /-- Equal hints, the spine shortcut not taken (not both regular, or not the same head). -/
 theorem step_tt_nosp {a b : Handle} {σ : RState} {ha' hb' : ReducibilityHint} {same : Bool}
@@ -628,8 +639,8 @@ theorem step_tt_nosp {a b : Handle} {σ : RState} {ha' hb' : ReducibilityHint} {
     (hha : headHintH fe a σ = .ok (ha', σ)) (hhb : headHintH fe b σ = .ok (hb', σ))
     (hlt : ReducibilityHint.lt hb' ha' = false) (hgt : ReducibilityHint.lt ha' hb' = false)
     (hs : sameConstHeadsH a b σ = .ok (same, σ)) (hno : (ReducibilityHint.sameRegular ha' hb' && same) = false) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = contS k fe d a b σ := by
-  unfold lazyDeltaStepFHF2 contS; rm_simp [ha, hb, hha, hhb, hlt, hgt, hs, hno] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = contS k uw d a b σ := by
+  unfold lazyDeltaStepUHF2 contS; rm_simp [ha, hb, hha, hhb, hlt, hgt, hs, hno] <;> try rfl
 
 /-- Equal regular hints and the same head: the spine's answer. -/
 theorem step_tt_sp {a b : Handle} {σ σ₁ : RState} {ha' hb' : ReducibilityHint} {r : Bool}
@@ -638,8 +649,8 @@ theorem step_tt_sp {a b : Handle} {σ σ₁ : RState} {ha' hb' : ReducibilityHin
     (hlt : ReducibilityHint.lt hb' ha' = false) (hgt : ReducibilityHint.lt ha' hb' = false)
     (hs : sameConstHeadsH a b σ = .ok (true, σ)) (hsr : ReducibilityHint.sameRegular ha' hb' = true)
     (hsp : defeqSpineHF2 eager k fe d a b σ = .ok (r, σ₁)) :
-    lazyDeltaStepFHF2 eager k fe d a b σ = (if r then .ok (.eq, σ₁) else contS k fe d a b σ₁) := by
-  unfold lazyDeltaStepFHF2 contS; cases r <;> rm_simp [ha, hb, hha, hhb, hlt, hgt, hs, hsr, hsp] <;> try rfl
+    lazyDeltaStepUHF2 eager k fe uw d a b σ = (if r then .ok (.eq, σ₁) else contS k uw d a b σ₁) := by
+  unfold lazyDeltaStepUHF2 contS; cases r <;> rm_simp [ha, hb, hha, hhb, hlt, hgt, hs, hsr, hsp] <;> try rfl
 
 /-! The continuations' runs. -/
 
@@ -647,36 +658,36 @@ theorem dq_run {a b : Handle} {σ σ₁ : RState} {o : Option Bool} (hq : quickD
     deltaQuickHF2 k d a b σ = .ok ((match o with | some true => .eq | some false => .diff | none => .cont a b), σ₁) := by
   unfold deltaQuickHF2; rcases o with _ | _ | _ <;> rm_simp [hq] <;> try rfl
 
-theorem contU_none {a b : Handle} {σ σ₁ : RState} (hu : M3c.unfoldWhnfCHF2 k fe d a σ = .ok (none, σ₁)) :
-    contU k fe d a b σ = .ok (.unknown, σ₁) := by
+theorem contU_none {a b : Handle} {σ σ₁ : RState} (hu : uw d none a σ = .ok (none, σ₁)) :
+    contU k uw d a b σ = .ok (.unknown, σ₁) := by
   unfold contU; rm_simp [hu] <;> try rfl
 
-theorem contU_some {a b a₃ : Handle} {σ σ₁ : RState} (hu : M3c.unfoldWhnfCHF2 k fe d a σ = .ok (some a₃, σ₁)) :
-    contU k fe d a b σ = deltaQuickHF2 k d a₃ b σ₁ := by
+theorem contU_some {j₁ : Nat} {a b a₃ : Handle} {σ σ₁ : RState} (hu : uw d none a σ = .ok (some (a₃, j₁), σ₁)) :
+    contU k uw d a b σ = deltaQuickHF2 k d a₃ b σ₁ := by
   unfold contU; rm_simp [hu] <;> try rfl
 
-theorem contV_none {a b : Handle} {σ σ₁ : RState} (hu : M3c.unfoldWhnfCHF2 k fe d b σ = .ok (none, σ₁)) :
-    contV k fe d a b σ = .ok (.unknown, σ₁) := by
+theorem contV_none {a b : Handle} {σ σ₁ : RState} (hu : uw d none b σ = .ok (none, σ₁)) :
+    contV k uw d a b σ = .ok (.unknown, σ₁) := by
   unfold contV; rm_simp [hu] <;> try rfl
 
-theorem contV_some {a b b₃ : Handle} {σ σ₁ : RState} (hu : M3c.unfoldWhnfCHF2 k fe d b σ = .ok (some b₃, σ₁)) :
-    contV k fe d a b σ = deltaQuickHF2 k d a b₃ σ₁ := by
+theorem contV_some {j₂ : Nat} {a b b₃ : Handle} {σ σ₁ : RState} (hu : uw d none b σ = .ok (some (b₃, j₂), σ₁)) :
+    contV k uw d a b σ = deltaQuickHF2 k d a b₃ σ₁ := by
   unfold contV; rm_simp [hu] <;> try rfl
 
-theorem contS_none {a b : Handle} {σ σ₁ : RState} (hua : M3c.unfoldWhnfCHF2 k fe d a σ = .ok (none, σ₁)) :
-    contS k fe d a b σ = .ok (.unknown, σ₁) := by
+theorem contS_none {a b : Handle} {σ σ₁ : RState} (hua : uw d none a σ = .ok (none, σ₁)) :
+    contS k uw d a b σ = .ok (.unknown, σ₁) := by
   unfold contS; rm_simp [hua] <;> try rfl
 
-theorem contS_some_none {a b a₃ : Handle} {σ σ₁ σ₂ : RState}
-    (hua : M3c.unfoldWhnfCHF2 k fe d a σ = .ok (some a₃, σ₁))
-    (hub : M3c.unfoldWhnfCHF2 k fe d b σ₁ = .ok (none, σ₂)) :
-    contS k fe d a b σ = .ok (.unknown, σ₂) := by
+theorem contS_some_none {j₁ : Nat} {a b a₃ : Handle} {σ σ₁ σ₂ : RState}
+    (hua : uw d none a σ = .ok (some (a₃, j₁), σ₁))
+    (hub : uw d none b σ₁ = .ok (none, σ₂)) :
+    contS k uw d a b σ = .ok (.unknown, σ₂) := by
   unfold contS; rm_simp [hua, hub] <;> try rfl
 
-theorem contS_some_some {a b a₃ b₃ : Handle} {σ σ₁ σ₂ : RState}
-    (hua : M3c.unfoldWhnfCHF2 k fe d a σ = .ok (some a₃, σ₁))
-    (hub : M3c.unfoldWhnfCHF2 k fe d b σ₁ = .ok (some b₃, σ₂)) :
-    contS k fe d a b σ = deltaQuickHF2 k d a₃ b₃ σ₂ := by
+theorem contS_some_some {j₁ j₂ : Nat} {a b a₃ b₃ : Handle} {σ σ₁ σ₂ : RState}
+    (hua : uw d none a σ = .ok (some (a₃, j₁), σ₁))
+    (hub : uw d none b σ₁ = .ok (some (b₃, j₂), σ₂)) :
+    contS k uw d a b σ = deltaQuickHF2 k d a₃ b₃ σ₂ := by
   unfold contS; rm_simp [hua, hub] <;> try rfl
 
 end Runs
@@ -693,18 +704,18 @@ end Callees
 
 section Cuts
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : UnfoldM)
 
 /-- The callees: `whnf_core` at rank `n` (the one knot entry the text calls), `defeq_spine` and `quick_defeq` at
 rank `n`, `env_find` (`envFindC`) and `str_of_list_expand` (`strExpK`, a stack use within the slack) off the cycle, and
-`unfold_whnf_c` (`uwhC` at rank `n`, `nu` bytes of stack).
+`unfold_whnf_c` (`uwlC` over `UW` at rank `n`, `nu` bytes of stack; called without a limit).
 `knot` is `whnf_core`'s contract alone, so a caller holding `whnf_core` at rank `n` fits. -/
 structure Callees (nu n : Nat) : Prop where
   knot : (whnfCoreC V K n).Meets 0 (Kraken.Labels.label! "whnf_core")
   spine : (spineC V K n).Meets 0 (Kraken.Labels.label! "defeq_spine")
   quick : (quickC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq")
   find : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")
-  uwc : (ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.uwhC V K n nu).Meets 0 (Kraken.Labels.label! "unfold_whnf_c")
+  uwl : (uwlC V K UW n nu).Meets 0 (Kraken.Labels.label! "unfold_whnf_c")
   sox : ∃ nx, nx + 112 ≤ cStackSlack ∧
     (ConLecheX86.F2.Prove.F7.strExpK V nx).Meets 0 (Kraken.Labels.label! "str_of_list_expand")
 
@@ -737,7 +748,7 @@ def Com (n : Nat) (y : KArgs V HHD) (t s : MachineData) : Prop :=
 
 /-- The model's run at the entry's ghost. -/
 abbrev Mdl (n : Nat) (y : KArgs V HHD) : Except Stop (DeltaStepH × RState) :=
-  lazyDeltaStepFHF2 y.e (K y.fe n y.e) y.fe y.a.d y.a.a y.a.b y.σ
+  lazyDeltaStepUHF2 y.e (K y.fe n y.e) y.fe (UW y.e (K y.fe n y.e) y.fe) y.a.d y.a.a y.a.b y.σ
 
 /-- A state reached after the dispatch: the image stands for it, it grew from the entry's, the fuel did not rise. -/
 def Later (y : KArgs V HHD) (σc : RState) (xc : KImg V) (φc : Nat) : Prop :=
@@ -747,27 +758,56 @@ def Later (y : KArgs V HHD) (σc : RState) (xc : KImg V) (φc : Nat) : Prop :=
 def HeadIs (fe : EnvV) (σ : RState) (h : Handle) (u : Bool) (hint : ReducibilityHint) (hd : Handle) : Prop :=
   Red.appFnS σ.store h = some hd ∧ LiveE σ.store hd ∧ unfoldableHeadH fe h σ = .ok (u, σ) ∧
     headHintH fe h σ = .ok (hint, σ) ∧ hht hint < 2 ^ 64
-/-- The text's slots of one side (`i` = 0 for `a`: head at 0, u 16, rank 24, height 32; `i` = 1 for `b`: 8, 40,
-48, 56), as far as they are read: the head and `u` always; the rank when `u` holds; the height when `u` holds and the
-hint is regular (rank 1). -/
-def SlotsOf (sl : List (BitVec 64)) (i : Nat) (u : Bool) (hint : ReducibilityHint) (hd : Handle) : Prop :=
-  sl.getD i 0#64 = BitVec.ofNat 64 hd ∧ sl.getD (2 + 3 * i) 0#64 = BitVec.ofNat 64 u.toNat ∧
-    (u = true → sl.getD (3 + 3 * i) 0#64 = BitVec.ofNat 64 (hrank hint)) ∧
-    (u = true → hrank hint = 1 → sl.getD (4 + 3 * i) 0#64 = BitVec.ofNat 64 (hht hint))
-/-- `env_find`'s found answer in `rax` and `rdx`: for a view whose environment is the image of prefix records and
-overlay (`KView.withEnv`), the CREC of `c` there (`CRecAt`). -/
-def FoundAt (env : V.Env) (c : CInfoH) (rax rdx : BitVec 64) : Prop :=
-  ∃ e : ConLecheX86.Prove.Env.EnvImg, HEq e env ∧ ConLecheX86.Prove.Env.CRecAt e c rax rdx
+/-- The hint byte of a definition's record (`0` opaque, `1` abbrev, `2` regular). -/
+def hcode : ReducibilityHint → Nat
+  | .opaque => 0
+  | .abbrev => 1
+  | .regular _ => 2
 
-theorem FoundAt.of {W : KView} {e : ConLecheX86.Prove.Env.EnvImg} {c : CInfoH} {rax rdx : BitVec 64}
-    (h : ConLecheX86.Prove.Env.CRecAt e c rax rdx) : FoundAt (ConLecheX86.F2.Prove.F7.KView.withEnv W) e c rax rdx :=
-  ⟨e, HEq.rfl, h⟩
+omit [XHost] in
+theorem hcode_le (h : ReducibilityHint) : hcode h ≤ 2 := by cases h <;> simp [hcode]
 
-theorem FoundAt.get {W : KView} {e : ConLecheX86.Prove.Env.EnvImg} {c : CInfoH} {rax rdx : BitVec 64}
-    (h : FoundAt (ConLecheX86.F2.Prove.F7.KView.withEnv W) e c rax rdx) : ConLecheX86.Prove.Env.CRecAt e c rax rdx := by
-  obtain ⟨e', he, h'⟩ := h
+omit [XHost] in
+/-- A hint byte and the rank of the hint. -/
+theorem hcode_rank (h : ReducibilityHint) : (hcode h = 0 ∧ hrank h = 0) ∨
+    (hcode h = 1 ∧ hrank h = 2) ∨ (hcode h = 2 ∧ hrank h = 1) := by
+  cases h <;> simp [hcode, hrank]
+
+def HtAt (e : ConLecheX86.Prove.Env.EnvImg) (w : BitVec 64) (h : Nat) : Prop :=
+  (∃ o, o + 4 ≤ e.ews.length ∧ w = BitVec.ofNat 64 o ∧ (e.ews.getD (o + 3) 0#64).toNat = h) ∨
+    (∃ o, o + 4 ≤ e.rws.length ∧ e.eb + w * 8#64 = e.rb + BitVec.ofNat 64 (8 * o) ∧ (e.rws.getD (o + 3) 0#64).toNat = h)
+
+def RecAt (e : ConLecheX86.Prove.Env.EnvImg) (w : BitVec 64) (P : List (BitVec 64) → Nat → Prop) : Prop :=
+  (∃ o, o + 4 ≤ e.ews.length ∧ w = BitVec.ofNat 64 o ∧ P e.ews o) ∨
+    (∃ o, o + 4 ≤ e.rws.length ∧ e.eb + w * 8#64 = e.rb + BitVec.ofNat 64 (8 * o) ∧ P e.rws o)
+
+/-- `w` is the place of a record whose value word names the node `val`. -/
+def ValPlace (env : V.Env) (w : BitVec 64) (val : Handle) : Prop :=
+  ∃ e : ConLecheX86.Prove.Env.EnvImg, HEq e env ∧ RecAt e w (fun ws o => ConLecheX86.Prove.Store.fld (ws.getD (o + 2) 0#64) 32 32 = val)
+
+omit [XHost] in
+theorem ValPlace.get {W : KView} [XHost] {e : ConLecheX86.Prove.Env.EnvImg} {w : BitVec 64} {val : Handle}
+    (hp : ValPlace (ConLecheX86.F2.Prove.F7.KView.withEnv W) e w val) :
+    RecAt e w (fun ws o => ConLecheX86.Prove.Store.fld (ws.getD (o + 2) 0#64) 32 32 = val) := by
+  obtain ⟨e', he, h'⟩ := hp
   obtain rfl := eq_of_heq he
   exact h'
+
+/-- `HtAt` for a view whose environment is the image of the prefix records and the overlay. -/
+def PlaceAt (env : V.Env) (w : BitVec 64) (h : Nat) : Prop :=
+  ∃ e : ConLecheX86.Prove.Env.EnvImg, HEq e env ∧ HtAt e w h
+
+omit [XHost] in
+theorem PlaceAt.get {W : KView} [XHost] {e : ConLecheX86.Prove.Env.EnvImg} {w : BitVec 64} {h : Nat}
+    (hp : PlaceAt (ConLecheX86.F2.Prove.F7.KView.withEnv W) e w h) : HtAt e w h := by
+  obtain ⟨e', he, h'⟩ := hp
+  obtain rfl := eq_of_heq he
+  exact h'
+
+def SlotsOf (env : V.Env) (sl : List (BitVec 64)) (i : Nat) (u : Bool) (hint : ReducibilityHint) (hd : Handle) : Prop :=
+  sl.getD i 0#64 = BitVec.ofNat 64 hd ∧ sl.getD (2 + 3 * i) 0#64 = BitVec.ofNat 64 u.toNat ∧
+    (u = true → BitVec.setWidth 32 (sl.getD (3 + 3 * i) 0#64) = BitVec.ofNat 32 (2 + 256 * hcode hint)) ∧
+    (u = true → hcode hint = 2 → PlaceAt V env (sl.getD (4 + 3 * i) 0#64) (hht hint))
 
 inductive Cut (V : KView) where
   | entry
@@ -803,11 +843,11 @@ def cuts (n : Nat) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .entry => "lazy_delta_step"
     | .ha .. => "lazy_delta_step__ha"
     | .haDone .. => "lazy_delta_step__ha_done"
-    | .efA .. => "lazy_delta_step__ef_a_k"
+    | .efA .. => "lazy_delta_step__ef_a0"
     | .hbS .. => "lazy_delta_step__hb_start"
     | .hb .. => "lazy_delta_step__hb"
     | .hbDone .. => "lazy_delta_step__hb_done"
-    | .efB .. => "lazy_delta_step__ef_b_k"
+    | .efB .. => "lazy_delta_step__ef_b0"
     | .disp .. => "lazy_delta_step__dispatch"
     | .unfA .. => "lazy_delta_step__unfold_a"
     | .unfB .. => "lazy_delta_step__unfold_b"
@@ -816,7 +856,7 @@ def cuts (n : Nat) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .out .. => "lazy_delta_step__out"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        (stepC V K n).args y s ∧ (stepC V K n).acc y s ∧ Kraken.X64.Stack.EntryAligned s
+        (stepUC V K UW n).args y s ∧ (stepUC V K UW n).acc y s ∧ Kraken.X64.Stack.EntryAligned s
     | .ha sl cur => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧ s.regs.rax.toBitVec.toNat = cur ∧
         Red.appFnS y.σ.store y.a.a = Red.appFnS y.σ.store cur ∧ LiveE y.σ.store cur ∧
@@ -825,59 +865,55 @@ def cuts (n : Nat) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
         s.regs.rbp.toBitVec.toNat = y.a.b ∧ s.regs.rax.toBitVec.toNat = cur ∧
         Red.appFnS y.σ.store y.a.a = some cur ∧ LiveE y.σ.store cur ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x
-    | .efA sl cur nm us c φc => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
-        s.regs.rbp.toBitVec.toNat = y.a.b ∧ sl.getD 0 0#64 = BitVec.ofNat 64 cur ∧ sl.getD 2 0#64 = 0#64 ∧
-        Red.appFnS y.σ.store y.a.a = some cur ∧ LiveE y.σ.store cur ∧ y.σ.store.viewE? cur = some (.const nm us) ∧
-        y.fe.findV y.σ.store nm = some c ∧
-        FoundAt V y.x.env c s.regs.rax.toBitVec s.regs.rdx.toBitVec ∧ φc ≤ y.φ ∧
+    | .efA sl cur nm us _ φc => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
+        s.regs.rbp.toBitVec.toNat = y.a.b ∧ s.regs.rdi.toBitVec.toNat = nm ∧ sl.getD 0 0#64 = BitVec.ofNat 64 cur ∧ sl.getD 2 0#64 = 0#64 ∧
+        Red.appFnS y.σ.store y.a.a = some cur ∧ LiveE y.σ.store cur ∧ y.σ.store.viewE? cur = some (.const nm us) ∧ φc = y.φ ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x
     | .hbS sl ua hintA hA φc => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧
-        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
+        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf V y.x.env sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x
     | .hb sl ua hintA hA φc cur => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧ s.regs.rax.toBitVec.toNat = cur ∧
         Red.appFnS y.σ.store y.a.b = Red.appFnS y.σ.store cur ∧ LiveE y.σ.store cur ∧
-        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
+        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf V y.x.env sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x ∧ ∃ f x, y.σ.store.viewE? cur = some (.app f x)
     | .hbDone sl ua hintA hA φc cur => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧ s.regs.rax.toBitVec.toNat = cur ∧
         Red.appFnS y.σ.store y.a.b = some cur ∧ LiveE y.σ.store cur ∧
-        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
+        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf V y.x.env sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x
-    | .efB sl ua hintA hA φc cur nm us c => fun s => Com V n y t s ∧ sl.length = 8 ∧
-        s.regs.rbx.toBitVec.toNat = y.a.a ∧ s.regs.rbp.toBitVec.toNat = y.a.b ∧
+    | .efB sl ua hintA hA φc cur nm us _ => fun s => Com V n y t s ∧ sl.length = 8 ∧
+        s.regs.rbx.toBitVec.toNat = y.a.a ∧ s.regs.rbp.toBitVec.toNat = y.a.b ∧ s.regs.rdi.toBitVec.toNat = nm ∧
         sl.getD 1 0#64 = BitVec.ofNat 64 cur ∧ sl.getD 5 0#64 = 0#64 ∧
         Red.appFnS y.σ.store y.a.b = some cur ∧ LiveE y.σ.store cur ∧ y.σ.store.viewE? cur = some (.const nm us) ∧
-        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf sl 0 ua hintA hA ∧
-        y.fe.findV y.σ.store nm = some c ∧
-        FoundAt V y.x.env c s.regs.rax.toBitVec s.regs.rdx.toBitVec ∧ φc ≤ y.φ ∧
+        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf V y.x.env sl 0 ua hintA hA ∧ φc ≤ y.φ ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x
     | .disp sl ua hintA hA ub hintB hB φc => fun s => Com V n y t s ∧ sl.length = 8 ∧
         s.regs.rbx.toBitVec.toNat = y.a.a ∧ s.regs.rbp.toBitVec.toNat = y.a.b ∧
-        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf sl 0 ua hintA hA ∧
-        HeadIs y.fe y.σ y.a.b ub hintB hB ∧ SlotsOf sl 1 ub hintB hB ∧ φc ≤ y.φ ∧
+        HeadIs y.fe y.σ y.a.a ua hintA hA ∧ SlotsOf V y.x.env sl 0 ua hintA hA ∧
+        HeadIs y.fe y.σ y.a.b ub hintB hB ∧ SlotsOf V y.x.env sl 1 ub hintB hB ∧ φc ≤ y.φ ∧
         KRep V y.fe y.x y.σ ∧ KAcc V y.S y.B y.x
     | .unfA sl σc xc φc => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧
-        Mdl V K n y = contU (K y.fe n y.e) y.fe y.a.d y.a.a y.a.b σc ∧ Later V y σc xc φc ∧
+        Mdl V K UW n y = contU (K y.fe n y.e) (UW y.e (K y.fe n y.e) y.fe) y.a.d y.a.a y.a.b σc ∧ Later V y σc xc φc ∧
         unfoldableHeadH y.fe y.a.a σc = .ok (true, σc)
     | .unfB sl σc xc φc => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧
-        Mdl V K n y = contV (K y.fe n y.e) y.fe y.a.d y.a.a y.a.b σc ∧ Later V y σc xc φc ∧
+        Mdl V K UW n y = contV (K y.fe n y.e) (UW y.e (K y.fe n y.e) y.fe) y.a.d y.a.a y.a.b σc ∧ Later V y σc xc φc ∧
         unfoldableHeadH y.fe y.a.b σc = .ok (true, σc)
     | .same sl σc xc φc => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = y.a.a ∧
         s.regs.rbp.toBitVec.toNat = y.a.b ∧
-        Mdl V K n y = contS (K y.fe n y.e) y.fe y.a.d y.a.a y.a.b σc ∧ Later V y σc xc φc ∧
+        Mdl V K UW n y = contS (K y.fe n y.e) (UW y.e (K y.fe n y.e) y.fe) y.a.d y.a.a y.a.b σc ∧ Later V y σc xc φc ∧
         unfoldableHeadH y.fe y.a.a σc = .ok (true, σc) ∧ unfoldableHeadH y.fe y.a.b σc = .ok (true, σc)
     | .quick sl σc xc φc p q => fun s => Com V n y t s ∧ sl.length = 8 ∧ s.regs.rbx.toBitVec.toNat = p ∧
         s.regs.rbp.toBitVec.toNat = q ∧ LiveE σc.store p ∧ LiveE σc.store q ∧
-        Mdl V K n y = deltaQuickHF2 (K y.fe n y.e) y.a.d p q σc ∧ Later V y σc xc φc
+        Mdl V K UW n y = deltaQuickHF2 (K y.fe n y.e) y.a.d p q σc ∧ Later V y σc xc φc
     | .out sl σc xc φc v => fun s => Com V n y t s ∧ sl.length = 8 ∧
-        Mdl V K n y = .ok (v, σc) ∧ resStep v σc s ∧ Later V y σc xc φc
+        Mdl V K UW n y = .ok (v, σc) ∧ resStep v σc s ∧ Later V y σc xc φc
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((stepC V K n).pre y t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((stepUC V K UW n).pre y t.noMem ∗ R))
     | .ha sl _ => fun _ => SepProp.Satisfies (CutMem V y R ra t sl y.x y.φ)
     | .haDone sl _ => fun _ => SepProp.Satisfies (CutMem V y R ra t sl y.x y.φ)
     | .efA sl _ _ _ _ φc => fun _ => SepProp.Satisfies (CutMem V y R ra t sl y.x φc)
@@ -1054,6 +1090,27 @@ theorem resOHs_ne {v : Option Handle} {σ : RState} {s : MachineData}
     rw [this] at h0; simp at h0
   · exact ⟨w, rfl, h.1, h.2⟩
 
+/-! ## The unfolding's answer -/
+
+/-- The unfolding's answer that `testq %rax, %rax` finds zero is no answer. -/
+theorem uwOut_zero {o : Option (H × Nat)} {σ : RState} {img : StoreImg2} (hok : StoreImgOK2 σ.store img) {s : MachineData} (h : resUW o σ s)
+    (hz : s.regs.rax.toBitVec = 0#64) : o = none := by
+  cases o with
+  | none => rfl
+  | some p => exact absurd (resOHs_zero hok (v := some p.1) h hz) (by simp)
+
+/-- The unfolding's answer that `testq %rax, %rax` finds nonzero is a live handle, with a number. -/
+theorem uwOut_ne {o : Option (H × Nat)} {σ : RState} {s : MachineData} (h : resUW o σ s) (hnz : (s.regs.rax.toBitVec == 0#64) = false) :
+    ∃ h' j, o = some (h', j) ∧ s.regs.rax.toBitVec.toNat = h' ∧ LiveE σ.store h' := by
+  cases o with
+  | none =>
+    obtain ⟨_, h', -⟩ := resOHs_ne (v := none) (σ := σ) h hnz
+    cases h'
+  | some p =>
+    obtain ⟨q, h', hr, hl⟩ := resOHs_ne (v := some p.1) h hnz
+    cases h'
+    exact ⟨p.1, p.2, rfl, hr, hl⟩
+
 theorem list8 {sl : List (BitVec 64)} (h : sl.length = 8) :
     ∃ v0 v1 v2 v3 v4 v5 v6 v7, sl = [v0, v1, v2, v3, v4, v5, v6, v7] := by
   match sl, h with
@@ -1110,8 +1167,6 @@ theorem sch_run {σ : RState} (hwf : σ.store.WF) {a b hA hB n₁ n₂ us₁ us�
   rw [hha] at h1; rw [hhb] at h2
   exact (ConLecheX86.Prove.F7.RM.bind_ok (headView_run h1.symm hcA)).trans
     ((ConLecheX86.Prove.F7.RM.bind_ok (headView_run h2.symm hcB)).trans rfl)
-
-theorem hrank_le (h : ReducibilityHint) : hrank h ≤ 2 := by cases h <;> simp [hrank]
 
 theorem ult_ofNat {x y : Nat} (hx : x < 2 ^ 64) (hy : y < 2 ^ 64) :
     (BitVec.ofNat 64 x).ult (BitVec.ofNat 64 y) = decide (x < y) := by
@@ -1229,17 +1284,16 @@ theorem byte8 (w : BitVec 64) : BitVec.setWidth 8 w = BitVec.ofNat 8 (fld w 0 8)
   omega
 
 /-- The slots of a side whose `u` slot is 0. -/
-theorem slots_false {sl : List (BitVec 64)} {i : Nat} {hint : ReducibilityHint} {hd : Handle}
+theorem slots_false {V : KView} {env : V.Env} {sl : List (BitVec 64)} {i : Nat} {hint : ReducibilityHint} {hd : Handle}
     (h0 : sl.getD i 0#64 = BitVec.ofNat 64 hd) (h2 : sl.getD (2 + 3 * i) 0#64 = 0#64) :
-    SlotsOf sl i false hint hd :=
+    SlotsOf V env sl i false hint hd :=
   ⟨h0, h2, fun h => absurd h (by decide), fun h => absurd h (by decide)⟩
 
-/-- The slots of a side whose `u` slot is 1: the rank, and the height of a regular hint. -/
-theorem slots_true {sl : List (BitVec 64)} {i : Nat} {hint : ReducibilityHint} {hd : Handle}
+theorem slots_true {V : KView} {env : V.Env} {sl : List (BitVec 64)} {i : Nat} {hint : ReducibilityHint} {hd : Handle}
     (h0 : sl.getD i 0#64 = BitVec.ofNat 64 hd) (h2 : sl.getD (2 + 3 * i) 0#64 = 1#64)
-    (h3 : sl.getD (3 + 3 * i) 0#64 = BitVec.ofNat 64 (hrank hint))
-    (h4 : hrank hint = 1 → sl.getD (4 + 3 * i) 0#64 = BitVec.ofNat 64 (hht hint)) :
-    SlotsOf sl i true hint hd :=
+    (h3 : BitVec.setWidth 32 (sl.getD (3 + 3 * i) 0#64) = BitVec.ofNat 32 (2 + 256 * hcode hint))
+    (h4 : hcode hint = 2 → PlaceAt V env (sl.getD (4 + 3 * i) 0#64) (hht hint)) :
+    SlotsOf V env sl i true hint hd :=
   ⟨h0, h2, fun _ => h3, fun _ => h4⟩
 
 /-- Two different application nodes: `quick_defeq`'s answer is `none`, the state kept (the text's skip). -/

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F5.ReadC2
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F5.HLB
 
 open X86WP

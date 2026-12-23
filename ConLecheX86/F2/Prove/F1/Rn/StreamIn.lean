@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F1.RenumLines
 import ConLecheX86.F2.Compose.Supply.StreamWF2
 import ConLecheX86.F2.Prove.F10.FrMainPureC16
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum
 open ConLecheX86.Link.Renum
 open ConLecheX86.Prove.F1 (bytesU)

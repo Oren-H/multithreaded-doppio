@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.PinsC16.Op
 import ConLecheX86.F2.Prove.PinsC16.DumpEntry
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open ConLecheX86.Prove.Pins
@@ -9,7 +11,7 @@ namespace ConLecheX86.F2.Prove.PinsC16.OpText
 
 set_option maxRecDepth 8192 in
 /-- The blocks of `pn_dump` are the text of `pn_dump.s`. -/
-theorem dump_code_eq_text : ConLecheX86.Prove.PinsC16.Dump.code = ConLecheX86.Text.Version9.fn.pn_dump := by rfl
+theorem dump_code_eq_text : ConLecheX86.Prove.PinsC16.Dump.code = ConLecheX86.Text.Version14.fn.pn_dump := by rfl
 
 variable [XHost]
 
@@ -23,7 +25,7 @@ theorem pn_dump_meets {k dL dS dA dI dO : Nat}
     (hsarr : ConLecheX86.Prove.PinsC16.SArr.pnSArrC.Meets dA (Kraken.Labels.label! "pn_sarr"))
     (hint : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets dI (Kraken.Labels.label! "st_intern_str"))
     (hop : ConLecheX86.F2.Prove.PinsC16.pnOpC.Meets dO (Kraken.Labels.label! "pn_op"))
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pn_dump k) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pn_dump k) :
     ConLecheX86.F2.Prove.PinsC16.pnDumpC.Meets (48 + max dL (max dS (max dA (max dI dO))))
       (Kraken.Labels.label! "pn_dump") :=
   ConLecheX86.F2.Prove.PinsC16.DumpEntry.pn_dump_meets_code (dump_code_eq_text ▸ hk) hlit hstr hsarr hint hop

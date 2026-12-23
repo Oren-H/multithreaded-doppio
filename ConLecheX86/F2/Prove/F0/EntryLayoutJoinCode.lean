@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F0.LayoutSpec
 import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.Isa.Bits
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -350,6 +352,10 @@ entry_layout__im0:
     movq %rax, 3592(%r14)
     subq $32, %rax
     movq %rax, 3600(%r14)
+    shrq $6, %rax
+    movq %rax, 3624(%r14)
+    leaq 1(%rax,%rax), %rax
+    movq %rax, 3616(%r14)
     movabsq $9663676416, %r9
     addq %r10, %r9
     movq %r9, 904(%r14)
@@ -574,7 +580,7 @@ entry_layout__small:
     decq %rax
     bsrq %rax, %rax
     incq %rax
-    movl $30, %ecx
+    movl $29, %ecx
     cmpq %rcx, %rax
     cmovaq %rcx, %rax
     movl %eax, %ecx
@@ -878,6 +884,10 @@ entry_layout__im1:
     movq %rax, 3592(%r14)
     subq $32, %rax
     movq %rax, 3600(%r14)
+    shrq $6, %rax
+    movq %rax, 3624(%r14)
+    leaq 1(%rax,%rax), %rax
+    movq %rax, 3616(%r14)
     movabsq $536870912, %rax
     addq %r10, %rax
     movq %rax, 904(%r14)
@@ -917,7 +927,7 @@ entry_layout__im1:
     movabsq $20971520, %rax
     addq %r10, %rax
     movq %rax, 1448(%r14)
-    movabsq $2147483648, %rax
+    movabsq $6442450944, %rax
     addq %r10, %rax
     movq %rax, 712(%r14)
     movq %rax, 672(%r14)
@@ -1000,7 +1010,7 @@ entry_layout__im1:
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $2147483648, %rax
+    movabsq $2701131776, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax
@@ -1015,7 +1025,7 @@ def code : Program := bF ++ bS
 
 set_option maxRecDepth 100000 in
 /-- The block is the reader's reading of the text's `entry_layout.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.entry_layout := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.entry_layout := by rfl
 
 /-! ## The chunks of the full path -/
 
@@ -1388,7 +1398,7 @@ def cJ : Program := ⸨prog|
     movq %rsi, 640(%r14)
     movq %rdi, 648(%r14)⸩
 
-/-- The two tables' masks from the INST mask (the label and 7 instructions). -/
+/-- The two tables' masks from the INST mask, and the numbers of their places less 1 (the label and 11 instructions). -/
 def cH : Program := ⸨prog|
 entry_layout__im0:
     movq 640(%r14), %rax
@@ -1397,7 +1407,11 @@ entry_layout__im0:
     subq $32, %rax
     movq %rax, 3592(%r14)
     subq $32, %rax
-    movq %rax, 3600(%r14)⸩
+    movq %rax, 3600(%r14)
+    shrq $6, %rax
+    movq %rax, 3624(%r14)
+    leaq 1(%rax,%rax), %rax
+    movq %rax, 3616(%r14)⸩
 
 /-- RULET's, LEQV's and INST's bases, the second table's base and the level memo's base (17 instructions). -/
 def cZ0 : Program := ⸨prog|
@@ -1649,7 +1663,7 @@ def sA : Program := ⸨prog|
     decq %rax
     bsrq %rax, %rax
     incq %rax
-    movl $30, %ecx
+    movl $29, %ecx
     cmpq %rcx, %rax
     cmovaq %rcx, %rax
     movl %eax, %ecx
@@ -1976,7 +1990,7 @@ def sJ : Program := ⸨prog|
     movq %rsi, 640(%r14)
     movq %rdi, 648(%r14)⸩
 
-/-- The two tables' masks from the INST mask (the label and 7 instructions). -/
+/-- The two tables' masks from the INST mask, and the numbers of their places less 1 (the label and 11 instructions). -/
 def sH : Program := ⸨prog|
 entry_layout__im1:
     movq 640(%r14), %rax
@@ -1985,7 +1999,11 @@ entry_layout__im1:
     subq $32, %rax
     movq %rax, 3592(%r14)
     subq $32, %rax
-    movq %rax, 3600(%r14)⸩
+    movq %rax, 3600(%r14)
+    shrq $6, %rax
+    movq %rax, 3624(%r14)
+    leaq 1(%rax,%rax), %rax
+    movq %rax, 3616(%r14)⸩
 
 /-- RULET's, LEQV's and INST's bases, the second table's base and the level memo's base (17 instructions). -/
 def sZ0 : Program := ⸨prog|
@@ -2034,7 +2052,7 @@ def sZ1 : Program := ⸨prog|
     movabsq $20971520, %rax
     addq %r10, %rax
     movq %rax, 1448(%r14)
-    movabsq $2147483648, %rax
+    movabsq $6442450944, %rax
     addq %r10, %rax
     movq %rax, 712(%r14)
     movq %rax, 672(%r14)
@@ -2123,7 +2141,7 @@ def sZ3 : Program := ⸨prog|
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $2147483648, %rax
+    movabsq $2701131776, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax

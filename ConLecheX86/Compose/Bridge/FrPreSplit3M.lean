@@ -15,6 +15,8 @@ import ConLecheX86.Prove.F9.FrPreLCellsM
 import ConLecheX86.Compose.Bridge.FrPreIdsM
 import ConLecheX86.Prove.F9.FrPreWords
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (at' nb hotLimit)

@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Pins.Tabs
 import ConLecheX86.M6.PinsFused
 import ConLecheX86.M6.InlineMk
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Pins

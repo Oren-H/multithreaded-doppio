@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.M3c.Whnf
 import ConLecheX86.M3b.Ops
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLeche
 
 namespace ConLecheX86.Prove.F7.Whnf

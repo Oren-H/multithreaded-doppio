@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Prove.F5c.ILPXArms2
 import ConLecheX86.Hand.Prove.F5c.GxEntry2
 import ConLecheX86.Hand.Prove.F5c.GxConst2
@@ -11,6 +11,8 @@ import ConLecheX86.Hand.Prove.F5c.ILPXFP2
 import ConLecheX86.Hand.Prove.F5c.ILPXConst2
 import ConLecheX86.Hand.Prove.F5c.ILPXSort2
 import ConLecheX86.Hand.Prove.F5c.GxOut2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -50,5 +52,10 @@ theorem arms {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
 theorem ilpGX_meets_code {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (cal : Callees V dm) : (ilpGXC V).Meets 0 (Kraken.Labels.label! "inst_lparams_gx") :=
   ilpGX_meets_of (arms hk) cal
+
+/-- **The same, on the text of `inst_lparams_x`** (the function holds `inst_lparams_gx`). -/
+theorem inst_lparams_gx_meets {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams_x k)
+    (cal : Callees V dm) : (ilpGXC V).Meets 0 (Kraken.Labels.label! "inst_lparams_gx") :=
+  ilpGX_meets_code (ConLecheX86.Hand.Prove.F5c.ILPXCode2.code_eq_text ▸ hk) cal
 
 end ConLecheX86.Hand.Prove.F5c.ILPX

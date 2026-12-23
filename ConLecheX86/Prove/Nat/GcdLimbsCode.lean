@@ -2,6 +2,8 @@ import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.Node1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.Nat.GcdLimbs

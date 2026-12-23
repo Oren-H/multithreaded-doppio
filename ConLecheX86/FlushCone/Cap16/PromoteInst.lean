@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Store.StoreTables
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStage
 import ConLecheX86.Compose.Bridge.DeclLiveT
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc EnvGeom EnvRep)

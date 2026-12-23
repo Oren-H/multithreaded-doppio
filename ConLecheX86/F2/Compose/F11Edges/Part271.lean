@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof
@@ -110,6 +110,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Compose.Bridge.KeptWholeView
 import ConLecheX86.F2.Compose.Bridge.LbvViewOf
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

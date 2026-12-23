@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.KeepsFlagsTier
 import ConLecheX86.Prove.F11.KnotKeepBodies
 import ConLecheX86.Prove.F11.KnotKeepM3a
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.KeepsFlagsTier

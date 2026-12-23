@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreModel
 import ConLecheX86.Prove.F7.UnfoldDefM
 import ConLecheX86.Prove.F7.WhnfCoreModel
 
+open Kraken.X64
+
 open ConLeche
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link
 
@@ -15,40 +17,7 @@ variable {fe : EnvV} {k : KnotH} {d : Nat}
 
 /-! ## The three none answers (as `ud_notconst`, `ud_nodefn`, `ud_lps`) -/
 
-theorem uwc_nodefn {e hd n us : Handle} {σ : RState} (h1 : Red.appFnS σ.store e = some hd)
-    (h2 : σ.store.viewE? hd = some (.const n us)) (hf : ∀ cv a b, fe.findV σ.store n ≠ some (.defnInfo cv a b)) :
-    unfoldWhnfCHF2 k fe d e σ = .ok (none, σ) := by
-  unfold unfoldWhnfCHF2
-  rw [ConLecheX86.Link.RM.bind_ok]
-  refine ⟨hd, σ, appFn_ok h1, ?_⟩
-  rw [ConLecheX86.Link.RM.bind_ok]
-  refine ⟨_, σ, viewE_ok.mpr ⟨h2, rfl⟩, ?_⟩
-  cases hc : fe.findV σ.store n with
-  | none => rm_simp [findC, hc]
-  | some c =>
-    cases c with
-    | defnInfo cv a b => exact absurd hc (hf cv a b)
-    | _ => rm_simp [findC, hc]
-
 /-! ## The some answers: the tests passed, `v`, the arguments, the term, the tail call -/
-
-/-- The common path of the three some answers: the term `fusedTermHF2 v args`, then the cheap weak-head step. -/
-theorem uwc_some {e hd n us v a r : Handle} {cv : CValH} {x : Handle} {b : ReducibilityHint} {args : List Handle}
-    {σ σ1 σ2 σ3 : RState}
-    (h1 : Red.appFnS σ.store e = some hd) (h2 : σ.store.viewE? hd = some (.const n us))
-    (hf : fe.findV σ.store n = some (.defnInfo cv x b)) (hl : σ.store.lsLen? us = some cv.lps.length)
-    (hv : constValAtFH fe (constValMissHF2 fe) hd σ = .ok (v, σ1))
-    (ha : Red.appArgsAccS σ1.store e [] = some args) (ht : fusedTermHF2 v args σ1 = .ok (a, σ2))
-    (hr : k.whnfCore true d a σ2 = .ok (r, σ3)) :
-    unfoldWhnfCHF2 k fe d e σ = .ok (some r, σ3) := by
-  unfold unfoldWhnfCHF2
-  rw [ConLecheX86.Link.RM.bind_ok]
-  refine ⟨hd, σ, appFn_ok h1, ?_⟩
-  rw [ConLecheX86.Link.RM.bind_ok]
-  refine ⟨_, σ, viewE_ok.mpr ⟨h2, rfl⟩, ?_⟩
-  have hv' : constValHF2 fe hd σ = .ok (v, σ1) := hv
-  have ha' := appArgs_ok (σ := σ1) ha
-  rm_simp [findC, hf, lsLen, hl, hv', ha', ht, hr]
 
 /-! ## `fusedTermHF2`, one equation per case -/
 
@@ -98,55 +67,62 @@ theorem uwp_end {t e1 : Handle} {args : List Handle} {i : Nat} {σ σ1 : RState}
   rw [ConLecheX86.F2.Prove.F7.WhnfCore.peel_end (by simpa using hi), ConLecheX86.Prove.F7.WhnfCore.bind_ok hI]
   rfl
 
-theorem uwp_take {t e1 : Handle} {args : List Handle} {i : Nat} {σ σ1 : RState} (hi : i ≤ args.length)
-    (h : Red.instRevRangeF2 t (args.take i).toArray 0 i 0 σ = .ok (e1, σ1)) :
-    Red.instRevRangeF2 t args.toArray 0 i 0 σ = .ok (e1, σ1) := by
-  rw [← ConLecheX86.F2.Prove.F7.WhnfCore.instRevRange_take hi]
-  exact h
-
 /-! ## The three some exits -/
 
-/-- No arguments (`k = 0`): the tail jump `whnf_core(v, 1, d)`. -/
-theorem uwc_k0 {e hd n us v r : Handle} {cv : CValH} {x : Handle} {b : ReducibilityHint} {σ σ1 σ2 : RState}
-    (h1 : Red.appFnS σ.store e = some hd) (h2 : σ.store.viewE? hd = some (.const n us))
-    (hf : fe.findV σ.store n = some (.defnInfo cv x b)) (hl : σ.store.lsLen? us = some cv.lps.length)
-    (hv : constValAtFH fe (constValMissHF2 fe) hd σ = .ok (v, σ1))
-    (ha : Red.appArgsAccS σ1.store e [] = some []) (hr : k.whnfCore true d v σ1 = .ok (r, σ2)) :
-    unfoldWhnfCHF2 k fe d e σ = .ok (some r, σ2) :=
-  uwc_some h1 h2 hf hl hv ha (fusedTermHF2_nil v σ1) hr
+/-! ## The fused unfolding of `whnf`'s loop (`unfoldFusedHF2`): one equation per exit -/
 
-/-- `uwc_k0` with the count the text reads (`spine_len`'s `k = 0`, through `args_zero`). -/
-theorem uwc_k0n {e hd n us v r : Handle} {cv : CValH} {x : Handle} {b : ReducibilityHint} {σ σ1 σ2 : RState}
-    (h1 : Red.appFnS σ.store e = some hd) (h2 : σ.store.viewE? hd = some (.const n us))
-    (hf : fe.findV σ.store n = some (.defnInfo cv x b)) (hl : σ.store.lsLen? us = some cv.lps.length)
-    (hv : constValAtFH fe (constValMissHF2 fe) hd σ = .ok (v, σ1))
-    (hn : Red.numArgsS σ1.store e 0 = some 0) (hr : k.whnfCore true d v σ1 = .ok (r, σ2)) :
-    unfoldWhnfCHF2 k fe d e σ = .ok (some r, σ2) :=
-  uwc_k0 h1 h2 hf hl hv (args_zero hn) hr
+theorem uf_notconst {e hd : Handle} {v : NodeE} {σ : RState} (h1 : Red.appFnS σ.store e = some hd)
+    (h2 : σ.store.viewE? hd = some v) (hc : ∀ n us, v ≠ .const n us) :
+    unfoldFusedHF2 fe e σ = .ok (none, σ) := by
+  unfold unfoldFusedHF2
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨hd, σ, appFn_ok h1, ?_⟩
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨v, σ, viewE_ok.mpr ⟨h2, rfl⟩, ?_⟩
+  cases v with
+  | const n us => exact absurd rfl (hc n us)
+  | _ => rm_simp [id]
 
-/-- Arguments, `v` not a lambda: `a₂ := mk_app_n(v, A, 0, k)`, the tail jump `whnf_core(a₂, 1, d)`. -/
-theorem uwc_nonlam {e hd n us v a2 r : Handle} {cv : CValH} {x : Handle} {b : ReducibilityHint}
-    {args : List Handle} {w : NodeE} {σ σ1 σ2 σ3 : RState}
-    (h1 : Red.appFnS σ.store e = some hd) (h2 : σ.store.viewE? hd = some (.const n us))
-    (hf : fe.findV σ.store n = some (.defnInfo cv x b)) (hl : σ.store.lsLen? us = some cv.lps.length)
-    (hv : constValAtFH fe (constValMissHF2 fe) hd σ = .ok (v, σ1))
-    (ha : Red.appArgsAccS σ1.store e [] = some args) (hne : args ≠ [])
-    (hw : σ1.store.viewE? v = some w) (hnl : ∀ ty b, w ≠ .lam ty b)
-    (hm : Red.mkAppNF2 v args σ1 = .ok (a2, σ2)) (hr : k.whnfCore true d a2 σ2 = .ok (r, σ3)) :
-    unfoldWhnfCHF2 k fe d e σ = .ok (some r, σ3) :=
-  uwc_some h1 h2 hf hl hv ha ((fusedTermHF2_nonlam hne hw hnl).trans hm) hr
+theorem uf_nodefn {e hd n us : Handle} {σ : RState} (h1 : Red.appFnS σ.store e = some hd)
+    (h2 : σ.store.viewE? hd = some (.const n us)) (hf : ∀ cv a b, fe.findV σ.store n ≠ some (.defnInfo cv a b)) :
+    unfoldFusedHF2 fe e σ = .ok (none, σ) := by
+  unfold unfoldFusedHF2
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨hd, σ, appFn_ok h1, ?_⟩
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨_, σ, viewE_ok.mpr ⟨h2, rfl⟩, ?_⟩
+  cases hc : fe.findV σ.store n with
+  | none => rm_simp [findC, hc]
+  | some c =>
+    cases c with
+    | defnInfo cv a b => exact absurd hc (hf cv a b)
+    | _ => rm_simp [findC, hc]
 
-/-- Arguments, `v` a lambda with body `bd`: the peel of `bd` against the arguments from 1 (its answer `e'`:
-`uwp_step`, `uwp_stop`, `uwp_end`), the tail jump `whnf_core(e', 1, d)`. -/
-theorem uwc_lam {e hd n us v ty bd e' r : Handle} {cv : CValH} {x : Handle} {b : ReducibilityHint}
-    {args : List Handle} {σ σ1 σ2 σ3 : RState}
+theorem uf_lps {e hd n us : Handle} {cv : CValH} {a : Handle} {b : ReducibilityHint} {m : Nat} {σ : RState}
+    (h1 : Red.appFnS σ.store e = some hd) (h2 : σ.store.viewE? hd = some (.const n us))
+    (hf : fe.findV σ.store n = some (.defnInfo cv a b)) (hl : σ.store.lsLen? us = some m) (hm : m ≠ cv.lps.length) :
+    unfoldFusedHF2 fe e σ = .ok (none, σ) := by
+  unfold unfoldFusedHF2
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨hd, σ, appFn_ok h1, ?_⟩
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨_, σ, viewE_ok.mpr ⟨h2, rfl⟩, ?_⟩
+  rm_simp [findC, hf, lsLen, hl, hm]
+
+theorem uf_some {e hd n us v a : Handle} {cv : CValH} {x : Handle} {b : ReducibilityHint} {args : List Handle}
+    {σ σ1 σ2 : RState}
     (h1 : Red.appFnS σ.store e = some hd) (h2 : σ.store.viewE? hd = some (.const n us))
     (hf : fe.findV σ.store n = some (.defnInfo cv x b)) (hl : σ.store.lsLen? us = some cv.lps.length)
     (hv : constValAtFH fe (constValMissHF2 fe) hd σ = .ok (v, σ1))
-    (ha : Red.appArgsAccS σ1.store e [] = some args) (hne : args ≠ [])
-    (hw : σ1.store.viewE? v = some (.lam ty bd))
-    (hp : betaPeelHF2 bd 0 args.toArray 1 σ1 = .ok (.cont e', σ2)) (hr : k.whnfCore true d e' σ2 = .ok (r, σ3)) :
-    unfoldWhnfCHF2 k fe d e σ = .ok (some r, σ3) :=
-  uwc_some h1 h2 hf hl hv ha (fusedTermHF2_lam hne hw hp) hr
+    (ha : Red.appArgsAccS σ1.store e [] = some args) (ht : fusedTermHF2 v args σ1 = .ok (a, σ2)) :
+    unfoldFusedHF2 fe e σ = .ok (some a, σ2) := by
+  unfold unfoldFusedHF2
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨hd, σ, appFn_ok h1, ?_⟩
+  rw [ConLecheX86.Link.RM.bind_ok]
+  refine ⟨_, σ, viewE_ok.mpr ⟨h2, rfl⟩, ?_⟩
+  have hv' : constValHF2 fe hd σ = .ok (v, σ1) := hv
+  have ha' := appArgs_ok (σ := σ1) ha
+  rm_simp [findC, hf, lsLen, hl, hv', ha', ht]
 
 end ConLecheX86.F2.Prove.F7.UnfoldWhnf

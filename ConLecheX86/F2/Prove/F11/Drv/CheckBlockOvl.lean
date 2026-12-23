@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Drv.CheckBlockOvl
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2

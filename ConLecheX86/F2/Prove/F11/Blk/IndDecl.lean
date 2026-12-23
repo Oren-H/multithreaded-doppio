@@ -147,6 +147,8 @@ import ConLecheX86.Hand.F2.Prove.F11.Blk.IndDeclModelR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind

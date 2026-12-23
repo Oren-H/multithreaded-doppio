@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.F5c.ILPXConst2
 import ConLecheX86.Hand.Lx.Image
 import ConLecheX86.Hand.Lx.ModelG
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

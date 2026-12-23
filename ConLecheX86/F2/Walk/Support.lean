@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.SketchC
 import ConLecheX86.F2.Walk.Text
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Check.V2 (InBlock)

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.Blk.RbCsFlat
 open_if_ns ConLecheX86.Prove.F11.Blk.RbCsFlat ConLecheX86.Prove.F11.Blk ConLecheX86.Prove.F11 ConLecheX86.Prove
 

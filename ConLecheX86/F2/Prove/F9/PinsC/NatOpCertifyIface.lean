@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.NatOpGuardIface
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.PinsC.NatOpCertifyIface
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins
 open ConLecheX86.Prove.Store (Tables2)
 open ConLecheX86.Prove.F9.PinsC (NOGArgs)

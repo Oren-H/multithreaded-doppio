@@ -4,6 +4,8 @@ import ConLecheX86.M3b.ProjGuard
 import ConLecheX86.M3k.LBV
 import ConLecheX86.Prove.F5.ReadC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 

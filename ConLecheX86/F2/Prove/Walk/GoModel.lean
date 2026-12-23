@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Walk
@@ -47,49 +49,77 @@ theorem go_app_run {st st1 st2 st3 : Store} {h f a f' a' r : Handle} {d : Nat}
   try rw [Store.internC2_fixed rfl]
   simp only [hm]
 
-theorem go_lam_run {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
-    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hd1 : d + 1 < satLbr)
+theorem go_lam_runE {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
+    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hdl : d < satLbr)
     (h1 : instRevEnterF2 memoNever args n k ty d { st := st } = some (ty', { st := st1 }))
     (h2 : instRevEnterF2 memoNever args n k b (d + 1) { st := st1 } = some (b', { st := st2 }))
     (hm : st2.mkLam2 ty' b' = some (r, st3)) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st3 }) := by
   rw [instRevGoF2]
-  simp only [hv, dif_pos ht, dif_pos hb, if_pos hd1, withMemo, memoNever, Bool.false_eq_true, if_false, h1, h2]
+  simp only [hv, dif_pos ht, dif_pos hb, if_pos hdl, withMemo, memoNever, Bool.false_eq_true, if_false, h1, h2]
   simp only [Store.mkLam2] at hm
   simp only [Store.internE2] at hm
   simp only [WS.internF2, Store.internEC2, Store.internE2]
   try rw [Store.internC2_fixed rfl]
   simp only [hm]
 
-theorem go_forallE_run {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
-    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hd1 : d + 1 < satLbr)
+/-- The same where the body's depth is below the saturation. -/
+theorem go_lam_run {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
+    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hd1 : d + 1 < satLbr)
+    (h1 : instRevEnterF2 memoNever args n k ty d { st := st } = some (ty', { st := st1 }))
+    (h2 : instRevEnterF2 memoNever args n k b (d + 1) { st := st1 } = some (b', { st := st2 }))
+    (hm : st2.mkLam2 ty' b' = some (r, st3)) :
+    instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st3 }) :=
+  go_lam_runE hv ht hb (by omega) h1 h2 hm
+
+theorem go_forallE_runE {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
+    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hdl : d < satLbr)
     (h1 : instRevEnterF2 memoNever args n k ty d { st := st } = some (ty', { st := st1 }))
     (h2 : instRevEnterF2 memoNever args n k b (d + 1) { st := st1 } = some (b', { st := st2 }))
     (hm : st2.mkForallE2 ty' b' = some (r, st3)) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st3 }) := by
   rw [instRevGoF2]
-  simp only [hv, dif_pos ht, dif_pos hb, if_pos hd1, withMemo, memoNever, Bool.false_eq_true, if_false, h1, h2]
+  simp only [hv, dif_pos ht, dif_pos hb, if_pos hdl, withMemo, memoNever, Bool.false_eq_true, if_false, h1, h2]
   simp only [Store.mkForallE2] at hm
   simp only [Store.internE2] at hm
   simp only [WS.internF2, Store.internEC2, Store.internE2]
   try rw [Store.internC2_fixed rfl]
   simp only [hm]
 
-theorem go_letE_run {st st1 st2 st3 st4 : Store} {h ty x b ty' x' b' r : Handle} {d : Nat}
-    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hd1 : d + 1 < satLbr)
+/-- The same where the body's depth is below the saturation. -/
+theorem go_forallE_run {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
+    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hd1 : d + 1 < satLbr)
+    (h1 : instRevEnterF2 memoNever args n k ty d { st := st } = some (ty', { st := st1 }))
+    (h2 : instRevEnterF2 memoNever args n k b (d + 1) { st := st1 } = some (b', { st := st2 }))
+    (hm : st2.mkForallE2 ty' b' = some (r, st3)) :
+    instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st3 }) :=
+  go_forallE_runE hv ht hb (by omega) h1 h2 hm
+
+theorem go_letE_runE {st st1 st2 st3 st4 : Store} {h ty x b ty' x' b' r : Handle} {d : Nat}
+    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hdl : d < satLbr)
     (h1 : instRevEnterF2 memoNever args n k ty d { st := st } = some (ty', { st := st1 }))
     (h2 : instRevEnterF2 memoNever args n k x d { st := st1 } = some (x', { st := st2 }))
     (h3 : instRevEnterF2 memoNever args n k b (d + 1) { st := st2 } = some (b', { st := st3 }))
     (hm : st3.mkLetE2 ty' x' b' = some (r, st4)) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st4 }) := by
   rw [instRevGoF2]
-  simp only [hv, dif_pos ht, dif_pos hx, dif_pos hb, if_pos hd1, withMemo, memoNever, Bool.false_eq_true,
+  simp only [hv, dif_pos ht, dif_pos hx, dif_pos hb, if_pos hdl, withMemo, memoNever, Bool.false_eq_true,
     if_false, h1, h2, h3]
   simp only [Store.mkLetE2] at hm
   simp only [Store.internE2] at hm
   simp only [WS.internF2, Store.internEC2, Store.internE2]
   try rw [Store.internC2_fixed rfl]
   simp only [hm]
+
+/-- The same where the body's depth is below the saturation. -/
+theorem go_letE_run {st st1 st2 st3 st4 : Store} {h ty x b ty' x' b' r : Handle} {d : Nat}
+    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hd1 : d + 1 < satLbr)
+    (h1 : instRevEnterF2 memoNever args n k ty d { st := st } = some (ty', { st := st1 }))
+    (h2 : instRevEnterF2 memoNever args n k x d { st := st1 } = some (x', { st := st2 }))
+    (h3 : instRevEnterF2 memoNever args n k b (d + 1) { st := st2 } = some (b', { st := st3 }))
+    (hm : st3.mkLetE2 ty' x' b' = some (r, st4)) :
+    instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st4 }) :=
+  go_letE_runE hv ht hx hb (by omega) h1 h2 h3 hm
 
 theorem go_proj_run {st st1 st2 : Store} {h sn e e' r : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.proj sn i e)) (he : e < h)
@@ -104,12 +134,19 @@ theorem go_proj_run {st st1 st2 : Store} {h sn e e' r : Handle} {i d : Nat}
   try rw [Store.internC2_fixed rfl]
   simp only [hm]
 
+/-- A bound variable below the depth (met only at the saturated depth, where the range field does not tell): itself. -/
+theorem go_bvar_below {st : Store} {h : Handle} {i d : Nat} (hv : st.viewE? h = some (.bvar i)) (hdi : i < d) :
+    instRevGoF2 memoNever args n k h d { st := st } = some (h, { st := st }) := by
+  rw [instRevGoF2]
+  simp only [hv, if_pos hdi]
+
 /-- A bound variable at or above the live prefix: lowered by `k` (`st_mk_bvar(i - k)`). -/
 theorem go_bvar_lower {st st' : Store} {h r : Handle} {i d : Nat}
-    (hv : st.viewE? h = some (.bvar i)) (hj : ¬ i - d < k) (hm : st.mkBVar2 (i - k) = some (r, st')) :
+    (hv : st.viewE? h = some (.bvar i)) (hj : ¬ i - d < k) (hm : st.mkBVar2 (i - k) = some (r, st'))
+    (hdi : d ≤ i := by omega) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st' }) := by
   rw [instRevGoF2]
-  simp only [hv, dif_neg hj]
+  simp only [hv, if_neg (Nat.not_lt.mpr hdi), dif_neg hj]
   simp only [Store.mkBVar2] at hm
   simp only [Store.internE2] at hm
   simp only [WS.internF2, Store.internEC2, Store.internE2]
@@ -119,13 +156,14 @@ theorem go_bvar_lower {st st' : Store} {h r : Handle} {i d : Nat}
 /-- A bound variable in the live prefix whose argument is put in as it is (`j = 0`, or cut at `d`). -/
 theorem go_bvar_arg {st : Store} {h w : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.bvar i)) (hj : i - d < k) (hkn : k ≤ n) (hn : n ≤ args.size)
-    (hw : args[n - 1 - (i - d)]? = some w) (hc : i - d = 0 ∨ lbrCut st w d = true) :
+    (hw : args[n - 1 - (i - d)]? = some w) (hc : i - d = 0 ∨ lbrCut st w d = true)
+    (hdi : d ≤ i := by omega) :
     instRevGoF2 memoNever args n k h d { st := st } = some (w, { st := st }) := by
   have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
   have hw' : args[n - 1 - (i - d)]'(by omega) = w := by
     rw [Array.getElem?_eq_getElem (by omega)] at hw; exact Option.some.inj hw
   rw [instRevGoF2]
-  simp only [hv, dif_pos hj, dif_pos hlt, hw']
+  simp only [hv, if_neg (Nat.not_lt.mpr hdi), dif_pos hj, dif_pos hlt, hw']
   rcases hc with h0 | hc
   · simp [h0]
   · simp [hc]
@@ -134,13 +172,14 @@ theorem go_bvar_arg {st : Store} {h w : Handle} {i d : Nat}
 theorem go_bvar_reent {st st' : Store} {h w r : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.bvar i)) (hj : i - d < k) (hkn : k ≤ n) (hn : n ≤ args.size)
     (hw : args[n - 1 - (i - d)]? = some w) (h0 : i - d ≠ 0) (hc : lbrCut st w d = false)
-    (hr : instRevGoF2 memoNever args n (i - d) w d { st := st } = some (r, { st := st' })) :
+    (hr : instRevGoF2 memoNever args n (i - d) w d { st := st } = some (r, { st := st' }))
+    (hdi : d ≤ i := by omega) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st' }) := by
   have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
   have hw' : args[n - 1 - (i - d)]'(by omega) = w := by
     rw [Array.getElem?_eq_getElem (by omega)] at hw; exact Option.some.inj hw
   rw [instRevGoF2]
-  simp only [hv, dif_pos hj, dif_pos hlt, hw']
+  simp only [hv, if_neg (Nat.not_lt.mpr hdi), dif_pos hj, dif_pos hlt, hw']
   have hb : (decide (i - d = 0) || lbrCut st w d) = false := by simp [h0, hc]
   rw [if_neg (by rw [hb]; decide)]
   have e1 : ({ ({ st := st } : WS) with memo := {} } : WS) = { st := st } := rfl
@@ -186,19 +225,27 @@ theorem handle_lt32 {st : Store} (hwf : st.WF) {h : Handle} {E : Expr} (hd : st.
   obtain ⟨ent, hent⟩ := nodes_of_decodeE hd
   exact Nat.lt_of_lt_of_le (lt_top_of_nodes hwf hent) (Nat.le_trans hwf.top_le hwf.cap_le)
 
-theorem run_spec {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {h : Handle} {d : Nat} {st st' : Store}
-    {E : Expr} {r : Handle} (hdl : d < satLbr) (hcut : lbrCut st h d = false) (hwf : st.WF)
-    (ha : ArgsDec st args As) (hd : st.decodeE h = some E)
+theorem run_specE {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {h : Handle} {d : Nat} {st st' : Store}
+    {E : Expr} {r : Handle} (hwf : st.WF) (ha : ArgsDec st args As) (hd : st.decodeE h = some E)
     (hrun : instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st' })) :
     st'.WF ∧ Ext st st' ∧ ArgsDec st' args As ∧
       st'.decodeE r = some (E.instantiateList (vsOf As n k) d) := by
-  obtain ⟨hi, hx, hr⟩ := instRevGo_specF2 hn k hkn h d { st := st } E r { st := st' } hdl hcut
+  obtain ⟨hi, hx, hr⟩ := instRevGo_specF2 hn k hkn h d { st := st } E r { st := st' }
     ⟨hwf, ha, MemoOK.empty _ _⟩ hd hrun
   exact ⟨hi.wf, hx.ext, hi.args, hr⟩
 
-/-- The same for `enter` (a cut child is its own answer). -/
-theorem enter_spec' {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {c : Handle} {d : Nat}
-    {st st' : Store} {E : Expr} {r : Handle} (hdl : d < satLbr) (hwf : st.WF) (ha : ArgsDec st args As)
+/-- The same at a node past the cutoff, below the saturation. -/
+theorem run_spec {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {h : Handle} {d : Nat} {st st' : Store}
+    {E : Expr} {r : Handle} (_ : d < satLbr) (_ : lbrCut st h d = false) (hwf : st.WF)
+    (ha : ArgsDec st args As) (hd : st.decodeE h = some E)
+    (hrun : instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st' })) :
+    st'.WF ∧ Ext st st' ∧ ArgsDec st' args As ∧
+      st'.decodeE r = some (E.instantiateList (vsOf As n k) d) :=
+  run_specE hn hkn hwf ha hd hrun
+
+/-- The same for `enter` (a cut child is its own answer), at every depth. -/
+theorem enter_specE {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {c : Handle} {d : Nat}
+    {st st' : Store} {E : Expr} {r : Handle} (hwf : st.WF) (ha : ArgsDec st args As)
     (hd : st.decodeE c = some E)
     (hrun : instRevEnterF2 memoNever args n k c d { st := st } = some (r, { st := st' })) :
     st'.WF ∧ Ext st st' ∧ ArgsDec st' args As ∧ ∃ E', st'.decodeE r = some E' := by
@@ -208,7 +255,14 @@ theorem enter_spec' {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {c 
     obtain ⟨rfl, rfl, -⟩ := hrun
     exact ⟨hwf, Ext.refl _, ha, E, hd⟩
   · rw [enter_go (by simpa using hc)] at hrun
-    obtain ⟨h1, h2, h3, h4⟩ := run_spec hn hkn hdl (by simpa using hc) hwf ha hd hrun
+    obtain ⟨h1, h2, h3, h4⟩ := run_specE hn hkn hwf ha hd hrun
     exact ⟨h1, h2, h3, _, h4⟩
+
+theorem enter_spec' {As : Array Expr} (hn : n ≤ args.size) (hkn : k ≤ n) {c : Handle} {d : Nat}
+    {st st' : Store} {E : Expr} {r : Handle} (_ : d < satLbr) (hwf : st.WF) (ha : ArgsDec st args As)
+    (hd : st.decodeE c = some E)
+    (hrun : instRevEnterF2 memoNever args n k c d { st := st } = some (r, { st := st' })) :
+    st'.WF ∧ Ext st st' ∧ ArgsDec st' args As ∧ ∃ E', st'.decodeE r = some E' :=
+  enter_specE hn hkn hwf ha hd hrun
 
 end ConLecheX86.F2.Prove.Walk

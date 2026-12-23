@@ -91,7 +91,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -135,6 +134,8 @@ import ConLecheX86.Compose.Bridge.FrPreJ
 import ConLecheX86.Compose.Values.PartFrAcc
 import ConLecheX86.F2.Prove.F1.PgViewC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Model.Layout
@@ -174,7 +175,7 @@ theorem ord_length_le_cDecl {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat}
   have hdc := hxg.dcap
   omega
 
-theorem obJS (code ro : _root_.Program) (k0 k1 : Nat) : HqJ5.ObJS code ro k0 k1 := by
+theorem obJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : HqJ5.ObJS code ro k0 k1 := by
   intro T c H a x g hc hxg hpf
   obtain ⟨hel, hb, -, -, -, -, -, hg, -⟩ := hc
   rw [hxg.ob]

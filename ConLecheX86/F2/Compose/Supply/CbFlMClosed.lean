@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Supply.CbProdM
 import ConLecheX86.F2.Compose.Supply.FlagsTie
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

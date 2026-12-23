@@ -5,6 +5,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP X86WP.Heap SepProp
@@ -104,7 +106,7 @@ theorem EnvRep.of_write {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (
     exact ⟨_, Array.getElem?_eq_getElem this⟩
   refine
     { et_pos := hr.et_pos, et_le := ?_, ews_cap := ?_, rt_le := hr.rt_le, eb_geom := ?_,
-      rb_geom := hr.rb_geom, ob_geom := hr.ob_geom,
+      rb_geom := hr.rb_geom, ob_geom := hr.ob_geom, rb_eb := hr.rb_eb,
       ows_len := hr.ows_len, mws_len := hr.mws_len, rws_len := hr.rws_len, off_len := ?_,
       off_pos := hr.off_pos, off_mono := hr.off_mono, crec := ?_, word := hr.word, decl_name := hr.decl_name,
       own_decl := ?_, name := ?_, tile := ?_, own := ?_, tables := htabs, tables_in := ?_,

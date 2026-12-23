@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F5.SpineC2
@@ -20,6 +20,8 @@ import ConLecheX86.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.UnfoldCode2
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Store.Tables2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -92,7 +94,7 @@ unfold_def__ret:
 def code : Program := ConLecheX86.F2.Prove.F7.UnfoldCode.codeUD ++ ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.codeUA ++
   ConLecheX86.F2.Prove.F7.UnfoldCode.codeUWC
 /-- The text is the pinned one. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.unfold_def :=
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.unfold_def :=
   ConLecheX86.F2.Prove.F7.UnfoldCode.code_eq_text.symm
 
 /-! ## `mk_app_n` in the knot form -/
@@ -107,9 +109,6 @@ def mkAppNK (V : KView) (nd : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.Unfo
 
 variable (W : KView)
 
-/-- **What is to be proved**: at every placement of the code, for every stack need
-`nd ≤ 65536` of `st_mk_app` and every `nu ≥ 128`, `unfold_def` meets `udC (KView.withEnv W) nu` whenever its callees
-meet theirs, `st_mk_app`'s makers keep the view's tables and the view has the T9 law. -/
 def Statement : Prop :=
   ∀ {k : Nat}, XInfixAt code k → ∀ (nd nu : Nat), nd ≤ 65536 → 128 ≤ nu →
     F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len") →

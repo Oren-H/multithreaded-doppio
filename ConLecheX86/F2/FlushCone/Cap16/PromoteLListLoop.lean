@@ -31,6 +31,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteGoEntry2
 import ConLecheX86.F2.Roots.FlushCone.Cap16.PromoteLList
 import ConLecheX86.F2.Flush.PromoteStmt
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

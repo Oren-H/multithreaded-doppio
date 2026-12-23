@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.Sg.GatesModel
 import ConLecheX86.M6.BiSlots
 import ConLecheX86.M6.Pins
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Model.StrGate
 open ConLecheX86.Model.Builtin
 open ConLecheX86.Prove.F9.Pin (gH gRun gRun_some gN_wk)

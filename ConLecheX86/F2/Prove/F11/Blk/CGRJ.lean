@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Blk.CGRJ
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store

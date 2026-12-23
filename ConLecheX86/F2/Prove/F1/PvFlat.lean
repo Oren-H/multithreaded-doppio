@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PvFlat
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 
+open Kraken.X64
+
 open X86WP
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop

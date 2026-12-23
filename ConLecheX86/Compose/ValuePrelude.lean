@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Isa.DirImageQuad
 import ConLecheX86.Compose.QuadBytes
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose.Value
 
 open Kraken.X64.Parser

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockPass
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open Kraken.X64.Parser

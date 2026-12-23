@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.PartRecsM
@@ -23,6 +23,8 @@ import ConLecheX86.Hand.Compose.PlacedLpu
 import ConLecheX86.Hand.Compose.PlacedLpu2
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Mech
@@ -45,7 +47,7 @@ variable [XHost]
 
 /-- **`hT` at the map**: `ib_rec_ty_check` meets `recTyIC (tierOfM M V) nd`, with `ib_stream_pre` from
 `h_Part136` and `ib_open_pis` named. -/
-theorem ib_rec_ty_check_tierOfM {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_rec_ty_check_tierOfM {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : Views)
     (h_Part136 : ∀ (M' : LMap) (V' : Views) (nd' : Nat), 96 ≤ nd' →
       ∀ {LK : Lim2} {K' : KeptKRel LK (tierOfMR M' V').V}, KeptLbv LK (tierOfMR M' V').V K' →
@@ -78,7 +80,7 @@ theorem ib_rec_ty_check_tierOfM {ro : Program} [HostOf ConLecheX86.Text.Version9
     hOP hD ⟨by omega, by omega, by omega⟩
 
 /-- **`hR` at the map**: `ib_stream_rules_check` meets `rulesCheckIC (tierOfM M V) nd`, through `h_Part280` over `h_Part250` with `hP` from `h_Part136`. -/
-theorem ib_stream_rules_check_tierOfM {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_stream_rules_check_tierOfM {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : Views)
     (h_Part136 : ∀ (M' : LMap) (V' : Views) (nd' : Nat), 96 ≤ nd' →
       ∀ {LK : Lim2} {K' : KeptKRel LK (tierOfMR M' V').V}, KeptLbv LK (tierOfMR M' V').V K' →
@@ -115,7 +117,7 @@ theorem ib_stream_rules_check_tierOfM {ro : Program} [HostOf ConLecheX86.Text.Ve
     h_Part250 (tierOfMR M V) (fun np hnp => h_Part136 M V np hnp KL hLP hCR hUR) hI hD h_rc 128 (Nat.le_refl 128)
   exact h_Part280 (tierOfMR M V) 128 nd hA ⟨by omega, by omega⟩
 
-theorem ib_stream_recs_check32_plugM {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_stream_recs_check32_plugM {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : Views)
     (h_Part136 : ∀ (M' : LMap) (V' : Views) (nd' : Nat), 96 ≤ nd' →
       ∀ {LK : Lim2} {K' : KeptKRel LK (tierOfMR M' V').V}, KeptLbv LK (tierOfMR M' V').V K' →
@@ -163,7 +165,7 @@ theorem ib_stream_recs_check32_plugM {ro : Program} [HostOf ConLecheX86.Text.Ver
       (Nat.le_refl 192))
     nd hnd
 
-theorem ib_stream_recs_check32_closedM {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_stream_recs_check32_closedM {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : Views)
     (h_Part136 : ∀ (M' : LMap) (V' : Views) (nd' : Nat), 96 ≤ nd' →
       ∀ {LK : Lim2} {K' : KeptKRel LK (tierOfMR M' V').V}, KeptLbv LK (tierOfMR M' V').V K' →
@@ -192,15 +194,15 @@ theorem ib_stream_recs_check32_closedM {ro : Program} [HostOf ConLecheX86.Text.V
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M' L → ∀ {nd' : Nat}, 80 ≤ nd' →
       ∀ {k_op k_mf k_il k_rm k_app k_lam k_pi k_bv k_let k_pj k_ww : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_open_pis k_op →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_fvar k_mf →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_mf →
       XInfixAt ConLecheX86.Text.F2.fn.inst_list k_il →
-      XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k_rm →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k_rm →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
       XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bv →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k_pj →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_pj →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww →
       (openPisIC T nd').Meets 0 (Kraken.Labels.label! "ib_open_pis"))
     (har : (ConLecheX86.F2.Prove.F11.Leaf.absRangeK (tierOfMR M V) 16).Meets 0 (Kraken.Labels.label! "abs_range"))
@@ -234,7 +236,7 @@ theorem ib_stream_recs_check32_closedM {ro : Program} [HostOf ConLecheX86.Text.V
       h_op h_mf h_il h_rm h_app h_lam h_pi h_bv h_let h_pj h_ww)
     hW hI hD nd hnd
 
-theorem ib_stream_recs_check32_knotM {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_stream_recs_check32_knotM {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : Views)
     (h_Part136 : ∀ (M' : LMap) (V' : Views) (nd' : Nat), 96 ≤ nd' →
       ∀ {LK : Lim2} {K' : KeptKRel LK (tierOfMR M' V').V}, KeptLbv LK (tierOfMR M' V').V K' →
@@ -263,15 +265,15 @@ theorem ib_stream_recs_check32_knotM {ro : Program} [HostOf ConLecheX86.Text.Ver
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M' L → ∀ {nd' : Nat}, 80 ≤ nd' →
       ∀ {k_op k_mf k_il k_rm k_app k_lam k_pi k_bv k_let k_pj k_ww : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_open_pis k_op →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_fvar k_mf →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_mf →
       XInfixAt ConLecheX86.Text.F2.fn.inst_list k_il →
-      XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k_rm →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app k_app →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam k_lam →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi k_pi →
+      XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k_rm →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
       XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bv →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k_let →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k_pj →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_pj →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww →
       (openPisIC T nd').Meets 0 (Kraken.Labels.label! "ib_open_pis"))
     (har : (ConLecheX86.F2.Prove.F11.Leaf.absRangeK (tierOfMR M V) 16).Meets 0 (Kraken.Labels.label! "abs_range"))
@@ -295,7 +297,7 @@ theorem ib_stream_recs_check32_knotM {ro : Program} [HostOf ConLecheX86.Text.Ver
   exact ib_stream_recs_check32_closedM (ro := ro) M V h_Part136 h_PartNested h_Part280 h_Part250 h_Part185 har
     (K := ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
     (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptLbvM M V.WL)
-    (ConLecheX86.F2.Compose.Closed.OfM.all_lparams_defined_closedM (code := ConLecheX86.Text.Version9.code)
+    (ConLecheX86.F2.Compose.Closed.OfM.all_lparams_defined_closedM (code := ConLecheX86.Text.Version14.code)
       (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap ConLecheX86.Hand.Compose.PlacedLpu.inf3_lpu ConLecheX86.Hand.Compose.PlacedLpu2.inf3_lpu2
       (tierOfMR M V) M 32 (Nat.le_refl 32) V.WL (theTierM_V_wholeR M V.WL) hk_lp)
     (ConLecheX86.F2.Prove.F9.CrHrunM.consts_resolve_meets_resKM M (tierOfMR M V)

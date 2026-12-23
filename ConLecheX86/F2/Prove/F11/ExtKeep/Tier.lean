@@ -43,6 +43,8 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.Hand.Prove.F11.ResolveKeepsR
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

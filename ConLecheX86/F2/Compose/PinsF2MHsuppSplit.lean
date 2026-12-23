@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.PinsF2MAreas
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.F2.Walk.Support (Supp supp_sepConj supp_pure)

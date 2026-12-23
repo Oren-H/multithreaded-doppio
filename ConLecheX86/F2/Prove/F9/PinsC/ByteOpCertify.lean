@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.ByteOpTyp
 import ConLecheX86.F2.Prove.F9.PinsC.ByteOpSubst
 import ConLecheX86.F2.Prove.F9.PinsC.ByteOpCert
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store

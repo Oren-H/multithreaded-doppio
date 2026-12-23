@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.DgenREntryP0
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -96,8 +98,6 @@ theorem w64s_w32s (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄ᵣ* ws)
 
 variable [XHost]
 
-/-- **A counted level-parameter list in a run of words** gives its read-only u32 view (`LpsRO`), the rest of the
-run left over. -/
 theorem lpsRO_of_words (L : BitVec 64) (lps : List Handle) (lw : List (BitVec 64)) (h : LpsAt lps lw)
     (hrd : RdOK L (8 * lw.length)) : (L ↦₆₄ᵣ* lw) ⊢ LpsRO L lps ∗ anyHeap := by
   obtain ⟨hl, h0, hj⟩ := h

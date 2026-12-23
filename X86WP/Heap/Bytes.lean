@@ -57,7 +57,6 @@ end Heap
 
 /-! ## Byte lists of a kind -/
 
-/-- A byte list of cells of kind `k` (ARM's `↦ₛ` for `k = .rw`, `↦ᵣ` for `k = .ro`). -/
 def pointsToBytesK (k : BitVec 8 → HeapCell) (a : BitVec 64) : List (BitVec 8) → SepProp
   | []      => emp
   | b :: bs => ⟨fun h => h = Heap.singletonK k a b⟩ ∗ pointsToBytesK k (a + 1#64) bs

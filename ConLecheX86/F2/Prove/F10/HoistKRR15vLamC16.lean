@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 /-! `r_vprobeK`, the branch class `lam` (see HoistRR15v). -/
 
 open Kraken.X64.Parser

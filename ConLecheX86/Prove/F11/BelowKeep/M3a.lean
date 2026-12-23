@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Infer
 import ConLecheX86.Prove.F11.BelowKeep.Levels
 import ConLecheX86.M3a.WhnfCore
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot

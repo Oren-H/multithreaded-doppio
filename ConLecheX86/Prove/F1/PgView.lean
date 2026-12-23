@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F1.PsStr
 import ConLecheX86.Prove.F1.PgTables
 import ConLecheX86.Prove.Store.GenMakers
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLeche.Frontend (ExprRec)

@@ -8,6 +8,8 @@ import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import X86WP.Heap.Words
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

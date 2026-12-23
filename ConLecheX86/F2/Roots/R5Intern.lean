@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M3b.Runs
 import X86WP.Policy
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
@@ -49,13 +51,6 @@ theorem Prove.Cap16.GoLeaf.intern_keeps2 :
 
 /-! ## `F11.Replace.RfvAux.intern_found` (F11 RfvPolicy; 11 theorems alone, 67 wait) -/
 
-/-! ## `F7.M2c.RegionD.intern_decl` (7 wait) -/
-
-/-! ## `Env.InstallQuot.rc_intern_node` (4 wait), `rc_intern_lt` (3 wait) -/
-
-/-! ## `F9.PinsC.ReducePin.rpid_intern_node` (8 wait), `PinsC16.Entry.ArmLvl.intern_node` (7 wait) -/
-
-/-- Image of `F7.Infer.Body.LetIO.fvar_lt_of_mkE` (11 wait): TRUE (the node fits: found nodes fit by `WF`). -/
 theorem Prove.F7.Infer.Body.LetIO.fvar_lt_of_mkEC2 :
     ∀ {σ σ' : ConLecheX86.Model.RState} {d : Nat} {ty r : ConLecheX86.Model.Handle},
       σ.store.WF → ConLecheX86.Model.mkEF2 (ConLecheX86.Model.NodeE.fvar d ty) σ = Except.ok (r, σ') →
@@ -65,7 +60,6 @@ theorem Prove.F7.Infer.Body.LetIO.fvar_lt_of_mkEC2 :
   have hfit : (Node.e (.fvar d ty)).fits = true := internC2_fits hwf hi
   exact of_decide_eq_true (hfit : decide (d < 2 ^ 32) = true)
 
-/-- Image of `F7.Binders.mkFVar_fits` (5 wait): TRUE. -/
 theorem Prove.F7.Binders.mkFVar_fitsC2 :
     ∀ {σ σ' : ConLecheX86.Model.RState} {D dom : Nat} {fv : ConLecheX86.Model.H},
       σ.store.WF → ConLecheX86.Model.M3c.mkFVarHF2 D dom σ = Except.ok (fv, σ') → D < 2 ^ 32 := by

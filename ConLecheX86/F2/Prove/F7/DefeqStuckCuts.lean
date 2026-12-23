@@ -17,6 +17,8 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
@@ -142,7 +144,8 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
         s.regs.rcx.toBitVec.toNat = tagOf (.e vb)
     | .const va vb => fun s => DsArm V K n x t s va vb ∧ tagOf (.e va) = 4 ∧ tagOf (.e vb) ≠ 6 ∧
         s.regs.rcx.toBitVec.toNat = tagOf (.e vb)
-    | .appApp va vb => fun s => DsArm V K n x t s va vb ∧ tagOf (.e va) = 5 ∧ tagOf (.e vb) = 5
+    | .appApp va vb => fun s => DsArm V K n x t s va vb ∧ tagOf (.e va) = 5 ∧ tagOf (.e vb) = 5 ∧
+        s.regs.rdi.toBitVec.toNat = x.a.a ∧ s.regs.rsi.toBitVec.toNat = x.a.b ∧ s.regs.rdx.toBitVec.toNat = x.a.d
     | .lamA va vb => fun s => DsArm V K n x t s va vb ∧ tagOf (.e va) = 6
     | .lamB va vb => fun s => DsArm V K n x t s va vb ∧ tagOf (.e va) ≠ 6 ∧ tagOf (.e vb) = 6
     | .irrel σ xi φ => fun s => DsRegs V x t s ∧ DsState V K n x t σ xi φ ∧ StuckTail V K n x σ

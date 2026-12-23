@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DreadSpec
 import ConLecheX86.Prove.F7.OffCycle
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11.G4T.MinorSlot (u32s)

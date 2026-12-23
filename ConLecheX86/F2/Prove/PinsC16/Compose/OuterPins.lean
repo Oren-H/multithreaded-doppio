@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.Prove.PinsC16.Compose.OuterPins
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins
 open ConLecheX86.Prove.Pins hiding BlobArgs BlobRes DeclLive DumpAcc DumpArgs DumpCells DumpCellsV DumpG DumpKeep DumpOK EntArgs EntRes Env EnvAcc EnvCells EnvKeep EnvKeepB EnvOK IdRes PinTabs PinTabsAcc StoreEnvOK TabDec VarArgs VarRes dumpCells_env envOK_of_dump envOf pnBlobC pnDumpC pnEntryC pnIdnameC pnVariantC pnVariantEC pnVariantEC_meets_pnVariantC

@@ -37,6 +37,8 @@ import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -277,7 +279,8 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX86
     xnorm_at hrd
     xnorm_at hrdok
     xrun hk
-    obtain ⟨hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs24, ⟨q, hs25, hq⟩, hs26⟩ := id hfe
+    obtain ⟨hs0, hs1, hs2, hs3, hs5, hs6, hs7, hs24⟩ := id hfe
+    obtain ⟨-, -, ⟨q, hs25, hq⟩, hs26⟩ := id hfrb
     have hspn : (g.sp - 8#64).toNat = g.sp.toNat - 8 := by
       have := g.sp.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -380,7 +383,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX86
           have hrax : s1.regs.rax.toBitVec.toNat = pi := hrr1.1
           have hvs32 : x.a.vs.length < 2 ^ 32 := hbuf.2.2.1
           have hrP32 : x.a.rP < 2 ^ 32 := by
-            obtain ⟨-, -, -, -, -, -, -, hrp, -, -⟩ := hra.2.2
+            obtain ⟨-, -, -, -, -, -, -, hrp, -, -⟩ := hra.2.2.1
             rw [← hrp]; exact fld32_lt _ _
           have hxt : x.σ.store.Ext σ1.store := hext.trans hext1
           have hxt_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk)

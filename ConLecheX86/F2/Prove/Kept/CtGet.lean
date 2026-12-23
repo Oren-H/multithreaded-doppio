@@ -3,6 +3,8 @@ import Kraken.X64.Parser
 import X86WP.Heap.Store
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)

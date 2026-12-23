@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.FAEMK
 import ConLecheX86.F2.Compose.Bridge.F4ListKM
 import ConLecheX86.F2.Compose.BridgeF4ListK
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.Lvl.EquivTop
 import ConLecheX86.F2.Prove.View.Laws.LKeep
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -25,17 +27,17 @@ theorem k53_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf c
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (P_ib_replace_fvars : ConLecheX86.Text.F2.fn.ib_replace_fvars <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version9.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version9.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version9.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version9.fn.st_mk_let <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version9.fn.st_mk_proj <:+: code)
-    (P_st_mk_sort : ConLecheX86.Text.Version9.fn.st_mk_sort <:+: code)
-    (P_st_mk_const : ConLecheX86.Text.Version9.fn.st_mk_const <:+: code)
-    (P_st_mk_fvar : ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: code)
-    (P_st_mk_lzero : ConLecheX86.Text.Version9.fn.st_mk_lzero <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code)
-    (P_mk_app_n : ConLecheX86.Text.Version9.fn.mk_app_n <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code)
+    (P_st_mk_sort : ConLecheX86.Text.Version14.fn.st_mk_sort <:+: code)
+    (P_st_mk_const : ConLecheX86.Text.Version14.fn.st_mk_const <:+: code)
+    (P_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code)
+    (P_st_mk_lzero : ConLecheX86.Text.Version14.fn.st_mk_lzero <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
+    (P_mk_app_n : ConLecheX86.Text.Version14.fn.mk_app_n <:+: code)
     (P_ib_strip_pis : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: code)
     (P_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: code)
     (P_spine : ConLecheX86.Text.F2.fn.spine <:+: code)
@@ -43,15 +45,15 @@ theorem k53_closed_ecM [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf c
     (P_lps_has : ConLecheX86.Text.F2.fn.lps_has <:+: code)
     (P_ib_target_class_match : ConLecheX86.Text.F2.fn.ib_target_class_match <:+: code)
     (P_lvl_equiv_list : ConLecheX86.Text.F2.fn.lvl_equiv_list <:+: code)
-    (P_lvl_equiv : ConLecheX86.Text.Version9.fn.lvl_equiv <:+: code)
+    (P_lvl_equiv : ConLecheX86.Text.Version14.fn.lvl_equiv <:+: code)
     (P_leqv_get : ConLecheX86.Text.F2.fn.leqv_get <:+: code)
     (P_leqv_put : ConLecheX86.Text.F2.fn.leqv_put <:+: code)
     (P_lvl_simplify : ConLecheX86.Text.F2.fn.lvl_simplify <:+: code)
     (P_lvl_leq : ConLecheX86.F2.Prove.Lvl.Leq.leqText <:+: code)
-    (P_lvl_subst : ConLecheX86.Text.Version9.fn.lvl_subst_m <:+: code)
-    (P_st_mk_lsucc : ConLecheX86.Text.Version9.fn.st_mk_lsucc <:+: code)
-    (P_st_mk_lmax : ConLecheX86.Text.Version9.fn.st_mk_lmax <:+: code)
-    (P_st_mk_limax : ConLecheX86.Text.Version9.fn.st_mk_limax <:+: code)
+    (P_lvl_subst : ConLecheX86.Text.Version14.fn.lvl_subst_m <:+: code)
+    (P_st_mk_lsucc : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code)
+    (P_st_mk_lmax : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code)
+    (P_st_mk_limax : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F11.RappRStep
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk

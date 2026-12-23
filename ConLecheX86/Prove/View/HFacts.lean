@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F7.SlcLink
 import ConLecheX86.M1.LinkHC
 import ConLecheX86.M3b.Runs
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Builtin ConLecheX86.Link
 open ConLecheX86.Prove.F9.Pin (PinsOK gH)
 

@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import X86WP.Core
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F11.Drv.ReduceMembersCode

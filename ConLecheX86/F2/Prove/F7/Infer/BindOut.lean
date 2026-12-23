@@ -19,6 +19,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -35,7 +37,7 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer ConLecheX86.F2.
 open ConLecheX86.F2.Prove.F7.Infer.Body.Bind
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (P : Handle) (pw : BitVec 64)
 
 /-- `BMem` in the text's addressing: the six cells from `rbp` (`q`) down, `stk` at `q + nm * 4`. -/
 def TMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -45,14 +47,14 @@ def TMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp)
     memRegion y.lo (r.toNat - y.lo.toNat) ∗
     ((q - 48#64) ↦₆₄ BitVec.ofNat 64 (cOf nm)) ∗ ((q - 40#64) ↦₆₄ BitVec.ofNat 64 nm) ∗
     ((q - 32#64) ↦₆₄ BitVec.ofNat 64 (armTag pi)) ∗ ((q - 24#64) ↦₆₄ w24) ∗ ((q - 16#64) ↦₆₄ w16) ∗
-    memRegion (q - 8#64) 8 ∗
+    ((q - 8#64) ↦₆₄ pw) ∗
     X86WP.Heap.pointsToWords32 q fw ∗ X86WP.Heap.pointsToWords32 (q + BitVec.ofNat 64 nm * 4#64) sw ∗
     memRegion (q + BitVec.ofNat 64 (8 * nm)) (cOf nm - 48 - 8 * nm) ∗ BFrame ra t ∗ R
 
 theorem bmem_text {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : SepProp} {ra : Int64} {t : MachineData}
     {xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)} {φc : Nat} {r q : BitVec 64} {pi : Bool} {nm : Nat} {fw sw : List (BitVec 32)}
     {w24 w16 : BitVec 64} (hq : q = r + 48#64) :
-    BMem W y R ra t xc φc r q pi nm fw sw w24 w16 = TMem W y R ra t xc φc r q pi nm fw sw w24 w16 := by
+    BMem W pw y R ra t xc φc r q pi nm fw sw w24 w16 = TMem W pw y R ra t xc φc r q pi nm fw sw w24 w16 := by
   subst hq
   have e0 : r + 48#64 - 48#64 = r := by bv_omega
   have e1 : r + 48#64 - 40#64 = r + 8#64 := by bv_omega
@@ -69,7 +71,7 @@ theorem bmem_text {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R :
 end
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (P : Handle) (pw : BitVec 64)
 
 omit [XHost] in
 theorem sok_false {st : Store} {h : Handle} : SOK false st h ↔ LiveE st h := by
@@ -249,7 +251,7 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
     (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm J cur : Nat) (fvs ss : List Handle)
     (w24 w16 : BitVec 64) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t)
       (.lout σc xc φc nm J cur fvs ss w24 w16) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hbp, hlim⟩, ⟨hdf, hkept, h14, h15, h12, hent, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx,
@@ -266,7 +268,7 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   have hr40 : RdOK (s.regs.rbp.toBitVec - 40#64) 8 := RdOK.within_wr hw0 (by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cOf; omega)
   have hcur32 : cur < 2 ^ 32 := hcur.lt32 hrep.1.wf2
-  rw [bmem_text W hbp]
+  rw [bmem_text W pw hbp]
   simp only [TMem]
   xrun hk
   case ht =>
@@ -274,14 +276,14 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     have hJ0 : J = 0 := by
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq, h13] at hlt; omega
     subst hJ0
-    xcut (.done σc xc φc nm cur (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
+    xcut (.done σc xc φc nm cur false (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
     case pre =>
       refine ⟨⟨hsp, hbp, hlim⟩, ⟨hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64,
         hi32⟩, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, ?_, sok_false.1 hcur, by simp [hfwl], by simp [hssl], hn1, hnF⟩
       rw [hmod]
       rfl
     case mem =>
-      rw [bmem_text W hbp]
+      rw [bmem_text W pw hbp]
       simp only [TMem]
       xsep hm
     all_goals omega
@@ -431,9 +433,9 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
           rw [hmod]
           simp only [Bool.false_eq_true, ↓reduceIte]
           rw [take_rev_pred hJ1 hsJ]
-          exact lamsOut_step (by rw [lamDom_slow hc hfa hvf]; exact hm1) hm2
+          exact flagF_congr (lamsOut_step (by rw [lamDom_slow hc hfa hvf]; exact hm1) hm2)
         case mem =>
-          rw [bmem_text W hbp]
+          rw [bmem_text W pw hbp]
           simp only [TMem, KnotWords]
           xsep hm
         all_goals omega
@@ -533,9 +535,9 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
           rw [hmod]
           simp only [Bool.false_eq_true, ↓reduceIte]
           rw [take_rev_pred hJ1 hsJ]
-          exact lamsOut_step (by rw [lamDom_slow hc hfa hvf]; exact hm1) hm2
+          exact flagF_congr (lamsOut_step (by rw [lamDom_slow hc hfa hvf]; exact hm1) hm2)
         case mem =>
-          rw [bmem_text W hbp]
+          rw [bmem_text W pw hbp]
           simp only [TMem, KnotWords]
           xsep hm
         all_goals omega
@@ -591,9 +593,9 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
         rw [hmod]
         simp only [Bool.false_eq_true, ↓reduceIte]
         rw [take_rev_pred hJ1 hsJ]
-        exact lamsOut_step (lamDom_short hc) hm1
+        exact flagF_congr (lamsOut_step (lamDom_short hc) hm1)
       case mem =>
-        rw [bmem_text W hbp]
+        rw [bmem_text W pw hbp]
         simp only [TMem, KnotWords]
         xsep hm
       all_goals omega
@@ -696,9 +698,9 @@ theorem r_lout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
           rw [hmod]
           simp only [Bool.false_eq_true, ↓reduceIte]
           rw [take_rev_pred hJ1 hsJ]
-          exact lamsOut_step (by rw [lamDom_slow hc hfa hvf]; exact hm1) hm2
+          exact flagF_congr (lamsOut_step (by rw [lamDom_slow hc hfa hvf]; exact hm1) hm2)
         case mem =>
-          rw [bmem_text W hbp]
+          rw [bmem_text W pw hbp]
           simp only [TMem, KnotWords]
           xsep hm
         all_goals omega
@@ -712,7 +714,7 @@ theorem r_pout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
     (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm J cur : Nat) (fvs ss : List Handle)
     (w24 w16 : BitVec 64) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t)
       (.pout σc xc φc nm J cur fvs ss w24 w16) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hbp, hlim⟩, ⟨hdf, hkept, h14, h15, h12, hent, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx,
@@ -728,7 +730,7 @@ theorem r_pout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   have hr40 : RdOK (s.regs.rbp.toBitVec - 40#64) 8 := RdOK.within_wr hw0 (by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cOf; omega)
   have hcur32 : cur < 2 ^ 32 := hcur.lt32 hrep.1.wf2
-  rw [bmem_text W hbp]
+  rw [bmem_text W pw hbp]
   simp only [TMem]
   rcases Nat.eq_zero_or_pos J with hJ0 | hJ1
   · subst hJ0
@@ -771,17 +773,17 @@ theorem r_pout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       have hv1 : v1 < 2 ^ 32 := hl1.lt32 hrep1.1.wf
       simp only [KAt, KnotWords, bKCells_eq, sepConj_assoc]
       xrun hk
-      xcut (.done σ1 x1 φ1 nm v1 (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
+      xcut (.done σ1 x1 φ1 nm v1 false (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
       case pre =>
         refine ⟨⟨hsp, hbp, hlim⟩, ⟨rfl, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64,
           hi32⟩, hf, hd32, hview, hacc⟩, ⟨hrep1, hG.trans hgeo1, hX.trans hext1, by omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX hext1 hX_pk hext1_pk)⟩, zx32 hr1 hv1, ?_, hl1,
           by simp [hfwl], by simp [hssl], hn1, hnF⟩
         rw [hmod]
         subst hpi0
-        rw [if_pos (rfl : true = true), List.take_zero, List.reverse_nil, pisTail_done]
-        exact hm1
+        rw [if_pos (rfl : true = true), List.take_zero, List.reverse_nil]
+        exact flagF_of (pisTail_done.trans hm1)
       case mem =>
-        rw [bmem_text W hbp]
+        rw [bmem_text W pw hbp]
         simp only [TMem, KnotWords]
         xsep hm
       all_goals omega
@@ -844,9 +846,9 @@ theorem r_pout {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
         rw [hmod]
         subst hpi0
         rw [if_pos (rfl : true = true), if_pos (rfl : true = true), take_rev_pred hJ1 hsJ]
-        exact pisTail_step hm1
+        exact flagF_congr (pisTail_step hm1)
       case mem =>
-        rw [bmem_text W hbp]
+        rw [bmem_text W pw hbp]
         simp only [TMem, KnotWords]
         xsep hm
       all_goals omega

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Compose.Closed.PartIotaRecM
-import ConLecheX86.F2.Prove.F7.IotaRecMeets
+import ConLecheX86.F2.Prove.F7.IotaRecText
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -10,7 +12,7 @@ namespace ConLecheX86.F2.Prove.F7.StepIotaRecM
 variable [XHost]
 
 theorem iotaRecM_meets (M : LMap) (V : ConLecheX86.F2.Compose.Views) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_rec k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.iota_rec k)
     (oI : ConLecheX86.F2.Compose.IotaRecOutM M V) (n : Nat)
     (hb : ConLecheX86.F2.Prove.F7.KnotBelow
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) V.Knot (n + 1))

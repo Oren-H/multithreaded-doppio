@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.GenView
 import ConLecheX86.Prove.Env.Push
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 set_option hygiene false in

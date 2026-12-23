@@ -23,6 +23,8 @@ import ConLecheX86.Prove.PinsC16.Compose.FrPost.PinsCells
 import ConLecheX86.Prove.F1.PgViewC
 import ConLecheX86.Compose.FrPost.PinsCellsC16M
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')

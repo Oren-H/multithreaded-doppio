@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Nat.DivmodCuts
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86 ConLecheX86.Limbs
@@ -57,10 +59,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : DivArgs) (R : SepProp) (ra
       have : s.regs.rcx.toBitVec = 1#64 := BitVec.eq_of_toNat_eq (by simpa using h)
       simp [this] at hne
     xcut .cLoop
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, hrS⟩, hF, ⟨hdx, hsi, hr8, hr9, hcx, by omega, by omega⟩, hdi, by simp⟩
+    · refine ⟨⟨hsp, hsaved, hdf, hkept, hrS⟩, hF, ⟨hdx, hsi, hr8, hr9, hcx, by omega, by omega⟩, hdi, ?_, ?_⟩
+      · show s.regs.rsi.toBitVec - s.regs.rcx.toBitVec + 1#64 = BitVec.ofNat 64 x.mw
+        apply BitVec.eq_of_toNat_eq
+        rw [BitVec.toNat_add, BitVec.toNat_sub, hsn, hcn, BitVec.toNat_ofNat, BitVec.toNat_ofNat, DivArgs.mw]
+        omega
+      · show (0#64 : BitVec 64).toNat < x.mw
+        rw [DivArgs.mw]; simp
     · simp only [List.take_zero, List.drop_zero, List.nil_append]
       exact hm
-    · show 2 ^ 60 * (64 * x.a.length) + 2 ^ 57 + (2 ^ 54 - (0#64 : BitVec 64).toNat) < 2 ^ 200
+    · show 2 ^ 60 * (64 * x.a.length) + 2 ^ 58 + (2 ^ 54 - (0#64 : BitVec 64).toNat) < 2 ^ 200
       simp; omega
 
 /-- Path S's result: the quotient 0, the remainder `a`. -/

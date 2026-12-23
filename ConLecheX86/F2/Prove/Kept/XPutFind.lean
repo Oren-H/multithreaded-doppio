@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.XGetC
 import ConLecheX86.Prove.Kept.XGetL
@@ -6,6 +6,8 @@ import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -118,7 +120,7 @@ kr_x_put__fresh:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.kr_x_put := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.kr_x_put := by rfl
 
 /-! ## The probe's stop (pure) -/
 

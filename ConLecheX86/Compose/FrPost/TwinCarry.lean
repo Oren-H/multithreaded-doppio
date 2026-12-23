@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F9.ClCheckCapAcceptT
 import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F9.DeclTbl30
 
+open Kraken.X64
+
 open X86WP (XHost)
 open X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link

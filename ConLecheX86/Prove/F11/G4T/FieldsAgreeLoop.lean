@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.F9.Words32RO
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.G4T.FieldsAgree

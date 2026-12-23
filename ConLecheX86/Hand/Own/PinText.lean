@@ -2,6 +2,8 @@ import ConLecheX86.Hand.PinTie.Body
 import ConLecheX86.Hand.Own.PinBlock
 import ConLecheX86.Prove.F1.Line
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Own.PinText
 
 open ConLecheX86.Hand.Own.PinConst (pnLen)

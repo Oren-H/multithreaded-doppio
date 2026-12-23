@@ -10,6 +10,8 @@ import ConLecheX86.F2.Model2.RepairC2Back
 import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86 ConLecheX86.Model ConLecheX86.Prove.Store
 

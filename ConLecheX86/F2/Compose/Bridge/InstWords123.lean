@@ -48,6 +48,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.Store.GenKeep
 import ConLecheX86.F2.Flush.Below.Grow2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Env.Block
 open ConLecheX86.Prove.View
 

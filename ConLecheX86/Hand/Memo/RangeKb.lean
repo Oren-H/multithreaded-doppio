@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Memo.RangeT2Helpers
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -14,7 +16,7 @@ variable [XHost]
 set_option maxHeartbeats 4000000 in
 /-- The region `kb`. -/
 theorem r_kb : r_kb_stmt := by
-  intro V G dm dd k hk x R ra t
+  intro V G dm dd k lows hk x R ra t
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩, hk4, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -34,8 +36,9 @@ theorem r_kb : r_kb_stmt := by
   rw [← hsiv]
   xrun hk
   ·
-    xcut .base
-    · exact ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩
+    have hk13 := km1_gt (c := 11) (d := s.regs.rdx.toBitVec) (by decide) (by rw [← hr8]; assumption)
+    xcut .kl
+    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩, by omega, hr8⟩
     · simp only [MemF, Cells, ← words32_eq]
       rw [← hsiv]
       xsep hm

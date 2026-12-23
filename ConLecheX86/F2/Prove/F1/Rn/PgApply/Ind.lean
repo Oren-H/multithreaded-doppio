@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F1.TwinMakersC
 import ConLecheX86.F2.Prove.F1.TwinMakersB
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgR10C16B
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
@@ -105,7 +107,7 @@ theorem r_aind {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     xrun hk
     xcut (.ret ⟨x.q.img, x.q.vi, x.q.ids, wiAfter_r10 (xwi x) IW LW RW OW d'⟩ { x.p with decls := x.p.decls.push dh })
     · have KP := LKeepCB.refl (xwi x)
-      refine ⟨⟨hsp, hal, h14, h15, rfl, hkept, hsaved, hrL, hstk, hdc⟩, ?_, ?_, ?_, Grow2.refl _, ⟨⟨KP.1.1, hcap.trans KP.1.2.1, hbcap.trans KP.1.2.2⟩, hdb.trans KP.2.1, hbb.trans KP.2.2.1, KP.2.2.2⟩, ConLecheX86.Prove.Twin.IdKeep.refl' _⟩
+      refine ⟨⟨hsp, hal, h14, h15, rfl, hkept, hsaved, hrL, hstk, hdc⟩, ?_, ?_, ?_, Grow2.refl _, ⟨⟨KP.1.1, hcap.trans KP.1.2.1, hbcap.trans KP.1.2.2.1, KP.1.2.2.2⟩, hdb.trans KP.2.1, hbb.trans KP.2.2.1, KP.2.2.2⟩, ConLecheX86.Prove.Twin.IdKeep.refl' _⟩
       · exact step_decl hpl' hdh hroom
       · refine ⟨⟨hio.st, hio.nm, hio.lv, hio.ex, hio.cap, hio.nmDec, hio.lvDec, hio.exDec⟩, hok.2.1, ?_,
           lok_after_r10 hlok rfl rfl hIWl' hLWl' hRWl' hOWl' hbb hbcap hdb hcap⟩

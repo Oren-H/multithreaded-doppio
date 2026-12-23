@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.WcR5Aux
 import ConLecheX86.Prove.F7.WcR4Aux
 import ConLecheX86.Hand.Prove.Env.FindInline
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -17,7 +19,7 @@ open ConLecheX86.Prove.F7.WhnfCore.R5Aux hiding mar_spec ls_word findV_name crec
   nl_acc_run nl_some_run nl_none_run com_next NT acc_tail acc_exit
 open ConLecheX86.F2.Prove.F7.WhnfCore.R5Aux
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 set_option maxHeartbeats 8000000 in
 /-- The non-λ spine: `spine_len` of `v`, `env_find`, the one ι test, `mk_app_n`, buffer B, `spine_fill`, `iota_rec`. -/

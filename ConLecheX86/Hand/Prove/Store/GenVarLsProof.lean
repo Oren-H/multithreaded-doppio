@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Prove.Store.GenVarLs
 import ConLecheX86.Hand.Prove.Store.GenVarLsCode
 import ConLecheX86.F2.Prove.Store.GenVarProof2
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.HotLemmas2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -35,11 +37,7 @@ theorem freshW_off0 {v : Node} (hv : genVar v = true) (ho : genOff v = 0) : fres
   · rfl
   · rfl
 
-theorem HotOK.unpad {k : Node → Option (BitVec 64)} {st : Store} {t : HotImg} {v : Node}
-    (ht : HotOK k (st.padTop2 v) t) : HotOK k st t :=
-  ⟨ht.lg_pos, ht.lg_le, ht.len, ht.count, ht.limit, ht.limit_lt, ht.sound, ht.complete⟩
-
-theorem GenOK.unpad {st : Store} {g : GenImg} {v : Node} (hg : GenOK (st.padTop2 v) g) : GenOK st g :=
+theorem GenOKx.unpad {st : Store} {g : GenImg} {v : Node} (hg : GenOKx (st.padTop2 v) g) : GenOKx st g :=
   ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
     hg.nowrap⟩
 
@@ -52,8 +50,11 @@ abbrev unpadImg (img : StoreImg2) (t0 : Nat) : StoreImg2 := { img with top := t0
 
 theorem StoreImgOK2.unpad {st : Store} {img : StoreImg2} {v : Node} (hok : StoreImgOK2 (st.padTop2 v) img)
     (hwf : st.WF2) : StoreImgOK2 st (unpadImg img st.top) :=
-  ⟨hwf, ⟨hok.arena.len, hok.arena.unit0, hok.arena.unit1, hok.arena.node, hok.arena.fvr⟩, rfl, hok.limit, HotOK.unpad hok.tapp,
-    HotOK.unpad hok.tlam, HotOK.unpad hok.tpi⟩
+  ⟨hwf, ⟨hok.arena.len, hok.arena.unit0, hok.arena.unit1, hok.arena.node, hok.arena.fvr⟩, rfl, hok.limit, hok.tapp.congr (fun _ => rfl),
+    hok.tlam.congr (fun _ => rfl), hok.tpi.congr (fun _ => rfl), ⟨fun y w hy hs hlt => hok.behind.three y w hy hs
+      (Nat.lt_of_lt_of_le hlt (top_le_place st.top v)), fun y w hy hs hlt => (hok.behind.lets y w hy hs
+      (Nat.lt_of_lt_of_le hlt (top_le_place st.top v))).imp id (fun h => ⟨h.1, fun ho hl => h.2 ho
+        (Nat.lt_of_lt_of_le hl (top_le_place st.top v))⟩)⟩⟩
 
 /-- `Grow2` from an image read at a lower top. -/
 theorem Grow2.unpad {img img' : StoreImg2} {t0 : Nat} (h : Grow2 img img') (ht : t0 ≤ img.top) :
@@ -74,7 +75,7 @@ inductive Cut | entry | hash (j : Nat) | probe (d : Nat) | cmp (d j : Nat)
 
 /-- The facts of the ghost values alone. -/
 def ArgsOK (x : ConLecheX86.F2.Prove.Store.GenFix.Args) : Prop :=
-  StoreImgOK2 (x.st.padTop2 x.v) x.img ∧ GenOK (x.st.padTop2 x.v) x.g ∧
+  StoreImgOK2 (x.st.padTop2 x.v) x.img ∧ GenOKx (x.st.padTop2 x.v) x.g ∧
     PayloadOK2 (x.st.padTop2 x.v) x.img.us ∧ (x.st.padTop2 x.v).KidsOK x.v ∧
     genVar x.v = true ∧ x.v.fits = true ∧ x.img.top + x.v.units ≤ x.img.limit ∧ x.img.top % 2 = 0 ∧
     ConLecheX86.F2.Prove.Store.GenVar.CandOK (x.st.padTop2 x.v) x.img.us x.img.top x.v ∧ genOff x.v = 0 ∧ x.st.WF2 ∧
@@ -257,7 +258,7 @@ theorem var_ret {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {R : SepProp} {ra :
     (img' : StoreImg2) (g' : GenImg)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : x.st.intern2 x.v = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ GenOK st' g' ∧
+    (hres : x.st.intern2 x.v = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ GenOKx st' g' ∧
       PayloadOK2 st' img'.us ∧ Grow2 (unpadImg x.img x.st.top) img' ∧ g'.base = x.g.base ∧ g'.lg = x.g.lg ∧
       (∀ w ∈ freshW x.v, Fresh02 (unpadImg x.img x.st.top) img' st.regs.rax.toBitVec.toNat w) ∧
       Pad02 (unpadImg x.img x.st.top) img' x.img.top)
@@ -359,7 +360,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store
         assumption
       rw [hr11, hT] at htne
       have hnot : (x.st.padTop2 x.v).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-        GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inl (fld8_neU htne)))
+        GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inl (fld8_neU htne)))
       have hd1 := hnext hs hnot
       xcut (.probe (d + 1))
       · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
@@ -401,7 +402,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store
       simpa using hcnt
     have hz' : x.g.slot (slotAt x d) = 0#64 := by rw [← hi]; exact hz
     have hin := GenVar.var_inGen hvar
-    have habs := hg.absent hwf hin hz' (fun e he => (hprev e he).2)
+    have habs := hg.absent hwf hin (notLet_of_var hvar) hz' (fun e he => (hprev e he).2)
     obtain ⟨st', hint, hok', hg', hp'⟩ := StoreImgOK2.miss_var hok hg hp hvar hkids hfit hcand hev habs hroom'
       (BitVec.ofNat 32 (hash32 x.v)) hd hz' (fun e he => (hprev e he).1) hlim
     rw [← ht] at hg'
@@ -443,7 +444,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store
     have hl := GenVar.low_neV hlne
     rw [hi] at hl
     have hnot : (x.st.padTop2 x.v).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inl hl)
+      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inl hl)
     have hd1 := hnext hs hnot
     xcut (.probe (d + 1))
     · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
@@ -564,7 +565,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.G
     have hne := hbr.out
     rw [hiA, hiB] at hne
     have hnot : (x.st.padTop2 x.v).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j, hjk, by
+      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j, hjk, by
         intro he; rw [he] at hne; simp at hne⟩))
     clear hne hbr
     have hd1 := hnext hs hnot
@@ -632,7 +633,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.G
         rw [this]; exact heq.symm
     clear heq hbr
     have hbv := GenVar.varBounds_of_kids hok.wf hkids
-    have hv := GenOK.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit hbv hwl hs hlow htag hall
+    have hv := GenOKx.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit hbv hwl hs hlow htag hall
     xend
     have hrax' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r11.toBitVec)).toNat = x.g.hdl (slotAt x d) := by
       rw [GenVar.rax32V (by omega), hr11]
@@ -642,7 +643,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.G
       have := hwf0.top_le; have := hwf0.cap_le; omega
     refine var_ret x.st (unpadImg x.img x.st.top) x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
       ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ⟨?_, StoreImgOK2.unpad hok hwf0, GenOK.unpad hg, PayloadOK2.unpad hp, Grow2.refl _, rfl, rfl, ?_,
+      ⟨?_, StoreImgOK2.unpad hok hwf0, GenOKx.unpad hg, PayloadOK2.unpad hp, Grow2.refl _, rfl, rfl, ?_,
         fun hlt => hpad0 hlt⟩ ?_
     · rw [intern2_hit hwf0.toWF hv0, hrax']
     · rw [freshW_off0 hvar hoff]; intro w hw; cases hw
@@ -668,7 +669,7 @@ theorem st_gen_var_ls_meets_code {k : Nat} (hk : XInfixAt code k) :
 
 omit [XHost] in
 /-- The blocks `code` are the reader's reading of the text of `st_gen_var_ls`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.st_gen_var_ls := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.st_gen_var_ls := by rfl
 
 /-- **`st_gen_var_ls` meets `genVarLsC`.** The code the reader reads from the text of `st_gen_var_ls`, placed
 anywhere in any host program, meets `genVarLsC`: for every store `st` of the maker's call and every image whose top
@@ -678,7 +679,7 @@ and `rax` = the handle `h` with `st.intern2 v = some (h, st')` (a find: the old 
 `st.top`; an add: `intern2` at the placement), the images of `st'` in memory (the units below `st.top` kept, T_GEN's
 base and size kept, the pad fact at the placement); or it ends at `cl_exhausted` (T_GEN at its load limit) with the
 caller's frame unchanged. No hypothesis beyond the placement of the code: `st_gen_var_ls` calls nothing. -/
-theorem st_gen_var_ls_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_gen_var_ls k) :
+theorem st_gen_var_ls_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_var_ls k) :
     genVarLsC.Meets 0 (Kraken.Labels.label! "st_gen_var_ls") :=
   st_gen_var_ls_meets_code (code_eq_text ▸ hk)
 

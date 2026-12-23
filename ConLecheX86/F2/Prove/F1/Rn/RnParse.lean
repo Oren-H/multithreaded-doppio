@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F1.Rn.RnParseCuts
 import ConLecheX86.F2.Prove.F1.FrParseCopyC16
 import ConLecheX86.F2.Prove.F1.FrParseHeadC16
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend

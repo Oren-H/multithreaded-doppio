@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.NestState
 import X86WP.Heap.Lend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.Nest

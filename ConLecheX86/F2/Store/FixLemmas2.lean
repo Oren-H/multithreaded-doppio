@@ -2,6 +2,9 @@ import ConLecheX86.F2.Store.Core2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.InternC2Core
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open ConLecheX86.Model
 
@@ -300,14 +303,14 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
       rw [e]
       exact hp.natBit2 g _ hv'
 
-theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img) (hg : GenOK st t)
+theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img) (hg : GenOKx st t)
     (hp : PayloadOK2 st img.us) {v : Node} (hfx : genFixed v = true) (hkids : st.KidsOK v) (hfit : v.fits = true)
     (habs : ∀ h, st.node? h ≠ some v) (hroom : placeU st.top v + v.units ≤ st.cap)
     {w : BitVec 64} (hw : HdrOK w v (hdrOf st v) (st.resOf v)) (hfvr : FvrW w img.us v) (hnb : NatBitOK w v)
     {d : Nat} (hd : d < t.n) (hz : t.slot (t.walk (t.home v) d) = 0#64)
     (hnz : ∀ e, e < d → t.slot (t.walk (t.home v) e) ≠ 0#64) (hlim : t.count < t.limit) :
     ∃ st', st.intern2 v = some (placeU st.top v, st') ∧ StoreImgOK2 st' (fixImg2 img v w) ∧
-      GenOK st' (t.put (t.walk (t.home v) d) (slotWord v (placeU st.top v))) ∧
+      GenOKx st' (t.put (t.walk (t.home v) d) (slotWord v (placeU st.top v))) ∧
       PayloadOK2 st' (fixImg2 img v w).us := by
   have hwf := hok.wf
   have hwf2 := hok.wf2
@@ -360,7 +363,7 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
   obtain ⟨kA, kL, kP⟩ := keys_none_of_fixed hfx
   have hin : inGen v = true := by simp [inGen, hfx]
   refine ⟨_, hi, ?_, ?_, ?_⟩
-  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · show ArenaOK2 _ (fixWs2 img.us img.top v w)
       rw [htopimg]
       exact ArenaOK2.insert_fix hwf2 hok.arena hfx hnodes rfl hroom hres hw hfvr hkids
@@ -368,14 +371,19 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
       rw [htopimg]
     · show img.limit = st.cap
       exact hok.limit
-    · exact HotOK.add_other hok.tapp hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
-    · exact HotOK.add_other hok.tlam hold (hnew keyLam kL)
-    · exact HotOK.add_other hok.tpi hold (hnew keyPi kP)
+    · exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
+    · exact hok.tlam.add_other hold (hnew keyLam kL)
+    · exact hok.tpi.add_other hold (hnew keyPi kP)
+    · refine BehindOK.add hwf2 hok.behind hnode' rfl (by rw [hok.arena.len]; exact hroom) (fixWs2_length _ _ _ _)
+        (fun m hm => ?_) (fun hp => ?_)
+      · exact fixWs2_old (by rw [htopimg]; exact hm)
+      · show (fixWs2 img.us img.top v w).getD st.top 0 = 0
+        rw [htopimg, fixWs2_pad hp (by have := hok.arena.len; have := hwf2.top_le; omega)]
   ·
-    have hg' : GenOK (st.padTop2 v) t :=
+    have hg' : GenOKx (st.padTop2 v) t :=
       ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
         hg.nowrap⟩
-    exact GenOK.put_fix hg' (hwf.padTop2 v (by omega)) hin hnode' (by show placeU st.top v < 2 ^ 32; omega) hd
+    exact GenOKx.put_fix hg' (hwf.padTop2 v (by omega)) hin hnode' (by show placeU st.top v < 2 ^ 32; omega) hd
       hz hnz hlim
   · show PayloadOK2 _ (fixWs2 img.us img.top v w)
     rw [htopimg]

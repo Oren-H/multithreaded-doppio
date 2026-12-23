@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.FoldFLink
 import ConLecheX86.Hand.Own.Claim
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.Prove.F9.Decl (Iface)
 open ConLecheX86.Prove.F9.Decl.Cap16Fold

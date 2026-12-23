@@ -22,6 +22,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Roots.R02Intern
 import ConLecheX86.Prove.Env.InstallQuotLem
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 
 namespace ConLecheX86.F2.Prove.Env.InstallQuot

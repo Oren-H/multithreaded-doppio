@@ -2,6 +2,8 @@ import X86WP.Loop.Tactic
 import X86WP.Heap.Store
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 

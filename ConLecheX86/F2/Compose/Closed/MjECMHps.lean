@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -27,6 +27,8 @@ import ConLecheX86.F2.Compose.Closed.MjECM
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open Kraken.X64.Parser
@@ -39,14 +41,14 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.MjECMHps
 
 theorem lvlEquiv_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {L2 : ConLecheX86.Model.Lim2}
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {L2 : ConLecheX86.Model.Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
       {k_eqv k_simp k_leq k_succ k_max k_imax k_zero k_get k_put k_subst : Nat},
-      XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv k_eqv → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k_simp →
-      XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k_leq → XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lsucc k_succ →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lmax k_max → XInfixAt ConLecheX86.Text.Version9.fn.st_mk_limax k_imax →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero k_zero → XInfixAt ConLecheX86.Text.F2.fn.leqv_get k_get →
-      XInfixAt ConLecheX86.Text.F2.fn.leqv_put k_put → XInfixAt ConLecheX86.Text.Version9.fn.lvl_subst_m k_subst →
+      XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k_eqv → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k_simp →
+      XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k_leq → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc k_succ →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax k_max → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax k_imax →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_zero → XInfixAt ConLecheX86.Text.F2.fn.leqv_get k_get →
+      XInfixAt ConLecheX86.Text.F2.fn.leqv_put k_put → XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m k_subst →
       ∀ (n : Nat), (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) n).Meets 0
         (Kraken.Labels.label! "lvl_equiv") := by
   intro _ _ M L2 L k_eqv k_simp k_leq k_succ k_max k_imax k_zero k_get k_put k_subst
@@ -71,7 +73,7 @@ theorem lvlEquiv_c3 {ro : Program} :
     (ConLecheX86.F2.Prove.Kept.LeqvPut.leqv_put_meets_f2 h_put) hsimp hcore
 
 theorem left_c3
-    (h_ipw : ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    (h_ipw : ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL → ∀ (nd : Nat), 32 ≤ nd →
@@ -87,13 +89,13 @@ theorem left_c3
 /-- **`hps_at`'s binder `cbcX_c3M`, word for word**,
 relative only to `h_ipw`; the knot enters as the binder's own premise `_F`. -/
 theorem cbcX_c3M_hps
-    (h_ipw : ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    (h_ipw : ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL → ∀ (nd : Nat), 32 ≤ nd →
       (ConLecheX86.F2.Prove.F11.InstPis.ipwEC T nd).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with")) :
     ∀ {ro : Program} (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb)
-      (V : ConLecheX86.F2.Compose.Views) [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+      (V : ConLecheX86.F2.Compose.Views) [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V) (nd : Nat),
         432 ≤ nd →

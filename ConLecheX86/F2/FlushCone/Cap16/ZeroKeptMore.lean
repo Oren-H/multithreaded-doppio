@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F9.ClCheckCapRetopD
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLawCM
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.ZeroKept
 
 open X86WP (XHost)
@@ -277,7 +279,7 @@ theorem zavKeptMore_at (hpt : ∀ S B s g, RV.pt S B s g = g.o.2.promoTop.toNat)
     (fun g hg => hnodes g (by simpa using hg)) hb2 hwk2 hres2
     (fun n hn => hdcl n (by simpa using hn)) (fun kk => decide_eq_true (hwkb kk)) hlit2
     (by simpa using hbt) (by simpa using hbf) (fun nil hn => by simpa using hnil nil hn)
-    (ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK.flush hKM.mem hFK)
+    (ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK.flush hKM.mem hFK rfl)
   refine keptMore_congr_kept
     (k0 := { w.g.w.kept with mem := ConLecheX86.F2.Prove.Kept.MemoTable.zeroImg w.g.w.kept.mem }) rfl rfl rfl rfl rfl
     ?_ (ConLecheX86.F2.Prove.F9.ClCheckCap.keptMore_retop _ _ (by rw [fl_store]; exact hspec.wf) hfin)

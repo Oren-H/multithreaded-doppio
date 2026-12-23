@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockModel
 import ConLecheX86.Prove.F11.Blk.IndInstPremises
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11.Drv.CheckBlock
 open ConLecheX86.Prove.F11.Blk.IndInstPremises (ViewEntry RuleCtorSrc)
 open ConLecheX86.Prove.F11.Drv (checkBlockQ)

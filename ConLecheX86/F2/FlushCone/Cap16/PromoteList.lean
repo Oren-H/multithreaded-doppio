@@ -26,6 +26,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelpCZ
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

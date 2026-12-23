@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F7.DomMatch.Go0
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
@@ -19,7 +21,7 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
     (t : MachineData) :
     (cuts0 (n + 1) x R ra t).Region ((goBelow (n + 1)).Outcome 0 x R ra t) .app := by
   xenter hk
-  obtain ⟨hAt, hd0, ⟨hg, hc⟩, f, a, g, b, hv, hvt⟩ := hpre
+  obtain ⟨hAt, hd0, hc, f, a, g, b, hv, hvt⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde, hdt, hd, hcs⟩, hn, hrB, hrS, hrA, hsa,
     hstk, hmod, hp10, hp11⟩ := hAt
   have hc0 : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = false := by rw [hd0] at hc; exact hc
@@ -55,16 +57,8 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
   have hAt0 : At (n + 1) x t s := ⟨hsp, hsv, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde, hdt, hd, hcs⟩, hn,
     hrB, hrS, hrA, hsa, hstk, hmod, hp10, hp11⟩
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
-  have hlo : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  have hsN := s.regs.rsp.toBitVec.isLt
-  have hsa32 : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by bv_omega]
-    exact StackArea.below hsa (by omega)
-  have hst0 : StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8#64) := StackArea.guard hsa32 (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  obtain ⟨hr24, hw24⟩ := StackArea.guard (slack := 24) hsa (by omega)
   have e32 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
-  rw [← h14, ← h15, ← hsp, memRegion_zero, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+  rw [← h14, ← h15, ← hsp, memRegion_zero]
   have hsz := args_size x
   xstep 3
   xstep 1
@@ -85,12 +79,11 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
       have hab : a = b := by rw [← hav, ← hbv, heq]
       clear heq
       xcut .app_f
-      · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, hd0, ⟨hg, hc⟩, f, a, g, b, hv,
+      · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, hd0, hc, f, a, g, b, hv,
           hvt, ?_⟩
         simp only [goModel]; rw [hd0, hdm, dm_cut hca, hab]; simp
       · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-        rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-        try simp only [e32] at hm
+        rw [memRegion_zero, ← hsp, ← h14, ← h15]
         xsep hm
       · omega
     ·
@@ -112,10 +105,26 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
         ⟨h_bx, h_bp, h12, h13, h14, h15⟩ Kept.intro hp10 hp11 ?_ ?_
       · rw [hmod]; simp only [goModel]; rw [hd0, hdm, dm_cut hca, hab]; rfl
       · simp only [GoCells]
-        rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-        try simp only [e32] at hm
+        rw [← hsp, ← h14, ← h15]
         xsep hm
     ·
+      xend
+      exact out_exh (n := n + 1) h14 h15 hdf hkept (any_of (by xent) hm)
+    ·
+      have hg : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
+        have h := ‹s.regs.rsp.toBitVec.ult x.lim = false›
+        simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
+        exact h
+      have hlo : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
+      have hsN := s.regs.rsp.toBitVec.isLt
+      have hsa32 : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
+        rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by bv_omega]
+        exact StackArea.below hsa (by omega)
+      have hst0 : StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8#64) := StackArea.guard hsa32 (by
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+      obtain ⟨hr24, hw24⟩ := StackArea.guard (slack := 24) hsa (by omega)
+      rw [split32' (T := s.regs.rsp.toBitVec) (by omega)]
+      xrun hk
       xcallHe hrec with x (frame := F)
       case hd => decide
       case hmem =>
@@ -150,7 +159,7 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
           have hbt := b_of_nz' hres ‹(BitVec.setWidth 32 s'.regs.rax.toBitVec == 0#32) = false›
           xcut .app_f
           · refine ⟨At.tailL hAt0 hr10 hr11 rfl rfl rfl rfl rfl rfl rfl (by first | rfl | exact hdf.symm) hde hdt hd hn
-              rfl, hd0, ⟨hg, hc⟩, f, a, g, b, hv, hvt, ?_⟩
+              rfl, hd0, hc, f, a, g, b, hv, hvt, ?_⟩
             simp only [goModel]; rw [hd0, hdm, hbt]; simp
           · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
             rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
@@ -238,13 +247,12 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
             first | (rw [heq]; simp) | (rw [← heq]; simp)
           clear heq
           xcut .app_f
-          · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, hd0, ⟨hg, hc⟩, f, a, g, b,
+          · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, hd0, hc, f, a, g, b,
               hv, hvt, ?_⟩
             simp only [goModel]
             rw [hd0, hdm, hcnd, if_pos (by simp only [hJ0, Nat.sub_zero, decide_true, Bool.true_or]), hwb, heq']; simp
           · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-            rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-            try simp only [e32] at hm
+            rw [memRegion_zero, ← hsp, ← h14, ← h15]
             xsep hm
           · omega
         ·
@@ -257,8 +265,7 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
           · rw [hmod]; simp only [goModel]
             rw [hd0, hdm, hcnd, if_pos (by simp only [hJ0, Nat.sub_zero, decide_true, Bool.true_or]), hwb, hne']; rfl
           · simp only [GoCells]
-            rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-            try simp only [e32] at hm
+            rw [← hsp, ← h14, ← h15]
             xsep hm
       ·
         rename_i h0
@@ -279,8 +286,7 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
                rw [hd0, hdm, hcnd, if_neg (by simp only [hnc, Bool.or_false, Nat.sub_zero, decide_eq_true_eq]; exact hJ0)]
                rfl
              · simp only [GoCells]
-               rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-               try simp only [e32] at hm
+               rw [← hsp, ← h14, ← h15]
                xsep hm)
           | (
              have hz : BitVec.setWidth 16 (x.img.us.getD (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat 0#32 >>> 16) =
@@ -296,13 +302,12 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
                  | (rename_i heq
                     first | (rw [heq]; simp) | (rw [← heq]; simp))
              xcut .app_f
-             · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, hd0, ⟨hg, hc⟩, f, a, g,
+             · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, hd0, hc, f, a, g,
                  b, hv, hvt, ?_⟩
                simp only [goModel]
                rw [hd0, hdm, hcnd, if_pos (by simp only [hcw, Bool.or_true]), hwb, heq']; simp
              · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-               rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-               try simp only [e32] at hm
+               rw [memRegion_zero, ← hsp, ← h14, ← h15]
                xsep hm
              · omega)
           | (
@@ -324,8 +329,7 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
              · rw [hmod]; simp only [goModel]
                rw [hd0, hdm, hcnd, if_pos (by simp only [hcw, Bool.or_true]), hwb, hne']; rfl
              · simp only [GoCells]
-               rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-               try simp only [e32] at hm
+               rw [← hsp, ← h14, ← h15]
                xsep hm)
     ·
       rename_i hjk _
@@ -336,8 +340,7 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
         ⟨h_bx, h_bp, h12, h13, h14, h15⟩ Kept.intro hp10 hp11 ?_ ?_
       · rw [hmod]; simp only [goModel]; rw [hd0, hdm, dm_bvar hnca hva, dif_neg (by omega)]; rfl
       · simp only [GoCells]
-        rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
-        try simp only [e32] at hm
+        rw [← hsp, ← h14, ← h15]
         xsep hm
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Go

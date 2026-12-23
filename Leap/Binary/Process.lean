@@ -3,6 +3,8 @@ module
 public import Leap.Binary.Machine
 public import Leap.Start.Os
 
+open Kraken.X64
+
 /-!
 # The process that runs the bytes of a binary
 

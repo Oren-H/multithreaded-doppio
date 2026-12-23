@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -222,6 +224,6 @@ ib_class_read_slots__ret:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.ib_class_read_slots := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ib_class_read_slots := by rfl
 
 end ConLecheX86.F2.Prove.F11.Code.IbClassReadSlots

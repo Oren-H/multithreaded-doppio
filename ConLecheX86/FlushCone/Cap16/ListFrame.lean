@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.TopEnvFrame
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Env
 open ConLecheX86.Prove.Store (fld)
 open ConLecheX86.Prove.Env.Halves

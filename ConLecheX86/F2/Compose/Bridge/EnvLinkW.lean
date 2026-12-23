@@ -31,6 +31,8 @@ import ConLecheX86.Prove.F9.TopModelM3
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Hand.F2.Compose.TierF11R
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Bridge.EnvLinkW
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 

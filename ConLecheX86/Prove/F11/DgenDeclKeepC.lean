@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.DgenDeclKeepB
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.DeclKeepA

@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F0.LayoutFacts
 import ConLecheX86.Hand.Prove.F0.BindIdx
 import ConLecheX86.Hand.PinTie.KRfl
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb xOf logOf cellsAt hotLimit)
@@ -63,17 +65,20 @@ theorem keeps_of (s : MachineData) {rax rcx rdx rsi rdi r8 r9 : UInt64} {zm : Re
               zmms := zm, status := st, df := s.df, dmem := dm } :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- The full path's 125 stores, in the text's order (a word stored twice is named at its first store). -/
-def offsF : List Nat := [72, 80, 88, 2048, 2056, 2104, 2112, 128, 136, 144, 160, 152, 2064, 2304, 2312, 2320, 192, 200, 2328, 2336, 208, 224, 216, 2072, 256, 264, 2344, 2352, 272, 288, 280, 2080, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 1576, 896, 592, 600, 1480, 656, 664, 1488, 608, 616, 624, 632, 640, 648, 3592, 3600, 904, 912, 920, 3608, 3632, 888, 552, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 1232, 936, 944, 952, 1024, 1032, 1040, 1072, 1080, 1096, 1112, 1128, 1192, 1608, 840, 1248, 1264, 1256, 1272, 1216, 56, 2144, 2192, 2152, 2160, 2168, 2176, 2184]
+/-- The full path's 127 stores, in the text's order (a word stored twice is named at its first store). -/
+def offsF : List Nat := [72, 80, 88, 2048, 2056, 2104, 2112, 128, 136, 144, 160, 152, 2064, 2304, 2312, 2320, 192, 200, 2328, 2336, 208, 224, 216, 2072, 256, 264, 2344, 2352, 272, 288, 280, 2080, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 1576, 896, 592, 600, 1480, 656, 664, 1488, 608, 616, 624, 632, 640, 648, 3592, 3600, 3624, 3616, 904, 912, 920, 3608, 3632, 888, 552, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 1232, 936, 944, 952, 1024, 1032, 1040, 1072, 1080, 1096, 1112, 1128, 1192, 1608, 840, 1248, 1264, 1256, 1272, 1216, 56, 2144, 2192, 2152, 2160, 2168, 2176, 2184]
 
-/-- The small path's 125 stores, in the text's order (a word stored twice is named at its first store). -/
-def offsSm : List Nat := [2192, 2144, 1072, 2160, 80, 88, 1024, 1032, 1040, 1608, 72, 2048, 2056, 2104, 2112, 2184, 128, 136, 144, 160, 152, 2064, 2304, 2312, 2320, 192, 200, 2072, 2328, 2336, 208, 224, 216, 256, 264, 2080, 2344, 2352, 272, 288, 280, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 1576, 896, 592, 600, 1480, 656, 664, 1488, 608, 616, 624, 632, 640, 648, 3592, 3600, 904, 912, 920, 3608, 3632, 888, 552, 2152, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 2168, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 2176, 1232, 936, 944, 952, 1080, 1096, 1112, 1128, 1192, 840, 1248, 1264, 1256, 1272, 1216, 56]
+/-- The small path's 127 stores, in the text's order (a word stored twice is named at its first store). -/
+def offsSm : List Nat := [2192, 2144, 1072, 2160, 80, 88, 1024, 1032, 1040, 1608, 72, 2048, 2056, 2104, 2112, 2184, 128, 136, 144, 160, 152, 2064, 2304, 2312, 2320, 192, 200, 2072, 2328, 2336, 208, 224, 216, 256, 264, 2080, 2344, 2352, 272, 288, 280, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 1576, 896, 592, 600, 1480, 656, 664, 1488, 608, 616, 624, 632, 640, 648, 3592, 3600, 3624, 3616, 904, 912, 920, 3608, 3632, 888, 552, 2152, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 2168, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 2176, 1232, 936, 944, 952, 1080, 1096, 1112, 1128, 1192, 840, 1248, 1264, 1256, 1272, 1216, 56]
 
-/-- The contract's 125 offsets, in the contract's order (`writesJoinM`). -/
-def offsJ : List Nat := [72, 80, 2048, 2056, 2104, 2112, 128, 136, 144, 160, 152, 2064, 192, 200, 208, 224, 216, 2072, 256, 264, 272, 288, 280, 2080, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 896, 592, 600, 608, 616, 624, 632, 640, 648, 904, 912, 920, 888, 552, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 1232, 936, 944, 952, 1024, 1032, 1040, 1072, 1080, 1096, 1112, 1128, 1192, 1608, 840, 1248, 1264, 1256, 1272, 1216, 56, 2144, 2152, 2160, 2168, 2176, 2184, 2192, 1480, 656, 664, 1488, 2304, 2312, 2320, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 3592, 3600, 3608, 3632, 2328, 2336, 2344, 2352, 88, 1576]
+/-- The contract's 127 offsets, in the contract's order (`writesJoinM`). -/
+def offsJ : List Nat := [72, 80, 2048, 2056, 2104, 2112, 128, 136, 144, 160, 152, 2064, 192, 200, 208, 224, 216, 2072, 256, 264, 272, 288, 280, 2080, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 896, 592, 600, 608, 616, 624, 632, 640, 648, 904, 912, 920, 888, 552, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 1232, 936, 944, 952, 1024, 1032, 1040, 1072, 1080, 1096, 1112, 1128, 1192, 1608, 840, 1248, 1264, 1256, 1272, 1216, 56, 2144, 2152, 2160, 2168, 2176, 2184, 2192, 1480, 656, 664, 1488, 2304, 2312, 2320, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 3592, 3600, 3624, 3616, 3608, 3632, 2328, 2336, 2344, 2352, 88, 1576]
 
+set_option maxRecDepth 4000 in
 theorem lF_offs (W : BitVec 64) (inl : Nat) : (lF W inl).map Prod.fst = offsJ := rfl
+set_option maxRecDepth 4000 in
 theorem lS_offs (W : BitVec 64) (inl L : Nat) : (lS W inl L).map Prod.fst = offsJ := rfl
+set_option maxRecDepth 4000 in
 theorem offsJoinM_lit : offsJoinM = offsJ := rfl
 set_option maxRecDepth 100000 in
 theorem offsJ_nodup : offsJ.Nodup := by decide
@@ -81,8 +86,10 @@ set_option maxRecDepth 100000 in
 theorem offsJ_permF : offsJ.Perm offsF := by decide
 set_option maxRecDepth 100000 in
 theorem offsJ_permS : offsJ.Perm offsSm := by decide
-theorem offsF_length : offsF.length = 125 := rfl
-theorem offsSm_length : offsSm.length = 125 := rfl
+set_option maxRecDepth 4000 in
+theorem offsF_length : offsF.length = 127 := rfl
+set_option maxRecDepth 4000 in
+theorem offsSm_length : offsSm.length = 127 := rfl
 
 /-- The slice `a ..< a + n` of a path's words. -/
 def slF (a n : Nat) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) := ((wsT offsF (lF W inl)).drop a).take n
@@ -207,67 +214,69 @@ theorem slF_cM (W : BitVec 64) (inl : Nat) : slF 53 4 W inl =
 theorem olF_cM (old : Nat → BitVec 64) : olF 53 4 old =
     [(1480, old 1480), (656, old 656), (664, old 664), (1488, old 1488)] := congrFun olF_cM_fn old
 
-#kernel_rfl slF_cS_fn (fun (W : BitVec 64) (inl : Nat) => slF 57 13 W inl)
+#kernel_rfl slF_cS_fn (fun (W : BitVec 64) (inl : Nat) => slF 57 15 W inl)
   (fun (W : BitVec 64) (inl : Nat) =>
     [(S_RULET_MASK, nb ((2 ^ lgSideM full.toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_RULET_SHIFT, nb (EL_SH_SIDE - lgSideM full.toLMap inl)), (S_LEQV_MASK, nb ((2 ^ lgSideM full.toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_LEQV_SHIFT, nb (EL_SH_SIDE - lgSideM full.toLMap inl)), (S_INST_MASK, nb ((2 ^ lgInstM full inl - 1) * 2 ^ EL_LG_SIDE)), (S_INST_SHIFT, nb (EL_SH_SIDE - lgInstM full inl)),
      (S_IM_MASK, nb (2 ^ lgInstM full inl * 8 - 32)), (S_IM_MASK2, nb (2 ^ lgInstM full inl * 8 - 64)),
+     (S_IM_IDX2, nb (2 ^ lgInstM full inl * 8 - 64) >>> 6), (S_IM_IDX, nb (2 ^ lgInstM full inl * 8 - 32) >>> 5),
      (S_RULET_BASE, at' W W_RULET), (S_LEQV_BASE, at' W W_LEQV), (S_INST_BASE, at' W W_INST), (S_IM_BASE2, at' W W_INST + nb (2 ^ lgInstM full inl * 8)),
      (S_LX_BASE, at' W W_LX)])
-theorem slF_cS (W : BitVec 64) (inl : Nat) : slF 57 13 W inl =
+theorem slF_cS (W : BitVec 64) (inl : Nat) : slF 57 15 W inl =
     [(S_RULET_MASK, nb ((2 ^ lgSideM full.toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_RULET_SHIFT, nb (EL_SH_SIDE - lgSideM full.toLMap inl)), (S_LEQV_MASK, nb ((2 ^ lgSideM full.toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_LEQV_SHIFT, nb (EL_SH_SIDE - lgSideM full.toLMap inl)), (S_INST_MASK, nb ((2 ^ lgInstM full inl - 1) * 2 ^ EL_LG_SIDE)), (S_INST_SHIFT, nb (EL_SH_SIDE - lgInstM full inl)),
      (S_IM_MASK, nb (2 ^ lgInstM full inl * 8 - 32)), (S_IM_MASK2, nb (2 ^ lgInstM full inl * 8 - 64)),
+     (S_IM_IDX2, nb (2 ^ lgInstM full inl * 8 - 64) >>> 6), (S_IM_IDX, nb (2 ^ lgInstM full inl * 8 - 32) >>> 5),
      (S_RULET_BASE, at' W W_RULET), (S_LEQV_BASE, at' W W_LEQV), (S_INST_BASE, at' W W_INST), (S_IM_BASE2, at' W W_INST + nb (2 ^ lgInstM full inl * 8)),
      (S_LX_BASE, at' W W_LX)] := congrFun (congrFun slF_cS_fn W) inl
-#kernel_rfl olF_cS_fn (fun (old : Nat → BitVec 64) => olF 57 13 old)
+#kernel_rfl olF_cS_fn (fun (old : Nat → BitVec 64) => olF 57 15 old)
   (fun (old : Nat → BitVec 64) =>
-    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
+    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (3624, old 3624), (3616, old 3616), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
      (3632, old 3632)])
-theorem olF_cS (old : Nat → BitVec 64) : olF 57 13 old =
-    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
+theorem olF_cS (old : Nat → BitVec 64) : olF 57 15 old =
+    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (3624, old 3624), (3616, old 3616), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
      (3632, old 3632)] := congrFun olF_cS_fn old
 
-#kernel_rfl slF_cZ1_fn (fun (W : BitVec 64) (inl : Nat) => slF 70 13 W inl)
+#kernel_rfl slF_cZ1_fn (fun (W : BitVec 64) (inl : Nat) => slF 72 13 W inl)
   (fun (W : BitVec 64) (inl : Nat) =>
     [(S_XREC_BASE, at' W W_XREC), (S_XREC_TOP, nb 1), (S_WALK_BASE, at' W W_WALK), (S_BVAR_BASE, at' W W_BVAR), (S_OVLREC_TOP, at' W W_OVLREC), (S_OVLREC_BASE, at' W W_OVLREC), (S_OVL_BASE, at' W W_OVL), (S_OVLMAP_BASE, at' W W_OVLMAP), (S_LIMB_BASE, at' W W_LIMB), (S_LIMB_TOP, at' W W_LIMB), (S_LIMB_CAP, nb (C_LIMB / 2 ^ EL_WORD_SHIFT)), (S_XSTK_TOP, at' W W_XSTK), (S_XSTK_LIMIT, at' W (W_XSTK + C_XSTK))])
-theorem slF_cZ1 (W : BitVec 64) (inl : Nat) : slF 70 13 W inl =
+theorem slF_cZ1 (W : BitVec 64) (inl : Nat) : slF 72 13 W inl =
     [(S_XREC_BASE, at' W W_XREC), (S_XREC_TOP, nb 1), (S_WALK_BASE, at' W W_WALK), (S_BVAR_BASE, at' W W_BVAR), (S_OVLREC_TOP, at' W W_OVLREC), (S_OVLREC_BASE, at' W W_OVLREC), (S_OVL_BASE, at' W W_OVL), (S_OVLMAP_BASE, at' W W_OVLMAP), (S_LIMB_BASE, at' W W_LIMB), (S_LIMB_TOP, at' W W_LIMB), (S_LIMB_CAP, nb (C_LIMB / 2 ^ EL_WORD_SHIFT)), (S_XSTK_TOP, at' W W_XSTK), (S_XSTK_LIMIT, at' W (W_XSTK + C_XSTK))] := congrFun (congrFun slF_cZ1_fn W) inl
-#kernel_rfl olF_cZ1_fn (fun (old : Nat → BitVec 64) => olF 70 13 old)
+#kernel_rfl olF_cZ1_fn (fun (old : Nat → BitVec 64) => olF 72 13 old)
   (fun (old : Nat → BitVec 64) =>
     [(888, old 888), (552, old 552), (928, old 928), (384, old 384), (544, old 544), (1392, old 1392), (1400, old 1400), (1448, old 1448), (712, old 712), (672, old 672), (720, old 720), (680, old 680), (688, old 688)])
-theorem olF_cZ1 (old : Nat → BitVec 64) : olF 70 13 old =
+theorem olF_cZ1 (old : Nat → BitVec 64) : olF 72 13 old =
     [(888, old 888), (552, old 552), (928, old 928), (384, old 384), (544, old 544), (1392, old 1392), (1400, old 1400), (1448, old 1448), (712, old 712), (672, old 672), (720, old 720), (680, old 680), (688, old 688)] := congrFun olF_cZ1_fn old
 
-#kernel_rfl slF_cZ2_fn (fun (W : BitVec 64) (inl : Nat) => slF 83 15 W inl)
+#kernel_rfl slF_cZ2_fn (fun (W : BitVec 64) (inl : Nat) => slF 85 15 W inl)
   (fun (W : BitVec 64) (inl : Nat) =>
     [(S_TAIL_BASE, at' W W_TAIL), (S_TAIL_LIMIT, at' W (W_TAIL + C_PBUF)), (S_LIST_BASE, at' W W_LISTBUF), (S_LIST_TOP, at' W W_LISTBUF), (S_LIST_LIMIT, at' W (W_LISTBUF + C_PBUF)), (S_IND_BASE, at' W W_INDBUF), (S_IND_TOP, at' W W_INDBUF), (S_IND_LIMIT, at' W (W_INDBUF + C_PBUF)), (S_RULE_BASE, at' W W_RULEBUF), (S_RULE_TOP, at' W W_RULEBUF), (S_RULE_LIMIT, at' W (W_RULEBUF + C_PBUF)), (S_ORD_BASE, at' W W_ORD), (S_ORD_LIMIT, at' W (W_ORD + C_ORD)), (S_STRBUF_BASE, at' W W_STRBUF), (S_STRBUF_LIMIT, at' W (W_STRBUF + C_STRBUF))])
-theorem slF_cZ2 (W : BitVec 64) (inl : Nat) : slF 83 15 W inl =
+theorem slF_cZ2 (W : BitVec 64) (inl : Nat) : slF 85 15 W inl =
     [(S_TAIL_BASE, at' W W_TAIL), (S_TAIL_LIMIT, at' W (W_TAIL + C_PBUF)), (S_LIST_BASE, at' W W_LISTBUF), (S_LIST_TOP, at' W W_LISTBUF), (S_LIST_LIMIT, at' W (W_LISTBUF + C_PBUF)), (S_IND_BASE, at' W W_INDBUF), (S_IND_TOP, at' W W_INDBUF), (S_IND_LIMIT, at' W (W_INDBUF + C_PBUF)), (S_RULE_BASE, at' W W_RULEBUF), (S_RULE_TOP, at' W W_RULEBUF), (S_RULE_LIMIT, at' W (W_RULEBUF + C_PBUF)), (S_ORD_BASE, at' W W_ORD), (S_ORD_LIMIT, at' W (W_ORD + C_ORD)), (S_STRBUF_BASE, at' W W_STRBUF), (S_STRBUF_LIMIT, at' W (W_STRBUF + C_STRBUF))] := congrFun (congrFun slF_cZ2_fn W) inl
-#kernel_rfl olF_cZ2_fn (fun (old : Nat → BitVec 64) => olF 83 15 old)
+#kernel_rfl olF_cZ2_fn (fun (old : Nat → BitVec 64) => olF 85 15 old)
   (fun (old : Nat → BitVec 64) =>
     [(744, old 744), (1224, old 1224), (752, old 752), (760, old 760), (768, old 768), (776, old 776), (784, old 784), (792, old 792), (800, old 800), (808, old 808), (816, old 816), (824, old 824), (832, old 832), (1616, old 1616), (1232, old 1232)])
-theorem olF_cZ2 (old : Nat → BitVec 64) : olF 83 15 old =
+theorem olF_cZ2 (old : Nat → BitVec 64) : olF 85 15 old =
     [(744, old 744), (1224, old 1224), (752, old 752), (760, old 760), (768, old 768), (776, old 776), (784, old 784), (792, old 792), (800, old 800), (808, old 808), (816, old 816), (824, old 824), (832, old 832), (1616, old 1616), (1232, old 1232)] := congrFun olF_cZ2_fn old
 
-#kernel_rfl slF_cZ3_fn (fun (W : BitVec 64) (inl : Nat) => slF 98 20 W inl)
+#kernel_rfl slF_cZ3_fn (fun (W : BitVec 64) (inl : Nat) => slF 100 20 W inl)
   (fun (W : BitVec 64) (inl : Nat) =>
     [(S_IB_BASE, at' W W_IB), (S_IB_TOP, at' W W_IB), (S_IB_LIMIT, at' W (W_IB + C_IB)), (S_NMAP_BASE, at' W W_NMAP), (S_LMAP_BASE, at' W W_LMAP), (S_EMAP_BASE, at' W W_EMAP), (S_IDMAP_CAP, nb C_IDMAP), (S_DECL_BASE, at' W W_DECL), (S_DECL_CAP, nb C_DECL), (S_BLOCK_BASE, at' W W_BLOCK), (S_BLOCK_CAP, nb C_BLOCK), (S_ORDER_BASE, at' W W_ORDER), (S_HOISTIX_BASE, at' W W_HOISTIX), (S_PN_BASE, at' W W_PN), (S_ENV_BASE, at' W W_ENV), (S_ENV_LIMIT, at' W (W_ENV + C_ENV)), (S_ENV_TOP, at' W (W_ENV + EL_ENV_FIRST)), (S_ENV_SCAN, at' W (W_ENV + EL_ENV_FIRST)), (S_STACK_TOP, at' W W_STACK_HI), (S_STACK_LIMIT, at' W (W_STACK_LO + C_STACK_SLACK))])
-theorem slF_cZ3 (W : BitVec 64) (inl : Nat) : slF 98 20 W inl =
+theorem slF_cZ3 (W : BitVec 64) (inl : Nat) : slF 100 20 W inl =
     [(S_IB_BASE, at' W W_IB), (S_IB_TOP, at' W W_IB), (S_IB_LIMIT, at' W (W_IB + C_IB)), (S_NMAP_BASE, at' W W_NMAP), (S_LMAP_BASE, at' W W_LMAP), (S_EMAP_BASE, at' W W_EMAP), (S_IDMAP_CAP, nb C_IDMAP), (S_DECL_BASE, at' W W_DECL), (S_DECL_CAP, nb C_DECL), (S_BLOCK_BASE, at' W W_BLOCK), (S_BLOCK_CAP, nb C_BLOCK), (S_ORDER_BASE, at' W W_ORDER), (S_HOISTIX_BASE, at' W W_HOISTIX), (S_PN_BASE, at' W W_PN), (S_ENV_BASE, at' W W_ENV), (S_ENV_LIMIT, at' W (W_ENV + C_ENV)), (S_ENV_TOP, at' W (W_ENV + EL_ENV_FIRST)), (S_ENV_SCAN, at' W (W_ENV + EL_ENV_FIRST)), (S_STACK_TOP, at' W W_STACK_HI), (S_STACK_LIMIT, at' W (W_STACK_LO + C_STACK_SLACK))] := congrFun (congrFun slF_cZ3_fn W) inl
-#kernel_rfl olF_cZ3_fn (fun (old : Nat → BitVec 64) => olF 98 20 old)
+#kernel_rfl olF_cZ3_fn (fun (old : Nat → BitVec 64) => olF 100 20 old)
   (fun (old : Nat → BitVec 64) =>
     [(936, old 936), (944, old 944), (952, old 952), (1024, old 1024), (1032, old 1032), (1040, old 1040), (1072, old 1072), (1080, old 1080), (1096, old 1096), (1112, old 1112), (1128, old 1128), (1192, old 1192), (1608, old 1608), (840, old 840), (1248, old 1248), (1264, old 1264), (1256, old 1256), (1272, old 1272), (1216, old 1216), (56, old 56)])
-theorem olF_cZ3 (old : Nat → BitVec 64) : olF 98 20 old =
+theorem olF_cZ3 (old : Nat → BitVec 64) : olF 100 20 old =
     [(936, old 936), (944, old 944), (952, old 952), (1024, old 1024), (1032, old 1032), (1040, old 1040), (1072, old 1072), (1080, old 1080), (1096, old 1096), (1112, old 1112), (1128, old 1128), (1192, old 1192), (1608, old 1608), (840, old 840), (1248, old 1248), (1264, old 1264), (1256, old 1256), (1272, old 1272), (1216, old 1216), (56, old 56)] := congrFun olF_cZ3_fn old
 
-#kernel_rfl slF_cN_fn (fun (W : BitVec 64) (inl : Nat) => slF 118 7 W inl)
+#kernel_rfl slF_cN_fn (fun (W : BitVec 64) (inl : Nat) => slF 120 7 W inl)
   (fun (W : BitVec 64) (inl : Nat) =>
     [(S_ARENA_B, at' W W_ARENA), (S_ARENA_END, nb C_ARENA_WORDS), (S_XREC_LIMIT, nb C_XREC), (S_HOISTIX_BYTES, nb C_HOISTIX), (S_PBUF_BYTES, nb C_PBUF), (S_STRBUF_BYTES, nb C_STRBUF), (S_SMALL, nb 0)])
-theorem slF_cN (W : BitVec 64) (inl : Nat) : slF 118 7 W inl =
+theorem slF_cN (W : BitVec 64) (inl : Nat) : slF 120 7 W inl =
     [(S_ARENA_B, at' W W_ARENA), (S_ARENA_END, nb C_ARENA_WORDS), (S_XREC_LIMIT, nb C_XREC), (S_HOISTIX_BYTES, nb C_HOISTIX), (S_PBUF_BYTES, nb C_PBUF), (S_STRBUF_BYTES, nb C_STRBUF), (S_SMALL, nb 0)] := congrFun (congrFun slF_cN_fn W) inl
-#kernel_rfl olF_cN_fn (fun (old : Nat → BitVec 64) => olF 118 7 old)
+#kernel_rfl olF_cN_fn (fun (old : Nat → BitVec 64) => olF 120 7 old)
   (fun (old : Nat → BitVec 64) =>
     [(2144, old 2144), (2192, old 2192), (2152, old 2152), (2160, old 2160), (2168, old 2168), (2176, old 2176), (2184, old 2184)])
-theorem olF_cN (old : Nat → BitVec 64) : olF 118 7 old =
+theorem olF_cN (old : Nat → BitVec 64) : olF 120 7 old =
     [(2144, old 2144), (2192, old 2192), (2152, old 2152), (2160, old 2160), (2168, old 2168), (2176, old 2176), (2184, old 2184)] := congrFun olF_cN_fn old
 
 /-! ## The small path -/
@@ -397,62 +406,64 @@ theorem slS_sM (W : BitVec 64) (inl L : Nat) : slS 62 4 W inl L =
 theorem olS_sM (old : Nat → BitVec 64) : olS 62 4 old =
     [(1480, old 1480), (656, old 656), (664, old 664), (1488, old 1488)] := congrFun olS_sM_fn old
 
-#kernel_rfl slS_sS_fn (fun (W : BitVec 64) (inl L : Nat) => slS 66 13 W inl L)
+#kernel_rfl slS_sS_fn (fun (W : BitVec 64) (inl L : Nat) => slS 66 15 W inl L)
   (fun (W : BitVec 64) (inl L : Nat) =>
     [(S_RULET_MASK, nb ((2 ^ lgSideM (small L).toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_RULET_SHIFT, nb (EL_SH_SIDE - lgSideM (small L).toLMap inl)), (S_LEQV_MASK, nb ((2 ^ lgSideM (small L).toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_LEQV_SHIFT, nb (EL_SH_SIDE - lgSideM (small L).toLMap inl)), (S_INST_MASK, nb ((2 ^ lgInstM (small L) inl - 1) * 2 ^ EL_LG_SIDE)), (S_INST_SHIFT, nb (EL_SH_SIDE - lgInstM (small L) inl)),
      (S_IM_MASK, nb (2 ^ lgInstM (small L) inl * 8 - 32)), (S_IM_MASK2, nb (2 ^ lgInstM (small L) inl * 8 - 64)),
+     (S_IM_IDX2, nb (2 ^ lgInstM (small L) inl * 8 - 64) >>> 6), (S_IM_IDX, nb (2 ^ lgInstM (small L) inl * 8 - 32) >>> 5),
      (S_RULET_BASE, at' W W_RULET_SM), (S_LEQV_BASE, at' W W_LEQV_SM), (S_INST_BASE, at' W W_INST_SM), (S_IM_BASE2, at' W W_INST_SM + nb (2 ^ lgInstM (small L) inl * 8)),
      (S_LX_BASE, at' W W_LX)])
-theorem slS_sS (W : BitVec 64) (inl L : Nat) : slS 66 13 W inl L =
+theorem slS_sS (W : BitVec 64) (inl L : Nat) : slS 66 15 W inl L =
     [(S_RULET_MASK, nb ((2 ^ lgSideM (small L).toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_RULET_SHIFT, nb (EL_SH_SIDE - lgSideM (small L).toLMap inl)), (S_LEQV_MASK, nb ((2 ^ lgSideM (small L).toLMap inl - 1) * 2 ^ EL_LG_SIDE)), (S_LEQV_SHIFT, nb (EL_SH_SIDE - lgSideM (small L).toLMap inl)), (S_INST_MASK, nb ((2 ^ lgInstM (small L) inl - 1) * 2 ^ EL_LG_SIDE)), (S_INST_SHIFT, nb (EL_SH_SIDE - lgInstM (small L) inl)),
      (S_IM_MASK, nb (2 ^ lgInstM (small L) inl * 8 - 32)), (S_IM_MASK2, nb (2 ^ lgInstM (small L) inl * 8 - 64)),
+     (S_IM_IDX2, nb (2 ^ lgInstM (small L) inl * 8 - 64) >>> 6), (S_IM_IDX, nb (2 ^ lgInstM (small L) inl * 8 - 32) >>> 5),
      (S_RULET_BASE, at' W W_RULET_SM), (S_LEQV_BASE, at' W W_LEQV_SM), (S_INST_BASE, at' W W_INST_SM), (S_IM_BASE2, at' W W_INST_SM + nb (2 ^ lgInstM (small L) inl * 8)),
      (S_LX_BASE, at' W W_LX)] := congrFun (congrFun (congrFun slS_sS_fn W) inl) L
-#kernel_rfl olS_sS_fn (fun (old : Nat → BitVec 64) => olS 66 13 old)
+#kernel_rfl olS_sS_fn (fun (old : Nat → BitVec 64) => olS 66 15 old)
   (fun (old : Nat → BitVec 64) =>
-    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
+    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (3624, old 3624), (3616, old 3616), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
      (3632, old 3632)])
-theorem olS_sS (old : Nat → BitVec 64) : olS 66 13 old =
-    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
+theorem olS_sS (old : Nat → BitVec 64) : olS 66 15 old =
+    [(608, old 608), (616, old 616), (624, old 624), (632, old 632), (640, old 640), (648, old 648), (3592, old 3592), (3600, old 3600), (3624, old 3624), (3616, old 3616), (904, old 904), (912, old 912), (920, old 920), (3608, old 3608),
      (3632, old 3632)] := congrFun olS_sS_fn old
 
-#kernel_rfl slS_sZ1_fn (fun (W : BitVec 64) (inl L : Nat) => slS 79 14 W inl L)
+#kernel_rfl slS_sZ1_fn (fun (W : BitVec 64) (inl L : Nat) => slS 81 14 W inl L)
   (fun (W : BitVec 64) (inl L : Nat) =>
     [(S_XREC_BASE, at' W W_XREC_SM), (S_XREC_TOP, nb 1), (S_XREC_LIMIT, nb C_XREC_SM), (S_WALK_BASE, at' W W_WALK_SM), (S_BVAR_BASE, at' W W_BVAR), (S_OVLREC_TOP, at' W W_OVLREC), (S_OVLREC_BASE, at' W W_OVLREC), (S_OVL_BASE, at' W W_OVL), (S_OVLMAP_BASE, at' W W_OVLMAP), (S_LIMB_BASE, at' W W_LIMB_SM), (S_LIMB_TOP, at' W W_LIMB_SM), (S_LIMB_CAP, nb (C_LIMB_SM / 2 ^ EL_WORD_SHIFT)), (S_XSTK_TOP, at' W W_XSTK_SM), (S_XSTK_LIMIT, at' W (W_XSTK_SM + C_XSTK_SM))])
-theorem slS_sZ1 (W : BitVec 64) (inl L : Nat) : slS 79 14 W inl L =
+theorem slS_sZ1 (W : BitVec 64) (inl L : Nat) : slS 81 14 W inl L =
     [(S_XREC_BASE, at' W W_XREC_SM), (S_XREC_TOP, nb 1), (S_XREC_LIMIT, nb C_XREC_SM), (S_WALK_BASE, at' W W_WALK_SM), (S_BVAR_BASE, at' W W_BVAR), (S_OVLREC_TOP, at' W W_OVLREC), (S_OVLREC_BASE, at' W W_OVLREC), (S_OVL_BASE, at' W W_OVL), (S_OVLMAP_BASE, at' W W_OVLMAP), (S_LIMB_BASE, at' W W_LIMB_SM), (S_LIMB_TOP, at' W W_LIMB_SM), (S_LIMB_CAP, nb (C_LIMB_SM / 2 ^ EL_WORD_SHIFT)), (S_XSTK_TOP, at' W W_XSTK_SM), (S_XSTK_LIMIT, at' W (W_XSTK_SM + C_XSTK_SM))] := congrFun (congrFun (congrFun slS_sZ1_fn W) inl) L
-#kernel_rfl olS_sZ1_fn (fun (old : Nat → BitVec 64) => olS 79 14 old)
+#kernel_rfl olS_sZ1_fn (fun (old : Nat → BitVec 64) => olS 81 14 old)
   (fun (old : Nat → BitVec 64) =>
     [(888, old 888), (552, old 552), (2152, old 2152), (928, old 928), (384, old 384), (544, old 544), (1392, old 1392), (1400, old 1400), (1448, old 1448), (712, old 712), (672, old 672), (720, old 720), (680, old 680), (688, old 688)])
-theorem olS_sZ1 (old : Nat → BitVec 64) : olS 79 14 old =
+theorem olS_sZ1 (old : Nat → BitVec 64) : olS 81 14 old =
     [(888, old 888), (552, old 552), (2152, old 2152), (928, old 928), (384, old 384), (544, old 544), (1392, old 1392), (1400, old 1400), (1448, old 1448), (712, old 712), (672, old 672), (720, old 720), (680, old 680), (688, old 688)] := congrFun olS_sZ1_fn old
 
-#kernel_rfl slS_sZ2_fn (fun (W : BitVec 64) (inl L : Nat) => slS 93 17 W inl L)
+#kernel_rfl slS_sZ2_fn (fun (W : BitVec 64) (inl L : Nat) => slS 95 17 W inl L)
   (fun (W : BitVec 64) (inl L : Nat) =>
     [(S_PBUF_BYTES, nb C_PBUF_SM), (S_TAIL_BASE, at' W W_TAIL_SM), (S_TAIL_LIMIT, at' W (W_TAIL_SM + C_PBUF_SM)), (S_LIST_BASE, at' W W_LISTBUF_SM), (S_LIST_TOP, at' W W_LISTBUF_SM), (S_LIST_LIMIT, at' W (W_LISTBUF_SM + C_PBUF_SM)), (S_IND_BASE, at' W W_INDBUF_SM), (S_IND_TOP, at' W W_INDBUF_SM), (S_IND_LIMIT, at' W (W_INDBUF_SM + C_PBUF_SM)), (S_RULE_BASE, at' W W_RULEBUF_SM), (S_RULE_TOP, at' W W_RULEBUF_SM), (S_RULE_LIMIT, at' W (W_RULEBUF_SM + C_PBUF_SM)), (S_ORD_BASE, at' W W_ORD_SM), (S_ORD_LIMIT, at' W (W_ORD_SM + C_ORD_SM)), (S_STRBUF_BASE, at' W W_STRBUF_SM), (S_STRBUF_BYTES, nb C_STRBUF_SM), (S_STRBUF_LIMIT, at' W (W_STRBUF_SM + C_STRBUF_SM))])
-theorem slS_sZ2 (W : BitVec 64) (inl L : Nat) : slS 93 17 W inl L =
+theorem slS_sZ2 (W : BitVec 64) (inl L : Nat) : slS 95 17 W inl L =
     [(S_PBUF_BYTES, nb C_PBUF_SM), (S_TAIL_BASE, at' W W_TAIL_SM), (S_TAIL_LIMIT, at' W (W_TAIL_SM + C_PBUF_SM)), (S_LIST_BASE, at' W W_LISTBUF_SM), (S_LIST_TOP, at' W W_LISTBUF_SM), (S_LIST_LIMIT, at' W (W_LISTBUF_SM + C_PBUF_SM)), (S_IND_BASE, at' W W_INDBUF_SM), (S_IND_TOP, at' W W_INDBUF_SM), (S_IND_LIMIT, at' W (W_INDBUF_SM + C_PBUF_SM)), (S_RULE_BASE, at' W W_RULEBUF_SM), (S_RULE_TOP, at' W W_RULEBUF_SM), (S_RULE_LIMIT, at' W (W_RULEBUF_SM + C_PBUF_SM)), (S_ORD_BASE, at' W W_ORD_SM), (S_ORD_LIMIT, at' W (W_ORD_SM + C_ORD_SM)), (S_STRBUF_BASE, at' W W_STRBUF_SM), (S_STRBUF_BYTES, nb C_STRBUF_SM), (S_STRBUF_LIMIT, at' W (W_STRBUF_SM + C_STRBUF_SM))] := congrFun (congrFun (congrFun slS_sZ2_fn W) inl) L
-#kernel_rfl olS_sZ2_fn (fun (old : Nat → BitVec 64) => olS 93 17 old)
+#kernel_rfl olS_sZ2_fn (fun (old : Nat → BitVec 64) => olS 95 17 old)
   (fun (old : Nat → BitVec 64) =>
     [(2168, old 2168), (744, old 744), (1224, old 1224), (752, old 752), (760, old 760), (768, old 768), (776, old 776), (784, old 784), (792, old 792), (800, old 800), (808, old 808), (816, old 816), (824, old 824), (832, old 832), (1616, old 1616), (2176, old 2176), (1232, old 1232)])
-theorem olS_sZ2 (old : Nat → BitVec 64) : olS 93 17 old =
+theorem olS_sZ2 (old : Nat → BitVec 64) : olS 95 17 old =
     [(2168, old 2168), (744, old 744), (1224, old 1224), (752, old 752), (760, old 760), (768, old 768), (776, old 776), (784, old 784), (792, old 792), (800, old 800), (808, old 808), (816, old 816), (824, old 824), (832, old 832), (1616, old 1616), (2176, old 2176), (1232, old 1232)] := congrFun olS_sZ2_fn old
 
-#kernel_rfl slS_sZ3_fn (fun (W : BitVec 64) (inl L : Nat) => slS 110 15 W inl L)
+#kernel_rfl slS_sZ3_fn (fun (W : BitVec 64) (inl L : Nat) => slS 112 15 W inl L)
   (fun (W : BitVec 64) (inl L : Nat) =>
     [(S_IB_BASE, at' W W_IB_SM), (S_IB_TOP, at' W W_IB_SM), (S_IB_LIMIT, at' W (W_IB_SM + C_IB_SM)), (S_DECL_BASE, at' W W_DECL_SM), (S_DECL_CAP, nb C_DECL_SM), (S_BLOCK_BASE, at' W W_BLOCK_SM), (S_BLOCK_CAP, nb C_BLOCK_SM), (S_ORDER_BASE, at' W W_ORDER_SM), (S_PN_BASE, at' W W_PN), (S_ENV_BASE, at' W W_ENV_SM), (S_ENV_LIMIT, at' W (W_ENV_SM + C_ENV_SM)), (S_ENV_TOP, at' W (W_ENV_SM + EL_ENV_FIRST)), (S_ENV_SCAN, at' W (W_ENV_SM + EL_ENV_FIRST)), (S_STACK_TOP, at' W W_STACK_HI_SM), (S_STACK_LIMIT, at' W (W_STACK_LO + C_STACK_SLACK))])
-theorem slS_sZ3 (W : BitVec 64) (inl L : Nat) : slS 110 15 W inl L =
+theorem slS_sZ3 (W : BitVec 64) (inl L : Nat) : slS 112 15 W inl L =
     [(S_IB_BASE, at' W W_IB_SM), (S_IB_TOP, at' W W_IB_SM), (S_IB_LIMIT, at' W (W_IB_SM + C_IB_SM)), (S_DECL_BASE, at' W W_DECL_SM), (S_DECL_CAP, nb C_DECL_SM), (S_BLOCK_BASE, at' W W_BLOCK_SM), (S_BLOCK_CAP, nb C_BLOCK_SM), (S_ORDER_BASE, at' W W_ORDER_SM), (S_PN_BASE, at' W W_PN), (S_ENV_BASE, at' W W_ENV_SM), (S_ENV_LIMIT, at' W (W_ENV_SM + C_ENV_SM)), (S_ENV_TOP, at' W (W_ENV_SM + EL_ENV_FIRST)), (S_ENV_SCAN, at' W (W_ENV_SM + EL_ENV_FIRST)), (S_STACK_TOP, at' W W_STACK_HI_SM), (S_STACK_LIMIT, at' W (W_STACK_LO + C_STACK_SLACK))] := congrFun (congrFun (congrFun slS_sZ3_fn W) inl) L
-#kernel_rfl olS_sZ3_fn (fun (old : Nat → BitVec 64) => olS 110 15 old)
+#kernel_rfl olS_sZ3_fn (fun (old : Nat → BitVec 64) => olS 112 15 old)
   (fun (old : Nat → BitVec 64) =>
     [(936, old 936), (944, old 944), (952, old 952), (1080, old 1080), (1096, old 1096), (1112, old 1112), (1128, old 1128), (1192, old 1192), (840, old 840), (1248, old 1248), (1264, old 1264), (1256, old 1256), (1272, old 1272), (1216, old 1216), (56, old 56)])
-theorem olS_sZ3 (old : Nat → BitVec 64) : olS 110 15 old =
+theorem olS_sZ3 (old : Nat → BitVec 64) : olS 112 15 old =
     [(936, old 936), (944, old 944), (952, old 952), (1080, old 1080), (1096, old 1096), (1112, old 1112), (1128, old 1128), (1192, old 1192), (840, old 840), (1248, old 1248), (1264, old 1264), (1256, old 1256), (1272, old 1272), (1216, old 1216), (56, old 56)] := congrFun olS_sZ3_fn old
 
 set_option maxRecDepth 10000
 
 macro "el_post" : tactic => `(tactic| simp only [cellsAt, at', ARENA_TOP_INIT, C_ARENA_WORDS, C_BLOCK, C_BLOCK_SM, C_DECL, C_DECL_SM, C_ENV, C_ENV_SM, C_HOISTIX, C_HOISTIX_SM, C_IB, C_IB_SM, C_IDMAP, C_IDMAP_SM, C_LIMB, C_LIMB_SM, C_ORD, C_ORD_SM, C_PBUF, C_PBUF_SM, C_STACK_SLACK, C_STRBUF, C_STRBUF_SM, C_XREC, C_XREC_SM, C_XSTK, C_XSTK_SM, EL_ENV_FIRST, EL_LG_GEN, EL_LG_HOT, EL_LG_PAIR, EL_LG_SIDE, EL_SH_GEN, EL_SH_HOT, EL_SH_PAIR, EL_SH_SIDE, EL_WORD_SHIFT, S_ARENA_B, S_ARENA_END, S_ARENA_LIMIT, ConLecheX86.F2.Prove.F0.LayoutJoinM.S_ARENA_LIMIT_APP, S_ARENA_TOP, S_BLOCK_BASE, S_BLOCK_CAP, S_BVAR_BASE, S_DECL_BASE, S_DECL_CAP, S_EMAP_BASE, S_ENV_BASE, S_ENV_LIMIT, S_ENV_SCAN, S_ENV_TOP, S_HOISTIX_BASE, S_HOISTIX_BYTES, S_IB_BASE, S_IB_LIMIT, S_IB_TOP, S_IDMAP_CAP, S_IND_BASE, S_IND_LIMIT, S_IND_TOP, S_INST_BASE, S_INST_MASK, S_INST_SHIFT, S_LBV_BASE, S_LEQV_BASE, S_LEQV_MASK, S_LEQV_SHIFT, S_LIMB_BASE, S_LIMB_CAP, S_LIMB_TOP, S_LIST_BASE, S_LIST_LIMIT, S_LIST_TOP, S_LMAP_BASE, S_LOCAL_BASE, S_LOCAL_MASK, S_LOCAL_SHIFT, S_NMAP_BASE, S_ORDER_BASE, S_ORD_BASE, S_ORD_LIMIT, S_OVLMAP_BASE, S_OVLREC_BASE, S_OVLREC_TOP, S_OVL_BASE, S_OVL_GEN, S_PAIR_BASE, S_PAIR_MASK, S_PAIR_SHIFT, S_PBUF_BYTES, S_PN_BASE, S_PROMO_LIMIT, S_PROMO_TOP, S_RULET_BASE, S_RULET_MASK, S_RULET_SHIFT, S_RULE_BASE, S_RULE_LIMIT, S_RULE_TOP, S_SCR_BASE, S_SCR_MARK, S_SMALL, S_STACK_LIMIT, S_STACK_TOP, S_STRBUF_BASE, S_STRBUF_BYTES, S_STRBUF_LIMIT, S_TAIL_BASE, S_TAIL_LIMIT, S_TAPP_BASE, S_TAPP_LIMIT, S_TAPP_MARKR, S_TAPP_MASK, S_TAPP_ROOM, S_TAPP_SHIFT, S_TGEN_BASE, S_TGEN_LIMIT, S_TGEN_MARK, S_TGEN_MASK, S_TGEN_SHIFT, S_TLAM_BASE, S_TLAM_LIMIT, S_TLAM_MARKR, S_TLAM_ROOM, S_TLAM_MASK, S_TLAM_SHIFT, S_TPI_BASE, S_TPI_LIMIT, S_TPI_MARKR, S_TPI_ROOM, S_TPI_MASK, S_TPI_SHIFT, S_WALK_BASE, S_XMAP_BASE, S_XMAP_LIMIT, S_XMAP_MASK, S_XMAP_SHIFT, S_XREC_BASE, S_XREC_LIMIT, S_XREC_TOP, S_XSTK_LIMIT, S_XSTK_TOP, W_ARENA, W_ARENA_SM, W_BLOCK, W_BLOCK_SM, W_BVAR, W_DECL, W_DECL_SM, W_EMAP, W_ENV, W_ENV_SM, W_HOISTIX, W_IB, W_IB_SM, W_INDBUF, W_INDBUF_SM, W_INST, W_INST_SM, W_LBV, W_LBV_SM, W_LEQV, W_LEQV_SM, W_LIMB, W_LIMB_SM, W_LISTBUF, W_LISTBUF_SM, W_LMAP, W_LOCAL, W_LOCAL_SM, W_NMAP, W_ORD, W_ORDER, W_ORDER_SM, W_ORD_SM, W_OVL, W_OVLMAP, W_OVLREC, W_PAIR, W_PAIR_SM, W_PN, W_RULEBUF, W_RULEBUF_SM, W_RULET, W_RULET_SM, W_STACK_HI, W_STACK_HI_SM, W_STACK_LO, W_STRBUF, W_STRBUF_SM, W_TAIL, W_TAIL_SM, W_TAPP, W_TAPP_SM, W_TGEN, W_TGEN_SM, W_TLAM, W_TLAM_SM, W_TPI, W_TPI_SM, W_WALK, W_WALK_SM, W_XMAP, W_XMAP_SM, W_XREC, W_XREC_SM, W_XSTK, W_XSTK_SM, u32At, limOf, S_TAPP_MASKI, S_TAPP_SHIFTI, S_TAPP_CAP, ConLecheX86.F2.Model.Layout.S_TLAM_MASKI, ConLecheX86.F2.Model.Layout.S_TLAM_CAP, ConLecheX86.F2.Model.Layout.S_TPI_MASKI, ConLecheX86.F2.Model.Layout.S_TPI_CAP, S_HSAT, HEIGHT_FIELD, OFF_B1, S_T2M_BASE, S_T2M_MASK, S_T2M_SHIFT, S_T2M_LIMIT, S_T1M_BASE, S_T1M_MASK, S_T1M_SHIFT, S_T1M_LIMIT, W_T2M, W_T1M, W_T2M_SM, W_T2M_SM2, C_T2M_SM_SZLOG, C_T1M_SM_LOG, C_T2M_SM_LOG, EL_UNIT_SHIFT, EL_LOAD_SHIFT, XM_SLOT_BYTES,
-  S_IM_MASK, S_IM_MASK2, S_IM_BASE2, S_LX_BASE, W_LX,
+  S_IM_MASK, S_IM_MASK2, S_IM_IDX, S_IM_IDX2, S_IM_BASE2, S_LX_BASE, W_LX,
   ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_SM,
   Nat.reduceAdd, Nat.reduceMul, Nat.reducePow, Nat.reduceDiv, Nat.reduceSub])
 

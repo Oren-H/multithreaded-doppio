@@ -1,8 +1,11 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.M4a.Real
 import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.Prove.F11.Drv.BlockConstNames
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.Prove.F11.Blk.RecsCv202
+
+open Kraken.X64
 
 namespace ConLecheX86.Prove.Cap16.Names
 

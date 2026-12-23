@@ -17,6 +17,8 @@ import X86WP.Core
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Store.WordsAt2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -79,11 +81,6 @@ def rangeC (V : Tables2) (dm dd : Nat) : Contract (Args V) where
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
     WrOK x.wbase (8 * aWords) ∧
     RdOK (t.regs.rsi.toBitVec - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length)
-
-theorem rangeC_pre (V : Tables2) (dm dd : Nat) (x : Args V) (t : MachineData) :
-    (rangeC V dm dd).pre x t.noMem = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
-      V.cells t.regs.r14.toBitVec x.vi ∗ Cells t.regs.r14.toBitVec t.regs.rsi.toBitVec x x.top0 x.k0 x.gen x.ws x.c0) :=
-  rfl
 
 /-! ## The model's top level -/
 
@@ -178,39 +175,7 @@ theorem grant3' (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hdd : dd < 2 ^ 64)
 
 /-! ## Outcomes -/
 
-theorem rng_exh {V : Tables2} {dm dd : Nat} {x : Args V} {R : SepProp} {ra : Int64} {t st : MachineData}
-    (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hkept : Kept t st)
-    (hm : st.dmem ⊨ anyHeap ∗ R) :
-    (rangeC V dm dd).Outcome dd x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
-  Or.inr ⟨⟨rfl, h14, h15, hdf, hkept⟩, hm⟩
-
-theorem rng_ret {V : Tables2} {dm dd : Nat} {x : Args V} {R : SepProp} {ra : Int64} {t st : MachineData}
-    (st' : Store) (img' : StoreImg2) (vi' : V.Img) (tp kk : BitVec 64) (gen' : BitVec 32) (ws' : List (BitVec 64))
-    (c' : BitVec 64) (hd : dd < 2 ^ 64)
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : instRevRangeWF2 memoNever x.st t.regs.rdi.toBitVec.toNat x.args 0 x.vs.length t.regs.rcx.toBitVec.toNat =
-        some (st.regs.rax.toBitVec.toNat, st') ∧
-      StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws')
-    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
-      ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-        Cells t.regs.r14.toBitVec t.regs.rsi.toBitVec x tp kk gen' ws' c') ∗ R)) :
-    (rangeC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
-  refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
-    (sepConj_mono_right (sepConj_mono_left ?_))) hm
-  exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
-    (Entails.sepExists_right tp (Entails.sepExists_right kk (Entails.sepExists_right gen'
-      (Entails.sepExists_right ws' (Entails.sepExists_right c' (SepProp.pure_intro hres))))))))
-
 /-! ## The cut table -/
-
-/-- The entry's facts, at every cut. -/
-def Facts (V : Tables2) (dm dd : Nat) (x : Args V) (t : MachineData) : Prop :=
-  t.df = false ∧ (rangeC V dm dd).args x t ∧ (rangeC V dm dd).acc x t ∧ StackOK dd t ∧
-    RdOK t.regs.rsp.toBitVec 8 ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ dd < 2 ^ 64
 
 /-- Past the entry: `k ≠ 0` and `e` not cut at `d`. -/
 def Live {V : Tables2} (x : Args V) (t : MachineData) : Prop :=

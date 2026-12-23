@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.NatOpCertifyModel
 import ConLecheX86.M4a.ByteOps
 import ConLecheX86.M4a.EnvTest
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins
 open ConLecheX86.Prove.F9.PinsC.NatOpCertify (CoreLaws getD_of_lt)
 

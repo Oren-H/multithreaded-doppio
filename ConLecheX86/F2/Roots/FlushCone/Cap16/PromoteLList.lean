@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.InternC2Core
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open X86WP (XHost)
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.FlushCone.Cap16.PromoteArea
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.FlushCone.Cap16.PartCode648
@@ -34,6 +34,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelpCZ
 import ConLecheX86.F2.FlushCone.Cap16.PartCarry
 import ConLecheX86.F2.Gen.HideBV
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store

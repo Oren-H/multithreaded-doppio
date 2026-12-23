@@ -1,5 +1,7 @@
 import ConLecheX86.Isa.DirImageQuad
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose.Value
 
 /-- The eight little-endian bytes of a `.quad` literal (`dirImage`'s bytes of it). -/

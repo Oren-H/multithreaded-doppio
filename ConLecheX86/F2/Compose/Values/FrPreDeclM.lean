@@ -6,6 +6,8 @@ import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout (W_SMALL_MIN)
 open ConLecheX86.Prove.F0.Layout (at' nb words64_zero)

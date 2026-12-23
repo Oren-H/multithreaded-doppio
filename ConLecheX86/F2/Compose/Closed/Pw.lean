@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.WTgParts
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.F7.Pw164Regions
 import ConLecheX86.F2.Prove.F7.PropPwLsub
 import ConLecheX86.F2.Compose.Bridge.PwmInM
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -39,11 +41,11 @@ theorem l61 : L61 := by
   exact ConLecheX86.F2.Compose.Bridge.lvlSubstK_of_native L hnd hn
 
 theorem lvl_subst_native_closed {code ro : Program}
-    (h_ls : ConLecheX86.Text.Version9.fn.lvl_subst <:+: code)
-    (h_su : ConLecheX86.Text.Version9.fn.st_mk_lsucc <:+: code)
-    (h_mx : ConLecheX86.Text.Version9.fn.st_mk_lmax <:+: code)
-    (h_im : ConLecheX86.Text.Version9.fn.st_mk_limax <:+: code)
-    (h_gf : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code) :
+    (h_ls : ConLecheX86.Text.Version14.fn.lvl_subst <:+: code)
+    (h_su : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code)
+    (h_mx : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code)
+    (h_im : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code)
+    (h_gf : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code) :
     ∀ [XHost] [HostOf code ro] (i0 : StoreTImg),
       (ConLecheX86.F2.Prove.F5c.lvlSubstC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
         (Kraken.Labels.label! "lvl_subst") := by
@@ -64,12 +66,12 @@ theorem lvl_subst_native_closed {code ro : Program}
 
 theorem prop_pw_lsub_closed {code ro : Program} {V : Views}
     (h_ef : ConLecheX86.Text.F2.fn.env_find <:+: code)
-    (h_ls : ConLecheX86.Text.Version9.fn.lvl_subst <:+: code)
-    (h_su : ConLecheX86.Text.Version9.fn.st_mk_lsucc <:+: code)
-    (h_mx : ConLecheX86.Text.Version9.fn.st_mk_lmax <:+: code)
-    (h_im : ConLecheX86.Text.Version9.fn.st_mk_limax <:+: code)
-    (h_gf : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat} (nd : Nat), XInfixAt ConLecheX86.Text.Version9.fn.prop_pw k → 32 ≤ nd →
+    (h_ls : ConLecheX86.Text.Version14.fn.lvl_subst <:+: code)
+    (h_su : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code)
+    (h_mx : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code)
+    (h_im : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code)
+    (h_gf : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code) :
+    ∀ [XHost] [HostOf code ro] {k : Nat} (nd : Nat), XInfixAt ConLecheX86.Text.Version14.fn.prop_pw k → 32 ≤ nd →
       (ConLecheX86.F2.Prove.F7.PropPw.lsubC V.K7 nd).Meets 0 (Kraken.Labels.label! "prop_pw_lsub") := by
   intro _ _ k nd hk h32
   obtain ⟨_, hke⟩ := HostOf.placed (ro := ro) h_ef
@@ -80,12 +82,12 @@ theorem prop_pw_lsub_closed {code ro : Program} {V : Views}
 
 example {code ro : Program} {V : Views}
     (h_ef : ConLecheX86.Text.F2.fn.env_find <:+: code)
-    (h_ls : ConLecheX86.Text.Version9.fn.lvl_subst <:+: code)
-    (h_su : ConLecheX86.Text.Version9.fn.st_mk_lsucc <:+: code)
-    (h_mx : ConLecheX86.Text.Version9.fn.st_mk_lmax <:+: code)
-    (h_im : ConLecheX86.Text.Version9.fn.st_mk_limax <:+: code)
-    (h_gf : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat} (nd : Nat), XInfixAt ConLecheX86.Text.Version9.fn.prop_pw k → 32 ≤ nd →
+    (h_ls : ConLecheX86.Text.Version14.fn.lvl_subst <:+: code)
+    (h_su : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code)
+    (h_mx : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code)
+    (h_im : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code)
+    (h_gf : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code) :
+    ∀ [XHost] [HostOf code ro] {k : Nat} (nd : Nat), XInfixAt ConLecheX86.Text.Version14.fn.prop_pw k → 32 ≤ nd →
     (ConLecheX86.F2.Prove.F7.PropPw.lsubC V.K7 nd).Meets 0 (Kraken.Labels.label! "prop_pw_lsub") :=
   prop_pw_lsub_closed (code := code) (ro := ro) (V := V) h_ef h_ls h_su h_mx h_im h_gf
 

@@ -3,6 +3,8 @@ module
 public import X86WP.Compose
 public import X86WP.Rules.Int
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Loop

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.Rehash.Probe2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashEntry
 import ConLecheX86.FlushCone.Prove.Cap16.RehashWord
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env.Halves

@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Bridge.KeptDefs
 import ConLecheX86.Prove.Kept.ResWalkLemmas
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open ConLecheX86.Compose.Bridge.Kept (PutWords StorePut)

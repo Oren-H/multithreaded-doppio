@@ -19,6 +19,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.Bridge.FrPreGhost
 import ConLecheX86.F2.Model.Layout
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Check (CallArgs bytesOf)
 open ConLecheX86.Prove.F9.ClCheck (Wof)

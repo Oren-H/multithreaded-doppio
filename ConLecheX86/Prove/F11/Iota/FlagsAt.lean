@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Iota.LeavesC
 import ConLecheX86.Prove.F11.Iota.FlagsAtCode
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind

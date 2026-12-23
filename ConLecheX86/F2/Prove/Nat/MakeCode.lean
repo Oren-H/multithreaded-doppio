@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Nat.MakeCode
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Nat.Make
 
 theorem text_eq_f2 : ConLecheX86.Text.F2.fn.nat_make = ConLecheX86.Text.Node1.fn.nat_make :=

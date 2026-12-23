@@ -1,5 +1,7 @@
 import X86WP.Heap.LendContract
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP X86WP.Heap X86WP.Heap.Lend SepProp

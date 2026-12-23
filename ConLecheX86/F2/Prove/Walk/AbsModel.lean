@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 
@@ -65,7 +67,7 @@ def aw1 (d : Nat) (h : Handle) (k : Nat) (st : Store) : Option (Handle × Store)
         | some (a', st) => st.internE2 (.app f' a')
     else none else none
   | some (.lam ty b) =>
-    if ht : ty < h then if hb : b < h then if k + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if k + 1 < absLim then
         match aw1E d ty k st with
         | none => none
         | some (ty', st) =>
@@ -74,7 +76,7 @@ def aw1 (d : Nat) (h : Handle) (k : Nat) (st : Store) : Option (Handle × Store)
         | some (b', st) => st.internE2 (.lam ty' b')
     else none else none else none
   | some (.forallE ty b) =>
-    if ht : ty < h then if hb : b < h then if k + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if k + 1 < absLim then
         match aw1E d ty k st with
         | none => none
         | some (ty', st) =>
@@ -83,7 +85,7 @@ def aw1 (d : Nat) (h : Handle) (k : Nat) (st : Store) : Option (Handle × Store)
         | some (b', st) => st.internE2 (.forallE ty' b')
     else none else none else none
   | some (.letE ty x b) =>
-    if ht : ty < h then if hx : x < h then if hb : b < h then if k + 1 < satLbr then
+    if ht : ty < h then if hx : x < h then if hb : b < h then if k + 1 < absLim then
         match aw1E d ty k st with
         | none => none
         | some (ty', st) =>
@@ -561,7 +563,7 @@ theorem abs1Go_policy (p : MemoPolicy) (d : Nat) : ∀ (h : Handle) (c : Nat) (s
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : c + 1 < satLbr
+      · by_cases hc : c + 1 < absLim
         · rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
           refine withMemo_polW F hwf hd hm ?_
           rw [aw1, hv]; simp only; rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
@@ -594,7 +596,7 @@ theorem abs1Go_policy (p : MemoPolicy) (d : Nat) : ∀ (h : Handle) (c : Nat) (s
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : c + 1 < satLbr
+      · by_cases hc : c + 1 < absLim
         · rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
           refine withMemo_polW F hwf hd hm ?_
           rw [aw1, hv]; simp only; rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
@@ -628,7 +630,7 @@ theorem abs1Go_policy (p : MemoPolicy) (d : Nat) : ∀ (h : Handle) (c : Nat) (s
     by_cases ht : t < h
     · by_cases hx : x < h
       · by_cases hb : b < h
-        · by_cases hc : c + 1 < satLbr
+        · by_cases hc : c + 1 < absLim
           · rw [dite_eq_left ht, dite_eq_left hx, dite_eq_left hb, ite_eq_left hc]
             refine withMemo_polW F hwf hd hm ?_
             rw [aw1, hv]; simp only; rw [dite_eq_left ht, dite_eq_left hx, dite_eq_left hb, ite_eq_left hc]
@@ -700,12 +702,12 @@ theorem abs1Go_top (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd 
 then `aw1`. -/
 theorem abs1W_eq (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome)
     (d k : Nat) :
-    abs1WF2 p st e d k = if absCut st d e then some (e, st) else if k < satLbr then aw1 d e k st else none := by
+    abs1WF2 p st e d k = if absCut st d e then some (e, st) else if k < absLim then aw1 d e k st else none := by
   unfold abs1WF2
   by_cases h1 : absCut st d e = true
   · rw [ite_eq_left h1, ite_eq_left h1]
   · rw [ite_eq_right h1, ite_eq_right h1]
-    by_cases h2 : k < satLbr
+    by_cases h2 : k < absLim
     · rw [ite_eq_left h2, ite_eq_left h2]; exact abs1Go_top p hwf hd d k
     · rw [ite_eq_right h2, ite_eq_right h2]
 
@@ -742,7 +744,7 @@ def awr (d k : Nat) (h : Handle) (c : Nat) (st : Store) : Option (Handle × Stor
         | some (a', st) => st.internE2 (.app f' a')
     else none else none
   | some (.lam ty b) =>
-    if ht : ty < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if c + 1 < absLim then
         match awrE d k ty c st with
         | none => none
         | some (ty', st) =>
@@ -751,7 +753,7 @@ def awr (d k : Nat) (h : Handle) (c : Nat) (st : Store) : Option (Handle × Stor
         | some (b', st) => st.internE2 (.lam ty' b')
     else none else none else none
   | some (.forallE ty b) =>
-    if ht : ty < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if c + 1 < absLim then
         match awrE d k ty c st with
         | none => none
         | some (ty', st) =>
@@ -760,7 +762,7 @@ def awr (d k : Nat) (h : Handle) (c : Nat) (st : Store) : Option (Handle × Stor
         | some (b', st) => st.internE2 (.forallE ty' b')
     else none else none else none
   | some (.letE ty x b) =>
-    if ht : ty < h then if hx : x < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hx : x < h then if hb : b < h then if c + 1 < absLim then
         match awrE d k ty c st with
         | none => none
         | some (ty', st) =>
@@ -1238,7 +1240,7 @@ theorem absRangeGo_policy (p : MemoPolicy) (d k : Nat) : ∀ (h : Handle) (c : N
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : c + 1 < satLbr
+      · by_cases hc : c + 1 < absLim
         · rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
           refine withMemo_polW F hwf hd hm ?_
           rw [awr, hv]; simp only; rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
@@ -1271,7 +1273,7 @@ theorem absRangeGo_policy (p : MemoPolicy) (d k : Nat) : ∀ (h : Handle) (c : N
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : c + 1 < satLbr
+      · by_cases hc : c + 1 < absLim
         · rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
           refine withMemo_polW F hwf hd hm ?_
           rw [awr, hv]; simp only; rw [dite_eq_left ht, dite_eq_left hb, ite_eq_left hc]
@@ -1305,7 +1307,7 @@ theorem absRangeGo_policy (p : MemoPolicy) (d k : Nat) : ∀ (h : Handle) (c : N
     by_cases ht : t < h
     · by_cases hx : x < h
       · by_cases hb : b < h
-        · by_cases hc : c + 1 < satLbr
+        · by_cases hc : c + 1 < absLim
           · rw [dite_eq_left ht, dite_eq_left hx, dite_eq_left hb, ite_eq_left hc]
             refine withMemo_polW F hwf hd hm ?_
             rw [awr, hv]; simp only; rw [dite_eq_left ht, dite_eq_left hx, dite_eq_left hb, ite_eq_left hc]
@@ -1378,7 +1380,7 @@ cursor bound, then `awr`. -/
 theorem absRangeW_eq (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome)
     (d k c : Nat) :
     absRangeWF2 p st e d k c = if k = 0 then some (e, st) else if absCut st d e then some (e, st)
-      else if c < satLbr then awr d k e c st else none := by
+      else if c < absLim then awr d k e c st else none := by
   unfold absRangeWF2
   by_cases h0 : k = 0
   · rw [ite_eq_left h0, ite_eq_left h0]
@@ -1386,7 +1388,7 @@ theorem absRangeW_eq (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (h
   by_cases h1 : absCut st d e = true
   · rw [ite_eq_left h1, ite_eq_left h1]
   · rw [ite_eq_right h1, ite_eq_right h1]
-    by_cases h2 : c < satLbr
+    by_cases h2 : c < absLim
     · rw [ite_eq_left h2, ite_eq_left h2]; exact absRangeGo_top p hwf hd d k c
     · rw [ite_eq_right h2, ite_eq_right h2]
 

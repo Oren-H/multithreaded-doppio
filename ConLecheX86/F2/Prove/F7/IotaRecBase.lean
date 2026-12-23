@@ -26,6 +26,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.IotaRecBase
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -54,7 +56,6 @@ iota_rec:
     movq %rsi, 8(%rbp)
     movq %rdx, 16(%rbp)
     movq %rcx, 24(%rbp)
-    movq %r8, 32(%rbp)
     movq %r9, 40(%rbp)
     movl 24(%rdi), %eax
     movq %rax, 48(%rbp)
@@ -64,11 +65,6 @@ iota_rec:
     testl $256, 0(%rdi)
     setne %al
     movq %rax, 192(%rbp)
-    movl 12(%rdi), %eax
-    leaq 4(%rsi,%rax,8), %rax
-    movq %rax, 200(%rbp)
-    movl 8(%r15,%rdx,4), %eax
-    movq %rax, 208(%rbp)
     movl 16(%rdi), %eax
     movq 48(%rbp), %rcx
     addq $1, %rcx⸩
@@ -105,6 +101,56 @@ iota_rec__peel:
     movl 36(%rax), %esi
     movq 8(%rbp), %rdi
     leaq (%rdi,%rsi,8), %rsi⸩
+
+def b4 : Program := ⸨prog|
+iota_rec__room1:
+    cmpq %rcx, %rax
+    jb cl_exhausted
+    subq %rcx, %rsp
+    movq %rsp, 120(%rbp)
+    movl 64(%rbp), %edi
+    movq %rsp, %rsi
+    movq 128(%rbp), %rdx
+    callq spine_fill
+    movq 96(%rbp), %rsi
+    movl 12(%rsi), %eax
+    xorl %r10d, %r10d
+    testl %eax, %eax
+    je iota_rec__fire0
+    movq 8(%rbp), %r10
+    leaq (%r10,%rax,8), %r10⸩
+
+def b5 : Program := ⸨prog|
+iota_rec__fire0:
+    testq %r10, %r10
+    jne iota_rec__nlev
+    movq 72(%rbp), %rax
+    movl 12(%rax), %eax
+    movq 80(%rbp), %rcx
+    movl (%rcx,%rax,8), %r12d
+    jmp iota_rec__nocert⸩
+
+def b6 : Program := ⸨prog|
+iota_rec__nlev:
+    movl 4(%r10), %r12d⸩
+
+def b8 : Program := ⸨prog|
+iota_rec__case3:
+    movq %r10, 136(%rbp)
+    movq (%rbp), %rax
+    movl 12(%rax), %eax
+    movq 8(%rbp), %rcx
+    leaq 4(%rcx,%rax,8), %rax
+    movq %rax, 200(%rbp)
+    movq 16(%rbp), %rax
+    movl 8(%r15,%rax,4), %eax
+    movq %rax, 208(%rbp)
+    movq %r12, 152(%rbp)
+    leaq 15(,%r12,4), %rcx
+    andq $-16, %rcx
+    movq %rsp, %rax
+    subq 56(%r14), %rax
+    jb cl_exhausted⸩
 
 def b13 : Program := ⸨prog|
 iota_rec__sub:
@@ -184,13 +230,46 @@ iota_rec__ok:
     jbe iota_rec__pmin
     movq %rax, %r12⸩
 
-def code : Program := b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ ConLecheX86.Prove.F7.IotaRec.b4 ++ ConLecheX86.Prove.F7.IotaRec.b5 ++ ConLecheX86.Prove.F7.IotaRec.b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ ConLecheX86.Prove.F7.IotaRec.b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++ b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23 ++ ConLecheX86.Prove.F7.IotaRec.b24 ++ ConLecheX86.Prove.F7.IotaRec.b25 ++ b26 ++ ConLecheX86.Prove.F7.IotaRec.b27 ++ ConLecheX86.Prove.F7.IotaRec.b28 ++ ConLecheX86.Prove.F7.IotaRec.b29 ++ ConLecheX86.Prove.F7.IotaRec.b30 ++ ConLecheX86.Prove.F7.IotaRec.b31 ++ ConLecheX86.Prove.F7.IotaRec.b32 ++ ConLecheX86.Prove.F7.IotaRec.b33 ++ ConLecheX86.Prove.F7.IotaRec.b34
+def b28 : Program := ⸨prog|
+iota_rec__room4:
+    cmpq %rcx, %rax
+    jb cl_exhausted
+    subq %rcx, %rsp
+    xorl %ebx, %ebx
+    movq 24(%rbp), %rsi
+    cmpq %r12, %rbx
+    je iota_rec__vm⸩
 
-set_option maxRecDepth 100000 in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.iota_rec := by rfl
+def b29 : Program := ⸨prog|
+iota_rec__va:
+    movl (%rsi,%rbx,4), %eax
+    movl %eax, (%rsp,%rbx,4)
+    addq $1, %rbx
+    cmpq %r12, %rbx
+    jne iota_rec__va⸩
+
+def b30 : Program := ⸨prog|
+iota_rec__vm:
+    movq 120(%rbp), %rsi
+    movq 104(%rbp), %rax
+    leaq (%rsi,%rax,4), %rsi
+    leaq (%rsp,%r12,4), %rdi
+    xorl %ebx, %ebx
+    cmpq %r13, %rbx
+    je iota_rec__go⸩
+
+def b31 : Program := ⸨prog|
+iota_rec__vb:
+    movl (%rsi,%rbx,4), %eax
+    movl %eax, (%rdi,%rbx,4)
+    addq $1, %rbx
+    cmpq %r13, %rbx
+    jne iota_rec__vb⸩
+
+def code : Program := b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++ b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23 ++ ConLecheX86.Prove.F7.IotaRec.b24 ++ ConLecheX86.Prove.F7.IotaRec.b25 ++ b26 ++ ConLecheX86.Prove.F7.IotaRec.b27 ++ b28 ++ b29 ++ b30 ++ b31 ++ ConLecheX86.Prove.F7.IotaRec.b32 ++ ConLecheX86.Prove.F7.IotaRec.b33 ++ ConLecheX86.Prove.F7.IotaRec.b34
 
 /-- The directives before the CC block `b14c`. -/
-def ccOff : Nat := (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ ConLecheX86.Prove.F7.IotaRec.b4 ++ ConLecheX86.Prove.F7.IotaRec.b5 ++ ConLecheX86.Prove.F7.IotaRec.b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ ConLecheX86.Prove.F7.IotaRec.b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14).length
+def ccOff : Nat := (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14).length
 
 section Model
 
@@ -417,10 +496,13 @@ def fb (t : MachineData) : BitVec 64 := t.regs.rsp.toBitVec - 248#64
 /-- Frame word `i` (byte offset `8 i` from `rbp`). -/
 def slot (fr : List (BitVec 64)) (i : Nat) : BitVec 64 := fr.getD i 0#64
 
-/-- The recursor's CREC unpacked (`CRecAt` of the call's `xi`): at word `ro` of the area at `base`. -/
+/-- The recursor's CREC unpacked (`CRecAt` of the call's `xi`): at word `ro` of the area at `base`; its level names
+are the u32 list cells behind the offset in word `ro + 1`. -/
 def RecA {V : KView} (a : IRA) (en : EnvImg) (g : IRG V) : Prop :=
   ConLecheX86.Prove.F7.IotaRec.RecArea en a.base g.aws g.alim ∧ a.R = a.base + BitVec.ofNat 64 (8 * g.ro) ∧
-    CRecOK g.aws g.alim g.ro (.recInfo a.cv a.mI a.rP a.isK a.rules)
+    CRecOK g.aws g.alim g.ro (.recInfo a.cv a.mI a.rP a.isK a.rules) ∧
+    ∀ img : StoreImg2, ConLecheX86.F2.Prove.F7.KLoc.Holds img en a.cv.lps.length a.cv.lps
+      (KLoc.env a.base (2 * fld (g.aws.getD (g.ro + 1) 0) 32 32 + 1))
 
 section Frame
 
@@ -438,15 +520,10 @@ def Frame (t : MachineData) (fr : List (BitVec 64)) : SepProp := fb t ↦₆₄*
 
 end Frame
 
-/-- The frame words the entry block writes (every cut): `R base us args nargs d mI rP` at 0..56, `isK` at 192, `ks`
-(the recursor's level names: the u32 list cells `q, q+1, ..` of its area) at 200, `nus` at 208. -/
-def FrE [XHost] (a : IRA) (img : StoreImg2) (en : EnvImg) (fr : List (BitVec 64)) : Prop :=
+def FrE (a : IRA) (fr : List (BitVec 64)) : Prop :=
   slot fr 0 = a.R ∧ slot fr 1 = a.base ∧ (slot fr 2).toNat = a.us ∧ slot fr 3 = a.buf ∧
-    (slot fr 4).toNat = a.vs.length ∧ (slot fr 5).toNat = a.d ∧ (slot fr 6).toNat = a.mI ∧
-    (slot fr 7).toNat = a.rP ∧ (slot fr 24).toNat = a.isK.toNat ∧
-    (∃ q, slot fr 25 = a.base + BitVec.ofNat 64 (4 * q) ∧
-      ConLecheX86.F2.Prove.F7.KLoc.Holds img en a.cv.lps.length a.cv.lps (KLoc.env a.base q)) ∧
-    (slot fr 26).toNat = a.cv.lps.length
+    (slot fr 5).toNat = a.d ∧ (slot fr 6).toNat = a.mI ∧ (slot fr 7).toNat = a.rP ∧
+    (slot fr 24).toNat = a.isK.toNat
 
 /-- The frame words written before the rule loop (CA2 on): `major' Cj base_j H` at 64..88, `cnP` at 104, `km` (the
 major's argument count, spine_len's) at 128. -/
@@ -454,12 +531,20 @@ def FrA {V : KView} (g : IRG V) : Prop :=
   (slot g.fr 8).toNat = g.major ∧ slot g.fr 9 = g.Cj ∧ slot g.fr 10 = g.baseJ ∧ (slot g.fr 11).toNat = g.H ∧
     (slot g.fr 13).toNat = g.cnP ∧ Red.numArgsS g.σ₁.store g.major 0 = some (slot g.fr 16).toNat
 
-/-- The frame words region A writes (CB on): `major' Cj base_j H rl cnP nfields margs km F` at 64..136. -/
-def FrB {V : KView} (a : IRA) (_en : EnvImg) (g : IRG V) : Prop :=
+/-- The frame words region A writes (CB on): `major' Cj base_j H rl cnP nfields margs km` at 64..128. -/
+def FrB {V : KView} (a : IRA) (g : IRG V) : Prop :=
   (slot g.fr 8).toNat = g.major ∧ slot g.fr 9 = g.Cj ∧ slot g.fr 10 = g.baseJ ∧ (slot g.fr 11).toNat = g.H ∧
     slot g.fr 12 = a.base + BitVec.ofNat 64 (8 * g.rw) ∧ (slot g.fr 13).toNat = g.cnP ∧
-    (slot g.fr 14).toNat = g.rl.nfields ∧ slot g.fr 15 = g.mb ∧ (slot g.fr 16).toNat = g.margs.length ∧
-    slot g.fr 17 = ConLecheX86.Prove.F7.IotaRec.fireAddr a.base (fld (g.aws.getD (g.rw + 1) 0) 32 32)
+    (slot g.fr 14).toNat = g.rl.nfields ∧ slot g.fr 15 = g.mb ∧ (slot g.fr 16).toNat = g.margs.length
+
+def fireOf {V : KView} (a : IRA) (g : IRG V) : BitVec 64 :=
+  ConLecheX86.Prove.F7.IotaRec.fireAddr a.base (fld (g.aws.getD (g.rw + 1) 0) 32 32)
+
+def FrF [XHost] {V : KView} (a : IRA) (img : StoreImg2) (en : EnvImg) (g : IRG V) : Prop :=
+  FrB a g ∧ slot g.fr 17 = fireOf a g ∧
+    (∃ q, slot g.fr 25 = a.base + BitVec.ofNat 64 (4 * q) ∧
+      ConLecheX86.F2.Prove.F7.KLoc.Holds img en a.cv.lps.length a.cv.lps (KLoc.env a.base q)) ∧
+    (slot g.fr 26).toNat = a.cv.lps.length
 
 /-- The facts of the major's view (CA2 on): the constructor's CREC (prepare_major's `rdx`, `rcx`), the major is
 live, its head is the const node `H` = `cj usj` (at `σ₁`). -/
@@ -545,7 +630,7 @@ def InPre (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) 
     g.sp.toNat % 16 = 0 ∧ x.lo.toNat ≤ g.sp.toNat ∧ g.sp.toNat ≤ (fb t).toNat ∧
     KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.fe g.xc g.σc ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.x g.xc ∧ x.σ.store.Ext g.σc.store ∧
     g.φc ≤ x.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store g.σc.store x.x.img g.xc.img ∧
-    g.fr.length = 27 ∧ FrE x.a x.x.img x.x.env g.fr ∧ RecA x.a x.x.env g
+    g.fr.length = 27 ∧ FrE x.a g.fr ∧ RecA x.a x.x.env g
 
 /-- **The memory at every inner cut**: the image's cells, the knot words, the argument buffer, the stack area below
 `rsp`, then the buffers `Bufs` (between `rsp` and the frame), the frame, the pushed words and the return cell, the
@@ -568,12 +653,9 @@ def XA2 (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (i : Nat) (s : Machi
     s.regs.rdx.toBitVec.toNat = g.cj ∧ (∀ rl ∈ x.a.rules.take i, rl.ctor ≠ g.cj) ∧
     s.dmem ⊨ InMem W x R ra t g emp
 
-/-- **CB, at `iota_rec__nocert`**: prepare_major answered `.ctor`, the rule is found, `km = cnP + nfields`, the
-margs buffer is filled (`rsp` = its address); `r12` = `n` = `recFireLevelCountH rl cvj.lps`; the model's run is
-`restB` from the cut's state. -/
 def XB (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) : Prop :=
-  InPre W K n x t g s ∧ FrB x.a x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp = g.mb ∧ x.lim.toNat ≤ g.sp.toNat ∧
-    s.regs.r12.toBitVec.toNat = recFireLevelCountH g.rl g.cvj.lps ∧
+  InPre W K n x t g s ∧ FrB x.a g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp = g.mb ∧ x.lim.toNat ≤ g.sp.toNat ∧
+    s.regs.r12.toBitVec.toNat = recFireLevelCountH g.rl g.cvj.lps ∧ s.regs.r10.toBitVec = fireOf x.a g ∧
     theRun W K n x x.σ = RB W K n x g g.σc ∧
     s.dmem ⊨ InMem W x R ra t g (ConLecheX86.Prove.F7.IotaRec.Buf g.mb g.mvs)
 
@@ -584,7 +666,7 @@ def ccAddr (k : Nat) : Int64 := Host.addrOf (k + ccOff)
 nodes in the buffer at `lb` = `rsp`, just below the margs buffer; `lb` at 144, `n` at 152, `r12` = `n`); `usL` =
 `lsView us`; the model's run is `restC` from the cut's state. -/
 def XC (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) : Prop :=
-  InPre W K n x t g s ∧ FrB x.a x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp = g.lb ∧ x.lim.toNat ≤ g.sp.toNat ∧
+  InPre W K n x t g s ∧ FrF x.a x.x.img x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp = g.lb ∧ x.lim.toNat ≤ g.sp.toNat ∧
     s.regs.r12.toBitVec.toNat = recFireLevelCountH g.rl g.cvj.lps ∧
     slot g.fr 18 = g.lb ∧ (slot g.fr 19).toNat = recFireLevelCountH g.rl g.cvj.lps ∧
     g.lvs.length = recFireLevelCountH g.rl g.cvj.lps ∧ hs g.lvs = g.cmpLvls ∧
@@ -597,7 +679,7 @@ def XC (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) : P
 /-- **CD, at `iota_rec__ok`**: CB's facts, the certificate held; between `rsp` and the margs buffer the bytes of
 the buffers of B and C (free); the model's run is `restD` from the cut's state. -/
 def XD (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) : Prop :=
-  InPre W K n x t g s ∧ FrB x.a x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp.toNat ≤ g.mb.toNat ∧
+  InPre W K n x t g s ∧ FrB x.a g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp.toNat ≤ g.mb.toNat ∧
     x.lim.toNat ≤ g.sp.toNat ∧
     theRun W K n x x.σ = RD W x g g.σc ∧
     s.dmem ⊨ InMem W x R ra t g (memRegion g.sp (g.mb.toNat - g.sp.toNat) ∗ ConLecheX86.Prove.F7.IotaRec.Buf g.mb g.mvs)

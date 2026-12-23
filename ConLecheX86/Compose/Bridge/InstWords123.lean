@@ -10,6 +10,8 @@ import ConLecheX86.Compose.LinkF8.CtCross
 import ConLecheX86.Prove.Store.GenKeep
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Env.Block
 open ConLecheX86.Prove.View
 

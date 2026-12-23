@@ -1,7 +1,10 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F1.PgMeta
 import ConLecheX86.Prove.F1.PsStrSpec
 import ConLeche.Verify.Scan.Proof.JsonParseCorrect
 import ConLeche.Verify.Scan.Proof.Scalars
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

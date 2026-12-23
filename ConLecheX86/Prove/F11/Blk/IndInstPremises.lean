@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Tbl.BtTabLive
 import ConLecheX86.Prove.F11.Blk.ReadBlockLps
 import ConLecheX86.M4b.BlockShape
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.F7
   ConLecheX86.Prove.F11
 

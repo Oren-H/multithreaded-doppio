@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.Lpu.SubsetC
 import ConLecheX86.Hand.Lp.Used2
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open X86WP (XHost)
 open ConLecheX86.Prove.F9 (pointsToWords32RO)

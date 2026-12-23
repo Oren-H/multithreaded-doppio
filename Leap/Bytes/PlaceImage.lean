@@ -4,6 +4,8 @@ public import Leap.Bytes.Place
 public import Leap.Binary.Machine
 public import Leap.Start.Heap
 
+open Kraken.X64
+
 /-!
 # The tables of a section as the image of a Kraken program
 
@@ -132,6 +134,9 @@ theorem image_none [Labels] (addr : Nat → Int64) :
     | label _ => exact emp_sepConj_emp
     | byteArray _ => exact nomatch hd
     | word _ _ => exact nomatch hd
+    | align _ _ => exact nomatch hd
+    | nop _ => exact nomatch hd
+    | nops _ => exact nomatch hd
 
 theorem range_self (s : Section) (o : Nat) : range s o o = [] := by
   simp [range]
@@ -165,6 +170,9 @@ theorem step_image {L : Labels} (L' : Labels) (s : Section) {o o' : Nat} {d : Di
       rw [← s.bytes_range o, himg]
       rfl
     | _ => exact nomatch hd
+  | align _ _ => exact nomatch hd
+  | nop _ => exact nomatch hd
+  | nops _ => exact nomatch hd
 
 /-- **The image of a part of tables is the read-only block of the bytes of the section it is laid over**: from
 the directive `i` of the part on, the block of the bytes from the offset the walk has reached up to the end. -/

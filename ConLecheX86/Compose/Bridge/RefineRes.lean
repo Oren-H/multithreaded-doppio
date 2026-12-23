@@ -1,5 +1,7 @@
 import ConLecheX86.Compose.Bridge.Room
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open Std Std.ExtHashMap
 

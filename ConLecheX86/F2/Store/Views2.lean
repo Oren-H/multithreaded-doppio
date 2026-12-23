@@ -1,7 +1,10 @@
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Hand.Prove.Store.HomeRange
+import ConLecheX86.Hand.Prove.Store.HotNear
 import X86WP.Heap.Store
+
+open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap SepProp
 
@@ -111,14 +114,43 @@ def StoreCells2 (B S : BitVec 64) (img : StoreImg2) : SepProp :=
     HotCellsLam2 S img.tlam ∗
     HotCellsPi2 S img.tpi
 
+/-- **The place behind the younger child** of an application, a lambda or an arrow: three units on from it (these three
+kinds have three units; no other child can be stepped over). -/
+def placeApp : Node → Nat
+  | .e (.app x y) => max x y + 3
+  | .e (.lam x y) => max x y + 3
+  | .e (.forallE x y) => max x y + 3
+  | _ => 0
+
+/-- The node is a let. -/
+def _root_.ConLecheX86.Model.Node.isLet : Node → Bool
+  | .e (.letE _ _ _) => true
+  | _ => false
+
+/-- **What stands behind the younger child, below the top.** `three`: behind a node of three units two more units are there
+to be read, and a node begins at the unit behind it, or that unit's tag byte is 0. `lets` (a let behind its youngest child
+begins at an even unit): behind a node of three units or a let a node begins at the unit `e` behind it, or that unit is 0
+and, when `e` is odd, a node begins at `e + 1` or the tag byte there is 0. -/
+structure BehindOK (st : Store) (us : List (BitVec 32)) : Prop where
+  three : ∀ (y : Handle) (v : Node), st.node? y = some v → v.small = true → y + 3 < st.top →
+    y + 6 ≤ us.length ∧ ((∃ w, st.node? (y + 3) = some w) ∨ (us.getD (y + 3) 0).toNat % 256 = 0)
+  lets : ∀ (y : Handle) (v : Node), st.node? y = some v → (v.small = true ∨ v.isLet = true) → y + v.units < st.top →
+    (∃ w, st.node? (y + v.units) = some w) ∨ (us.getD (y + v.units) 0 = 0 ∧
+      ((y + v.units) % 2 = 1 → y + v.units + 1 < st.top →
+        (∃ w, st.node? (y + v.units + 1) = some w) ∨ (us.getD (y + v.units + 1) 0).toNat % 256 = 0))
+
 structure StoreImgOK2 (st : Store) (img : StoreImg2) : Prop where
   wf2 : st.WF2
   arena : ArenaOK2 st img.us
   top : img.top = st.top
   limit : img.limit = st.cap
-  tapp : HotOK (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img.tapp) st img.tapp
-  tlam : HotOK keyLam st img.tlam
-  tpi : HotOK keyPi st img.tpi
+  tapp : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img.tapp)
+    (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st img.tapp
+  tlam : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st
+    img.tlam
+  tpi : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st
+    img.tpi
+  behind : BehindOK st img.us
 
 /-- M1's `WF` of an image's store (a `WF2` store is a `WF` store). -/
 theorem StoreImgOK2.wf {st : Store} {img : StoreImg2} (h : StoreImgOK2 st img) : st.WF := h.wf2.toWF

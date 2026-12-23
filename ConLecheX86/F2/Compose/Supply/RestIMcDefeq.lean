@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.RestIMc
 import ConLecheX86.F2.Compose.Bridge.KnotArmsDefeqM
@@ -7,6 +8,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -26,7 +29,7 @@ theorem defeq_bridge_closed [XHost] (P : MapAt) (n : Nat) (h : DefeqAt P n) :
     (ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed.keep_viewsAt P.M P.is n) h
 
 theorem defeq_bridge_closedH :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
       ∀ (P : MapAt) (n : Nat), DefeqAt P n →
       (ConLecheX86.F2.Prove.F9.Arms.defeqCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq") :=
   fun P n h => defeq_bridge_closed P n h

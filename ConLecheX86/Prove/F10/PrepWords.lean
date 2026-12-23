@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Heap.Words
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Store

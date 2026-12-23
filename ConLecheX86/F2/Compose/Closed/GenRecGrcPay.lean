@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.Closed.ib_gen_rec_checkDisM
 import ConLecheX86.F2.Compose.F11Edges.Part277
 import ConLecheX86.F2.Prove.F11.G4.P5Stated
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Compose.Closed.GenRecGrcPay

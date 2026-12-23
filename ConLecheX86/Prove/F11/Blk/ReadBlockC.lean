@@ -12,6 +12,8 @@ import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F11.DgenSpec
 import ConLecheX86.Prove.F11.G4T.NCallees
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11 (lo32 hi32 IbRoom IbRoomOK IbRoomAcc IbList round8 TierI IArgs ISig ibC RO InRO

@@ -61,6 +61,8 @@ import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.F2.Compose.FrPost.HqJ5Stmt
 import ConLecheX86.F2.Prove.F1.PgViewC
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse
 open_if_ns ConLecheX86.F2.Model

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F9.Sg.StrCertPin
 import ConLecheX86.F2.Prove.F9.Sg.OfListGate
 import ConLecheX86.F2.Prove.F9.Sg.DeclGate
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store

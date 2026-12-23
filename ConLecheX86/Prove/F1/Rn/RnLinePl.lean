@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.Rn.RnLineC
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend ConLecheX86.Model.Renum
 open ConLecheX86.Prove.F1.PgView ConLecheX86.Prove.F1.PgLine
 

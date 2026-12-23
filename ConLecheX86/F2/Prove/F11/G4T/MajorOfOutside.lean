@@ -34,6 +34,8 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -184,8 +186,6 @@ theorem seg_outside {k : Nat} (hk : XInfixAt code k) (nd nN : Nat) (hnN : 112 + 
     SegOutside T L nd :=
   fun a R ra t g => r_outside T L hk nd nN hnN hq hnc a R ra t g
 
-/-- **THE OUTSIDE ARM**, from segment 1 (proved here) and the
-segments 2-4, taken as hypotheses until they land. -/
 theorem major_of_outside {k : Nat} (hk : XInfixAt code k) (nd nN : Nat) (hnN : 112 + nN ≤ nd) (hq : QuotSlot T.V)
     (hnc : (ConLecheX86.F2.Prove.F11.Nest.nestContainerC T L nN).Meets 0 (Kraken.Labels.label! "ib_nest_container"))
     (hC : SegClosed T L nd) (hN : SegNames T L nd) (hA : SegAny T L nd) :

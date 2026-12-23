@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.IotaRead
 import ConLecheX86.Prove.F11.Blk.ReadBlockDecl
 import ConLecheX86.M4b.Route
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.Closed.C3Closed
 import ConLecheX86.F2.Compose.Supply.LvlSubstKSupply
 import ConLecheX86.F2.Compose.Bridge.B11ChunkH2
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Closed.C3ClosedDis

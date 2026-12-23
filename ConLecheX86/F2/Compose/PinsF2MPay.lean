@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.PinsF2M
 import ConLecheX86.F2.Compose.FrPost.HpostTAt
@@ -12,6 +12,8 @@ import ConLecheX86.F2.Compose.FrPost.HdbJ
 import ConLecheX86.F2.Compose.FrPost.Hord32J
 import ConLecheX86.F2.Compose.FrPost.PartHlen32JS
 import ConLecheX86.Compose.HostOf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)

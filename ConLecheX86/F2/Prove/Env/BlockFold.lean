@@ -4,6 +4,8 @@ import ConLecheX86.M4a.Arms
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.BlockFold
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Env.LitRes (litWord)

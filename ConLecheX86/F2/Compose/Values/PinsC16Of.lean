@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Values.PartPinsC16
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Pins.Init
@@ -25,6 +25,8 @@ import ConLecheX86.F2.Prove.Store.MkPi
 import ConLecheX86.F2.Prove.Store.MkLet2
 import ConLecheX86.F2.Prove.Store.MkProj2
 import ConLecheX86.F2.Prove.Store.MkLListFull2
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.ValuesC16
 
@@ -192,7 +194,7 @@ theorem pins_op_of (ro : Program) (I : PinsParts code) :
   simpa using h
 
 theorem pins_dump_of (ro : Program) (I : PinsParts code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.pn_dump k →
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pn_dump k →
       ∀ {d : Nat}, 176 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
         ConLecheX86.F2.Prove.PinsC16.pnDumpC.Meets (48 + d) (Kraken.Labels.label! "pn_dump") := by
   intro _ _ k hk d hd1 hd2

@@ -36,6 +36,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.Part229
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Supply ConLecheX86.Compose.Supply.Part229
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Env.InstallV
 import ConLecheX86.Prove.F1.DeclView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLeche ConLecheX86.Model

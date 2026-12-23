@@ -3,6 +3,8 @@ import ConLecheX86.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Compose.ValueFamilyM
 
+open Kraken.X64
+
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.Prove.F9.ClCheck.ELM (ElOK mapOf)

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Bridge.NatPredKM
 import ConLecheX86.F2.Compose.Bridge.NatKWholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Env.PushLemmas
 import ConLecheX86.M1.LinkIntern
 import X86WP.Heap.Field
 
+open Kraken.X64
+
 open X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

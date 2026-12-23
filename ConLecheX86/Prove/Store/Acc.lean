@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Prove.Store.BvarView
 import X86WP.Policy
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP
 
 namespace ConLecheX86.Prove.Store

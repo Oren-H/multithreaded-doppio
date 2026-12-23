@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVarK
 import ConLecheX86.F2.Prove.F5.HasLooseBVarKF11
 import ConLecheX86.F2.Prove.F11.KCallees
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.Part207
 
 open X86WP (XHost XInfixAt)

@@ -2,6 +2,8 @@ import X86WP.Heap.Extra
 import X86WP.Compose
 import ConLecheX86.Isa.LinkV2
 
+open Kraken.X64
+
 namespace ConLecheX86.Engine.RoImage
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp
@@ -93,6 +95,9 @@ theorem layout_size_data [Host] {k : Nat} {d : Directive} (hp : Host.prog[k]? = 
     simp only [dirImage, List.length_map, Array.length_toList]
     rfl
   | word n e => simp [Kraken.Layout.size, hp, dirImage, Int.toBytes_length]
+  | align _ _ => simp [isInstrDir] at hd
+  | nop _ => simp [isInstrDir] at hd
+  | nops _ => simp [isInstrDir] at hd
 
 /-- **The directives of the `.rodata` sit back to back** in the host's layout (it holds no instruction). -/
 theorem backToBack_ro [Host] {ro : Program} {k1 : Nat} (hro : Code ro k1)

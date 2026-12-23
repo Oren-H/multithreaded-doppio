@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.NestC
 import ConLecheX86.F2.Prove.F11.CrestKeepCanon
@@ -72,6 +72,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -80,33 +82,33 @@ namespace ConLecheX86.F2.Compose.Closed.NestCrestK
 
 def StmtRappCycleCallees : Prop :=
   ∀ [XHost] {k_app k_lam k_pi k_let k_proj k_sort k_fvar k_lzero k_wrap k_gf : Nat}
-    (_p_st_mk_app : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app k_app)
-    (_p_st_mk_lam : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam k_lam)
-    (_p_st_mk_pi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi k_pi)
-    (_p_st_mk_let : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k_let)
-    (_p_st_mk_proj : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k_proj)
-    (_p_st_mk_sort : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_sort k_sort)
-    (_p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_fvar k_fvar)
-    (_p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero k_lzero)
+    (_p_st_mk_app : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app)
+    (_p_st_mk_lam : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam)
+    (_p_st_mk_pi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi)
+    (_p_st_mk_let : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let)
+    (_p_st_mk_proj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj)
+    (_p_st_mk_sort : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort)
+    (_p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar)
+    (_p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_lzero)
     (_p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (_p_st_gen_fix : XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix k_gf)
+    (_p_st_gen_fix : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix k_gf)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : ConLecheX86.Model.Store) {dm : Nat} (_hdm : dm < 2 ^ 32),
     ConLecheX86.F2.Prove.F11.Rapp.RappCallees (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) dm
 
 def StmtRfvClosedPlaced : Prop :=
   ∀ [XHost] {k : Nat} (_hk : XInfixAt ConLecheX86.Text.F2.fn.ib_replace_fvars k)
     {k_app k_lam k_pi k_let k_proj k_sort k_const k_fvar k_lzero k_gf k_appn k_wrap : Nat}
-    (_p_st_mk_app : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app k_app)
-    (_p_st_mk_lam : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam k_lam)
-    (_p_st_mk_pi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi k_pi)
-    (_p_st_mk_let : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k_let)
-    (_p_st_mk_proj : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k_proj)
-    (_p_st_mk_sort : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_sort k_sort)
-    (_p_st_mk_const : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_const k_const)
-    (_p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_fvar k_fvar)
-    (_p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero k_lzero)
-    (_p_st_gen_fix : XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix k_gf)
-    (_p_mk_app_n : XInfixAt ConLecheX86.Text.Version9.fn.mk_app_n k_appn)
+    (_p_st_mk_app : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app)
+    (_p_st_mk_lam : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam)
+    (_p_st_mk_pi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi)
+    (_p_st_mk_let : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let)
+    (_p_st_mk_proj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj)
+    (_p_st_mk_sort : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort)
+    (_p_st_mk_const : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const)
+    (_p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar)
+    (_p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_lzero)
+    (_p_st_gen_fix : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix k_gf)
+    (_p_mk_app_n : XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k_appn)
     (_p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : ConLecheX86.Model.Store) (dg : Nat)
     (_hdg64 : dg + 32 < 2 ^ 64) (_hdg32 : dg + 32 < 2 ^ 32) (dd : Nat),

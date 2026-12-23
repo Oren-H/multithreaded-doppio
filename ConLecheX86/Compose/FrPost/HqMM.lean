@@ -8,6 +8,8 @@ import ConLecheX86.Compose.FrPost.HalfM
 import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)

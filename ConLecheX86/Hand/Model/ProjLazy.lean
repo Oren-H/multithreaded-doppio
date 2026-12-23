@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 public import ConLecheX86.M3a.WhnfCore
 public import ConLecheX86.M3c.Whnf
@@ -46,6 +47,39 @@ def peelLamsH : Nat → Handle → RM (Option Handle)
 def opNameH (c : Handle) : Bool :=
   (M3c.natBinOpOfH? fe c).isSome || M3c.wkIs fe c .byteArraySizeName || M3c.wkIs fe c .byteArrayGetAsNatName
 
+/-- **The model of `const_inst_at(h, e)`**: the term `e` at the levels of the const node `h` (the level names of its record);
+no record: `.exhausted`. The constant cache is not touched. -/
+def constInstH (h e : Handle) : RM Handle := do
+  match ← Red.view h with
+  | .const n us =>
+    match ← Red.findC fe n with
+    | some ci => instLevelParamsH ci.cv.lps us e
+    | none => throw .exhausted
+  | _ => throw .exhausted
+
+/-- The part `t` of the value of the constant `h`, at the constant's levels: `t` itself where the constant cache holds the value
+(then `t` was taken from it), else `constInstH`. -/
+def atLevelsH (h t : Handle) : RM Handle := do
+  match ← probeConstVal h with
+  | some _ => pure t
+  | none => constInstH fe h t
+
+/-- The body `b` and the field `f` at the constant's levels, as the mark's answer `a` wants them: both as they are where the constant
+cache holds the value; else at `a = 0` the field alone (`constInstH`), and otherwise the body under the `na` lambdas of the value
+at the levels, through the cache (`none` where they are not `na` lambdas). -/
+def partsAtH (h : Handle) (na a : Nat) (b f : Handle) : RM (Option (Handle × Handle)) := do
+  match ← probeConstVal h with
+  | some _ => pure (some (b, f))
+  | none =>
+    if a = 0 then do
+      let f' ← constInstH fe h f
+      pure (some (b, f'))
+    else do
+      let v ← M3c.constValH fe h
+      match ← peelLamsH na v with
+      | some b' => pure (some (b', f))
+      | none => pure none
+
 /-- `proj_lazy` from the head `h` of `pe` and its argument count `na`, after the probe. -/
 def projLazyAtH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option Handle) := do
   match ← Red.view h with
@@ -53,10 +87,10 @@ def projLazyAtH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option 
     if na = 2 ∧ (← M3c.levelsNilQH us) ∧ opNameH fe c then pure none else
     if na = 1 ∧ (← M3c.levelsNilQH us) ∧ (M3c.wkIs fe c .natSuccName ∨ M3c.wkIs fe c .byteArraySizeName) then pure none else
     match ← Red.findC fe c with
-    | some (.defnInfo cv _ _) =>
+    | some (.defnInfo cv x _) =>
       if (← Red.lsLen us) = cv.lps.length then do
-        let v ← M3c.constValH fe h
-        match ← peelLamsH na v with
+        let kv ← probeConstVal h
+        match ← peelLamsH na (kv.getD x) with
         | some b =>
           match ← Red.view b with
           | .strLit _ => pure none
@@ -67,19 +101,24 @@ def projLazyAtH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option 
               match ← Red.view (← Red.appFn b) with
               | .const kk _ =>
                 if M3c.wkIs fe kk .natSuccName ∨ opNameH fe kk then pure none
-                else if na = 0 then pure (some f)
+                else if na = 0 then do
+                  let f' ← atLevelsH fe h f
+                  pure (some f')
                 else do
                   let a ← xSeenH pe
                   if 1 < a then pure none
-                  else do
-                    let args ← Red.appArgsArr pe
-                    if a = 0 then do
-                      let r ← Red.instRevRange f args 0 na
-                      pure (some r)
-                    else do
-                      let e' ← Red.instRevRange b args 0 na
-                      putUM fe eager .whnf pe e'
-                      reduceProjCoreH fe sn i e'
+                  else
+                    match ← partsAtH fe h na a b f with
+                    | none => pure none
+                    | some (b', f') => do
+                      let args ← Red.appArgsArr pe
+                      if a = 0 then do
+                        let r ← Red.instRevRange f' args 0 na
+                        pure (some r)
+                      else do
+                        let e' ← Red.instRevRange b' args 0 na
+                        putUM fe eager .whnf pe e'
+                        reduceProjCoreH fe sn i e'
               | _ => pure none
         | none => pure none
       else pure none

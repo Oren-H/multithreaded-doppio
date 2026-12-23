@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteArea
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteGo2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F5c (StackFit)

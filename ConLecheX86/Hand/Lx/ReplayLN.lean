@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Lx.Replay
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Prove.F5c (isSomeL_ext lp_hasLP_ext lp_ls_kids)
 

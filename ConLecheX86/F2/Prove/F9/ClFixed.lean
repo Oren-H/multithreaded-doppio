@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F1.PgView
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Hand.Own.PinConst
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)

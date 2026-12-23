@@ -29,6 +29,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Core2
 import ConLecheX86.F2.Store.Whole2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

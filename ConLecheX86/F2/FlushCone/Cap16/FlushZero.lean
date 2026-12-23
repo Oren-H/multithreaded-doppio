@@ -1,8 +1,11 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.FlushInstComp0
 import ConLecheX86.F2.Prove.F9.FlushInstCapM
 import ConLecheX86.F2.Prove.F9.RetopLink
 import ConLecheX86.FlushCone.Cap16.FlushZero
 import ConLecheX86.F2.FlushCone.Cap16.FlushZeroLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -16,7 +19,7 @@ namespace ConLecheX86.F2.Prove.Cap16.PartZero
 
 /-! ## 1. The pure step at `theFlushCM` -/
 
-abbrev zeroSt {L2 : Lim2} (Z A : Nat) (σ : St L2) : St L2 :=
+noncomputable abbrev zeroSt {L2 : Lim2} (Z A : Nat) (σ : St L2) : St L2 :=
   { ConLecheX86.F2.Link.Kept.retopDS Z A σ with
     core := { (ConLecheX86.F2.Link.Kept.retopDS Z A σ).core with loc := {} }
     pst := { σ.pst with parsed := #[], next := 0 } }
@@ -82,11 +85,11 @@ theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h
     have e2 : σ.env.decode σ.core.store = some P := hB.dec
     unfold envW
     rw [e1, e2]
-  · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18⟩ := hT
+  · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := hT
     have hss : ConLecheX86.F2.Prove.F9.FlushInst.scanW (capViewCM F11 Front M Lw) g' =
         ConLecheX86.F2.Prove.F9.FlushInst.scanW (capViewCM F11 Front M Lw) g := by
       unfold ConLecheX86.F2.Prove.F9.FlushInst.scanW; rw [hes', henv]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hpt']; exact tiles_of_node_below (fun h _ => hnode h) h1
     · rw [hpt']; exact h2
     · rw [hpt', hsb']; exact h3
@@ -137,6 +140,14 @@ theorem zero_step_cm {σ σ' : St L2} {g g' : DG (theOuterCM F11 Front M Lw)} (h
     ·
       rw [hpt']
       exact ConLecheX86.Model.Store.PadsBelow.of_below h18 h17 (fun h _ => hnode h) hu
+    ·
+      rw [hpt', hsb']
+      exact h19.of_below (fun h _ => hnode h)
+    ·
+      rw [hsb']
+      show g.o.2.scrBase.toNat + 2 ≤ g'.o.2.arenaEnd.toNat
+      rw [hae]
+      exact h20
 
 end
 
@@ -205,7 +216,8 @@ theorem callees_zero (L : ZeroLaws F W RV D promote zero)
     · show (((((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄
                 (L.zx y.S y.B y.d y.s y.g w).pwmP) ∗
               ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗
-              (L.zx y.S y.B y.d y.s y.g w).pwm.zeroed) ∗
+              (L.zx y.S y.B y.d y.s y.g w).pwm.zeroed ∗
+              ((L.zx y.S y.B y.d y.s y.g w).tbl3 t.noMem.regs.r14.toBitVec).zeroed) ∗
             ((((L.zx y.S y.B y.d y.s y.g w).lpu2 t.noMem.regs.r14.toBitVec).zeroed ∗
               ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSideLX8.oLpud2N) ↦₆₄ 0#64)) ∗
             ((((L.zx y.S y.B y.d y.s y.g w).wsc t.noMem.regs.r14.toBitVec).zeroed ∗

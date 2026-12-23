@@ -92,7 +92,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -129,6 +128,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Prove.F1.PgViewC
+
+open Kraken.X64
 
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)

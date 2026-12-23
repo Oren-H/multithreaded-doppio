@@ -113,6 +113,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Kept.ModelRel
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept
@@ -17,11 +19,11 @@ private theorem mp_hi32 (w : BitVec 64) : hi32 w = w.toNat / 2 ^ 32 := by
   exact Nat.mod_eq_of_lt (by omega)
 private theorem mp_wayRead_def (p : PairImg) (o : Nat) (e : Bool) (a b : Nat) : p.wayRead o e a b =
     if p.word o = PairImg.key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = e.toNat then
-      some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8)
+      some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 + 1)
     else none := rfl
 private theorem mp_wayRead2_def (p : PairImg) (j : Nat) (e : Bool) (a b : Nat) : p.wayRead (4 * j + 2) e a b =
     if p.word (4 * j + 2) = PairImg.key a b ∧ X86WP.Heap.fld (p.word (4 * j + 3)).toNat 8 8 = e.toNat then
-      some (X86WP.Heap.fld (p.word (4 * j + 3)).toNat 0 8)
+      some (X86WP.Heap.fld (p.word (4 * j + 3)).toNat 0 8 + 1)
     else none := rfl
 private theorem mp_get_or (p : PairImg) (e : Bool) (a b : Nat) : p.get e a b =
     ((p.wayRead (4 * p.set a b) e a b).or (p.wayRead (4 * p.set a b + 2) e a b)).getD 0 := by
@@ -73,16 +75,19 @@ theorem PairImg.set_eq (p : PairImg) (hlg : p.lg ≤ 64) {a b : Nat} (ha : a < 2
 
 /-! ## One way -/
 
+private theorem mp_dec_succ (n : Nat) : decide (n + 1 = 2) = decide (n = 1) := by
+  by_cases h : n = 1 <;> simp [h]
+
 /-- One way of the machine answers as the model's way. -/
 private theorem mp_way (kw vw : BitVec 64) (e : Bool) {a b : Nat} (ha1 : 1 ≤ a) (ha : a < 2 ^ 32)
     (hb : b < 2 ^ 32)
-    (hv : kw ≠ 0#64 → (X86WP.Heap.fld vw.toNat 0 8 = 1 ∨ X86WP.Heap.fld vw.toNat 0 8 = 2) ∧
+    (hv : kw ≠ 0#64 → (X86WP.Heap.fld vw.toNat 0 8 = 0 ∨ X86WP.Heap.fld vw.toNat 0 8 = 1) ∧
       X86WP.Heap.fld vw.toNat 8 8 ≤ 3 ∧ X86WP.Heap.fld vw.toNat 16 16 = 0) :
     ((if kw = PairImg.key a b ∧ X86WP.Heap.fld vw.toNat 8 8 = e.toNat then
-        some (X86WP.Heap.fld vw.toNat 0 8) else none) = none ∧
+        some (X86WP.Heap.fld vw.toNat 0 8 + 1) else none) = none ∧
       Way.at? (PairImg.wayOf kw vw) e (a, b) = none) ∨
     ∃ v, (if kw = PairImg.key a b ∧ X86WP.Heap.fld vw.toNat 8 8 = e.toNat then
-        some (X86WP.Heap.fld vw.toNat 0 8) else none) = some v ∧ v ≠ 0 ∧
+        some (X86WP.Heap.fld vw.toNat 0 8 + 1) else none) = some v ∧ v ≠ 0 ∧
       Way.at? (PairImg.wayOf kw vw) e (a, b) = some (decide (v = 2)) := by
   have hk0 := mp_key_ne ha1 ha hb
   rw [PairImg.wayOf_def, M.wayAt_def]
@@ -102,8 +107,9 @@ private theorem mp_way (kw vw : BitVec 64) (e : Bool) {a b : Nat} (ha1 : 1 ≤ a
     · right
       refine ⟨_, ite_eq_left hc, by omega, ?_⟩
       have hk := (mp_key_iff ha hb kw).1 hc.1
+      rw [mp_dec_succ]
       show (if (lo32 kw, hi32 kw) == (a, b) && decide (tb % 2 = 1) == e &&
-          (if tb / 2 % 2 = 0 then 0 else hi32 vw + 1) == 0 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 2)) else none) = _
+          (if tb / 2 % 2 = 0 then 0 else hi32 vw + 1) == 0 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 1)) else none) = _
       rw [ite_eq_left]
       have h2 := hc.2
       rw [hk.1, hk.2]
@@ -112,7 +118,7 @@ private theorem mp_way (kw vw : BitVec 64) (e : Bool) {a b : Nat} (ha1 : 1 ≤ a
     · left
       refine ⟨ite_eq_right hc, ?_⟩
       show (if (lo32 kw, hi32 kw) == (a, b) && decide (tb % 2 = 1) == e &&
-          (if tb / 2 % 2 = 0 then 0 else hi32 vw + 1) == 0 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 2)) else none) = _
+          (if tb / 2 % 2 = 0 then 0 else hi32 vw + 1) == 0 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 1)) else none) = _
       rw [ite_eq_right]
       intro h
       apply hc
@@ -173,19 +179,19 @@ private theorem mp_getP_or (p : PairImg) (e : Bool) (g a b : Nat) : p.getP e g a
   cases x <;> cases y <;> rfl
 private theorem mp_wayReadP_def (p : PairImg) (o : Nat) (e : Bool) (g a b : Nat) : p.wayReadP o e g a b =
     if p.word o = PairImg.key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = 2 + e.toNat ∧
-        hi32 (p.word (o + 1)) = g then some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8)
+        hi32 (p.word (o + 1)) = g then some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 + 1)
     else none := rfl
 
 /-- One way of the machine answers in a phase as the model's way. -/
 private theorem mp_wayP (kw vw : BitVec 64) (e : Bool) (g : Nat) {a b : Nat} (ha1 : 1 ≤ a)
     (ha : a < 2 ^ 32) (hb : b < 2 ^ 32)
-    (hv : kw ≠ 0#64 → (X86WP.Heap.fld vw.toNat 0 8 = 1 ∨ X86WP.Heap.fld vw.toNat 0 8 = 2) ∧
+    (hv : kw ≠ 0#64 → (X86WP.Heap.fld vw.toNat 0 8 = 0 ∨ X86WP.Heap.fld vw.toNat 0 8 = 1) ∧
       X86WP.Heap.fld vw.toNat 8 8 ≤ 3 ∧ X86WP.Heap.fld vw.toNat 16 16 = 0) :
     ((if kw = PairImg.key a b ∧ X86WP.Heap.fld vw.toNat 8 8 = 2 + e.toNat ∧ hi32 vw = g then
-        some (X86WP.Heap.fld vw.toNat 0 8) else none) = none ∧
+        some (X86WP.Heap.fld vw.toNat 0 8 + 1) else none) = none ∧
       Way.atG? (PairImg.wayOf kw vw) e (g + 1) (a, b) = none) ∨
     ∃ v, (if kw = PairImg.key a b ∧ X86WP.Heap.fld vw.toNat 8 8 = 2 + e.toNat ∧ hi32 vw = g then
-        some (X86WP.Heap.fld vw.toNat 0 8) else none) = some v ∧ v ≠ 0 ∧
+        some (X86WP.Heap.fld vw.toNat 0 8 + 1) else none) = some v ∧ v ≠ 0 ∧
       Way.atG? (PairImg.wayOf kw vw) e (g + 1) (a, b) = some (decide (v = 2)) := by
   have hk0 := mp_key_ne ha1 ha hb
   rw [PairImg.wayOf_def, M.wayAtG_def]
@@ -206,8 +212,9 @@ private theorem mp_wayP (kw vw : BitVec 64) (e : Bool) (g : Nat) {a b : Nat} (ha
     · right
       refine ⟨_, ite_eq_left hc, by omega, ?_⟩
       have hk := (mp_key_iff ha hb kw).1 hc.1
+      rw [mp_dec_succ]
       show (if (lo32 kw, hi32 kw) == (a, b) && decide (tb % 2 = 1) == e &&
-          (if tb / 2 % 2 = 0 then 0 else hv2 + 1) == g + 1 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 2)) else none) = _
+          (if tb / 2 % 2 = 0 then 0 else hv2 + 1) == g + 1 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 1)) else none) = _
       rw [ite_eq_left]
       obtain ⟨-, h2, h3⟩ := hc
       rw [hk.1, hk.2]
@@ -216,7 +223,7 @@ private theorem mp_wayP (kw vw : BitVec 64) (e : Bool) (g : Nat) {a b : Nat} (ha
     · left
       refine ⟨ite_eq_right hc, ?_⟩
       show (if (lo32 kw, hi32 kw) == (a, b) && decide (tb % 2 = 1) == e &&
-          (if tb / 2 % 2 = 0 then 0 else hv2 + 1) == g + 1 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 2)) else none) = _
+          (if tb / 2 % 2 = 0 then 0 else hv2 + 1) == g + 1 then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 1)) else none) = _
       rw [ite_eq_right]
       intro h
       apply hc

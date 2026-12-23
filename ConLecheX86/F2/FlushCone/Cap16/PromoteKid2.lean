@@ -3,6 +3,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.HotLemmas2
 import X86WP.Mech.CallRoom
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open Kraken.X64.Parser

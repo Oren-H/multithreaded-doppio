@@ -46,6 +46,8 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.Prove.F11.Drv.PassSpecE
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

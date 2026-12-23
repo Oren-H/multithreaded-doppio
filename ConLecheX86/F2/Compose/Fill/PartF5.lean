@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.SpineText2
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import AsmRead
@@ -43,6 +43,8 @@ import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Mech
 open ConLecheX86.Prove.Store (Tables2 TablesKeep2)
@@ -54,7 +56,7 @@ open_if_ns ConLecheX86.Compose
 
 variable [XHost]
 
-/-- Field `AllF5.spine_len`: `spine_len` meets `spineLenC` at every placement of `spine.s` (F5B-1). -/
+/-- Field `AllF5.spine_len`: `spine_len` meets `spineLenC` at every placement of `spine.s`. -/
 theorem f5_spine_len {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.spine k) :
     Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len") :=
   Spine.spine_len_meets_f2 hk
@@ -66,7 +68,7 @@ theorem f5_spine_fill {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.spine k) :
 
 /-- Field `AllF5.wscoped`, at the CUT's text and contract (WSC2): `walk_wrap`'s contract is the callee's and
 stays a hypothesis, which `allF5_of` discharges from `AllF8.walk_wrap`. -/
-theorem f5_wscoped {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.wscoped k)
+theorem f5_wscoped {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.wscoped k)
     (hwr : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     F2.Prove.F5.Wscoped2.wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped") :=
   ConLecheX86.F2.Prove.F5.Wscoped2.wscoped2_meets_text hk hwr
@@ -90,7 +92,7 @@ theorem f5_has_loose_bvar_in {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.has
 
 /-- Field `AllF5.mk_app_n`: for every tables view the hot makers keep and every reservation below the bound,
 with `st_mk_app`'s contract at the maker's own reservation `0` (that is `AllF2`'s field), raised here. -/
-theorem f5_mk_app_n {T : Tables2} {dg k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.mk_app_n k)
+theorem f5_mk_app_n {T : Tables2} {dg k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k)
     (hT : TablesKeep2 T) (hdg : dg + 32 < 2 ^ 64)
     (hmk : F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
     (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC T).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n") :=

@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterView
 import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.ZeroAfterT
 
 open X86WP X86WP.Heap SepProp
@@ -29,12 +31,8 @@ theorem bvarOK_node {st st' : Store} {b : BvarImg} (hn : ∀ h, st'.node? h = st
     fun h i hv => hb.complete h i (by rw [← hn]; exact hv)⟩
 
 theorem genOK_node {st st' : Store} {g : GenImg} (hn : ∀ h, st'.node? h = st.node? h)
-    (hg : GenOK st g) : GenOK st' g :=
-  ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt,
-    fun i hi h0 => by
-      obtain ⟨v, hv, hin, hs⟩ := hg.sound i hi h0
-      exact ⟨v, by rw [hn]; exact hv, hin, hs⟩,
-    fun h v hv hin => hg.complete h v (by rw [← hn]; exact hv) hin, hg.lg_ge3, hg.al8, hg.nowrap⟩
+    (hg : GenOKx st g) : GenOKx st' g :=
+  hg.congr hn
 
 /-- **The same for the payload units** (second form). -/
 theorem payloadOK2_node {st st' : Store} {us : List (BitVec 32)} (hn : ∀ h, st'.node? h = st.node? h)
@@ -59,7 +57,7 @@ theorem zavT : ZavT M F11 Front Lw L W DF (RV := RV) (promote := promote) scan :
   have hso : StoreImgOK2 w.st2 w.img2 := hpre.2.2.2.2.2.1
   have hafter := (hpre.2.2.1).2.1
   have hb : BvarOK w.st2 w.vi2.bv := ((hpre.2.2.1).2.2.2.2.2.1.2.2.2.2.2.1).1.1.1
-  have hgo : GenOK w.st2 w.vi2.gen := ((hpre.2.2.1).2.2.2.2.2.1.2.2.2.2.2.1).1.1.2.1
+  have hgo : GenOKx w.st2 w.vi2.gen := ((hpre.2.2.1).2.2.2.2.2.1.2.2.2.2.2.1).1.1.2.1
   have hpay : PayloadOK2 w.st2 w.img2.us := ((hpre.2.2.1).2.2.2.2.2.1.2.2.2.2.2.1).1.1.2.2
   have hacc : BvarAcc w.vi2.bv ∧ GenAcc w.vi2.gen := (hpre.2.2.1).2.2.2.2.2.1.2.2.2.2.2.2.1
   have hstore : s'.rs.store = w.st2 := congrArg (fun σ : St L2 => σ.rs.store) (congrArg Prod.fst hafter)
@@ -71,7 +69,7 @@ theorem zavT : ZavT M F11 Front Lw L W DF (RV := RV) (promote := promote) scan :
     exact ConLecheX86.Link.retop_node? hwf _ _ h
   have hlen : w.st2.top ≤ w.img2.us.length := by rw [hso.arena.len]; exact hso.wf2.top_le
   have hb2 : BvarOK w.st2 (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.bv := by rw [htv]; exact hb
-  have hgo2 : GenOK w.st2 (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.gen := by rw [htv]; exact hgo
+  have hgo2 : GenOKx w.st2 (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.gen := by rw [htv]; exact hgo
   have hacc2 : BvarAcc (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.bv ∧
       GenAcc (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.gen := by rw [htv]; exact hacc
   refine ⟨⟨bvarOK_node hn hb2, genOK_node hn hgo2,

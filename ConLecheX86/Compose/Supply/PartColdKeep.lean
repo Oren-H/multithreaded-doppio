@@ -1,6 +1,8 @@
 import ConLecheX86.M4a.NatPins
 import ConLecheX86.Prove.F11.EnvKeepRead
 
+open Kraken.X64
+
 open ConLeche
 open ConLecheX86.Model
 open ConLecheX86.Model.Store

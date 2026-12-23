@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.F7Edges.F7Edges10PmPut
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10Pm
 import ConLecheX86.F2.Compose.Bridge.KeptPut
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutMeets
 import ConLecheX86.F2.Prove.Kept.PutClosed
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -272,7 +274,7 @@ theorem pmPutK_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {
         (if s1.store.resBit x.a = true then ∃ s2, s1.freshFor x.fx.V x.b = some s2 ∧ s' = s2.putB x.fx.V x.e x.a x.b x.r
          else s' = s1.putB x.fx.V x.e x.a x.b x.r) ∧ s'.store = st' ∧
         ConLecheX86.F2.Prove.Kept.KRel L2 s' img'.us m1 m2 t (ConLecheX86.F2.Prove.Kept.PmPut.pAfter x img'))
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pm_put k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pm_put k)
     (hf : ConLecheX86.F2.Prove.Kept.Fresh.freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")) :
     (ConLecheX86.F2.Prove.F7.DefeqC.pmPutK V np).Meets 0 (Kraken.Labels.label! "pm_put") :=
   pmPutK_of_meets K F L hn hlink

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Env.InstallCv
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)

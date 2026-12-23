@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.TierLend
 import ConLecheX86.Prove.F11.WalkPure
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.View
   ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk ConLecheX86.Prove.F11

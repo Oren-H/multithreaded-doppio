@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.RehashStmt
 import ConLecheX86.F2.Flush.Rehash.Test2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashBridge
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -44,23 +46,19 @@ theorem Tiles2.below {st : Store} {us : List (BitVec 32)} {a b : Nat} (hwf : st.
       rw [hqa, hnone] at hq
       cases hq
 
+/-- The four counting conjuncts of `capRehashC2.args`: the nodes that are entered, and T_GEN's. -/
 theorem room_of_imgs2 {st : Store} {img : StoreImg2} {g : GenImg} (h : GenImgsOK2 st img g) (P : Nat) :
-    ((List.range P).filter (fun h => match st.node? h with
-        | some v => (keyApp v).isSome | none => false)).length ≤ img.tapp.limit ∧
-    ((List.range P).filter (fun h => match st.node? h with
-        | some v => (keyLam v).isSome | none => false)).length ≤ img.tlam.limit ∧
-    ((List.range P).filter (fun h => match st.node? h with
-        | some v => (keyPi v).isSome | none => false)).length ≤ img.tpi.limit ∧
-    ((List.range P).filter (fun h => match st.node? h with
-        | some v => inGen v | none => false)).length ≤ g.limit :=
+    enterCount st P keyApp ≤ img.tapp.limit ∧ enterCount st P keyLam ≤ img.tlam.limit ∧
+    enterCount st P keyPi ≤ img.tpi.limit ∧
+    genEnterCount st P ≤ g.limit :=
   ⟨by
-      refine Nat.le_trans (Nat.le_of_eq ?_) (RehashRoom.kindCount_le h.1.wf h.1.tapp P)
+      refine Nat.le_trans (Nat.le_of_eq ?_) (h.1.tapp.enterCount_le h.1.wf P)
+      unfold enterCount handleCount
       congr 1
-      apply List.filter_congr
-      intro x _
-      cases st.node? x <;> simp [ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_isSome],
-    RehashRoom.kindCount_le h.1.wf h.1.tlam P,
-    RehashRoom.kindCount_le h.1.wf h.1.tpi P, RehashRoom.genCount_le h.1.wf h.2.1 P⟩
+      funext x
+      cases st.node? x <;> simp [enters, ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_isSome],
+    h.1.tlam.enterCount_le h.1.wf P,
+    h.1.tpi.enterCount_le h.1.wf P, h.2.1.enterCount_le h.1.wf P⟩
 
 variable {I : Iface}
 
@@ -130,18 +128,10 @@ theorem capRehashClaim2_of_meets (V : RehashView2 I F W)
       V.tiled y.S y.B y.s y.g hT hInv,
       V.zero_of y.S y.B y.s y.g m _ hVR, V.pt_scr y.S y.B y.s y.g hT hInv, V.pt_le y.S y.B y.s y.g hT hInv,
       (W.scr y.S y.B y.s y.g).isLt, V.pt_pos y.S y.B y.s y.g hT, ?_, ?_, ?_, ?_⟩
-    · show nodeCount _ _ _ ≤ _
-      rw [count_eq]
-      exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).1
-    · show nodeCount _ _ _ ≤ _
-      rw [count_eq]
-      exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).2.1
-    · show nodeCount _ _ _ ≤ _
-      rw [count_eq]
-      exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).2.2.1
-    · show nodeCount _ _ _ ≤ _
-      rw [count_eq]
-      exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).2.2.2
+    · exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).1
+    · exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).2.1
+    · exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).2.2.1
+    · exact (room_of_imgs2 (V.ok y.S y.B y.s y.g hT hInv) (V.pt y.S y.B y.s y.g)).2.2.2
   ·
     rw [capRehashC2_acc, hnm, h14, h15]
     exact V.acc_of y.S y.B y.s y.g m _ hA.1 hVR

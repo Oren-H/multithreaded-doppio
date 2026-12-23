@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.FlushCone.Cap16.PromoteBvarCM
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.View (wT)

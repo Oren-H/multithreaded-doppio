@@ -21,6 +21,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -35,12 +37,12 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 section
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
 
 set_option maxHeartbeats 4000000 in
 theorem r_sio {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE) (g : G W) :
-    (cuts W K probeT n y R ra t v).Region ((bodyC W K n).Outcome 0 y R ra t) (.sio g) := by
+    (cuts L W K probeT n y R ra t v).Region ((bodyC L W K n).Outcome 0 y R ra t) (.sio g) := by
   xenter hk
   have hR := hpre.1
   obtain ⟨⟨hbp, hsp, hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
@@ -130,7 +132,7 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     {nr : Nat} (hnr : nr + 512 ≤ cStackSlack)
     (hrr : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE) (g : G W) :
-    (cuts W K probeT n y R ra t v).Region ((bodyC W K n).Outcome 0 y R ra t) (.siow g) := by
+    (cuts L W K probeT n y R ra t v).Region ((bodyC L W K n).Outcome 0 y R ra t) (.siow g) := by
   xenter hk
   obtain ⟨⟨hbp, hsp, hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
     hnd16, hnd, hlim, hwi, hik, hlty, hlargs, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hf, hM, hi', v0, hv0, hne⟩ := hpre

@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept

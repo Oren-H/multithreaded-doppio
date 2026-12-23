@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Lp.Mask
 import ConLecheX86.Prove.F9.LpSpec
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Lp
 
 open ConLecheX86.Model

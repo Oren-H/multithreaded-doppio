@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F7.ProjLazyAppBase
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -24,8 +26,8 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 theorem app_walk_at {k : Nat} (hk : XInfixAt codePL k) :
     ∃ k', XInfixAt (walkK "proj_lazy__app_sl" "proj_lazy__app_sl_one" "proj_lazy__app_k" .r12) k' := by
   have e : codePL = (p0 ++ p0p ++ p1o ++ p1) ++ (walkCode "proj_lazy__app_sl" "proj_lazy__app_sl_one" .r12 ++
-      (endCode "proj_lazy__app_k" ++ p1k.tail)) ++ (p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p8 ++ p8w ++ p9 ++
-      p10 ++ p11 ++ p12) := by
+      (endCode "proj_lazy__app_k" ++ p1k.tail)) ++ (p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7f ++ p7k ++ p8 ++
+      p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
     simp only [codePL, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, walkK_of hk.append_left.append_right⟩
@@ -35,7 +37,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 theorem app_one_at {k : Nat} (hk : XInfixAt codePL k) :
     ∃ k', XInfixAt (oneCode "proj_lazy__app_sl_one" "proj_lazy__app_k" .r12) k' := by
   have e : codePL = (p0 ++ p0p) ++ oneCode "proj_lazy__app_sl_one" "proj_lazy__app_k" .r12 ++ (p1 ++ p1w ++ p1k ++ p2 ++ p3 ++
-      p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p8 ++ p8w ++ p9 ++ p10 ++ p11 ++ p12) := by
+      p3k ++ p3c ++ p4 ++ p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p7f ++ p7k ++ p8 ++ p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
     simp only [codePL, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, hk.append_left.append_right⟩

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.PgView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLeche.Frontend (ExprRec)
@@ -68,18 +70,18 @@ theorem LAccC.rd_strbytes {cap : Nat} {S : BitVec 64} {wi : LImg} (h : LAccC cap
     RdOK (S + 2176#64) 8 := fun j hj => XHost.wr_rd _ ((h.1.sub 2176 8 (by omega)) j hj)
 
 omit [XHost] in
-/-- **What the capped line reader keeps**: `LKeep` and DECL's two capacities, the words `S + 1096` (records)
-and `S + 1128`, which only `entry_layout` stores; `FrMainC16`'s `OrdRoom` and
-`BcapKeep` ask exactly these. -/
+/-- **What the capped line reader keeps**: `LKeep`, DECL's two capacities, the words `S + 1096` (records) and `S + 1128`, which only `entry_layout` stores, and
+the explicit stack's top and limit, the words `S + 680` and `S + 688`: the reader takes no lasting room there. -/
 def LKeepC (wi wi' : LImg) : Prop :=
-  LKeep wi wi' ∧ wi'.d.cap = wi.d.cap ∧ wi'.d.bcap = wi.d.bcap
+  LKeep wi wi' ∧ wi'.d.cap = wi.d.cap ∧ wi'.d.bcap = wi.d.bcap ∧ wi'.xB = wi.xB ∧ wi'.xlim = wi.xlim
 
 omit [XHost] in
-theorem LKeepC.refl (wi : LImg) : LKeepC wi wi := ⟨LKeep.refl wi, rfl, rfl⟩
+theorem LKeepC.refl (wi : LImg) : LKeepC wi wi := ⟨LKeep.refl wi, rfl, rfl, rfl, rfl⟩
 
 omit [XHost] in
 theorem LKeepC.trans {a b c : LImg} (h1 : LKeepC a b) (h2 : LKeepC b c) : LKeepC a c :=
-  ⟨LKeep.trans h1.1 h2.1, h2.2.1.trans h1.2.1, h2.2.2.trans h1.2.2⟩
+  ⟨LKeep.trans h1.1 h2.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, h2.2.2.2.1.trans h1.2.2.2.1,
+    h2.2.2.2.2.trans h1.2.2.2.2⟩
 
 /-- **The family of the line reader's views** over a STRBUF of `cap` bytes. -/
 def lineFc (cap : Nat) : RestFam where

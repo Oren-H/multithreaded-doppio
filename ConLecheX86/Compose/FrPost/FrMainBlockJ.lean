@@ -39,7 +39,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F1.PsStrC16Run
 import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F1.FrLinesC16
@@ -97,11 +96,7 @@ import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof
 import ConLecheX86.Prove.F1.PsNatB1Run
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -287,10 +282,13 @@ import X86WP.Heap.Field
 import ConLecheX86.Prove.F7.SlcBytes
 import ConLecheX86.Prove.F7.SlcPaths
 import ConLecheX86.Isa.LinkTop
-import ConLecheX86.Prove.F1.PfNatB1Run
+import ConLecheX86.Prove.F1.PfNat
+import ConLecheX86.Prove.F1.SwarBsr
 import ConLecheX86.Prove.F1.ObjKnot
 import ConLecheX86.Prove.F1.PgMetaProof
 import ConLecheX86.Prove.F1.PaIndBuild
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model.Layout (W_STACK_LO C_BIH)

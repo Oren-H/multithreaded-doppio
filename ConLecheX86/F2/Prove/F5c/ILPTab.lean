@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.F5c.Contracts
 import ConLecheX86.M1.LinkInternAux
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Walk
 
 namespace ConLecheX86.F2.Prove.F5c

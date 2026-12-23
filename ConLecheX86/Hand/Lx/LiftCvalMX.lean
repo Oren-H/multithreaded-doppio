@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5c.LiftCvalM
 import ConLecheX86.Hand.Lx.LiftCtyX
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
@@ -45,7 +47,7 @@ def frameMX (M : LMap) (S : BitVec 64) (hs : List (BitVec 32)) (kp : ConLecheX86
     T1MCells S kp.t1m ∗ T2MCells S kp.t2m ∗ ((S + 3840#64) ↦₆₄ kp.irK48) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S kp.mem ∗ ((S + 640#64) ↦₆₄ kp.mem.zmask) ∗
     FrLpu.cells S kp.mem.fr.lpu ∗ FrWsc.cells S kp.mem.fr.wsc ∗ FrLlq.cells S kp.mem.fr.llq ∗
-    FrPwm.cells S kp.mem.fr.pwm
+    FrPwm.cells S kp.mem.fr.pwm ∗ FrXs.cells S kp.mem.fr.xs
 
 /-- **The knot's memory at the map is the native's with LX and the frame**: `Lift.CvalM.mem_eqM` with LX's
 cells beside `CtMem` and the cells' `Tie` beside the frame. -/
@@ -209,7 +211,7 @@ theorem coreMS (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {P : StoreTImg → Stor
       rw [hσ']; exact hl1'
     · rw [hσ']
       refine ⟨by rw [← hr]; exact hok',
-        ⟨BvarOK.res htok1.1.1 r, ConLecheX86.F2.Prove.F5c.Lift.Facts.GenOK.res htok1.1.2.1 r,
+        ⟨BvarOK.res htok1.1.1 r, ConLecheX86.F2.Prove.F5c.Lift.Facts.GenOKx.res htok1.1.2.1 r,
             PayloadOK2.step htok1.1.2.2 hnode1 hws r⟩,
         envOKW_put henv1 hok1.wf2 hws r, L.h_step hh (Store.Ext.trans hx1 (ext_res st1 r)), ?_⟩
       exact ⟨keptOKW_putV (σ := { a.σ with store := st1 }) r m hk1.1 hws h89 rfl rfl rfl rfl hwl hst hok1.wf2,

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.View
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Prove.Kept.PmGet

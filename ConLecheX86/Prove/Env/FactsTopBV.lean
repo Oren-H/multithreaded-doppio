@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Env.FactsBits
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Env.FactsOk
 
 /-- **The next CREC's address as a word**: from `a = eb + 8 o` (as numbers) and a size word `v` of value `n`,

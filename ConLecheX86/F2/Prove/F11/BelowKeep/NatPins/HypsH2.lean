@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Copies.BelowKeepH2
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

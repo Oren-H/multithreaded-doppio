@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashZero
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env.Halves

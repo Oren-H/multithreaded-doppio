@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F1.TwinMakersC
 import ConLecheX86.F2.Prove.F1.TwinMakersB
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgR8C16B
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
@@ -187,7 +189,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       refine ⟨⟨hsp', hal', h14, h15, (by first | exact hdf | rfl), hkept, hsaved, hrL, hstk, hdc⟩, step_decl hd hdh hroom,
         ⟨⟨hI.st, hI.nm, hI.lv, hI.ex, hI.cap, hI.nmDec, hI.lvDec, hI.exDec⟩, hpok.2.1, ?_, ?_⟩,
         ⟨hpacc.1, hpacc.2.1, hpacc.2.2.1, ?_, hpacc.2.2.2.2⟩, Grow2.refl _,
-        ⟨⟨KP.1.1, hcap'.trans KP.1.2.1, hbcap.trans KP.1.2.2⟩, hdb.trans KP.2.1, hbb.trans KP.2.2.1, KP.2.2.2⟩,
+        ⟨⟨KP.1.1, hcap'.trans KP.1.2.1, hbcap.trans KP.1.2.2.1, KP.1.2.2.2⟩, hdb.trans KP.2.1, hbb.trans KP.2.2.1, KP.2.2.2⟩,
         IdKeep.refl' _⟩
       · show Decl.DeclsOK (pre ++ x.p.decls.push dh) d'
         rw [Array.append_push]; exact hDOK'

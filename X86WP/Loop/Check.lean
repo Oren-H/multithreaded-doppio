@@ -3,6 +3,8 @@ module
 public import X86WP.Loop.Tactic
 public meta import Lean.Elab.Command
 
+open Kraken.X64
+
 public meta section
 
 open Lean Meta Elab Command

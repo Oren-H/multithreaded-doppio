@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.Kept.CtPut
 import ConLecheX86.Prove.Kept.T12View
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store

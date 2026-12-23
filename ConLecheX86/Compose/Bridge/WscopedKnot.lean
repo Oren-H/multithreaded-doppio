@@ -5,6 +5,8 @@ import ConLecheX86.Compose.Bridge.RefinePost
 import ConLecheX86.M3a.ScopeLink
 import ConLeche.Verify.Shift
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.View

@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Memo.RangeT2Helpers
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -39,7 +41,7 @@ end MBH
 set_option maxHeartbeats 4000000 in
 /-- **`kz6`**: the slot's word 7 compared with 0; not 0 → `kzm6`; 0 → the hit. -/
 theorem r_kz6 : r_kz6_stmt := by
-  intro V G dm dd k hk x R ra t Y
+  intro V G dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk10, hY, hr9, hh⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -47,7 +49,7 @@ theorem r_kz6 : r_kz6_stmt := by
   have hge := T2.geom_end2 htok.geom
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
-  have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2
+  have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
   have hY32 : (Y + 32#64).toNat = Y.toNat + 32 := T2.toNat_add_c (by omega)
   have hY56 : (Y + 56#64).toNat = Y.toNat + 56 := T2.toNat_add_c (by omega)
   have hr32 : RdOK (x.vi.2.base2 + Y + 32#64) 8 := RdOK.of_wr (T2.slot_wr hw2 32 (by omega))
@@ -56,13 +58,13 @@ theorem r_kz6 : r_kz6_stmt := by
   have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by omega
   have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by omega
   refine T2.wpS_r9 hr9 ?_
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells]
+  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kzm6 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk10, hY, rfl,
         MBH.miss_of_hit hh (by omega)⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells]
+    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h7
@@ -73,20 +75,20 @@ theorem r_kz6 : r_kz6_stmt := by
       ← T2.kv_zero x t (n := 6) (by omega) (by omega) (by omega) (by omega)] at h7
     have hres := T2.hit_res x t htok hok.wf hrdi hsat hT hY hh h7
     obtain ⟨hbx, hbp, h12', h13, h14, h15⟩ := id hsaved
-    refine rng_ret x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ hdf hsaved hkept
-      ⟨?_, hok, ⟨hvok, htok, hsame⟩, ⟨hvacc, htacc⟩, Grow2.refl _, hlen, hsl⟩ ?_
+    refine rng_retT x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ hdf hsaved hkept
+      ⟨?_, hok, ⟨hvok, htok, hsame⟩, ⟨hvacc, htacc⟩, Grow2.refl _, hlen, TabOut.same _ _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = _
       rw [hsp]
     · rw [hres, e32, i32, Nat.mul_zero, BitVec.ushiftRight_zero]
       rfl
     · rw [← hsp, ← h14, ← h15, T2.cells_vi]
-      simp only [tblCells, tbl1Cells, tbl2Cells]
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- **`kz5`**: the slot's word 6 compared with 0; not 0 → `kzm5`; 0 → `kz6`. -/
 theorem r_kz5 : r_kz5_stmt := by
-  intro V G dm dd k hk x R ra t Y
+  intro V G dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk8, hY, hr9, hh⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -94,18 +96,18 @@ theorem r_kz5 : r_kz5_stmt := by
   have hge := T2.geom_end2 htok.geom
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
-  have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2
+  have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
   have hY48 : (Y + 48#64).toNat = Y.toNat + 48 := T2.toNat_add_c (by omega)
   have hr48 : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by omega))
   have i48 : (Y.toNat + 48) / 8 = Y.toNat / 8 + 6 := by omega
   refine T2.wpS_r9 hr9 ?_
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells]
+  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kzm5 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk8, hY, rfl,
         MBH.miss_of_hit hh (by omega)⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells]
+    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h6
@@ -115,13 +117,13 @@ theorem r_kz5 : r_kz5_stmt := by
     xcut (.kz6 Y)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl,
         MBH.hit_next hh (Or.inr rfl) h6⟩
-    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells]
+    · simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- **`kc`**: the key's word 4 into `r8` (`k = 7`: the first entry alone; else two entries) → `kc4`. -/
 theorem r_kc : r_kc_stmt := by
-  intro V G dm dd k hk x R ra t Y
+  intro V G dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hh⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,

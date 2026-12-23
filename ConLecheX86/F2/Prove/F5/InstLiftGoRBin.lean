@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F5.InstLiftGoRBvar
 import ConLecheX86.F2.Prove.F5.InstLiftGoStep
 import ConLecheX86.F2.Store.WordsAt2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -27,6 +29,13 @@ theorem binR_top {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} (hv : st.vi
 theorem binR_c1 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < satLbr)
     (h : BitVec.ult (r + 1#64) 65535#64 = true) : c + 1 < satLbr := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at h
+  unfold satLbr at *
+  omega
+
+/-- The cursor test taken: `c + 1` is `satLbr`. -/
+theorem binR_ce {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < satLbr)
+    (h : BitVec.ult (r + 1#64) 65535#64 = false) : c + 1 = satLbr := by
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_ofNat] at h
   unfold satLbr at *
   omega
 
@@ -288,9 +297,6 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
       rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
     as_aux_lemma =>
       xrun hk
-      ·
-        xend
-        exact il_go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by binR_af)
       · have hc1 := binR_c1 hbp hc0 ‹_›
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg, hbx]; exact unit_val hfo hb32
@@ -309,7 +315,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
             rw [LiftGo.cut_iff hc1]; exact decide_eq_true hle
           xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ls)
           · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut, hacc,
-              hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inl hv, hc1, hty,
+              hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inl hv, hc0, hty,
               ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
             · simp only [BitVec.toNat_setWidth]; omega
             · rw [hrb]; exact ilwE_cut hcT
@@ -344,7 +350,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           case hargs =>
             simp only [instLiftGoC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
             refine ⟨hls.img, hls.vok, by rw [hrb]; exact hb32, by rw [hrb]; exact kb',
-              by rw [hrsi]; exact hc1, by rw [hrb, hrsi]; exact hcF, htop,
+              by rw [hrsi]; exact Or.inl hc1, by rw [hrb, hrsi]; exact hcF, htop,
               fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
             intro _
             have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
@@ -376,7 +382,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
             xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ⟨st', img', vi', gen', ws'⟩)
             · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut,
                 hacc, hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inl hv,
-                hc1, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty, hOK⟩
+                hc0, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty, hOK⟩
               · simp only [BitVec.toNat_setWidth]; omega
               · rw [ilwE_go hcF, hrun]
                 simp only [BitVec.toNat_setWidth]
@@ -386,6 +392,95 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
               rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
               xnormt
               xsep hm
+      ·
+        have hce := binR_ce hbp hc0 ‹_›
+        generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
+        have hrb : rb.toNat = b := by rw [← hg, hbx]; exact unit_val hfo hb32
+        rw [← hrb] at hjb
+        have hlbrv : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16
+            (ls.img.us.getD rb.toNat 0#32 >>> 16)))).toNat = ls.st.lbr b := by
+          rw [rng64u, hrb]; exact hlbr
+        xrun hk
+        ·
+          have hle : ls.st.lbr b < satLbr := by
+            have h := edge_ne hlbrv ‹_›
+            exact h
+          have hcT : lbrCut ls.st b (cOf t + 1) = true := edge_cut (by omega) hle
+          xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ls)
+          · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut, hacc,
+              hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inl hv, hc0, hty,
+              ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
+            · simp only [BitVec.toNat_setWidth]; omega
+            · rw [hrb]; exact ilwE_cut hcT
+            · rw [hrb]; exact hb32
+          · simp only [Mem5, Pushed5, LSCells, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
+            rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+            xnormt
+            xsep hm
+        ·
+          have hlt : ls.st.lbr b = satLbr := edge_eq hlbrv ‹_›
+          have hcF : lbrCut ls.st b satLbr = false := edge_go hlt
+          xcallHe (cal.edge h48) with (GoArgs.sub x ls) (frame := F)
+          case F =>
+            exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗
+              ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
+              ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
+              ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+              ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+              (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ R
+          case hd => omega
+          case hmem =>
+            simp only [instLiftGoEC, GoArgs.sub, StoreCells2, HotCellsApp2, HotCells, ILCells, ILRange,
+              callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            xent
+          case hal => exact hal0
+          case hdf => exact hdf
+          case hargs =>
+            simp only [instLiftGoEC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            refine ⟨hls.img, hls.vok, by rw [hrb]; exact hb32, by rw [hrb]; exact kb',
+              by rw [hrb]; exact hcF, htop,
+              fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
+            intro _
+            have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
+              rw [hsp]; bv_omega
+            rw [e]
+            omega
+          case hacc =>
+            simp only [instLiftGoEC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            refine ⟨hacc', ?_, hwA, hracc⟩
+            rw [h14]; exact hls.vacc
+          case hstk => exact binR_stk hstk hq h48 hd64
+          case hend =>
+            intro ra' a' s' hends hm'
+            exact Runs.done (Or.inl (il_go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by binR_af)))
+          case hret =>
+            intro s' _
+            simp only [instLiftGoEC]
+            refine ig_wpS_openE fun st' => ig_wpS_openE fun img' => ig_wpS_openE fun vi' =>
+              ig_wpS_openE fun gen' => ig_wpS_openE fun ws' => ig_wpS_pure fun hφ => ?_
+            obtain ⟨hrun, hok', hvok', hvacc', hgr', hlen', hmemo', hst', hlive'⟩ := hφ
+            simp only [GoArgs.sub, callEntry, afterCall, Reg64s.get64, Reg64s.set64] at hrun hvacc' hlive' hmemo' hgr'
+            rw [hrb] at hrun
+            rw [h14] at hvacc'
+            obtain ⟨hOK, hdr, hX⟩ := LS.OK.after_go hls (hls.vsOK hvs0) kb' hrun hok' hvok' hvacc' hgr' hlen' hmemo' hst' hlive'
+            have hr32 := (kid_facts2 hok' hdr).2.2
+            simp only [GoArgs.sub, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells, callEntry,
+              Reg64s.get64, Reg64s.set64]
+            xrun hk
+            xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ⟨st', img', vi', gen', ws'⟩)
+            · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut,
+                hacc, hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inl hv,
+                hc0, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty, hOK⟩
+              · simp only [BitVec.toNat_setWidth]; omega
+              · rw [hce, ilwE_go hcF, hrun]
+                simp only [BitVec.toNat_setWidth]
+                rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+              · simp only [BitVec.toNat_setWidth]; omega
+            · simp only [Mem5, Pushed5, LSCells, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
+              rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+              xnormt
+              xsep hm
+
   ·
     have hv' := hls.ext.viewE? hv
     obtain ⟨-, hfo, hnl, -⟩ := Walk.LiftGo.node_words hls.img hv'
@@ -409,9 +504,6 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
       rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
     as_aux_lemma =>
       xrun hk
-      ·
-        xend
-        exact il_go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by binR_af)
       · have hc1 := binR_c1 hbp hc0 ‹_›
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg, hbx]; exact unit_val hfo hb32
@@ -430,7 +522,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
             rw [LiftGo.cut_iff hc1]; exact decide_eq_true hle
           xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ls)
           · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut, hacc,
-              hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inr hv, hc1, hty,
+              hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inr hv, hc0, hty,
               ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
             · simp only [BitVec.toNat_setWidth]; omega
             · rw [hrb]; exact ilwE_cut hcT
@@ -465,7 +557,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           case hargs =>
             simp only [instLiftGoC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
             refine ⟨hls.img, hls.vok, by rw [hrb]; exact hb32, by rw [hrb]; exact kb',
-              by rw [hrsi]; exact hc1, by rw [hrb, hrsi]; exact hcF, htop,
+              by rw [hrsi]; exact Or.inl hc1, by rw [hrb, hrsi]; exact hcF, htop,
               fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
             intro _
             have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
@@ -497,9 +589,97 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
             xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ⟨st', img', vi', gen', ws'⟩)
             · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut,
                 hacc, hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inr hv,
-                hc1, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty, hOK⟩
+                hc0, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty, hOK⟩
               · simp only [BitVec.toNat_setWidth]; omega
               · rw [ilwE_go hcF, hrun]
+                simp only [BitVec.toNat_setWidth]
+                rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+              · simp only [BitVec.toNat_setWidth]; omega
+            · simp only [Mem5, Pushed5, LSCells, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
+              rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+              xnormt
+              xsep hm
+      ·
+        have hce := binR_ce hbp hc0 ‹_›
+        generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
+        have hrb : rb.toNat = b := by rw [← hg, hbx]; exact unit_val hfo hb32
+        rw [← hrb] at hjb
+        have hlbrv : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16
+            (ls.img.us.getD rb.toNat 0#32 >>> 16)))).toNat = ls.st.lbr b := by
+          rw [rng64u, hrb]; exact hlbr
+        xrun hk
+        ·
+          have hle : ls.st.lbr b < satLbr := by
+            have h := edge_ne hlbrv ‹_›
+            exact h
+          have hcT : lbrCut ls.st b (cOf t + 1) = true := edge_cut (by omega) hle
+          xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ls)
+          · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut, hacc,
+              hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inr hv, hc0, hty,
+              ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
+            · simp only [BitVec.toNat_setWidth]; omega
+            · rw [hrb]; exact ilwE_cut hcT
+            · rw [hrb]; exact hb32
+          · simp only [Mem5, Pushed5, LSCells, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
+            rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+            xnormt
+            xsep hm
+        ·
+          have hlt : ls.st.lbr b = satLbr := edge_eq hlbrv ‹_›
+          have hcF : lbrCut ls.st b satLbr = false := edge_go hlt
+          xcallHe (cal.edge h48) with (GoArgs.sub x ls) (frame := F)
+          case F =>
+            exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗
+              ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
+              ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
+              ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+              ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+              (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ R
+          case hd => omega
+          case hmem =>
+            simp only [instLiftGoEC, GoArgs.sub, StoreCells2, HotCellsApp2, HotCells, ILCells, ILRange,
+              callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            xent
+          case hal => exact hal0
+          case hdf => exact hdf
+          case hargs =>
+            simp only [instLiftGoEC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            refine ⟨hls.img, hls.vok, by rw [hrb]; exact hb32, by rw [hrb]; exact kb',
+              by rw [hrb]; exact hcF, htop,
+              fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
+            intro _
+            have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
+              rw [hsp]; bv_omega
+            rw [e]
+            omega
+          case hacc =>
+            simp only [instLiftGoEC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+            refine ⟨hacc', ?_, hwA, hracc⟩
+            rw [h14]; exact hls.vacc
+          case hstk => exact binR_stk hstk hq h48 hd64
+          case hend =>
+            intro ra' a' s' hends hm'
+            exact Runs.done (Or.inl (il_go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by binR_af)))
+          case hret =>
+            intro s' _
+            simp only [instLiftGoEC]
+            refine ig_wpS_openE fun st' => ig_wpS_openE fun img' => ig_wpS_openE fun vi' =>
+              ig_wpS_openE fun gen' => ig_wpS_openE fun ws' => ig_wpS_pure fun hφ => ?_
+            obtain ⟨hrun, hok', hvok', hvacc', hgr', hlen', hmemo', hst', hlive'⟩ := hφ
+            simp only [GoArgs.sub, callEntry, afterCall, Reg64s.get64, Reg64s.set64] at hrun hvacc' hlive' hmemo' hgr'
+            rw [hrb] at hrun
+            rw [h14] at hvacc'
+            obtain ⟨hOK, hdr, hX⟩ := LS.OK.after_go hls (hls.vsOK hvs0) kb' hrun hok' hvok' hvacc' hgr' hlen' hmemo' hst' hlive'
+            have hr32 := (kid_facts2 hok' hdr).2.2
+            simp only [GoArgs.sub, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells, callEntry,
+              Reg64s.get64, Reg64s.set64]
+            xrun hk
+            xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ⟨st', img', vi', gen', ws'⟩)
+            · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hlimr, hlim48, hh32, hc0, hhd, hcut,
+                hacc, hwA, hnw, hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩, hbx, hbp⟩, Or.inr hv,
+                hc0, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty, hOK⟩
+              · simp only [BitVec.toNat_setWidth]; omega
+              · rw [hce, ilwE_go hcF, hrun]
                 simp only [BitVec.toNat_setWidth]
                 rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
               · simp only [BitVec.toNat_setWidth]; omega
@@ -601,7 +781,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
         case hargs =>
           simp only [instLiftGoC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           refine ⟨hE.img, hE.vok, by rw [hrt]; exact hty32, by rw [hrt]; exact kt,
-            by rw [hsiN]; exact hc0, by rw [hrt, hsiN]; exact hcF, htop, hcs, hE.len, hnw, hE.memo,
+            by rw [hsiN]; exact Or.inl hc0, by rw [hrt, hsiN]; exact hcF, htop, hcs, hE.len, hnw, hE.memo,
             hE.stamps, hlim48, ?_⟩
           intro _
           have e : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
@@ -711,7 +891,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
         case hargs =>
           simp only [instLiftGoC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           refine ⟨hE.img, hE.vok, by rw [hrt]; exact hty32, by rw [hrt]; exact kt,
-            by rw [hsiN]; exact hc0, by rw [hrt, hsiN]; exact hcF, htop, hcs, hE.len, hnw, hE.memo,
+            by rw [hsiN]; exact Or.inl hc0, by rw [hrt, hsiN]; exact hcF, htop, hcs, hE.len, hnw, hE.memo,
             hE.stamps, hlim48, ?_⟩
           intro _
           have e : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by

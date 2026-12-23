@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Closed.NestCrestK
 import ConLecheX86.F2.Compose.Closed.PartSeeds
 
+open Kraken.X64
+
 open X86WP
 open X86WP (XHost XInfixAt)
 

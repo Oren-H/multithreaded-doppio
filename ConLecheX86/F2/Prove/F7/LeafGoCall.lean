@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -70,9 +72,10 @@ theorem call_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     (hml : ws.length = aWords) (hwb : x.wbase.toNat + 8 * aWords ≤ 2 ^ 64) (hst : StampsLe x.gen ws)
     (hdead : DeadExcept leafKind x.gen ws) (hmemo : MemoLE x.st x.m b x.gen ws c)
     (hlim : x.lo.toNat + 32 ≤ x.lim.toNat)
+    (h10 : σ.regs.r10.toBitVec = x.wbase) (h11 : BitVec.setWidth 32 σ.regs.r11.toBitVec = x.gen)
     (hBr : RdOK B (4 * x.img.us.length)) (h56 : RdOK (T + 56#64) 8) (h532 : RdOK (T + 532#64) 4)
     (h928 : RdOK (T + 928#64) 8) (hW : WrOK x.wbase (8 * aWords)) (hWs : WrOK sb 4120)
-    (hret : ∀ σ' b1 ws1, GoPost { x with e := c, mws := ws, b := b } b1 ws1 →
+    (hret : ∀ σ' b1 ws1, σ'.regs.r10 = σ.regs.r10 → σ'.regs.r11 = σ.regs.r11 → GoPost { x with e := c, mws := ws, b := b } b1 ws1 →
       wpS rest Q (fun a s' => Runs a s' (C.Tgt ((leafGoC N').Outcome 0 x R ra t) kk)) (afterCall σ σ')
         (Satisfies (AMem x R ra S B T sb v1 b1 ws1))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q
@@ -97,12 +100,12 @@ theorem call_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     rw [hS]; exact hal
   ·
     simp only [leafGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩
+    exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim, h10, h11⟩
   ·
     intro σ' hres m hm
     simp only [leafGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, afterCall] at hm
     obtain ⟨r, hφ, hm'⟩ := sat_open1' hm
-    refine hret σ' r.1 r.2 hφ m ?_
+    refine hret σ' r.1 r.2 hres.1 hres.2 hφ m ?_
     rw [hS8', memRegion_zero, SepProp.emp_sepConj] at hm'
     rw [hB, hT, hsb] at hm'
     unfold AMem
@@ -121,7 +124,7 @@ theorem call_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     have hg := hSA.guard (slack := 8) (by omega)
     exact ⟨hg.1.within (by bv_omega), hg.2.within (by bv_omega)⟩
 
-/-! ## The tail call of `two`: `jmp leaf_go` with the stack back at the entry -/
+/-! ## The tail call of the last child of an arm: `jmp leaf_go` with the stack back at the entry -/
 
 /-- A tail jump to a contract, as the exit of a region: at the jump the
 stack is as at the entry (`rsp` holds the return address), the assertion holds the return cell, the callee's grant,
@@ -148,6 +151,7 @@ child leaves, the parent leaves (`hpost`). -/
 theorem tail_out {N N' : Nat} {x : GoArgs} {R : SepProp} {ra : Int64} {t s : MachineData} {st : MachineState}
     {c : Nat} {b1 : Blk} {ws1 : List (BitVec 64)}
     (hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec) (hsv : Kraken.X64.SysV.SavedRegs t s) (hk : Kept t s)
+    (h10 : s.regs.r10 = t.regs.r10) (h11 : s.regs.r11 = t.regs.r11)
     (hpost : ∀ b' ws', GoPost { x with e := c, mws := ws1, b := b1 } b' ws' → GoPost x b' ws')
     (h : (leafGoC N).Outcome 0 { x with e := c, mws := ws1, b := b1 } R ra s st) :
     (leafGoC N').Outcome 0 x R ra t st := by
@@ -160,7 +164,7 @@ theorem tail_out {N N' : Nat} {x : GoArgs} {R : SepProp} {ra : Int64} {t s : Mac
       Entails.sepExists_right r (SepProp.pure_intro (hpost _ _ hφ))
   rcases h with ⟨hpc, ⟨hrsp, hdf, ⟨hbx', hbp', h12', h13', h14', h15'⟩, hm⟩, hk', hres⟩ | ⟨hend, hm⟩
   · refine Or.inl ⟨hpc, ⟨?_, hdf, ⟨hbx'.trans hbx, hbp'.trans hbp, h12'.trans h12, h13'.trans h13,
-      h14'.trans h14, h15'.trans h15⟩, ?_⟩, ConLecheX86.Prove.Exit.kept_trans hk hk', trivial⟩
+      h14'.trans h14, h15'.trans h15⟩, ?_⟩, ConLecheX86.Prove.Exit.kept_trans hk hk', hres.1.trans h10, hres.2.trans h11⟩
     · rw [hrsp, hsp]
     · rw [hsp] at hm
       exact Std.ExtHashMap.sep_mono (fun _ hh => hh)
@@ -183,6 +187,8 @@ theorem tail_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     (hml : ws1.length = aWords) (hwb : x.wbase.toNat + 8 * aWords ≤ 2 ^ 64) (hst : StampsLe x.gen ws1)
     (hdead : DeadExcept leafKind x.gen ws1) (hmemo : MemoLE x.st x.m b1 x.gen ws1 c)
     (hlim : x.lo.toNat + 32 ≤ x.lim.toNat)
+    (h10 : σ.regs.r10 = t.regs.r10) (h11 : σ.regs.r11 = t.regs.r11)
+    (hr10 : t.regs.r10.toBitVec = x.wbase) (hr11 : BitVec.setWidth 32 t.regs.r11.toBitVec = x.gen)
     (hBr : RdOK t.regs.r15.toBitVec (4 * x.img.us.length)) (h56 : RdOK (t.regs.r14.toBitVec + 56#64) 8)
     (h532 : RdOK (t.regs.r14.toBitVec + 532#64) 4) (h928 : RdOK (t.regs.r14.toBitVec + 928#64) 8)
     (hW : WrOK x.wbase (8 * aWords)) (hWs : WrOK t.regs.rbp.toBitVec 4120)
@@ -204,14 +210,15 @@ theorem tail_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
   · show σ.regs.rsp.toBitVec.toNat % 16 = 8
     rw [hS]; exact hal
   · simp only [leafGoC, MachineData.noMem]
-    exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩
+    exact ⟨hrdi, hcN, himg, hdc, hbok, hml, hwb, hst, hdead, hmemo, hlim, by rw [h10]; exact hr10,
+      by rw [h11]; exact hr11⟩
   · simp only [leafGoC, MachineData.noMem]
     rw [h14, h15, hsb, hS]
     exact ⟨hBr, h56, h532, h928, hW, hWs, hSA⟩
   · show StackAt 0 σ.regs.rsp.toBitVec
     rw [hS]; exact hSA.guard (by omega)
   · intro m st hm hout
-    exact Or.inl (tail_out hS hsv hkept hpost hout)
+    exact Or.inl (tail_out hS hsv hkept h10 h11 hpost hout)
 
 /-! ## The arms with calls: `proj`, `two`, `let`, `type` -/
 
@@ -242,9 +249,9 @@ set_option hygiene false in
 /-- The facts and the memory form of an arm with calls (local names of the arm regions). -/
 macro "arm_setup" : tactic => `(tactic| (
   obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩ := id hargs
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
-  dsimp only [MachineData.noMem] at hdit hB h56 h532 h928 hWs hSA
+  dsimp only [MachineData.noMem] at hdit hB h56 h532 h928 hWs hSA hr10 hr11
   obtain ⟨he32, hix⟩ := e_bounds himg hdec
   try simp only [Handle] at hbx hdit heN he32 hix
   have hrt := t.regs.rsp.toBitVec.isLt
@@ -255,6 +262,12 @@ macro "arm_setup" : tactic => `(tactic| (
   have hSA' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact hSA.below (n := 8) (by omega)
   have hpi0 := parInv0 hmemo hml (Nat.lt_trans he32 (by omega))
   obtain ⟨hl0, hs0, hd0⟩ := wsP_ok hml hst hdead
+  have h10x : s.regs.r10.toBitVec = x.wbase := by rw [h10]; exact hr10
+  have hG11 : BitVec.setWidth 32 s.regs.r11.toBitVec = x.gen := by rw [h11]; exact hr11
+  have hlo16 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hRst : RdOK (s.regs.rsp.toBitVec - 8#64) (16 + 8) := by
+    have h := (hSA.guard (slack := 16) (by omega)).1
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at h
   rw [← h15] at hB
   rw [← h14] at h56 h532 h928
   rw [← hbp] at hWs
@@ -274,11 +287,5 @@ set_option hygiene false in
 /-- The kept facts at a stepped state of an arm. -/
 macro "arm_kept" : tactic => `(tactic|
   exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩)
-
-set_option hygiene false in
-/-- `ArmRegs` at a stepped state of an arm (after a call: `afterCall`). -/
-macro "arm_regs" : tactic => `(tactic|
-  exact ⟨by xn hsp, by xn hbx, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15, by xnormt; rfl,
-    ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩⟩)
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof

@@ -8,6 +8,8 @@ namespace ConLecheX86.Hand.Kept
 /-- `t` keeps every entry of `st` (the top and the capacity are free). -/
 def ExtN (st t : Store) : Prop := ∀ (h : Handle) (ent : Entry), st.nodes[h]? = some ent → t.nodes[h]? = some ent
 
+theorem Ext.toN {a b : Store} (hx : Ext a b) : ExtN a b := hx.nodes
+
 theorem ExtN.refl (a : Store) : ExtN a a := fun _ _ he => he
 
 theorem ExtN.trans {a b c : Store} (h1 : ExtN a b) (h2 : ExtN b c) : ExtN a c :=

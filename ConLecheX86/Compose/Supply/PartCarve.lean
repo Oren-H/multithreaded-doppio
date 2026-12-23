@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F1.IdMaps
 import ConLecheX86.Prove.F10.HoistSpecC16
 import ConLecheX86.Compose.FrPost.HalfMT
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Compose.FrPostM.HalfMT (XT)

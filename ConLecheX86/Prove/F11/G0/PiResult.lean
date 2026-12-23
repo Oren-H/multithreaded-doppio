@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind

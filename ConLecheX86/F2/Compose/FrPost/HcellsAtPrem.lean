@@ -10,6 +10,8 @@ import ConLecheX86.Compose.ValueFamilyM
 import ConLecheX86.Compose.FrPost.FrameJ5
 import ConLecheX86.Prove.Env.Fit
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open Kraken.X64.Parser
@@ -58,6 +60,9 @@ theorem hcells_at {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (hok : ElOK a
         (iniAt a) a g).pins = ConLecheX86.Model.Pins.pinsOfBuf a.pb)
     (hlit : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).lit = 0#64)
     (hsb : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbuf.length = (mapOf a).cStrbuf)
+    (hxs : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xB = ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk ∧
+      (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xlim =
+        ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk))
     (hpure : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (OFM (L2 := (mapOf a).lim2 a.b.size) (mapOf a) (Lof a))
       (mapOf a) (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
       (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (mapOf a).lim2 a.b.size) (iniAt a) a g)
@@ -114,7 +119,7 @@ theorem hcells_at {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (hok : ElOK a
           (ConLecheX86.F2.Compose.FrPost.HPostD.frCall_prems a hc).2.1
           (ConLecheX86.F2.Compose.FrPost.HPostD.frCall_prems a hc).2.2.1
           (ConLecheX86.F2.Compose.FrPost.HPostD.frCall_prems a hc).2.2.2
-          hpa hpl hpst hpins hlit hsb
+          hpa hpl hpst hpins hlit hsb hxs.1.symm hxs.2.symm
           (ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ (mapOf a) (Wof a) a.b.size (Lof a))
           hpure hinl hpacc hcap))
 

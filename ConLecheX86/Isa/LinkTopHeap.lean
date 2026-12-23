@@ -1,6 +1,8 @@
 import X86WP.Heap.Lend
 import ConLecheX86.Check.Statement2
 
+open Kraken.X64
+
 namespace ConLecheX86.Engine.TopHeap
 
 open X86WP.Heap X86WP.Heap.SepProp

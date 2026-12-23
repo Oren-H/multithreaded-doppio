@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Compose.Bridge.B18
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeStated
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.Part275b
 
 open X86WP (XHost XInfixAt)

@@ -4,6 +4,8 @@ import Kraken.X64.Parser
 import X86WP.Core
 import AsmRead
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 

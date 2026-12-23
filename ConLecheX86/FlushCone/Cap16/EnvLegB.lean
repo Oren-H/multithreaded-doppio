@@ -8,6 +8,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteMach
 import ConLecheX86.FlushCone.Prove.Cap16.RehashInv
 import ConLecheX86.Prove.Env.Push
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

@@ -55,6 +55,8 @@ import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Prove.F9.IfaceWholeM
 import ConLecheX86.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
@@ -66,7 +68,7 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.FrPost
 
 variable [XHost]
 
-theorem accWJ {code ro : _root_.Program} {k0 k1 : Nat} {a : CallArgs}
+theorem accWJ {code ro : _root_.Kraken.X64.Program} {k0 k1 : Nat} {a : CallArgs}
     (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ code ro k0 k1 a) :
     ConLecheX86.Prove.F9.IfaceWholeM.AccW (F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (Wof a)
       (F2.Prove.F9.ClCheck.ELM.B a) := by

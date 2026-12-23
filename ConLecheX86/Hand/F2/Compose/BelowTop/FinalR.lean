@@ -1,6 +1,10 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Compose.BelowTop.HCBR
 import ConLecheX86.Hand.F2.Flush.Below.ArmsJoin2aR
+import ConLecheX86.F2.Flush.Below.HkU5
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -23,7 +27,7 @@ theorem hCBR (C : Leaves (T0R L2)) :
 
 /-- R copy of `declStep_below_stOK` with the marking resolve step. -/
 theorem declStep_below_stOKR (C : Leaves (T0R L2))
-    (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (m3BodiesU5F2 L2 fe) knotFuel false))
+    (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (knotBodiesF2 L2 fe) knotFuel false))
     (hN : ∀ {wk : Wk} {V : EnvV} {ci : CInfoH} {σ σ' : RState} {u : Unit},
       (KW L2).natOpArmH wk V ci σ = .ok (u, σ') → ExtTop σ.store σ'.store)
     (hD : ∀ {pins : List NatOpPinSet} {pst : Pins.PinSt} {inl : Handle × Handle} {wk : Wk} {V : EnvV}
@@ -51,7 +55,8 @@ theorem declStep_below_stOKR (C : Leaves (T0R L2))
     (h : ConLecheX86.Model.declStep (ConLecheX86.F2.Link.theCheckerM3RU5R L2 rd room cap preB) r s = .ok ((), s')) :
     StOK s'.rs.store ∧ (∀ g : Handle, g < s.rs.store.top → s'.rs.store.nodes[g]? = s.rs.store.nodes[g]?) ∧
       s.rs.store.top ≤ s'.rs.store.top :=
-  declStep_below_stOK_hyps5R hk hN hD hBy hOf hGb hR hq hIR (hCBR C) hok h
+  declStep_below_stOK_hyps5R hk
+    (fun fe d i p => ConLecheX86.F2.Prove.F11.KeepU5.kExtKeep_inferLamWHF2 (hk fe) d p i) hN hD hBy hOf hGb hR hq hIR (hCBR C) hok h
 
 end
 

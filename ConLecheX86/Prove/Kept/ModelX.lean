@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Kept.ModelRel
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept
@@ -31,9 +33,6 @@ private theorem mx_xslot_cases {e : Bool} {f k : Nat} (hk : XImg.xslot e f = som
           next h4 => cases hk; exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, h4, rfl⟩))))
           next => cases hk
 
-/-- **The phase memo's id of a kept pair is its record slot**: for `xslot e f = some k`, the model's
-`(slotOfF f).sid e` (`Slot.sid`, the id under which `getL` / `putLRaw` keep the pair in T15) is `k`, the
-record slot `kr_x_get` hands to `lm_get` on a phase miss. -/
 theorem xslot_sid {e : Bool} {f k : Nat} (hk : XImg.xslot e f = some k) : (slotOfF f).sid e = k := by
   rcases mx_xslot_cases hk with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> rfl
@@ -326,6 +325,11 @@ theorem XRel.putK {s : RState} {t : XImg} (hr : XRel s t) {e : Bool} {f h k v : 
       show (⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), some v, a 7⟩ : XRec) =
         ⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 v, a 7⟩
       rw [hd])
+
+/-- **A mark's write is the model's mark put**: record slot 7 (XR_SLOT_SEEN) of the key set to the `u32` `v`. -/
+theorem XRel.putMark {s : RState} {t : XImg} (hr : XRel s t) {h v : Nat} (hh : h < 2 ^ 32) (hv : v < 2 ^ 32) :
+    XRel (s.xPut h fun x => { x with seen := v }) (t.putK 7 h v) :=
+  mx_putK hr hh (by omega) hv (fun _ => rfl)
 
 /-- **`kr_x_seen`'s write is the model's mark put**: record slot 7 (XR_SLOT_SEEN) of the key set to `1`. -/
 theorem XRel.putSeen {s : RState} {t : XImg} (hr : XRel s t) {h : Nat} (hh : h < 2 ^ 32) :

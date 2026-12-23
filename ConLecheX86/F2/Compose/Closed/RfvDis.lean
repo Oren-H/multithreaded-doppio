@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.StepRfv
 import ConLecheX86.F2.Compose.Closed.Part277d
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
@@ -10,7 +12,7 @@ namespace ConLecheX86.F2.Compose.Closed.RfvDis
 
 variable [XHost]
 
-theorem ib_replace_fvars_closed_c3 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_replace_fvars_closed_c3 {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     {dm : Nat} (h32 : 32 ≤ dm) (hlt : dm < 2 ^ 32)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dd : Nat) :
     (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) dm dd).Meets (dd + 32)

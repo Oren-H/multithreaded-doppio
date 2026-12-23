@@ -1,10 +1,13 @@
 module
 
-public import Kraken.X64.WP
+public import ConLecheStatement.KrakenWP.Host
+public import Kraken.X64.OmniSemantics
 public import Kraken.X64.SysV
 public import Kraken.X64.Sep
 public import X86WP.Heap.Laws
 public import X86WP.Policy
+
+open Kraken.X64
 
 @[expose] public section
 
@@ -29,7 +32,7 @@ variable {α : Type}
 
 /-- The registers, flags and vector registers of a state, its memory left out: a contract's fields
 read the entry and return states only through this view (their memory is described by `pre`/`post`). -/
-abbrev _root_.MachineData.noMem (t : MachineData) : MachineData := { t with dmem := ∅ }
+abbrev _root_.Kraken.X64.MachineData.noMem (t : MachineData) : MachineData := { t with dmem := ∅ }
 
 /-- The `i`-th constant that `Kept` compares with `0`: always `0`. A plain definition with no simp lemma, so that
 `simp` neither closes a clause of `Kept` nor merges two of them. -/
@@ -221,6 +224,7 @@ theorem Host.step_infix [XHost] {p : Program} {k i : Nat} {d : Directive}
         (Eventually (step1C Host.exe) post)) :
     Eventually (step1C Host.exe) post ⟨s, Host.addrOf (k + i)⟩ :=
   eventually_trans _ _ _ _ (XHost.eventually_of_interp (Host.getElem?_of_infix hk hi)
+    (XHost.pcExec_of_body (Host.getElem?_of_infix hk hi) (fun i' hi' => hk.2 i i' (hi' ▸ hi)) h)
     (Directive.AllC_interp_of_body (fun i' hi' => hk.2 i i' (hi' ▸ hi)) h)) fun _ h => h
 
 end X86WP.Mech

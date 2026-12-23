@@ -63,7 +63,7 @@ cap_rehash__edisp:
     cmpl $4, %ecx
     je cap_rehash__const
     cmpl $8, %ecx
-    je cap_rehash__w3key
+    je cap_rehash__let
     cmpl $11, %ecx
     je cap_rehash__w3key
     jmp cap_rehash__fix
@@ -91,6 +91,28 @@ cap_rehash__c4:
 cap_rehash__w3key:
     movl $8, %esi
     movq 24(%r15,%rdi,4), %rdx
+    jmp cap_rehash__fix
+cap_rehash__let:
+    movl $8, %esi
+    movq 24(%r15,%rdi,4), %rdx
+    movl 8(%r15,%rdi,4), %eax
+    movl 12(%r15,%rdi,4), %r10d
+    cmpl %r10d, %eax
+    cmovbl %r10d, %eax
+    cmpl %edx, %eax
+    cmovbl %edx, %eax
+    movzbl 0(%r15,%rax,4), %r10d
+    addl $8, %eax
+    cmpl $8, %r10d
+    je cap_rehash__letp
+    subl $5, %r10d
+    cmpl $2, %r10d
+    ja cap_rehash__fix
+    subl $4, %eax
+    andl $-2, %eax
+cap_rehash__letp:
+    cmpl %edi, %eax
+    je cap_rehash__next
     jmp cap_rehash__fix
 cap_rehash__notexpr:
     cmpl $16, %ecx
@@ -184,6 +206,13 @@ cap_rehash__gput:
 cap_rehash__bin:
 cap_rehash__bdisp:
     movl $3, %esi
+    movl 4(%r15,%rdi,4), %eax
+    movl 8(%r15,%rdi,4), %edx
+    cmpl %eax, %edx
+    cmovbl %eax, %edx
+    leal 3(%rdx), %edx
+    cmpl %edi, %edx
+    je cap_rehash__next
     cmpl $6, %ecx
     je cap_rehash__lam
     cmpl $7, %ecx

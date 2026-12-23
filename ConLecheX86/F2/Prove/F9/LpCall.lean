@@ -5,6 +5,8 @@ import X86WP.Mech.CallRoom
 import X86WP.Heap.Extra
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F9.Lp (andA LpKind allA stepA LpSpec PsOK names lpKind LpP callEntry_rsp')

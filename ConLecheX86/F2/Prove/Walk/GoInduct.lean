@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Walk.GoC
 
+open Kraken.X64
+
 open X86WP X86WP.Mech ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Walk

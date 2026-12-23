@@ -6,7 +6,7 @@ import ConLecheX86.Prove.F1.PsStrC16
 import ConLecheX86.Prove.F1.SkipWs
 import X86WP.Heap.LendContract
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16TB
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -307,7 +309,7 @@ theorem linv_mk_r2 {x : RArgs V cap pre} {B S : BitVec 64} {g : LS} (c' : Nat)
     (hdec : decodeLineMembers kvs' none .absent = .ok (g.idx, pl'))
     (hidx : (g.idx.isSome → plCode pl' ≠ 22 → PgLine.wn wi'.lr 1 = idxVal g.idx) ∧ (g.idx = none → wd wi'.lr 1 = 0#64))
     (hc : c' < x.L.length)
-    (hnl : 0x0A#8 ∉ x.L.take c') (hk : LKeepC g.wi wi' := by first | exact LKeepC.refl _ | exact ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl⟩)
+    (hnl : 0x0A#8 ∉ x.L.take c') (hk : LKeepC g.wi wi' := by first | exact LKeepC.refl _ | exact ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl, rfl, rfl⟩)
     (hsb : wi'.sbase = g.wi.sbase := by exact rfl) :
     LInv V cap pre x B S ⟨c', kvs', g.idx, pl', wi', s16, s24⟩ := by
   obtain ⟨⟨himg, hV, hD, -⟩, ⟨hSA, hVA, hIA, hDA, -⟩, -, -, -, -, hkp⟩ := hLI
@@ -902,7 +904,7 @@ theorem r_ind_core_r2' {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTmpl
             by rw [hIAb]; exact hlok.ib0, hlok.bb64, hlok.db64, hlok.dcap32⟩
           ⟨hLAcc.1, objAcc_keep_r2 hLAcc.2.1 hkeep, hLAcc.2.2.1, hLAcc.2.2.2.1, hLAcc.2.2.2.2.1,
             hLAcc.2.2.2.2.2.1, hLAcc.2.2.2.2.2.2⟩ ?_ ?_ hcL hnl2
-          (hk := ⟨⟨hkeep.1, rfl, hfu⟩, rfl, rfl⟩)
+          (hk := ⟨⟨hkeep.1, rfl, hfu⟩, rfl, rfl, rfl, rfl⟩)
         · rw [dlm_append_pj, hdec, hpl]
           exact hdecl
         · exact ⟨fun _ h => (h rfl).elim, fun _ => rfl⟩

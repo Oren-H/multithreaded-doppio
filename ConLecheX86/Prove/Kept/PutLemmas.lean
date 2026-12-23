@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Kept.PutView
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Kept
 
 /-- The low half of a register, from its `toNat % 2^32`. -/

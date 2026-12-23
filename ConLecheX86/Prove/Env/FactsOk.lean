@@ -7,6 +7,8 @@ import ConLecheX86Text.G6b1
 import ConLecheX86.Prove.Env.FactsBits
 import ConLecheX86.Prove.Env.FactsTopBV
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)

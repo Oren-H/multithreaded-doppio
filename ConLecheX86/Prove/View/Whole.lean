@@ -13,6 +13,8 @@ import ConLecheX86.Prove.View.RBitsDef
 import ConLecheX86.Prove.Kept.LocRelSteps
 import ConLecheX86.Prove.F5.ReadC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 

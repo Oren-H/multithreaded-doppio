@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.CbPsPortsM
 import ConLecheX86.F2.Compose.Supply.RappCycleClosed
 import ConLecheX86.F2.Compose.Closed.Part277d
@@ -9,6 +9,8 @@ import ConLecheX86.F2.Compose.Bridge.RfvG4M
 import ConLecheX86.F2.Compose.Bridge.RappKM
 import ConLecheX86.F2.Prove.F11.RappRow
 
+open Kraken.X64
+
 open X86WP
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model (Lim2)
@@ -18,7 +20,7 @@ namespace ConLecheX86.F2.Compose.Supply.SeedsC3MClosed
 
 /-- **`ib_class_seeds_c3M` paid**: `hps_at`'s binder, with no hypothesis. -/
 theorem ib_class_seeds_c3M_closed :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
       (T : ConLecheX86.F2.Prove.F11.TierI), T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat), 48 ≤ nd →

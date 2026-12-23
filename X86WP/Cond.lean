@@ -2,6 +2,8 @@ module
 
 public import X86WP.Core
 
+open Kraken.X64
+
 @[expose] public section
 
 set_option linter.unusedSimpArgs false
@@ -84,7 +86,7 @@ theorem logic_pf {w : Width} (v : w.type) (af : Bool) :
 theorem add_zf {w : Width} (a b : w.type) : (Flags.add a b).zf = (a + b == 0#_) := by
   simp only [Flags.add, StatusFlags.from_result, BitVec.zero_eq]
 
-/-- The overflow flag of `a + b`: the signed sum does not fit (w-g27: checked `i64` additions, `jo`). -/
+/-- The overflow flag of `a + b`: the signed sum does not fit. -/
 theorem add_of {w : Width} (a b : w.type) :
     (Flags.add a b).of = BitVec.saddOverflow a b := by
   simp only [Flags.add, StatusFlags.from_result, BitVec.signed, BitVec.saddOverflow,

@@ -4,6 +4,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.F1.PsView
 open ConLecheX86.Prove.F1.Lines hiding lineStep headStep linesM streamM

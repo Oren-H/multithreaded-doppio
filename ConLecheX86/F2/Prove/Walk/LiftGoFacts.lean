@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Walk.LiftGoFacts
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Store2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Walk.LiftGo
@@ -30,7 +32,7 @@ theorem node_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   obtain ⟨-, hs⟩ := hspan
   refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> omega
 
-/-- The text's range read is the header's `lbr` (D10: bits 16..31 of the header unit). -/
+/-- The text's range read is the header's `lbr`. -/
 theorem range_half {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
     (hv : st.viewE? h = some v) : fld (hdrAt img.us h) 16 16 = st.lbr h := by
   obtain ⟨⟨res, hh⟩, -⟩ := node_words hok hv

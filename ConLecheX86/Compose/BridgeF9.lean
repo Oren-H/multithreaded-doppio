@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.Prove.Env.FactsOk
 import ConLecheX86.Compose.Views
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Kept

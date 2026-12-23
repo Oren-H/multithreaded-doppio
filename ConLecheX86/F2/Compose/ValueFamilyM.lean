@@ -5,6 +5,7 @@ import ConLecheX86.Prove.F9.ClTop
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.TopModelM3
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.M4a.FrontLinks
 import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.F2.Prove.F9.RetopLink
@@ -12,6 +13,8 @@ import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
 import ConLecheX86.Hand.F2.Model2.CopyR
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)

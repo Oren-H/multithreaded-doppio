@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.StreamForm
 import X86WP.Heap.Lend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Prove.F11

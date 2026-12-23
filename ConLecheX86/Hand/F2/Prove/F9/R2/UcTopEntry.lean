@@ -16,6 +16,8 @@ import ConLecheX86.F2.Prove.F9.UcSpec
 import ConLecheX86.F2.Prove.F9.UcTopSpec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 /-! # `unres_class`: the entry region -/
 
 open Kraken.X64.Parser

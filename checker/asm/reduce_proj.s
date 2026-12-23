@@ -192,13 +192,11 @@ proj_lazy__ef_b_k:
     movl (%rdx,%rsi,8), %esi
     cmpq %rsi, 8(%r15,%rcx,4)
     jne proj_lazy__none
-    movl %ebp, %edi
-    movl 28(%r15,%rdi,4), %eax
-    testl %eax, %eax
+    movl 28(%r15,%rbp,4), %edi
+    testl %edi, %edi
     jne proj_lazy__cv_k
-    callq const_val_at
+    movl 20(%rax), %edi
 proj_lazy__cv_k:
-    movl %eax, %edi
     movq %r12, %rsi
 proj_lazy__peel:
     testq %rsi, %rsi
@@ -239,7 +237,6 @@ proj_lazy__khead:
     cmpl $16, %eax
     jbe proj_lazy__none
 proj_lazy__kok:
-    movl %r13d, %eax
     testq %r12, %r12
     je proj_lazy__closed
     movl %ebx, %edi
@@ -247,6 +244,16 @@ proj_lazy__kok:
     cmpl $1, %eax
     ja proj_lazy__none
     movl %eax, 32(%rsp)
+    cmpl $0, 28(%r15,%rbp,4)
+    jne proj_lazy__lv_k
+    testl %eax, %eax
+    jne proj_lazy__whole
+proj_lazy__lv_f:
+    movl %ebp, %edi
+    movl %r13d, %esi
+    callq const_inst_at
+    movl %eax, %r13d
+proj_lazy__lv_k:
     leaq 15(,%r12,4), %rcx
     andq $-16, %rcx
     movq %rsp, %r8
@@ -287,6 +294,14 @@ proj_lazy__walk:
     callq reduce_proj
     jmp proj_lazy__ret
 proj_lazy__closed:
+    cmpl $0, 28(%r15,%rbp,4)
+    jne proj_lazy__closed_k
+    movl %ebp, %edi
+    movl %r13d, %esi
+    callq const_inst_at
+    movl %eax, %r13d
+proj_lazy__closed_k:
+    movl %r13d, %eax
     subq $7, 64(%r14)
     jb cl_exhausted
     jmp proj_lazy__ret
@@ -304,4 +319,17 @@ proj_lazy__ef_b0:
     testq %rax, %rax
     je proj_lazy__none
     jmp proj_lazy__ef_b_k
+proj_lazy__whole:
+    movl %ebp, %edi
+    callq const_val_at
+    movl %eax, %edi
+    movq %r12, %rsi
+proj_lazy__peel2:
+    cmpb $6, (%r15,%rdi,4)
+    jne proj_lazy__none
+    movl 8(%r15,%rdi,4), %edi
+    subq $1, %rsi
+    jne proj_lazy__peel2
+    movq %rdi, 24(%rsp)
+    jmp proj_lazy__lv_k
 .size proj_lazy, .-proj_lazy

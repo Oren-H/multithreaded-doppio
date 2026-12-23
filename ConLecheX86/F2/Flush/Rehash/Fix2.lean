@@ -3,6 +3,8 @@ import ConLecheX86.F2.Flush.Rehash.Rd64
 import ConLecheX86.FlushCone.Prove.Cap16.RehashFix
 import ConLecheX86.FlushCone.Prove.Cap16.RehashW3Key
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -99,7 +101,7 @@ theorem r_w3key {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.w3key img g h v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, hk3⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, hk3, hnotlet⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -125,7 +127,7 @@ theorem r_w3key {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   xrun hk
   xcut (Cut2.fix img g h 8 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv8, hv, (by rw [← hnodev]; exact hu8), hlt, ⟨?_, hnrc, ?_, hfixed⟩⟩
+      hinv8, ⟨hv, letBehindB_notLet hnotlet⟩, (by rw [← hnodev]; exact hu8), hlt, ⟨?_, hnrc, ?_, hfixed⟩⟩
     · show img.us.getD (s.regs.rdi.toBitVec.toNat + 6 + 1) 0#32 ++ img.us.getD (s.regs.rdi.toBitVec.toNat + 6) 0#32
         = genW3 v
       rw [hrdi]
@@ -144,7 +146,7 @@ theorem r_fix {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
     (img : StoreImg2) (g : GenImg) (h sz : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.fix img g h sz v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hunits, hlt, ⟨hrdx, hrcx, hrsi, hfixed⟩⟩ := hpre
+  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hunits, hlt, ⟨hrdx, hrcx, hrsi, hfixed⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -178,7 +180,7 @@ theorem r_fix {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   xatoms
   xcut (Cut2.gen img g h sz v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, hv, hunits, hlt, { rax := ?_, rdx := ?_, rsi := hrsi, inGen := inGen_of_fixed hfixed }⟩
+      hinv, ⟨hv, hnl⟩, hunits, hlt, { rax := ?_, rdx := ?_, rsi := hrsi, inGen := inGen_of_fixed hfixed }⟩
     · rw [← hxv3]; exact hraxv
     · rw [← hxv1]; exact fix_slot hraxv hfixed
   · simp only [cutCells2, StoreCells2]

@@ -2,6 +2,8 @@ module
 
 public import X86WP.Rules.Int2
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Isa

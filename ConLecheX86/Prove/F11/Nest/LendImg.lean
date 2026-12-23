@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Nest.LendDrop
 import ConLecheX86.Prove.F11.RoomRegain
 import ConLecheX86.Prove.F11.Cells233
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open Kraken.X64.Stack Kraken.X64.SysV
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7

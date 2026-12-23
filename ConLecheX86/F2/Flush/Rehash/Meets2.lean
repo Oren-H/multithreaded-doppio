@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Flush.Rehash.Hash2
 import ConLecheX86.F2.Flush.Rehash.Entry2
 import ConLecheX86.F2.Flush.Rehash.PadBin
+import ConLecheX86.F2.Flush.Rehash.Bin2
+import ConLecheX86.F2.Flush.Rehash.Let2
 import ConLecheX86.F2.Flush.Rehash.Hot2
 import ConLecheX86.F2.Flush.Rehash.Probe2
 import ConLecheX86.F2.Flush.Rehash.Test2
@@ -16,6 +18,8 @@ import ConLecheX86.F2.Flush.Rehash.Fix2
 import ConLecheX86.F2.Flush.Rehash.Var2
 import ConLecheX86.F2.Flush.ZeroSidePin
 import ConLecheX86.F2.Flush.Placed
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -50,6 +54,7 @@ theorem capRehash2_regions_of {k : Nat} (hk : XInfixAt code2 k)
   | natlit img g h v => exact hnat img g h v
   | const img g h v => exact r_const hk x R ra t img g h v
   | w3key img g h v => exact r_w3key hk x R ra t img g h v
+  | letk img g h v => exact r_let hk x R ra t img g h v
   | llist img g h v => exact hll img g h v
   | tstr img g h v => exact hts img g h v
   | next img g h sz => exact r_next hk x R ra t img g h sz
@@ -78,7 +83,7 @@ theorem capRehash2_meets_of {k : Nat} (hk : XInfixAt code2 k)
     (capRehash2_regions_of hk hzw x R ra t (hnat x R ra t) (hll x R ra t) (hts x R ra t)) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal, hstk⟩ hmem
 
-theorem capRehash2_meets_f2_of {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+theorem capRehash2_meets_f2_of {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (hnat : ∀ {k : Nat}, XInfixAt code2 k → ∀ x R ra t img g h v,
       (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.natlit img g h v))
     (hll : ∀ {k : Nat}, XInfixAt code2 k → ∀ x R ra t img g h v,

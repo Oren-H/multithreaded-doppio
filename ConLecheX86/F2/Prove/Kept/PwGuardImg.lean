@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.M1.LinkBase
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Kept.PwOut (u tagAt crIx crTy walkPi walkApp headOf OutPut)
 open ConLecheX86.Hand.Kept.PwRun (PwGuard piBodyH appFnH walkHeadH)

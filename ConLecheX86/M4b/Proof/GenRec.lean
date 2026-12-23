@@ -1,4 +1,5 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M4b.Proof.RecCheck
@@ -11,6 +12,7 @@ public import ConLeche.Verify.Inductives.GenRecRun
 public import ConLeche.Verify.Cached.BlockRunC
 import all Init.Data.List.Control
 public import ConLecheX86.M4b.Proof.BlockShape
+public import ConLecheX86.M4b.Proof.RecFree
 public import ConLecheX86.M4b.Proof.PosWalks
 public import ConLecheX86.M4b.Proof.StructParts
 public import ConLeche.Verify.Inductives.RecCheckScope
@@ -8020,6 +8022,9 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : EnvV)
       | succ m =>
         exact (hI (σ := σ)).kept ((PStep.bumpN c10.ok.state m).kok _ _ _ c10.ok.kok) c10.ok.ext hextR
           hbaseR (by rw [store_bumpN]; exact hfeR.1.view)
+          (recFree_consBlockRecsBare pP _ 0 ((hI (σ := σ)).recs c10.ok.kok) (fun t ht => by
+            obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ht
+            exact hun x.1 (List.of_mem_zip hx).1))
     obtain ⟨u11, s11, k11, z13⟩ := AM.bind_ok z12
     obtain ⟨hok11, hi11, hst11⟩ := (⟨qb10.ok, by rw [eb10]; exact hfeR.1.view, hextR, hkR⟩ :
       ReadOK Pf _ (Ind.classFeR p cvGs rd.recCls fe₂).1 s10b).flush k11
@@ -8054,7 +8059,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : EnvV)
         have hext12' : Store.Ext (IndCtx.store s₀) (IndCtx.store s12) :=
           c110.ext.trans (by rw [← eb10, ← hst11]; exact c12'.ext)
         exact (hI (σ := σ)).kept c12'.ok.kok c12'.ok.ext hok.ext hbaseR.symm
-          (EnvOKV.mono_kok_grB' ((hI (σ := σ)).view hok.kok) c12'.ok.state hext12' c12'.ok.kok hbaseR)
+          (EnvOKV.mono_kok_grB' ((hI (σ := σ)).view hok.kok) c12'.ok.state hext12' c12'.ok.kok hbaseR) ((hI (σ := σ)).recs hok.kok)
     obtain ⟨hok13, hi13, hst13⟩ := (⟨qb12.ok, (hI (σ := σ)).view hk12, hok.ext, hk12⟩ :
       ReadOK Pf env₂ fe₂ s12b).flush k13
     obtain ⟨hr15, hs15⟩ := AM.pure_ok z15

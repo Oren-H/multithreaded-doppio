@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.NestState.Contracts
 import ConLecheX86.Prove.F11.NestN.Forms
 import ConLecheX86.Prove.F11.Nest.Keeps158
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false

@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteGo
 import ConLecheX86.M1.LinkLit
 import ConLecheX86.M1.LinkIntern
 
+open Kraken.X64
+
 open X86WP
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Cap16 (denoteAgree)

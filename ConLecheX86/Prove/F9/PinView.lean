@@ -1,3 +1,4 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 import ConLecheX86.M6.BiRunLink
 import ConLecheX86.M4a.Pinned
 import ConLecheX86.M4a.WkBase

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F7.IotaRecBase
 import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.F7.KSpine
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Red ConLecheX86.Prove.Store ConLecheX86.Prove.Env
@@ -98,15 +100,6 @@ theorem setne_isK {w : BitVec 64} {v : Bool} (hv : BitIs w 8 v) :
   cases h : (BitVec.setWidth 32 w &&& 256#32 == 0#32)
   · rw [bit8_ne0 hv h]; rfl
   · rw [bit8_eq0 hv h]; rfl
-
-/-- `leaq 4(%rsi,%rax,8)` with `rax` = the high half of a word: the address of a counted list's elements. -/
-theorem ks_addr (base w : BitVec 64) :
-    base + BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32)) * 8#64 + 4#64 =
-      base + BitVec.ofNat 64 (4 * (2 * ConLecheX86.Prove.Store.fld w 32 32 + 1)) := by
-  rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  have h1 := zx_hi w
-  have h2 := fld32_lt w 32
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h1]; omega
 
 theorem live_of_decode {st : Store} {h : Handle} (hd : (st.decodeE h).isSome) : LiveE st h := by
   rw [Store.decodeE.eq_def] at hd

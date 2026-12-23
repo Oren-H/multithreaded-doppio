@@ -11,6 +11,8 @@ import ConLecheX86.F2.Prove.Kept.WcoreGet
 import ConLecheX86.F2.Prove.Kept.WcorePut
 import ConLecheX86.Prove.Kept.ModelLink
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept.Fresh (freshStore)
 open ConLecheX86.F2.Prove.Kept.Fresh (FreshWords FreshW)
@@ -402,6 +404,17 @@ theorem link_wcore_get {L2 : Lim2} {s : RState} {t1m : SideImg} {x : WcoreGet.Ar
   · rw [he] at hl h6
     rw [ite_eq_left rfl]
     exact hrx.ans (fe := fe) (f := 2) (k := 2) hh rfl hn hl h6
+
+/-- **T1's plain read is the model's lasting kept type** at the plain tower. -/
+theorem plain_getU {L2 : Lim2} {s : RState} {t2m : SideImg} {x : TypeGet.Args}
+    (hrt : T12Rel L2 s x.us x.t1 t2m) (hE : IsE s.store x.h) (hsm : smallU x.us x.h = s.store.smallAt x.h) :
+    dec32 (TypeGet.plain x) = s.getU false .infer x.h := by
+  unfold TypeGet.plain
+  cases hs : s.store.smallAt x.h
+  · rw [if_neg (by rw [hsm, hs]; decide)]
+    exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.type_getU hrt hE hs
+  · rw [if_pos (by rw [hsm, hs])]
+    exact ConLecheX86.F2.Roots.Prove.Kept.T12Rel.type_getM hrt hs
 
 theorem link_type_get {L2 : Lim2} {s : RState} {t2m : SideImg} {x : TypeGet.Args}
     (hrt : T12Rel L2 s x.us x.t1 t2m) (hrx : XRel s x.xt) (hE : IsE s.store x.h)

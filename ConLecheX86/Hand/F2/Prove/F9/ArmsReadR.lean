@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.ArmsRead
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells RecAt DeclAt CVAt LpsAt)

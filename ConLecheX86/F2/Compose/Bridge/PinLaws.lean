@@ -11,6 +11,8 @@ import ConLecheX86.F2.Prove.F11.Drv.ReduceMembersSpec
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.F2.Prove.View.Whole
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open ConLecheX86.Prove.View
 open X86WP X86WP.Heap

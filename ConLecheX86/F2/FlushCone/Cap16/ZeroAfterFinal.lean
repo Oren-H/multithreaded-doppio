@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterAt
 import ConLecheX86.F2.FlushCone.Cap16.ZeroKeptMore
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.ZeroAfter
 
 open X86WP (XHost)

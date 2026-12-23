@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F7.DefeqFrame
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Hand.Prove.F7.DefeqPair (PairKView PairPutI)
@@ -24,7 +26,7 @@ def MidV (t : MachineData) (w : BitVec 32) : SepProp :=
 
 set_option maxHeartbeats 4000000 in
 /-- **`pm_put` after the body, and the return** (`defeq__put` behind its two moves). -/
-theorem put_go {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k) (P : PairKView V) {np : Nat}
+theorem put_go {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k) (P : PairKView V) {np : Nat}
     (hnp : np + 512 ≤ cStackSlack) (hpp : (pmPutK V np).Meets 0 (Kraken.Labels.label! "pm_put")) {n N : Nat}
     {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t s : MachineData} {Q : MachineData → Prop} (hst : Stat V n x t)
     (hs : InF t s) {v2 : Bool} {σ2 : RState} {x2 : KImg V} {φ2 : Nat} {w : BitVec 32} (hw : w.toNat = v2.toNat)
@@ -67,13 +69,13 @@ set_option maxHeartbeats 8000000 in
 /-- **`defeq__body`**: `defeq_body`; both keys' `F_NRES` bits clear: `pm_put__write`'s stores into the set in place; a
 bit set: `pm_put`; the return. -/
 theorem r_body {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool}
-    (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k)
+    (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k)
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b =
       memoB fe e (fun d a b => bodyF e (K fe f e) fe d a b) d a b)
     (P : PairKView V) (PW : PairPutI V P) {np : Nat} (hnp : np + 512 ≤ cStackSlack)
     (hpp : (pmPutK V np).Meets 0 (Kraken.Labels.label! "pm_put"))
     (hbody : ∀ f, KnotBelow V K (f + 1) →
-      (armC V K bodyF f).Meets 0 (Kraken.Labels.label! "defeq_body"))
+      (ConLecheX86.F2.Prove.F7.V13.armNeC V K bodyF f).Meets 0 (Kraken.Labels.label! "defeq_body"))
     (n : Nat) (hbelow : KnotBelow V K n)
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (x1 : KImg V) (φ1 : Nat) :
     (cuts V K P n x R ra t).Region ((defeqC V K n).Outcome 0 x R ra t) (.body x1 φ1) := by
@@ -104,7 +106,7 @@ theorem r_body {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
       ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗ FMid t ∗
       (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec)) hst (by xtgt) (hbody f hbelow) (nc := 0)
     (⟨x.a.a, x.a.b, x.a.d⟩ : HHD) (by unfold cStackSlack; omega) hs hrep1 hG1 (by omega) (by omega)
-    ⟨hdi, hsi, hdx, hla, hlb⟩ (by simp only [FTop]; xent) ?_)
+    ⟨⟨hdi, hsi, hdx, hla, hlb⟩, hab⟩ (by simp only [FTop]; xent) ?_)
   intro s2 v2 σ2 x2 φ2 hm2 hres2 hs2 hrep2 hG2 hX2 hφ2 hpk2
   have hb2 : bodyF x.e (K x.fe f x.e) x.fe x.a.d x.a.a x.a.b x.σ = .ok (v2, σ2) := hm2
   have hX2_pk := ConLecheX86.F2.Prove.F7.KPadsKept.trans (Store.Ext.refl _) hX2 hpk1 hpk2

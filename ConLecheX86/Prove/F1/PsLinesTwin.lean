@@ -1,7 +1,9 @@
 import ConLecheX86.Prove.F1.PsLinesCuts
 import ConLecheX86.Prove.F1.PsLinesFast
-import ConLecheX86.Prove.F10.TwinC
+import ConLecheX86.Prove.F10.PartTwinC
 import X86WP.Mech.Conseq
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

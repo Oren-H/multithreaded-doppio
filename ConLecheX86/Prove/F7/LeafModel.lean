@@ -3,6 +3,8 @@ import ConLecheX86.M1.LinkHC
 import ConLecheX86.Prove.Kept.ResWalkLemmas
 import ConLecheX86.Prove.Walk.Memo
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Walk
 
 set_option linter.unusedVariables false

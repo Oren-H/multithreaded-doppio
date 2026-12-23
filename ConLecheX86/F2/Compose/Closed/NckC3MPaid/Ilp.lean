@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5c.IlpXM
 import ConLecheX86.F2.Prove.F5c.LiftIlpXPlain
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

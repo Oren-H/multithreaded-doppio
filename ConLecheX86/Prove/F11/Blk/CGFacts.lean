@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Blk.CGCuts
 
+open Kraken.X64
+
 /-! # `ib_ctor_groups`: small facts the regions share (tags, codes, words) -/
 
 open X86WP X86WP.Heap SepProp

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.DgenDeclKeepA
 import ConLecheX86.Prove.F11.EnvKeepRead
 import ConLecheX86.Prove.F11.Blk.ReadBlockDecl
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.Prove.F11.Drv.OpenPisDeclKeep

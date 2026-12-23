@@ -21,6 +21,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Kept.TypeGet
 import ConLecheX86.Prove.F7.Infer.Entry
+
+open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -70,11 +72,12 @@ def xPutK (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit) (np :
   rmC V { regs := HFV.regs, res := resU, need := np } (fun x fe e => putX fe e x.f x.h x.v) fuelTop
 
 /-- `infer_body(rdi e, rsi io, rdx d)` at rank `n` over any view. -/
-noncomputable def bodyR (n : Nat) : Contract (KArgs V HFD) :=
-  rmC V { regs := HFD.regs, res := resH } (bodyM K n) n
+noncomputable def bodyR (L : Lim2) (n : Nat) : Contract (KArgs V HFD) :=
+  rmC V { regs := HFD.regs, res := resH } (bodyM L K n) n
 
 omit [XHost] in
-theorem bodyC_eq (W : KView) [XHost] (n : Nat) : bodyC W K n = bodyR (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n := rfl
+theorem bodyC_eq (L : Lim2) (W : KView) [XHost] (n : Nat) :
+    bodyC L W K n = bodyR (ConLecheX86.F2.Prove.F7.KView.withEnv W) K L n := rfl
 
 theorem rmC.pull {α β γ : Type} {sig : KSig α γ} {sig' : KSig β γ} {m : α → EnvV → Bool → RM γ}
     {m' : β → EnvV → Bool → RM γ} {n : Nat} {l : Int64} (g : β → α)

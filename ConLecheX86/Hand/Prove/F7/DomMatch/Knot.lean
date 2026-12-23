@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoMeets
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoSig
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DpinsCuts
 import ConLecheX86.Prove.F11.DpinsLemmas
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost XInfixAt)

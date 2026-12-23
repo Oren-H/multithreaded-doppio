@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.Store.BvarView
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store

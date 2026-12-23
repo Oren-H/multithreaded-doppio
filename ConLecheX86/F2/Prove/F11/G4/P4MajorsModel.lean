@@ -34,6 +34,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4.P4MajorsModel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7

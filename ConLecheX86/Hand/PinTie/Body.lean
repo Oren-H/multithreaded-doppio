@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.PinTie.BodyCmd
 import ConLecheX86Text.PinData_7dff9c53
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 open ConLecheX86.Hand.Own.PinCarve (blockDirs)

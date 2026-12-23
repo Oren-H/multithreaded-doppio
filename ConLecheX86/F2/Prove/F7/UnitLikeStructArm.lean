@@ -21,6 +21,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser

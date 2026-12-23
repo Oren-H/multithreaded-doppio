@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.KnotKeepDefeq
 import ConLecheX86.F2.Models.AliasM3
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockDeclMk
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.M3c

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Kept.TypePutC
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept.Fresh (freshStore)
 open ConLecheX86.F2.Prove.Kept.Fresh (FArgs FreshWords)

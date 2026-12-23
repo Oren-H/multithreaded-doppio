@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F5c.LPModel
 import ConLecheX86.F2.Prove.F5c.ILPTab
 import ConLecheX86.F2.Model2.Copy3
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 
 namespace ConLecheX86.F2.Prove.F5c

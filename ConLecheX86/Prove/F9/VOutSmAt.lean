@@ -3,6 +3,8 @@ import ConLecheX86.M4a.ModelAt
 import ConLecheX86.Prove.F9.ClCheckCapLiveRetop
 import ConLecheX86.Compose.Supply.PartOuterRetopAt
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws topW EnvCellsR RecLiveW fvW)

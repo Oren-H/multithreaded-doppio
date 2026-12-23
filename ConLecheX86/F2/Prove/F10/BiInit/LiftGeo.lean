@@ -9,6 +9,8 @@ import ConLecheX86.F2.Compose.Bridge.FrontT
 import ConLecheX86.F2.Prove.F10.TabsGeo
 import ConLecheX86.F2.Prove.Store.MkProjC2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F10.BiInit (rg ac_pre_gen ac_pre_ext ac_pre_ll ac_post_ext ac_pre_bv ac_bv_post
@@ -73,7 +75,7 @@ theorem bvarPost_liftGeo (i0 : StoreTImg) {need : Store → StoreImg2 → Machin
     {eacc : MachineData → Prop} (x : MkArgs2 (ConLecheX86.F2.Compose.Bridge.wTg i0))
     (hgeo : ConLecheX86.F2.Prove.View.wTGeom i0 x.vi) {i : Nat} {t s : MachineData}
     (hm : model x.st t = x.st.mkBVar2 i) (hok : StoreImgOK2 x.st x.img)
-    (hg : GenOK x.st x.vi.gen) (hp : PayloadOK2 x.st x.img.us) (hga : GenAcc x.vi.gen)
+    (hg : GenOKx x.st x.vi.gen) (hp : PayloadOK2 x.st x.img.us) (hga : GenAcc x.vi.gen)
     (hba : BvarAcc x.vi.bv) {F : SepProp} (hF : F = E t) :
     (∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ bv' : BvarImg,
       ⌜x.st.mkBVar2 i = some (s.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ BvarOK st' bv' ∧
@@ -112,7 +114,7 @@ theorem hotPost_liftGeo (i0 : StoreTImg) {need : Store → StoreImg2 → Machine
     {eacc : MachineData → Prop} (x : MkArgs2 (ConLecheX86.F2.Compose.Bridge.wTg i0))
     (hgeo : ConLecheX86.F2.Prove.View.wTGeom i0 x.vi) {v : Node} {t s : MachineData}
     (hm : model x.st t = x.st.intern2 v) (hok : StoreImgOK2 x.st x.img)
-    (hvok : BvarOK x.st x.vi.bv ∧ GenOK x.st x.vi.gen ∧ PayloadOK2 x.st x.img.us)
+    (hvok : BvarOK x.st x.vi.bv ∧ GenOKx x.st x.vi.gen ∧ PayloadOK2 x.st x.img.us)
     (hvg : inGen v = false) (hv : ∀ i, v ≠ .e (.bvar i)) (hacc : BvarAcc x.vi.bv ∧ GenAcc x.vi.gen) {F : SepProp}
     (hF : F = E t) :
     (∃∗ st' : Store, ∃∗ img' : StoreImg2,

@@ -4,6 +4,8 @@ import ConLecheX86.F2.Model2.RepairResOK
 import ConLecheX86.F2.Model2.RepairC2Back
 import ConLecheX86.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.View

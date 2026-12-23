@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.TypePutC
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Kept.Fresh (FArgs NameOK)
 

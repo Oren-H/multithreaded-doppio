@@ -1,5 +1,7 @@
 import ConLecheX86Text.Checker3C16
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.Cap16.Code648

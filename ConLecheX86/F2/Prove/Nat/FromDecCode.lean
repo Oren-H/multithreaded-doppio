@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Nat.FromDecCode
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Nat.FromDec
 
 theorem text_eq_f2 : ConLecheX86.Text.F2.fn.nat_from_dec = ConLecheX86.Text.Node1.fn.nat_from_dec :=

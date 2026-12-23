@@ -1,73 +1,73 @@
-# checker/start: the start code of the binary
+# checker/start: the part of `leap` that runs first
 
-The binary is the checker's assembly linked with the start code of this folder, assembly too: no C, no C compiler.
+`leap` reads a file of proofs and answers with its exit status. This folder holds its first part, the start code: it
+reads the command line, reads FILE into memory, calls the checker (`checker/asm/`), and exits with the checker's answer.
+It is assembly like the rest: no C, no C compiler.
 
-| File | What |
-|---|---|
-| `_start.s` | the start code: 192 instructions and the texts of the lines it prints. Every instruction is in Kraken's syntax and on the list of allowed instructions; Lean reads the file (`Leap/Start/Text.lean`) |
-| `os.s` | the six system calls, one routine each (`os_openat`, `os_read`, `os_mmap`, `os_madvise`, `os_write`, `os_exit`): 18 instructions. A routine sets the number of its call, executes `syscall` and returns. The six `syscall` are the only instructions of the binary outside Kraken's syntax |
-| `link.ld` | the layout: the start code from 0x401000 (code, then read-only data), the checker's code alone at 0x20000000, its tables alone at 0x30000000, each of the four in a segment of its own; nothing in the binary is writable |
-| `MANIFEST` | the sha256 of `_start.s`, which Lean's reader pins |
-| `SHA256SUMS` | the sha256 of the four files that the build reads |
-| `TEXT-HOLDS-PINS` | the name of a table that the maker requires of the checker's text: the start code hands over no pin data, so the text must hold them |
+The theorem about `leap` covers this part too, from the first instruction to the exit. It takes as given that Linux
+itself answers the six system calls made here; what they may do is written in `Leap/Start/Os.lean`, and
+`checker/start-tests/` compares that with a real Linux.
 
 ## Run
 
     leap FILE [--work-gib N]
 
-Exit status: 0 ACCEPT, 1 REJECT, 2 DECLINE, 3 NO_CLAIM (the checker claims nothing), 125 for a failure of the start
-code itself. For the first four, one line `verdict <n>` on the standard output; for 125, the reason and the usage
-on the standard error.
+| Exit status | Meaning |
+|---:|---|
+| 0 | accepted: the theorem applies |
+| 1 | rejected |
+| 2 | declined: FILE uses something that `leap` does not support, or has too many expressions for this N |
+| 3 | no claim: `leap` ran out of room while it worked |
+| 125 | no answer: the command line, the file or the memory was not in order |
 
-**The command line**, left to right: `--work-gib` takes the next argument as N, a decimal number of 1 to 65536
-(default 21); any other argument that begins with `-` is refused; exactly one other argument must be there, FILE.
-An argument that is refused ends the run with 125, whatever the others are.
+For 0 to 3 the program prints one line, `verdict <n>`; for 125 it prints the reason.
 
-**N** is the size of the work region in GiB, and of the memory for the input as well. Both are address space: a run
-uses what it touches. An input of N GiB or more is refused with 125. A process has 128 TiB of address space for the
-two together, so from an N of about 64,000 on the run ends with 125, "cannot map memory".
+**Choosing N.** Leave it out unless FILE is large: 21 is used then. N is an amount of address space in GiB, once for the
+file and once for the work; a run uses only what it touches. FILE has to be smaller than N GiB, or the run ends with 125.
+A file with more than 134 million expressions needs 26 or more, or `leap` ends with 2: such a file
+of 8.3 GB is accepted at 26. Useful values are 14 to 263. The start code itself takes 1 to 65536, but below 14 the
+checker has no room to work and ends with 3, and from 264 on it keeps everything instead of clearing its work tables
+between declarations, so that a very large file may get no answer.
 
-That is what the start code takes. The checker's text has a bound of its own inside it: a work region of 264 GiB or more takes the
-layout that never empties its tables, on which a large input ends with 3 (NO_CLAIM). So N stays below 264. The largest input tried,
-a proof export of 7.9 GB, is accepted at 26.
+Any other argument that begins with `-`, a second FILE, or an N that is no such number ends the run with 125.
 
-## What it does
+## What it does, step by step
 
-| Step | Call | On failure |
+| Step | System call | If it fails |
 |---|---|---|
 | 1. read the command line | - | 125 |
 | 2. open FILE for reading | `openat(-100, FILE, 0)` | 125 |
-| 3. map the input's memory, S = N GiB of fresh pages, and ask for huge pages there | `mmap(0, S, 3, 0x4022, -1, 0)`, `madvise(in, S, 14)` | 125; the advice's answer is not read |
-| 4. read until `read` answers 0 | `read(fd, in + got, S - got)`, again and again | 125 on every error, an interrupted call included |
-| 5. map the work region, S and 2 MiB of fresh pages; round its address up to 2 MiB; ask for huge pages | `mmap(0, S + 2 MiB, 3, 0x4022, -1, 0)`, `madvise(work, S, 14)` | as in 3 |
-| 6. call `cl_parse(in, got, 0, 0, work, S)` | - | answer 0: 125; any answer but 4 (PARSED) is the answer |
-| 7. give the input's memory back | `madvise(in, S, 4)` | 125 |
-| 8. call `cl_fold` with the same arguments | - | an answer above 3: 125 |
-| 9. print the answer and exit with it | `write(1, ...)`, `exit_group(answer)` | the answer of `write` is not read |
+| 3. get N GiB of fresh memory for the file; ask for huge pages there | `mmap(0, S, 3, 0x4022, -1, 0)`, `madvise(in, S, 14)`, with S = N GiB | 125; the advice may fail |
+| 4. read until `read` says that the file has ended | `read(fd, in + got, S - got)`, again and again | 125 on every error, an interrupted call included |
+| 5. get memory for the work, 2 MiB more than N GiB; start it at a multiple of 2 MiB; ask for huge pages | `mmap(0, S + 2 MiB, 3, 0x4022, -1, 0)`, `madvise(work, S, 14)` | as in 3 |
+| 6. first half of the checker: `cl_parse` turns the bytes into declarations | - | it returns 4 to go on; 0 to 3 is the exit status already, but 0 cannot come from here and gives 125 |
+| 7. give the memory of the file back | `madvise(in, S, 4)` | 125 |
+| 8. second half: `cl_fold` checks the declarations | - | it returns 0 to 3, the exit status; anything else gives 125 |
+| 9. print the line and exit | `write(1, ...)`, `exit_group(status)` | a failed `write` changes nothing |
 
-**The input is what `read` gave** until it answered 0. The size that the file system reports is not asked for: it is
-0 for a pipe and for a file of `/proc`, and a start that believes it checks an empty input and accepts. When the
-input fills its memory (`got` reaches S) the run ends with 125, so a part of an input is never checked as the whole,
-and `read` is never called with the length 0, whose answer 0 would not mean the end. Once read, the input cannot
-change: what another process does to the file afterwards has no effect.
+**A part of a file is never taken for the whole.** The program does not ask how large FILE is: for a pipe or a file of
+`/proc` Linux would say 0. It reads until `read` returns 0. If the file fills its memory, the run ends with 125. Once
+read, the bytes cannot change: what another process does to the file afterwards has no effect.
 
-It stores nothing but the return addresses of its calls, in the 8 bytes below `rsp`; its values are in registers.
+**If something else answers in the place of Linux,** a filter or a tracer that makes up answers, the program can be told
+that the file has ended before anything was read; it then sees an empty file and accepts it. Nothing of the kind
+happens when you start `leap` in the ordinary way.
 
-**Outside what it can see:** a launcher that answers system calls in the kernel's place (a seccomp filter, a tracer)
-can make `read` answer 0 without reading. The process then sees an empty input. The theorem states as a premise
-that the kernel itself carries out the calls.
+## The files
 
-## How to make the binary
+| File | What |
+|---|---|
+| `_start.s` | the start code, 192 instructions and the texts that it prints. Lean reads this file (`Leap/Start/Text.lean`) |
+| `os.s` | the six system calls, one short routine each, 18 instructions together. The six `syscall` are the only instructions of `leap` that the Lean model of x86-64 (Kraken) does not describe: `Leap/Start/Os.lean` does |
+| `link.ld` | where the parts lie in memory: start code from 0x401000, the checker's code at 0x20000000, its tables at 0x30000000; nothing in the binary is writable |
+| `MANIFEST`, `SHA256SUMS` | the sha256 of `_start.s`, which Lean compares, and of the four files that the build reads |
+| `TEXT-HOLDS-PINS` | read by the build script only: the name of a table that the checker's assembly must contain |
 
-    bash checker/build-start.sh <text folder> <out file> --layout none
+## Make the binary again
 
-The text folder holds the checker's assembly files and their `MANIFEST` (link order, one sha256 per file); it must
-define `cl_parse` and `cl_fold`. The script checks every sha256, makes the binary twice, compares the two files byte
-for byte, and prints the sha256 of the binary and of its four sections. It needs python3, GNU as and ld,
-llvm-objdump and objcopy. The bytes depend on the versions of as and ld (2.41 where the binary was made).
-`--layout none` leaves out a comparison of the text with the templates that it was made from, which are not
-in this repository; the bytes do not depend on it.
+    bash checker/build-start.sh checker/asm /tmp/leap.elf --layout none
 
-## Tests
-
-`checker/start-tests/` (its README says what is tested).
+It assembles and links `checker/asm/` and this folder twice, compares the two results, and prints the sha256, which has to be
+that of `checker/bin/leap`. It needs python3, GNU as and ld, llvm-objdump and objcopy; the bytes depend on the versions of
+as and ld (2.41 here). `--layout none` leaves out a comparison with templates that are not in this repository; the bytes do
+not depend on it.

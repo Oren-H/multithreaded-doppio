@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -65,6 +65,8 @@ import ConLecheX86.F2.Compose.Values.F2C3
 import ConLecheX86.F2.Compose.Values.PartF7Shared
 import ConLecheX86.Hand.Compose.CtCalleesXC3Dis
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -77,7 +79,7 @@ namespace Hyp
 
 end Hyp
 
-variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
 
 /-! ## `inst_rev_range_m` and `inst1_m` in knot form -/
 
@@ -91,7 +93,7 @@ theorem shared_checker3 : ConLecheX86.F2.Compose.F7Shared := by
     { spineLen := h_len
       spineFill := h_fill
       hasLooseBVarIn := h_lbv
-      wscoped := ConLecheX86.F2.Compose.Values.PartF7.wscoped_of_placed ConLecheX86.Text.Version9.rodata
+      wscoped := ConLecheX86.F2.Compose.Values.PartF7.wscoped_of_placed ConLecheX86.Text.Version14.rodata
         (fun hk hwr => ConLecheX86.F2.Prove.F5.Wscoped2Stated.wscoped2_meets_text hk hwr)
         ConLecheX86.F2.Compose.Placed3.inf3_wscoped ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
       mkConst := h_const

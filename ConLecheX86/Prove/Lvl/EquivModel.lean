@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Lvl.EquivN
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 
 namespace ConLecheX86.Prove.Lvl.EquivN

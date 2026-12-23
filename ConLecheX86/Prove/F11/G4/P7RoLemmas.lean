@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F9.Halves
 import ConLecheX86.Prove.Store.StoreLemmas
 import X86WP.Heap.Lend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 

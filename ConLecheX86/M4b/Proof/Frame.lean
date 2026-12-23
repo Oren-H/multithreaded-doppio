@@ -1,4 +1,4 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
 
 public import ConLecheX86.M4b.Link
@@ -64,12 +64,13 @@ structure ISpec (σ : Type) [IndCtx σ] (KOK : Env → Env → EnvV → σ → P
   base : ∀ {P env V s}, KOK P env V s → EnvOK (IndCtx.store s) V.base P
   view : ∀ {P env V s}, KOK P env V s → EnvOKV (IndCtx.store s) V env
   res : ∀ {P env V s}, KOK P env V s → (IndCtx.store s).ResOK P
+  recs : ∀ {P env V s}, KOK P env V s → RecFree env
   /-- an intern between core calls keeps `KOK` (M4a's `CoreSpec.grow`) -/
   grow : ∀ {P env V s} {st' : Store}, KOK P env V s → Link.Kept.Grows (IndCtx.store s) st' →
     st'.WF → KOK P env V (IndCtx.setStore s st')
   kept : ∀ {P env env' : Env} {V V' : EnvV} {s : σ},
     KOK P env V s → Kept.EnvExtT P env → Kept.EnvExtT P env' → V'.base = V.base →
-    EnvOKV (IndCtx.store s) V' env' → KOK P env' V' (IndCtx.bumpGen s)
+    EnvOKV (IndCtx.store s) V' env' → RecFree env' → KOK P env' V' (IndCtx.bumpGen s)
 
 /-- **The law** the tier's proofs carry as an instance: the invariant and its hypothesis. -/
 class IndLaw (σ : Type) [IndCtx σ] where
@@ -81,7 +82,7 @@ theorem IndHyp.toI {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}
     {ccv : EnvV → CValH → Bool → Bool → Bool → WM C.CS Unit} (H : IndHyp C KOK ccv) :
     @ISpec C.CS (IndCtx.ofCore C ccv) KOK :=
   @ISpec.mk C.CS (IndCtx.ofCore C ccv) KOK H.core.infer H.core.ensureSort H.core.defeq H.core.whnf H.core.isEquivL H.core.leqL H.ccv
-    H.core.store_with H.core.store_bump H.core.bump H.core.wf H.core.base H.core.view H.core.res H.core.grow H.kept
+    H.core.store_with H.core.store_bump H.core.bump H.core.wf H.core.base H.core.view H.core.res H.core.recs H.core.grow H.kept
 
 /-- The law of `IndHyp`, as a value (pass it with `(law := ...)` or `@`). -/
 @[instance_reducible] def IndHyp.law {C : CoreI} {KOK : Env → Env → EnvV → C.CS → Prop}

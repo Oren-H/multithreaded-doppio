@@ -59,6 +59,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -119,7 +121,6 @@ theorem crec_cells2 [XHost] {st : Store} {fe : EnvV} {img : ConLecheX86.Prove.St
     simp only [ConLecheX86.Prove.Env.EnvCells, hR, sepConj_assoc]
     ac_rfl
 
-/-- **The CTOR CREC's type word in the knot's cells** (w-?? `ReduceProj.crec_cells`, opened through the link). -/
 theorem kcells_crec16 (S B : BitVec 64) (x : KImg T.V) {fe : EnvV} {st : Store} {c : CInfoH} {rax rdx : BitVec 64}
     (hok : T.V.envOK fe st x.img x.env) (hacc : T.V.envAcc S B x.env) (h : CRecAt (L.img x.env) c rax rdx) :
     ∃ (w2 : BitVec 64) (Q : SepProp), KCells T.V S B x = ((rax + 16#64) ↦₆₄ w2) ∗ Q ∧

@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PromoteRecMem
 import ConLecheX86.FlushCone.Cap16.TopEnvFrame
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

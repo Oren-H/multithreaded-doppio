@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.Nest.FrameMatesAtF2
 import ConLecheX86.F2.Prove.F11.Nest.GroupCtors
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.F11

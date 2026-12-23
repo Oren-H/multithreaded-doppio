@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DpinsLemmas
 import ConLecheX86.Prove.F11.DpinsDigits
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.Pins

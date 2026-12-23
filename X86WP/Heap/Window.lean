@@ -4,6 +4,8 @@ public import X86WP.Heap.Extra
 public import X86WP.Core
 import all Kraken.Mem
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap

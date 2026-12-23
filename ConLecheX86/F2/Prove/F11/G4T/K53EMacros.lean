@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.Store.BvarView
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 
+open Kraken.X64
+
 /-- `k53e_call hc with y (frame := f)`: `xcallI` for an `ibEC` callee (`wpS_callIE`); the goals left are named by
 its hypotheses (`hxargs` besides `wpS_callI`'s). -/
 syntax (name := k53eCallF2Tac) "k53e_call " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic

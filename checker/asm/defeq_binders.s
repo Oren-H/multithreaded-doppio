@@ -44,36 +44,12 @@ defeq_binders__room:
     subq %rcx, %rsp
     movq %rsp, %rbx
     xorl %r13d, %r13d
-defeq_binders__level:
-    testq %r13, %r13
-    jne defeq_binders__inst_dom2
-    movq 24(%rbp), %rax
-    movl 4(%r15,%rax,4), %eax
+    movl 4(%r15,%rsi,4), %eax
     movq %rax, 32(%rbp)
-    movq 16(%rbp), %rcx
-    movl 4(%r15,%rcx,4), %ecx
+    movl 4(%r15,%rdi,4), %ecx
     cmpl %eax, %ecx
     je defeq_binders__mkfv
     movq %rcx, %rdi
-    jmp defeq_binders__dom_cmp
-defeq_binders__inst_dom2:
-    movq 24(%rbp), %rax
-    movl 4(%r15,%rax,4), %edi
-    leaq (%rbx,%r13,4), %rsi
-    movq %r13, %rdx
-    xorl %ecx, %ecx
-    callq inst_rev_range_m
-    movq %rax, 32(%rbp)
-    movq 16(%rbp), %rcx
-    movl 4(%r15,%rcx,4), %edi
-    movq 24(%rbp), %rcx
-    cmpl 4(%r15,%rcx,4), %edi
-    je defeq_binders__mkfv
-    leaq (%rbx,%r13,4), %rsi
-    movq %r13, %rdx
-    xorl %ecx, %ecx
-    callq inst_rev_range_m
-    movq %rax, %rdi
 defeq_binders__dom_cmp:
     movq 32(%rbp), %rsi
     movq 0(%rbp), %rdx
@@ -99,7 +75,25 @@ defeq_binders__mkfv:
     movl 8(%r15,%rcx,4), %ecx
     movq %rcx, 24(%rbp)
     movq %rax, %r13
-    jmp defeq_binders__level
+defeq_binders__inst_dom2:
+    movq 24(%rbp), %rax
+    movl 4(%r15,%rax,4), %edi
+    leaq (%rbx,%r13,4), %rsi
+    movq %r13, %rdx
+    xorl %ecx, %ecx
+    callq inst_rev_range_m
+    movq %rax, 32(%rbp)
+    movq 16(%rbp), %rcx
+    movl 4(%r15,%rcx,4), %edi
+    movq 24(%rbp), %rcx
+    cmpl 4(%r15,%rcx,4), %edi
+    je defeq_binders__mkfv
+    leaq (%rbx,%r13,4), %rsi
+    movq %r13, %rdx
+    xorl %ecx, %ecx
+    callq inst_rev_range_m
+    movq %rax, %rdi
+    jmp defeq_binders__dom_cmp
 defeq_binders__inner:
     movq %rax, %r13
     movq 16(%rbp), %rax
@@ -141,10 +135,22 @@ defeq_binders__inner:
     movq 0(%rbp), %rdx
     addq %r13, %rdx
     callq defeq
-    jmp defeq_binders__out
+    movq %rbp, %rsp
+    addq $56, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
 defeq_binders__true:
     movl $1, %eax
-    jmp defeq_binders__out
+    movq %rbp, %rsp
+    addq $56, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
 defeq_binders__false:
     xorl %eax, %eax
 defeq_binders__out:

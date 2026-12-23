@@ -5,6 +5,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.Bridge.CcvEight158b
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Arms

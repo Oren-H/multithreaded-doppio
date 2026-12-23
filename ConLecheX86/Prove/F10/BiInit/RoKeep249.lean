@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F10.BiInit.RoImage249
 import ConLecheX86.Prove.F9.ClFixed
 import ConLecheX86.Compose.RoSplit249
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
 open ConLecheX86.Prove.F9.ClCheck (RO3)

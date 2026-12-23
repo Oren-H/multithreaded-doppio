@@ -30,6 +30,8 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4T.FiltdMem
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind

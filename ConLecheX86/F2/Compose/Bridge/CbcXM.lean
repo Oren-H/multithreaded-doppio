@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Bridge.CbcXM
 
 section Rfv
@@ -177,8 +179,6 @@ theorem replaceFVarsIC_of_rfvTopCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
     rw [perm_postI]
     exact entails_refl _
 
-/-- **B80 at the whole view**: `replaceFVarsIC_of_rfvTopC` with the walk area's fit discharged by the whole
-view's own law. -/
 theorem replaceFVarsIC_wholeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {dm nd : Nat}
     (hnd : 32 ≤ nd) (hdm : 80 + dm ≤ cStackSlack)

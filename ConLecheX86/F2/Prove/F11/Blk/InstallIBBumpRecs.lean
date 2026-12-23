@@ -48,6 +48,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.Prove.F11.Blk.InstallIBBumpRecs
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Link.Rerun
 

@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Closed.ib_alloc
 import ConLecheX86.F2.Compose.Closed.ib_strip_pis_body
 import ConLecheX86.F2.Prove.F11.Blk.CtorGroups
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 

@@ -3,6 +3,8 @@ module
 public import X86WP.Core
 public import X86WP.Operand
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Mech

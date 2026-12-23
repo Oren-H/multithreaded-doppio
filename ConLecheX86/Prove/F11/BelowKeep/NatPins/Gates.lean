@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.NatPins.Walk
 import ConLecheX86.M4a.ByteOps
 import ConLecheX86.M4a.StrGate
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche

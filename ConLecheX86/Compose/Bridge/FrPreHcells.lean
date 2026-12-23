@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F10.FrMainPure
 import ConLecheX86.Prove.F9.ClPartsEL
 import ConLecheX86.Prove.F0.LayoutCells
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Model.Prep ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl

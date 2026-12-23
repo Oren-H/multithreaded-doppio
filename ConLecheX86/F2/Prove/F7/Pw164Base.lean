@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.PropPwM
 import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Prove.F7.G7aSpec
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Gen.OpenIf
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -55,8 +57,6 @@ theorem OutOK.lsView {fe : EnvV} {σ : RState} {e : Handle} {md : Mode} {r8 : Bi
     obtain ⟨_, _, ⟨_, _, _, _, _, _, _, _, vs, hv, -⟩, -⟩ := h
     exact Option.isSome_iff_exists.mpr ⟨vs, hv⟩
 
-/-- The key `r8` hands to `prop_pw__out`, its low half: `0`, or a const node of the store whose model run is the
-run at `e`. -/
 def OutKey (fe : EnvV) (σ : RState) (e : Handle) (r8 : BitVec 64) : Prop :=
   r8.toNat % 2 ^ 32 ≠ 0 →
     (∃ c us, σ.store.viewE? (r8.toNat % 2 ^ 32) = some (.const c us)) ∧

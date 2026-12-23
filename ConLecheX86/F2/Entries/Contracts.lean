@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Hand.Own.PinCells
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs ClaimAcc PureAccepts callPre bytesOf textImage)
 

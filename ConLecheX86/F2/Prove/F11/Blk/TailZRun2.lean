@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F11.Blk.TailZStands2
 import ConLecheX86.F2.Prove.F11.Blk.TailSmall2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F7

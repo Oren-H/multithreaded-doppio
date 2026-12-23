@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -42,7 +44,7 @@ structure StOKAt {V : Tables2} (x : GoMArgs V) (S : BitVec 64) (st : Store) (img
   vacc : V.acc S vi
   grow : Grow2 x.img img
   wlen : ws.length = aWords
-  memo : MemoInv x.args x.vs.length st x.gen ws
+  memo : MemoInv x.q x.args x.vs.length st x.gen ws
   stamps : StampsLe x.gen ws
   ext : Ext x.st st
   args : ArgsDec st x.args x.As
@@ -103,6 +105,7 @@ inductive Cut (V : Tables2)
   | appFw (f a : Nat) (c : St V) (f' : Nat)
   | appAv (a : Nat) (c : St V) (f' : Nat)
   | appA (c : St V) (f' a' : Nat)
+  | appT (c : St V) (f' a' : Nat)
   | bin (lam : Bool) (ty b : Nat)
   | binT (lam : Bool) (ty b : Nat) (c : St V) (ty' : Nat)
   | binB (lam : Bool) (c : St V) (ty' b' : Nat)
@@ -144,6 +147,7 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
     | .entry => "inst_rev_go_m" | .bvar => "inst_rev_go_m__bvar" | .miss => "inst_rev_go_m__miss"
     | .appFc .. => "inst_rev_go_m__app_fc" | .appFv .. => "inst_rev_go_m__app_fv"
     | .appFw .. => "inst_rev_go_m__app_fw" | .appAv .. => "inst_rev_go_m__app_av" | .appA .. => "inst_rev_go_m__app_a"
+    | .appT .. => "inst_rev_go_m__ntab"
     | .binTv .. => "inst_rev_go_m__bin_tv" | .binBv .. => "inst_rev_go_m__bin_bv" | .out3 .. => "inst_rev_go_m__out3"
     | .bin .. => "inst_rev_go_m__bin" | .binT .. => "inst_rev_go_m__bin_t" | .binB .. => "inst_rev_go_m__bin_b"
     | .letE .. => "inst_rev_go_m__let" | .letT .. => "inst_rev_go_m__let_t" | .letV .. => "inst_rev_go_m__let_v"
@@ -175,6 +179,10 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
         (c.st.decodeE f').isSome ∧ StOK x t.regs.r14.toBitVec c
     | .appA c f' a' => fun s => In3 t s ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
         s.regs.rbx.toBitVec.toNat = f' ∧ s.regs.rax.toBitVec.toNat = a' ∧
+        (∀ r st3, c.st.mkApp2 f' a' = some (r, st3) → Run x t r st3) ∧
+        (c.st.decodeE f').isSome ∧ (c.st.decodeE a').isSome ∧ StOK x t.regs.r14.toBitVec c
+    | .appT c f' a' => fun s => In3 t s ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
+        s.regs.r9.toBitVec = pack f' a' ∧ c.st.node? (max f' a' + 3) ≠ some (.e (.app f' a')) ∧
         (∀ r st3, c.st.mkApp2 f' a' = some (r, st3) → Run x t r st3) ∧
         (c.st.decodeE f').isSome ∧ (c.st.decodeE a').isSome ∧ StOK x t.regs.r14.toBitVec c
     | .bin lam ty b => fun s => s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 16#64 ∧
@@ -215,7 +223,7 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
         s.regs.rdi.toBitVec.toNat = v' ∧
         (∃ ty v, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b)) ∧
         (∀ b' st3 r st4, Enter x b (t.regs.rbp.toBitVec.toNat + 1) c.st b' st3 →
-          st3.mkLetE2 ty' v' b' = some (r, st4) → t.regs.rbp.toBitVec.toNat + 1 < satLbr → Run x t r st4) ∧
+          st3.mkLetE2 ty' v' b' = some (r, st4) → Run x t r st4) ∧
         (c.st.decodeE ty').isSome ∧ (c.st.decodeE v').isSome ∧ StOK x t.regs.r14.toBitVec c
     | .letB c ty' v' b' => fun s => In5 t s ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
         s.regs.r12.toBitVec = pack ty' v' ∧ s.regs.rdi.toBitVec.toNat = b' ∧
@@ -241,7 +249,7 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
         (keyOf x t) (slotAddr x t) dd ∗ (cellsAt x t.regs.r15.toBitVec t.regs.r14.toBitVec (St.init x) ∗ R))
     | .appFc .. | .appFv .. => fun _ => SepProp.Satisfies (frame3 t.regs.rsp.toBitVec ra.toBitVec (keyOf x t)
         (slotAddr x t) t.regs.rbx.toBitVec dd ∗ (cellsAt x t.regs.r15.toBitVec t.regs.r14.toBitVec (St.init x) ∗ R))
-    | .appFw _ _ c _ | .appAv _ c _ | .appA c .. | .out c _ => fun _ => SepProp.Satisfies (frame3
+    | .appFw _ _ c _ | .appAv _ c _ | .appA c .. | .appT c .. | .out c _ => fun _ => SepProp.Satisfies (frame3
         t.regs.rsp.toBitVec ra.toBitVec (keyOf x t) (slotAddr x t) t.regs.rbx.toBitVec dd ∗
         (cellsAt x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
     | .binTv .. => fun _ => SepProp.Satisfies (frame5 t.regs.rsp.toBitVec ra.toBitVec (keyOf x t) (slotAddr x t)
@@ -255,7 +263,7 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
     | .entry => fun _ => 30 | .miss => fun _ => 29 | .bvar => fun _ => 28
     | .bin .. => fun _ => 27 | .letE .. => fun _ => 26 | .proj .. => fun _ => 25
     | .appFc .. => fun _ => 24 | .appFv .. => fun _ => 24 | .appFw .. => fun _ => 23 | .appAv .. => fun _ => 22
-    | .appA .. => fun _ => 21
+    | .appA .. => fun _ => 21 | .appT .. => fun _ => 20
     | .binTv .. => fun _ => 20 | .binT .. => fun _ => 19 | .binBv .. => fun _ => 18 | .binB .. => fun _ => 17
     | .letT .. => fun _ => 16 | .letV .. => fun _ => 15 | .letB .. => fun _ => 14
     | .out3 .. => fun _ => 2 | .out .. => fun _ => 1

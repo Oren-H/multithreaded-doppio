@@ -1,5 +1,8 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.SubstMGo
 import ConLecheX86.Prove.Env.InstallQuotLem
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -480,7 +483,7 @@ theorem lvl_subst_m_meets_code {k : Nat} (hk : XInfixAt codeW k) (V : Tables2)
     | .entry => r_entryE hk V y R ra t hp
     | .zero => r_zero hk V hgo y R ra t hp) .entry rfl rfl hmem
 
-theorem lvl_subst_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_subst_m k) (V : Tables2)
+theorem lvl_subst_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m k) (V : Tables2)
     (hmks : (mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
     (hmkm : (mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
     (hmki : (mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax")) :

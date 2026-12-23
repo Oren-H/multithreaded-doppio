@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.DefeqC
 import ConLecheX86.F2.Prove.F7.G7eCode
@@ -28,6 +28,8 @@ import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.F2.Store.WordsAt2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -508,28 +510,6 @@ end Machine
 
 section Final
 variable [XHost]
-
-/-- **`defeq_ctor_against` meets its contract, at any argument predicate that gives DefeqC's `CW.regs` and
-`c < 2^32`** (`hreg`). The code the reader reads from the pinned text G7E-2 (`defeq.s`), placed anywhere, meets
-`ctorAgainstKR (KView.withEnv W) regs nd` for every `need` of at least 24 bytes, from `env_find` and `spine_len`: `spine_len w`, a constant head `d`, `d = c` → 1, `env_find d` a CTOR → 0,
-else 2 (`ctorHeadAgainstH fe c w`, the state unchanged), or a give-up of `env_find`. -/
-theorem defeq_ctor_against_meetsR {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq k) (W : KView)
-    {regs : RState → CW → MachineData → Prop} (hreg : ∀ σ a t, regs σ a t → CW.regs32 σ a t)
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (nd : Nat) (hnd : 24 ≤ nd) :
-    (ctorAgainstKR (ConLecheX86.F2.Prove.F7.KView.withEnv W) regs nd).Meets 0 (Kraken.Labels.label! "defeq_ctor_against") := by
-  obtain ⟨k', hk'⟩ := ConLecheX86.F2.Prove.F7.DefeqTie.at_ctorAgainst hk
-  exact ctorAgainst_meets_code W hk' hreg hef hsl nd hnd
-
-/-- **`defeq_ctor_against` meets `ctorAgainstK`**: DefeqStated's `defeq_ctor_against_meets`, the same statement,
-at DefeqC's `CW.regs` (which carries `c < 2^32`). -/
-theorem defeq_ctor_against_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq k) (W : KView)
-    (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (nd : Nat) (hnd : 24 ≤ nd) :
-    (ctorAgainstK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "defeq_ctor_against") :=
-  defeq_ctor_against_meetsR hk W (fun _ _ _ h => ⟨⟨h.1, h.2.1, h.2.2.1⟩, h.2.2.2⟩) hef hsl nd hnd
 
 end Final
 

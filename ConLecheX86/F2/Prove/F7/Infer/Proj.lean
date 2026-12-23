@@ -28,6 +28,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.Proj
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -53,7 +55,7 @@ theorem instLP_ok {ks : List Handle} {us e b : Handle} {usL : List Handle} {σ �
   (F7.RM.bind_ok (ConLecheX86.Prove.F7.Infer.Body.Proj.readS_ok' (f := (·.viewLs? us)) hu)).trans h
 
 /-- **The model of the arm**, from the facts the text's run gives. -/
-theorem proj_model (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool)
+theorem proj_model (L : Lim2) (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool)
     {σ0 σ1 σ2 σ3 σ4 σ5 : RState} {sn : Handle} {fi : Nat} {pe tpe te hh us b v : Handle} {en : ProjEntryH}
     {targs : List Handle}
     (hv : σ0.store.viewE? x.i = some (.proj sn fi pe))
@@ -65,8 +67,8 @@ theorem proj_model (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe
     (hg : checkProjGuardHF2 (K fe n e) fe en us σ2 = .ok ((), σ3))
     (hb : instLevelParamsHF2 en.levelParams us en.body σ3 = .ok (b, σ4))
     (hr : (instListRevHF2 b (targs.toArray.push pe) : RM Handle) σ4 = .ok (v, σ5)) :
-    bodyM K n x fe e σ0 = .ok (v, σ5) := by
-  rw [bodyM_proj K n x fe e σ0 hv]
+    bodyM L K n x fe e σ0 = .ok (v, σ5) := by
+  rw [bodyM_proj L K n x fe e σ0 hv]
   cases hf : x.f
   · rw [hf, if_neg Bool.false_ne_true] at h1
     rw [if_neg Bool.false_ne_true]
@@ -143,7 +145,7 @@ theorem vs_holds {img : StoreImg2} {e : EnvImg} {us n : Nat} {usL : List Handle}
   rw [List.getElem?_eq_getElem hi', Option.getD_some]
   exact h
 
-theorem ptype_cont (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool)
+theorem ptype_cont (L : Lim2) (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool)
     {σ0 σ1 σ2 σ3 σ4 : RState} {T : Handle} {fi : Nat} {pe v1 v2 hh us b : Handle} {nk : Nat} {tb : ProjTableH}
     {usL : List Handle}
     (hv : σ0.store.viewE? x.i = some (.proj T fi pe))
@@ -158,13 +160,13 @@ theorem ptype_cont (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe
     (hx23 : σ2.store.Ext σ3.store) (hx34 : σ3.store.Ext σ4.store) :
     ∀ targs, Red.appArgsAccS σ4.store v2 [] = some targs → ∀ v σ',
       (instListRevHF2 b (targs.toArray.push pe) : RM Handle) σ4 = .ok (v, σ') →
-        bodyM K n x fe e σ0 = .ok (v, σ') := by
+        bodyM L K n x fe e σ0 = .ok (v, σ') := by
   intro targs htg v σ' hr
   obtain ⟨l, hl, hll⟩ := ConLecheX86.Prove.F7.Infer.Body.Proj.appArgs_of_numArgs v2 0 nk [] hnk
   have hl4 := ConLecheX86.Prove.F7.Infer.Body.Proj.appArgsAccS_ext (hx23.trans hx34) _ _ _ hl
   rw [htg] at hl4
   cases hl4
-  refine proj_model K n x fe e hv h1 h2 h3 h4 h5 hl ?_ ?_ hg (instLP_ok (hx23.viewLs? husL) hb) hr
+  refine proj_model L K n x fe e hv h1 h2 h3 h4 h5 hl ?_ ?_ hg (instLP_ok (hx23.viewLs? husL) hb) hr
   · show _ = tb.numParams
     simp only [List.length_nil, Nat.add_zero] at hll
     omega
@@ -183,7 +185,7 @@ open Main
 
 section Proof
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxHeartbeats 8000000 in
 theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat) (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
@@ -196,7 +198,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     (hPT : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → ∀ T tb, fe.findTableV σ.store T = some tb →
       (∃ v, σ.store.node? tb.ctor = some (.n v)) ∧ ∀ j < tb.numFields, LiveE σ.store (tb.bodies.getD j 0))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) .proj := by
+    (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) .proj := by
   xenter hk
   obtain ⟨sn, fi, pe, hrsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hEO, hview, hrep, hacc⟩ := hpre
   have hEO' := hEO
@@ -584,7 +586,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     rw [hent] at h
     exact h
   have hax2' : s2.regs.rax.toBitVec.toNat = v2 := hax2
-  have hcont := ptype_cont K n y.a y.fe y.e hview hm1 hm2 hhh hvh hen' hnk hnpk husL (by rw [hlp]; exact hcl)
+  have hcont := ptype_cont L K n y.a y.fe y.e hview hm1 hm2 hhh hvh hen' hnk hnpk husL (by rw [hlp]; exact hcl)
     (by cases v5; exact hm5) (by rw [hlp]; exact hm6) hext3 hext4
   simp only [KAt]
   rw [kcells_eq, ← hS', ← hB', henv4]
@@ -626,21 +628,21 @@ theorem proj_goal {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
     (hPT : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → ∀ T tb, fe.findTableV σ.store T = some tb →
       (∃ v, σ.store.node? tb.ctor = some (.n v)) ∧ ∀ j < tb.numFields, LiveE σ.store (tb.bodies.getD j 0))
     (hptail : ∀ y R ra t (te b nk pe : Nat) (x4 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (σ4 : RState) (φ4 : Nat),
-      (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) (.ptype te b nk pe x4 σ4 φ4))
+      (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) (.ptype te b nk pe x4 σ4 φ4))
     (hpmiss : ∀ y R ra t (sn fi pe T us : Nat) (w0 : BitVec 64) (x2 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (σ2 : RState)
-      (φ2 : Nat), (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) (.pmiss sn fi pe T us w0 x2 σ2 φ2))
-    (hret : ∀ y R ra t, RetGoal W K n y R ra t) :
-    ∀ y R ra t v, (∃ sn i pe, v = .proj sn i pe) → ArmGoal W K "infer_body__proj" n y R ra t v := by
+      (φ2 : Nat), (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) (.pmiss sn fi pe T us w0 x2 σ2 φ2))
+    (hret : ∀ y R ra t, RetGoal L W K n y R ra t) :
+    ∀ y R ra t v, (∃ sn i pe, v = .proj sn i pe) → ArmGoal L W K "infer_body__proj" n y R ra t v := by
   intro y R ra t v hv s hpre m hmem
   obtain ⟨sn, i, pe, rfl⟩ := hv
-  have hreg : ∀ c, (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) c := by
+  have hreg : ∀ c, (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) c := by
     intro c
     cases c with
-    | proj => exact r_proj W K hk n hKM hsl hfp (hguard n hKM) ndl hndl hilp hTy hPT y R ra t
+    | proj => exact r_proj L W K hk n hKM hsl hfp (hguard n hKM) ndl hndl hilp hTy hPT y R ra t
     | ptype te b nk pe x4 σ4 φ4 => exact hptail y R ra t te b nk pe x4 σ4 φ4
     | pmiss sn fi pe T us w0 x2 σ2 φ2 => exact hpmiss y R ra t sn fi pe T us w0 x2 σ2 φ2
-    | ret v σ' x' φ' => exact r_ret W K n y R ra t (hret y R ra t) v σ' x' φ'
-  exact (cuts W K n y R ra t).runs_label hreg .proj rfl (s := { s with dmem := m }) ⟨sn, i, pe, hpre⟩ hmem
+    | ret v σ' x' φ' => exact r_ret L W K n y R ra t (hret y R ra t) v σ' x' φ'
+  exact (cuts L W K n y R ra t).runs_label hreg .proj rfl (s := { s with dmem := m }) ⟨sn, i, pe, hpre⟩ hmem
 
 end Proof
 

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Kept.ModelRel
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Kept

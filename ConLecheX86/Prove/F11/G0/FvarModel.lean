@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.M4b.Proof.Facts.ExprOps
 import ConLecheX86.M1.LinkHdr
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLeche ConLecheX86.Prove.Store
 
 set_option linter.unusedVariables false

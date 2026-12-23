@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.F11.Nest.EForm
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

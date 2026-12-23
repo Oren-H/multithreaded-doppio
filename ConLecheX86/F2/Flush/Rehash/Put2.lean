@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Hot2
-import ConLecheX86.FlushCone.Prove.Cap16.RehashPut
+import ConLecheX86.FlushCone.Prove.Cap16.RehashStep
 import ConLecheX86.F2.Store.FvrFacts2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -40,32 +42,16 @@ theorem cutTo_step_node?2 {st : Store} {i sz : Nat} {ent : Entry} (hwf : st.WF2)
   unfold ConLecheX86.Model.Store.node?
   rw [cutTo_step_nodes2 hwf hP hsz q hne]
 
-/-- The count of a kind one node on (units). -/
-theorem nodeCount_step2 {st : Store} {i sz : Nat} {p : Node → Bool} {ent : Entry} (hwf : st.WF2)
-    (hP : st.nodes[i]? = some ent) (hsz : ent.node.units = sz) :
-    nodeCount st (i + sz) p = nodeCount st i p + (if p ent.node = true then 1 else 0) := by
-  have hpos : 1 ≤ sz := by have := Node.units_pos ent.node; omega
-  have hnode : st.node? i = some ent.node := by
-    unfold ConLecheX86.Model.Store.node?; rw [hP]; rfl
-  have hgap : nodeCount st (i + sz) p = nodeCount st (i + 1) p := by
-    refine nodeCount_gap (by omega) (fun j hj1 hj2 => ?_)
-    unfold ConLecheX86.Model.Store.node?
-    rcases hn : st.nodes[j]? with _ | e
-    · rfl
-    · exfalso
-      have hap : i + ent.node.units ≤ j := hwf.apart i ent j e hP hn (by ((try simp only [Handle] at *); omega))
-      ((try simp only [Handle] at *); omega)
-  rw [hgap, nodeCount_succ, hnode]
-
 theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
     {img0 img img' : StoreImg2} {g0 g g' : GenImg}
     (hs : ScanInv2 st sb i ia img0 img g0 g) (hwf : st.WF2) (hA : ArenaOK2 st img0.us)
     (hP : st.nodes[i]? = some ent) (hsz : ent.node.units = sz) (hia : ia = i + sz)
     (hus : img'.us = img.us) (htop' : img'.top = img.top) (hlim' : img'.limit = img.limit)
-    (htapp : HotOK (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img'.tapp) (cutTo st (i + sz)) img'.tapp)
-    (htlam : HotOK keyLam (cutTo st (i + sz)) img'.tlam)
-    (htpi : HotOK keyPi (cutTo st (i + sz)) img'.tpi)
-    (htgen : GenOK (cutTo st (i + sz)) g')
+    (htapp : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img'.tapp)
+      (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tapp)
+    (htlam : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tlam)
+    (htpi : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo st (i + sz)) img'.tpi)
+    (htgen : GenOKx (cutTo st (i + sz)) g')
     (hba : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg)
     (hbl : img'.tlam.base = img.tlam.base ∧ img'.tlam.lg = img.tlam.lg)
     (hbp : img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg)

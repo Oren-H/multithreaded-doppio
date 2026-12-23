@@ -80,7 +80,7 @@ theorem withMemo_never {h : Handle} {c : Nat} {s : WS} {descend : WS → Option 
 /-- **The stability at `(k, h)`**: a run from `s` to `s'` is a run from every well-formed extension `t` of `s'`
 to `t` itself, with the same answer. -/
 def GoStableAt (As : Array Expr) (args : Array Handle) (n k : Nat) (h : Handle) : Prop :=
-  ∀ (d : Nat) (s : WS) (E : Expr) (r : Handle) (s' : WS), d < satLbr → lbrCut s.st h d = false →
+  ∀ (d : Nat) (s : WS) (E : Expr) (r : Handle) (s' : WS),
     RevInv As args (vsOf As n k) s → s.st.decodeE h = some E →
     instRevGoF2 memoNever args n k h d s = some (r, s') →
     ∀ t : WS, t.st.WF → Ext s'.st t.st → instRevGoF2 memoNever args n k h d t = some (r, t)
@@ -88,11 +88,11 @@ def GoStableAt (As : Array Expr) (args : Array Handle) (n k : Nat) (h : Handle) 
 /-- `enter` is stable wherever `go` is, and meets the post. -/
 theorem enter_stable {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Handle}
     (hgo : GoStableAt As args n k c) (hspec : GoSpecAtF2 memoNever As args n k c) {d : Nat} {s : WS} {C : Expr}
-    {r : Handle} {s' : WS} (hdl : d < satLbr) (hi : RevInv As args (vsOf As n k) s)
+    {r : Handle} {s' : WS} (hi : RevInv As args (vsOf As n k) s)
     (hc : s.st.decodeE c = some C) (hrun : instRevEnterF2 memoNever args n k c d s = some (r, s')) :
     RevPost As args (vsOf As n k) s C d r s' ∧
       ∀ t : WS, t.st.WF → Ext s'.st t.st → instRevEnterF2 memoNever args n k c d t = some (r, t) := by
-  have hpost := enter_specF2 hspec hdl hi hc hrun
+  have hpost := enter_specF2 hspec hi hc hrun
   refine ⟨hpost, fun t hwt hxt => ?_⟩
   have hx : Ext s.st t.st := Ext.trans hpost.2.1.ext hxt
   rw [instRevEnterF2] at hrun ⊢
@@ -103,7 +103,25 @@ theorem enter_stable {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Ha
     simp only [hcut, if_true]
   · rename_i hcut
     simp only [hcut, Bool.false_eq_true, if_false]
-    exact hgo d s C r s' hdl (by simpa using hcut) hi hc hrun t hwt hxt
+    exact hgo d s C r s' hi hc hrun t hwt hxt
+
+/-- A binder's body is stable and meets the post: through `enter` below the saturation, as it is from there on. -/
+theorem body_stable {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Handle}
+    (hgo : GoStableAt As args n k c) (hspec : GoSpecAtF2 memoNever As args n k c) {d : Nat} {s : WS} {C : Expr}
+    {r : Handle} {s' : WS} (hi : RevInv As args (vsOf As n k) s) (hc : s.st.decodeE c = some C)
+    (hrun : (if d < satLbr then instRevEnterF2 memoNever args n k c (d + 1) s else some (c, s)) = some (r, s')) :
+    RevPost As args (vsOf As n k) s C (d + 1) r s' ∧
+      ∀ t : WS, t.st.WF → Ext s'.st t.st →
+        (if d < satLbr then instRevEnterF2 memoNever args n k c (d + 1) t else some (c, t)) = some (r, t) := by
+  refine ⟨body_specF2 hspec hi hc hrun, ?_⟩
+  by_cases hdl : d < satLbr
+  · rw [if_pos hdl] at hrun
+    simp only [hdl, if_true]
+    exact (enter_stable hgo hspec hi hc hrun).2
+  · rw [if_neg hdl] at hrun
+    cases hrun
+    intro t _ _
+    rw [if_neg hdl]
 
 /-- **`instRevGo memoNever` is stable under store growth**. -/
 theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) :
@@ -114,8 +132,8 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
   intro hkn h
   induction h using Nat.strongRecOn with
   | _ h ihh =>
-  intro d s E r s' hdl hcut hi hd hrun t hwt hxt
-  have hspec := instRevGo_specF2 (useMemo := memoNever) hn k hkn h d s E r s' hdl hcut hi hd hrun
+  intro d s E r s' hi hd hrun t hwt hxt
+  have hspec := instRevGo_specF2 (useMemo := memoNever) hn k hkn h d s E r s' hi hd hrun
   have hx : Ext s.st t.st := Ext.trans hspec.2.1.ext hxt
   have hnA : n ≤ As.size := hi.args.1 ▸ hn
   have hsp : ∀ c, GoSpecAtF2 memoNever As args n k c := instRevGo_specF2 hn k hkn
@@ -124,6 +142,10 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
   | bvar i =>
     have hv := decodeE_bvar_inv hd
     simp only [hv, hx.viewE? hv] at hrun ⊢
+    by_cases hb : i < d
+    · rw [if_pos hb] at hrun ⊢
+      cases hrun; rfl
+    rw [if_neg hb] at hrun ⊢
     by_cases hj : i - d < k
     · have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
       rw [dif_pos hj, dif_pos hlt] at hrun ⊢
@@ -135,12 +157,11 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
         simp only [hc, if_true]
       · rename_i hc
         simp only [hc, Bool.false_eq_true, if_false]
-        simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, Bool.not_eq_true] at hc
         split at hrun
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          have hst := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _ hdl hc.2
+          have hst := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _
             ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁ { t with memo := {} } hwt hxt
           simp only [hst]
     · rw [dif_neg hj] at hrun ⊢
@@ -177,11 +198,11 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
     split at hrun
     · cases hrun
     rename_i f' s₁ hr₁
-    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh f hfl) (hsp f) hdl hi hf hr₁
+    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh f hfl) (hsp f) hi hf hr₁
     split at hrun
     · cases hrun
     rename_i a' s₂ hr₂
-    obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := enter_stable (ihh a hal) (hsp a) hdl hi₁ (decodeE_ext hx₁.ext ha) hr₂
+    obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := enter_stable (ihh a hal) (hsp a) hi₁ (decodeE_ext hx₁.ext ha) hr₂
     have hx₃ : Ext s₂.st s'.st := by
       obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq2 hrun rfl
       exact (intern_node_2w hi₂.wf hin).2
@@ -192,78 +213,66 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_lam_inv hd
     simp only [hv, hx.viewE? hv, dif_pos htl, dif_pos hbl, withMemo_never] at hrun ⊢
     split at hrun
-    · rename_i hdl'
-      simp only [hdl', if_true] at ⊢
-      split at hrun
-      · cases hrun
-      rename_i ty' s₁ hr₁
-      obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh ty htl) (hsp ty) hdl hi ht hr₁
-      split at hrun
-      · cases hrun
-      rename_i b' s₂ hr₂
-      obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := enter_stable (ihh b hbl) (hsp b) hdl' hi₁ (decodeE_ext hx₁.ext hb) hr₂
-      have hx₃ : Ext s₂.st s'.st := by
-        obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq2 hrun rfl
-        exact (intern_node_2w hi₂.wf hin).2
-      have hxt₂ := Ext.trans hx₃ hxt
-      simp only [hs₁ t hwt (Ext.trans hx₂.ext hxt₂), hs₂ t hwt hxt₂]
-      exact WS.intern_stable hi₂.wf hrun hwt hxt rfl
     · cases hrun
+    rename_i ty' s₁ hr₁
+    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh ty htl) (hsp ty) hi ht hr₁
+    split at hrun
+    · cases hrun
+    rename_i b' s₂ hr₂
+    obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := body_stable (ihh b hbl) (hsp b) hi₁ (decodeE_ext hx₁.ext hb) hr₂
+    have hx₃ : Ext s₂.st s'.st := by
+      obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq2 hrun rfl
+      exact (intern_node_2w hi₂.wf hin).2
+    have hxt₂ := Ext.trans hx₃ hxt
+    simp only [hs₁ t hwt (Ext.trans hx₂.ext hxt₂), hs₂ t hwt hxt₂]
+    exact WS.intern_stable hi₂.wf hrun hwt hxt rfl
   | forallE T B =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_forallE_inv hd
     simp only [hv, hx.viewE? hv, dif_pos htl, dif_pos hbl, withMemo_never] at hrun ⊢
     split at hrun
-    · rename_i hdl'
-      simp only [hdl', if_true] at ⊢
-      split at hrun
-      · cases hrun
-      rename_i ty' s₁ hr₁
-      obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh ty htl) (hsp ty) hdl hi ht hr₁
-      split at hrun
-      · cases hrun
-      rename_i b' s₂ hr₂
-      obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := enter_stable (ihh b hbl) (hsp b) hdl' hi₁ (decodeE_ext hx₁.ext hb) hr₂
-      have hx₃ : Ext s₂.st s'.st := by
-        obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq2 hrun rfl
-        exact (intern_node_2w hi₂.wf hin).2
-      have hxt₂ := Ext.trans hx₃ hxt
-      simp only [hs₁ t hwt (Ext.trans hx₂.ext hxt₂), hs₂ t hwt hxt₂]
-      exact WS.intern_stable hi₂.wf hrun hwt hxt rfl
     · cases hrun
+    rename_i ty' s₁ hr₁
+    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh ty htl) (hsp ty) hi ht hr₁
+    split at hrun
+    · cases hrun
+    rename_i b' s₂ hr₂
+    obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := body_stable (ihh b hbl) (hsp b) hi₁ (decodeE_ext hx₁.ext hb) hr₂
+    have hx₃ : Ext s₂.st s'.st := by
+      obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq2 hrun rfl
+      exact (intern_node_2w hi₂.wf hin).2
+    have hxt₂ := Ext.trans hx₃ hxt
+    simp only [hs₁ t hwt (Ext.trans hx₂.ext hxt₂), hs₂ t hwt hxt₂]
+    exact WS.intern_stable hi₂.wf hrun hwt hxt rfl
   | letE T X B =>
     obtain ⟨ty, x, b, hv, htl, hxl, hbl, ht, hxx, hb⟩ := decodeE_letE_inv hd
     simp only [hv, hx.viewE? hv, dif_pos htl, dif_pos hxl, dif_pos hbl, withMemo_never] at hrun ⊢
     split at hrun
-    · rename_i hdl'
-      simp only [hdl', if_true] at ⊢
-      split at hrun
-      · cases hrun
-      rename_i ty' s₁ hr₁
-      obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh ty htl) (hsp ty) hdl hi ht hr₁
-      split at hrun
-      · cases hrun
-      rename_i x' s₂ hr₂
-      obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := enter_stable (ihh x hxl) (hsp x) hdl hi₁ (decodeE_ext hx₁.ext hxx) hr₂
-      split at hrun
-      · cases hrun
-      rename_i b' s₃ hr₃
-      obtain ⟨⟨hi₃, hx₃, -⟩, hs₃⟩ := enter_stable (ihh b hbl) (hsp b) hdl' hi₂
-        (decodeE_ext (Kept.Grows.trans hx₁ hx₂).ext hb) hr₃
-      have hx₄ : Ext s₃.st s'.st := by
-        obtain ⟨st₄, hin, rfl⟩ := WS.intern_eq2 hrun rfl
-        exact (intern_node_2w hi₃.wf hin).2
-      have hxt₃ := Ext.trans hx₄ hxt
-      have hxt₂ := Ext.trans hx₃.ext hxt₃
-      simp only [hs₁ t hwt (Ext.trans hx₂.ext hxt₂), hs₂ t hwt hxt₂, hs₃ t hwt hxt₃]
-      exact WS.intern_stable hi₃.wf hrun hwt hxt rfl
     · cases hrun
+    rename_i ty' s₁ hr₁
+    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh ty htl) (hsp ty) hi ht hr₁
+    split at hrun
+    · cases hrun
+    rename_i x' s₂ hr₂
+    obtain ⟨⟨hi₂, hx₂, -⟩, hs₂⟩ := enter_stable (ihh x hxl) (hsp x) hi₁ (decodeE_ext hx₁.ext hxx) hr₂
+    split at hrun
+    · cases hrun
+    rename_i b' s₃ hr₃
+    obtain ⟨⟨hi₃, hx₃, -⟩, hs₃⟩ := body_stable (ihh b hbl) (hsp b) hi₂
+      (decodeE_ext (Kept.Grows.trans hx₁ hx₂).ext hb) hr₃
+    have hx₄ : Ext s₃.st s'.st := by
+      obtain ⟨st₄, hin, rfl⟩ := WS.intern_eq2 hrun rfl
+      exact (intern_node_2w hi₃.wf hin).2
+    have hxt₃ := Ext.trans hx₄ hxt
+    have hxt₂ := Ext.trans hx₃.ext hxt₃
+    simp only [hs₁ t hwt (Ext.trans hx₂.ext hxt₂), hs₂ t hwt hxt₂, hs₃ t hwt hxt₃]
+    exact WS.intern_stable hi₃.wf hrun hwt hxt rfl
   | proj N i X =>
     obtain ⟨nh, eh, hv, -, hel, hn', he⟩ := decodeE_proj_inv hd
     simp only [hv, hx.viewE? hv, dif_pos hel, withMemo_never] at hrun ⊢
     split at hrun
     · cases hrun
     rename_i e' s₁ hr₁
-    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh eh hel) (hsp eh) hdl hi he hr₁
+    obtain ⟨⟨hi₁, hx₁, -⟩, hs₁⟩ := enter_stable (ihh eh hel) (hsp eh) hi he hr₁
     have hx₂ : Ext s₁.st s'.st := by
       obtain ⟨st₂, hin, rfl⟩ := WS.intern_eq2 hrun rfl
       exact (intern_node_2w hi₁.wf hin).2
@@ -279,19 +288,19 @@ def StableAt (args : Array Handle) (n k : Nat) (e d : Nat) (st : Store) (r : Han
 
 /-- A computation from `st` to `st'` makes a slot that holds at `st'`. -/
 theorem StableAt.of_run {As : Array Expr} {args : Array Handle} {n k : Nat} (hn : n ≤ args.size) (hkn : k ≤ n)
-    {e d : Nat} {st st' : Store} {E : Expr} {r : Handle} (hdl : d < satLbr) (hcut : lbrCut st e d = false)
+    {e d : Nat} {st st' : Store} {E : Expr} {r : Handle} 
     (hwf : st.WF) (ha : ArgsDec st args As) (hd : st.decodeE e = some E)
     (hrun : instRevGoF2 memoNever args n k e d { st := st } = some (r, { st := st' }))
     (hwf' : st'.WF) : StableAt args n k e d st' r :=
-  instRevGo_stable hn k hkn e d { st := st } E r { st := st' } hdl hcut ⟨hwf, ha, MemoOK.empty _ _⟩ hd hrun
+  instRevGo_stable hn k hkn e d { st := st } E r { st := st' } ⟨hwf, ha, MemoOK.empty _ _⟩ hd hrun
     { st := st' } hwf' (Ext.refl _)
 
 /-- A slot that holds keeps holding when the store grows. -/
 theorem StableAt.ext {As : Array Expr} {args : Array Handle} {n k : Nat} (hn : n ≤ args.size) (hkn : k ≤ n)
-    {e d : Nat} {st st₂ : Store} {E : Expr} {r : Handle} (hdl : d < satLbr) (hcut : lbrCut st e d = false)
+    {e d : Nat} {st st₂ : Store} {E : Expr} {r : Handle} 
     (hwf : st.WF) (ha : ArgsDec st args As) (hd : st.decodeE e = some E) (hs : StableAt args n k e d st r)
     (hwf₂ : st₂.WF) (hx : Ext st st₂) : StableAt args n k e d st₂ r :=
-  instRevGo_stable hn k hkn e d { st := st } E r { st := st } hdl hcut ⟨hwf, ha, MemoOK.empty _ _⟩ hd hs
+  instRevGo_stable hn k hkn e d { st := st } E r { st := st } ⟨hwf, ha, MemoOK.empty _ _⟩ hd hs
     { st := st₂ } hwf₂ hx
 
 end ConLecheX86.F2.Prove.Walk

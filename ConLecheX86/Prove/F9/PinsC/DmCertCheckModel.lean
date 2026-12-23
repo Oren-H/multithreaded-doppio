@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F9.PinsC.BiSlots
 import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.Prove.Store.Whole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Model.Arms ConLecheX86.Prove.F9.Arms

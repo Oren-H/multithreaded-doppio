@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.View
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Prove.Kept.PmGetL
@@ -14,10 +16,10 @@ structure Args where
   a : Nat
   b : Nat
 
-/-- **The value qwords of the ways in use**: the value byte is 1 or 2, the bytes 2 and 3 are 0. -/
+/-- **The value qwords of the ways in use**: the value byte is 0 or 1, the bytes 2 and 3 are 0. -/
 def ValsOK (p : PairImg) : Prop :=
   ∀ j, j < 2 * p.n → p.word (2 * j) ≠ 0#64 →
-    (X86WP.Heap.fld (p.word (2 * j + 1)).toNat 0 8 = 1 ∨ X86WP.Heap.fld (p.word (2 * j + 1)).toNat 0 8 = 2) ∧
+    (X86WP.Heap.fld (p.word (2 * j + 1)).toNat 0 8 = 0 ∨ X86WP.Heap.fld (p.word (2 * j + 1)).toNat 0 8 = 1) ∧
       X86WP.Heap.fld (p.word (2 * j + 1)).toNat 16 16 = 0
 
 /-- What `pm_get_l` returns. -/

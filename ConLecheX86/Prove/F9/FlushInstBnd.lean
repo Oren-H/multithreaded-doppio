@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.FlushInstW
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model
 open ConLecheX86.Prove.Store (StoreCells StoreImg HotCells HotImg GenCells GenImg BvarCells)

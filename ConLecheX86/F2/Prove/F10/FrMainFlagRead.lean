@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F10.FrMainPureC16
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.F10.FrMainLayout
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout
 

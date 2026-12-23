@@ -26,6 +26,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F5c.LPModel
 import ConLecheX86.F2.Prove.F5c.LPModelT
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.Store

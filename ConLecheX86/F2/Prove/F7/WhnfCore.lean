@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.WcR1
 import ConLecheX86.F2.Prove.F7.WcR2
@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F7.WcR1T
 import ConLecheX86.F2.Prove.F7.WcProj
 import ConLecheX86.F2.Prove.F7.WcPeel
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -19,7 +21,7 @@ namespace ConLecheX86.F2.Prove.F7.WhnfCore
 
 open ConLecheX86.F2.Prove.F7
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 theorem whnf_core_meets_code {k : Nat} (hk : XInfixAt code k) {N : ConLecheX86.Prove.F7.WhnfCore.Needs}
     (H : Hyp W K L N) (n : Nat) (hbelow : KnotBelow (KView.withEnv W) K n) :
@@ -50,7 +52,7 @@ theorem whnf_core_meets_code {k : Nat} (hk : XInfixAt code k) {N : ConLecheX86.P
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc,
       hstk.ret (by omega)⟩ hmem
 
-theorem whnf_core_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.whnf_core k)
+theorem whnf_core_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.whnf_core k)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs} (H : Hyp W K L N) (n : Nat)
     (hbelow : KnotBelow (KView.withEnv W) K n) :
     (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core") :=

@@ -11,11 +11,14 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M1.LinkBase
 import ConLecheX86.Prove.F7.WcR3Aux
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLeche
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore.R3Aux
 
@@ -84,14 +87,14 @@ theorem findV_name {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvImg}
 
 section Model
 
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
   {cur : Handle}
 
 theorem app_done {σ σ' : RState} {f a h : Handle} {hv : NodeE}
     (hv1 : σ.store.viewE? cur = some (.app f a)) (ha : Red.appFnS σ.store cur = some h)
     (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true)
     (hst : whnfStuckHF2 fe e k d h cur σ = .ok (.done cur, σ')) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ = finH L fe e c P cur σ' := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ = finH L fe e c P cur σ' := by
   rw [loop_stuck hv1 ha hv2 hs]
   simp only [bind, StateT.bind, hst, Except.bind]
 
@@ -99,7 +102,7 @@ theorem app_cont {σ σ' : RState} {f a h r : Handle} {hv : NodeE}
     (hv1 : σ.store.viewE? cur = some (.app f a)) (ha : Red.appFnS σ.store cur = some h)
     (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true)
     (hst : whnfStuckHF2 fe e k d h cur σ = .ok (.cont r, σ')) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ = whnfCoreLoopPF2 L fe e k d c m P r σ' := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ = whnfCoreLoopWF2 L.lim L.C fe e k d c m P r σ' := by
   rw [loop_stuck hv1 ha hv2 hs]
   simp only [bind, StateT.bind, hst, Except.bind]
 

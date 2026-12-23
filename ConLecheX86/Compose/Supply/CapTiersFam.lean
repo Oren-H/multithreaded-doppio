@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
 import ConLecheX86.Prove.F9.FlushInstTheM
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F9.ClCheckJoin
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp

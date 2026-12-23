@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.Rn.RnIds
 import ConLecheX86.Pilot.WordArrays
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Prove.Exit

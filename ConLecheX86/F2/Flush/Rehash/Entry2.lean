@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.Rehash.Test2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashEntry
 import ConLecheX86.F2.Store.FvrFacts2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env.Halves
@@ -57,9 +59,26 @@ theorem hotOK_clear2 {keyOf : Node → Option (BitVec 64)} {st : Store} (hwf : s
     rw [node?_cutTo_two hwf h] at hn
     exact absurd hn (by simp)
 
+/-- The same in the form of the store's image: no node is in its second place either. -/
+theorem hotOKx_clear2 {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} (hwf : st.WF2)
+    (t : HotImg) (hlg : 1 ≤ t.lg) (hlg56 : t.lg ≤ 56) (hlim : t.limit < t.n) :
+    ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyOf Ex (cutTo st 2) (clearHot t) :=
+  ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK (hotOK_clear2 hwf t hlg hlg56 hlim)
+
+/-- No node below unit 2, none entered. -/
+theorem enterCount_two {st : Store} (hwf : st.WF2) (keyOf : Node → Option (BitVec 64)) : enterCount st 2 keyOf = 0 := by
+  rw [show (2 : Nat) = 1 + 1 from rfl, enterCount_pad (nodes_lt_two hwf 1 (by omega)),
+    show (1 : Nat) = 0 + 1 from rfl, enterCount_pad (nodes_lt_two hwf 0 (by omega))]
+  rfl
+
+theorem genEnterCount_two {st : Store} (hwf : st.WF2) : genEnterCount st 2 = 0 := by
+  rw [show (2 : Nat) = 1 + 1 from rfl, genEnterCount_pad (nodes_lt_two hwf 1 (by omega)),
+    show (1 : Nat) = 0 + 1 from rfl, genEnterCount_pad (nodes_lt_two hwf 0 (by omega))]
+  rfl
+
 /-- **An empty T_GEN stands for the store cut below 2**. -/
-theorem genOK_clear2 {st : Store} (hwf : st.WF2) (t : GenImg) (hg : GenOK st t) :
-    GenOK (cutTo st 2) (clearGen t) where
+theorem genOK_clear2 {st : Store} (hwf : st.WF2) (t : GenImg) (hg : GenOKx st t) :
+    GenOKx (cutTo st 2) (clearGen t) where
   lg_pos := hg.lg_pos
   lg_le := hg.lg_le
   len := clearGen_len t
@@ -89,9 +108,9 @@ def clearImg2 (img : StoreImg2) : StoreImg2 :=
 theorem scanInv2_two {st : Store} {img : StoreImg2} {g : GenImg} (sb : Nat)
     (hok : GenImgsOK2 st img g) : ScanInv2 st sb 2 2 img (clearImg2 img) g (clearGen g) where
   tables :=
-    { tapp := hotOK_clear2 hok.1.wf2 _ hok.1.tapp.lg_pos hok.1.tapp.lg_le hok.1.tapp.limit_lt
-      tlam := hotOK_clear2 hok.1.wf2 _ hok.1.tlam.lg_pos hok.1.tlam.lg_le hok.1.tlam.limit_lt
-      tpi := hotOK_clear2 hok.1.wf2 _ hok.1.tpi.lg_pos hok.1.tpi.lg_le hok.1.tpi.limit_lt
+    { tapp := hotOKx_clear2 hok.1.wf2 _ hok.1.tapp.lg_pos hok.1.tapp.lg_le hok.1.tapp.limit_lt
+      tlam := hotOKx_clear2 hok.1.wf2 _ hok.1.tlam.lg_pos hok.1.tlam.lg_le hok.1.tlam.limit_lt
+      tpi := hotOKx_clear2 hok.1.wf2 _ hok.1.tpi.lg_pos hok.1.tpi.lg_le hok.1.tpi.limit_lt
       tgen := genOK_clear2 hok.1.wf2 _ hok.2.1
       base_app := ⟨rfl, rfl⟩
       base_lam := ⟨rfl, rfl⟩
@@ -99,17 +118,17 @@ theorem scanInv2_two {st : Store} {img : StoreImg2} {g : GenImg} (sb : Nat)
       base_gen := ⟨rfl, rfl⟩ }
   room :=
     { count_app := by
-        show (0 : Nat) = kindCount st 2 keyApp
-        rw [kindCount, nodeCount_two hok.1.wf2]
+        show (0 : Nat) = enterCount st 2 keyApp
+        rw [enterCount_two hok.1.wf2]
       count_lam := by
-        show (0 : Nat) = kindCount st 2 keyLam
-        rw [kindCount, nodeCount_two hok.1.wf2]
+        show (0 : Nat) = enterCount st 2 keyLam
+        rw [enterCount_two hok.1.wf2]
       count_pi := by
-        show (0 : Nat) = kindCount st 2 keyPi
-        rw [kindCount, nodeCount_two hok.1.wf2]
+        show (0 : Nat) = enterCount st 2 keyPi
+        rw [enterCount_two hok.1.wf2]
       count_gen := by
-        show (0 : Nat) = genCount st 2
-        rw [genCount, nodeCount_two hok.1.wf2]
+        show (0 : Nat) = genEnterCount st 2
+        rw [genEnterCount_two hok.1.wf2]
       limit_app := rfl
       limit_lam := rfl
       limit_pi := rfl

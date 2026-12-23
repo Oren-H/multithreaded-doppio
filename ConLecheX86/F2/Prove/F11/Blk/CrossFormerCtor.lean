@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Drv.FreshCtorsGrown33
 import ConLecheX86.Prove.F11.Blk.NodupCross
 import ConLecheX86.Prove.F11.Drv.BlockConstNames
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

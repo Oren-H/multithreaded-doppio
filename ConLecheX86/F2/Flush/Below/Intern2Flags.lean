@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.Prove.F11.EnvKeepRead
 import ConLecheX86.F2.Store.Link2
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Store

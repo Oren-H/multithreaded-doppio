@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.ExtKeep.WhnfCore
 import ConLecheX86.M3c.Defeq
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot

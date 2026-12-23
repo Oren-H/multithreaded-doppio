@@ -1,5 +1,7 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteStepCM
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.Link
@@ -71,13 +73,14 @@ theorem promote_step_cm (hD5 : D5Env) {σ : St L2} {g : DG (theOuterCM F11 Front
       (afterSt σ g.o.2.promoTop.toNat st2 rho).env.consts[k]? = some c → c.cv.name < st2.top)
     (hoff : ∀ (k o : Nat), w.env.off[k]? = some o → o < w.env.et)
     (hhs : w.hs = g.w.hs) (hedge : ConLecheX86.Model.Store.TopEdgeZ2 st2 w.img.us)
-    (hpb : ConLecheX86.Model.Store.PadsBelow st2 w.img.us st2.top) :
+    (hpb : ConLecheX86.Model.Store.PadsBelow st2 w.img.us st2.top)
+    (hrm : ConLecheX86.Prove.Store.RoomAt st2 st2.top g.o.2.scrBase.toNat) :
     KeepW (capViewCM F11 Front M Lw) σ g (afterSt σ g.o.2.promoTop.toNat st2 rho) (afterG g w st2.top) ∧
       TiledW4 (capViewCM F11 Front M Lw) (afterSt σ g.o.2.promoTop.toNat st2 rho) (afterG g w st2.top) :=
   keepTiled_after hT hwf hlow hgrow htop hpl hpk hwf2
     (flSem_after hD5 hwf hwf2 hlow hden hc ht hroots
       (invW_after hD5 hwf hwf2 hlow hden hc ht hroots hA3 hT.wkinl.1 hT.wkinl.2)) hgeo hetle hscA hnames hoff
-    hhs hedge hpb
+    hhs hedge hpb hrm
 
 end
 

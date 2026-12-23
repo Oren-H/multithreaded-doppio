@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Flush.ZeroSideLXCode
 import ConLecheX86.Hand.Flush.ZeroSideLXDefs
 import ConLecheX86.Hand.Flush.ZeroSideE7
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86.Prove.Cap16.ZeroSide

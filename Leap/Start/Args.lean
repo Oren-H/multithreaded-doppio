@@ -7,6 +7,8 @@ import Kraken.Tactics
 import Kraken.X64.Sep
 import all Kraken.ToBytes
 
+open Kraken.X64
+
 /-!
 # The reading of the command line
 

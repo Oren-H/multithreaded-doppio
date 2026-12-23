@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser

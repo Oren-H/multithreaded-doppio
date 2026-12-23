@@ -1,6 +1,8 @@
 import X86WP.Heap.Lend
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 namespace X86WP.Heap
 
 open SepProp Lend

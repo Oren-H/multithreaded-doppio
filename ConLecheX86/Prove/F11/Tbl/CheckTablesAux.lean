@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Tbl.CtModel
 import ConLecheX86.Prove.Env.Halves
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.Env.Halves

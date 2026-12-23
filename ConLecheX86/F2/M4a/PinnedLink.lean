@@ -2,6 +2,8 @@ import ConLecheX86.M4a.PinnedLink
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Store.Link2WF2
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Link

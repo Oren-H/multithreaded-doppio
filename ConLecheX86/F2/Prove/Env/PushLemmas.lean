@@ -5,6 +5,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.PushLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Env
@@ -37,6 +39,7 @@ theorem EnvRep.push {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
     { et_pos := hR.et_pos, et_le := hR.et_le, ews_cap := hR.ews_cap, rt_le := hR.rt_le,
       eb_geom := hR.eb_geom, rb_geom := hR.rb_geom,
       ob_geom := by simp only [ConLecheX86.Prove.Env.pushImg, List.length_set]; exact hR.ob_geom
+      rb_eb := hR.rb_eb
       ows_len := by simp only [ConLecheX86.Prove.Env.pushImg, List.length_set]; exact hR.ows_len
       mws_len := by simp only [ConLecheX86.Prove.Env.pushImg, List.length_set]; exact hR.mws_len
       rws_len := by first | exact hR.rws_len | (simp only [ConLecheX86.Prove.Env.pushImg, List.length_set]; exact hR.rws_len)

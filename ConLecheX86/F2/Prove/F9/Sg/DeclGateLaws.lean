@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLeche.Kernel.CoreDefs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

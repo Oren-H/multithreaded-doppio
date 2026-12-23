@@ -8,6 +8,8 @@ import ConLecheX86.M1.LinkBase
 import ConLecheX86.Prove.F11.DgenSpec
 import ConLecheX86.Prove.F11.Drv.ROCoh
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F11
 

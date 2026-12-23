@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -339,6 +341,6 @@ def codeSet : Program := k22
 def codeM : Program := k23 ++ k9a ++ k9b ++ k17 ++ k18 ++ k19 ++ k20 ++ k21 ++ k21a
 def codeSub : Program := k24 ++ k25 ++ k26 ++ k27 ++ k28 ++ k29 ++ k30
 
-theorem code_eq_text : ConLecheX86.Text.Version9.fn.lpu = codeGo ++ codeSet ++ codeM ++ codeSub := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version14.fn.lpu = codeGo ++ codeSet ++ codeM ++ codeSub := by rfl
 
 end ConLecheX86.Hand.Prove.Lpu.Code

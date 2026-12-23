@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PaDeclFacts
 import X86WP.Rules.AddrArith
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -639,7 +641,7 @@ theorem r_push {k : Nat} (hk : XInfixAt code k) (hpush : PaPush.pushC.Meets 0 (K
 
 omit [XHost] in
 /-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pa_decl := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pa_decl := by rfl
 
 theorem pa_decl_meets_code {k : Nat} (hk : XInfixAt code k)
     (hlps : PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps"))
@@ -653,7 +655,7 @@ theorem pa_decl_meets_code {k : Nat} (hk : XInfixAt code k)
 
 /-- **`pa_decl`, the pinned text.** The code the reader reads from the pinned text of `pa_decl`,
 placed anywhere in any host program, meets `declC`, when `pa_lps` and `pa_push` meet theirs. -/
-theorem pa_decl_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_decl k)
+theorem pa_decl_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_decl k)
     (hlps : PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps"))
     (hpush : PaPush.pushC.Meets 0 (Kraken.Labels.label! "pa_push")) :
     declC.Meets 48 (Kraken.Labels.label! "pa_decl") :=

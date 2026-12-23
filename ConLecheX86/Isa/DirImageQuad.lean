@@ -1,6 +1,8 @@
 import ConLecheX86.Check.Statement2
 import ConLecheX86.Isa.DirImageBytes
 
+open Kraken.X64
+
 namespace ConLecheX86.Check
 
 /-- A `.quad` of a literal is the literal's eight little-endian bytes, at every address and under every label

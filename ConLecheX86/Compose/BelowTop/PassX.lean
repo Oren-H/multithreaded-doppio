@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.IndRoute2
 import ConLecheX86.Prove.F11.BelowKeep.Drv.BlockNestCtxDeclKeep
 import ConLecheX86.Prove.F11.BelowKeep.Drv.PositivityDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11

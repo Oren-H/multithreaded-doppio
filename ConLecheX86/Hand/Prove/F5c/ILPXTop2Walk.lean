@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2Cuts
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -18,9 +20,9 @@ namespace ConLecheX86.Hand.Prove.F5c.ILPXTop2
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem r_walk {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) .walk := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) .walk := by
   xenter hk
   obtain ⟨⟨hrsp, hrdi, hrsi, hrdx, hrcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdfs, hkept, hF, -, hl, hov0⟩, hne⟩ := hpre
   obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov⟩,

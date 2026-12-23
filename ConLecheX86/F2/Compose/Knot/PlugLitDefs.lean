@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KnotWc
 import ConLecheX86.F2.Compose.Views
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.F2.Compose.Knot.PlugLit

@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.Prove.F5.Spine
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche

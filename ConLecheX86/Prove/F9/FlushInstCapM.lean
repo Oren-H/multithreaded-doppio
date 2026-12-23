@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Prove.F9.FlushInstBnd
 import ConLecheX86.Compose.OuterCap
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws)
 open ConLecheX86.Prove.F0.LayoutMap (LMap)

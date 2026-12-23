@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5c.CtFacts
 import ConLecheX86.Hand.Lx.CtAtX
 import ConLecheX86.F2.Prove.F5c.CtyCode
@@ -19,6 +19,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F5c.CtyAt
 import ConLecheX86.F2.Store.WordsAt2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -467,12 +469,12 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c
 
 variable [XHost]
 
-theorem const_ty_at_meets_of_res {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.const_ty_at k)
+theorem const_ty_at_meets_of_res {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.const_ty_at k)
     (cal : CtCalleesX V) (hres : Facts.ILPRes) (hLR : LxRes) :
     (ctyAtCX V).Meets 0 (Kraken.Labels.label! "const_ty_at") :=
   Cty.cty_meets_code (ConLecheX86.F2.Prove.F5c.CtyCode.code_eq_text ▸ hk) cal hres hLR
 
-theorem const_ty_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.const_ty_at k)
+theorem const_ty_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.const_ty_at k)
     (cal : CtCalleesX V) (hLR : LxRes) : (ctyAtCX V).Meets 0 (Kraken.Labels.label! "const_ty_at") :=
   const_ty_at_meets_of_res hk cal Facts.ilp_res hLR
 

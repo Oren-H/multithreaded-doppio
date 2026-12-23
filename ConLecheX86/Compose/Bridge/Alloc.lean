@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.G2.Forms
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 

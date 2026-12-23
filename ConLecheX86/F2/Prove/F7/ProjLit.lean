@@ -18,6 +18,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

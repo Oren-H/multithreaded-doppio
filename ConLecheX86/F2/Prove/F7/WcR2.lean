@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WcR2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -13,6 +15,7 @@ open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLe
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
@@ -20,7 +23,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 open ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 theorem Com.next {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData} {σ : RState}
     {x : KImg (KView.withEnv W)} {φ : Nat} {P : List Handle} {sp : BitVec 64} {rest : RM Handle} {s : MachineData}
@@ -66,7 +69,7 @@ variable {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {mf : Nat} {P :
 omit [XHost] in
 theorem let_cheap {ty v b : Handle} (hv : σ.store.viewE? cur = some (.letE ty v b)) (hc : c = true) {e1 : Handle}
     {σ1 : RState} (hi : Red.inst1F2 b v 0 σ = .ok (e1, σ1)) :
-    whnfCoreLoopPF2 L fe e k d c (mf + 1) P cur σ = whnfCoreLoopPF2 L fe e k d c mf (pushKey (!c) cur P) e1 σ1 := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (mf + 1) P cur σ = whnfCoreLoopWF2 L.lim L.C fe e k d c mf (pushKey (!c) cur P) e1 σ1 := by
   subst hc
   rw [loop_let hv]
   simp [hi, contK, bind, StateT.bind, Pure.pure, StateT.pure, Except.pure, Except.bind]
@@ -75,7 +78,7 @@ omit [XHost] in
 theorem let_miss {ty v b : Handle} (hv : σ.store.viewE? cur = some (.letE ty v b)) (hc : c = false) {σ0 : RState}
     (hp : probeU fe e .whnfCore cur σ = .ok (none, σ0)) {e1 : Handle} {σ1 : RState}
     (hi : Red.inst1F2 b v 0 σ0 = .ok (e1, σ1)) :
-    whnfCoreLoopPF2 L fe e k d c (mf + 1) P cur σ = whnfCoreLoopPF2 L fe e k d c mf (pushKey (!c) cur P) e1 σ1 := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (mf + 1) P cur σ = whnfCoreLoopWF2 L.lim L.C fe e k d c mf (pushKey (!c) cur P) e1 σ1 := by
   subst hc
   rw [loop_let hv]
   simp [hp, hi, contK, bind, StateT.bind, Pure.pure, StateT.pure, Except.pure, Except.bind]
@@ -83,7 +86,7 @@ theorem let_miss {ty v b : Handle} (hv : σ.store.viewE? cur = some (.letE ty v 
 omit [XHost] in
 theorem let_hit {ty v b : Handle} (hv : σ.store.viewE? cur = some (.letE ty v b)) (hc : c = false) {σ0 : RState}
     {r : Handle} (hp : probeU fe e .whnfCore cur σ = .ok (some r, σ0)) :
-    whnfCoreLoopPF2 L fe e k d c (mf + 1) P cur σ = finH L fe e c P r σ0 := by
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (mf + 1) P cur σ = finH L fe e c P r σ0 := by
   subst hc
   rw [loop_let hv]
   simp [hp, bind, StateT.bind, Pure.pure, StateT.pure, Except.pure, Except.bind]

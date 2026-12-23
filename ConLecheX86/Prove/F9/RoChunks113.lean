@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F1.PgTables
 import ConLecheX86.Prove.F1.PsStr
 import ConLecheX86.Prove.F1.Desc
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
 open ConLecheX86.Text

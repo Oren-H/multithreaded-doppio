@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PsStrC16
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
@@ -2559,9 +2561,9 @@ theorem psStr_meets_code {k : Nat} (hk : XInfixAt code k) :
 
 set_option maxRecDepth 8192 in
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.ps_str := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ps_str := by rfl
 
-theorem ps_str_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ps_str k) :
+theorem ps_str_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ps_str k) :
     psStrC.Meets 0 (Kraken.Labels.label! "ps_str") :=
   psStr_meets_code (code_eq_text ▸ hk)
 

@@ -10,6 +10,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -45,7 +47,7 @@ def rangeCuts (V : Tables2) (m dd : Nat) (x : LooseArgs V) (R : SepProp) (ra : I
     | .run g ws => fun s => RangeRegs t s ∧ RangeEntry V m dd x t ∧ t.regs.rdx.toBitVec.toNat ≠ 0 ∧
         absTCut x.st t.regs.rsi.toBitVec.toNat t.regs.rdi.toBitVec.toNat = false ∧
         t.regs.rsi.toBitVec.toNat < 2 ^ 32 ∧ t.regs.rdx.toBitVec.toNat < 2 ^ 32 ∧
-        t.regs.rcx.toBitVec.toNat < satLbr ∧ ws.length = aWords ∧
+        t.regs.rcx.toBitVec.toNat < absLim ∧ ws.length = aWords ∧
         MemoOK (AbsP t.regs.rsi.toBitVec.toNat t.regs.rdx.toBitVec.toNat x.st) absWalkKind g ws ∧ StampsLe g ws ∧
         ∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws g ws
   mem
@@ -107,15 +109,15 @@ theorem rAbs_tcut {st : Store} {e d k c : Nat} (hcut : absTCut st d e = true) :
 
 omit [XHost] in
 theorem rAbs_walk {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome) {d k c : Nat}
-    (h0 : k ≠ 0) (hc : c < satLbr) {p : Handle × Store}
+    (h0 : k ≠ 0) (hc : c < absLim) {p : Handle × Store}
     (hrun : awr d k e c st = some p) : absRangeWF2 memoAlways st e d k c = some p :=
   ConLecheX86.F2.Prove.Walk.absRangeW_of_awr memoAlways hwf hd h0 hc hrun
 
 omit [XHost] in
-/-- Past the two tests, below the saturation: the model's answer is the walk with the model's cut (`awrE`), on
+/-- Past the two tests, below the bound: the model's answer is the walk with the model's cut (`awrE`), on
 every success of it (the cut: the node and the store; else `rAbs_walk`). -/
 theorem rAbs_walkE {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome) {d k c : Nat}
-    (h0 : k ≠ 0) (hc : c < satLbr) {p : Handle × Store}
+    (h0 : k ≠ 0) (hc : c < absLim) {p : Handle × Store}
     (hrun : awrE d k e c st = some p) : absRangeWF2 memoAlways st e d k c = some p := by
   rw [awrE] at hrun
   by_cases hcut : absCut st d e = true
@@ -142,7 +144,7 @@ theorem rAbs_mask (r : BitVec 64) :
 
 set_option maxHeartbeats 1000000 in
 /-- **The region of the entry**: `k = 0` or the cutoff returns `e` with the store unchanged; `(d | k) >> 32 ≠ 0`
-or the cursor at the saturation give up; the bump without carry goes on to `abs_range__run` at `gen + 1`
+or the cursor at the bound give up; the bump without carry goes on to `abs_range__run` at `gen + 1`
 (`memo_bump`); the carry calls `walk_wrap` and goes on at the generation 1 and the area `clearStamps ws`
 (`memo_wrap`). -/
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
@@ -184,7 +186,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
       have hdk := rAbs_or32 (a := s.regs.rsi.toBitVec) (b := s.regs.rdx.toBitVec) ‹_›
       have h32d : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by rw [← hsi]; exact hdk.1
       have h32k : t.regs.rdx.toBitVec.toNat < 2 ^ 32 := by rw [← hdx]; exact hdk.2
-      have hc : t.regs.rcx.toBitVec.toNat < satLbr := by rw [← hcx]; exact rAbs_sat ‹_›
+      have hc : t.regs.rcx.toBitVec.toNat < absLim := by rw [← hcx]; exact absLim_ult ‹_›
       have hnc := rAbs_nc ‹_›
       have hb := memo_bump hsl hnc
       xcut (.run (x.gen + 1#32) x.ws)
@@ -229,7 +231,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
       have hdk := rAbs_or32 (a := s.regs.rsi.toBitVec) (b := s.regs.rdx.toBitVec) ‹_›
       have h32d : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by rw [← hsi]; exact hdk.1
       have h32k : t.regs.rdx.toBitVec.toNat < 2 ^ 32 := by rw [← hdx]; exact hdk.2
-      have hc : t.regs.rcx.toBitVec.toNat < satLbr := by rw [← hcx]; exact rAbs_sat ‹_›
+      have hc : t.regs.rcx.toBitVec.toNat < absLim := by rw [← hcx]; exact absLim_ult ‹_›
       have hwr := memo_wrap hlen
       xcallHe hwrap with (⟨x.ws, x.wbase, x.gen + 1#32⟩ : Wrap.WrapArgs) (frame := Fw)
       case Fw =>

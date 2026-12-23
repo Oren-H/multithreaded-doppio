@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.HostT
 import ConLecheX86.F2.Compose.SketchC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Check.V2 (InBlock ImageSet)
@@ -122,6 +124,19 @@ theorem coversAt_store_words32_base (q : BitVec 64) (vs : List (BitVec 32)) :
     CoversAt (ConLecheX86.Prove.Store.pointsToWords32 q vs) q (fun j => j < 4 * vs.length) := by
   rw [store_words32_eq]
   exact coversAt_words32_base q vs
+
+/-- A region of read-write bytes. -/
+theorem coversAt_memRegion_base (q : BitVec 64) (n : Nat) (hn : n ≤ 2 ^ 64) :
+    CoversAt (memRegion q n) q (fun j => j < n) := by
+  rintro h ⟨f, rfl⟩ j hj
+  have hj' : j < n := hj
+  refine ⟨f (q + BitVec.ofNat 64 j), ?_⟩
+  have e : (q + BitVec.ofNat 64 j - q).toNat < n := by
+    have h1 : q + BitVec.ofNat 64 j - q = BitVec.ofNat 64 j := by bv_omega
+    rw [h1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    exact hj'
+  show (if InRegion q n (q + BitVec.ofNat 64 j) then some (HeapCell.rw (f (q + BitVec.ofNat 64 j))) else none) = _
+  exact ite_eq_left e
 
 theorem coversAt_pointsTo64_base (q v : BitVec 64) : CoversAt (q ↦₆₄ v) q (fun j => j < 8) := by
   have h := coversAt_pointsTo64 q 0 v
@@ -314,11 +329,12 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostOK X2 code ro k0 k1 a)
     ConLecheX86.Prove.F5.Read.LbvImg.cells ConLecheX86.Prove.Store.T1MCells ConLecheX86.Prove.Store.T2MCells
     ConLecheX86.Prove.Store.SideCells ConLecheX86.F2.Prove.View.irTailW ConLecheX86.F2.Prove.Kept.MemoTable.tblAll
     ConLecheX86.F2.Prove.Kept.MemoTable.tblCells ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells
-    ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.F2.Prove.Kept.MemoTable.tblRest
+    ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl3Cells ConLecheX86.F2.Prove.Kept.MemoTable.tagCells ConLecheX86.F2.Prove.Kept.MemoTable.tblRest
     ConLecheX86.F2.Prove.Kept.MemoTable.frCells ConLecheX86.Hand.Kept.FrLpu.cells
     ConLecheX86.Hand.Kept.FrLpu.cells1 ConLecheX86.Hand.Kept.FrLpu.cells2
     ConLecheX86.Hand.Kept.FrLx.cells ConLecheX86.Hand.Kept.FrWsc.cells ConLecheX86.Hand.Kept.FrLlq.cells
-    ConLecheX86.Hand.Kept.FrPwm.cells ConLecheX86.F2.Prove.Kept.PwmPut.PwmCells at hC
+    ConLecheX86.Hand.Kept.FrPwm.cells ConLecheX86.F2.Prove.Kept.PwmPut.PwmCells
+    ConLecheX86.Hand.Kept.FrXs.cells ConLecheX86.Hand.Kept.FrXs.cntCells ConLecheX86.Hand.Kept.FrXs.stkCells at hC
   refine ⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw),
     wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw),
     wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw), hw,
@@ -335,13 +351,18 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostOK X2 code ro k0 k1 a)
   · show @WrOK X2 k.t2m.base (8 * k.t2m.n)
     rw [← h2m]
     exact wrOK_of_coversAt hX2 hC hs (by covers_rw)
-  · show (@WrOK X2 k.mem.base (8 * k.mem.ws.length) ∧ @WrOK X2 k.mem.base2 (8 * k.mem.ws2.length)) ∧
+  · have hL : ConLecheX86.F2.Model.Layout.W_SMALL_MIN ≤ Lof a := hok
+    show (@WrOK X2 k.mem.base (8 * k.mem.ws.length) ∧ @WrOK X2 k.mem.base2 (8 * k.mem.ws2.length) ∧
+      @ConLecheX86.F2.Prove.Kept.MemoTable.LongAcc X2 (Wof a) ∧
+      @ConLecheX86.F2.Prove.Kept.MemoTable.TagAcc X2 (Wof a) k.mem) ∧
       @ConLecheX86.F2.Prove.Kept.MemoTable.FrAcc X2 (Wof a) k.mem.fr
-    refine ⟨⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw)⟩, ?_⟩
+    refine ⟨⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw),
+      ⟨wrOK_wof_off hX2 (off := 2490368) (n := 147456) (Nat.le_trans (by decide) hL), hM1.1.2.2.1.2⟩,
+      ⟨wrOK_wof_off hX2 (off := 278921216) (n := 524288) (Nat.le_trans (by decide) hL),
+        wrOK_wof_off hX2 (off := 279445504) (n := 262144) (Nat.le_trans (by decide) hL), hM1.1.2.2.2.2.2⟩⟩, ?_⟩
     show @ConLecheX86.Hand.Kept.FrLpu.Acc X2 (Wof a) k.mem.fr.lpu ∧ ConLecheX86.Hand.Kept.FrLx.Acc (Wof a) k.mem.fr.lx ∧
       @ConLecheX86.Hand.Kept.FrWsc.Acc X2 (Wof a) k.mem.fr.wsc ∧ @ConLecheX86.Hand.Kept.FrLlq.Acc X2 (Wof a) k.mem.fr.llq ∧
-      @ConLecheX86.Hand.Kept.FrPwm.Acc X2 (Wof a) k.mem.fr.pwm
-    have hL : ConLecheX86.F2.Model.Layout.W_SMALL_MIN ≤ Lof a := hok
+      @ConLecheX86.Hand.Kept.FrPwm.Acc X2 (Wof a) k.mem.fr.pwm ∧ @ConLecheX86.Hand.Kept.FrXs.Acc X2 (Wof a) k.mem.fr.xs
     exact ⟨⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw),
       wrOK_of_coversAt hX2 hC hs (by covers_rw), hM1.2.1.2.2.2.1, hM1.2.1.2.2.2.2.1,
       wrOK_of_coversAt hX2 hC hs (by covers_rw), wrOK_of_coversAt hX2 hC hs (by covers_rw),
@@ -351,7 +372,12 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostOK X2 code ro k0 k1 a)
         rdOK_wof_off hX2 (off := 3632) (n := 8) (Nat.le_trans (by decide) hL)⟩, hM1.2.2.1.2⟩,
       ⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), hM1.2.2.2.1.2⟩,
       ⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), hM1.2.2.2.2.1.2⟩,
-      ⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), hM1.2.2.2.2.2.2⟩⟩
+      ⟨wrOK_of_coversAt hX2 hC hs (by covers_rw), hM1.2.2.2.2.2.1.2⟩,
+      ⟨⟨hM1.2.2.2.2.2.2.1.1, wrOK_of_coversAt hX2 hC hs (by
+          repeat (first
+            | with_reducible exact coversAt_memRegion_base _ _ (by have := k.mem.fr.xs.lim.isLt; omega)
+            | with_reducible refine coversAt_sep_right ?_)), hM1.2.2.2.2.2.2.1.2.2⟩,
+        wrOK_of_coversAt hX2 hC hs (by covers_rw)⟩⟩
 
 theorem wholeAcc_transfer (X1 X2 : XHost) (hX2 : FoldHostOK X2 code ro k0 k1 a)
     (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) {B : BitVec 64} {w : ConLecheX86.F2.Prove.View.WholeImg}

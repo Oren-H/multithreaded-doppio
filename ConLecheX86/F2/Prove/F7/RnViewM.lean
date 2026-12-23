@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.ReduceNatC
 import ConLecheX86.Prove.View.HFacts
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLeche.Cached
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store

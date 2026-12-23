@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.FlushInstComp
 import ConLecheX86.M1.CapPromoteStmt
 import ConLecheX86.M2.FlushEnv
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.F9.FlushInst

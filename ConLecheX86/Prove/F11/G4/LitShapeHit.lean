@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.DpinsLemmas
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.F11.G4.LitShapeHitList
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.View
 open X86WP X86WP.Heap

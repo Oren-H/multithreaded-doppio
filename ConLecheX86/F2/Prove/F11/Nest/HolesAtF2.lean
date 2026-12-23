@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.Nest.Holes
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.Nest.HolesAtF2
 
 open X86WP X86WP.Heap X86WP.Mech

@@ -2,6 +2,8 @@ module
 
 public import ConLecheStatement.TwoCalls
 
+open Kraken.X64
+
 /-!
 # What the statement of the checker's two calls is built from
 

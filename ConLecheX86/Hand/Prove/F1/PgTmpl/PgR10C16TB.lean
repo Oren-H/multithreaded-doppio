@@ -1,6 +1,6 @@
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgR10C16B
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16TB
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -112,7 +114,7 @@ theorem r_aind_core_r10' {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTm
     have hds'' : DeclsOK ((pre ++ x.p.decls).push dh) d' := hds'
     xrun hk
     xcut (.ret (qw V cap pre x (wiAfter_r10 g.wi IW LW RW OW d')) { x.p with decls := x.p.decls.push dh } g.s16 g.s24)
-    · refine ⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩, hs16, ?_, ?_, ?_, Grow2.refl _, ⟨⟨hkpI.1.1, hcap.trans hkpI.1.2.1, hbcap.trans hkpI.1.2.2⟩, hdb.trans hkpI.2.1, hbb.trans hkpI.2.2.1, hkpI.2.2.2⟩                                    , ConLecheX86.Prove.Twin.IdKeep.refl' _⟩
+    · refine ⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩, hs16, ?_, ?_, ?_, Grow2.refl _, ⟨⟨hkpI.1.1, hcap.trans hkpI.1.2.1, hbcap.trans hkpI.1.2.2.1, hkpI.1.2.2.2⟩, hdb.trans hkpI.2.1, hbb.trans hkpI.2.2.1, hkpI.2.2.2⟩                                    , ConLecheX86.Prove.Twin.IdKeep.refl' _⟩
       · refine ⟨(x.fl_zero hfirst).2, ?_⟩
         rw [(x.fl_zero hfirst).1]
         refine step_ind_r10 ?_ hdh (hroom _ _)

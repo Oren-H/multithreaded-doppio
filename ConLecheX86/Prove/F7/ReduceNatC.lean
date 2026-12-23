@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.OffCycle
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLeche.Cached
@@ -205,9 +207,6 @@ def RnView : Prop := ∀ (fe : EnvV) (x : KImg V) (σ : RState), KRep V fe x σ 
 
 variable (K : EnvV → Nat → Bool → KnotH)
 
-/-- **What is to be proved**: at every placement of the code, under the view's facts,
-for callee needs `nd ≤ 65536`, `reduce_nat` meets `rnC V K 0 f` at every rank `f` whenever the family below
-`f + 1` meets its contracts and `lit_ok`, `nat_succ`, `nat_binop`, `st_mk_natlit` meet theirs. -/
 def Statement : Prop :=
   ∀ {k : Nat}, XInfixAt code k → RnView V → ∀ (nd : Nat), nd ≤ 65536 →
     (litNatK V nd).Meets 0 (Kraken.Labels.label! "lit_ok") →

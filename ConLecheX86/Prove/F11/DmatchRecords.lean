@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.F11.Tier
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11
 
 open ConLecheX86.Model

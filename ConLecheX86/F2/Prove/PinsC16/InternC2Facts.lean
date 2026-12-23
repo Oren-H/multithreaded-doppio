@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Prove.Store.BvarView
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.PinsC16

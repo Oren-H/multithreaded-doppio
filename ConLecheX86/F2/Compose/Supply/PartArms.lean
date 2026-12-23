@@ -10,6 +10,8 @@ import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.PartArms
 
 open X86WP
@@ -56,7 +58,6 @@ theorem arms_of_linked {k k' : Nat}
   quot := ConLecheX86.Prove.F9.ArmX.withTbl_meets_of
     (ConLecheX86.F2.Prove.F9.Arms.Link.check_quot_linked (A := A) (hk := hk) (hfv := hfv) (hq := hq))
 
-/-- **The same record in the ruled form**: the two texts are placed by the host, not by the caller. -/
 theorem arms_at_call {code ro : Program} [HostOf code ro]
     (hda : ConLecheX86.F2.Prove.F9.Arms.Code.declArms <:+: code)
     (hccv : ConLecheX86.Text.F2.fn.check_constant_val <:+: code)

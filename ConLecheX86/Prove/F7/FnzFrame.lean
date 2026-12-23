@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.KWalk
 import ConLecheX86.Prove.Env.View
 import X86WP.Heap.Field
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Env ConLecheX86.Prove.F7
 

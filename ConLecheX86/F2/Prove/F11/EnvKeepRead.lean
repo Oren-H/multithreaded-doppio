@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.EnvKeepRead
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Model2.MemoLaws2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model
 
 namespace ConLecheX86.F2.Prove.F11.EnvKeepRead.Knot

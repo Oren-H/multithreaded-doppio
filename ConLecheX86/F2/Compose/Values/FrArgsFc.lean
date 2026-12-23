@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Prove.F10.HoistSpecC16
 import ConLecheX86.F2.Prove.F1.PgViewC
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse

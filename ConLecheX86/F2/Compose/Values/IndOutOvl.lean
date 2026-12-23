@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.Prove.F11.Blk.InstallOvl
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind
 

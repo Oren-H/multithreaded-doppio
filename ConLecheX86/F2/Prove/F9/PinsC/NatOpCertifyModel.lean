@@ -5,6 +5,8 @@ import ConLecheX86.F2.Roots.R02SubstConst0
 import ConLecheX86.Prove.F9.PinsC.BiSlots
 import ConLecheX86.Prove.F9.PinsC.NatOpCertifyModel
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins
 open ConLecheX86.Prove.F9.PinsC.NatOpCertify (CoreLaws getD_of_lt findV_pushOvl_self)
 

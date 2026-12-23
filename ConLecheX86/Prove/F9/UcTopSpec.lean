@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F9.SorryLive
 import Kraken.X64.Parser
 import X86WP.Core
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.F9.Uc

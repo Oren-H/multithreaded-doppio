@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.Store.BinLemmas
 import ConLecheX86.Hand.F2.HdrMask5
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Hand.F2.HdrBin5

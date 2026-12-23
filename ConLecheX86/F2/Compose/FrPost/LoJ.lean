@@ -90,7 +90,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -125,6 +124,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Compose.FrPost.LoJ
 import ConLecheX86.F2.Model.Layout
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -172,7 +173,7 @@ theorem lo_slack_of_call {a : ConLecheX86.Check.CallArgs}
   have hle : W_STACK_LO + C_STACK_SLACK < W_SMALL_MIN := by decide
   omega
 
-theorem loJ (code ro : _root_.Program) (k0 k1 : Nat) :
+theorem loJ (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) :
     ConLecheX86.F2.Compose.FrPost.HqJ5.LoJS code ro k0 k1 := by
   intro T c H a x g hc hxg hpf
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hkeep, -⟩ := hpf

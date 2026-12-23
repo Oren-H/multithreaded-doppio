@@ -13,6 +13,8 @@ import ConLecheX86.Hand.Lx.EnvFindP
 import ConLecheX86.F2.Prove.F7.Pw164End
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model

@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F0.BindIdx
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb hotLimit cellsAt zeroAreas hot0)

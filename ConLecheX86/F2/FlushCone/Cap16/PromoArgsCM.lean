@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP (XHost)
@@ -117,19 +119,37 @@ theorem zone_payload {st : Store} {P pl : Nat} {us : List (BitVec 32)}
   have hp' : PayloadOK2 ({ cutTo st P with cap := pl } : Store) us := ⟨hp.fixW2, hp.key2, hp.bigLink2, hp.natBit2⟩
   exact ConLecheX86.F2.Prove.Cap16.Scratch.PayloadOK.of_foot hp' (foot_take (us := us) hb hPpl)
 
+/-- **Behind the persistent nodes, in the zone**: what stood there at the entry stands there still, or the scan has cleared
+it, and the last node of three units has the three units behind it in the zone (`TiledW.pt_room`). -/
+theorem zone_behind {st : Store} {P pl sb : Nat} {us0 us : List (BitVec 32)} (hP : P ≤ st.top) (hPpl : P ≤ pl)
+    (hpl : pl ≤ st.cap) (hb : BehindOK st us0) (har : ArenaOK2 (cutTo st P) us)
+    (hlow : ∀ j, j < P → ConLecheX86.Prove.Cap16.HalfCut sb (us0.getD j 0).toNat (us.getD j 0).toNat)
+    (hrm : RoomAt st P pl) : BehindOK ({ cutTo st P with cap := pl } : Store) (us.take pl) := by
+  have hlen : us.length = st.cap := har.len
+  refine hb.cut hP rfl (fun g hg => cut_node? hg) (fun g v hv => (cut_node?_some hv).1) ?_ (fun j hj => ?_)
+  · rw [List.length_take, hlen, Nat.min_eq_left hpl]
+    exact hrm
+  · rw [getD_take32 (Nat.lt_of_lt_of_le hj hPpl)]
+    rcases hlow j hj with h | ⟨h, -⟩
+    · exact Or.inl (BitVec.eq_of_toNat_eq h)
+    · exact Or.inr (BitVec.eq_of_toNat_eq h)
+
 /-- **The zone image stands for the zone store.** -/
 theorem zone_imgok {st : Store} {P pl : Nat} {img0 img : StoreImg2} {g0 g : GenImg} (hwf : st.WF2)
     (hT : TiledTo2 st img0.us P) (hP2 : 2 ≤ P) (hPpl : P ≤ pl) (hpl : pl ≤ st.cap)
     (htab : ConLecheX86.F2.Flush.Rehash.TablesCut2 (cutTo st P) img0 img g0 g)
-    (har : ArenaOK2 (cutTo st P) img.us) :
+    (har : ArenaOK2 (cutTo st P) img.us) (hP : P ≤ st.top) (hb : BehindOK st img0.us) {sb : Nat}
+    (hlow : ∀ j, j < P → ConLecheX86.Prove.Cap16.HalfCut sb (img0.us.getD j 0).toNat (img.us.getD j 0).toNat)
+    (hrm : RoomAt st P pl) :
     StoreImgOK2 ({ cutTo st P with cap := pl } : Store) { img with us := img.us.take pl, top := P, limit := pl } where
   wf2 := zone_wf hwf hT hP2 hPpl hpl
   arena := zone_arena hwf.toWF (no_straddle2 hwf hT) hP2 hPpl hpl har
   top := rfl
   limit := rfl
-  tapp := zone_hot htab.tapp
-  tlam := zone_hot htab.tlam
-  tpi := zone_hot htab.tpi
+  tapp := htab.tapp.congr (fun _ => rfl)
+  tlam := htab.tlam.congr (fun _ => rfl)
+  tpi := htab.tpi.congr (fun _ => rfl)
+  behind := zone_behind hP hPpl hpl hb har hlow hrm
 
 /-- A 64-bit read at or above `P` is the entry's. -/
 theorem u64At_high {us0 us : List (BitVec 32)} {P j : Nat} (hhigh : ∀ j, P ≤ j → us.getD j 0 = us0.getD j 0)

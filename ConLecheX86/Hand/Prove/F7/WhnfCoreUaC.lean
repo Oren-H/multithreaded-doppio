@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.Whnf
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -12,7 +14,7 @@ namespace ConLecheX86.Hand.Prove.F7.WhnfCoreUaC
 
 /-- The model of `whnf_core_ua(i, d)`: `unfold_def`'s model on `i`; on `some A`, the knot's `whnfCore false d A`. -/
 noncomputable def uaH (k : KnotH) (fe : EnvV) (d : Nat) (i : Handle) : RM (Option Handle) := do
-  match ← M3c.unfoldDefinitionHF2 fe i with
+  match ← M3c.unfoldFusedHF2 fe i with
   | none => pure none
   | some A => some <$> k.whnfCore false d A
 

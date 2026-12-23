@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -394,6 +396,6 @@ def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 +
 
 set_option maxRecDepth 4096 in
 /-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.nat_big := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.nat_big := by rfl
 
 end ConLecheX86.F2.Prove.Nat.Big

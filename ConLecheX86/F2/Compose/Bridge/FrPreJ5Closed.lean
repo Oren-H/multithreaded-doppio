@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.Bridge.FrPreJ5
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5M
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout (W_STACK_LO)
 open ConLecheX86.Check (CallArgs SliceOk bytesOf textImage)
@@ -72,7 +74,8 @@ theorem pre_of_groupsC16 {T : BiTabs} {F : RestFam} {room : ConLecheX86.Model.Pa
     (hw0 : PW0 ⊢ (W + 1104#64) ↦₆₄ x.i0)
     (hoh : POH ⊢ OrderCells W x.o ∗ H.cells W x.hi)
     (hw4 : PW4 ⊢ (((W + 1416#64) ↦₆₄ x.pa) ∗ ((W + 1424#64) ↦₆₄ x.pl) ∗ ((W + 848#64) ↦₆₄ x.c0) ∗
-      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.Prove.F1.Rn.TabCells W ConLecheX86.F2.Prove.F1.Rn.zeroTabs) :
+      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.Prove.F1.Rn.TabCells W ConLecheX86.F2.Prove.F1.Rn.zeroTabs ∗
+        ConLecheX86.F2.Prove.F1.PsLines2.RdMem W) :
     (PBi ∗ (PId ∗ (PDe ∗ PF)) ∗ PFx ∗ PW0 ∗ POH ∗ PW4) ∗ R ⊢ (frMainC T F room H preB).pre x e ∗ R := by
   refine sepConj_mono_left ?_
   simp only [frMainC, h14, h15]
@@ -92,7 +95,8 @@ theorem fr_pre_of_groupsQC16 {T : BiTabs} {F : RestFam} {room : ConLecheX86.Mode
     (hw0 : PW0 ⊢ (W + 1104#64) ↦₆₄ x.i0)
     (hoh : POH ⊢ OrderCells W x.o ∗ H.cells W x.hi)
     (hw4 : PW4 ⊢ (((W + 1416#64) ↦₆₄ x.pa) ∗ ((W + 1424#64) ↦₆₄ x.pl) ∗ ((W + 848#64) ↦₆₄ x.c0) ∗
-      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.Prove.F1.Rn.TabCells W ConLecheX86.F2.Prove.F1.Rn.zeroTabs)
+      ((W + 856#64) ↦₆₄ x.d0)) ∗ ConLecheX86.Prove.F1.Rn.TabCells W ConLecheX86.F2.Prove.F1.Rn.zeroTabs ∗
+        ConLecheX86.F2.Prove.F1.PsLines2.RdMem W)
     (hstk : Rs ⊢ memRegion lo (e.regs.rsp.toBitVec.toNat - lo.toNat))
     (hfr : Q ∗ Rf ⊢ Fr) :
     (PBi ∗ (PId ∗ (PDe ∗ PF)) ∗ PFx ∗ PW0 ∗ POH ∗ PW4) ∗ (Rs ∗ Rf) ⊢

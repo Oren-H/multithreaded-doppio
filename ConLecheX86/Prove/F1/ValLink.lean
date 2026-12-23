@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F1.PvCtors
 import ConLecheX86.Prove.F1.PvRecs
 import ConLecheX86.Prove.F1.ValLinkLemmas
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F1.ValLink

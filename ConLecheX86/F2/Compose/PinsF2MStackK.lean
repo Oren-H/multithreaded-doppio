@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.PinsF2MSuppStack
 import ConLecheX86.F2.Compose.PinsF2MFrPost2
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -13,11 +15,11 @@ namespace ConLecheX86.F2.Compose.PinsM.StackK
 
 /-- **The stack area at the call, supported in `RgK`** (`hst` of `Keep.fr_post2_rec2M`): the call's facts
 `FrCallJ` and `rsp = ELM.top a - 8`. -/
-theorem stack_rgK [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem stack_rgK [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (k0 k1 : Nat) (a : CallArgs) (e : MachineData) :
-    ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a →
+    ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a →
     e.regs.rsp.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
-    Supp (ConLecheX86.F2.Compose.PinsM.Keep.RgK ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a)
+    Supp (ConLecheX86.F2.Compose.PinsM.Keep.RgK ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a)
       (ConLecheX86.Prove.F9.Decl.StackCells (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e) := by
   intro hc hsp
   obtain ⟨hok, hB, -, -, hS, -⟩ := hc

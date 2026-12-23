@@ -6,6 +6,8 @@ import X86WP.Heap.Words
 import ConLecheX86.Prove.Store.WordsSub
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -172,8 +174,6 @@ theorem tmaj_dup (a : BitVec 64) (M : TargetMajor) (tm : List (BitVec 64)) :
   refine SepProp.entails_trans (sepConj_mono_right (Lend.dup hro)) ?_
   exact Entails.of_eq (by ac_rfl)
 
-/-- **Opening a TMAJ read-only** in a `wpS` goal: its words `tm`, their facts, a copy of the words beside the
-record. -/
 theorem wpS_tmaj {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P F : SepProp} {A : BitVec 64} {M : TargetMajor} (hP : P ⊢ TmajRO A M ∗ F)
     (h : ∀ tm : List (BitVec 64), TmOK M tm → RdOK A 64 →

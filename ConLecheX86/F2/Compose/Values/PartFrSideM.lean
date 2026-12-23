@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.F2.Model.Layout (W_STACK_LO C_STACK_SLACK W_SMALL_MIN)
 open ConLecheX86.F2.Prove.F0.LayoutMap

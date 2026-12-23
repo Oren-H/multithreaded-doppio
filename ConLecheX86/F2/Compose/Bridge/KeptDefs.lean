@@ -23,6 +23,8 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Kept ConLecheX86.F2.Prove.F7
@@ -84,8 +86,6 @@ structure KeptKRel [XHost] (L2 : Lim2) (V : ConLecheX86.F2.Prove.F7.KView) where
       WrOK (pi k).base (8 * (pi k).ws.length) ∧ WrOK (li k).base (8 * (li k).ws.length) ∧
       SideAcc (t1m k) ∧ SideAcc (t2m k)
   rbase : ∀ {fe img k σ}, V.keptOK fe img k σ → ConLecheX86.Prove.View.RBase σ.store fe
-  /-- after a put: a `KRel` and a `LocRel` of the new state at the same geometry, with the liveness and the new
-  store's `RBase`, is `keptOK` again (a put that does not write T15 passes `li k`) -/
   back : ∀ {fe img img' k σ σ'} {t : XImg} {p : PairImg} {l : LImg} {m1 m2 : SideImg}, V.keptOK fe img k σ → StoreImgOK2 σ.store img →
     PutStep σ σ' img img' → KRel L2 σ' img'.us m1 m2 t p → LocRel σ' l → MemoLive σ' → LocLive σ' →
     ConLecheX86.Prove.View.RBase σ'.store fe →

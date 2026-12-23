@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.Prove.Store.BvarLimit
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store

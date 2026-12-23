@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F1.PaLMax
 import ConLecheX86.F2.Prove.F1.PaLParam
 import ConLecheX86.F2.Prove.F1.PaLSucc
 import ConLecheX86.F2.Prove.F1.PaLam
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 section
 open Kraken.X64.Parser
@@ -142,7 +144,7 @@ theorem paLMax_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg : 
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_lmax_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lmax k) (V : Tables2)
+theorem pa_lmax_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lmax k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkLMaxVC V).Meets dg (Kraken.Labels.label! "st_mk_lmax")) :
     (paLMaxCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_lmax") :=
   paLMax_meets_codeT (code_eq_text ▸ hk) V hdg hmk
@@ -278,7 +280,7 @@ theorem paLParam_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg 
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_lparam_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lparam k) (V : Tables2)
+theorem pa_lparam_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lparam k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkLParamVC V).Meets dg (Kraken.Labels.label! "st_mk_lparam")) :
     (paLParamCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_lparam") :=
   paLParam_meets_codeT (code_eq_text ▸ hk) V hdg hmk
@@ -411,7 +413,7 @@ theorem paLSucc_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg :
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_lsucc_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lsucc k) (V : Tables2)
+theorem pa_lsucc_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lsucc k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkLSuccVC V).Meets dg (Kraken.Labels.label! "st_mk_lsucc")) :
     (paLSuccCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_lsucc") :=
   paLSucc_meets_codeT (code_eq_text ▸ hk) V hdg hmk
@@ -559,7 +561,7 @@ theorem paLam_meets_codeT {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F1.PaLam.co
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_lam_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lam k) (V : Tables2)
+theorem pa_lam_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lam k) (V : Tables2)
     (hV : TablesKeep2 V) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.mkLamC.Meets dg (Kraken.Labels.label! "st_mk_lam")) :
     (paLamCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_lam") :=

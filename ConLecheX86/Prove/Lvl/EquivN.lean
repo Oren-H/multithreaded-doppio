@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.M3c.Iface
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 

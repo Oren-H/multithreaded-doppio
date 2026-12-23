@@ -1,4 +1,4 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
 
 public import ConLecheX86.M4b.IndLink
@@ -57,7 +57,7 @@ theorem IndHyp.ofSpec {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV → 
   ccv := fun henv hk hd h =>
     checkConstantValAt_link hC hK henv hk
       (fun h0 => (EnvOKV.env_eq_of_ovl_nil (hC.view hk) (hC.base hk) h0) ▸ hC.res hk) hd h
-  kept := fun hk h₁ h₂ hb hv => hC.phase hk h₁ h₂ hb hv
+  kept := fun hk h₁ h₂ hb hv hr => hC.phase hk h₁ h₂ hb hv hr
 
 theorem indArmH_ok {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV → C.CS → Prop}
     (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) :

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.Rehash.Const2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashGen
 import ConLecheX86.FlushCone.Prove.Cap16.RehashGProbe
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -44,7 +46,7 @@ theorem r_gen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
     (img : StoreImg2) (g : GenImg) (h sz : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.gen img g h sz v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hunits, hlt, ⟨hrax, hrdx, hrsi, hinGen⟩⟩ := hpre
+  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hunits, hlt, ⟨hrax, hrdx, hrsi, hinGen⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -54,8 +56,7 @@ theorem r_gen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   simp only [cutCells2, StoreCells2, GenCells]
   xrun hk
   xcut (Cut2.gprobe img g h sz 0 v)
-  · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
-      hv, hunits, hlt,
+  · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
       { rax := ?_, r11 := ?_, rdx := hrdx, rsi := hrsi, lt := Nat.two_pow_pos _, inGen := hinGen,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
     · rw [shamt8 hlgp hlgl, hrax, home8 _ _ hlgp hlgl, gwalk_zero _ _ hlgp hlgl]
@@ -71,7 +72,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.gprobe img g h sz d v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrdx, hrsi, hd, hinGen, hmiss⟩⟩ := hpre
+  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hwords, hlt, ⟨hrax, hr11, hrdx, hrsi, hd, hinGen, hmiss⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -128,8 +129,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         subst hde'
         exact hnz' hzz
     xcut (Cut2.gprobe img g h sz (d + 1) v)
-    · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
-        hv, hwords, hlt,
+    · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hwords, hlt,
         { rax := ?_, r11 := hr11, rdx := hrdx, rsi := hrsi, lt := hd1, inGen := hinGen, miss := ?_ }⟩
       · show ((s.regs.rax.toBitVec + 8#64) &&& BitVec.ofNat 64 ((g.n - 1) * 8)).toNat =
           8 * g.walk (g.home v) (d + 1)
@@ -162,27 +162,19 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       have h2 := units_ge_three v
       omega
     obtain ⟨hkav, hklv, hkpv⟩ := keys_of_inGen hinGen
-    have hcg : genCount x.st (h + sz) = genCount x.st h + 1 := by
-      have hstep := nodeCount_step2 (p := inGen) hok.1.wf2 hentv hszn
-      rw [genCount, genCount, hstep, hnodev, hinGen]
-      rfl
-    have hmono : genCount x.st (h + sz) ≤ genCount x.st x.P := nodeCount_mono hspan
+    have hcg : genEnterCount x.st (h + sz) = genEnterCount x.st h + 1 :=
+      genEnterCount_one hok.1.wf2 hentv hszn (by rw [hnodev]; exact hinGen) (by rw [hnodev]; exact hnl)
+    have hmono : genEnterCount x.st (h + sz) ≤ genEnterCount x.st x.P := genEnterCount_mono hspan
     have hlimg : g.count < g.limit := by
       have hc := hinv.room.count_gen
       have hl := hinv.room.limit_gen
       omega
-    have hca : kindCount x.st (h + sz) keyApp = kindCount x.st h keyApp := by
-      have hstep := nodeCount_step2 (p := fun w => (keyApp w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hkav]
-      rfl
-    have hcl : kindCount x.st (h + sz) keyLam = kindCount x.st h keyLam := by
-      have hstep := nodeCount_step2 (p := fun w => (keyLam w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hklv]
-      rfl
-    have hcp : kindCount x.st (h + sz) keyPi = kindCount x.st h keyPi := by
-      have hstep := nodeCount_step2 (p := fun w => (keyPi w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hkpv]
-      rfl
+    have hca : enterCount x.st (h + sz) keyApp = enterCount x.st h keyApp :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkav)
+    have hcl : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hklv)
+    have hcp : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkpv)
     have hat : (cutTo x.st (h + sz)).node? h = some v := by
       rw [cutTo_node?, if_pos (show h < h + sz by omega)]
       exact hv
@@ -195,8 +187,8 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro v' hv'
       rw [hat] at hv'
       exact (Option.some.inj hv').symm
-    have hput : GenOK (cutTo x.st (h + sz)) (g.put (g.walk (g.home v) d) (slotWord v h)) := by
-      refine GenOK.put_fix hinv.tables.tgen hwfc hinGen ?_ (by rw [cutTo_top]; omega) hd hz0
+    have hput : GenOKx (cutTo x.st (h + sz)) (g.put (g.walk (g.home v) d) (slotWord v h)) := by
+      refine GenOKx.put_fix hinv.tables.tgen hwfc hinGen ?_ (by rw [cutTo_top]; omega) hd hz0
         (fun e he => hmiss e he) hlimg
       intro q
       rw [cutTo_top]
@@ -211,7 +203,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         count_lam := by rw [hcl]; exact hinv.room.count_lam
         count_pi := by rw [hcp]; exact hinv.room.count_pi
         count_gen := by
-          show g.count + 1 = genCount x.st (h + sz)
+          show g.count + 1 = genEnterCount x.st (h + sz)
           rw [hcg, hinv.room.count_gen]
         limit_app := hinv.room.limit_app
         limit_lam := hinv.room.limit_lam
@@ -229,9 +221,10 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         ?_, (by rw [← hszn]; exact hrestv), hsz1, hrsi, hlt⟩
       exact hinv.step_tabled hok.1.wf2 hok.1.arena hentv hszn rfl rfl rfl rfl
-        (HotOK.grow hinv.tables.tapp hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hkav))
-        (HotOK.grow hinv.tables.tlam hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hklv))
-        (HotOK.grow hinv.tables.tpi hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hkpv))
+        (hinv.tables.tapp.grow hagree hnone
+          (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hkav)))
+        (hinv.tables.tlam.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hklv)))
+        (hinv.tables.tpi.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hkpv)))
         hput ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ hfix hkey hbig hnat hroom
     · rw [hr11, hix, hrdiv, hrdxv, ConLecheX86.Prove.Store.GenFix.slot_or hh32, ← ofNat64_succ] at hm
       simp only [cutCells2, StoreCells2, GenCells]

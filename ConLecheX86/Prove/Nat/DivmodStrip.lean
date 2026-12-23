@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Nat.DivmodCuts
 import ConLecheX86.Prove.Nat.Cells
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86 ConLecheX86.Limbs

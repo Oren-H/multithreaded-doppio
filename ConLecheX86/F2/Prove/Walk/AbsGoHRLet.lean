@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -296,7 +298,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     rw [letB_or _ _ (by omega) hv32, h12]
   have hrdi := letB_lo (j := 6) hbx hw6 hb32.2.2
   have hrsi : (s.regs.rbp.toBitVec + 1#64).toNat = cOf t + 1 := by
-    have hc' : cOf t < 65535 := hcc
+    have hc' : cOf t < 2147483647 := hcc
     rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
   have hacc2 := StoreAcc2.of_grow hacc hls.grow
   obtain ⟨hwS, hwB, -, -, -⟩ := StoreAcc2.of_grow hacc hls.grow
@@ -314,8 +316,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
       xend
       exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
     ·
-      have hc1 : cOf t + 1 < satLbr := by
-        have h := ‹BitVec.ult (s.regs.rbp.toBitVec + 1#64) 65535#64 = true›
+      have hc1 : cOf t + 1 < absLim := by
+        have h := ‹BitVec.ult (s.regs.rbp.toBitVec + 1#64) 2147483647#64 = true›
         simp only [BitVec.ult, decide_eq_true_eq] at h
         rw [hrsi] at h
         exact h
@@ -334,8 +336,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
         rw [letB_room _ h48 hd64]
         xsep hm
     ·
-      have hc1 : cOf t + 1 < satLbr := by
-        have h := ‹BitVec.ult (s.regs.rbp.toBitVec + 1#64) 65535#64 = true›
+      have hc1 : cOf t + 1 < absLim := by
+        have h := ‹BitVec.ult (s.regs.rbp.toBitVec + 1#64) 2147483647#64 = true›
         simp only [BitVec.ult, decide_eq_true_eq] at h
         rw [hrsi] at h
         exact h

@@ -4,6 +4,8 @@ import ConLecheX86.F2.Model2.U5
 import ConLecheX86.Hand.F2.Prove.F11.ExtKeep.WhnfCoreP
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 /-! ## The strict infer body -/
 
 open ConLecheX86.Model
@@ -165,10 +167,198 @@ theorem kExtKeep_inferBodySH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
     exact hK.infer depth ob
   · exact kExtKeep_failE _
 
-theorem kExtKeep_inferSB (fe : EnvV)
+/-! ## The lambda with a wanted type, and the spine with its case -/
+
+theorem kExtKeep_lamWalkH (L : List H) : ∀ p : H, KExtKeep (lamWalkH p L) := by
+  induction L with
+  | nil => intro p; rw [lamWalkH]; exact kExtKeep_pure _
+  | cons ty rest ih =>
+    intro p
+    rw [lamWalkH]
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE p)) (fun v => ?_)
+    split
+    · split
+      · exact ih _
+      · exact kExtKeep_pure _
+    · exact kExtKeep_pure _
+
+theorem kExtKeep_lamCloseWH (d : Nat) (n : Nat) (fvs : Array H) (stk : List H) (bt : H) : KExtKeep (lamCloseWHF2 d n fvs stk bt) := by
+  unfold lamCloseWHF2
+  refine kExtKeep_bind (kExtKeep_abstractRangeH _ _ _ _) (fun cur => ?_)
+  exact kExtKeep_bind (kExtKeep_inferLamsOutSH d fvs stk (n - 1) cur) (fun _ => kExtKeep_pure _)
+
+theorem kExtKeep_lamWantH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) (P : H) (n : Nat) (fvs : Array H) (stk : List H) (bt p : H) :
+    KExtKeep (lamWantHF2 K d P n fvs stk bt p) := by
+  unfold lamWantHF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (by unfold domMatchCallH; exact kStateSame_get_pure _)) (fun m => ?_)
+  split
+  · exact kExtKeep_pure _
+  · refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun p' => ?_)
+    split
+    · exact kExtKeep_pure _
+    · refine kExtKeep_bind (hK.defeq (d + n) bt p') (fun b => ?_)
+      split
+      · exact kExtKeep_pure _
+      · exact kExtKeep_lamCloseWH d n fvs stk bt
+
+theorem kExtKeep_inferLamsLeafWH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) (P t : H) (n : Nat) (fvs : Array H) (stk : List H) :
+    KExtKeep (inferLamsLeafWHF2 K d P t n fvs stk) := by
+  unfold inferLamsLeafWHF2
+  refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun ob => ?_)
+  refine kExtKeep_bind (hK.infer (d + n) ob) (fun bt => ?_)
+  unfold lamLeafTailWHF2
+  split
+  · exact kExtKeep_lamCloseWH d n fvs stk bt
+  · refine kExtKeep_bind (kExtKeep_of_stateSame (by unfold noLooseH; exact kStateSame_get_pure _)) (fun m => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_lamWalkH _ _) (fun o => ?_)
+      split
+      · exact kExtKeep_lamCloseWH d n fvs stk bt
+      · exact kExtKeep_lamWantH hK d P n fvs stk bt _
+    · exact kExtKeep_lamCloseWH d n fvs stk bt
+
+theorem kExtKeep_inferLamsWH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) (P : H) :
+    ∀ (fuel : Nat) (t : H) (n : Nat) (fvs : Array H) (stk : List H), KExtKeep (inferLamsWHF2 K d P fuel t n fvs stk)
+  | 0, t, n, fvs, stk => by
+    rw [inferLamsWHF2]; exact kExtKeep_inferLamsLeafWH hK d P t n fvs stk
+  | fuel + 1, t, n, fvs, stk => by
+    rw [inferLamsWHF2]
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE t)) (fun v => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun tyo => ?_)
+      refine kExtKeep_bind (hK.infer (d + n) tyo) (fun tty => ?_)
+      refine kExtKeep_bind (hK.whnf (d + n) tty) (fun wtty => ?_)
+      refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
+      split
+      · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+        exact kExtKeep_inferLamsWH hK d P fuel _ _ _ _
+      · exact kExtKeep_failE _
+    · exact kExtKeep_inferLamsLeafWH hK d P t n fvs stk
+
+/-- `Bodies.inferW`: the lambda with a wanted type. -/
+theorem kExtKeep_inferLamWH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) (P e : H) : KExtKeep (inferLamWHF2 K d P e) := by
+  unfold inferLamWHF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
+  split
+  · refine kExtKeep_bind (hK.infer d _) (fun tty => ?_)
+    refine kExtKeep_bind (hK.whnf d tty) (fun wtty => ?_)
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE wtty)) (fun v2 => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_mkE _) (fun fv => ?_)
+      exact kExtKeep_inferLamsWH hK d P _ _ _ _ _
+    · exact kExtKeep_failE _
+  · exact kExtKeep_failE _
+
+theorem kExtKeep_lamArgH {probe : H → RM (Option H)} (hp : ∀ a, KExtKeep (probe a)) (dom a : H) : KExtKeep (lamArgH probe dom a) := by
+  unfold lamArgH
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE a)) (fun v => ?_)
+  split
+  · refine kExtKeep_bind (hp a) (fun o => ?_)
+    split
+    · exact kExtKeep_pure _
+    · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE dom)) (fun w => ?_)
+      split <;> exact kExtKeep_pure _
+  · exact kExtKeep_pure _
+
+/-- **The spine walk with the lambda's case**, given the knot one level down, the probe, the put and the body. -/
+theorem kExtKeep_inferSpineWH {on : Bool} {probe : H → RM (Option H)} {put : H → H → RM Unit} {bodyW : Nat → H → H → RM (H × Bool)}
+    (hp : ∀ a, KExtKeep (probe a)) (hq : ∀ a t, KExtKeep (put a t)) (hb : ∀ d W a, KExtKeep (bodyW d W a))
+    {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth : Nat) (as : List H) :
+    ∀ (ty : H) (acc : Array H), KExtKeep (inferSpineWHF2 on probe put bodyW K fe depth ty acc as) := by
+  induction as with
+  | nil => intro ty acc; rw [inferSpineWHF2]; exact kExtKeep_instListRevH _ _ _
+  | cons a rest ih =>
+    intro ty acc
+    rw [inferSpineWHF2]
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE ty)) (fun v => ?_)
+    split
+    · refine kExtKeep_bind (by split <;> first | exact kExtKeep_lamArgH hp _ _ | exact kExtKeep_pure _) (fun w => ?_)
+      split
+      · refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun dom' => ?_)
+        refine kExtKeep_bind (hb depth dom' a) (fun r => ?_)
+        split
+        · split
+          · exact ih _ _
+          · exact kExtKeep_bind (hq _ _) (fun _ => ih _ _)
+        · refine kExtKeep_bind (hq _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_defeqArgH hK fe depth a _ dom') (fun b => ?_)
+          split
+          · exact ih _ _
+          · exact kExtKeep_bind (kExtKeep_failE _) (fun _ => ih _ _)
+      · refine kExtKeep_bind (hK.infer depth a) (fun ta => ?_)
+        refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_domMatchH _ _ _)) (fun m => ?_)
+        split
+        · exact ih _ _
+        · refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun dom' => ?_)
+          refine kExtKeep_bind (kExtKeep_defeqArgH hK fe depth a ta dom') (fun b => ?_)
+          split
+          · exact ih _ _
+          · exact kExtKeep_bind (kExtKeep_failE _) (fun _ => ih _ _)
+    · refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun ty' => ?_)
+      refine kExtKeep_bind (hK.whnf depth ty') (fun w => ?_)
+      refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE w)) (fun v2 => ?_)
+      split
+      · refine kExtKeep_bind (hK.infer depth a) (fun ta => ?_)
+        refine kExtKeep_bind (kExtKeep_defeqArgH hK fe depth a ta _) (fun b => ?_)
+        split
+        · exact ih _ _
+        · exact kExtKeep_bind (kExtKeep_failE _) (fun _ => ih _ _)
+      · exact kExtKeep_failE _
+
+/-- The nest of lets (`inferLetsH`). -/
+theorem kExtKeep_inferLetsH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) :
+    ∀ (fuel : Nat) (t : H) (vs : Array H), KExtKeep (inferLetsHF2 K d fuel t vs)
+  | 0, t, vs => by
+    rw [inferLetsHF2]; unfold inferLetsLeafHF2
+    exact kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun ob => hK.infer d ob)
+  | fuel + 1, t, vs => by
+    rw [inferLetsHF2]
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE t)) (fun v => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun tyo => ?_)
+      refine kExtKeep_bind (hK.infer d tyo) (fun tty => ?_)
+      refine kExtKeep_bind (kExtKeep_ensureSortH hK d tty) (fun _ => ?_)
+      refine kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun vo => ?_)
+      refine kExtKeep_bind (hK.infer d vo) (fun tv => ?_)
+      refine kExtKeep_bind (hK.defeq d tv tyo) (fun b => ?_)
+      split
+      · exact kExtKeep_inferLetsH hK d fuel _ _
+      · exact kExtKeep_bind (kExtKeep_failE _) (fun _ => kExtKeep_inferLetsH hK d fuel _ _)
+    · unfold inferLetsLeafHF2
+      exact kExtKeep_bind (kExtKeep_instListRevH _ _ _) (fun ob => hK.infer d ob)
+
+/-- The inference body at a let (`inferLetH`). -/
+theorem kExtKeep_inferLetH {K : KnotH} (hK : KnotKeepsX K) (d : Nat) (ty v b : H) : KExtKeep (inferLetHF2 K d ty v b) := by
+  have hr : KExtKeep (viewE b >>= fun x => match x with
+      | .letE _ _ _ => inferLetsHF2 K d ConLeche.Cached.peelFuel b #[v]
+      | _ => inst1HF2 b v >>= fun ob => K.infer d ob) := by
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE b)) (fun x => ?_)
+    split
+    · exact kExtKeep_inferLetsH hK d _ _ _
+    · exact kExtKeep_bind (kExtKeep_inst1H _ _ _) (fun ob => hK.infer d ob)
+  unfold inferLetHF2
+  refine kExtKeep_bind (hK.infer d ty) (fun tty => ?_)
+  refine kExtKeep_bind (kExtKeep_ensureSortH hK d tty) (fun _ => ?_)
+  refine kExtKeep_bind (hK.infer d v) (fun tv => ?_)
+  refine kExtKeep_bind (hK.defeq d tv ty) (fun c => ?_)
+  split
+  · exact hr
+  · exact kExtKeep_bind (kExtKeep_failE _) (fun _ => hr)
+
+/-- `Bodies.infer` with the lambda's case (`inferSWB`). -/
+theorem kExtKeep_inferSWB (L : Lim2) (fe : EnvV)
     (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (eager : Bool) {K : KnotH}
-    (hK : KnotKeepsX K) (d : Nat) (e : H) : KExtKeep (inferSBF2 fe eager K d e) := by
-  unfold inferSBF2; exact kExtKeep_inferBodySH hK fe hinst d e
+    (hK : KnotKeepsX K) (d : Nat) (e : H) : KExtKeep (inferSWBF2 L fe eager K d e) := by
+  unfold inferSWBF2 inferBodyWHF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE e)) (fun v => ?_)
+  split
+  · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_getAppFnH e)) (fun hd => ?_)
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_getAppArgsH e)) (fun args => ?_)
+    refine kExtKeep_bind (hK.infer d hd) (fun tf => ?_)
+    exact kExtKeep_inferSpineWH (fun a => kExtKeep_of_stateSame (by unfold keptTypeH; exact kStateSame_get_pure _))
+      (fun a t => kExtKeep_putUM L fe eager .infer a t) (fun d W a => kExtKeep_inferLamWH hK d W a) hK fe d _ _ _
+  · exact kExtKeep_inferLetH hK d _ _ _
+  · exact kExtKeep_inferBodySH hK fe hinst d e
 
 end ConLecheX86.F2.Prove.F11.ExtKeep.Infer
 
@@ -371,6 +561,48 @@ theorem kExtKeep_unfoldWhnfCH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
     | with_reducible (refine kExtKeep_bind ?_ (fun _ => ?_))
     | split)
 
+set_option maxHeartbeats 1000000 in
+/-- `unfoldFusedH`: `unfoldDefinitionH`'s tests, the stored value, the fused term. -/
+theorem kExtKeep_unfoldFusedH (fe : EnvV)
+    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (e : H) :
+    KExtKeep (unfoldFusedHF2 fe e) := by
+  unfold unfoldFusedHF2
+  repeat' (first
+    | dleaf2
+    | with_reducible (first
+       | exact kExtKeep_of_stateSame (kStateSame_Red_findC _ _)
+       | exact M3c.kExtKeep_constValH _ hinst _
+       | exact kExtKeep_fusedTermH _ _)
+    | with_reducible (refine kExtKeep_ite ?_ ?_)
+    | with_reducible (refine kExtKeep_bind ?_ (fun _ => ?_))
+    | split)
+
+/-- `whnfLoopFH` (the loop of `whnf` with the fused unfolding): the proof of `kExtKeep_whnfLoopH`. -/
+theorem kExtKeep_whnfLoopFH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
+    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (depth : Nat) :
+    ∀ (n : Nat) (e : H), KExtKeep (whnfLoopFHF2 K fe depth n e)
+  | 0, _ => by rw [whnfLoopFHF2.eq_1]; exact kExtKeep_throw _
+  | n + 1, e => by
+    rw [whnfLoopFHF2.eq_2]
+    refine kExtKeep_bind (hK.whnfCore false depth e) (fun e1 => ?_)
+    refine kExtKeep_bind (M3c.kExtKeep_reduceNatH hK fe depth e1) (fun o => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun b => ?_)
+      split
+      · exact kExtKeep_pure _
+      · exact kExtKeep_whnfLoopFH hK fe hinst depth n _
+    · refine kExtKeep_bind (kExtKeep_unfoldFusedH fe hinst e1) (fun o2 => ?_)
+      split
+      · exact kExtKeep_whnfLoopFH hK fe hinst depth n _
+      · exact kExtKeep_pure _
+
+/-- **The body of `whnf`** with the fused unfolding, given the knot one level down. -/
+theorem kExtKeep_whnfBodyFH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
+    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (eager : Bool)
+    (depth : Nat) (e : H) : KExtKeep (whnfBodyFHF2 fe eager K depth e) := by
+  unfold whnfBodyFHF2
+  exact kExtKeep_whnfLoopFH hK fe hinst depth _ e
+
 set_option maxHeartbeats 2000000 in
 theorem kExtKeep_lazyDeltaStepFH {K : KnotH} (hK : KnotKeepsX K) (eager : Bool) (fe : EnvV)
     (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v))
@@ -404,16 +636,13 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11
 theorem bodiesKeepX_m3BodiesU5 (L : Lim2) (fe : EnvV) : BodiesKeepX (m3BodiesU5F2 L fe) where
   whnfCore := fun e _ hK c d i =>
     ConLecheX86.Hand.F2.Prove.F11.ExtKeep.WhnfCoreP.kExtKeep_whnfCoreBodyP hK L fe e c d i
-  whnf := fun e _ hK d i => M3c.kExtKeep_whnfBodyH hK fe PropPW.kExtKeep_instLevelParamsH e d i
-  infer := fun e _ hK d i => Infer.kExtKeep_inferSB fe PropPW.kExtKeep_instLevelParamsH e hK d i
+  whnf := fun e _ hK d i => Defeq.kExtKeep_whnfBodyFH hK fe PropPW.kExtKeep_instLevelParamsH e d i
+  infer := fun e _ hK d i => Infer.kExtKeep_inferSWB L fe PropPW.kExtKeep_instLevelParamsH e hK d i
   inferIO := fun e _ hK d i => Infer.kExtKeep_inferIOB fe PropPW.kExtKeep_instLevelParamsH e hK d i
   defeq := fun e _ hK d a b => Defeq.kExtKeep_defeqBodyBG _ _
     (fun _ _ hK' => Defeq.kExtKeep_propIrrelSH hK' fe)
     (fun eager _ hK' => Defeq.kExtKeep_lazyDeltaStepFH hK' eager fe PropPW.kExtKeep_instLevelParamsH)
     hK fe e d a b
-
-theorem knotKeepsX_m3U5 (L : Lim2) (fe : EnvV) (f : Nat) (e : Bool) :
-    KnotKeepsX (knotHF2 L fe (m3BodiesU5F2 L fe) f e) :=
-  Knot.knotH_keepsX L fe (bodiesKeepX_m3BodiesU5 L fe) f e
+  inferW := fun _ _ hK d i P => Infer.kExtKeep_inferLamWH hK d P i
 
 end ConLecheX86.F2.Prove.F11.ExtKeep.Bodies

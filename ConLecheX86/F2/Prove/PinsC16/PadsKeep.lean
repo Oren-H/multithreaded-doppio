@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.PadsN2
 import ConLecheX86.F2.Store.Whole2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.PinsC16.Pads
 
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store

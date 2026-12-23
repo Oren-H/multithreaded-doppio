@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.FrPreLokM
 import ConLecheX86.F2.Prove.F9.FrPreLitFlags
 import ConLecheX86.F2.Prove.F1.PgViewC
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin
 open ConLecheX86.Prove.F1.Decl (DeclImg)

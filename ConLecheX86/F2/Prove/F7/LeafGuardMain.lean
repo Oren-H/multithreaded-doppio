@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.LeafGuardEntry
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -15,6 +15,7 @@ import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.LeafGuardC
+import ConLecheX86.F2.Prove.F7.LeafGuardText
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
@@ -23,6 +24,8 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreModel
 import ConLecheX86.F2.Prove.F7.WhnfModel
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -55,7 +58,7 @@ theorem leaf_guard_meets_code {k : Nat} (hk : XInfixAt code k)
     ⟨rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
 /-- **`leaf_guard`, the pinned text**, placed anywhere. -/
-theorem leaf_guard_meets_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.leaf_guard k)
+theorem leaf_guard_meets_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.leaf_guard k)
     (hgo : ∀ N, (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     leafGuardNC.Meets 0 (Kraken.Labels.label! "leaf_guard") :=

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.InstSpine
 import ConLecheX86.F2.Prove.F7.PiResidual
 import ConLecheX86.F2.Prove.F5.InstRevPolicy
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F7.IotaB.Mdl
 
 theorem instRevPolicyF2_holds : InstRevPolicyF2 :=

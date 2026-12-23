@@ -28,6 +28,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.IotaRecCDeq
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -52,7 +54,7 @@ arguments of `iota_index_ok` but `r9` (`rdi` = `tyCtor`, live; `rsi` = the margs
 memory is XD's (`InMem` with the bytes between `rsp` and the margs buffer free). -/
 def NidxPre (n : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) IRA) (t : MachineData) (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (ty : Handle) (s : MachineData) : Prop :=
-  InPre W K n x t g s ∧ FrB x.a x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp.toNat ≤ g.mb.toNat ∧
+  InPre W K n x t g s ∧ FrB x.a g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp.toNat ≤ g.mb.toNat ∧
     x.lim.toNat ≤ g.sp.toNat ∧ LiveE g.σc.store ty ∧ x.a.mI ≠ x.a.rP ∧
     s.regs.rdi.toBitVec.toNat = ty ∧ s.regs.rsi.toBitVec = g.mb ∧
     s.regs.rdx.toBitVec.toNat = g.mvs.length + 2 ^ 32 * g.cnP ∧
@@ -165,7 +167,7 @@ theorem nidx_region {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLe
   obtain ⟨halt, _, ⟨⟨_, _, _, _, hφn, hφt, _, _⟩, _⟩, _, _⟩ := id hT
   obtain ⟨_, _, _, _, _, _, hbok, _, hmI1, _⟩ := id hregs
   obtain ⟨hcrec, hrule, hfind, hkm, hmvs, hhsm, hlive, happ, hvH1, hargs, hext1, hmbf⟩ := id hmb
-  obtain ⟨hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs24, hks, hs26⟩ := id hfe
+  obtain ⟨hs0, hs1, hs2, hs3, hs5, hs6, hs7, hs24⟩ := id hfe
   simp only [slot] at hs5
   have hslack' : x.lo.toNat + 1048576 ≤ x.lim.toNat := hslack
   obtain ⟨hibok, hiacc, hilen, Rst, hsplit⟩ :=
@@ -270,12 +272,12 @@ theorem r_nidx {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX8
 
 omit [XHost] in
 set_option maxRecDepth 100000 in
-theorem deqmin_off : (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ ConLecheX86.Prove.F7.IotaRec.b4 ++ ConLecheX86.Prove.F7.IotaRec.b5 ++ ConLecheX86.Prove.F7.IotaRec.b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ ConLecheX86.Prove.F7.IotaRec.b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
-    b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23).length = 280 := by rfl
+theorem deqmin_off : (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
+    b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23).length = 282 := by rfl
 
-/-- `b24` (`iota_rec__deqmin`) sits at `k + 280` of the code at `k`. -/
-theorem deqmin_infix {k : Nat} (hk : XInfixAt code k) : XInfixAt ConLecheX86.Prove.F7.IotaRec.b24 (k + 280) := by
-  have hk1 : XInfixAt (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ ConLecheX86.Prove.F7.IotaRec.b4 ++ ConLecheX86.Prove.F7.IotaRec.b5 ++ ConLecheX86.Prove.F7.IotaRec.b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ ConLecheX86.Prove.F7.IotaRec.b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
+/-- `b24` (`iota_rec__deqmin`) sits at `k + 282` of the code at `k`. -/
+theorem deqmin_infix {k : Nat} (hk : XInfixAt code k) : XInfixAt ConLecheX86.Prove.F7.IotaRec.b24 (k + 282) := by
+  have hk1 : XInfixAt (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
       b14c ++ b15 ++ ConLecheX86.Prove.F7.IotaRec.b16 ++ ConLecheX86.Prove.F7.IotaRec.b17 ++ b18 ++ ConLecheX86.Prove.F7.IotaRec.b19 ++ ConLecheX86.Prove.F7.IotaRec.b20 ++ ConLecheX86.Prove.F7.IotaRec.b21 ++ ConLecheX86.Prove.F7.IotaRec.b22 ++ ConLecheX86.Prove.F7.IotaRec.b23 ++ ConLecheX86.Prove.F7.IotaRec.b24) k := by
     unfold code at hk
     exact infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
@@ -391,10 +393,10 @@ theorem r_deqmin {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLeche
   obtain ⟨harea, hfw, hB, hS, hwB, hacc, hxacc, hregs, hslack, hlimt, hfb⟩ := inpre_facts W K n x t hin
   obtain ⟨hT, hbp, hsp, h14, h15, hdf, hkept, hal, hlo, hsf, hrep, hgeo, hext, hφ, hext_pk, hfr, hfe, hra⟩ := id hin
   obtain ⟨-, -, ⟨⟨-, -, -, -, hφn, hφt, -, -⟩, -⟩, -, -⟩ := id hT
-  obtain ⟨hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs24, hks, hs26⟩ := id hfe
-  obtain ⟨hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hs17⟩ := id hfrb
+  obtain ⟨hs0, hs1, hs2, hs3, hs5, hs6, hs7, hs24⟩ := id hfe
+  obtain ⟨hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16⟩ := id hfrb.1
   obtain ⟨hcrec, hrule, hfind, hmlen, hmvlen, hmvs, hlive, happ, hvH1, hargs, hext1, hmbf⟩ := id hmb
-  simp only [slot] at hs8 hs9 hs10 hs11 hs12 hs13 hs14 hs15 hs16 hs17 h20 h21
+  simp only [slot] at hs8 hs9 hs10 hs11 hs12 hs13 hs14 hs15 hs16 h20 h21
   obtain ⟨mm, hmmd⟩ : ∃ mm, mm = min g.cnP cs.length := ⟨_, rfl⟩
   have hmm1 : mm ≤ g.mvs.length := by omega
   have hmm2 : mm ≤ cs.length := by omega
@@ -684,7 +686,7 @@ theorem r_deqmin {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLeche
                     rw [← hs6', ← hs7', heq67]
                   xcut (.ok { g with xc := x3, σc := σ3, φc := φ3, fr := g.fr.set 22 (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)) })
                   · refine ⟨⟨hT, hbp, hsp, h14, h15, rfl, hkept, hal, hlo, hsf, hrep3, hG3, hX3, hΦ3, hX3_pk, hfr4, hfe4, hra⟩,
-                      FrB.set hfrb (by omega) _,
+                      FrB.set hfrb.1 (by omega) _,
                       ⟨hcrec, hrule, hfind, hmlen, hmvlen, hmvs, hlive, happ, hvH1, hargs, hextc, hmbf⟩,
                       hmb2, hmn, hsm, hlim, ?_⟩
                     rw [hM2, hc]
@@ -706,7 +708,7 @@ theorem r_deqmin {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLeche
                     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hult; omega
                   refine exit_runs (fun m' hm' => hnidx { g with xc := x3, σc := σ3, φc := φ3, fr := g.fr.set 22 (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)) } v2 _ ?_ m' ?_)
                   · refine ⟨⟨hT, hbp, hsp, h14, h15, rfl, hkept, hal, hlo, hsf, hrep3, hG3, hX3, hΦ3, hX3_pk, hfr4, hfe4, hra⟩,
-                      FrB.set hfrb (by omega) _,
+                      FrB.set hfrb.1 (by omega) _,
                       ⟨hcrec, hrule, hfind, hmlen, hmvlen, hmvs, hlive, happ, hvH1, hargs, hextc, hmbf⟩,
                       hmb2, hmn, hsm, hlim, hlv2.ext hext3, hmr, ?_, e15, ?_, ?_, ?_, ?_⟩
                     · show BitVec.toNat ((g.fr.set 22 (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec))).getD 22 0#64) = v2
@@ -741,7 +743,7 @@ theorem r_deqmin {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLeche
                     simp only [BitVec.ult, decide_eq_true_eq] at hult; omega
                   refine exit_runs (fun m' hm' => hnidx { g with xc := x3, σc := σ3, φc := φ3, fr := g.fr.set 22 (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)) } v2 _ ?_ m' ?_)
                   · refine ⟨⟨hT, hbp, hsp, h14, h15, rfl, hkept, hal, hlo, hsf, hrep3, hG3, hX3, hΦ3, hX3_pk, hfr4, hfe4, hra⟩,
-                      FrB.set hfrb (by omega) _,
+                      FrB.set hfrb.1 (by omega) _,
                       ⟨hcrec, hrule, hfind, hmlen, hmvlen, hmvs, hlive, happ, hvH1, hargs, hextc, hmbf⟩,
                       hmb2, hmn, hsm, hlim, hlv2.ext hext3, hmr, ?_, e15, ?_, ?_, ?_, ?_⟩
                     · show BitVec.toNat ((g.fr.set 22 (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec))).getD 22 0#64) = v2
@@ -782,9 +784,9 @@ theorem r_deq {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLecheX86
   obtain ⟨harea, hfw, hB, hS, hwB, hacc, hxacc, hregs, hslack, hlimt, hfb⟩ := inpre_facts W K n x t hin
   have hbp : s.regs.rbp.toBitVec = fb t := hin.2.1
   have hfr : g.fr.length = 27 := hin.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  obtain ⟨hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs24, hks, hs26⟩ := hin.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  obtain ⟨hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hs17⟩ := hcp.2.1
-  simp only [slot] at hs8 hs9 hs10 hs11 hs12 hs13 hs14 hs15 hs16 hs17 h20 h21
+  obtain ⟨hs0, hs1, hs2, hs3, hs5, hs6, hs7, hs24⟩ := hin.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16⟩ := hcp.2.1.1
+  simp only [slot] at hs8 hs9 hs10 hs11 hs12 hs13 hs14 hs15 hs16 h20 h21
   simp only [InMem, Frame, ConLecheX86.Prove.F7.IotaRec.Buf]
   rw [← hbp]
   xrun hk stops ["iota_rec__deqmin"]

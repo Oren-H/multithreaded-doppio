@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Infer.Text
 import ConLecheX86.Hand.Prove.F7.InferNio
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -16,9 +18,9 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 variable [XHost]
 
-theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi : XInfixAt ConLecheX86.Text.Version9.fn.infer k) (W : KView) (L : Lim2)
+theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi : XInfixAt ConLecheX86.Text.Version14.fn.infer k) (W : KView) (L : Lim2)
     (mkB : EnvV → Bodies)
-    (hB : ∀ fe, (mkB fe).infer = inferSBF2 fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
+    (hB : ∀ fe, (mkB fe).infer = inferSWBF2 L fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hpx : ∀ fe e, probeX fe e 1 = probeU fe e .inferIO) (hux : ∀ fe e, putX fe e 1 = ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e .inferIO)
@@ -34,7 +36,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi 
     (hxg : (xGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK (ConLecheX86.F2.Prove.F7.KView.withEnv W) putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (hbody : ∀ f, KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) (f + 1) →
-      (bodyC W (ConLecheX86.F2.Prove.F7.theKnot L mkB) f).Meets 0 (Kraken.Labels.label! "infer_body"))
+      (bodyC L W (ConLecheX86.F2.Prove.F7.theKnot L mkB) f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (n : Nat) (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) n) :
     (inferNioC (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) n).Meets 0
       (Kraken.Labels.label! "infer_nio") :=

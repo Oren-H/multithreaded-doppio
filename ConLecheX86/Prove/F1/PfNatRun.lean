@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PfNat
 import ConLecheX86.Prove.F1.PsNatRun
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 
@@ -12,29 +14,6 @@ open ConLecheX86.Prove.F1.PsNat (Cut Frame LongRegs NoDigitRegs ZeroRegs TestReg
   isD_of_ult not_isD_of_ult digit_val step_val)
 
 variable [XHost]
-
-/-- A jump to a give-up: the contract's end, the caller's frame unchanged. -/
-theorem pf_end {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {A : SepProp} {a : Int64}
-    (ha : GiveUp a) (hm : st.dmem ⊨ A ∗ (x.p ↦ᵣ x.L) ∗ R)
-    (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15)
-    (hdf : st.df = false) (hkept : Kept t st) :
-    pfNatC.Outcome 0 x R ra t ⟨st, a⟩ := by
-  refine Or.inr ⟨⟨ha, h14, h15, hdf, hkept⟩, ?_⟩
-  rw [← SepProp.sepConj_assoc] at hm
-  exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm
-
-/-- A return of `pf_nat`: what the contract's outcome asks, from the result and the memory. -/
-theorem pf_ret {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
-    (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : pfNatC.res x t.noMem st.noMem)
-    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((x.p ↦ᵣ x.L) ∗ R)) :
-    pfNatC.Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
-  simp only [pfNatC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
-  exact SepProp.Satisfies.mono
-    (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
 omit [XHost] in
 theorem low8_eq_minus_iff {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) :

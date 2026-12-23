@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.View.Whole
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Bridge

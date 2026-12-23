@@ -2,6 +2,8 @@ module
 
 public import X86WP.Heap.Extra
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap

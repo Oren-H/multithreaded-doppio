@@ -11,6 +11,8 @@ import ConLecheX86.Prove.F11.Drv.NctxLend
 import ConLecheX86.Prove.F11.Drv.CbcFold
 import ConLecheX86.Prove.F11.RoomLendE
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

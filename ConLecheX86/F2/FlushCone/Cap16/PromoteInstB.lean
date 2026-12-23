@@ -1,5 +1,7 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteInst
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc)

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F0.GiveUp
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost)
 

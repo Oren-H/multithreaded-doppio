@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F11.DreadCallees
 import ConLecheX86.F2.Prove.F11.DreadSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 

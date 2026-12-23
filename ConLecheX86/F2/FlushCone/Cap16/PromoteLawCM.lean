@@ -4,6 +4,8 @@ import ConLecheX86.F2.Store.PackedEdge2
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws IfaceWholeLawsR)
@@ -97,7 +99,7 @@ theorem step_cm (hD5 : D5Env) (W : BvarView (ICM M F11 Front Lw L))
         (by simp only [ghost, hsb]; exact hlt)
       simpa only [ghost, hpt] using h0
   have hscA := hscan_after S B s g img' g' lo img2 vi2 e2 st2 rho hT hI hM hP
-  obtain ⟨hden, hspec, hrep, hgeo, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hA3, hpk, -, hsok, -⟩ := hP
+  obtain ⟨hden, hspec, hrep, hgeo, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hA3, hpk, hcp, hsok, -⟩ := hP
   simp only [ghost, hpt, hsb, hfe] at hden hspec hA3
   have h1 : (wOf S B s g img2 vi2 e2 st2).env = e2 := hwenv S B s g img2 vi2 e2 st2
   have hetle : (wOf S B s g img2 vi2 e2 st2).env.et ≤ (wOf S B s g img2 vi2 e2 st2).env.ews.length := by
@@ -127,6 +129,7 @@ theorem step_cm (hD5 : D5Env) (W : BvarView (ICM M F11 Front Lw L))
     (hwhs S B s g img2 vi2 e2 st2)
     (by rw [hwimg S B s g img2 vi2 e2 st2]; exact ConLecheX86.F2.Store.PackedEdge.topEdgeZ2_of_tiled hsok.wf2 hpk)
     (by rw [hwimg S B s g img2 vi2 e2 st2]; exact ConLecheX86.Model.Store.PadsBelow.of_tiled hsok.wf2 hpk (Nat.le_refl _))
+    (hsok.behind.room.mono (by rw [hsok.arena.len, hcp]; exact hzone))
 
 end
 

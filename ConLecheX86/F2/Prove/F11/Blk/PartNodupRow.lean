@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F11.Drv.RecsTailTie
 import ConLecheX86.F2.Prove.F11.Drv.FreshProducer
 import ConLecheX86.Prove.F11.Drv.PartNameNodup
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

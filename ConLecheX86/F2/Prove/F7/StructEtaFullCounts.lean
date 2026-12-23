@@ -4,6 +4,8 @@ import X86WP.Heap.Store
 import X86WP.Heap.Words
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env

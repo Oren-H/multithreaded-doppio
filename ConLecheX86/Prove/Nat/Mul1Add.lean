@@ -7,6 +7,8 @@ import ConLecheX86.Pilot.WordArrays
 import ConLecheX86.Prove.Nat.Limbs
 import ConLecheX86Text.Nat6
 
+open Kraken.X64
+
 open ConLecheX86 ConLecheX86.Limbs Kraken.X64.Parser X86WP.Heap X86WP.Mech X86WP.Loop
 
 namespace ConLecheX86.Prove.Nat.Mul1Add

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.DabsSpec
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -32,13 +34,14 @@ inductive Cut2
   | fvar (i ty : Nat)
   | scan0 (i ty j : Nat)
   | scan1 (i ty j : Nat)
+  | app (i ty : Nat)
   | type (i ty : Nat) (b1 : Blk)
   | out (b' : Blk) (ws' : List (BitVec 64))
 
 variable [XHost]
 
-/-- The slot address of `e` (kind 12) without the kind's offset (`rcx` at `leaf_go__enter`). -/
-abbrev slotA (x : GoArgs) : BitVec 64 := x.wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e))
+/-- The byte offset of `e`'s slot without the kind's offset (`rcx` at `leaf_go__enter`; the area's base is in `r10`). -/
+abbrev slotO (x : GoArgs) : BitVec 64 := BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e))
 
 /-- `Static` without the stack guard's fact: what holds at `leaf_go__enter`, whose first step is the guard. -/
 abbrev Static0 (N : Nat) (x : GoArgs) (t : MachineData) : Prop :=
@@ -49,16 +52,17 @@ def cuts2 (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
   lab
     | .entry => "leaf_go" | .enter => "leaf_go__enter" | .two _ _ => "leaf_go__two" | .lt _ _ _ => "leaf_go__let"
     | .proj _ => "leaf_go__proj"
-    | .fvar _ _ => "leaf_go__fvar" | .scan0 _ _ _ => "leaf_go__scan0" | .scan1 _ _ _ => "leaf_go__scan1"
+    | .fvar _ _ => "leaf_go__fvar" | .app _ _ => "leaf_go__append" | .scan0 _ _ _ => "leaf_go__scan0" | .scan1 _ _ _ => "leaf_go__scan1"
     | .type _ _ _ => "leaf_go__type" | .out _ _ => "leaf_go__out"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
+        s.regs.r10 = t.regs.r10 ∧ s.regs.r11 = t.regs.r11 ∧
         Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (leafGoC N).args x s.noMem ∧ (leafGoC N).acc x s.noMem
     | .enter => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.regs.rsi = t.regs.rsi ∧
         s.df = false ∧ Kept t s ∧ Static0 N x t ∧ s.regs.rdi.toBitVec.toNat = x.e ∧
-        s.regs.rax.toBitVec = hdrAt x.img.us x.e ∧ s.regs.rcx.toBitVec = slotA x ∧
-        s.regs.rdx.toBitVec = BitVec.setWidth 64 x.gen
+        s.regs.rax.toBitVec = hdrAt x.img.us x.e ∧ s.regs.rcx.toBitVec = slotO x ∧
+        s.regs.r10 = t.regs.r10 ∧ s.regs.r11 = t.regs.r11
     | .two f a => fun s => ArmRegs x t s ∧ Static N x t ∧
         (∃ v, x.st.viewE? x.e = some v ∧ ConLecheX86.Prove.Kept.Fresh.Bin v f a) ∧ f < x.e ∧ a < x.e ∧
         (x.st.decodeE f).isSome ∧ (x.st.decodeE a).isSome ∧
@@ -70,12 +74,14 @@ def cuts2 (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
         u64At x.img.us (x.e + 2) = pack sn e' ∧ sn < 2 ^ 32) ∧ e' < x.e ∧ (x.st.decodeE e').isSome
     | .fvar i ty => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty
     | .scan0 i ty j => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ x.m = false ∧
-        s.regs.rcx.toBitVec.toNat = j ∧ s.regs.r8.toBitVec.toNat = x.b.c ∧ j ≤ x.b.c ∧
+        s.regs.rcx.toBitVec.toNat = j ∧ s.regs.r8.toBitVec.toNat = x.b.c ∧ j < x.b.c ∧
         ∀ k, k < j → (x.b.F.getD k 0#32).toNat ≠ x.e
     | .scan1 i ty j => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ x.m = true ∧
         s.regs.rcx.toBitVec.toNat = j ∧ s.regs.r8.toBitVec.toNat = x.b.c ∧
-        s.regs.r9.toBitVec.toNat = x.b.found ∧ x.b.found ≤ j ∧ j ≤ x.b.c ∧
+        s.regs.r9.toBitVec.toNat = x.b.found ∧ x.b.found ≤ j ∧ j < x.b.c ∧
         ∀ k, x.b.found ≤ k → k < j → (x.b.F.getD k 0#32).toNat ≠ x.e
+    | .app i ty => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ x.m = false ∧
+        s.regs.r8.toBitVec.toNat = x.b.c ∧ ∀ k, k < x.b.c → (x.b.F.getD k 0#32).toNat ≠ x.e
     | .type i ty b1 => fun s => ArmRegs x t s ∧ Static N x t ∧ FvarFacts x i ty ∧ BlkOK x.m b1 ∧
         ConLecheX86.Prove.F7.IotaB.Leaf.Grows x.m x.b b1 [x.e] ∧ Done x.m b1 [x.e]
     | .out b' ws' => fun s => ArmRegs x t s ∧ Static N x t ∧ GoPost x b' ws'
@@ -92,18 +98,11 @@ def cuts2 (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
     | .enter => fun _ => 5000
     | .fvar _ _ => fun _ => 4000
     | .scan0 _ _ j | .scan1 _ _ j => fun _ => 2000 + (1024 - j)
+    | .app _ _ => fun _ => 1900
     | .out _ _ => fun _ => 1
     | _ => fun _ => 100
 
 /-! ## The entry: the guard, the fv test, the probe -/
-
-omit [XHost] in
-/-- The text's slot address of kind 12 without the kind's offset (`rcx` at the probe; the probe reads and the enter
-writes the slot at `+12582912`, `+12582920`, `+12582924`). -/
-theorem rcx_eq0 (wbase key : BitVec 64) {e : Nat} (hk : key = BitVec.ofNat 64 e) :
-    wbase + ((11400714819323198485#64 * key) >>> 44 &&& 18446744073709551600#64) =
-      wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 e)) := by
-  rw [ConLecheX86.Prove.F11.slot_off, hk]
 
 omit [XHost] in
 /-- The slot address with kind 12's offset is the area's byte `16 * slotJ e`. -/
@@ -123,6 +122,18 @@ theorem slot_cells_at (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat)
   have e12 : A + 12582924#64 = A + 12582912#64 + 12#64 := by bv_omega
   rw [e8, e12]
   exact slot_cells a (A + 12582912#64) ws j hA hj
+
+omit [XHost] in
+/-- The three stores folded back, from an address `A` without kind 12's offset. -/
+theorem slot_join_at (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat)
+    (hA : A + 12582912#64 = a + BitVec.ofNat 64 (16 * j)) (hj : 2 * j + 1 < ws.length) (key : BitVec 64)
+    (g r : BitVec 32) :
+    (((A + 12582912#64) ↦₆₄ key) ∗ (((A + 12582920#64) ↦₃₂ g) ∗ (((A + 12582924#64) ↦₃₂ r) ∗
+      ConLecheX86.Prove.F11.SlotRest a ws (16 * j)))) = (a ↦₆₄* wPut ws j key g r) := by
+  have e8 : A + 12582920#64 = A + 12582912#64 + 8#64 := by bv_omega
+  have e12 : A + 12582924#64 = A + 12582912#64 + 12#64 := by bv_omega
+  rw [e8, e12]
+  exact slot_join' a (A + 12582912#64) ws j hA hj key g r
 
 omit [XHost] in
 theorem off_eq' (wbase : BitVec 64) {J : Nat} (hJ : J < 2 ^ 64) : (wbase + BitVec.ofNat 64 J - wbase).toNat = J := by
@@ -150,6 +161,6 @@ omit [XHost] in
 /-- The invariant at the parent `e` right after its put. -/
 theorem parInv0 {x : GoArgs} (hmemo : MemoLE x.st x.m x.b x.gen x.mws x.e) (hml : x.mws.length = aWords)
     (he : x.e < 2 ^ 64) : ParInv x.st x.m x.gen x.mws x.e x.b (wsP x) :=
-  parInv_put hmemo hml (slotOf_lt _) he 1#32
+  parInv_put hmemo hml (slotOf_lt _) he _
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof

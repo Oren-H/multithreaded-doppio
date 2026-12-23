@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.TpdForm
 
+open Kraken.X64
+
 set_option linter.unusedSectionVars false
 
 open X86WP X86WP.Heap SepProp

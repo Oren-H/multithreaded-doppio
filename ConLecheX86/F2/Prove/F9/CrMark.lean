@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.CrMarkB
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

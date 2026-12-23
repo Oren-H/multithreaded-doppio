@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.G4.LitShapeHitList
 import ConLecheX86.F2.Compose.Bridge.PinLaws
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 
 namespace ConLecheX86.F2.Prove.F11.G4.LitShapeHitList

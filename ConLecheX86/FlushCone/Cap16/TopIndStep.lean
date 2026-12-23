@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.TopIndPhase
 import ConLecheX86.FlushCone.Cap16.TopValueInv
 import ConLecheX86.FlushCone.Cap16.TopListRen
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

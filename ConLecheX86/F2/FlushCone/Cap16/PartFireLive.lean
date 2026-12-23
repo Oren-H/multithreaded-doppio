@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open ConLecheX86.Model ConLecheX86.Prove.Store

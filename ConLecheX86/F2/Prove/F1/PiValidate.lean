@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F1.PvNParams
 import ConLecheX86.F2.Prove.F1.PvAlls
 import ConLecheX86.F2.Prove.F1.PvFlat
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store

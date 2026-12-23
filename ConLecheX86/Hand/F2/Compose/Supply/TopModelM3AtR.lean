@@ -4,6 +4,8 @@ import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

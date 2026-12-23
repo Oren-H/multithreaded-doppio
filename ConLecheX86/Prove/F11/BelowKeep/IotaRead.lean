@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.EnvKeepRead
 import ConLecheX86.Prove.F11.BelowKeep.DK
 import ConLecheX86.Prove.Env.Step
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.BelowKeep ConLecheX86.Prove.F11.BelowKeep.DKA
@@ -21,6 +23,17 @@ theorem liftEnter_of {u : MemoPolicy} {amount x : Nat}
   · wcloseB he
   · exact hgo _ _ _ _ he
 
+/-- A binder's body: through `enter` below the saturation, as it is from there on. -/
+theorem liftBody_of {u : MemoPolicy} {amount x : Nat}
+    (hgo : ∀ (c : Nat) (s : WS) (r : Handle) (s' : WS), liftGo u amount x c s = some (r, s') →
+      ExtTop s.st s'.st)
+    {c : Nat} {s : WS} {r : Handle} {s' : WS}
+    (he : (if c < satLbr then liftEnter u amount x (c + 1) s else some (x, s)) = some (r, s')) :
+    ExtTop s.st s'.st := by
+  split at he
+  · exact liftEnter_of hgo he
+  · wcloseB he
+
 theorem liftGo_decl (u : MemoPolicy) (amount : Nat) :
     ∀ (h c : Nat) (s : WS) (r : Handle) (s' : WS),
       liftGo u amount h c s = some (r, s') → ExtTop s.st s'.st := by
@@ -34,7 +47,7 @@ theorem liftGo_decl (u : MemoPolicy) (amount : Nat) :
     fwd [ws_internX,
       ws_withMemoX (fun _ _ hk => by
         repeat' split at hk
-        all_goals fwd [liftEnter_of (ih _ (by assumption)), ws_internX]
+        all_goals fwd [liftEnter_of (ih _ (by assumption)), liftBody_of (ih _ (by assumption)), ws_internX]
         all_goals wcloseB hk)]
   all_goals wcloseB hg
 
@@ -55,6 +68,17 @@ theorem instLiftEnter_of {u : MemoPolicy} {vs : Array Handle} {x : Nat}
   · wcloseB he
   · exact hgo _ _ _ _ he
 
+/-- A binder's body: through `enter` below the saturation, as it is from there on. -/
+theorem instLiftBody_of {u : MemoPolicy} {vs : Array Handle} {x : Nat}
+    (hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS), instLiftGo u vs x d s = some (r, s') →
+      ExtTop s.st s'.st)
+    {d : Nat} {s : WS} {r : Handle} {s' : WS}
+    (he : (if d < satLbr then instLiftEnter u vs x (d + 1) s else some (x, s)) = some (r, s')) :
+    ExtTop s.st s'.st := by
+  split at he
+  · exact instLiftEnter_of hgo he
+  · wcloseB he
+
 theorem instLiftGo_decl (u : MemoPolicy) (vs : Array Handle) :
     ∀ (h d : Nat) (s : WS) (r : Handle) (s' : WS),
       instLiftGo u vs h d s = some (r, s') → ExtTop s.st s'.st := by
@@ -68,7 +92,7 @@ theorem instLiftGo_decl (u : MemoPolicy) (vs : Array Handle) :
     fwd [ws_internX, liftLBW_decl,
       ws_withMemoX (fun _ _ hk => by
         repeat' split at hk
-        all_goals fwd [instLiftEnter_of (ih _ (by assumption)), ws_internX]
+        all_goals fwd [instLiftEnter_of (ih _ (by assumption)), instLiftBody_of (ih _ (by assumption)), ws_internX]
         all_goals wcloseB hk)]
   all_goals wcloseB hg
 

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 
 namespace ConLecheX86.F2.Prove.Env.LitRes

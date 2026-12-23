@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.EnvKeepRead
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind
@@ -22,15 +24,32 @@ answer is `LiveE` with no `Store.WF`. -/
 def IdxOK (st : Store) : Prop :=
   ∀ (v : Node) (h : Handle), st.index[v]? = some h → st.node? h = some v
 
-/-- The invariant the relation carries: `TopOK` and `IdxOK`. -/
-def StOK (st : Store) : Prop := TopOK st ∧ IdxOK st
+/-- **The other half of the index, and the nodes' ends**: every node is in the index at its handle, and ends below `top`. With `ExtB.below` this is what lets
+`Store.WF` go BACK from a later store to an earlier one (`wf_back`). -/
+structure FullOK (st : Store) : Prop where
+  index : ∀ (v : Node) (h : Handle), st.node? h = some v → st.index[v]? = some h
+  span : ∀ (g : Handle) (ent : Entry), st.nodes[g]? = some ent → g + ent.node.words ≤ st.top
+
+/-- The invariant the relation carries: `TopOK`, `IdxOK` and `FullOK`. -/
+def StOK (st : Store) : Prop := TopOK st ∧ IdxOK st ∧ FullOK st
+
+/-- **The store grows above its top**: `Store.Ext`, and below the old `top` every handle holds what it held, an absent entry included. -/
+structure ExtB (st st' : Store) : Prop extends Store.Ext st st' where
+  below : ∀ g : Handle, g < st.top → st'.nodes[g]? = st.nodes[g]?
+
+instance {st st' : Store} : Coe (ExtB st st') (Store.Ext st st') := ⟨ExtB.toExt⟩
+
+theorem ExtB.refl (st : Store) : ExtB st st := ⟨Store.Ext.refl st, fun _ _ => rfl⟩
+
+theorem ExtB.trans {a b c : Store} (h1 : ExtB a b) (h2 : ExtB b c) : ExtB a c :=
+  ⟨h1.toExt.trans h2.toExt, fun g hg => (h2.below g (Nat.lt_of_lt_of_le hg h1.top)).trans (h1.below g hg)⟩
 
 /-- **The step extends the store**: from a store whose nodes lie below `top` and whose index points at its
 nodes, one with the same two properties that keeps every node of the first. -/
 def ExtTop (st st' : Store) : Prop :=
-  StOK st → StOK st' ∧ Store.Ext st st'
+  StOK st → StOK st' ∧ ExtB st st'
 
-@[refl] theorem ExtTop.refl (st : Store) : ExtTop st st := fun h => ⟨h, Store.Ext.refl st⟩
+@[refl] theorem ExtTop.refl (st : Store) : ExtTop st st := fun h => ⟨h, ExtB.refl st⟩
 
 theorem ExtTop.trans {a b c : Store} (h1 : ExtTop a b) (h2 : ExtTop b c) : ExtTop a c := fun ha =>
   ⟨(h2 (h1 ha).1).1, (h1 ha).2.trans (h2 (h1 ha).1).2⟩
@@ -49,25 +68,33 @@ theorem extTop_of_eq {st st' : Store} (h : st' = st) : ExtTop st st' := h ▸ Ex
 theorem ExtTop.of_same {st st' : Store} (hn : st'.nodes = st.nodes) (hx : st'.index = st.index)
     (ht : st'.top = st.top) (hc : st'.cap = st.cap) : ExtTop st st' := fun h =>
   ⟨⟨fun g ent he => by rw [hn] at he; rw [ht]; exact h.1 g ent he,
-    fun v g hg => by rw [hx] at hg; unfold Store.node?; rw [hn]; exact h.2 v g hg⟩,
-    ⟨fun g ent he => by rw [hn]; exact he, by rw [ht]; exact Nat.le_refl _, hc⟩⟩
+    fun v g hg => by rw [hx] at hg; unfold Store.node?; rw [hn]; exact h.2.1 v g hg,
+    ⟨fun v g hg => by unfold Store.node? at hg; rw [hn] at hg; rw [hx]; exact h.2.2.index v g hg,
+      fun g ent he => by rw [hn] at he; rw [ht]; exact h.2.2.span g ent he⟩⟩,
+    ⟨⟨fun g ent he => by rw [hn]; exact he, by rw [ht]; exact Nat.le_refl _, hc⟩, fun g _ => by rw [hn]⟩⟩
 
 theorem TopOK.of_WF {st : Store} (h : st.WF) : TopOK st := fun _ _ he => h.lt_top he
 
 theorem IdxOK.of_WF {st : Store} (h : st.WF) : IdxOK st := fun v g hg => (h.index v g).1 hg
 
-theorem StOK.of_WF {st : Store} (h : st.WF) : StOK st := ⟨TopOK.of_WF h, IdxOK.of_WF h⟩
+theorem FullOK.of_WF {st : Store} (h : st.WF) : FullOK st := ⟨fun v g hg => (h.index v g).2 hg, fun g ent he => (h.span g ent he).2⟩
+
+theorem StOK.of_WF {st : Store} (h : st.WF) : StOK st := ⟨TopOK.of_WF h, IdxOK.of_WF h, FullOK.of_WF h⟩
+
+/-- **What a caller takes**: on a well-formed store, the step's `Ext`. -/
+theorem ExtTop.ext {st st' : Store} (h : ExtTop st st') (hwf : st.WF) : Store.Ext st st' :=
+  (h (StOK.of_WF hwf)).2
 
 theorem ExtTop.stOK {st st' : Store} (h : ExtTop st st') (ht : StOK st) : StOK st' := (h ht).1
 
 /-! ## The store's primitive writes -/
 
-/-- **A node added at `top`** keeps every node, leaves every node below the new `top`, and its index points
-at its nodes. -/
-theorem addNode_extTop (st : Store) (v : Node) : ExtTop st (ConLecheX86.Link.addNode st v) := by
+/-- **A node added at `top`** (one that the index does not have) keeps every node, leaves every node below the new `top`, and its index points
+at its nodes, at all of them. -/
+theorem addNode_extTop (st : Store) (v : Node) (hv : st.index[v]? = none) : ExtTop st (ConLecheX86.Link.addNode st v) := by
   intro ht
   have hwp := Node.words_pos v
-  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_⟩, ⟨fun g ent he => ?_, ?_, rfl⟩⟩
+  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨⟨fun g ent he => ?_, ?_, rfl⟩, fun g hg => ?_⟩⟩
   · rw [ConLecheX86.Link.addNode_nodes] at he
     show g < st.top + v.words
     split at he
@@ -81,7 +108,7 @@ theorem addNode_extTop (st : Store) (v : Node) : ExtTop st (ConLecheX86.Link.add
       obtain rfl := Option.some.inj hg
       subst hvw
       simp
-    · have hn := ht.2 w g hg
+    · have hn := ht.2.1 w g hg
       unfold Store.node? at hn
       cases he : st.nodes[g]? with
       | none => rw [he] at hn; cases hn
@@ -89,24 +116,40 @@ theorem addNode_extTop (st : Store) (v : Node) : ExtTop st (ConLecheX86.Link.add
         have hne : st.top ≠ g := Nat.ne_of_gt (ht.1 g ent he)
         rw [ite_eq_right hne]
         first | exact hn | (rw [he] at hn; exact hn)
+  · unfold Store.node? at hg
+    rw [ConLecheX86.Link.addNode_nodes] at hg
+    rw [ConLecheX86.Link.addNode_index]
+    split at hg
+    · rename_i hg'
+      simp only [Option.map_some, Option.some.injEq] at hg
+      rw [ite_eq_left hg, hg']
+    · have hi := ht.2.2.index w g hg
+      have hne : v ≠ w := by rintro rfl; rw [hv] at hi; cases hi
+      rw [ite_eq_right hne]; exact hi
+  · rw [ConLecheX86.Link.addNode_nodes] at he
+    show g + ent.node.words ≤ st.top + v.words
+    split at he
+    · rename_i hg; cases he; rw [← hg]; exact Nat.le_refl _
+    · exact Nat.le_trans (ht.2.2.span g ent he) (Nat.le_add_right _ _)
   · have hne : st.top ≠ g := Nat.ne_of_gt (ht.1 g ent he)
     rw [ConLecheX86.Link.addNode_nodes, ite_eq_right hne, he]
   · show st.top ≤ st.top + v.words
     exact Nat.le_add_right _ _
+  · rw [ConLecheX86.Link.addNode_nodes, ite_eq_right (Nat.ne_of_gt hg)]
 
 /-- **A successful intern extends the store**: a found node leaves it, a new one is `addNode`. -/
 theorem intern_extTop {st st' : Store} {v : Node} {h : Handle} (hi : st.intern v = some (h, st')) :
     ExtTop st st' := by
-  rcases ConLecheX86.Link.intern_cases hi with ⟨_, rfl⟩ | ⟨_, _, _, _, rfl⟩
+  rcases ConLecheX86.Link.intern_cases hi with ⟨_, rfl⟩ | ⟨hn, _, _, _, rfl⟩
   · exact ExtTop.refl _
-  · exact addNode_extTop st _
+  · exact addNode_extTop st _ hn
 
 /-- **A successful intern's handle holds the node** at the store it answers, when the index points at its
 nodes: a found node by `IdxOK`, a new one at `top`. -/
 theorem intern_node {st st' : Store} {v : Node} {h : Handle} (hok : StOK st)
     (hi : st.intern v = some (h, st')) : st'.node? h = some v := by
   rcases ConLecheX86.Link.intern_cases hi with ⟨hx, rfl⟩ | ⟨_, _, _, rfl, rfl⟩
-  · exact hok.2 v h hx
+  · exact hok.2.1 v h hx
   · unfold Store.node?
     rw [ConLecheX86.Link.addNode_nodes]
     simp
@@ -404,6 +447,7 @@ structure BodiesKeepX (B : Bodies) : Prop where
   infer : ∀ e K, KnotKeepsX K → ∀ d i, KExtKeep (B.infer e K d i)
   inferIO : ∀ e K, KnotKeepsX K → ∀ d i, KExtKeep (B.inferIO e K d i)
   defeq : ∀ e K, KnotKeepsX K → ∀ d a b, KExtKeep (B.defeq e K d a b)
+  inferW : ∀ e K, KnotKeepsX K → ∀ d i p, KExtKeep (B.inferW e K d i p)
 
 /-- Level `0` stops in every slot. -/
 theorem knotKeepsX_exhausted : KnotKeepsX KnotH.exhausted where

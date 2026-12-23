@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F10.BiInit.Step
 import ConLecheX86.Prove.Store.FixMakers
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.Store
 

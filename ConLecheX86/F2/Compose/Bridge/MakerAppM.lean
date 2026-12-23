@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 (LiveE KnotWords)
@@ -81,7 +83,7 @@ theorem binK_of_binCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (
       (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, ConLecheX86.F2.Compose.Bridge.liveE_of_internE2 hso.wf hmE⟩,
       ⟨hso', ⟨bvarOK_of_intern2 hso.wf hbv (hbvn y.a.a y.a.b) hm',
-          ConLecheX86.Prove.Store.GenOK.of_intern2_nonGen hgen hso.wf hng hm',
+          ConLecheX86.Prove.Store.GenOKx.of_intern2_nonGen hgen hso.wf hng hm',
           ConLecheX86.Prove.Store.PayloadOK2.of_intern_nonGen hpay hso hng hm' hgr⟩,
         L.env_step henv hso hext hstep, L.h_step hh hext, ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L hkept hso hext hstep⟩,
       ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,

@@ -40,6 +40,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.EnvFindXCall
 open_if_ns ConLecheX86.Compose
 

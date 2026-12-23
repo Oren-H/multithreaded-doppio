@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.ClCheckCapRetopGaps
 import ConLecheX86.Prove.F9.FlushInstW
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open X86WP (XHost)
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG RecLiveW RecHandlesW LiveW LiveN LiveE)

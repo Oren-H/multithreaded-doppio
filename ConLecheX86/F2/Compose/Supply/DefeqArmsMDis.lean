@@ -1,9 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.DefeqArmsM
-import ConLecheX86.F2.Prove.F7.BindersInner
+import ConLecheX86.F2.Prove.F7.BindersText
 import ConLecheX86.F2.Prove.F7.DefeqStuckFinal
 import ConLecheX86.F2.Prove.F7.ReduceNatTop
-import ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -17,11 +18,10 @@ namespace ConLecheX86.F2.Compose.Supply.DefeqArmsMDis
 
 open ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
-open ConLecheX86.F2.Compose (Views F7Shared DefeqArmsOut DefeqArmsOutM)
+open ConLecheX86.F2.Compose (Views F7Shared DefeqArmsAt)
 open ConLecheX86.F2.Compose.Bridge.KnotArmsM (KV)
-open ConLecheX86.F2.Prove.F7.KnotWc (Km)
 
-variable [XHost]
+variable [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX86.F2.Prove.F7.Loop.UnfoldM)
 
 theorem defeqArmsOut_of_below_fieldsM_dis
     (M : LMap)
@@ -30,14 +30,14 @@ theorem defeqArmsOut_of_below_fieldsM_dis
     {code ro : Program}
     (f_si : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat} (n : Nat),
       XInfixAt ConLecheX86.Text.F2.fn.stuck_irrel k →
-      KnotBelow (KV M L) (Km L2) (n + 1) →
-      (armC (KV M L) (Km L2) ConLecheX86.Model.M3c.stuckIrrelHF2 n).Meets 0
+      KnotBelow (KV M L) K (n + 1) →
+      (armC (KV M L) K ConLecheX86.Model.M3c.stuckIrrelHF2 n).Meets 0
         (Kraken.Labels.label! "stuck_irrel"))
     (f_ec : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat} (n : Nat),
-      XInfixAt ConLecheX86.Text.F2.fn.eta_cert k → KnotMeets (KV M L) (Km L2) n →
-      (etaCertC (KV M L) (Km L2) n).Meets 0 (Kraken.Labels.label! "eta_cert"))
+      XInfixAt ConLecheX86.Text.F2.fn.eta_cert k → KnotMeets (KV M L) K n →
+      (etaCertC (KV M L) K n).Meets 0 (Kraken.Labels.label! "eta_cert"))
     (f_lv : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv k →
+      XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k →
       ∀ m : Nat, (lvlEquivC (KV M L) m).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
     (f_ll : ∀ [ConLecheX86.Compose.HostOf code ro] {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list k →
@@ -45,23 +45,23 @@ theorem defeqArmsOut_of_below_fieldsM_dis
         (Kraken.Labels.label! "lvl_equiv_list"))
     [ConLecheX86.Compose.HostOf code ro]
     {kq kl kp kb kst ks klp ko kds ksi kec kle klv klo kdl kr ku : Nat}
-    (hkq : XInfixAt ConLecheX86.Text.Version9.fn.quick_defeq kq)
-    (hkl : XInfixAt ConLecheX86.Text.Version9.fn.lazy_delta kl)
-    (hkp : XInfixAt ConLecheX86.Text.F2.fn.defeq_proj_pair kp)
-    (hkb : XInfixAt ConLecheX86.Text.F2.fn.defeq_binders kb)
-    (hkst : XInfixAt ConLecheX86.Text.Version9.fn.lazy_delta_step kst)
-    (hks : XInfixAt ConLecheX86.Text.Version9.fn.defeq_spine ks)
+    (hkq : XInfixAt ConLecheX86.Text.Version14.fn.quick_defeq kq)
+    (hkl : XInfixAt ConLecheX86.Text.Version14.fn.lazy_delta kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version14.fn.defeq_proj_pair kp)
+    (hkb : XInfixAt ConLecheX86.Text.Version14.fn.defeq_binders kb)
+    (hkst : XInfixAt ConLecheX86.Text.Version14.fn.lazy_delta_step kst)
+    (hks : XInfixAt ConLecheX86.Text.Version14.fn.defeq_spine ks)
     (hklp : XInfixAt ConLecheX86.Text.F2.fn.lazy_delta_proj klp)
-    (hko : XInfixAt ConLecheX86.Text.Version9.fn.defeq_offset ko)
-    (hkdl : XInfixAt ConLecheX86.Text.Version9.fn.defeq_list kdl)
-    (hkds : XInfixAt ConLecheX86.Text.Version9.fn.defeq_stuck kds)
+    (hko : XInfixAt ConLecheX86.Text.Version14.fn.defeq_offset ko)
+    (hkdl : XInfixAt ConLecheX86.Text.Version14.fn.defeq_list kdl)
+    (hkds : XInfixAt ConLecheX86.Text.Version14.fn.defeq_stuck kds)
     (hksi : XInfixAt ConLecheX86.Text.F2.fn.stuck_irrel ksi)
     (hkec : XInfixAt ConLecheX86.Text.F2.fn.eta_cert kec)
     (hkle : XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list kle)
-    (hklv : XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv klv)
-    (hklo : XInfixAt ConLecheX86.Text.Version9.fn.lit_ok klo)
-    (hkr : XInfixAt ConLecheX86.Text.Version9.fn.reduce_nat kr)
-    (_hku : XInfixAt ConLecheX86.Text.Version9.fn.unfold_def ku)
+    (hklv : XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv klv)
+    (hklo : XInfixAt ConLecheX86.Text.Version14.fn.lit_ok klo)
+    (hkr : XInfixAt ConLecheX86.Text.Version14.fn.reduce_nat kr)
+    (_hku : XInfixAt ConLecheX86.Text.Version14.fn.unfold_def ku)
     (oB : (F2.Prove.F7.instRevRangeK (KV M L) Binders.calleeNeed).Meets 0
         (Kraken.Labels.label! "inst_rev_range_m") ∧
       (Binders.mkFVarC (KV M L) fuelTop).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
@@ -81,14 +81,16 @@ theorem defeqArmsOut_of_below_fieldsM_dis
     (sh : F7Shared)
     (hfd : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (n : Nat)
-    (hKB : KnotBelow (KV M L) (Km L2) (n + 1))
-    (hrp : (ConLecheX86.F2.Prove.F7.rpC (KV M L) (Km L2) n).Meets 0 (Kraken.Labels.label! "reduce_proj"))
+    (hKB : KnotBelow (KV M L) K (n + 1))
+    (hrp : (ConLecheX86.F2.Prove.F7.rpC (KV M L) K n).Meets 0 (Kraken.Labels.label! "reduce_proj"))
     (hsx : (ConLecheX86.F2.Prove.F7.strExpK (KV M L) 65536).Meets 0 (Kraken.Labels.label! "str_of_list_expand"))
-    (huwc : (ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.uwhC (KV M L) (Km L2) n 128).Meets 0
+    (hfield : (ConLecheX86.F2.Prove.F7.ProjField.fieldC (KV M L) K n).Meets 0 (Kraken.Labels.label! "proj_field"))
+    (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
+    (huwl : (ConLecheX86.F2.Prove.F7.Loop.uwlC (KV M L) K UW n 4096).Meets 0
       (Kraken.Labels.label! "unfold_whnf_c"))
-    (hrb : (ConLecheX86.F2.Prove.F7.reduceByteC (KV M L) (Km L2) n).Meets 0 (Kraken.Labels.label! "reduce_byte")) :
-    DefeqArmsOutM M L n :=
-  ConLecheX86.F2.Compose.Supply.DefeqArmsM.defeqArmsOut_of_below_fieldsM
+    (hrb : (ConLecheX86.F2.Prove.F7.reduceByteC (KV M L) K n).Meets 0 (Kraken.Labels.label! "reduce_byte")) :
+    DefeqArmsAt K UW M L n :=
+  ConLecheX86.F2.Compose.Supply.DefeqArmsM.defeqArmsOut_of_below_fieldsM K UW
     (M := M)
     (L2 := L2)
     (L := L)
@@ -143,7 +145,9 @@ theorem defeqArmsOut_of_below_fieldsM_dis
     (hKB := hKB)
     (hrp := hrp)
     (hsx := hsx)
-    (huwc := huwc)
+    (hfield := hfield)
+    (hrefl := hrefl)
+    (huwl := huwl)
     (hrb := hrb)
     (defeq_binders_meets := (fun V K => ConLecheX86.F2.Prove.F7.Binders.defeq_binders_meets V K))
     (defeq_stuck_meets_final := (fun V K => ConLecheX86.F2.Prove.F7.DefeqStuck.defeq_stuck_meets_final V K))

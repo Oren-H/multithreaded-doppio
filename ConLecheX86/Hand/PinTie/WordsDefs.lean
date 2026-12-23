@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Hand.PinTie.Defs
 import ConLecheX86.Hand.PinTie.DataDumps
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 /-- The little-endian bytes of the 64-bit words `c`. -/

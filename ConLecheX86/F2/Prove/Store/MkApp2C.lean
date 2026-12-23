@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.Acc2
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -24,6 +26,9 @@ abbrev Args.slotAt (x : Args) (d : Nat) : Nat := x.img.tapp.walk (x.img.tapp.hom
 def NotApp (us : List (BitVec 32)) (h f a : Nat) : Prop :=
   ¬ (us.getD (h + 1) 0 = BitVec.ofNat 32 f ∧ us.getD (h + 2) 0 = BitVec.ofNat 32 a)
 
+/-- The node right behind the younger child, if there is one, is not `app f a`: what the tests before the hash table leave. -/
+def NotBehind (x : Args) : Prop := x.st.node? (max x.f x.a + 3) ≠ some (.e (.app x.f x.a))
+
 variable [XHost]
 
 def mkAppC2 : Contract Args where
@@ -37,6 +42,34 @@ def mkAppC2 : Contract Args where
     s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img
 
+/-- `st_mk_app` takes at most one slot's room of T_APP. -/
+def AppStep (a b : StoreImg2) : Prop := b.tapp.limit = a.tapp.limit ∧ b.tapp.count ≤ a.tapp.count + 1
+
+omit [XHost] in
+theorem AppStep.refl (a : StoreImg2) : AppStep a a := ⟨rfl, Nat.le_succ _⟩
+
+/-- `mkAppC2` with one fact more in its post: T_APP's limit as before, its count at most one more. -/
+def mkAppRC : Contract Args where
+  pre := mkAppC2.pre
+  args := mkAppC2.args
+  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2,
+    ⌜x.st.mkApp2 x.f x.a = some (s.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ Grow2 x.img img' ∧ AppStep x.img img'⌝ ∗
+      StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img'
+  ends := mkAppC2.ends
+  acc := mkAppC2.acc
+
+/-- An outcome of the stronger contract is one of the weaker. -/
+theorem mkAppRC_outcome {d : Nat} {x : Args} {R : SepProp} {ra : Int64} {t : MachineData} {st : MachineState}
+    (hst : mkAppRC.Outcome d x R ra t st) : mkAppC2.Outcome d x R ra t st := by
+  rcases hst with ⟨hr, ⟨h1, h2, h3, hm⟩, h4, h5⟩ | hst
+  · refine Or.inl ⟨hr, ⟨h1, h2, h3, ?_⟩, h4, h5⟩
+    refine Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h)
+      (fun _ h => SepProp.Satisfies.mono (SepProp.sepConj_mono_left ?_) h) h) hm
+    refine SepProp.sepExists_elim fun st' => SepProp.sepExists_elim fun img' => SepProp.pure_elim fun hp => ?_
+    exact Entails.sepExists_right st' (Entails.sepExists_right img'
+      (SepProp.pure_intro ⟨hp.1, hp.2.1, hp.2.2.1⟩))
+  · exact Or.inr hst
+
 /-- The ghost values of a call of `st_mk_app_swk`: those of `st_mk_app` and the probe count `d` at the entry. -/
 structure SwkArgs extends Args where
   d : Nat
@@ -49,7 +82,8 @@ def SwkRegs (x : SwkArgs) (t : MachineData) : Prop :=
     t.regs.rdx.toBitVec.toNat = x.slotAt x.d ∧ x.d < x.img.tapp.n ∧
     t.regs.rax.toBitVec.toNat = x.img.tapp.slot (x.slotAt x.d) ∧
     (x.img.tapp.slot (x.slotAt x.d) ≠ 0 → NotApp x.img.us (x.img.tapp.slot (x.slotAt x.d)) x.f x.a) ∧
-    ∀ e, e < x.d → x.img.tapp.slot (x.slotAt e) ≠ 0 ∧ NotApp x.img.us (x.img.tapp.slot (x.slotAt e)) x.f x.a
+    (∀ e, e < x.d → x.img.tapp.slot (x.slotAt e) ≠ 0 ∧ NotApp x.img.us (x.img.tapp.slot (x.slotAt e)) x.f x.a) ∧
+    NotBehind x.toArgs
 
 /-- The contract of `st_mk_app_swk`: pre the probe invariant at the entry (`SwkRegs`); memory, post, ends and
 access facts are `mkAppC2`'s for `app f a`. -/
@@ -59,5 +93,20 @@ def mkAppSwkC2 : Contract SwkArgs where
   post x t s := mkAppC2.post x.toArgs t s
   ends x t a s := mkAppC2.ends x.toArgs t a s
   acc x t := mkAppC2.acc x.toArgs t
+
+/-- What holds of the registers at the entry of `st_mk_app_new`: the key in `r9`, and the arena ends right behind the younger
+child, so that the new node stands there. -/
+def NewRegs (x : Args) (t : MachineData) : Prop :=
+  StoreImgOK2 x.st x.img ∧ (x.st.decodeE x.f).isSome ∧ (x.st.decodeE x.a).isSome ∧ t.regs.r9.toBitVec = x.k ∧
+    max x.f x.a + 3 = x.img.top
+
+/-- The contract of `st_mk_app_new` (an application right behind its younger child, not entered in the table): memory, post, ends
+and access facts are `mkAppC2`'s for `app f a`. -/
+def mkAppNewC2 : Contract Args where
+  pre x t := mkAppC2.pre x t
+  args x t := NewRegs x t
+  post x t s := mkAppC2.post x t s
+  ends x t a s := mkAppC2.ends x t a s
+  acc x t := mkAppC2.acc x t
 
 end ConLecheX86.F2.Prove.Store.MkApp

@@ -9,6 +9,8 @@ import X86WP.Heap.Store
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 set_option linter.unusedSimpArgs false
 
 open Kraken.X64.Parser

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Roots.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Link.Kept
 
 namespace ConLecheX86.F2.Prove.View

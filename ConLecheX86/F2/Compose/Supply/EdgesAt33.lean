@@ -89,6 +89,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -248,9 +250,6 @@ theorem stripLamsIC_of_stripLamsC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
   ·
     intro _ _ he; exact he
 
-/-- **The edge `ib_class_rule_check` → `ib_strip_lams`**: the callee's own theorem at the tier's context, through
-B115. The callee's placement is the plain infix premise; `ib_strip_lams` is an entry of the one strip file, whose
-placement is `fn.ib_strip_pis`'s (as `G0.Strip.ib_strip_lams_meets` takes it). -/
 theorem stripLamsIC_meets {T : ConLecheX86.F2.Prove.F11.TierI} {k : Nat} (nd : Nat)
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_strip_pis k) :
     (ConLecheX86.F2.Prove.F11.G4.stripLamsIC T nd).Meets 0 (Kraken.Labels.label! "ib_strip_lams") :=

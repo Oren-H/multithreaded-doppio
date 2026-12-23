@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F11.ExtKeep.PropPW
 import ConLecheX86.F2.Prove.F11.ExtKeep.Levels
 import ConLecheX86.M1.LinkRestrict
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 
 namespace ConLecheX86.Hand.Kept.PwRun
@@ -1455,7 +1457,7 @@ theorem substAll_rd : ∀ (subs : List (List H × List H)) (u : H) (σ σ₁ : R
     have r₁ := substLW_rd ks us u σ.store a s₁.store hok hw
     obtain ⟨ok₁, x₁⟩ := ConLecheX86.F2.Prove.F11.ExtKeep.Levels.substLW_ext hw hok
     obtain ⟨r₂, ok₂, x₂⟩ := ih a s₁ σ₁ r ok₁ h2
-    exact ⟨RD.trans x₁ r₁ r₂, ok₂, x₁.trans x₂⟩
+    exact ⟨RD.trans x₁ r₁ r₂, ok₂, x₁.toExt.trans x₂⟩
 
 theorem decLH_same {u : H} {σ σ₁ : RState} {l : Level} (hr : M3c.decLH u σ = .ok (l, σ₁)) : σ₁ = σ :=
   (decLH_ok hr).2

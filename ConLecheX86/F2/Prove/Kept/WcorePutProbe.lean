@@ -2,7 +2,9 @@ import ConLecheX86.F2.Prove.Kept.SidePut
 import ConLecheX86.F2.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.XPutFind
 import ConLecheX86Text.F2
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -101,7 +103,7 @@ kr_wcore_put__eager:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.kr_wcore_put := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.kr_wcore_put := by rfl
 
 /-! ## The slot after the four-byte stores -/
 

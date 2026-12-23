@@ -4,6 +4,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.M1.LinkInternAux
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

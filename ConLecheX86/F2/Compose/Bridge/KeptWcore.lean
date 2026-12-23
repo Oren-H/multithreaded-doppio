@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.View.RBits
 import ConLecheX86.F2.Compose.Bridge.KeptPut
 import ConLecheX86.F2.Compose.Bridge.KeptPutFacts
@@ -68,6 +68,8 @@ import ConLecheX86.F2.Prove.Env.FactsOk
 import ConLecheX86.F2.Prove.Walk.GoCode
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7

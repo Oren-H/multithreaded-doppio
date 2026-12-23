@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.UnfoldDefC
 import ConLecheX86.M3b.Runs
 
+open Kraken.X64
+
 open ConLeche
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link
 

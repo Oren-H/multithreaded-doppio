@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -52,7 +54,7 @@ def codeL : Program := c0 ++ c1 ++ c2 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
 
 set_option maxRecDepth 1000000 in
 /-- The code is the text's `lvl_zeroness`. -/
-theorem codeL_eq_text : codeL = ConLecheX86.Text.Version9.fn.lvl_zeroness := by rfl
+theorem codeL_eq_text : codeL = ConLecheX86.Text.Version14.fn.lvl_zeroness := by rfl
 
 /-- The tag of a level's node. -/
 def ltag : Level → Nat
@@ -346,8 +348,6 @@ theorem r_full {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (x : Args) (R : SepPr
   · have := (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).isLt
     omega
 
-/-! ## The loop: the earlier proof, over the new code -/
-
 set_option maxHeartbeats 4000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt codeL k) (n : Nat)
     (hrec : (zBelow n).Meets 0 (Kraken.Labels.label! "lvl_zeroness")) (x : Args) (R : SepProp) (ra : Int64)
@@ -548,7 +548,7 @@ units `us` are in memory at `r15` (`ArenaOK2`) and every handle `u` in `edi` tha
 stack area `[lo, rsp)` handed over and `lo + 32 ≤ lim`, the call returns with the System V registers kept and
 `rax = zclass l`, the arena, the limit word and the stack area as they were (any contents in the area); or it ends at
 `cl_exhausted` (`GiveUpAt`). -/
-theorem lvl_zeroness_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_zeroness k) :
+theorem lvl_zeroness_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_zeroness k) :
     zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness") :=
   zC_meets_code (codeL_eq_text ▸ hk)
 

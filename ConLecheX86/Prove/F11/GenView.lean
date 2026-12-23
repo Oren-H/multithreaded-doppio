@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.F11.G4T.MinorSlotSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.G4T.MinorSlot (RdRO RdFits)

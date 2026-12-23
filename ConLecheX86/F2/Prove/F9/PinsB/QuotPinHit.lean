@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F9.PinsB.QuotPinHit
 import ConLecheX86.F2.Prove.F9.PinsB.QuotPin
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

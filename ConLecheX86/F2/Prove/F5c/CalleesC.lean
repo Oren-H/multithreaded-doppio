@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MkApp2C
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F7 (cStackSlack)
@@ -17,6 +19,7 @@ variable [XHost]
 structure Callees (V : Tables2) (dm : Nat) : Prop where
   app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")
   swk : ConLecheX86.F2.Prove.Store.MkApp.mkAppSwkC2.Meets 0 (Kraken.Labels.label! "st_mk_app_swk")
+  new : ConLecheX86.F2.Prove.Store.MkApp.mkAppNewC2.Meets 0 (Kraken.Labels.label! "st_mk_app_new")
   lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam")
   pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi")
   keep : TablesKeep2 V

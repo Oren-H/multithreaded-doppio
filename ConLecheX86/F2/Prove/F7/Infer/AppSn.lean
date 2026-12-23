@@ -21,6 +21,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -35,13 +37,13 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 section
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
 
 set_option maxHeartbeats 1000000 in
 theorem r_sn {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE)
     (g : G W) (ta : Handle) :
-    (cuts W K probeT n y R ra t v).Region ((bodyC W K n).Outcome 0 y R ra t) (.sn g ta) := by
+    (cuts L W K probeT n y R ra t v).Region ((bodyC L W K n).Outcome 0 y R ra t) (.sn g ta) := by
   xenter hk
   obtain ⟨⟨hbp, hsp, hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
     hnd16, hnd, hlim, hwi, hik, hlty, hlargs, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hf, hi', dom, body, hv, hM⟩ := hpre
@@ -84,7 +86,7 @@ theorem r_sn {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
     xcut (.st g)
     case pre =>
       refine ⟨⟨hL _ rfl rfl (by first | rfl | exact hdf) rfl rfl rfl rfl hrbx, hf, ?_⟩, ?_⟩
-      · show _ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d
+      · show _ = spW L W K n y
           (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat
           (pend W g (s.regs.r13.toBitVec + 1#64).toNat) (g.args.drop (s.regs.r13.toBitVec + 1#64).toNat) g.σ
         rw [hrbx, hr13]; exact hM
@@ -109,7 +111,7 @@ theorem r_sn {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
       rw [hr13]; exact hik'
     · show _ = instListRevHF2 (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat
         (pend W g (s.regs.r13.toBitVec + 1#64).toNat) 0 g.σ
-      rw [hrbx, hr13, hM, hik', List.drop_length, spineD_nil]
+      rw [hrbx, hr13, hM, hik', List.drop_length, spW_nil]
   case mem =>
     simp only [LoopMem, KCells_eq, free24]
     rw [← h15', ← h14']

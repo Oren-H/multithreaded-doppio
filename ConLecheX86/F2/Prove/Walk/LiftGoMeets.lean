@@ -5,10 +5,13 @@ import ConLecheX86.F2.Prove.Walk.LiftGoRApp
 import ConLecheX86.F2.Prove.Walk.LiftGoRBin
 import ConLecheX86.F2.Prove.Walk.LiftGoRLet
 import ConLecheX86.F2.Prove.Walk.LiftGoROut
+import ConLecheX86.F2.Prove.Walk.LiftGoE
 import ConLecheX86.F2.Prove.Walk.LiftLoose
 import ConLecheX86.F2.Prove.Store.MakerC
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.Walk.LiftGoMeets
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -40,10 +43,12 @@ theorem liftGo_meets_at {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : 
       | .appA f a f' st1 ls => r_appA hk V mk dd hc x R ra t f a f' st1 ls
       | .bin ty b => r_bin hk V mk dd hc x R ra t ty b hE
       | .binT ty b ls => r_binT hk V mk dd hc x R ra t ty b ls
+      | .binE ty b ty' ls => r_binE hk V mk dd hc x R ra t ty b ty' ls
       | .binB ty b ty' st1 ls => r_binB hk V mk dd hc x R ra t ty b ty' st1 ls
       | .lett ty v b => r_lett hk V mk dd hc x R ra t ty v b hE
       | .letT ty v b ls => r_letT hk V mk dd hc x R ra t ty v b ls
       | .letV ty v b ty' st1 ls => r_letV hk V mk dd hc x R ra t ty v b ty' st1 ls
+      | .lettE ty v b ty' v' st1 ls => r_lettE hk V mk dd hc x R ra t ty v b ty' v' st1 ls
       | .letB ty v b ty' v' st1 st2 ls => r_letB hk V mk dd hc x R ra t ty v b ty' v' st1 st2 ls
       | .proj => r_proj hk V mk dd hc x R ra t hE
       | .out r ls => r_out hk V mk dd x R ra t r ls) .entry rfl
@@ -65,6 +70,7 @@ theorem liftGo_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk : Nat)
   induction dd using Nat.strongRecOn with
   | _ dd ih =>
     exact liftGo_meets_at hk V mk dd ⟨keep, decl, fun h48 => ih (dd - 48) (by omega),
+      fun _ => LiftGoE.liftGoE_meets hk (dd - 48),
       meets_of_zero app mk, meets_of_zero lam mk, meets_of_zero pi mk, bvar, lett, proj⟩
 
 theorem liftLoose_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)

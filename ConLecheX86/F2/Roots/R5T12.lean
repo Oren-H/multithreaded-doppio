@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.ModelT12
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Prove.Store

@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.KCall
 import X86WP.Mech.CallRoom
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -14,10 +16,10 @@ namespace ConLecheX86.Hand.Prove.F7.WhnfUaCall
 
 /-- A `none` answer of `uaH`: the unfolding said `none`. -/
 theorem uaH_none {k : KnotH} {fe : EnvV} {d : Nat} {i : Handle} {σ σ' : RState}
-    (h : uaH k fe d i σ = .ok (none, σ')) : M3c.unfoldDefinitionHF2 fe i σ = .ok (none, σ') := by
+    (h : uaH k fe d i σ = .ok (none, σ')) : M3c.unfoldFusedHF2 fe i σ = .ok (none, σ') := by
   unfold uaH at h
   simp only [bind, StateT.bind, Except.bind] at h
-  rcases hu : M3c.unfoldDefinitionHF2 fe i σ with _ | ⟨_ | A, σu⟩ <;> rw [hu] at h
+  rcases hu : M3c.unfoldFusedHF2 fe i σ with _ | ⟨_ | A, σu⟩ <;> rw [hu] at h
   · cases h
   · simp only [Pure.pure, StateT.pure, Except.pure, Except.ok.injEq, Prod.mk.injEq] at h
     rw [h.2]
@@ -27,10 +29,10 @@ theorem uaH_none {k : KnotH} {fe : EnvV} {d : Nat} {i : Handle} {σ σ' : RState
 /-- A `some` answer of `uaH`: the unfolding said `some A`, and `whnfCore` of `A` answered. -/
 theorem uaH_some {k : KnotH} {fe : EnvV} {d : Nat} {i r : Handle} {σ σ' : RState}
     (h : uaH k fe d i σ = .ok (some r, σ')) :
-    ∃ A σu, M3c.unfoldDefinitionHF2 fe i σ = .ok (some A, σu) ∧ k.whnfCore false d A σu = .ok (r, σ') := by
+    ∃ A σu, M3c.unfoldFusedHF2 fe i σ = .ok (some A, σu) ∧ k.whnfCore false d A σu = .ok (r, σ') := by
   unfold uaH at h
   simp only [bind, StateT.bind, Except.bind] at h
-  rcases hu : M3c.unfoldDefinitionHF2 fe i σ with _ | ⟨_ | A, σu⟩ <;> rw [hu] at h
+  rcases hu : M3c.unfoldFusedHF2 fe i σ with _ | ⟨_ | A, σu⟩ <;> rw [hu] at h
   · cases h
   · simp [Pure.pure, StateT.pure, Except.pure] at h
   · rcases hw : k.whnfCore false d A σu with _ | ⟨r', σr⟩

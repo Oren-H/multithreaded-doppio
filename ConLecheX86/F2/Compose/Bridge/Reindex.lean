@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Prove.F5.HasLooseBVarK
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store

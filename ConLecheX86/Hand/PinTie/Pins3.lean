@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Own.PinText
 import ConLecheX86.Hand.PinTie.Words
 import ConLecheX86.Hand.PinTie.Final
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 /-- **The text's pin bytes are the five dumps, each after its length.** -/

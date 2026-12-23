@@ -12,6 +12,8 @@ import ConLecheX86.Prove.Kept.LocTie
 import ConLecheX86.Prove.Kept.PutOK
 import ConLecheX86.M3k.Fresh
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F7.Infer.Entry

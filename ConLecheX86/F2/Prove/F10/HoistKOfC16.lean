@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistKRRAC16
 import ConLecheX86.F2.Prove.F10.HoistKRRAcC16
 import ConLecheX86.F2.Prove.F10.HoistKRR1C16
@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.F10.HoistKRR3C16
 import ConLecheX86.F2.Prove.F10.HoistKRR3qC16
 import ConLecheX86.F2.Prove.F10.HoistKEndC16
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

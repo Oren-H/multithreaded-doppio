@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.GClosedKF
 import ConLecheX86.F2.Compose.Supply.HpsAtG
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLecheX86.Compose (HostOf)
@@ -14,11 +16,11 @@ namespace ConLecheX86.F2.Compose.Supply.GClosedKH
 
 /-- **`g` with the bridges, the knot entries, `frm_at` and `hps_at` paid.** -/
 theorem g_closedKH [XHost]
-    [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
-    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (ind_at : ∀ [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata] (P : MapAt) (n : Nat),
+    (ind_at : ∀ [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (P : MapAt) (n : Nat),
       FRmAt P n → HPsAt P n → HTlAt P n →
       (ConLecheX86.Prove.F9.Decl.kindC (armsAt P n).toIface (some 6)).Meets 0
         (Kraken.Labels.label! "ib_check_ind_decl"))

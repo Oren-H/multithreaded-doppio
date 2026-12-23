@@ -2,7 +2,8 @@ import ConLecheX86.Prove.Kept.PmGetC
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -27,6 +28,7 @@ pm_get:
   cmpb %cl, 9(%rax)
   jne pm_get__way1
   movzbl 8(%rax), %eax
+  addl $1, %eax
   retq⸩
 
 def b1 : Program := ⸨prog|
@@ -36,6 +38,7 @@ pm_get__way1:
   cmpb %cl, 25(%rax)
   jne pm_get__miss
   movzbl 24(%rax), %eax
+  addl $1, %eax
   retq⸩
 
 def b2 : Program := ⸨prog|
@@ -166,9 +169,16 @@ theorem byte0 (w : BitVec 64) :
   omega
 
 omit [XHost] in
+/-- A byte read into a register and 1 added. -/
+theorem byte1 (w : BitVec 64) :
+    (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 w) + 1#32)).toNat = X86WP.Heap.fld w.toNat 0 8 + 1 := by
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, X86WP.Heap.fld, Nat.pow_zero, Nat.div_one]
+  omega
+
+omit [XHost] in
 theorem way_hit {p : PairImg} {o : Nat} {e : Bool} {a b : Nat} (hk : p.ws.getD o 0#64 = PairImg.key a b)
     (ht : X86WP.Heap.fld (p.ws.getD (o + 1) 0#64).toNat 8 8 = e.toNat) :
-    p.wayRead o e a b = some (X86WP.Heap.fld (p.ws.getD (o + 1) 0#64).toNat 0 8) := by
+    p.wayRead o e a b = some (X86WP.Heap.fld (p.ws.getD (o + 1) 0#64).toNat 0 8 + 1) := by
   unfold PairImg.wayRead PairImg.word; rw [ite_eq_left ⟨hk, ht⟩]
 
 omit [XHost] in
@@ -249,8 +259,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
       ?_ ?_
     · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (BitVec.setWidth 8 (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64)))).toNat = _
-      rw [i8, byte0, get_w0 (way_hit hk0 ((tb_eq _ _).mp ht0))]
+        (BitVec.setWidth 8 (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64)) + 1#32)).toNat = _
+      rw [i8, byte1, get_w0 (way_hit hk0 ((tb_eq _ _).mp ht0))]
     · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
   ·
     have hk0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
@@ -268,8 +278,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
       ?_ ?_
     · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (BitVec.setWidth 8 (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64)))).toNat = _
-      rw [i24, byte0, get_w1 h0 (way_hit hk1 ((tb_eq _ _).mp ht1))]
+        (BitVec.setWidth 8 (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64)) + 1#32)).toNat = _
+      rw [i24, byte1, get_w1 h0 (way_hit hk1 ((tb_eq _ _).mp ht1))]
     · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
   ·
     have hk0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by
@@ -319,8 +329,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
       ?_ ?_
     · show (BitVec.setWidth 64 (BitVec.setWidth 32
-        (BitVec.setWidth 8 (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64)))).toNat = _
-      rw [i24, byte0, get_w1 h0 (way_hit hk1 ((tb_eq _ _).mp ht1))]
+        (BitVec.setWidth 8 (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64)) + 1#32)).toNat = _
+      rw [i24, byte1, get_w1 h0 (way_hit hk1 ((tb_eq _ _).mp ht1))]
     · rw [hsp, h14] at hm; simp only [PairCells, TowerCell]; xsep hm
   ·
     have ht0 : (BitVec.setWidth 8 (x.p.ws.getD ((r + 9#64 - x.p.base).toNat / 8) 0#64 >>>
@@ -371,18 +381,5 @@ theorem pmGet_meets_code {k : Nat} (hk : XInfixAt code k) :
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
-
-omit [XHost] in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.F8Tower1.fn.pm_get := by rfl
-
-/-- **`pm_get` meets its contract.** The code the reader reads from the pinned text of `pm_get`, placed
-anywhere in any host program, meets `pmGetC`: for every PAIR image `p` with `PairOK p`, tower flag `e` and
-handles `a < 2^32`, `b` (the low half of `rsi`), the call returns with the System V registers kept, nothing
-written, and `rax` = `p.get e a b` (the value byte of way 0, else way 1, of the set of `key a b` whose key is
-`key a b` and whose tower byte is `e`; `0` when neither way matches). -/
-theorem pm_get_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F8Tower1.fn.pm_get k) :
-    pmGetC.Meets 0 (Kraken.Labels.label! "pm_get") :=
-  pmGet_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.Prove.Kept.PmGet

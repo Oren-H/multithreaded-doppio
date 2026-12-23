@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinSlices
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.F2.Model.Layout
@@ -279,10 +281,24 @@ theorem im_masks {m : Nat} (h1 : 3 ≤ m) (h2 : m < 60) :
   rw [e] at hQ
   exact ⟨im_sub_eq (by omega) (by omega), im_sub_eq (by omega) (by omega)⟩
 
+omit [XHost] in
+/-- The first table's number of places less 1 from the second's (`leaq 1(%rax,%rax)`). -/
+theorem im_idx {m : Nat} (h1 : 3 ≤ m) (h2 : m < 60) :
+    nb (2 ^ m * 8 - 64) >>> 6 + nb (2 ^ m * 8 - 64) >>> 6 + 1#64 = nb (2 ^ m * 8 - 32) >>> 5 := by
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 3 := ⟨m - 3, by omega⟩
+  have hP : 2 ^ (j + 3) < 2 ^ 60 := Nat.pow_lt_pow_right (by decide) h2
+  have e : 2 ^ (j + 3) = 2 ^ j * 8 := Nat.pow_add 2 j 3
+  have h0 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
+  rw [e] at hP ⊢
+  apply BitVec.eq_of_toNat_eq
+  simp only [nb, BitVec.toNat_add, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow, Nat.reducePow]
+  simp only [Nat.reducePow] at hP
+  omega
+
 set_option maxHeartbeats 4000000 in
 /-- The INST block of the full path (`cSJ`): RULET's, LEQV's and INST's mask and shift at the side tables' log,
 the clamp of INST's log to `IM_LOG16` (a forward branch to `entry_layout__im0`; `hgo` continues there), the two
-tables' masks, the three bases, the second table's base and the level memo's base. Its thirteen words end at INST's
+tables' masks, the three bases, the second table's base and the level memo's base. Its fifteen words end at INST's
 clamped log. -/
 theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} (x : Args)
     (F : SepProp) {s : MachineData}
@@ -290,8 +306,8 @@ theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       ExitS E (Kraken.Labels.label! "entry_layout__im0") s' M')
     (hS : WrOK s.regs.r14.toBitVec 4096) (h10 : s.regs.r10.toBitVec = x.W)
     (h11 : s.regs.r11.toBitVec = nb (xOf x.inl))
-    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 57 13 x.W x.inl) ∗ F).Satisfies) :
-    wpS (cSJ ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 57 13 x.old) ∗ F).Satisfies := by
+    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 57 15 x.W x.inl) ∗ F).Satisfies) :
+    wpS (cSJ ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 57 15 x.old) ∗ F).Satisfies := by
   simp only [cSJ, cS, cJ, cH, cZ0, List.cons_append, List.nil_append]
   rw [olF_cS]; simp only [cellsAt]
   have hr : C_SIDE_MINLOG ≤ lgSideM full.toLMap x.inl ∧ lgSideM full.toLMap x.inl ≤ C_SIDE_MAXLOG := logOf_range (xOf x.inl / 2 ^ C_SIDE_DIVLOG) C_SIDE_MINLOG C_SIDE_MAXLOG (by decide) (by decide)
@@ -314,11 +330,11 @@ theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     rw [show logOf (xOf x.inl / 2 ^ C_SIDE_DIVLOG) C_SIDE_MINLOG C_SIDE_MAXLOG = lgSideM full.toLMap x.inl from rfl] at hm hle
     have h21 := ult21_ge (by omega) hle
     rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), sh_eq (by omega) (by decide)] at hm
-    rw [im_half_eq (by omega), (im_masks hL3 (by omega)).1, (im_masks hL3 (by omega)).2] at hm
+    rw [im_half_eq (by omega), (im_masks hL3 (by omega)).1, (im_masks hL3 (by omega)).2, im_idx hL3 (by omega)] at hm
     rw [slF_cS, ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_of_le h21]; el_post
     xsep hm
   ·
-    rename_i hgt _ _ _ _ _ _ _ _
+    rename_i hgt _ _ _ _ _ _ _ _ _ _
     refine wpS_conseq (fun m hm => ?_) (h _ el_keeps)
     subst_vars
     rw [h10, h11] at hm
@@ -332,6 +348,7 @@ theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), sh_eq (by omega) (by decide)] at hm
     rw [slF_cS, ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_of_gt h21]
     simp only [ConLecheX86.Hand.Prove.F0.MemoLayout.IM_LOG16]
+    rw [show nb (2 ^ 21 * 8 - 64) >>> 6 = 262143#64 by decide, show nb (2 ^ 21 * 8 - 32) >>> 5 = 524287#64 by decide]
     el_post
     simp only [BitVec.add_assoc]
     simp only [nb, BitVec.reduceAdd]
@@ -343,8 +360,8 @@ theorem run_cZ1 {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
     (F : SepProp) {s : MachineData}
     (hS : WrOK s.regs.r14.toBitVec 4096) (h10 : s.regs.r10.toBitVec = x.W)
     (h11 : s.regs.r11.toBitVec = nb (xOf x.inl))
-    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 70 13 x.W x.inl) ∗ F).Satisfies) :
-    wpS (cZ1 ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 70 13 x.old) ∗ F).Satisfies := by
+    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 72 13 x.W x.inl) ∗ F).Satisfies) :
+    wpS (cZ1 ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 72 13 x.old) ∗ F).Satisfies := by
   simp only [cZ1, List.cons_append, List.nil_append]
   rw [olF_cZ1]; simp only [cellsAt]
   xstep
@@ -360,8 +377,8 @@ theorem run_cZ2 {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
     (F : SepProp) {s : MachineData}
     (hS : WrOK s.regs.r14.toBitVec 4096) (h10 : s.regs.r10.toBitVec = x.W)
     (h11 : s.regs.r11.toBitVec = nb (xOf x.inl))
-    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 83 15 x.W x.inl) ∗ F).Satisfies) :
-    wpS (cZ2 ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 83 15 x.old) ∗ F).Satisfies := by
+    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 85 15 x.W x.inl) ∗ F).Satisfies) :
+    wpS (cZ2 ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 85 15 x.old) ∗ F).Satisfies := by
   simp only [cZ2, List.cons_append, List.nil_append]
   rw [olF_cZ2]; simp only [cellsAt]
   xstep
@@ -377,8 +394,8 @@ theorem run_cZ3 {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
     (F : SepProp) {s : MachineData}
     (hS : WrOK s.regs.r14.toBitVec 4096) (h10 : s.regs.r10.toBitVec = x.W)
     (h11 : s.regs.r11.toBitVec = nb (xOf x.inl))
-    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 98 20 x.W x.inl) ∗ F).Satisfies) :
-    wpS (cZ3 ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 98 20 x.old) ∗ F).Satisfies := by
+    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 100 20 x.W x.inl) ∗ F).Satisfies) :
+    wpS (cZ3 ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 100 20 x.old) ∗ F).Satisfies := by
   simp only [cZ3, List.cons_append, List.nil_append]
   rw [olF_cZ3]; simp only [cellsAt]
   xstep
@@ -421,9 +438,9 @@ theorem run_cN {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     (hS : WrOK s.regs.r14.toBitVec 4096) (h10 : s.regs.r10.toBitVec = x.W)
     (h11 : s.regs.r11.toBitVec = nb (xOf x.inl))
     (hB : WrOK (at' x.W W_ARENA + BitVec.ofNat 64 OFF_B1) 4)
-    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 118 7 x.W x.inl) ∗
+    (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slF 120 7 x.W x.inl) ∗
       (u32At (at' x.W W_ARENA) OFF_B1 0#32 ∗ F)).Satisfies) :
-    wpS (cN ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 118 7 x.old) ∗
+    wpS (cN ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olF 120 7 x.old) ∗
       (u32At (at' x.W W_ARENA) OFF_B1 g ∗ F)).Satisfies := by
   simp only [cN, List.cons_append, List.nil_append]
   rw [olF_cN]; simp only [cellsAt]

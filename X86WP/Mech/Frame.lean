@@ -4,6 +4,8 @@ public import X86WP.Mech.Contract
 import all X86WP.Heap.Basic
 import all Kraken.Separation
 
+open Kraken.X64
+
 @[expose] public section
 
 open Std Std.ExtHashMap

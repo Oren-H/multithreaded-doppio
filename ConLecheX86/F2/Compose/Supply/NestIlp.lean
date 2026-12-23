@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.NestN.Forms
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.Leaf.FamKeyModel2
@@ -11,6 +11,8 @@ import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

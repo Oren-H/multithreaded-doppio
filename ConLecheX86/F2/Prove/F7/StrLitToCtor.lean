@@ -20,6 +20,8 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open Kraken.X64.Parser
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -458,16 +460,12 @@ theorem slc_intern2_old {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF)
   · exact (ConLecheX86.Link.addNode2_ext hwf v).node? hw
 
 theorem slc_genOK_intern2 {st st' : Store} {t : GenImg} {v : Node} {h : Handle}
-    (hg : GenOK st t) (hwf : st.WF) (hv : inGen v = false) (hi : st.intern2 v = some (h, st')) :
-    GenOK st' t := by
-  refine ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, ?_, ?_, hg.lg_ge3, hg.al8, hg.nowrap⟩
-  · intro i hi' hs
-    obtain ⟨w, hw, hin, hsw⟩ := hg.sound i hi' hs
-    exact ⟨w, slc_intern2_old hwf hi hw, hin, hsw⟩
-  · intro g w hw hin
-    rcases slc_intern2_live hi hw with ⟨-, rfl⟩ | hw0
-    · rw [hv] at hin; cases hin
-    · exact hg.complete g w hw0 hin
+    (hg : GenOKx st t) (hwf : st.WF) (hv : inGen v = false) (hi : st.intern2 v = some (h, st')) :
+    GenOKx st' t := by
+  refine hg.add_other (fun g w hw => slc_intern2_old hwf hi hw) (fun g w hw => ?_)
+  rcases slc_intern2_live hi hw with ⟨-, rfl⟩ | hw0
+  · exact Or.inr (Or.inl hv)
+  · exact Or.inl hw0
 
 theorem slc_units_of_inGen {w : Node} (hin : inGen w = true) : w.units = 2 * w.words := by
   have hs : w.small = false := by

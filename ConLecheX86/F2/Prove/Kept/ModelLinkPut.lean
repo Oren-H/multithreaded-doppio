@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.ModelLink
 import ConLecheX86.F2.Prove.Kept.SideViewPut
 import ConLecheX86.F2.Prove.Kept.TypePutCJ
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept.Fresh (freshStore)
 open ConLecheX86.F2.Prove.Kept.Fresh (FreshWords FreshW)

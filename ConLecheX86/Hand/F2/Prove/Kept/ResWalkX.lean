@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open ConLecheX86.Prove.Exit (GiveUpAt)
 

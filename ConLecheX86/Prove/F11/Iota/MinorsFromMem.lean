@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Iota.MinorsFromModel
 import ConLecheX86.Prove.F11.G4.P2Lemmas
 import ConLecheX86.Prove.F10.PrepWords
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Prove.F11.Iota.MinorsFrom

@@ -5,6 +5,8 @@ import ConLecheX86.Compose.OuterF11
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Compose.Values.ArmsGeoR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F9.Arms (ArmsIR)

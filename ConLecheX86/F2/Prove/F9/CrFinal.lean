@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.CrSpec
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Mech
 open X86WP (XHost)
 

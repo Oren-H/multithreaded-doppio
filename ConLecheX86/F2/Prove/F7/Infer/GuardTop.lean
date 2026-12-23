@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Infer.GuardEntry
 import ConLecheX86.F2.Prove.F7.Infer.GuardGrows
 import ConLecheX86.F2.Prove.F7.Infer.GuardHalf
 import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Prove.F7.Infer.Text
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -44,7 +46,7 @@ theorem infer_guard_meets [XHost] {k : Nat} (hk : XInfixAt InferGuard.code k) (W
         hnl hni hnf hilp hil hfv hef o cvT caps σ1 x1 φ1 g gs)
 
 /-- `infer_guard` at the pinned text of `infer.s`. -/
-theorem infer_guard_meets_f2 [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.infer k) (W : KView)
+theorem infer_guard_meets_f2 [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.infer k) (W : KView)
     (K : EnvV → Nat → Bool → KnotH)
     (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KView.withEnv W) KR)
     (n : Nat) (hKM : KnotMeets (KView.withEnv W) K n)

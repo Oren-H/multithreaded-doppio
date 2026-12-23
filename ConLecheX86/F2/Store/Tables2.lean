@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.F2.Store.PadsN2
 import ConLecheX86.Prove.Store.Tables
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

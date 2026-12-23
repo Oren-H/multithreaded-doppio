@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Compose.Outer
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Values.OuterProdM
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

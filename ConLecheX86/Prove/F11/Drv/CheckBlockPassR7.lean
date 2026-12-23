@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F11.ExtKeep.NestAnchRead
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassR7Room
 import ConLecheX86.Prove.F11.Nest.Keeps158
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

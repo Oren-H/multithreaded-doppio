@@ -1,6 +1,8 @@
 import ConLecheX86.Check.TwoStepLemmas
 import ConLecheX86.Hand.Own.StrongCarve
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Own.TwoStepTop
 
 open ConLecheX86.Check ConLecheX86.Hand.Own.Weak ConLecheX86.Hand.Own.PinCells

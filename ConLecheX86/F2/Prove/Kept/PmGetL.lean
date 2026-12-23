@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.PmGetLC
 import ConLecheX86.Prove.Kept.PmGetL
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 

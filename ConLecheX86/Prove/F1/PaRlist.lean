@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.IdMaps
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.F1.ValBase
 import X86WP.Heap.Store
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -246,10 +248,10 @@ theorem pa_rlist_meets_code {k : Nat} (hk : XInfixAt code k) :
 
 omit [XHost] in
 /-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pa_rlist := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pa_rlist := by rfl
 
 /-- **`pa_rlist`, the pinned text.** The code the reader reads from the pinned text of `pa_rlist`, placed anywhere in any host program, meets `rlC`. -/
-theorem pa_rlist_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_rlist k) :
+theorem pa_rlist_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_rlist k) :
     rlC.Meets 0 (Kraken.Labels.label! "pa_rlist") :=
   pa_rlist_meets_code (code_eq_text ▸ hk)
 

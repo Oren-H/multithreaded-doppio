@@ -3,6 +3,8 @@ import ConLecheX86Text.F11Stream1
 import ConLecheX86.Prove.F11.G4.RecsIC32283
 import ConLecheX86.Prove.F11.Blk.RbLoopsLib
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

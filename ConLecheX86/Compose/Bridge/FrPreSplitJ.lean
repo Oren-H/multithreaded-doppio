@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.Compose.Bridge.FrPreSplitM
 import ConLecheX86.Compose.FrPost.FrameJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (at' nb cellsAt zeroAreas cellsAt_append zeroAreas_append carve Fits any_any
@@ -48,7 +50,7 @@ def hiAtJ (L : Nat) (M : LMap) (inl : Nat) : List (Nat × Nat) := if W_END ≤ L
 /-- `FrPreSplitM.allAreas` with T15 and LBV, tagged `W_LOCAL` and `W_LBV`, after WALK. -/
 def allAreasJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) :=
   [(S_BIH, S_BIH, 4 * C_BIH),
-   (W_BVAR, W_BVAR, 4 * 65536), (W_OVL, W_OVL, 16 * C_OVL), (W_OVLMAP, W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
+   (2490368, 2490368, 147456), (W_BVAR, W_BVAR, 4 * 65536), (W_OVL, W_OVL, 16 * C_OVL), (W_OVLMAP, W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
    (W_OVLREC, W_OVLREC, C_OVLREC), (W_PN, W_PN, C_PN),(276824064, 276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (W_STACK_LO, W_STACK_LO, M.stackHi - 8 - W_STACK_LO),
    (W_XSTK, M.xstk, M.cXstk), (W_LIMB, M.limb, M.cLimb),
    (W_RULET, M.rulet, 16 * 2 ^ M.sideMaxLog), (W_LEQV, M.leqv, 16 * 2 ^ M.sideMaxLog),
@@ -119,16 +121,16 @@ theorem fitHJ {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : Fits M.stackHi (h
     simp only [hiAtJ, hn, ↓reduceIte]; exact fitHSJ L inl hL
 
 def smallIdxJ : List Nat :=
-  [0, 1, 2, 3, 4, 5, 6, 21, 22, 23, 24, 25, 26, 7, 11, 12, 13, 14, 9, 18, 19, 20, 39, 27, 8, 10, 17, 32, 15, 35, 36, 37, 34, 31, 16, 33, 28, 29, 30, 38]
+  [0, 1, 2, 3, 4, 5, 6, 7, 22, 23, 24, 25, 26, 27, 8, 12, 13, 14, 15, 10, 19, 20, 21, 40, 28, 9, 11, 18, 33, 16, 36, 37, 38, 35, 32, 17, 34, 29, 30, 31, 39]
 
 set_option maxRecDepth 100000 in
-theorem smallIdxJ_perm : smallIdxJ.Perm (List.range 40) := by decide
+theorem smallIdxJ_perm : smallIdxJ.Perm (List.range 41) := by decide
 
 def atIdxJ (M : LMap) (inl i : Nat) : Nat × Nat := (loA M ++ hiAJ M inl).getD i (0, 0)
 
 theorem perm_smallJ (M : LMap) (inl : Nat) : (loAS M ++ hiASJ M inl).Perm (loA M ++ hiAJ M inl) := by
   have e1 : loAS M ++ hiASJ M inl = smallIdxJ.map (atIdxJ M inl) := rfl
-  have e2 : (List.range 40).map (atIdxJ M inl) = loA M ++ hiAJ M inl := rfl
+  have e2 : (List.range 41).map (atIdxJ M inl) = loA M ++ hiAJ M inl := rfl
   have h := List.Perm.map (atIdxJ M inl) smallIdxJ_perm
   rw [e2] at h
   rw [e1]

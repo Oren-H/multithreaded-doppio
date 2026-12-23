@@ -18,6 +18,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
@@ -250,7 +252,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have eb5 : BitVec.ofNat 32 (tagOf (.e vb)) = 5#32 := by assumption
       xcut (Cut.appApp va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩,tag_eq_of (c := 5) (by omega) ea5, tag_eq_of (c := 5) (by omega) eb5⟩
+          hstate, hva, hvb⟩,tag_eq_of (c := 5) (by omega) ea5, tag_eq_of (c := 5) (by omega) eb5, hdi, hsi, hdx⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt
@@ -259,13 +261,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
         exact ⟨w0, by xsep hm⟩
       · exact (by decide : (20 : Nat) < 30)
     ·
-      have nea6 : (BitVec.ofNat 32 (tagOf (.e va)) == 6#32) = false := by assumption
+      have ea5 : BitVec.ofNat 32 (tagOf (.e va)) = 5#32 := by assumption
+      have t5a := tag_eq_of (c := 5) (by omega) ea5
+      have eb6 : BitVec.ofNat 32 (tagOf (.e vb)) = 6#32 := by assumption
+      xcut (Cut.lamB va vb)
+      · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
+          hstate, hva, hvb⟩,by omega, tag_eq_of (c := 6) (by omega) eb6⟩
+      · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
+        rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
+        xnormt
+        simp only [memRegion_eight, sepExists_sepConj_left, sepExists_sepConj_right] at hm
+        obtain ⟨w0, hm⟩ := satisfies_sepExists.mp hm
+        exact ⟨w0, by xsep hm⟩
+      · exact (by decide : (20 : Nat) < 30)
+    ·
       have neb6 : (BitVec.ofNat 32 (tagOf (.e vb)) == 6#32) = false := by assumption
       have ea5 : BitVec.ofNat 32 (tagOf (.e va)) = 5#32 := by assumption
       have neb5 : (BitVec.ofNat 32 (tagOf (.e vb)) == 5#32) = false := by assumption
-      have t6a := tag_ne_of (c := 6) (by omega) nea6
       have t6b := tag_ne_of (c := 6) (by omega) neb6
       have t5a := tag_eq_of (c := 5) (by omega) ea5
+      have t6a : tagOf (.e va) ≠ 6 := by omega
       have t5b := tag_ne_of (c := 5) (by omega) neb5
       xcut (Cut.irrel x.σ x.x x.φ)
       · exact ⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,

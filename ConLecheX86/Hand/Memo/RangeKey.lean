@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Memo.RangeCuts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -38,12 +40,12 @@ theorem key_al {r : BitVec 64} (h : r.toNat % 16 = 8) : (r - 24#64).toNat % 16 =
 
 set_option maxHeartbeats 4000000 in
 /-- The region `key`. -/
-theorem MB.r_key {V : Tables2} {G : TblImg} {dm dd : Nat} (cal : CalleesM V dm) {k : Nat}
+theorem MB.r_key {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} (cal : CalleesM V dm) {k : Nat}
     (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_m k) (x : Args (imT V G))
     (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd x R ra t).Region ((rangeC (imT V G) dm dd).Outcome dd x R ra t) .key := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) .key := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hbp, hbx, h12, h13, h14, h15, hdf, hkept⟩, hF, hL, hcx', hr8⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hbp, hbx, h12, h13, h14, h15, hdf, hkept⟩, hF, hL, hcx', hr8, hmk⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd32, hrsp32, hlimr⟩,
     ⟨hacc, hvacc, hwacc, hracc⟩, hstk, hrS, hal, hdd⟩ := id hF
   have hacc' := hacc
@@ -61,12 +63,11 @@ theorem MB.r_key {V : Tables2} {G : TblImg} {dm dd : Nat} (cal : CalleesM V dm) 
     have hnc : x.gen.toNat + 1 < 2 ^ 32 := by
       have h4 : decide (4294967296 ≤ 1 + x.gen.toNat) = false := by assumption
       simp only [decide_eq_false_iff_not] at h4; omega
-    have hb := memo_bump hsl hnc
     xcut (.run (x.gen + 1#32) x.ws)
     · exact ⟨⟨(by first
           | exact hat
           | (show s.regs.rsp.toBitVec - 8#64 - 8#64 = _; rw [sub8_8]; exact hat)),
-        hdi, hbp, hbx, h12, h13, h14, h15, hdf, hkept⟩, hF, hL, hcx', hlen, hb.1 _ 0 (by decide), hb.2.1⟩
+        hdi, hbp, hbx, h12, h13, h14, h15, hdf, hkept⟩, hF, hL, hcx', hlen, hsl.bump hnc, (nextGen_of_lt hnc).symm, hmk⟩
     · simp only [CallMemR, Cells, StoreCells2, HotCellsApp2, HotCells, kd48, k48, BitVec.ofNat_toNat,
         BitVec.setWidth_eq]
       rw [hr8, hbp, h13] at hm
@@ -74,7 +75,9 @@ theorem MB.r_key {V : Tables2} {G : TblImg} {dm dd : Nat} (cal : CalleesM V dm) 
       simp only [sub8_8, sub16_8, sub16_24, sub16_16, sub16_add8]
       xsep hm
   ·
-    have hwr := memo_wrap hlen
+    have hc : ¬ x.gen.toNat + 1 < 2 ^ 32 := by
+      have h4 : decide (4294967296 ≤ 1 + x.gen.toNat) = true := by assumption
+      simp only [decide_eq_true_eq] at h4; omega
     xcallHe cal.wrap with (⟨x.ws, x.wbase, x.gen + 1#32⟩ : ConLecheX86.Prove.Walk.Wrap.WrapArgs) (frame := Fw)
     case Fw =>
       exact ((s.regs.r14.toBitVec + 3840#64) ↦₆₄ (s.regs.r8.toBitVec <<< 48 ||| s.regs.rbp.toBitVec <<< 32)) ∗
@@ -114,7 +117,7 @@ theorem MB.r_key {V : Tables2} {G : TblImg} {dm dd : Nat} (cal : CalleesM V dm) 
           | exact hat
           | (show s.regs.rsp.toBitVec - 8#64 - 8#64 = _; rw [sub8_8]; exact hat)),
           hdi'.trans hdi, hbp, hbx, h12, h13, h14, h15, rfl, hkept⟩, hF, hL, hcx',
-          (length_clearStamps _).trans hlen, hwr.1 _ 0 (by decide), hwr.2.1⟩
+          (length_clearStamps _).trans hlen, tabFor_wrap lows x hlen, (nextGen_of_ge hc).symm, hmk⟩
       · simp only [CallMemR, Cells, StoreCells2, HotCellsApp2, HotCells, kd48, k48, BitVec.ofNat_toNat,
           BitVec.setWidth_eq]
         simp only [StoreCells2, HotCellsApp2, HotCells] at hm

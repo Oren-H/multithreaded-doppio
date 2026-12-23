@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F1.PsLinesPredict
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Prove.F1.PsLinesCarry
 
 open ConLecheX86.Hand.Prove.F1.PsLinesPredict (enc8 enc8_toNat)

@@ -18,6 +18,7 @@ import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
 import ConLecheX86.F2.Prove.F7.KEnv
 import ConLecheX86.F2.Prove.F7.KFacts
+import ConLecheX86.F2.Prove.F7.SpineWalkR
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.LitK
@@ -27,6 +28,8 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -413,7 +416,8 @@ end DsAppApp
 
 open DsAppApp
 
-open ConLecheX86.F2.Prove.F7.SpineWalk in
+open ConLecheX86.F2.Prove.F7.SpineWalk (endCode) in
+open ConLecheX86.F2.Prove.F7.SpineWalk.InDi in
 /-- The loop of `spine_len` inline on the first node (`defeq_stuck__aa_sl`), with its end label, inside `code`. -/
 theorem aa_sl_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (walkK "defeq_stuck__aa_sl" "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13) k' := by
@@ -434,7 +438,8 @@ theorem aa_one_at {k : Nat} (hk : XInfixAt code k) :
   rw [e] at hk
   exact ⟨_, hk.append_left.append_right⟩
 
-open ConLecheX86.F2.Prove.F7.SpineWalk in
+open ConLecheX86.F2.Prove.F7.SpineWalk (endCode) in
+open ConLecheX86.F2.Prove.F7.SpineWalk.InSi in
 /-- The loop of `spine_len` inline on the second node (`defeq_stuck__ab_sl`), with its end label, inside `code`. -/
 theorem ab_sl_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (walkK "defeq_stuck__ab_sl" "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax) k' := by
@@ -486,7 +491,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
       (.appApp va vb) := by
   have hb := app_app_at hk
   intro s hpre m hmem
-  obtain ⟨⟨hregs, hst, hva, hvb⟩, hta, htb⟩ := hpre
+  obtain ⟨⟨hregs, hst, hva, hvb⟩, hta, htb, hdi0, hsi0, hdx0⟩ := hpre
   obtain ⟨w0, hm0⟩ := hmem
   have hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 := hregs.1
   have hbx : s.regs.rbx.toBitVec.toNat = x.a.a := hregs.2.1
@@ -528,7 +533,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
   refine X86WP.Loop.nil_exit ((aa_sl_head hk).trans (by first | rfl | (congr 1; simp only [List.length_append]; omega))) ?_
   obtain ⟨kw, hkw⟩ := aa_sl_at hk
   obtain ⟨kw1, hkw1⟩ := aa_one_at hk
-  refine ConLecheX86.F2.Prove.F7.SpineWalk.walk_knot V hkw hkw1 (Or.inr (Or.inr (Or.inr rfl)))
+  refine ConLecheX86.F2.Prove.F7.SpineWalk.InDi.walk_knot V hkw hkw1 (Or.inr (Or.inr (Or.inr rfl)))
     x x.x x.σ x.φ emp
     (((s.regs.rsp.toBitVec ↦₃₂ v0) ∗ ((s.regs.rsp.toBitVec + 4#64) ↦₃₂ u0)) ∗
       ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗
@@ -541,7 +546,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
     simp only [KAt, emp_sepConj]
     xent
   case h15 => show _ = x.B; rw [h15]; exact hB
-  case hrdx => exact zx32 hbx ha32
+  case hrdx => exact hdi0
   case hc0 => first | rfl | simp [Reg64s.get64]
   case he =>
     obtain ⟨fa, ya, hva7⟩ := (tag_app_iff va).mp hta
@@ -553,9 +558,9 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
     xrun hk stops ["defeq_stuck__ab_sl"]
     obtain ⟨kv, hkv⟩ := ab_sl_at hk
     obtain ⟨kv1, hkv1⟩ := ab_one_at hk
-    refine ConLecheX86.F2.Prove.F7.SpineWalk.walk_knot V hkv hkv1 (Or.inl rfl)
+    refine ConLecheX86.F2.Prove.F7.SpineWalk.InSi.walk_knot V hkv hkv1 (Or.inl rfl)
       x x.x x.σ x.φ emp
-      (((s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 vh1) ∗
+      (((s.regs.rsp.toBitVec ↦₃₂ v0) ∗
         ((s.regs.rsp.toBitVec + 4#64) ↦₃₂ u0)) ∗
         ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -567,7 +572,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
       simp only [KAt, emp_sepConj]
       xent
     case h152 => show _ = x.B; rw [h15]; exact hB
-    case hrdx2 => exact zx32 hbp hb32
+    case hrdx2 => exact hsi0
     case hc02 => first | rfl | simp [Reg64s.get64]
     case he2 =>
       obtain ⟨fb, yb, hvb7⟩ := (tag_app_iff vb).mp htb
@@ -607,7 +612,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
           refine ⟨⟨hsp, hbx, hbp, hr12, h14, h15, ?_, hkept, hal⟩, hst, hSI⟩
           first | rfl | exact hdf | assumption
         case mem =>
-          refine dsMemC_join_sat V (v := BitVec.setWidth 32 vh1) (u := u0) ?_
+          refine dsMemC_join_sat V (v := v0) (u := u0) ?_
           simp only [DsMemC]
           xsep hm
         case meas => exact (by decide : (10 : Nat) < 20)
@@ -617,7 +622,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
       have h1lt : h1 < 2 ^ 32 := h1live.lt32 hrep0.1.wf
       have h2lt : h2 < 2 ^ 32 := h2live.lt32 hrep0.1.wf
       refine F2.Prove.F7.wpS_callK _
-        (F := ((s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 vh1) ∗
+        (F := ((s.regs.rsp.toBitVec ↦₃₂ v0) ∗
             ((s.regs.rsp.toBitVec + 4#64) ↦₃₂ u0)) ∗
           ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -631,7 +636,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
         xent
       case h14 => show s.regs.r14.toBitVec = x.S; rw [h14]; exact hS
       case h15 => show s.regs.r15.toBitVec = x.B; rw [h15]; exact hB
-      case hregs => exact ⟨zx32 hrdx1 h1lt, zx32 hrdx2 h2lt, hr12, h1live, h2live⟩
+      case hregs => exact ⟨hrdx1, hrdx2, hdx0, h1live, h2live⟩
       case hrep => exact hrepσ
       case hn => exact hφn
       case htop => exact hφt
@@ -687,7 +692,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
               ⟨hst.1, hst.2.1, hrep3', hgeo3', hext3', hφ3', hext3'_pk, hroom⟩, hSI⟩
             first | rfl | exact hdf | assumption
           case mem =>
-            refine dsMemC_join_sat V (v := BitVec.setWidth 32 vh1) (u := u0) ?_
+            refine dsMemC_join_sat V (v := v0) (u := u0) ?_
             simp only [DsMemC]
             xsep hm
           case meas => exact (by decide : (10 : Nat) < 20)

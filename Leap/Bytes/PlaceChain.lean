@@ -3,6 +3,8 @@ module
 public import Leap.Bytes.PlaceRun
 public import Leap.Bytes.PlaceImage
 
+open Kraken.X64
+
 /-!
 # The placement of a binary of several parts
 
@@ -210,6 +212,7 @@ theorem chain_labels (a : Nat) (ps : List Part) :
   start := Int64.ofNat p0.lo
   instrSize i := chainSize L (p0 :: ps) (i + 1)
   instrSize_pos _ := chainSize_pos L _ _
+  alignSize _ := 0
 
 /-- The labels of the parts. -/
 @[expose] def partLabels (ps : List Part) : List Kraken.Label := ps.flatMap fun p => Kraken.Program.labels p.ds
@@ -341,6 +344,9 @@ theorem sub :
     | instr _ => exact nomatch hdl
     | byteArray _ => exact nomatch hdl
     | word _ _ => exact nomatch hdl
+    | align _ _ => exact nomatch hdl
+    | nop _ => exact nomatch hdl
+    | nops _ => exact nomatch hdl
   have hk := List.findIdx?_eq_some_of_exists hex
   rw [Kraken.label?_eq_some_addrOf hk] at ha
   obtain rfl := Option.some.inj ha
@@ -360,7 +366,13 @@ theorem placed :
     letI := C.wfl
     Placed L (chainProg p0 ps) secs := by
   letI := C.wfl
-  refine ⟨C.sub, fun k inst hk => ?_⟩
+  refine ⟨C.sub, fun k d hk => ?_, fun k inst hk => ?_⟩
+  · rcases C.index_cases hk with ⟨n, rfl⟩ | ⟨p, -, Kp, hpa, h1, h2⟩
+    · rfl
+    · obtain ⟨i, rfl⟩ : ∃ i, k = Kp + i := ⟨_, (Nat.add_sub_cancel' h1).symm⟩
+      have hlt : i < p.ds.length := by omega
+      obtain ⟨_, _, -, h, -⟩ := @walk_at L p.s _ _ _ hpa.seg.holds _ _ ((hpa.seg.sits i hlt).symm.trans hk)
+      exact @step_isFill L _ _ _ _ h
   rcases C.index_cases hk with ⟨n, hg⟩ | ⟨p, hp, Kp, hpa, h1, h2⟩
   · exact nomatch hg
   · obtain ⟨i, rfl⟩ : ∃ i, k = Kp + i := ⟨_, (Nat.add_sub_cancel' h1).symm⟩

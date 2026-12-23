@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.F2.Prove.F10.FrMainC16.Keep

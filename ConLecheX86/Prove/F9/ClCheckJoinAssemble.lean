@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.ClCheckCapAssemble
 import ConLecheX86.Prove.F9.ClPartsELJ
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs SliceOk PureAccepts)

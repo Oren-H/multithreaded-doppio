@@ -16,6 +16,8 @@ import X86WP.Heap.Extra
 import X86WP.Tactic
 import ConLecheX86.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.Store ConLecheX86.Link

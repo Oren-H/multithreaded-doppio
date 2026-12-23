@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.RfvRow
 import ConLecheX86.F2.Compose.Bridge.RfvIC
@@ -7,6 +7,8 @@ import ConLecheX86.F2.Compose.Bridge.MakerLeaf
 import ConLecheX86.F2.Compose.Bridge.MkProjK
 import ConLecheX86.F2.Prove.F7.Infer.Sig
 import ConLecheX86.F2.Compose.Placed3.Tied
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
@@ -19,24 +21,24 @@ variable [XHost]
 
 variable
   (h_rfv_cycle_callees : ∀ {k_app k_lam k_pi k_let k_proj k_sort k_const k_fvar k_lzero k_appn k_wrap k_gf : Nat},
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app k_app →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam k_lam →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi k_pi →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k_let →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k_proj →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_sort k_sort →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_const k_const →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_fvar k_fvar →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero k_lzero →
-    XInfixAt ConLecheX86.Text.Version9.fn.mk_app_n k_appn →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_sort k_sort →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_const k_const →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_fvar k_fvar →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_lzero →
+    XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k_appn →
     XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix k_gf →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix k_gf →
     ∀ (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dg : Nat),
       dg + 32 < 2 ^ 64 → dg + 32 < 2 ^ 32 →
       ConLecheX86.F2.Prove.F11.Rfv.RfvCallees (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) (dg + 32))
 
 include h_rfv_cycle_callees in
-theorem rfv_callees_c3 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem rfv_callees_c3 {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dg : Nat) (h32 : dg + 32 < 2 ^ 32) :
     ConLecheX86.F2.Prove.F11.Rfv.RfvCallees (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) (dg + 32) := by
   obtain ⟨_, p_app⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_app
@@ -55,7 +57,7 @@ theorem rfv_callees_c3 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
     i0 st0 dg (by omega) h32
 
 include h_rfv_cycle_callees in
-theorem ib_replace_fvars_closed_c3 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_replace_fvars_closed_c3 {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     {dm : Nat} (h32 : 32 ≤ dm) (hlt : dm < 2 ^ 32)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dd : Nat) :
     (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) dm dd).Meets (dd + 32)

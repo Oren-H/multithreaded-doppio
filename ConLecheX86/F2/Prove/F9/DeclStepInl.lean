@@ -15,6 +15,8 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.DeclStepInl
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.Inl
 open_if_ns ConLecheX86.Prove.Cap16.Inl
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Cap16

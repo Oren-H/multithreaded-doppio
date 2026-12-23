@@ -3,6 +3,8 @@ import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Model.Layout (W_STACK_HI W_STACK_HI_SM W_STACK_LO W_END)
 

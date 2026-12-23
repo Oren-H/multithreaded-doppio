@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Memo.InstMemo
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.F2.Prove.Walk
 open ConLecheX86.F2.Prove.Walk.InstMemo
 

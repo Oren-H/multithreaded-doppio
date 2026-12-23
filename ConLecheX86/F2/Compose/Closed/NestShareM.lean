@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Bridge.SFitWhole
 import ConLecheX86.F2.Compose.Bridge.SFitWholeM
@@ -19,6 +19,8 @@ import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F9.PinView
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -27,7 +29,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.NestShareM
 
 theorem inst1IK_m_tierOfM (M : LMap) {Lb : Nat} (hM : M.Is Lb) {ro : Program} [XHost]
-    [HostOf ConLecheX86.Text.Version9.code ro]
+    [HostOf ConLecheX86.Text.Version14.code ro]
     (V : ConLecheX86.F2.Compose.Views)
     (callees_of_places : ∀ st0 vi0, ConLecheX86.F2.Prove.Walk.CalleesM
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT

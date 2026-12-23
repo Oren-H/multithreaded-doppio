@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M3c.Defeq
@@ -41,6 +42,41 @@ def unfoldWhnfCH (k : KnotH) (fe : EnvV) (depth : Nat) (e : H) : RM (Option H) :
       else pure none
     | _ => pure none
   | _ => pure none
+
+/-- **The unfolding of `whnf`'s loop** (`whnf_core_ua`'s first half): `unfoldDefinitionH`'s tests in the same order, and
+for a definition the term `fusedTermH v args`: where the value is a lambda, the peel's term and not `v a1 .. ak`. -/
+def unfoldFusedH (fe : EnvV) (e : H) : RM (Option H) := do
+  let hd ← Red.appFn e
+  match ← viewE hd with
+  | .const n us =>
+    match ← findC fe n with
+    | some (.defnInfo cv _ _) =>
+      if (← lsLen us) = cv.lps.length then do
+        let v ← constValH fe hd
+        let args ← Red.appArgs e
+        let a ← fusedTermH v args
+        pure (some a)
+      else pure none
+    | _ => pure none
+  | _ => pure none
+
+/-- `whnfLoopH` with the fused unfolding: the loop goes on with the peel's term. -/
+def whnfLoopFH (k : KnotH) (fe : EnvV) (depth : Nat) : Nat → H → RM H
+  | 0, _ => throw .exhausted
+  | n + 1, e => do
+    let e₁ ← k.whnfCore false depth e
+    match ← reduceNatH k fe depth e₁ with
+    | some e₂ =>
+      if ← isLitH e₂ then pure e₂ else
+        whnfLoopFH k fe depth n e₂
+    | none =>
+      match ← unfoldFusedH fe e₁ with
+      | some e₂ => whnfLoopFH k fe depth n e₂
+      | none => pure e₁
+
+/-- The body of `whnf`: the loop with the fused unfolding at CoreC's fuel. -/
+def whnfBodyFH (fe : EnvV) (_eager : Bool) (k : KnotH) : Nat → H → RM H :=
+  fun depth e => whnfLoopFH k fe depth whnfLoopFuel e
 
 section Bodies
 

@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.Pins.IdnameLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.PinsC16.Idname

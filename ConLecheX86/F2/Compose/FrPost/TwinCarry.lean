@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F9.IfaceWholeAt
 import ConLecheX86.Compose.FrPost.TwinCarry
 import ConLecheX86.F2.Prove.F9.FlushIfaceR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer IfaceWholeLaws)

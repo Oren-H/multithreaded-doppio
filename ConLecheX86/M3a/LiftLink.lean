@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M3a.Lift
@@ -24,6 +25,19 @@ theorem liftLooseBVars_cut {E : Expr} {amount c : Nat} (h : E.bvarB ≤ c) :
   rw [← Expr.liftLooseBVarsP_spec]
   exact Expr.liftLooseBVarsP_cut h
 
+theorem walk_body_ok {S : Expr → Nat → Expr} {Q : Store → Prop} {enter : Handle → Nat → WS → Option (Handle × WS)}
+    (hcut : ∀ (X : Expr) (c : Nat), X.bvarB ≤ c → S X c = X) {x : Handle} (he : WalkStepOK S Q enter x) :
+    WalkStepOK S Q (fun x c s => if c ≤ satLbr then enter x c s else some (x, s)) x := by
+  intro c s X r s' hi hd hrun
+  simp only at hrun
+  split at hrun
+  · exact he c s X r s' hi hd hrun
+  · rename_i hc
+    cases hrun
+    have hb := decodeE_bvarBound_le hi.wf hd
+    rw [hcut X c (by rw [Expr.bvarB_eq]; omega)]
+    exact WalkRes.refl hi hd
+
 /-- **`liftGo` computes `Expr.liftLooseBVars`**, or gives up. -/
 theorem liftGo_spec {useMemo : MemoPolicy} {amount : Nat} :
     ∀ h : Handle, WalkStepOK (SLift amount) QL (liftGo useMemo amount) h := by
@@ -36,6 +50,7 @@ theorem liftGo_spec {useMemo : MemoPolicy} {amount : Nat} :
     exact walk_enter_ok (S := SLift amount) (Q := QL) (cut := fun st x c => lbrCut st x c)
       (fun _ _ _ _ hwf hd hc => liftLooseBVars_cut (lbrCut_bvarB hwf hd hc)) (ih x hx)
       c s X r s' hi hd hrun
+  have hbody := fun x hx => walk_body_ok (S := SLift amount) (fun _ _ h => liftLooseBVars_cut h) (henter x hx)
   intro c s E r s' hi hd hrun
   rw [liftGo] at hrun
   cases E with
@@ -88,24 +103,18 @@ theorem liftGo_spec {useMemo : MemoPolicy} {amount : Nat} :
   | lam T B =>
     obtain ⟨t, b, hv, htl, hbl, ht, hb⟩ := decodeE_lam_inv hd
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun
-    split at hrun
-    · exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.liftLooseBVars])
-        (walk_desc_lam walkMono_true (henter t htl) (henter b hbl) hi ht hb hq)) hrun
-    · cases hrun
+    exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.liftLooseBVars])
+      (walk_desc_lam walkMono_true (henter t htl) (hbody b hbl) hi ht hb hq)) hrun
   | forallE T B =>
     obtain ⟨t, b, hv, htl, hbl, ht, hb⟩ := decodeE_forallE_inv hd
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun
-    split at hrun
-    · exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.liftLooseBVars])
-        (walk_desc_forallE walkMono_true (henter t htl) (henter b hbl) hi ht hb hq)) hrun
-    · cases hrun
+    exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.liftLooseBVars])
+      (walk_desc_forallE walkMono_true (henter t htl) (hbody b hbl) hi ht hb hq)) hrun
   | letE T X B =>
     obtain ⟨t, x, b, hv, htl, hxl, hbl, ht, hx, hb⟩ := decodeE_letE_inv hd
     simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl] at hrun
-    split at hrun
-    · exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.liftLooseBVars])
-        (walk_desc_letE walkMono_true (henter t htl) (henter x hxl) (henter b hbl) hi ht hx hb hq)) hrun
-    · cases hrun
+    exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.liftLooseBVars])
+      (walk_desc_letE walkMono_true (henter t htl) (henter x hxl) (hbody b hbl) hi ht hx hb hq)) hrun
   | proj N i P =>
     obtain ⟨nh, eh, hv, -, hel, hn, he⟩ := decodeE_proj_inv hd
     simp only [hv, dif_pos hel] at hrun
@@ -182,6 +191,7 @@ theorem instLiftGo_spec {useMemo : MemoPolicy} {vs : Array Handle} {Vs : List Ex
     exact walk_enter_ok (S := SInstL Vs) (Q := QV vs Vs) (cut := fun st x c => lbrCut st x c)
       (fun _ _ _ _ hwf hd hc => instantiateLift_cut (lbrCut_bvarB hwf hd hc)) (ih x hx)
       c s X r s' hi hd hrun
+  have hbody := fun x hx => walk_body_ok (S := SInstL Vs) (fun _ _ h => instantiateLift_cut h) (henter x hx)
   intro c s E r s' hi hd hrun
   rw [instLiftGo] at hrun
   cases E with
@@ -248,25 +258,18 @@ theorem instLiftGo_spec {useMemo : MemoPolicy} {vs : Array Handle} {Vs : List Ex
   | lam T B =>
     obtain ⟨t, b, hv, htl, hbl, ht, hb⟩ := decodeE_lam_inv hd
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun
-    split at hrun
-    · exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.instantiateLift])
-        (walk_desc_lam ValsDec.mono (henter t htl) (henter b hbl) hi ht hb hq)) hrun
-    · cases hrun
+    exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.instantiateLift])
+      (walk_desc_lam ValsDec.mono (henter t htl) (hbody b hbl) hi ht hb hq)) hrun
   | forallE T B =>
     obtain ⟨t, b, hv, htl, hbl, ht, hb⟩ := decodeE_forallE_inv hd
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun
-    split at hrun
-    · exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.instantiateLift])
-        (walk_desc_forallE ValsDec.mono (henter t htl) (henter b hbl) hi ht hb hq)) hrun
-    · cases hrun
+    exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.instantiateLift])
+      (walk_desc_forallE ValsDec.mono (henter t htl) (hbody b hbl) hi ht hb hq)) hrun
   | letE T X B =>
     obtain ⟨t, x, b, hv, htl, hxl, hbl, ht, hx, hb⟩ := decodeE_letE_inv hd
     simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl] at hrun
-    split at hrun
-    · exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.instantiateLift])
-        (walk_desc_letE ValsDec.mono (henter t htl) (henter x hxl) (henter b hbl) hi ht hx hb hq))
-        hrun
-    · cases hrun
+    exact walk_withMemo hi hd (fun r s' hq => WalkRes.cast (by simp [Expr.instantiateLift])
+      (walk_desc_letE ValsDec.mono (henter t htl) (henter x hxl) (hbody b hbl) hi ht hx hb hq)) hrun
   | proj N i P =>
     obtain ⟨nh, eh, hv, -, hel, hn, he⟩ := decodeE_proj_inv hd
     simp only [hv, dif_pos hel] at hrun

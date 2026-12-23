@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.DgenDeclKeepA
 import ConLecheX86.Prove.F11.G4.P3Spec
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.DeclKeepA (KeepsFlags)

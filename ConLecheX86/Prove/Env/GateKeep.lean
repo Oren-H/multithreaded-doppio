@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Env.Frame
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvRep CRecOK KindAt crecSize kindOf c5Of u32At tableWords listWords AgreeBelow)
 

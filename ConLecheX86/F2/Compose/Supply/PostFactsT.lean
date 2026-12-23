@@ -37,7 +37,7 @@ import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Prove.F10.PrepCC16
 import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.KFacts
 import ConLecheX86.F2.Prove.F7.Knot
@@ -58,6 +58,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Prove.F10.FrMainTwinC16
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs SliceOk)

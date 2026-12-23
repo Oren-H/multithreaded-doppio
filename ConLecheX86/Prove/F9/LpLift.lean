@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.M4a.WalksLink
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F9.LpM
 
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLeche

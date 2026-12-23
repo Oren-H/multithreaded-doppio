@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F1.Line
 import ConLeche.Verify.Scan.Proof.JsonParse
 import ConLeche.Verify.Scan.Proof.JsonParseCorrect
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Hand.Prove.F1.PsLinesPredict
@@ -16,13 +18,6 @@ def digits8 (w : Nat) : List UInt8 :=
 
 def enc8 (w : Nat) : BitVec 64 := X86WP.bswap64 (wordOfBytes .W64 ((digits8 w).map UInt8.toBitVec))
 
-/-- A valid prediction: `r12 = w`, eight digits whose last one is not `0`, and `r13 = enc8 w`. -/
-def PredW (r12 r13 : BitVec 64) : Prop :=
-  ∃ w, 10 ^ 7 < w ∧ w < 10 ^ 8 ∧ w % 10 ≠ 0 ∧ r12 = BitVec.ofNat 64 w ∧ r13 = enc8 w
-
-/-- The prediction registers: no prediction (`r12` negative) or a valid one. -/
-def Pred (r12 r13 : BitVec 64) : Prop := r12.msb = true ∨ PredW r12 r13
-
 /-! ## The digits -/
 
 theorem digits8_length (w : Nat) : (digits8 w).length = 8 := by
@@ -35,19 +30,6 @@ theorem isDigit_ofNat_digit : ∀ d, d < 10 → ConLeche.Json.isDigit (UInt8.ofN
 /-- The byte `0x30 + d` of a decimal digit `d` is not LF. -/
 theorem ofNat_digit_ne_lf : ∀ d, d < 10 → UInt8.ofNat (0x30 + d) ≠ 10 := by
   decide
-
-/-- An element of `digits8 w` is the byte `0x30 + d` of a decimal digit `d`. -/
-theorem mem_digits8 {w : Nat} {c : UInt8} (h : c ∈ digits8 w) : ∃ d, d < 10 ∧ c = UInt8.ofNat (0x30 + d) := by
-  unfold digits8 at h
-  obtain ⟨d, hd, rfl⟩ := List.mem_map.1 h
-  refine ⟨d, ?_, rfl⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
-  rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact Nat.mod_lt _ (by decide)
-
-theorem lf_not_mem_digits8 (w : Nat) : (10 : UInt8) ∉ digits8 w := by
-  intro h
-  obtain ⟨d, hd, he⟩ := mem_digits8 h
-  exact ofNat_digit_ne_lf d hd he.symm
 
 /-- `hor` of a list of bytes, divided by `2^(8k)`, is `hor` of the list without its first `k` bytes. -/
 theorem hor_div_pow : ∀ (l : List Nat) (k : Nat), (∀ a ∈ l, a < 256) →
@@ -170,32 +152,7 @@ theorem enc8_succ {w : Nat} (h9 : w % 10 ≠ 9) : enc8 w + 1#64 = enc8 (w + 1) :
   rw [BitVec.toNat_add, enc8_toNat, enc8_toNat (w + 1), hq, e2, e3, e4, e5, e6, e7, BitVec.toNat_ofNat]
   omega
 
-/-- The number before, when the last digit is not `0`: the last byte one down. -/
-theorem enc8_pred {w : Nat} (h0 : w % 10 ≠ 0) : enc8 w - 1#64 = enc8 (w - 1) := by
-  have h9 : (w - 1) % 10 ≠ 9 := by omega
-  have e := enc8_succ h9
-  have hw : w - 1 + 1 = w := by omega
-  rw [hw] at e
-  rw [← e, BitVec.add_sub_cancel]
-
 /-! ## The invariant, step by step -/
-
-/-- No prediction. -/
-theorem Pred.none {r12 : BitVec 64} (r13 : BitVec 64) (h : r12.msb = true) : Pred r12 r13 := Or.inl h
-
-/-- A valid prediction has a non-negative `r12`. -/
-theorem PredW.msb {r12 r13 : BitVec 64} (h : PredW r12 r13) : r12.msb = false := by
-  obtain ⟨w, _, h2, _, rfl, _⟩ := h
-  rw [BitVec.msb_eq_false_iff_two_mul_lt, BitVec.toNat_ofNat]
-  omega
-
-/-- After `w` (eight digits, the last not `9`) the prediction is `w + 1` with `enc8 w + 1`. -/
-theorem PredW.succ {w : Nat} (h1 : 10 ^ 7 ≤ w) (h2 : w < 10 ^ 8) (h9 : w % 10 ≠ 9) :
-    PredW (BitVec.ofNat 64 w + 1#64) (enc8 w + 1#64) := by
-  refine ⟨w + 1, by omega, by omega, by omega, ?_, enc8_succ h9⟩
-  apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
 
 /-! ## con-leche's number reader -/
 
@@ -243,65 +200,6 @@ theorem digitsValue_ge {d : UInt8} {ds : List UInt8} (hd : 0x31 ≤ d) :
   rw [e]
   simp only [Nat.mul_zero, Nat.zero_add]
   omega
-
-/-- Eight decimal digits are the `digits8` of their value. -/
-theorem digits8_digitsValue {s : List UInt8} (hl : s.length = 8) (hs : ∀ c ∈ s, ConLeche.Json.IsDigit c) :
-    digits8 (ConLeche.Json.digitsValue s) = s := by
-  match s, hl with
-  | [c0, c1, c2, c3, c4, c5, c6, c7], _ =>
-    have h0 := hs c0 (by simp)
-    have h1 := hs c1 (by simp)
-    have h2 := hs c2 (by simp)
-    have h3 := hs c3 (by simp)
-    have h4 := hs c4 (by simp)
-    have h5 := hs c5 (by simp)
-    have h6 := hs c6 (by simp)
-    have h7 := hs c7 (by simp)
-    simp only [ConLeche.Json.IsDigit, UInt8.le_iff_toNat_le] at h0 h1 h2 h3 h4 h5 h6 h7
-    simp only [digits8, ConLeche.Json.digitsValue, List.foldl_cons, List.foldl_nil, List.map_cons, List.map_nil,
-      List.cons.injEq, ← UInt8.toNat_inj, UInt8.toNat_ofNat', and_true]
-    simp at h0 h1 h2 h3 h4 h5 h6 h7
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
-
-/-- An `int` of con-leche's grammar whose value has eight digits is the `digits8` of its value. -/
-theorem intText_eight {s : List UInt8} {v : Nat} (hs : ConLeche.Json.IntText s v) (h1 : 10 ^ 7 ≤ v)
-    (h2 : v < 10 ^ 8) : s.length = 8 ∧ s = digits8 v := by
-  cases hs with
-  | zero => simp at h1
-  | @digits d ds hd1 hd2 hds =>
-    have hall : ∀ c ∈ d :: ds, ConLeche.Json.IsDigit c := by
-      intro c hc
-      rcases List.mem_cons.1 hc with rfl | hc
-      · exact ⟨by u8omega, hd2⟩
-      · exact hds c hc
-    have hlt := digitsValue_lt (d :: ds) hall
-    have hge := digitsValue_ge (ds := ds) hd1
-    rw [List.length_cons] at hlt
-    have hlen : ds.length = 7 := by
-      rcases Nat.lt_trichotomy ds.length 7 with hl | hl | hl
-      · have : 10 ^ (ds.length + 1) ≤ 10 ^ 7 := Nat.pow_le_pow_right (by decide) (by omega)
-        omega
-      · exact hl
-      · have : 10 ^ 8 ≤ 10 ^ ds.length := Nat.pow_le_pow_right (by decide) (by omega)
-        omega
-    exact ⟨by simp [hlen], (digits8_digitsValue (by simp [hlen]) hall).symm⟩
-
-/-- A number of eight digits read by con-leche is its value's `digits8`, and the reader leaves the rest. -/
-theorem parse_miss {l r : List UInt8} {v : Nat} (h : ConLeche.Json.parseNumber l = some ((v : Int), r))
-    (h1 : 10 ^ 7 ≤ v) (h2 : v < 10 ^ 8) : 8 ≤ l.length ∧ l.take 8 = digits8 v ∧ r = l.drop 8 := by
-  obtain ⟨s, rfl, hs, _⟩ := ConLeche.Json.parseNumber_sound h
-  have key : s.length = 8 ∧ s = digits8 v := by
-    generalize hz : (v : Int) = z at hs
-    cases hs with
-    | neg hi => omega
-    | @nonneg _ n hi =>
-      have hn : n = v := by omega
-      subst hn
-      exact intText_eight hi h1 h2
-  obtain ⟨hlen, hsd⟩ := key
-  refine ⟨by simp [hlen], ?_, ?_⟩
-  · rw [List.take_left' hlen, hsd]
-  · rw [List.drop_left' hlen]
 
 /-- The `n` decimal digits of `v`, the most significant first, as ASCII bytes. -/
 def digitsN (n v : Nat) : List UInt8 :=
@@ -384,11 +282,6 @@ theorem digitsN_digitsValue : ∀ (n : Nat) (s : List UInt8), s.length = n → (
     rw [UInt8.toNat_ofNat']
     omega
 
-/-- The digits of eight digits are `digits8`. -/
-theorem digitsN_eight (v : Nat) : digitsN 8 v = digits8 v := by
-  simp only [show (8 : Nat) = 0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from rfl, digitsN_succ]
-  simp [digitsN, digits8]
-
 /-- The first of the `n` digits of `v`, `10^(n-1) ≤ v < 10^n`, is a digit byte other than `0`. -/
 theorem digitsN_head {n v : Nat} (hn : 1 ≤ n) (h1 : 10 ^ (n - 1) ≤ v) (h2 : v < 10 ^ n) :
     digitsN n v = UInt8.ofNat (0x30 + v / 10 ^ (n - 1)) :: digitsN (n - 1) v ∧ 1 ≤ v / 10 ^ (n - 1) ∧
@@ -441,11 +334,6 @@ prediction's hit (`HitN`: the digits of `v` at the field, a byte that is no digi
 def NumOrHit (L : List (BitVec 8)) (n v : Nat) : Prop :=
   ConLeche.Json.parseNumber (line L) = some ((v : Int), (line L).drop n) ∨ HitN L n v
 
-/-- The eight-digit prediction's hit is a hit. -/
-theorem HitN.of8 {L : List (BitVec 8)} {v : Nat} (hb : bytesU (L.take 8) = digits8 v) (h1 : 10 ^ 7 ≤ v)
-    (h2 : v < 10 ^ 8) : HitN L 8 v :=
-  ⟨by decide, by decide, by rw [digitsN_eight]; exact hb, h1, h2⟩
-
 /-- A hit followed by a byte that is neither a digit nor LF is a number con-leche reads. -/
 theorem HitN.resolve {L : List (BitVec 8)} {n v : Nat} (h : HitN L n v) (hlen : n < L.length)
     (hc : ConLeche.Json.isDigit (UInt8.ofBitVec (L[n]'hlen)) = false) (hnl : L[n]'hlen ≠ 0x0A#8) :
@@ -477,13 +365,6 @@ theorem HitN.resolve {L : List (BitVec 8)} {n v : Nat} (h : HitN L n v) (hlen : 
     simp [bytesU, List.take_take]
   exact parse_hitN (by omega) h1 h2 htake hlen' (by rw [hget']; exact hc)
 
-/-- A hit has no LF among its bytes. -/
-theorem HitN.no_lf {L : List (BitVec 8)} {n v : Nat} (h : HitN L n v) : 0x0A#8 ∉ L.take n := by
-  intro hm
-  apply lf_not_mem_digitsN n v
-  rw [← h.2.2.1]
-  exact List.mem_map_of_mem hm
-
 /-- No LF among the first `n` bytes: each of them is not LF. -/
 theorem ne_lf_of_not_mem_take {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length) (h : 0x0A#8 ∉ L.take n) :
     ∀ j (hj : j < n), L[j]'(by omega) ≠ 0x0A#8 := by
@@ -497,30 +378,5 @@ theorem NumOrHit.resolve {L : List (BitVec 8)} {n v : Nat} (h : NumOrHit L n v) 
     (hc : ConLeche.Json.isDigit (UInt8.ofBitVec (L[n]'hlen)) = false) (hnl : L[n]'hlen ≠ 0x0A#8) :
     ConLeche.Json.parseNumber (line L) = some ((v : Int), (line L).drop n) :=
   h.elim id fun h => h.resolve hlen hc hnl
-
-/-- A hit has no LF among its eight bytes. -/
-theorem lf_not_mem_take8 {L : List (BitVec 8)} {w : Nat} (h : bytesU (L.take 8) = digits8 w) :
-    0x0A#8 ∉ L.take 8 := by
-  intro hm
-  apply lf_not_mem_digits8 w
-  rw [← h]
-  exact List.mem_map_of_mem hm
-
-/-- A number of eight digits read at the field `L` (pf_nat's `NatRes` facts): its `n` is 8 and its bytes are
-`digits8 v`. -/
-theorem take8_of_parse {L : List (BitVec 8)} {n v : Nat} (hn : n ≤ L.length) (hno : 0x0A#8 ∉ L.take n)
-    (hp : ConLeche.Json.parseNumber (line L) = some ((v : Int), (line L).drop n)) (h1 : 10 ^ 7 ≤ v)
-    (h2 : v < 10 ^ 8) : n = 8 ∧ bytesU (L.take 8) = digits8 v := by
-  obtain ⟨hl8, ht, hr⟩ := parse_miss hp h1 h2
-  have hsplit := ConLecheX86.Prove.F1.line_drop hn (ne_lf_of_not_mem_take hn hno)
-  have hnl : n ≤ (line L).length := by
-    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
-  have hn8 : n = 8 := by
-    have := congrArg List.length hr
-    simp only [List.length_drop] at this
-    omega
-  subst hn8
-  refine ⟨rfl, ?_⟩
-  rw [← ht, hsplit, List.take_left' (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega)]
 
 end ConLecheX86.Hand.Prove.F1.PsLinesPredict

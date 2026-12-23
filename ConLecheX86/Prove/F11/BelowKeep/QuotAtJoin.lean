@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.BelowKeep.QuotAt
 import ConLecheX86.Prove.F11.BelowKeep.QuotAtWalk
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store

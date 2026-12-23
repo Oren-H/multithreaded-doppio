@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.ZeroCMInst
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -152,7 +154,7 @@ theorem pure_inner_left6 {φ : Prop} {U T X E A Y P Q : SepProp}
   exact pure_inner_left5 (fun hphi => by rw [← he]; exact h hphi)
 
 omit [XHost] in
-/-- **The same one level deeper once more**: `AfterCellsPW`'s group (PWM's base word, its count word and its table)
+/-- **The same one level deeper once more**: `AfterCellsPW`'s group (PWM's base word, its count word and its table, LONGV)
 in front of `AfterCellsLX8`. -/
 theorem pure_inner_left7 {φ : Prop} {V U T X E A Y P Q : SepProp}
     (h : φ → (V ∗ (U ∗ (T ∗ (X ∗ (E ∗ (A ∗ (Y ∗ (⌜φ⌝ ∗ P))))))) ⊢ Q)) :
@@ -264,12 +266,14 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
           (argsOfE7 M F11 Front Lw L W S B d s' g' w
             (argsOf M F11 Front Lw L W S B d s' g' w hk.1.krel.x.ok hk.1.krel.pair.ok
               hk.1.side.rshape hk.1.side.qshape hk.1.lrel.ok hk.1.walkLen hk.2.wfit hk.1.lbvLen hk.1.lbvFit
-              (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.geom hk.2.mem.1) hk.1.geom
+              (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.geom hk.2.mem.1.1) hk.1.geom
               hk.1.krel.t12.side1.ok hk.1.krel.t12.side2.ok)
             (lpuAccOf M hK) hk.2.mem.2.1)
           (lpuAccOf M hK) (lxAccOf M hK) hk.2.mem.2.2.1)
         (wscAccOf M hK) hk.2.mem.2.2.2.1 (llqAccOf M hK) hk.2.mem.2.2.2.2.1 (lpuAccOf M hK) hk.2.mem.2.1)
-      (pwmAccOf M hK) hk.2.mem.2.2.2.2.2
+      (pwmAccOf M hK) hk.2.mem.2.2.2.2.2.1 (longAccOf M hK)
+      (ConLecheX86.F2.Prove.Kept.MemoTable.LongOK.len
+        (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.long hk.2.mem.1.1))
   acc_of := fun S B d s' g' w t hp hacc hS =>
     accOfP M F11 Front Lw L W DF scan S B d s' g' w t hM hp hacc hS
   sz := szOf M F11 Front Lw L

@@ -8,6 +8,7 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WhnfCoreModel
 import ConLecheX86.F2.Model2.U5
+import ConLecheX86.Hand.F2.Model2.CopyR
 
 open ConLeche
 
@@ -16,9 +17,42 @@ open_if_ns ConLecheX86.Prove.F7.WhnfCore
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
+
+/-- What the loop's model is given beside the knot: the kept tables' limits and the machine's callees. -/
+structure WcL where
+  lim : Lim2
+  C : EnvV → Bool → KnotH → WmFns
+
+instance : Coe WcL Lim2 := ⟨WcL.lim⟩
+
+/-- The loop's equation with a unit left. -/
+theorem loopW_succ (L : Lim2) (C : EnvV → Bool → KnotH → WmFns) (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (cheap : Bool) (pend : List Handle) (e : Handle)
+    (n : Nat) : whnfCoreLoopWF2 L C fe eager k d cheap (n + 1) pend e = (do
+    let v ← Red.view e
+    if easyN v then
+      storeChainFHF2 L fe eager cheap pend [] e
+      pure e
+    else
+      let h ← Red.appFn e
+      let hv ← Red.view h
+      let key := keyN hv v
+      match ← (if key && !cheap then whnfCoreLookupH fe eager false e else pure none) with
+      | some r =>
+        storeChainFHF2 L fe eager cheap pend [] r
+        pure r
+      | none =>
+        match ← whnfCoreStepWF2 L C fe eager k d cheap h e with
+        | .done r =>
+          let st := !cheap && storesDone key v e r
+          storeChainFHF2 L fe eager cheap (pushKey st e pend) [] r
+          pure r
+        | .cont e' =>
+          let st := !cheap && key
+          whnfCoreLoopWF2 L C fe eager k d cheap n (pushKey st e pend) e') := rfl
 
 section
-variable (L : Lim2) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat)
+variable (L : WcL) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat)
 
 /-- **What the loop does with a step's answer** when the term had a key (`key = true`: a not-stuck application,
 `proj`, `letE`); `vapp`: the term is an application (then `storesDone` also asks `r ≠ cur`). -/
@@ -26,7 +60,7 @@ noncomputable def contK (c : Bool) (m : Nat) (P : List Handle) (cur : Handle) (v
   | .done r => do
     storeChainFHF2 L fe e c (pushKey (!c && (if vapp then !(r == cur) else true)) cur P) [] r
     pure r
-  | .cont e' => whnfCoreLoopPF2 L fe e k d c m (pushKey (!c) cur P) e'
+  | .cont e' => whnfCoreLoopWF2 L.lim L.C fe e k d c m (pushKey (!c) cur P) e'
 
 /-- The finish: the chain's stores, then the answer. -/
 noncomputable def finH (c : Bool) (P : List Handle) (r : Handle) : RM Handle := do
@@ -42,39 +76,40 @@ open_if_ns ConLecheX86.Prove.F7.WhnfCore
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 section Loop
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle} {cur : Handle}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle} {cur : Handle}
   {σ : RState}
 
 theorem step_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some (.app f a))
     (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = false) :
-    whnfCoreStepPF2 L fe e k d c h cur σ =
+    whnfCoreStepWF2 L.lim L.C fe e k d c h cur σ =
       (do let args ← Red.appArgsArr cur; let v ← k.whnfCore c d h; whnfAppHF2 fe e k d v args 0) σ := by
-  rw [whnfCoreStepPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
+  rw [whnfCoreStepWF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only []
   rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.isStuckHead_run hv2), hs]
   rfl
 
 /-- An easy kind: the chain's stores and the term itself. -/
 theorem loop_easy {v : NodeE} (hv : σ.store.viewE? cur = some v) (he : easyN v = true) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ = finH L fe e c P cur σ := by
-  simp [whnfCoreLoopPF2, finH, ConLecheX86.Prove.F7.WhnfCore.view_run hv, he, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ = finH L fe e c P cur σ := by
+  simp [loopW_succ, finH, ConLecheX86.Prove.F7.WhnfCore.view_run hv, he, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
 
 /-- A stuck application (its head is its own head normal form, not a λ): no key, the stuck arm. -/
 theorem loop_stuck {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some (.app f a))
     (ha : Red.appFnS σ.store cur = some h) (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = true) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ =
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ =
       (do
         match ← whnfStuckHF2 fe e k d h cur with
         | .done r => finH L fe e c P r
-        | .cont e' => whnfCoreLoopPF2 L fe e k d c m P e') σ := by
-  rw [whnfCoreLoopPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
+        | .cont e' => whnfCoreLoopWF2 L.lim L.C fe e k d c m P e') σ := by
+  rw [loopW_succ, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [easyN, Bool.false_eq_true, ↓reduceIte]
   rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.appFn_run ha), ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv2)]
   simp only [keyN, hs, Bool.not_true, Bool.false_and, Bool.false_eq_true, ↓reduceIte, pure_bind]
-  have hstep : whnfCoreStepPF2 L fe e k d c h cur σ = whnfStuckHF2 fe e k d h cur σ := by
-    rw [whnfCoreStepPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
+  have hstep : whnfCoreStepWF2 L.lim L.C fe e k d c h cur σ = whnfStuckHF2 fe e k d h cur σ := by
+    rw [whnfCoreStepWF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
     simp only []
     rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.isStuckHead_run hv2), hs]
     rfl
@@ -85,7 +120,7 @@ theorem loop_stuck {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = so
 /-- A not-stuck application: the key's lookup (full mode), the head's `whnfCore`, `whnfAppH` from 0. -/
 theorem loop_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some (.app f a))
     (ha : Red.appFnS σ.store cur = some h) (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = false) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ =
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ =
       (do
         match ← (if !c then probeU fe e .whnfCore cur else pure none) with
         | some r => finH L fe e c P r
@@ -94,16 +129,16 @@ theorem loop_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some 
           let v ← k.whnfCore c d h
           let st ← whnfAppHF2 fe e k d v args 0
           contK L fe e k d c m P cur true st) σ := by
-  rw [whnfCoreLoopPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
+  rw [loopW_succ, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [easyN, Bool.false_eq_true, ↓reduceIte]
   rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.appFn_run ha), ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv2)]
   simp only [keyN, hs, Bool.not_false, Bool.true_and]
   have hnone : ∀ σ' : RState, σ'.store = σ.store →
-      ((whnfCoreStepPF2 L fe e k d c h cur >>= fun st => match st with
+      ((whnfCoreStepWF2 L.lim L.C fe e k d c h cur >>= fun st => match st with
         | WhnfStepH.done r => do
           storeChainFHF2 L fe e c (pushKey (!c && storesDone true (NodeE.app f a) cur r) cur P) [] r
           pure r
-        | WhnfStepH.cont e' => whnfCoreLoopPF2 L fe e k d c m (pushKey (!c && true) cur P) e') σ' =
+        | WhnfStepH.cont e' => whnfCoreLoopWF2 L.lim L.C fe e k d c m (pushKey (!c && true) cur P) e') σ' =
       (do
           let args ← Red.appArgsArr cur
           let v ← k.whnfCore c d h
@@ -136,29 +171,29 @@ theorem loop_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some 
 /-- `proj sn i pe`: the key's lookup; in the full mode the one-delta lazy projection (`projLazyHF2`), whose field
 continues the loop; then the scrutinee (cheap: `whnfCore true`; full: `whnf`), `reduceProjCoreHF2`. -/
 theorem loop_proj {sn pe : Handle} {i : Nat} (hv1 : σ.store.viewE? cur = some (.proj sn i pe)) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ =
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ =
       (do
         match ← (if !c then probeU fe e .whnfCore cur else pure none) with
         | some r => finH L fe e c P r
         | none => do
-          match ← (if c then pure none else projLazyHF2 L fe e sn i pe) with
+          match ← (if c then pure none else wmProjHF2 L.lim (wmPm L.C fe e k d) pe sn i) with
           | some f => contK L fe e k d c m P cur false (.cont f)
           | none => do
             let cc ← (if c then k.whnfCore true d pe else k.whnf d pe)
             match ← reduceProjCoreHF2 fe sn i cc with
             | some m' => contK L fe e k d c m P cur false (.cont m')
             | none => contK L fe e k d c m P cur false (.done cur)) σ := by
-  rw [whnfCoreLoopPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
+  rw [loopW_succ, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [easyN, Bool.false_eq_true, ↓reduceIte]
   rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.appFn_run (ConLecheX86.Prove.F7.WhnfCore.appFnS_self hv1 (by simp))), ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [keyN, Bool.true_and]
   have hnone : ∀ σ' : RState, σ'.store = σ.store →
-      ((whnfCoreStepPF2 L fe e k d c cur cur >>= fun st => match st with
+      ((whnfCoreStepWF2 L.lim L.C fe e k d c cur cur >>= fun st => match st with
         | WhnfStepH.done r => do
           storeChainFHF2 L fe e c (pushKey (!c && storesDone true (NodeE.proj sn i pe) cur r) cur P) [] r
           pure r
-        | WhnfStepH.cont e' => whnfCoreLoopPF2 L fe e k d c m (pushKey (!c && true) cur P) e') σ' =
-      ((if c then pure none else projLazyHF2 L fe e sn i pe) >>= fun o => match o with
+        | WhnfStepH.cont e' => whnfCoreLoopWF2 L.lim L.C fe e k d c m (pushKey (!c && true) cur P) e') σ' =
+      ((if c then pure none else wmProjHF2 L.lim (wmPm L.C fe e k d) pe sn i) >>= fun o => match o with
         | some f => contK L fe e k d c m P cur false (.cont f)
         | none =>
           (if c then k.whnfCore true d pe else k.whnf d pe) >>= fun cc =>
@@ -167,15 +202,15 @@ theorem loop_proj {sn pe : Handle} {i : Nat} (hv1 : σ.store.viewE? cur = some (
             | none => contK L fe e k d c m P cur false (.done cur)) σ') := by
     intro σ' hσ
     have hv1' : σ'.store.viewE? cur = some (.proj sn i pe) := hσ ▸ hv1
-    have hstep : whnfCoreStepPF2 L fe e k d c cur cur σ' =
-        ((if c then pure none else projLazyHF2 L fe e sn i pe) >>= fun o => match o with
+    have hstep : whnfCoreStepWF2 L.lim L.C fe e k d c cur cur σ' =
+        ((if c then pure none else wmProjHF2 L.lim (wmPm L.C fe e k d) pe sn i) >>= fun o => match o with
           | some f => pure (WhnfStepH.cont f)
           | none =>
             (if c then k.whnfCore true d pe else k.whnf d pe) >>= fun cc =>
               reduceProjCoreHF2 fe sn i cc >>= fun r => match r with
               | some m' => pure (WhnfStepH.cont m')
               | none => pure (WhnfStepH.done cur)) σ' := by
-      rw [whnfCoreStepPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1')]
+      rw [whnfCoreStepWF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1')]
       cases c <;> rfl
     refine (ConLecheX86.Prove.F7.WhnfCore.bind_congr_run hstep (fun _ => rfl)).trans ?_
     simp only [bind_assoc]
@@ -203,29 +238,29 @@ theorem loop_proj {sn pe : Handle} {i : Nat} (hv1 : σ.store.viewE? cur = some (
 
 /-- `letE t v b`: the key's lookup, `inst1 b v`. -/
 theorem loop_let {t v b : Handle} (hv1 : σ.store.viewE? cur = some (.letE t v b)) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ =
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ =
       (do
         match ← (if !c then probeU fe e .whnfCore cur else pure none) with
         | some r => finH L fe e c P r
         | none => do
           let e' ← Red.inst1F2 b v
           contK L fe e k d c m P cur false (.cont e')) σ := by
-  rw [whnfCoreLoopPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
+  rw [loopW_succ, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [easyN, Bool.false_eq_true, ↓reduceIte]
   rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.appFn_run (ConLecheX86.Prove.F7.WhnfCore.appFnS_self hv1 (by simp))), ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [keyN, Bool.true_and]
   have hnone : ∀ σ' : RState, σ'.store = σ.store →
-      ((whnfCoreStepPF2 L fe e k d c cur cur >>= fun st => match st with
+      ((whnfCoreStepWF2 L.lim L.C fe e k d c cur cur >>= fun st => match st with
         | WhnfStepH.done r => do
           storeChainFHF2 L fe e c (pushKey (!c && storesDone true (NodeE.letE t v b) cur r) cur P) [] r
           pure r
-        | WhnfStepH.cont e' => whnfCoreLoopPF2 L fe e k d c m (pushKey (!c && true) cur P) e') σ' =
+        | WhnfStepH.cont e' => whnfCoreLoopWF2 L.lim L.C fe e k d c m (pushKey (!c && true) cur P) e') σ' =
       (Red.inst1F2 b v >>= fun e' => contK L fe e k d c m P cur false (.cont e')) σ') := by
     intro σ' hσ
     have hv1' : σ'.store.viewE? cur = some (.letE t v b) := hσ ▸ hv1
-    have hstep : whnfCoreStepPF2 L fe e k d c cur cur σ' =
+    have hstep : whnfCoreStepWF2 L.lim L.C fe e k d c cur cur σ' =
         (Red.inst1F2 b v >>= fun e' => pure (WhnfStepH.cont e')) σ' := by
-      rw [whnfCoreStepPF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1')]
+      rw [whnfCoreStepWF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1')]
     refine (ConLecheX86.Prove.F7.WhnfCore.bind_congr_run hstep (fun _ => rfl)).trans ?_
     simp only [bind_assoc]
     refine ConLecheX86.Prove.F7.WhnfCore.bind_congr_run rfl (fun e' => ?_)
@@ -248,7 +283,7 @@ end Loop
 
 section More
 
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool}
 
 theorem finH_nil (r : Handle) : finH L fe e c [] r = pure r := by
   simp [finH, storeChainFHF2]
@@ -260,7 +295,7 @@ theorem finH_cons (p : Handle) (P : List Handle) (r : Handle) :
 /-- **The knot's whnfCore of a λ** (the code's inlined call `whnf_core__ns_lam`): the term itself, no state change. -/
 theorem core_lam {K : EnvV → Nat → Bool → KnotH}
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopPF2 L fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
     {f : Nat} {h ty b : Handle} {σ : RState} (hv : σ.store.viewE? h = some (.lam ty b)) :
     (K fe (f + 1) e).whnfCore c d h σ = .ok (h, σ) := by
   rw [hKC, ConLecheX86.Prove.F7.WhnfCore.fuel_succ, loop_easy hv rfl, finH_nil]

@@ -3,6 +3,8 @@ import ConLecheX86Text.F11G4_1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.Prove.Store.Bits
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP.Heap ConLecheX86.Prove.Walk
 
 namespace ConLecheX86.Prove.F9.Lp

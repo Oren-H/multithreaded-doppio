@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.PinsF2MHsuppSplit
 import ConLecheX86.F2.Compose.PinsF2MAreas
 import ConLecheX86.F2.Compose.FrPost.PartObJS
 import ConLecheX86.F2.Compose.FrPost.HqMM
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -70,9 +72,9 @@ theorem off_ge_d {a : CallArgs} (h : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
   · rw [hf]; decide
   · rw [hs]; simp only [small]; decide
 
-theorem decl_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem decl_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (k0 k1 : Nat) (a : CallArgs)
-    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a)
+    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a)
     (g : ConLecheX86.F2.Prove.F10.FrMainC16.Out
       (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a))
       (ConLecheX86.F2.Prove.F1.PgView.lineFc (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cStrbuf)
@@ -85,7 +87,7 @@ theorem decl_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.
         ((ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).wi : ConLecheX86.Prove.F1.PgView.LImg).d.db ∧
       (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bb =
         ((ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).wi : ConLecheX86.Prove.F1.PgView.LImg).d.bb) :
-    Supp (RgKw ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a)
+    Supp (RgKw ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a)
       (ConLecheX86.Prove.F1.Decl.DeclCells (Wof a) (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d) := by
   obtain ⟨hok, hB, -, -, hS, -⟩ := hc
   obtain ⟨-, -, -, -, -, -, -, -, -, ⟨hdo, -⟩, -, -, -, -, -, -, hkeep, -, -, -, -⟩ := hf
@@ -97,7 +99,7 @@ theorem decl_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.
   have hbl : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bw.length =
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cBlock := by
     have h1 : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bw.length = (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bcap := hdo.blen
-    have h2 : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bcap = ((ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).wi : ConLecheX86.Prove.F1.PgView.LImg).d.bcap := hkeep.2.2
+    have h2 : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bcap = ((ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).wi : ConLecheX86.Prove.F1.PgView.LImg).d.bcap := hkeep.2.2.1
     rw [h1, h2]; rfl
   have hdb : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.db =
       Wof a + BitVec.ofNat 64 (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).decl := hkd.1
@@ -136,8 +138,8 @@ theorem decl_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.
       simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true]) x b (by omega)
 
 /-- **ORDER's cells are in `RgKw`**: the two words, and at most `cDecl` u32 entries at the call's ORDER. -/
-theorem order_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
-    (k0 k1 : Nat) (a : CallArgs) (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a)
+theorem order_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    (k0 k1 : Nat) (a : CallArgs) (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a)
     (g : ConLecheX86.F2.Prove.F10.FrMainC16.Out
       (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a))
       (ConLecheX86.F2.Prove.F1.PgView.lineFc (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cStrbuf)
@@ -145,7 +147,7 @@ theorem order_supp [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9
     (hf : ConLecheX86.F2.Compose.Supply.PostFactsT.postFactsJT (fun _ _ => true)
         ConLecheX86.F2.Compose.Value.prelude3 ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) :
-    Supp (RgKw ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a)
+    Supp (RgKw ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a)
       (ConLecheX86.Prove.F9.Decl.OrderCells (Wof a) (ConLecheX86.F2.Compose.FrPost.HpostTAtQ.qOf154 a g).ob (ConLecheX86.F2.Compose.FrPost.HpostTAtQ.qOf154 a g).os) := by
   have hlen : g.ord.length ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cDecl :=
     ConLecheX86.F2.Compose.FrPost.PartObJS.ord_length_le_cDecl

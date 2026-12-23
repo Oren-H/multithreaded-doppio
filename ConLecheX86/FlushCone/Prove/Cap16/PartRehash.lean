@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.FixMakers
 import ConLecheX86.M2.FlushTiles
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -163,13 +165,6 @@ structure TablesCut (st' : Store) (img img' : StoreImg) (g g' : GenImg) : Prop w
 table must hold every node of its kind below `P`, T_GEN every node of its own. -/
 def nodeCount (st : Store) (P : Nat) (p : Node → Bool) : Nat :=
   (List.range P).countP (fun h => match st.node? h with | some v => p v | none => false)
-
-/-- The nodes of a hot table's kind: those with a key. -/
-def kindCount (st : Store) (P : Nat) (keyOf : Node → Option (BitVec 64)) : Nat :=
-  nodeCount st P (fun v => (keyOf v).isSome)
-
-/-- The nodes T_GEN holds. -/
-def genCount (st : Store) (P : Nat) : Nat := nodeCount st P inGen
 
 /-! ## The contract -/
 

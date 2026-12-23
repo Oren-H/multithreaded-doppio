@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Store.Bits
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Hand.F2.HdrMask5

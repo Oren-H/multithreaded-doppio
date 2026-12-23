@@ -49,6 +49,8 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Model2.Copy1
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

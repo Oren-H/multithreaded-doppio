@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.Prove.Kept.FreshStep
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept.Fresh (freshStore freshStore_res findV_res)
 

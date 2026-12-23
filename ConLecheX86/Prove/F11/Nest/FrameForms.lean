@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Nest.ROForms
 import X86WP.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.Nest.Frame

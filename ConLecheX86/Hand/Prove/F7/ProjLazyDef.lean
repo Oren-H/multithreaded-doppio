@@ -11,8 +11,12 @@ import ConLecheX86.F2.Prove.F7.ReduceNatC
 import ConLecheX86.F2.Prove.F7.ReduceNatBase
 import ConLecheX86.Hand.Prove.F7.ProjLazyLemmas
 import ConLecheX86.F2.Prove.F7.WcallK2
-import ConLecheX86.Hand.Prove.F7.CvSite
+import ConLecheX86.Hand.Prove.F7.CvHit
+import ConLecheX86.Prove.F5c.CvalAt
+import ConLecheX86.F2.Store.Facts2
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -80,21 +84,36 @@ theorem df_lps {cv : CValH} {a : Handle} {b : ConLeche.ReducibilityHint} {m : Na
   rw [df_bind_run (df_lsLen_run hl), ite_cond_eq_false _ _ (eq_false hm)]
   rfl
 
-/-- The level counts agree: `plDef` goes on with the peel of `na` lambdas of the value. -/
-theorem df_go {cv : CValH} {a : Handle} {b : ConLeche.ReducibilityHint} {σ2 : RState} {v : Handle}
-    (hf : fe.findV σ.store c = some (.defnInfo cv a b)) (hl : σ.store.lsLen? us = some cv.lps.length)
-    (hv : M3c.constValHF2 fe h σ = .ok (v, σ2)) :
-    plDef L fe eg sn i pe h c us na σ = plPeel L fe eg sn i pe na na v σ2 := by
+theorem df_go {cv : CValH} {a : Handle} {b : ConLeche.ReducibilityHint}
+    (hf : fe.findV σ.store c = some (.defnInfo cv a b)) (hl : σ.store.lsLen? us = some cv.lps.length) :
+    plDef L fe eg sn i pe h c us na σ = plPeel L fe eg sn i pe h na na ((σ.constVal.get? h).getD a) σ := by
   unfold plDef
   rw [df_bind_run df_findC_run, hf]
   dsimp only
   rw [df_bind_run (df_lsLen_run hl), ite_cond_eq_true _ _ (eq_true rfl)]
   try dsimp only
-  rw [df_bind_run hv]
+  rw [df_bind_run (m := probeConstVal h) (v := σ.constVal.get? h) (σ1 := σ) rfl]
 
 end DfModel
 
 /-! ## Machine facts -/
+
+/-- **The kept value of a constant node**, read at the node's unit `h + 7`: not 0, the constant cache's answer there; 0, no answer. -/
+theorem slot_probe {W : ConLecheX86.F2.Prove.F7.KView} [XHost] (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W) {fe : EnvV}
+    {x1 : KImg W} {σ : RState} (hrep : KRep W fe x1 σ) {h c us : Nat} (hv : σ.store.viewE? h = some (.const c us)) :
+    ((x1.img.us.getD (h + 7) 0#32).toNat ≠ 0 →
+        σ.constVal.get? h = some (x1.img.us.getD (h + 7) 0#32).toNat ∧ LiveE σ.store (x1.img.us.getD (h + 7) 0#32).toNat) ∧
+      ((x1.img.us.getD (h + 7) 0#32).toNat = 0 → σ.constVal.get? h = none) := by
+  obtain ⟨hget, hlive⟩ := hW hrep.2.2.2.2 h ⟨c, us, ConLecheX86.Link.node?_of_viewE hv⟩
+  have hu : ConLecheX86.F2.Prove.Kept.cvalRead x1.img.us h = (x1.img.us.getD (h + 7) 0#32).toNat := rfl
+  rw [hu, ConLecheX86.Prove.Kept.dec32_def] at hget
+  constructor
+  · intro h0
+    rw [ite_eq_right h0] at hget
+    exact ⟨hget, hlive _ hget⟩
+  · intro h0
+    rw [ite_eq_left h0] at hget
+    exact hget
 
 /-- A frame part dropped from a give-up's memory. -/
 theorem df_any_absorb {A R : SepProp} {m : DataMem} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
@@ -105,24 +124,6 @@ theorem df_tie_of {W : ConLecheX86.F2.Prove.F7.KView} [XHost] {K : EnvV → Nat 
     {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL} {r1 r2 : RM (Option Handle)} {σ σ' : RState}
     (h : Tie W K L f x r1 σ) (he : r1 σ = r2 σ') : Tie W K L f x r2 σ' :=
   fun r σ'' h2 => h r σ'' (he ▸ h2)
-
-section Place
-
-variable [XHost]
-
-/-- The block `proj_lazy__cv_k` and the block `proj_lazy__peel` after it, inside `codePL`. -/
-theorem cvk_at {k : Nat} (hk : XInfixAt codePL k) :
-    XInfixAt p3c (k + (p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k).length) ∧
-      XInfixAt p4 (k + (p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k).length + p3c.length) := by
-  have e : codePL = (p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k) ++ (p3c ++ (p4 ++ (p4l ++ p5 ++ p5l ++ p6 ++ p7 ++ p8 ++ p8w ++ p9 ++ p10 ++ p11 ++ p12))) := by
-    first
-      | (simp only [codePL, List.append_assoc]; done)
-      | (simp only [codePL, List.append_assoc]; rfl)
-  rw [e] at hk
-  have h1 := hk.append_right
-  exact ⟨h1.append_left, h1.append_right.append_left⟩
-
-end Place
 
 section Region
 
@@ -259,7 +260,6 @@ theorem r_dfn {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
 
 set_option maxHeartbeats 40000000 in
 theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_val_at"))
     (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W)
     (x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (h c us na φ2 : Nat) (ci : CInfoH) :
     (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.dfk x1 h c us na φ2 ci) := by
@@ -411,48 +411,61 @@ theorem r_dfk {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       have heq : lus.length = cv.lps.length :=
         ConLecheX86.Prove.F7.UnfoldDef.len_eq harena hlpsv hlusb hlpsb (beq_iff_eq.mpr heqc)
       have hl : x.σ.store.lsLen? us = some cv.lps.length := by rw [hlsl, heq]
-      xstep 1
-      obtain ⟨hp3c, hp4⟩ := cvk_at hk
-      refine ConLecheX86.Hand.Prove.F7.CvSite.wpS_cvK_pl (ConLecheX86.F2.Prove.F7.KView.withEnv W)
-        (F := Fr ra t s.regs.rsp.toBitVec none ∗ R) hp3c (label_head hp3c rfl)
-        (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_withEnv hW) hCV
-        (⟨x.S, x.B, x.fe, x1, x.σ, φ2, x.e, x.lo, x.lim, ⟨h⟩⟩ :
-          KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) ConLecheX86.Prove.F5c.CK)
-        ?hmem2 h14' h15' ?hregs2 hrep (by show φ2 ≤ fuelTop; omega) (by show φ2 ≤ fuelTop; omega) hlo
-        (by show x.lo.toNat + 80 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) hacc hareaC halC
-        (by first | rfl | exact hdf) ?hret2 ?hend2
-      case hmem2 =>
-        simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
-        rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x1.env =
-          ConLecheX86.Prove.Env.EnvCells x.S x1.env from rfl, hcells]
-        rw [← h15']
-        xent
-      case hregs2 =>
-        exact ⟨ConLecheX86.Prove.F7.UnfoldDef.zext32 hbp hw32, c, us, hvh⟩
-      case hend2 =>
-        intro ra' a' s'' hg hm'
-        exact Runs.done (Or.inl (rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hg h14 h15 hkept
-          (df_any_absorb hm')))
-      case hret2 =>
-        intro s4 v σ2 x2 φ3 hm2 hres2 hrep2 hgeo2 hext2 hφ3 hext2_pk
-        have hm2' := @id (M3c.constValHF2 x.fe h x.σ = .ok (v, σ2)) hm2
-        have hφ3' : φ3 ≤ φ2 := hφ3
-        obtain ⟨hv1, hv2⟩ := hres2
-        have hv32 := @id (v < 2 ^ 32) (ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep2.1.wf2 hv2)
-        simp only [ConLecheX86.F2.Prove.F7.KAt]
-        xstep
-        all_goals try refine X86WP.Loop.nil_exit (X86WP.Loop.label_head hp4 rfl) ?_
-        xcut (.peel ⟨x2, σ2, φ3⟩ na 0 v)
-        · refine ⟨⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, hal, hlimt, hargsT, haccT, hrep2,
-            hgeo1.trans hgeo2, hext1.trans hext2, Nat.le_trans hφ3' hφ2,
-            ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hpk1 hext2_pk⟩,
-            h12, ConLecheX86.Prove.F7.UnfoldDef.numArgsS_ext hext2 _ hna,
-            by first | (rw [Nat.sub_zero]; exact h12) | simpa using h12 | (simp; exact h12),
-            ConLecheX86.Prove.F7.UnfoldDef.zext32 hv1 hv32, Nat.zero_le _, hv2, ?_⟩
-          exact df_tie_of htie (by rw [df_go hfv hl hm2', Nat.sub_zero])
-        · show m ⊨ Mem W x R ra t x2 φ3 none s.regs.rsp.toBitVec
+      have hend8 : s.regs.rbp.toBitVec.toNat + 7 < x1.img.us.length := by rw [hbp]; omega
+      obtain ⟨hs1, hs0⟩ := slot_probe (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_withEnv hW) hrep hvh
+      obtain ⟨v0, hv0, hvw⟩ := ConLecheX86.Prove.F5c.CtAt.Cval.kind2 hcr.2.2.2.2 (by rw [← hidx0]; exact hk2)
+      obtain rfl := Option.some.inj hv0
+      have hvlive : LiveE x.σ.store av :=
+        ConLecheX86.Prove.F7.liveE_of_decodeE (hrep.2.2.1.decs.val hfv rfl)
+      have hidxc2 : (ob * 8#64 + 20#64).toNat / 8 = o + 2 := by
+        rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+      have hidxc2b : (ob * 8#64 + 20#64).toNat / 8 < ws.length := by rw [hidxc2]; omega
+      have hav : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (ob.toNat + 2) 0#64 >>> 32))).toNat = av := by
+        rw [hob]; exact (ConLecheX86.Prove.F7.UnfoldDef.hi32_fld _).trans hvw
+      have hbase' : Base W K L npl f x t ⟨x1, x.σ, φ2⟩ s := hb0
+      have hHd : HdK x.σ h s := ⟨hbp, c, us, hvh⟩
+      have hrsi0 : s.regs.r12.toBitVec.toNat = na - 0 := by rw [Nat.sub_zero]; exact h12
+      xrun hk
+      ·
+        rename_i hnz
+        have hne : (x1.img.us.getD (h + 7) 0#32).toNat ≠ 0 := by
+          intro h0
+          have e : x1.img.us.getD (s.regs.rbp.toBitVec.toNat + 7) 0#32 = 0#32 := by
+            rw [hbp]; exact BitVec.eq_of_toNat_eq h0
+          rw [e] at hnz
+          exact absurd hnz (by decide)
+        obtain ⟨hg, hlv⟩ := hs1 hne
+        xcut (.peel ⟨x1, x.σ, φ2⟩ h na 0 (x1.img.us.getD (h + 7) 0#32).toNat)
+        · refine ⟨⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, hal, hlimt, hargsT, haccT, hrep, hgeo1, hext1, hφ2, hpk1⟩,
+            hHd, h12, hna, hrsi0, ?_, Nat.zero_le _, hlv, ?_⟩
+          · show (BitVec.setWidth 64 (x1.img.us.getD (s.regs.rbp.toBitVec.toNat + 7) 0#32)).toNat = _
+            rw [hbp, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (BitVec.isLt _) (by decide))]
+          · exact df_tie_of htie (by rw [df_go hfv hl, Nat.sub_zero, hg]; rfl)
+        · show m ⊨ Mem W x R ra t x1 φ2 none s.regs.rsp.toBitVec
           refine Satisfies.mono ?_ hm
-          simp only [Mem]
+          simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
+          rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x1.env =
+            ConLecheX86.Prove.Env.EnvCells x.S x1.env from rfl, hcells]
+          rw [← h15']
+          xent
+        · omega
+      ·
+        rename_i hz
+        have h0 : (x1.img.us.getD (h + 7) 0#32).toNat = 0 := by
+          have := congrArg BitVec.toNat hz
+          rw [hbp] at this
+          simpa using this
+        have hg := hs0 h0
+        xcut (.peel ⟨x1, x.σ, φ2⟩ h na 0 av)
+        · refine ⟨⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, hal, hlimt, hargsT, haccT, hrep, hgeo1, hext1, hφ2, hpk1⟩,
+            hHd, h12, hna, hrsi0, hav, Nat.zero_le _, hvlive, ?_⟩
+          exact df_tie_of htie (by rw [df_go hfv hl, Nat.sub_zero, hg]; rfl)
+        · show m ⊨ Mem W x R ra t x1 φ2 none s.regs.rsp.toBitVec
+          refine Satisfies.mono ?_ hm
+          simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
+          rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x1.env =
+            ConLecheX86.Prove.Env.EnvCells x.S x1.env from rfl, hcells]
+          rw [← h15']
           xent
         · omega
 

@@ -9,6 +9,8 @@ import ConLecheX86.Compose.ValueFamilyM
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.Check.Statement2
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.View
 open ConLecheX86.Prove.F9.IfaceWhole

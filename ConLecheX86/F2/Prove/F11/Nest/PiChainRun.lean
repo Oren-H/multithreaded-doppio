@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.Nest.PiChainRun
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Nest
 

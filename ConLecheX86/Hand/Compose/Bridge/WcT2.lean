@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Bridge.KeptWcore
 import ConLecheX86.Hand.Prove.F7.WcT2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Kept ConLecheX86.F2.Prove.F7

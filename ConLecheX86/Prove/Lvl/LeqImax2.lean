@@ -6,6 +6,8 @@ import ConLecheX86.Prove.Lvl.LeqSplit
 import ConLecheX86.Prove.Lvl.LeqR1Facts
 import ConLecheX86.Prove.Lvl.LeqR1Keep
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link

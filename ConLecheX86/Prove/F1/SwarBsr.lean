@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.Swar
 import X86WP.Rules.Int2
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F1.Swar
 
 /-- `mk L` is `2^(8n) (128 + 256 R)` for the position `n` of the first non-digit (the first part of `ctz_mk`). -/

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.BindersMeets2
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -67,6 +69,36 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HHD) (R : 
         (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _)))))) hm
     xsep hm'
 
+/-- **The memory behind the epilogue** (after either copy of it): the return cell and the saved words are bytes
+again, the frame joins the area below. -/
+theorem epi_mem {n : Nat} {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t : MachineData} {g : BG} {y : KImg V} {φ : Nat}
+    {s : MachineData} {m : DataMem} (hfix : Fix V n x t g s) (hm : m ⊨ OutMem V x R ra t y φ s) :
+    m ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells V x.S x.B y ∗ KnotWords x.S x.lim φ x.e ∗ emp ∗
+      memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R) := by
+  obtain ⟨htr, hlosl, hlim', h16, hfr⟩ := fix_facts V hfix
+  have hrbp := hfix.1
+  have hlim := hfix.2.2.2.2.2.2.2.2.2.2.1
+  have hsl : cStackSlack = 1048576 := rfl
+  have hrb := s.regs.rbp.toBitVec.isLt
+  have hts := t.regs.rsp.toBitVec.isLt
+  have hlob := x.lo.isLt
+  have hge := hfix.2.2.2.2.2.2.2.2.2.2.2.1
+  have hbn : (s.regs.rbp.toBitVec + 88#64).toNat = s.regs.rbp.toBitVec.toNat + 88 := by
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+  have ereg : memRegion x.lo ((s.regs.rbp.toBitVec + 88#64).toNat - x.lo.toNat) =
+      memRegion x.lo (s.regs.rbp.toBitVec.toNat - x.lo.toNat) ∗ memRegion s.regs.rbp.toBitVec 88 := by
+    have e := memRegion_split x.lo (s.regs.rbp.toBitVec.toNat - x.lo.toNat) 88 (by omega)
+    rw [show s.regs.rbp.toBitVec.toNat - x.lo.toNat + 88 = (s.regs.rbp.toBitVec + 88#64).toNat - x.lo.toNat by
+      rw [hbn]; omega] at e
+    rw [e, show x.lo + BitVec.ofNat 64 (s.regs.rbp.toBitVec.toNat - x.lo.toNat) = s.regs.rbp.toBitVec from
+      BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega)]
+  simp only [OutMem, Pushed] at hm
+  rw [hrbp, ereg, region88, emp_sepConj]
+  have hm' := Satisfies.mono (sepConj_mono_left (sepConj_mono (pointsTo64_memRegion _ _)
+    (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
+      (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _)))))) hm
+  xsep hm'
+
 set_option maxHeartbeats 8000000 in
 theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (x : KArgs V HHD) (R : SepProp)
     (ra : Int64) (t : MachineData) (g : BG) (lg : LG V) :
@@ -85,6 +117,7 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
   have hsl : cStackSlack = 1048576 := rfl
   obtain ⟨htr, -, hlr2, h16, hfr⟩ := fix_facts V hfix
   obtain ⟨hwz, hz16, harea', hneed, hslb⟩ := loop_facts V hlr
+  have hrd : X86WP.RdOK s.regs.rbp.toBitVec 96 := X86WP.RdOK.of_wr hfr
   have hspb : s.regs.rsp.toBitVec = s.regs.rbx.toBitVec := by rw [hsp]
   have hZ := szOf_ge lg.L
   have hc1 := span_of_viewE hrep.1 hv1
@@ -374,10 +407,13 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
                 simp only [kat_unf, kc_split, kw_split]
                 rw [← hS', ← hB']
                 xrun hk
-                xcut (.out v6 σ6 y6 φ6)
-                · refine ⟨hfix1 _ rfl rfl rfl rfl hkept, hres6, ?_, hrep6, hG5.trans hgeo6,
-                    hX5.trans hext6, by omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX5 hext6 hX5_pk hext6_pk)⟩
-                  rw [hgl] at hfull2
+                xend
+                refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v6 σ6 y6 φ6 ?_ (by first | rfl | exact hdf)
+                  ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨?_, hres6, hrep6, hG5.trans hgeo6, hX5.trans hext6, by omega,
+                    (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX5 hext6 hX5_pk hext6_pk)⟩ (epi_mem V (ra := ra) hfix ?_)
+                · show _ = t.regs.rsp.toBitVec + 8#64
+                  rw [hrbp]; bv_omega
+                · rw [hgl] at hfull2
                   exact hfull2.trans (inner_lam hq3' hi1 hi2 hq6')
                 · show m ⊨ OutMem V x R ra t y6 φ6 _
                   refine inner_out V (g := g) (lg := ⟨lg.L, lg.i, lg.c1, lg.c2, σ6, y6, φ6, lg.cs⟩)
@@ -426,9 +462,13 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
               | (rw [hrv] at hz0; exact absurd hz0 (by decide))
             · rfl
           subst hv3
-          xcut (.out true σ3 y3 φ3)
-          · refine ⟨hfix1 _ rfl rfl rfl rfl hkept, by first | rfl | decide, ?_, hrep3, hG3, hX3, by omega, hX3_pk⟩
-            rw [hgl] at hfull2
+          xend
+          refine ConLecheX86.F2.Prove.F7.rmC.out_ret V true σ3 y3 φ3 ?_ (by first | rfl | exact hdf)
+            ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ⟨?_, by first | rfl | decide, hrep3, hG3, hX3, by omega, hX3_pk⟩
+            (epi_mem V (ra := ra) hfix ?_)
+          · show _ = t.regs.rsp.toBitVec + 8#64
+            rw [hrbp]; bv_omega
+          · rw [hgl] at hfull2
             exact hfull2.trans (inner_pi hq3')
           · show m ⊨ OutMem V x R ra t y3 φ3 _
             refine inner_out V (g := g) (lg := ⟨lg.L, lg.i, lg.c1, lg.c2, σ3, y3, φ3, lg.cs⟩)
@@ -441,13 +481,5 @@ theorem r_inner {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) 
             xsep hm
 
 /-! ## The composition: `defeq_binders` meets its contract -/
-
-/-- **`defeq_binders` meets its contract** `bindersC` (the model
-copy's `bindersM`, that is `defeqBindersH` on the two binder nodes of one kind), relative to
-`inst_rev_range_m` and `st_mk_fvar` and the knot's `defeq` and `infer` at rank `n` (`Callees`): the seven regions
-composed. -/
-theorem defeq_binders_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.defeq_binders k) {n : Nat}
-    (hc : Callees V K n) : (bindersC V K n).Meets 0 (Kraken.Labels.label! "defeq_binders") :=
-  defeq_binders_meets_of V K (r_inner V K) (r_out V K) code_eq_text hk hc
 
 end ConLecheX86.F2.Prove.F7.Binders

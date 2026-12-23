@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteArea
 import ConLecheX86Text.Checker3C16
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store

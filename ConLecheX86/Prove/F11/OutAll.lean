@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.View
 import ConLecheX86.Prove.Lvl.Zeroness
 import ConLecheX86Text.F11G4_1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11

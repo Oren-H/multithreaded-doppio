@@ -1,5 +1,7 @@
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost)
 

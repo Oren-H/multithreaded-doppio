@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PsView
 import ConLecheX86.Prove.F1.Canon
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.F1.Lines ConLecheX86.Prove.F1.PsView
 open ConLeche.Frontend (ExprRec LineRec lineRecord)

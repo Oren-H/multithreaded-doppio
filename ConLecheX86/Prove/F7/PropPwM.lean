@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.G7aSpec
 import ConLecheX86.Prove.F5.Spine
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F7.PropPw

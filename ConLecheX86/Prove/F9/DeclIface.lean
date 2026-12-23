@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.F1.DeclView
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open X86WP (XHost)
 open ConLecheX86.Model (Parts)

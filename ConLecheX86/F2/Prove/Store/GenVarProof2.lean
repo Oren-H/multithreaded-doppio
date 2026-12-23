@@ -1,5 +1,6 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.GenVar2
+import ConLecheX86.F2.Prove.Store.AppKeepGen
 import ConLecheX86.F2.Prove.Store.GenVarCode2
 import ConLecheX86.F2.Prove.Store.GenVarLemmas2
 import ConLecheX86Text.F2
@@ -13,6 +14,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.HotLemmas2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -32,14 +35,14 @@ abbrev slotAt (x : GenFix.Args) (d : Nat) : Nat := x.g.walk (x.g.home x.v) d
 
 /-- The facts of the ghost values alone. -/
 def ArgsOK (x : GenFix.Args) : Prop :=
-  StoreImgOK2 x.st x.img ∧ GenOK x.st x.g ∧ PayloadOK2 x.st x.img.us ∧ x.st.KidsOK x.v ∧
+  StoreImgOK2 x.st x.img ∧ GenOKx x.st x.g ∧ PayloadOK2 x.st x.img.us ∧ x.st.KidsOK x.v ∧
     genVar x.v = true ∧ x.v.fits = true ∧ x.img.top + x.v.units ≤ x.img.limit ∧ x.img.top % 2 = 0 ∧
     CandOK x.st x.img.us x.img.top x.v
 
 /-- What holds at every cut after the entry. -/
 def Base (x : GenFix.Args) (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-  ArgsOK x ∧ genVarC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
+  ArgsOK x ∧ genVarRC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
   s.regs.rdi.toBitVec.toNat = x.v.words ∧ s.regs.rsi.toBitVec.toNat = genOff x.v ∧
   s.regs.r9.toBitVec = s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64
 
@@ -93,7 +96,7 @@ def cuts (x : GenFix.Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts C
     | .cmp _ _ => "st_gen_var__cmp" | .miss _ => "st_gen_var__miss"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        genVarC.args x s ∧ genVarC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
+        genVarRC.args x s ∧ genVarRC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
     | .hash j => HashRegs x t j
     | .probe d => ProbeRegs x t d
     | .chk d => ChkRegs x t d
@@ -103,7 +106,7 @@ def cuts (x : GenFix.Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts C
     | .miss d => MissRegs x t d
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (genVarC.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (genVarRC.pre x t.noMem ∗ R))
     | .hash _ => fun _ => CutMem x R ra t
     | .probe _ => fun _ => CutMem x R ra t
     | .chk _ => fun _ => CutMem x R ra t
@@ -121,8 +124,8 @@ def cuts (x : GenFix.Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts C
     | .next d => fun _ => 2 ^ 40 * (x.g.n - d) + 2 ^ 34
     | .miss d => fun _ => 2 ^ 40 * (x.g.n - d)
 
-theorem genVarC_pre (x : GenFix.Args) (t : MachineData) :
-    genVarC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+theorem genVarRC_pre (x : GenFix.Args) (t : MachineData) :
+    genVarRC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
       GenCells t.regs.r14.toBitVec x.g) := rfl
 
 /-! ## Unit indices in the forms the stepper leaves -/
@@ -260,13 +263,13 @@ structure Keep (p : Prop) : Prop where
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) .entry := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand, hrdi, hrsi⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs⟩ := hpre
   have hG : WrOK x.g.base (8 * x.g.n) := hga
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  rw [genVarC_pre]
+  rw [genVarRC_pre]
   simp only [StoreCells2, HotCellsApp2, HotCells, GenCells]
   rw [← h14, ← h15]
   have hlenl : x.img.us.length = x.img.limit := hok.arena.len.trans hok.limit.symm
@@ -339,7 +342,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
 set_option maxHeartbeats 4000000 in
 theorem r_hash {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (j : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.hash j) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.hash j) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hrcx, hj, hrax, hr10⟩ := hpre
@@ -402,7 +405,7 @@ theorem r_hash {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) 
 theorem var_exh {x : GenFix.Args} {R : SepProp} {ra : Int64} {t st : MachineData} {A C : SepProp}
     (hsp : st.regs.rsp = t.regs.rsp) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15)
     (hdf : st.df = false) (hkept : Kept t st) (hm : st.dmem ⊨ A ∗ (C ∗ R)) :
-    genVarC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := by
+    genVarRC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := by
   refine Or.inr ⟨MakerEnds.of_exh (t := t.noMem) (s := st.noMem) hsp h14 h15 hdf hkept, ?_⟩
   rw [← SepProp.sepConj_assoc] at hm
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm
@@ -412,16 +415,16 @@ theorem var_ret {x : GenFix.Args} {R : SepProp} {ra : Int64} {t st : MachineData
     (img' : StoreImg2) (g' : GenImg)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : x.st.intern2 x.v = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ GenOK st' g' ∧
+    (hres : x.st.intern2 x.v = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ GenOKx st' g' ∧
       PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧ g'.lg = x.g.lg ∧
       (∀ w ∈ freshW x.v, Fresh02 x.img img' st.regs.rax.toBitVec.toNat w) ∧
-      Pad02 x.img img' (placeU x.img.top x.v))
+      Pad02 x.img img' (placeU x.img.top x.v) ∧ AppKeep x.img img')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
-    genVarC.Outcome 0 x R ra t ⟨st, ra⟩ := by
+    genVarRC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by omega)
-  simp only [genVarC, GenMadePost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
+  simp only [genVarRC, withPost, genVarC, GenMadeRPost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right g'
@@ -442,8 +445,8 @@ theorem intern2_hit {st : Store} (hwf : st.WF) {h : Handle} {v : Node} (hv : st.
   rw [hi]
 
 /-- The probe of step `d` reaches an empty slot only after slots that hold other nodes: once slot `d` holds another
-node, `d + 1` is still below the table's size (an empty slot exists, `GenOK.exists_empty`). -/
-theorem probe_next_lt {x : GenFix.Args} {d : Nat} (hg : GenOK x.st x.g)
+node, `d + 1` is still below the table's size (an empty slot exists, `GenOKx.exists_empty`). -/
+theorem probe_next_lt {x : GenFix.Args} {d : Nat} (hg : GenOKx x.st x.g)
     (hprev : ∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ x.st.node? (x.g.hdl (slotAt x e)) ≠ some x.v)
     (hs : x.g.slot (slotAt x d) ≠ 0#64) : d + 1 < x.g.n := by
   refine Nat.lt_of_not_le fun hc => ?_
@@ -456,7 +459,7 @@ theorem probe_next_lt {x : GenFix.Args} {d : Nat} (hg : GenOK x.st x.g)
 set_option maxHeartbeats 4000000 in
 theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.probe d) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.probe d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hr8, hr10, hrax, hd, hprev⟩ := hpre
@@ -510,7 +513,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
 set_option maxHeartbeats 4000000 in
 theorem r_chk {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.chk d) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.chk d) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hr8, hr10, hrax, hd, hprev⟩, hr11, hl⟩ := hpre
@@ -537,7 +540,7 @@ theorem r_chk {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
     have hs : x.g.slot (slotAt x d) ≠ 0#64 := by
       intro h0; rw [hr11, h0] at hnz; exact absurd hnz (by decide)
     have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inl hl)
+      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inl hl)
     xcut (.next d)
     · exact ⟨⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
         ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩,
@@ -551,7 +554,7 @@ theorem r_chk {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
 set_option maxHeartbeats 4000000 in
 theorem r_next {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.next d) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.next d) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hr8, hr10, hrax, hd, hprev⟩, hs, hnot⟩ := hpre
@@ -621,7 +624,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) 
 set_option maxHeartbeats 4000000 in
 theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.tag d) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.tag d) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hr8, hr10, hrax, hd, hprev⟩, hr11, hlow⟩ := hpre
@@ -652,7 +655,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
       assumption
     rw [hr11n, hT] at htne
     have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inl (fld8_neU htne)))
+      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inl (fld8_neU htne)))
     xrun hk
     xcut (.next d)
     · exact ⟨⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
@@ -761,7 +764,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
       have hne := hbr.out
       rw [hiA, hiB] at hne
       have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-        GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨0, hjk, by
+        GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨0, hjk, by
           intro he; rw [he] at hne; simp at hne⟩))
       clear hne hbr
       xcut (.next d)
@@ -814,7 +817,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
         rw [this]; exact heq.symm
       clear heq hbr
       have hbv := varBounds_of_kids hok.wf hkids
-      have hv := GenOK.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit hbv hwl hs hlow htag hall
+      have hv := GenOKx.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit hbv hwl hs hlow htag hall
       xend
       have hrax' : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.g.slots.getD ((s.regs.rax.toBitVec.toNat + 4) / 8)
           0#64 >>> (8 * ((s.regs.rax.toBitVec.toNat + 4) % 8))))).toNat = x.g.hdl (slotAt x d) := by
@@ -823,7 +826,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
         rw [h1, h2]
         exact slot_hi32_toNat _
       refine var_ret x.st x.img x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, pad_top hvar hev _⟩ ?_
+        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, pad_top hvar hev _, AppKeep.refl _⟩ ?_
       · rw [intern2_hit hok.wf hv, hrax']
       · intro w _ hle
         exfalso
@@ -837,7 +840,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
 set_option maxHeartbeats 4000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.miss d) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.miss d) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hr8, hr10, hrax, hd, hprev⟩, hz'⟩ := hpre
@@ -877,7 +880,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) 
       rw [ult_ofNat_iff (by omega) (by omega)] at hcnt
       simpa using hcnt
     have hin := var_inGen hvar
-    have habs := hg.absent hwf hin hz' (fun e he => (hprev e he).2)
+    have habs := hg.absent hwf hin (notLet_of_var hvar) hz' (fun e he => (hprev e he).2)
     obtain ⟨st', hint, hok', hg', hp'⟩ := StoreImgOK2.miss_var hok hg hp hvar hkids hfit hcand hev habs hroom'
       (BitVec.ofNat 32 (hash32 x.v)) hd hz' (fun e he => (hprev e he).1) hlim
     rw [← ht] at hg'
@@ -889,7 +892,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) 
       (x.g.put (slotAt x d) (slotWord x.v x.img.top))
       (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
       ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ⟨?_, hok', hg', hp', Grow2.var _ _ _, rfl, rfl, ?_, pad_top hvar hev _⟩ ?_
+      ⟨?_, hok', hg', hp', Grow2.var _ _ _, rfl, rfl, ?_, pad_top hvar hev _, ⟨rfl, rfl⟩⟩ ?_
     · rw [hint, hraxm, ht]
     · rw [hraxm]; exact fresh_var hvar hcand _
     · show m ⊨ _
@@ -909,7 +912,7 @@ theorem off_r9 {B r9 r : BitVec 64} {c k : Nat} (h9 : r9 = B + BitVec.ofNat 64 c
 set_option maxHeartbeats 4000000 in
 theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d j : Nat) :
-    (cuts x R ra t).Region (genVarC.Outcome 0 x R ra t) (.cmp d j) := by
+    (cuts x R ra t).Region (genVarRC.Outcome 0 x R ra t) (.cmp d j) := by
   xenter hk
   obtain ⟨⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩,
     ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩, hr8, hr10, hrax, hd, hprev⟩, hs, hlow, htag, hr11, hrcx,
@@ -997,7 +1000,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
     have hne := hbr.out
     rw [hiA, hiB] at hne
     have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j, hjk, by
+      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j, hjk, by
         intro he; rw [he] at hne; simp at hne⟩))
     clear hne hbr
     xcut (.next d)
@@ -1055,7 +1058,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
         rw [this]; exact heq.symm
     clear heq hbr
     have hbv := varBounds_of_kids hok.wf hkids
-    have hv := GenOK.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit hbv hwl hs hlow htag hall
+    have hv := GenOKx.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit hbv hwl hs hlow htag hall
     xend
     have hrax' : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.g.slots.getD ((s.regs.rax.toBitVec.toNat + 4) / 8)
         0#64 >>> (8 * ((s.regs.rax.toBitVec.toNat + 4) % 8))))).toNat = x.g.hdl (slotAt x d) := by
@@ -1064,7 +1067,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
       rw [h1, h2]
       exact slot_hi32_toNat _
     refine var_ret x.st x.img x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-      ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, pad_top hvar hev _⟩ ?_
+      ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, pad_top hvar hev _, AppKeep.refl _⟩ ?_
     · rw [intern2_hit hok.wf hv, hrax']
     · intro w _ hle
       exfalso
@@ -1077,8 +1080,8 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp) (
 
 /-- **`st_gen_var` meets its contract** on every host that holds its code, at every placement `k`: the composition
 of the eight regions. -/
-theorem st_gen_var_meets_code {k : Nat} (hk : XInfixAt code k) :
-    genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var") := by
+theorem st_gen_var_room_code {k : Nat} (hk : XInfixAt code k) :
+    genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨_, hdf, _⟩ := hcall
@@ -1094,20 +1097,30 @@ theorem st_gen_var_meets_code {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
 
+/-- The first contract of `st_gen_var`, at every placement of its code. -/
+theorem st_gen_var_meets_code {k : Nat} (hk : XInfixAt code k) :
+    genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var") :=
+  meets_weaken (st_gen_var_room_code hk) fun _ _ _ => GenMadeRPost2.weaken
+
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.st_gen_var := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.st_gen_var := by rfl
 
 /-- **`st_gen_var` meets `genVarC`.** The code the reader reads from the text's `st_gen_var.s`, placed anywhere
 in any host program, meets `genVarC` (second form of the store): for every store image that stands for an M1 store
-(`StoreImgOK2`), every T_GEN image that stands for its T_GEN part (`GenOK`, `PayloadOK2`) and every variable-size
+(`StoreImgOK2`), every T_GEN image that stands for its T_GEN part (`GenOKx`, `PayloadOK2`) and every variable-size
 node `v` (a big natural literal, a level list, a string) whose candidate chunk is written at the arena's top, an even
 unit (`CandOK`), with room for it in units, the call returns with the System V registers kept and `rax` = the handle
 `h` with `Store.intern2 v = some (h, st')`, the images of `st'` in memory (old arena units kept, T_GEN's base and size
 kept, the cache word of a new big literal zero, the pad fact at the placement); or it ends at `cl_exhausted` (T_GEN at
 its load limit) with the caller's frame unchanged. No hypothesis beyond the placement of the code: `st_gen_var` calls
 nothing. -/
-theorem st_gen_var_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_gen_var k) :
+theorem st_gen_var_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_var k) :
     genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var") :=
   st_gen_var_meets_code (code_eq_text ▸ hk)
+
+/-- **`st_gen_var`, with T_APP's limit and count kept.** -/
+theorem st_gen_var_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_var k) :
+    genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var") :=
+  st_gen_var_room_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Store.GenVar

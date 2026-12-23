@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.View
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F11.Nest.Contracts2
 import ConLecheX86.F2.Compose.Placed3.Labels5
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.Hand.F2.Compose.TierF11R
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

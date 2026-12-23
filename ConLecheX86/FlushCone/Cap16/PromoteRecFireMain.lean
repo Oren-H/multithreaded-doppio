@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PromoteRecFire
 import ConLecheX86.FlushCone.Cap16.RecFireKind
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

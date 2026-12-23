@@ -3,6 +3,8 @@ module
 public import Kraken.X64.SysV
 public import ConLecheStatement.Text
 
+open Kraken.X64
+
 /-!
 # The two calls `cl_parse` and `cl_fold` of a written text
 
@@ -92,6 +94,7 @@ def AllP (Rd Wr : Nat → Prop) (Ex : Std.Rco Int64 → Prop) (post : MachineSta
   | .unaligned_sp .. => False
   | .nonmem_load .. => False
   | .nonmem_store .. => False
+  | .nonmem_rmw .. => False
   | @Kraken.Effects.undefined _ α _ cont => ∀ v : α, AllP Rd Wr Ex post (cont v)
   | .require_read_access r cont => SpanIn Rd r ∧ AllP Rd Wr Ex post (cont ())
   | .require_write_access r cont => SpanIn Wr r ∧ AllP Rd Wr Ex post (cont ())

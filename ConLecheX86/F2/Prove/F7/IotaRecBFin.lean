@@ -24,6 +24,8 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.IotaRecB
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -65,11 +67,9 @@ theorem runs_cb (n : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) I
     ∀ g s, XB W K n x R ra t g s →
       Runs (Kraken.Labels.label! "iota_rec__nocert") s (Post W K n x R ra t) := by
   intro g s hx
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hm⟩ := hx
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hm⟩ := hx
   refine (cutsB W K n x R ra t).runs_label (regionsB W K hnocert hcase3 hlp hcp hsub) (.nocert g) rfl ?_ hm
-  first
-    | exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
-    | exact ⟨h1, h2, h3, h4, h6, h7, h8, h9, h5.2⟩
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
 /-- **Region B in the form `hB` of `iota_rec_meets_of_regions`**: the five regions of `cutsB` for every call, each
 given the runs from CC, CD and none (region B's exits). -/

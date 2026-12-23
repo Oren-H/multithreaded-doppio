@@ -4,7 +4,7 @@ public import Leap.Bytes.Fast
 public import Leap.Bytes.Binary.Data
 public import Leap.Bytes.Binary.Symbols
 public import Leap.Bytes.Binary.Texts
-import all ConLecheX86Text.Version9
+import all ConLecheX86Text.Version14
 import all ConLecheX86Text.PinData_7dff9c53
 
 /-!

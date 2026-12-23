@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Prove.F7.KWalk
 import ConLecheX86.Prove.F5c.Contracts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvAcc EnvCells)

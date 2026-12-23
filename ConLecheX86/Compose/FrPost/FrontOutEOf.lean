@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F9.PartFrontOutE
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.F9.Decl (Iface Cells OrderCells StackCells AccD DeclShape RecsV)
 open ConLecheX86.Prove.F9.Top (FrontGhost FrontOut FrontOutE)

@@ -1,9 +1,11 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
 import ConLecheX86.F2.Flush.Tiers2Pin
 import ConLecheX86.F2.Compose.SketchC
 import ConLecheX86.Hand.Own.Claim
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -22,8 +24,8 @@ open ConLecheX86.F2.Compose.C (PartsF2 KeepCells)
 namespace ConLecheX86.F2.Compose.Supply
 
 set_option maxRecDepth 100000 in
-theorem f2_entry_layout_infix : ConLecheX86.Text.Version9.fn.entry_layout <:+: ConLecheX86.Text.Version9.code := by
-  delta ConLecheX86.Text.Version9.code
+theorem f2_entry_layout_infix : ConLecheX86.Text.Version14.fn.entry_layout <:+: ConLecheX86.Text.Version14.code := by
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
 theorem ret_in_elm (a : CallArgs) (hB : BootOK a) (hE : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
@@ -57,7 +59,12 @@ noncomputable def partsF2 (hEL : ConLecheX86.F2.Prove.F0.LayoutJoinM.EntryLayout
       (∀ r ∈ rs, (L a).LiveF (tier a σ) g0 r) →
       ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldF (M a).I (L a).Fl (tier a σ) g0 rs σn gn → ConLecheX86.Hand.Own.Claim.AccPins a.b a.pb)
     (TI : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierI (M a).I)
-    (TL : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierLaw (M a).I (TI a) (tier a) (TierOk a) (L a).LiveF (Xt a))
+    (XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (M a).I.P.St → (M a).I.G → SepProp)
+    (AI : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.ArenaI (M a).I (TI a) (Xt a) (XtO a))
+    (hE : ∀ a σ g g1 rs, (M a).I.P.front a.b a.pb = .ok (σ, rs) → (AI a).Same σ g g1 → E a g → E a g1)
+    (hAcc : ∀ a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a → WrOK (Wof a) (ConLecheX86.Prove.F9.ClCheck.Lof a) →
+      WrOK (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (4 * (AI a).n))
+    (TL : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierLaw (M a).I (TI a) (tier a) (TierOk a) (L a).LiveF (XtO a))
     (hT : ∀ (a : CallArgs) (q : FrontGhost (M a).I),
       frontPure (M a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q → E a q.g0 →
@@ -85,15 +92,16 @@ noncomputable def partsF2 (hEL : ConLecheX86.F2.Prove.F0.LayoutJoinM.EntryLayout
   let hk := (HostOf.placed (code := C) (ro := R) f2_entry_layout_infix).choose_spec
   let hct := ConLecheX86.F2.Flush.Tiers2Pin.cap_tiers_meets_f2 (ro := R)
   { toPartsCE := ConLecheX86.F2.Prove.F9.ClCheckJoin.partsJ_ofTE hEL hk M L E fold Xt F tier TierOk acceptT
-      TI TL hct hT hFp
+      TI XtO AI hE hAcc TL hct hT hFp
     fr_post2 := hfr2
     ret_in := ret_in_elm
-    ct_acc2 := fun a e hS _ _ _ _ _ hW =>
-      ConLecheX86.F2.Prove.F9.ClCheckCap.tiersDE_acc M TI _ _ _ a e hS hW
-    ct_post2 := fun a e e' hS _ _ _ _ _ _ =>
-      ConLecheX86.F2.Prove.F9.ClCheckCap.tiersDE_post M TI _ _ _ tier TierOk (fun a => (L a).LiveF) Xt TL
+    ct_acc2 := fun a e hS hB _ hEl _ _ hW =>
+      ConLecheX86.F2.Prove.F9.ClCheckCap.tiersDE_acc M TI AI _ _ _ a e hS hB
+        (ConLecheX86.F2.Prove.F9.ClCheckJoin.wof_4096 hEl hW) (hAcc a hEl hW)
+    ct_post2 := fun a e e' hS hB _ _ _ _ _ =>
+      ConLecheX86.F2.Prove.F9.ClCheckCap.tiersDE_post M TI AI _ _ _ tier TierOk (fun a => (L a).LiveF) TL
         (fun a σ g => ((L a).bnd (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ g).small = 0 ∨
           (L a).Tiled σ g)
-        a (hT a) (hFp a) e e' hS }
+        a (hE a) (hT a) (hFp a) e e' hS hB }
 
 end ConLecheX86.F2.Compose.Supply

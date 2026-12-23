@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.Supply.PartFields
@@ -25,6 +25,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.Hand.Lx.KIlpX
 import ConLecheX86.Hand.Lx.EnvFindP
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -40,15 +42,15 @@ namespace ConLecheX86.F2.Compose.Supply.FsiBelowM
 /-! ## The types of the named hypotheses -/
 
 abbrev EnvFindTableMeets (ro : Program) : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro],
-    ConLecheX86.Text.F2.fn.env_find_table <:+: ConLecheX86.Text.Version9.code →
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    ConLecheX86.Text.F2.fn.env_find_table <:+: ConLecheX86.Text.Version14.code →
     ConLecheX86.F2.Prove.Env.envFindTableC.Meets 0 (Kraken.Labels.label! "env_find_table")
 
 /-- `env_find` in the form `EnvFindP.envFindPC` (`envFindC` and the entry's register on a hit at depth 0) at
 its placement in the host, in the shape of `EnvFindMeets`. -/
 abbrev EnvFindPMeets (ro : Program) : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro],
-    ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version9.code →
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
+    ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version14.code →
     ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find")
 
 section Hyps
@@ -59,23 +61,23 @@ abbrev IsPropTypeClosedM : Prop :=
   ∀ (V : Views) (M : LMap) {k : Nat} (n : Nat), XInfixAt ConLecheX86.Text.F2.fn.is_prop_type k →
     KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot n →
     ∀ {ke ks kl ksu kls klm kli klz kg kp kgf : Nat},
-    XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv ke →
+    XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv ke →
     XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify ks →
     XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl →
-    XInfixAt ConLecheX86.Text.Version9.fn.lvl_subst ksu →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lsucc kls →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lmax klm →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_limax kli →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero klz →
+    XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst ksu →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc kls →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax klm →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax kli →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero klz →
     XInfixAt ConLecheX86.Text.F2.fn.leqv_get kg →
     XInfixAt ConLecheX86.Text.F2.fn.leqv_put kp →
-    XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix kgf →
+    XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix kgf →
     (isPropC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot n).Meets 0
       (Kraken.Labels.label! "is_prop_type")
 
 abbrev StructUnitCertOfM : Prop :=
   ∀ (V : Views) (M : LMap) {k kl : Nat}, XInfixAt ConLecheX86.Text.F2.fn.struct_unit_cert k →
-    XInfixAt ConLecheX86.Text.Version9.fn.unit_like_loop kl → ∀ (n : Nat),
+    XInfixAt ConLecheX86.Text.Version14.fn.unit_like_loop kl → ∀ (n : Nat),
     KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot n →
     ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find") →
     ConLecheX86.F2.Prove.Env.envFindTableC.Meets 0 (Kraken.Labels.label! "env_find_table") →
@@ -95,19 +97,19 @@ abbrev StructUnitCertOfM : Prop :=
       n).Meets 0 (Kraken.Labels.label! "struct_unit_cert")
 
 abbrev Inst1KC3M (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] {M : LMap} {Lb : Nat}, M.Is Lb →
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] {M : LMap} {Lb : Nat}, M.Is Lb →
     ∀ {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (_V : Views),
     (inst1K (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) cNeed).Meets 0 (Kraken.Labels.label! "inst1_m")
 
 /-- `inst_lparams_x` in the knot form `LxK.instLPXK` at the map's whole view at need 48, at every map and laws. -/
 abbrev InstLPXKC3M (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {L2 : ConLecheX86.Model.Lim2}
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2),
     (ConLecheX86.F2.Prove.F7.LxK.instLPXK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) 48).Meets 0
       (Kraken.Labels.label! "inst_lparams_x")
 
 abbrev InstRevRangeKC3M (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {L2 : ConLecheX86.Model.Lim2}
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (_V : Views),
     (instRevRangeK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) cNeed).Meets 0
       (Kraken.Labels.label! "inst_rev_range_m")
@@ -123,7 +125,7 @@ abbrev IotaRecF2 (M : LMap) (V : Views) : Prop :=
       (Kraken.Labels.label! "iota_rec")
 
 abbrev PrepareMajorBelowM (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) (V : Views) {Lb : Nat}, M.Is Lb → ∀ (n : Nat),
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) (V : Views) {Lb : Nat}, M.Is Lb → ∀ (n : Nat),
     KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       V.Knot (n + 1) →
     (prepareMajorC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) V.Knot n).Meets 0
@@ -143,29 +145,29 @@ abbrev StuckIrrelOfM : Prop :=
       n).Meets 0 (Kraken.Labels.label! "stuck_irrel")
 
 abbrev IotaRecC3M (ro : Program) (IotaRecOutM2 : LMap → Views → Prop) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) (V : Views), IotaRecOutM2 M V → PrepareMajorF2 M V →
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) (V : Views), IotaRecOutM2 M V → PrepareMajorF2 M V →
     IotaRecF2 M V
 
 abbrev RecEtaCertC3M (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views), IotaRecF2 M V →
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views), IotaRecF2 M V →
     ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (n + 1) →
     (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot ConLecheX86.Model.M3c.recEtaCertHF2
       n).Meets 0 (Kraken.Labels.label! "rec_eta_cert")
 
 abbrev StructEtaCertC3M (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views) (n : Nat),
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views) (n : Nat),
     KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot n →
     (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot ConLecheX86.Model.M3c.structEtaCertHF2
       n).Meets 0 (Kraken.Labels.label! "struct_eta_cert")
 
 abbrev ProofIrrelC3M (ro : Program) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views) (n : Nat),
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views) (n : Nat),
     KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (n + 1) →
     (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot
       ConLecheX86.F2.Prove.F7.ProofIrrel.proofIrrelA n).Meets 0 (Kraken.Labels.label! "proof_irrel")
 
 abbrev IotaRecOutMC3 (ro : Program) (IotaRecOutM2 : LMap → Views → Prop) : Prop :=
-  ∀ [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views), IotaRecOutM2 M V
+  ∀ [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {Lb : Nat}, M.Is Lb → ∀ (V : Views), IotaRecOutM2 M V
 
 end Hyps
 
@@ -175,7 +177,7 @@ variable [XHost]
 
 theorem isProp_belowC3M {ro : Program}
     (is_prop_type_closedM : IsPropTypeClosedM)
-    [HostOf ConLecheX86.Text.Version9.code ro]
+    [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : Views) (m : Nat)
     (hB : KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (m + 1)) :
     (isPropC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot m).Meets 0
@@ -202,7 +204,7 @@ theorem structUnitCert_belowC3M {ro : Program}
     (structUnitCert_ofM : StructUnitCertOfM)
     (inst1K_c3M : Inst1KC3M ro) (instLPXK_c3M : InstLPXKC3M ro) (instRevRangeK_c3M : InstRevRangeKC3M ro)
     (env_find_meets : EnvFindPMeets ro) (env_find_table_meets : EnvFindTableMeets ro)
-    [HostOf ConLecheX86.Text.Version9.code ro]
+    [HostOf ConLecheX86.Text.Version14.code ro]
     {M : LMap} {Lb : Nat} (hM : M.Is Lb) (V : Views) (n : Nat)
     (hB : KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (n + 1)) :
     (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot ConLecheX86.Model.M3c.structUnitCertHF2
@@ -234,7 +236,7 @@ theorem fsi_slotC3M_below {ro : Program} {IotaRecOutM2 : LMap → Views → Prop
     (proofIrrel_c3M : ProofIrrelC3M ro)
     {M : LMap} {Lb : Nat} (hM : M.Is Lb) (V : Views)
     (oI : IotaRecOutM2 M V) (hpm : PrepareMajorF2 M V) :
-    ∀ [HostOf ConLecheX86.Text.Version9.code ro] {k : Nat} (n : Nat),
+    ∀ [HostOf ConLecheX86.Text.Version14.code ro] {k : Nat} (n : Nat),
       XInfixAt ConLecheX86.Text.F2.fn.stuck_irrel k →
       KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (n + 1) →
       (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot ConLecheX86.Model.M3c.stuckIrrelHF2
@@ -250,7 +252,7 @@ theorem fsi_slotC3M_below {ro : Program} {IotaRecOutM2 : LMap → Views → Prop
 
 theorem prepareMajor_c3M {ro : Program}
     (prepare_major_belowM : PrepareMajorBelowM ro)
-    [HostOf ConLecheX86.Text.Version9.code ro]
+    [HostOf ConLecheX86.Text.Version14.code ro]
     {M : LMap} {Lb : Nat} (hM : M.Is Lb) (V : Views) :
     PrepareMajorF2 M V :=
   fun f hb => prepare_major_belowM M V hM f hb
@@ -268,7 +270,7 @@ theorem fsi_slotC3M_belowFree {ro : Program} {IotaRecOutM2 : LMap → Views → 
     (iotaRecOutM_c3 : IotaRecOutMC3 ro IotaRecOutM2)
     (prepare_major_belowM : PrepareMajorBelowM ro)
     {M : LMap} {Lb : Nat} (hM : M.Is Lb) (V : Views) :
-    ∀ [HostOf ConLecheX86.Text.Version9.code ro] {k : Nat} (n : Nat),
+    ∀ [HostOf ConLecheX86.Text.Version14.code ro] {k : Nat} (n : Nat),
       XInfixAt ConLecheX86.Text.F2.fn.stuck_irrel k →
       KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (n + 1) →
       (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot ConLecheX86.Model.M3c.stuckIrrelHF2

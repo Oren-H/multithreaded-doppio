@@ -6,7 +6,8 @@ ways only: open a file (`openat`), read it (`read`), get memory (`mmap`), advise
 exit (`exit_group`). `Leap/Start/Os.lean` writes down what each of them may do.
 
 A proof cannot look at Linux, so these tests do. They run the program on a real kernel, watch its calls and compare
-them with that text. In two rounds on Linux 6.18, 15,546 runs together, none failed. That is evidence, not a proof: it
+them with that text. In two rounds on Linux 6.18, 15,546 runs together, none failed (the program with SHA-256
+`d59751742680a103be11f3cf18caf96f8db45ac655ac9820aaff255b9615757d`). That is evidence, not a proof: it
 speaks of the runs that were made.
 
 The code that makes these calls is the start code (`checker/start/`), the part of the program that runs first: it
@@ -14,7 +15,7 @@ reads the command line, reads FILE into memory, calls the checker and exits with
 
 ## Run the tests
 
-From the top of the repository, after a `lake build` (it fetches con-leche, whose small test files are used here):
+From the top of the repository, after a `lake build` (it fetches con-leche, the checker written in Lean that `leap` follows; its small test files are used here):
 
     bash checker/start-tests/build.sh /tmp/leap-tools
     bash checker/start-tests/all.sh checker/bin/leap /tmp/leap-tools .lake/packages/con-leche/tests/e2e /tmp/leap-out
@@ -34,7 +35,7 @@ checker whose answers have to be the same.
 | `replace` | FILE is replaced, extended, cut or rewritten while the program runs |
 | `errors` | a call fails, or there is too little memory: the run ends with 125, "nothing checked"; where only the advice on large pages or the printing fails, the answer stays |
 | `sizes` | FILE is one byte smaller than the memory for it, as large, or larger: it is read as a whole, or the run ends with 125 |
-| `cmdline` | about 6,000 command lines: the exit status, the message and the file that is opened |
+| `cmdline` | about 6,300 command lines in each round: the exit status, the message and the file that is opened |
 | `entry` | program names and environments of many lengths, an empty argument list |
 | `filter` | a filter answers in the place of Linux (see below) |
 

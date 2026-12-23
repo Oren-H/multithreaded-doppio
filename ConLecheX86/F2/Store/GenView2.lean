@@ -1,5 +1,8 @@
 import ConLecheX86.F2.Store.Views2
+import ConLecheX86.F2.Store.GenBehind
 import ConLecheX86.Prove.Store.FixMakers
+
+open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap SepProp
 
@@ -20,7 +23,7 @@ structure PayloadOK2 (st : Store) (us : List (BitVec 32)) : Prop where
 
 /-- The images every T_GEN maker needs, second form: the store, T_GEN (record form), the payload units. -/
 def GenImgsOK2 (st : Store) (img : StoreImg2) (g : GenImg) : Prop :=
-  StoreImgOK2 st img ∧ GenOK st g ∧ PayloadOK2 st img.us
+  StoreImgOK2 st img ∧ GenOKx st g ∧ PayloadOK2 st img.us
 
 /-- The declaration word of every live name node, second form: word 2's low half, unit `h + 4` (`0` = not installed),
 as M1's `declOf` says. An environment fact. -/

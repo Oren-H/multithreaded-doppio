@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockTailR2L
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.Drv.CheckBlockTail.R2L
 

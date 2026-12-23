@@ -39,6 +39,8 @@ import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -53,7 +55,7 @@ namespace ConLecheX86.F2.Compose.Bridge.B20C
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
 /-- **The to-form's model at the tier, at a cutoff `c`**: `liftLooseBVarsFast coreWalkFuel n c e` is
-`liftLBW memoNever` on the state's store, the store replaced (B20's `lift_T` at `c`). -/
+`liftLBW memoNever` on the state's store, the store replaced. -/
 theorem lift_Tc (T : ConLecheX86.F2.Prove.F11.TierI) {σ : RState} {n c e r : Nat} {st' : Store}
     (h : liftLBWF2 memoNever σ.store n e c = some (r, st')) :
     @liftLooseBVarsFastF2 RState T.I coreWalkFuel n c e σ = .ok (r, { σ with store := st' }) := by

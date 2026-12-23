@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLeche
 
 set_option linter.unusedVariables false

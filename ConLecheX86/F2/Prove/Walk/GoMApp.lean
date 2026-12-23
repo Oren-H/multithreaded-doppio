@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.Walk.LbrApp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -158,7 +160,7 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
       rw [hsp]; bv_omega
-    · refine kid_args hargs hc0 (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+    · refine kid_args hargs hc0 (hc0.noLP hargs hv (Or.inr rfl) hea hea) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat < 2 ^ 32
         rw [hlo]; exact ha32
       · show x.st.decodeE (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = some ea
@@ -300,7 +302,7 @@ theorem r_appFv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
           xent
         · show s.regs.rsp.toBitVec.toNat % 16 = 0
           rw [hsp]; bv_omega
-        · refine kid_args hargs hc0 (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+        · refine kid_args hargs hc0 (hc0.noLP hargs hv (Or.inl rfl) hef hef) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
           · show s.regs.rdi.toBitVec.toNat < 2 ^ 32
             exact hf32
           · show x.st.decodeE s.regs.rdi.toBitVec.toNat = some ef
@@ -340,7 +342,7 @@ theorem r_appFv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
       rw [hsp]; bv_omega
-    · refine kid_args hargs hc0 (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+    · refine kid_args hargs hc0 (hc0.noLP hargs hv (Or.inl rfl) hef hef) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
       · show s.regs.rdi.toBitVec.toNat < 2 ^ 32
         exact hf32
       · show x.st.decodeE s.regs.rdi.toBitVec.toNat = some ef
@@ -455,7 +457,7 @@ theorem r_appFw {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
       rw [hsp]; bv_omega
-    · refine kid_args hargs hc (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+    · refine kid_args hargs hc (hc.noLP hargs hv (Or.inr rfl) hea hea') (by kd_rbp) ?_ ?_ ?_ ?_ ?_
       · show (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat < 2 ^ 32
         rw [hlo]; exact ha32
       · show c.st.decodeE (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = some ea
@@ -703,7 +705,7 @@ theorem r_appAv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
           xent
         · show s.regs.rsp.toBitVec.toNat % 16 = 0
           rw [hsp]; bv_omega
-        · refine kid_args hargs hc (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+        · refine kid_args hargs hc (fun _ => bvar_noLP hEa hvA) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
           · exact handle_lt32 hc.ok.wf hEa
           · exact hEa
           · exact hsi1
@@ -741,7 +743,7 @@ theorem r_appAv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
       rw [hsp]; bv_omega
-    · refine kid_args hargs hc (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+    · refine kid_args hargs hc (fun _ => bvar_noLP hEa hvA) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
       · exact handle_lt32 hc.ok.wf hEa
       · exact hEa
       · exact hsi1
@@ -767,119 +769,6 @@ theorem r_appAv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
           exact hcont _ _ r st3 hen2 hm
         · show (st'.decodeE f').isSome
           rw [decodeE_ext hx2 hEf']; rfl
-      · rw [hsp, h14, h15] at hm
-        simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells] at hm ⊢
-        xsep hm
-
-set_option maxHeartbeats 8000000 in
-theorem r_appA {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_inst_rev_go_m k) {V : Tables2}
-    {dm dd : Nat} (cal : CalleesM V dm) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
-    (hdd : dd < 2 ^ 64) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (c : St V) (f' a' : Nat) :
-    (cuts V dd x R ra t).Region (Post V dm dd x R ra t) (.appA c f' a') := by
-  xenter hk
-  obtain ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hg, hbx, hax, hcont, hf', ha', hc⟩ := hpre
-  obtain ⟨hsa, hva, hwW, hrA⟩ := id hacc
-  obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -⟩ :=
-    id hargs
-  simp only at hdi32 hdec hsi1 hcut hrsp hsa hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  obtain ⟨ef, hef⟩ := Option.isSome_iff_exists.mp hf'
-  obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.mp ha'
-  have hf32 : f' < 2 ^ 32 := handle_lt32 hc.ok.wf hef
-  have ha32 : a' < 2 ^ 32 := handle_lt32 hc.ok.wf hea
-  obtain ⟨hf2, hfw, -⟩ := MkApp.kid_facts2 hc.ok hf'
-  obtain ⟨ha2, haw, -⟩ := MkApp.kid_facts2 hc.ok ha'
-  have hsa' := hsa.of_grow hc.grow
-  have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa'.state
-  have hB : WrOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsa'.arena
-  have hT := hsa'.tapp
-  have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img := by rw [h14, h15]; exact hsa'
-  have hsl3 := MkApp.slot_facts2 hc.ok (by omega)
-  have hws : c.img.us.length ≤ 2 ^ 32 := hc.ok.arena.len ▸ hc.ok.wf2.cap_le
-  have hlen : c.img.tapp.slots.length = c.img.tapp.n := hc.ok.tapp.len
-  have hpow : c.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hc.ok.tapp.lg_le
-  simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
-  rw [← h14, ← h15, ← hsp]
-  xstep
-  xstep
-  generalize hK : s.regs.rax.toBitVec <<< 32 + s.regs.rbx.toBitVec = K
-  have hkey : K = pack f' a' := hK ▸ key_lea hbx hax hf32 ha32
-  clear hK
-  xrun hk
-  have hhome : c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a')) < c.img.tapp.n :=
-    HotImg.home_lt _ _ hc.ok.tapp.lg_pos hc.ok.tapp.lg_le
-  have hdx : (BitVec.ofInt 64 ((BitVec.unsigned (11400714819323198485#64 * K) *
-      (BitVec.ofNat 64 c.img.tapp.limit).unsigned) >>> 64)).toNat = c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a')) := by
-    rw [hkey]; exact ConLecheX86.Hand.Prove.Store.HomeRange.home_rdx_limit c.img.tapp _ (Nat.le_of_lt hc.ok.tapp.limit_lt) hc.ok.tapp.lg_le
-  generalize BitVec.ofInt 64 ((BitVec.unsigned (11400714819323198485#64 * K) *
-      (BitVec.ofNat 64 c.img.tapp.limit).unsigned) >>> 64) = D at hdx ⊢
-  have hidx : (D * 4#64).toNat / 4 = c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a')) := by
-    rw [BitVec.toNat_mul, hdx]; simp only [BitVec.toNat_ofNat]
-    omega
-  have hv3 : (c.img.tapp.slots.getD ((D * 4#64).toNat / 4) 0#32).toNat + 3 ≤ c.img.us.length := by
-    rw [hidx]; exact hsl3 _ hhome
-  have hb4 : (D * 4#64).toNat / 4 < c.img.tapp.slots.length := by rw [hidx, hlen]; exact hhome
-  have hslot : c.img.tapp.slot (c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a'))) =
-      (BitVec.setWidth 64 (c.img.tapp.slots.getD ((D * 4#64).toNat / 4) 0#32)).toNat := by
-    rw [MkApp.zext_toNat, hidx]; rfl
-  generalize hv : c.img.tapp.slots.getD ((D * 4#64).toNat / 4) 0#32 = v at hv3 hslot
-  have hs0 : c.img.tapp.walk (c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a'))) 0 = c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a')) := by
-    simp only [HotImg.walk, Nat.add_zero]; exact Nat.mod_eq_of_lt hhome
-  xstep 1
-  rw [hv]
-  have hb64 : (BitVec.setWidth 64 v).toNat + 1 + 1 < c.img.us.length := by rw [MkApp.zext_toNat]; omega
-  have hb64' : (BitVec.setWidth 64 v).toNat + 2 < c.img.us.length := by rw [MkApp.zext_toNat]; omega
-  xstep 2
-  ·
-    rename_i hz
-    obtain ⟨h1, h2⟩ := app_hit_units hkey hf32 ha32 hz
-    clear hz
-    rw [← hslot] at h1 h2
-    have hmk := GoP.home_hit hc.ok hhome hf32 ha32 hf2 h1 h2
-    rw [hslot] at hmk
-    xcut (.out c (BitVec.setWidth 64 v).toNat)
-    · exact ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hg, rfl, hcont _ _ hmk, hc⟩
-    · rw [hsp, h14, h15] at hm
-      simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
-      xsep hm
-  ·
-    rename_i hne
-    have hna : MkApp.NotApp c.img.us (c.img.tapp.slot (c.img.tapp.walk (c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a'))) 0)) f' a' := by
-      rw [hs0, hslot]; exact app_notApp hkey hf32 hne
-    clear hne
-    xrun hk
-    refine swk_call3 (st := c.st) (img := c.img) (f := f') (a := a') (d := 0)
-      (F := t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyOf x t ∗
-        (t.regs.rsp.toBitVec - 16#64) ↦₆₄ slotAddr x t ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec ∗
-        V.cells s.regs.r14.toBitVec c.vi ∗ WalkCellsM s.regs.r14.toBitVec x.toGoArgs x.gen c.ws x.c48 ∗ R)
-      cal.appSwk (by xtgt) (by omega) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
-    · simp only [StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
-      xent
-    · show s.regs.rsp.toBitVec.toNat % 16 = 0
-      rw [hsp]; bv_omega
-    · refine ⟨hc.ok, hf', ha', hkey, rfl, ?_, ?_, ?_, fun _ => hna,
-        fun e he => absurd he (Nat.not_lt_zero e)⟩
-      · show D.toNat = c.img.tapp.walk (c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a'))) 0
-        rw [hdx, hs0]
-      · show 0 < c.img.tapp.n
-        omega
-      · show (BitVec.setWidth 64 v).toNat = c.img.tapp.slot (c.img.tapp.walk (c.img.tapp.home (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey c.img.tapp (pack f' a'))) 0)
-        rw [hs0, hslot]
-    · exact hsa2
-    · exact (stack_kid hstk (j := 32) (by omega) hdd (by rw [hsp]; bv_omega)).mono (by omega) (by omega)
-    · intro ra' a2 s' h1 h2 h3 h4 h5 hm'
-      subst h1
-      exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (Kept.trans' hkept h5)
-        (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))))
-    · intro s2 st' img' hrun hok' hgr
-      have hspec := mkApp2_spec hc.ok.wf hef hea hrun
-      have hc1 : StOK x t.regs.r14.toBitVec ⟨st', img', c.vi, c.gen, c.ws⟩ :=
-        hc.maker hok' (cal.keep.app hrun hc.ok hok' hgr hc.vok) hc.vacc hgr hspec.2.1
-      xrun hk
-      xcut (.out ⟨st', img', c.vi, c.gen, c.ws⟩ s2.regs.rax.toBitVec.toNat)
-      · exact ⟨⟨hsp, hbp, h12, h13, h14, h15, rfl, hkept⟩, hg, rfl, hcont _ _ hrun, hc1⟩
       · rw [hsp, h14, h15] at hm
         simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells] at hm ⊢
         xsep hm

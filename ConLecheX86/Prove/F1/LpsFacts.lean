@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.PaLps
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.F1.Apply
 

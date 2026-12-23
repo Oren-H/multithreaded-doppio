@@ -8,6 +8,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.Tag2
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open Kraken.X64.Parser

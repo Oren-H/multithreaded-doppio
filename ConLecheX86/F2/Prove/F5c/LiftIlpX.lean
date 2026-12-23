@@ -48,6 +48,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -136,7 +138,6 @@ theorem decode_of_live {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h)
 
 /-! ## The names: in read-only memory or in an environment area -/
 
-/-- The u32 number `m + 1` of a counted list at word `p` is the u32 cell `2 p + 1 + m` (w-?'s `CtAt.Facts.u32Of_at`). -/
 theorem u32Of_at (ws : List (BitVec 64)) (p m : Nat) : u32Of ws (2 * p + 1 + m) = u32At ws p (m + 1) := by
   unfold u32Of u32At ConLecheX86.Prove.Store.fld
   rw [show (2 * p + 1 + m) / 2 = p + (m + 1) / 2 by omega, show (2 * p + 1 + m) % 2 = (m + 1) % 2 by omega]

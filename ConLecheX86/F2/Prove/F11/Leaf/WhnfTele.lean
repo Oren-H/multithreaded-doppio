@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleModel
 import ConLecheX86.F2.Prove.F11.Leaf.WhnfTeleCode
 import ConLecheX86.F2.Prove.F11.KCallO
@@ -9,6 +9,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -597,7 +599,7 @@ tower) on every host that holds its code, at every placement `k`, when the code 
 contracts (`ib_alloc`; the knot's `whnf`; `st_mk_fvar`, `inst1` with need `c`; `48 + c ≤ nd`). The statement is
 `Stated.ib_whnf_tele_meets`'s. -/
 theorem ib_whnf_tele_meets [XHost] (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_whnf_tele k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_whnf_tele k)
     (c nd : Nat) (hnd : 48 + c ≤ nd)
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (hwh : (whnfC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "whnf"))

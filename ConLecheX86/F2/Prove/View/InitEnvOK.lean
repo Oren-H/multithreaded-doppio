@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.View.InitWhole
 import ConLecheX86.Prove.View.InitEnvOK
 import ConLecheX86.F2.Prove.F7.EnvKView
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.F7
 open ConLecheX86.Link (natOpNamesH_iff natDivModNamesH_iff byteOpNamesH_iff ofListGateNamesH_iff wkN_natOpNames_name
   wkN_natDivModNames_name wkN_byteOpNames_name wkN_ofListGateNames_name nameIs_iff)
@@ -103,6 +105,7 @@ theorem envOKWEntry : ConLecheX86.F2.Prove.View.EnvOKWEntry := by
         eb_geom := he.eb_geom
         rb_geom := he.rb_geom
         ob_geom := he.ob_geom
+        rb_eb := he.rb_eb
         ows_len := he.ows_len
         mws_len := by rw [he.mws0, List.length_replicate]
         rws_len := he.rws_len

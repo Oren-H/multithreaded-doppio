@@ -34,6 +34,8 @@ import ConLecheX86.Prove.View.LitView
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.Prove.View.WholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Kept ConLecheX86.F2.Prove.View
@@ -104,7 +106,8 @@ theorem keptMore_putStepM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {fe : Env
       lrHi := hk.lrHi
       mem := by
         have hm := hk.mem.ext hwf hext (congrArg (·.decl) hst)
-        exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 (fun u v hu => by rw [eLs]; exact hu)⟩ }
+        exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 (fun u v hu => by rw [eLs]; exact hu)
+          (by rw [hσ])⟩ }
 
 /-- **A generation bump keeps `keptOKW M`** (`keptOKW_bump`'s first part as is; `KeptMore M` by `of_view`). -/
 theorem keptOKW_bumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe fe' : EnvV} {img : StoreImg2}

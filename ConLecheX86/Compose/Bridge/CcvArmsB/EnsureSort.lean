@@ -4,6 +4,8 @@ import ConLecheX86.Compose.Bridge.B13
 import ConLecheX86.Compose.OuterKeep
 import ConLecheX86.Compose.Views
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

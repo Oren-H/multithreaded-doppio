@@ -2,6 +2,8 @@ module
 
 public import Kraken.X64.OmniSemantics
 
+open Kraken.X64
+
 /-!
 # The operating system: what each system call of the process may do
 

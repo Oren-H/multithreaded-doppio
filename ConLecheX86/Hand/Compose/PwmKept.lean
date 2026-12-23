@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Hand.Kept.FrPwm
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.Hand.Kept
@@ -14,10 +16,11 @@ open ConLecheX86.F2.Prove.View (KeptW irTailW)
 /-! ## 1. The kept cells are PWM's cells and the rest -/
 
 /-- The last atom of the kept cells but PWM's: `S_IR_K48`, the memo code's cells, the zero side's mask word and the
-other four tenants. -/
+other five tenants. -/
 def irTailP (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
-    FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq
+    FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗
+    FrXs.cells S k.mem.fr.xs
 
 /-- **The last atom of the kept cells is PWM's cells and the rest.** -/
 theorem irTailW_split (S : BitVec 64) (k : KeptW) :
@@ -66,24 +69,26 @@ theorem keptOK_withPwm {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} 
     {img : ConLecheX86.Prove.Store.StoreImg2} {k : KeptW} {σ : RState}
     (h : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ) {t : FrPwm.Img} (ht : FrPwm.OK fe σ t) :
     ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img (withPwm k t) σ :=
-  ⟨{ h.1 with }, { h.2 with mem := ⟨h.2.mem.1, h.2.mem.2.1, h.2.mem.2.2.1, h.2.mem.2.2.2.1, h.2.mem.2.2.2.2.1, ht⟩ }⟩
+  ⟨{ h.1 with }, { h.2 with mem := ⟨h.2.mem.1, h.2.mem.2.1, h.2.mem.2.2.1, h.2.mem.2.2.2.1, h.2.mem.2.2.2.2.1, ht,
+    h.2.mem.2.2.2.2.2.2⟩ }⟩
 
 /-- **The kept memo field with a new PWM image is in its place** when PWM's is. -/
 theorem memSame_withPwm {k : KeptW} {t : FrPwm.Img} (hs : FrPwm.Same k.mem.fr.pwm t) :
     MemSame k.mem (withPwm k t).mem :=
-  ⟨TblSame.refl k.mem, FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, hs⟩
+  ⟨TblSame.refl k.mem, FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, hs,
+    FrXs.Same.refl _⟩
 
 /-- PWM's clause out of the kept clause over the map. -/
 theorem ok_pwm {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV}
     {img : ConLecheX86.Prove.Store.StoreImg2} {k : KeptW} {σ : RState}
     (h : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ) : FrPwm.OK fe σ k.mem.fr.pwm :=
-  h.2.mem.2.2.2.2.2
+  h.2.mem.2.2.2.2.2.1
 
 variable [XHost]
 
 /-- PWM's access facts out of the kept tables' over the map. -/
 theorem acc_pwm {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {S B : BitVec 64} {k : KeptW}
     (h : ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B k) : FrPwm.Acc S k.mem.fr.pwm :=
-  h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 end ConLecheX86.Hand.Compose.PwmKept

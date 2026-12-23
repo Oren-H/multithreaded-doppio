@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.Views
 import X86WP.Rules.Int2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Hand.Prove.Store.HomeRange

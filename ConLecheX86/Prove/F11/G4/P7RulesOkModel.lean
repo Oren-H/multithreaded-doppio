@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.G4.P7Spec
 import ConLecheX86.Prove.F11.G2.Ctors
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.G4.P7.RulesOk

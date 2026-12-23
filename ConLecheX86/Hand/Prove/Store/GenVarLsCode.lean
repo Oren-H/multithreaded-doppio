@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 

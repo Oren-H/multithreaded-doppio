@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F5c.ILPGoConst
 import X86WP.Loop.Tactic
 import X86WP.Heap.Field
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

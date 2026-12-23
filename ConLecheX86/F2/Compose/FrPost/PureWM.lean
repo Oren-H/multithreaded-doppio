@@ -46,6 +46,8 @@ import ConLecheX86.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Compose.FrPost.FrameM
 import ConLecheX86.F2.Prove.View.EntryCellsM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Model (RState Store EnvV EnvT Wk WkOK EnvOK Handle Slot MemoSet Memo)

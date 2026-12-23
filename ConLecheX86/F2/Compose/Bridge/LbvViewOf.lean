@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.KeptLbv
 import ConLecheX86.F2.Prove.F5.HasLooseBVarK
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

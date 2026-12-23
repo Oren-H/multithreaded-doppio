@@ -3,8 +3,6 @@
 .globl dom_match_go0
 .type dom_match_go0, @function
 dom_match_go0:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     cmpw $0, 2(%r15,%rdi,4)
     je dom_match_go0__same
     cmpb $5, 0(%r15,%rdi,4)
@@ -53,6 +51,8 @@ dom_match_go0__app_nb:
     cmpw $0, 2(%r15,%rcx,4)
     je dom_match_go0__app_cut
 dom_match_go0__app_call:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     pushq %rdi
     pushq %rsi
     pushq %rdx

@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M1.Store
@@ -29,6 +30,8 @@ def keysH (pre : List DeclH) : Except Exit (List Handle) :=
   pre.mapM fun p => match keyH p with
     | some k => .ok k
     | none => .error .exhausted
+
+/-! ## The picks and the front -/
 
 /-- `PICK[k]` for each key: the smallest input index whose record declares it. -/
 def picksH (keys : List Handle) (ds : List DeclH) : List (Option Nat) :=
@@ -129,7 +132,7 @@ def findN? (st : Store) : Name → Option Handle
     | some hp => st.index[Node.n (.num hp k)]?
     | none => none
 
-/-! ## The hoist (design 5.2): con-leche's `hoistTargets`, its two loops apart -/
+/-! ## The hoist: con-leche's `hoistTargets`, its two loops apart -/
 
 def idxLoop {κ : Type} [BEq κ] [Hashable κ] (N : Nat) (namesF : Nat → List κ) :
     Std.HashMap κ Nat := Id.run do

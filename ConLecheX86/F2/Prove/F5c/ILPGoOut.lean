@@ -5,6 +5,8 @@ import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.Prove.F5c.ILPGoOut
 import X86WP.Heap.Words
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -108,7 +110,8 @@ theorem goT_res_decodes {ks us : List Handle} {h r : Handle} {s s3 : ILPS}
        exact hself _ hrun (htab _ _ _ hk))
 
 /-- **The facts of the post at `inst_lparams_go__out`**: the walk with the slot write done is the contract's walk
-equation at the area after `wPut`; the area keeps its length and its stamps; the table's results decode. -/
+equation at the area after `wPut`; the area keeps its length and its stamps; the table's results decode; the live
+slots of kind 0 are the call's (the put writes kind 14, `LiveFrom.put_ne`). -/
 theorem out_facts {V : Tables2} {x : LPArgs V} {t : MachineData} {r : Nat} {ls : LS V} {S : BitVec 64}
     (htab0 : LPTabDec x.st (lpTabOf x.gen x.ws)) (hdec : ∃ E, x.st.decodeE t.regs.rdi.toBitVec.toNat = some E)
     (hrun : instLPGoTF2 x.L.ksL x.L.vsL (hOf t) (LS.ms x (LS.ofArgs x)) = some (r, (LS.ms x ls).put (hOf t) r))
@@ -119,7 +122,8 @@ theorem out_facts {V : Tables2} {x : LPArgs V} {t : MachineData} {r : Nat} {ls :
             tab := lpTabOf x.gen (wPut ls.ws (slotIx t) t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r)) }) ∧
       (wPut ls.ws (slotIx t) t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r)).length = aWords ∧
       StampsLe x.gen (wPut ls.ws (slotIx t) t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r)) ∧
-      LPTabDec ls.st (lpTabOf x.gen (wPut ls.ws (slotIx t) t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r))) := by
+      LPTabDec ls.st (lpTabOf x.gen (wPut ls.ws (slotIx t) t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r))) ∧
+      LiveFrom 0 x.gen x.ws x.gen (wPut ls.ws (slotIx t) t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r)) := by
   have hj : 2 * slotIx t + 1 < ls.ws.length := by rw [hls.len]; exact kslot_ilp_lt (slotOf_lt _)
   have hres : (BitVec.ofNat 32 r).toNat = r := by rw [BitVec.toNat_ofNat]; omega
   have hd0 : ((LS.ms x (LS.ofArgs x)).st.decodeE (hOf t)).isSome := by
@@ -128,7 +132,8 @@ theorem out_facts {V : Tables2} {x : LPArgs V} {t : MachineData} {r : Nat} {ls :
     rw [hE]
     rfl
   have hd : (ls.st.decodeE r).isSome := goT_res_decodes hrun hls.img.wf2.toWF hd0 htab0
-  refine ⟨?_, by rw [length_wPut]; exact hls.len, stamps_put hls.stamps _ hj _ _, ?_⟩
+  refine ⟨?_, by rw [length_wPut]; exact hls.len, stamps_put hls.stamps _ hj _ _, ?_,
+    hls.live.put_ne (k' := kILP) (by decide) (slotOf_lt _) _ _ _⟩
   · rw [← ms_put x ls t r hls.len hr32]
     exact hrun
   · exact LPTabDec.put hls.len (slotOf_lt _) hls.tab _ (by rw [hres]; exact hd)
@@ -230,7 +235,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
   rw [hAe] at hwA'
   refine ConLecheX86.Prove.F5c.ILPGo.Out.wpS_ent (mem3_out0 hsp (congrArg UInt64.toBitVec h14) hAc hj) ?_
   clear hAe hAc
-  obtain ⟨hf0, hf1, hf2, hf3⟩ := out_facts (S := t.regs.r14.toBitVec) htab0 hdec hrun hr32 hls
+  obtain ⟨hf0, hf1, hf2, hf3, hf4⟩ := out_facts (S := t.regs.r14.toBitVec) htab0 hdec hrun hr32 hls
   have e0 := (fr3_addr hsp).1
   as_aux_lemma =>
     xrunH hk
@@ -244,7 +249,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
           | (show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]; bv_omega)
           | (simp only [hsp]; bv_omega))
       hdf ⟨hbx, hbp, h12, rfl, h14, h15⟩ hkept
-      ⟨by rw [hrax]; exact hf0, hls.img, hls.vok, hls.vacc, hls.step, hf1, hf2, hf3⟩ ?_
+      ⟨by rw [hrax]; exact hf0, hls.img, hls.vok, hls.vacc, hls.step, hf1, hf2, hf3, hf4⟩ ?_
     rw [lpMem_eq, stackCells_below (n := 24) hlo24, ← slot_join x.wbase A ls.ws (slotIx t) hA hj, ← hsp, region3,
       ← congrArg UInt64.toBitVec h14, e0]
     xsep hm

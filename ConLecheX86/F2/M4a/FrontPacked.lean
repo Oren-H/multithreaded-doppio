@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Flush.Interns2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link
 
 namespace ConLecheX86.Model.Store

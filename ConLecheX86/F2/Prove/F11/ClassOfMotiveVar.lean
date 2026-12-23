@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.ClassOfMotiveVar
 import ConLecheX86.F2.Prove.F11.Code.IbClassReadMinor
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)

@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.BlockTail
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

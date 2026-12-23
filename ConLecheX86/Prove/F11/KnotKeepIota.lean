@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.KnotKeepPropPW
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot

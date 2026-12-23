@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Prove.F1.Lines
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgR9C16B
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16TB
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgR9EndC16TB
 import ConLecheX86.F2.Prove.F1.MakerTwinsA
 import ConLecheX86.F2.Prove.F1.TwinMakersD
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 set_option autoImplicit false
 

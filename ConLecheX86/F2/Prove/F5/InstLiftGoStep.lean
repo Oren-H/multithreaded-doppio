@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F5.InstLiftGoRBvar
 import ConLecheX86.F2.Prove.F5.InstLiftGoRBvar
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F5.InstLift.Go

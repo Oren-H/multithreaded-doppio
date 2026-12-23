@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.Prove.Walk.LiftGoRBin
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -65,7 +67,7 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     (cuts V mk dd x R ra t).Region ((liftGoC V mk dd).Outcome dd x R ra t) (.binB ty b ty' st1 ls) := by
   xenter hk
   obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc, hwA, hnw,
-    hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hc1, hty, h12, hb, hrdi32, hext, hdty, hls⟩ := hpre
+    hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hty, h12, hb, hrdi32, hext, hdty, hls⟩ := hpre
   have hacc' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img := by
     rw [h14, h15]; exact hacc.of_geom hls.grow.len hls.grow.tabs
   obtain ⟨hwS, hwB, -, -, -⟩ := id hacc'
@@ -136,7 +138,7 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
         xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', ls.vi, ls.ws⟩)
         · refine ⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc, hwA,
             hnw, hstk, hiok, hd64⟩, ?_, rfl, ?_, ?_⟩
-          · rw [lw_lam_run hv hty_lt hb_lt hc1 hty hb]; exact hmk'
+          · rw [lw_lam_run hv hty_lt hb_lt hc0 hty hb]; exact hmk'
           · exact (handle_bounds hok'.wf (internE_node hls.img.wf hmk')).2
           · exact LS.OK.after_mk hls (internE_ext hls.img.wf hmk') hok' (hc.keep.lam hmk' hls.img hok' hgr' hls.vok)
               hls.vacc hgr'
@@ -203,13 +205,126 @@ theorem r_binB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
         xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', ls.vi, ls.ws⟩)
         · refine ⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc, hwA,
             hnw, hstk, hiok, hd64⟩, ?_, rfl, ?_, ?_⟩
-          · rw [lw_forallE_run hv hty_lt hb_lt hc1 hty hb]; exact hmk'
+          · rw [lw_forallE_run hv hty_lt hb_lt hc0 hty hb]; exact hmk'
           · exact (handle_bounds hok'.wf (internE_node hls.img.wf hmk')).2
           · exact LS.OK.after_mk hls (internE_ext hls.img.wf hmk') hok' (hc.keep.pi hmk' hls.img hok' hgr' hls.vok)
               hls.vacc hgr'
         · simp only [Mem5, Pushed5, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
           rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
           simp only [StoreCells2, HotCellsApp2, HotCells, LiftCells] at hm
+          xnormt
+          xsep hm
+
+set_option maxHeartbeats 4000000 in
+/-- **The region of `lift_go__bin_e`**: the body at the depth `satLbr`. A body whose stored range is known is taken as it is; else
+`lift_go_e` is asked at the reservation `dd - 48` and answers the body itself; then the cut `lift_go__bin_b`. -/
+theorem r_binE {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc : Callees V mk dd)
+    (x : LiftArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (ty b ty' : Nat) (ls : LS V) :
+    (cuts V mk dd x R ra t).Region ((liftGoC V mk dd).Outcome dd x R ra t) (.binE ty b ty' ls) := by
+  xenter hk
+  obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc, hwA, hnw,
+    hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hcE, hty, h12, hdty, hls⟩ := hpre
+  have hacc' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img := by
+    rw [h14, h15]; exact hacc.of_geom hls.grow.len hls.grow.tabs
+  obtain ⟨hwS, hwB, -, -, -⟩ := id hacc'
+  have hwf := hiok.wf
+  have h48 : 48 ≤ dd := by omega
+  have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
+  have hq : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 48#64 := by rw [hsp]; bv_omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; bv_omega
+  simp only [Mem5, Pushed5, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
+  rw [← h14, ← h15, ht, binR_split _ h48 hd64]
+  xnormt
+  have hbody : ls.img.us.getD (hOf t + 2) 0 = BitVec.ofNat 32 b ∧ (x.st.decodeE b).isSome ∧
+      hOf t + 2 < ls.img.us.length := by
+    rcases hview with hv | hv
+    · have hv' := hls.ext.viewE? hv
+      obtain ⟨-, ⟨-, hfo⟩, -, -⟩ := node_words hls.img hv'
+      exact ⟨hfo, (kids_lam hwf hv).2, binR2_u2 hls.img hv'⟩
+    · have hv' := hls.ext.viewE? hv
+      obtain ⟨-, ⟨-, hfo⟩, -, -⟩ := node_words hls.img hv'
+      exact ⟨hfo, (kids_forallE hwf hv).2, binR2_u2 hls.img hv'⟩
+  obtain ⟨hfo, kb, hj0⟩ := hbody
+  have kb' := isSome_ext hls.ext kb
+  have hj : s.regs.rbx.toBitVec.toNat + 2 < ls.img.us.length := by rw [hbx]; exact hj0
+  have hb32 := binR_lt32 hwf kb
+  have hjb : b < ls.img.us.length := by
+    have := (kid_facts2 hls.img kb').2.1; omega
+  obtain ⟨vb, hvb⟩ := view_of_isSome kb'
+  have hlbr := range_half hls.img hvb
+  have hl16 : ls.st.lbr b < 2 ^ 16 := by
+    rw [← hlbr]; unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
+  have hrb0 : (BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = b :=
+    binR2_kid hbx hfo hb32
+  have hlbrv : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (ls.img.us.getD
+      (BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat 0#32 >>> 16)))).toNat =
+      ls.st.lbr b := by
+    rw [hrb0, binR2_lbr]; exact hlbr
+  as_aux_lemma =>
+    xrun hk
+    ·
+      have hcT := edge_cut hl16 (edge_known hlbrv ‹_›)
+      xcut (.binB ty b ty' ls.st ls)
+      · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
+          hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hty, h12, ?_, ?_, Ext.refl _, hdty, hls⟩
+        · rw [hrb0, hcE]; exact lwE_cut hcT
+        · rw [hrb0]; exact hb32
+      · simp only [Mem5, Pushed5, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
+        rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+        xnormt
+        xsep hm
+    ·
+      xcallHe (hc.edge h48) with (⟨ls.st, ls.img, x.amount, ls.ws, x.wbase, x.gen, x.lim⟩ : LiftEArgs) (frame := F)
+      case F =>
+        exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ keyOf t) ∗
+          ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ slotAddr x t) ∗
+          ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+          ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
+          V.cells s.regs.r14.toBitVec ls.vi ∗ R
+      case hd => omega
+      case hmem =>
+        simp only [liftGoEC, StoreCells2, HotCellsApp2, HotCells, LiftCells, callEntry, MachineData.noMem,
+          Reg64s.get64, Reg64s.set64]
+        xent
+      case hal => exact hal0
+      case hdf => exact hdf
+      case hargs =>
+        simp only [liftGoEC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        refine ⟨hls.img, by rw [hrb0]; exact hb32, by rw [hrb0]; exact kb', hls.len, hnw, hls.memo, hls.stamps,
+          by omega, ?_⟩
+        intro _
+        have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; bv_omega
+        rw [e]
+        omega
+      case hacc =>
+        simp only [liftGoEC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+        exact ⟨hacc', hwA⟩
+      case hstk => exact binR_stk hstk hq h48 hd64
+      case hend =>
+        intro ra' a' s' hends hm'
+        exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
+      case hret =>
+        intro s' _
+        simp only [liftGoEC]
+        refine binR_openE fun ws' => binR_pure fun hφ => ?_
+        obtain ⟨hrax, hstable, hlen', hmemo', hst', hlive'⟩ := hφ
+        simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64] at hrax hstable
+        rw [hrb0] at hstable
+        have hOK := LS.OK.after_edge hls hlen' hmemo' hst' hlive'
+        have hrdi : (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat = b := by
+          rw [hrax]
+          have h := hrb0
+          simp only [BitVec.toNat_setWidth] at h ⊢
+          omega
+        simp only [LiftCells, StoreCells2, HotCellsApp2, HotCells, callEntry, Reg64s.get64, Reg64s.set64]
+        xrun hk
+        xcut (.binB ty b ty' ls.st ⟨ls.st, ls.img, ls.vi, ws'⟩)
+        · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
+            hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, hview, hty, h12, ?_, ?_, Ext.refl _, hdty, hOK⟩
+          · rw [hrdi, hcE]; exact lwE_edge (fun _ => hstable)
+          · rw [hrdi]; exact hb32
+        · simp only [Mem5, Pushed5, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
+          rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
           xnormt
           xsep hm
 
@@ -256,8 +371,15 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     as_aux_lemma =>
       xrun hk
       ·
-        xend
-        exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
+        have hcE := edge_depth hbp hc0 ‹_›
+        xcut (.binE ty b s.regs.rdi.toBitVec.toNat ls)
+        · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
+            hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inl hv, hcE, hty, ?_, hdty, hls⟩
+          simp only [BitVec.toNat_setWidth]; omega
+        · simp only [Mem5, Pushed5, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
+          rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+          xnormt
+          xsep hm
       · have hc1 := binR_c1 hbp hc0 ‹_›
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg]; exact binR2_kid hbx hfo hb32
@@ -275,7 +397,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
           have hcT : lbrCut ls.st b (cOf t + 1) = true := by rw [cut_iff hc1]; exact decide_eq_true hle
           xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ls)
           · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
-              hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inl hv, hc1, hty, ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
+              hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inl hv, hty, ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
             · simp only [BitVec.toNat_setWidth]; omega
             · rw [hrb]; exact lwE_cut hcT
             · rw [hrb]; exact hb32
@@ -336,7 +458,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
             xrun hk
             xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ⟨st', img', vi', ws'⟩)
             · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
-                hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inl hv, hc1, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty,
+                hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inl hv, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty,
                 hOK⟩
               · simp only [BitVec.toNat_setWidth]; omega
               · rw [lwE_go hcF, hrun]
@@ -371,8 +493,15 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     as_aux_lemma =>
       xrun hk
       ·
-        xend
-        exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
+        have hcE := edge_depth hbp hc0 ‹_›
+        xcut (.binE ty b s.regs.rdi.toBitVec.toNat ls)
+        · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
+            hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inr hv, hcE, hty, ?_, hdty, hls⟩
+          simp only [BitVec.toNat_setWidth]; omega
+        · simp only [Mem5, Pushed5, LSCells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
+          rw [ht, binR_split _ h48 hd64, ← h14, ← h15]
+          xnormt
+          xsep hm
       · have hc1 := binR_c1 hbp hc0 ‹_›
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg]; exact binR2_kid hbx hfo hb32
@@ -390,7 +519,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
           have hcT : lbrCut ls.st b (cOf t + 1) = true := by rw [cut_iff hc1]; exact decide_eq_true hle
           xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ls)
           · refine ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
-              hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inr hv, hc1, hty, ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
+              hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inr hv, hty, ?_, ?_, ?_, Ext.refl _, hdty, hls⟩
             · simp only [BitVec.toNat_setWidth]; omega
             · rw [hrb]; exact lwE_cut hcT
             · rw [hrb]; exact hb32
@@ -451,7 +580,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
             xrun hk
             xcut (.binB ty b s.regs.rdi.toBitVec.toNat ls.st ⟨st', img', vi', ws'⟩)
             · refine ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept, hal, hlim1, hdd, hlim, hr13, ham, hh32, hc0, hhd, hcut, hacc,
-                hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inr hv, hc1, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty,
+                hwA, hnw, hstk, hiok, hd64⟩, hbx, hbp⟩, Or.inr hv, hty, ?_, ?_, ?_, hX, isSome_ext hX hdty,
                 hOK⟩
               · simp only [BitVec.toNat_setWidth]; omega
               · rw [lwE_go hcF, hrun]

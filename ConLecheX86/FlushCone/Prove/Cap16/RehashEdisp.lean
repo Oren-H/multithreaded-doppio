@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashL3
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStep
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

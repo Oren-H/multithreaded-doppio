@@ -5,6 +5,8 @@ public import X86WP.Mech.Conseq
 public import X86WP.Stack
 public import X86WP.Tactic
 
+open Kraken.X64
+
 @[expose] public section
 
 open Std Std.ExtHashMap

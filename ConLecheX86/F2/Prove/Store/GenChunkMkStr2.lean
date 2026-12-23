@@ -1,10 +1,13 @@
 import ConLecheX86.F2.Prove.Store.GenChunkMkStrLemmas2
 import ConLecheX86.F2.Prove.Store.GenChunkMk2
+import ConLecheX86.F2.Prove.Store.MakerTailAny
 import X86WP.Heap.Store
 import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -84,7 +87,7 @@ def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
 omit [XHost] in
 theorem code_eq_text : code = ConLecheX86.Text.F2.fn.st_intern_str := by rfl
 
-open ConLecheX86.F2.Prove.Store.InternBytes (Args internBytesC)
+open ConLecheX86.F2.Prove.Store.InternBytes (Args)
 
 inductive Cut
   | entry
@@ -114,7 +117,7 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
     | .tbytes _ _ => "st_intern_str__bytes" | .done _ => "st_intern_str__done"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ internBytesC.args x s ∧ internBytesC.acc x s ∧ StackOK 0 s ∧
+        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ internBytesRC.args x s ∧ internBytesRC.acc x s ∧ StackOK 0 s ∧
         s.regs.rdi = t.regs.rdi
     | .words L i => fun s => CRegs x t s ∧ s.regs.rax.toBitVec.toNat = i ∧ i < x.bs.length / 8 ∧
         s.regs.r9.toBitVec.toNat = x.bs.length / 8 ∧ WordsP x L i
@@ -125,7 +128,7 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
     | .done L => fun s => CRegs x t s ∧ DoneP x L
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (internBytesC.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (internBytesRC.pre x t.noMem ∗ R))
     | .words L _ => fun _ => LoopMem x R ra t L
     | .tail L => fun _ => LoopMem x R ra t L
     | .tbytes L _ => fun _ => LoopMem x R ra t L
@@ -139,15 +142,15 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
 
 set_option maxHeartbeats 16000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k)
-    (hgv : GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
+    (hgv : GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts x R ra t).Region (internBytesC.Outcome 0 x R ra t) .entry := by
+    (cuts x R ra t).Region (internBytesRC.Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨hok, hg, hp⟩, hbs, hsi⟩, ⟨hacc, hgacc, hrd⟩, hstk, hdi⟩ := hpre
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hacc
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
-  rw [show internBytesC.pre x t.noMem = ((StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec x.img ∗
+  rw [show internBytesRC.pre x t.noMem = ((StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec x.img ∗
     GenCells t.noMem.regs.r14.toBitVec x.g) ∗ (t.noMem.regs.rdi.toBitVec ↦ᵣ x.bs)) from rfl]
   delta StoreCells2 HotCellsApp2 HotCells; try dsimp only
   rw [← h14, ← h15, ← hdi]
@@ -207,9 +210,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
 
 set_option maxHeartbeats 16000000 in
 theorem r_words {k : Nat} (hk : XInfixAt code k)
-    (hgv : GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
+    (hgv : GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (L : List (BitVec 32)) (i : Nat) :
-    (cuts x R ra t).Region (internBytesC.Outcome 0 x R ra t) (.words L i) := by
+    (cuts x R ra t).Region (internBytesRC.Outcome 0 x R ra t) (.words L i) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, hdx, hr8, ⟨⟨hok, hg, hp⟩, hbs, hn32, hroom⟩,
     ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩, hrax, hi, hr9, hW⟩ := hpre
@@ -263,9 +266,9 @@ theorem r_words {k : Nat} (hk : XInfixAt code k)
 
 set_option maxHeartbeats 16000000 in
 theorem r_tail {k : Nat} (hk : XInfixAt code k)
-    (hgv : GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
+    (hgv : GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (L : List (BitVec 32)) :
-    (cuts x R ra t).Region (internBytesC.Outcome 0 x R ra t) (.tail L) := by
+    (cuts x R ra t).Region (internBytesRC.Outcome 0 x R ra t) (.tail L) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, hdx, hr8, ⟨⟨hok, hg, hp⟩, hbs, hn32, hroom⟩,
     ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩, hrax, hB, hfull, hz⟩ := hpre
@@ -301,9 +304,9 @@ theorem r_tail {k : Nat} (hk : XInfixAt code k)
 
 set_option maxHeartbeats 40000000 in
 theorem r_bytes {k : Nat} (hk : XInfixAt code k)
-    (hgv : GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
+    (hgv : GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (L : List (BitVec 32)) (i : Nat) :
-    (cuts x R ra t).Region (internBytesC.Outcome 0 x R ra t) (.tbytes L i) := by
+    (cuts x R ra t).Region (internBytesRC.Outcome 0 x R ra t) (.tbytes L i) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, hdx, hr8, ⟨⟨hok, hg, hp⟩, hbs, hn32, hroom⟩,
     ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩, hrax, hi8, hi, hBy⟩ := hpre
@@ -355,9 +358,9 @@ theorem r_bytes {k : Nat} (hk : XInfixAt code k)
 
 set_option maxHeartbeats 16000000 in
 theorem r_done {k : Nat} (hk : XInfixAt code k)
-    (hgv : GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
+    (hgv : GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) (L : List (BitVec 32)) :
-    (cuts x R ra t).Region (internBytesC.Outcome 0 x R ra t) (.done L) := by
+    (cuts x R ra t).Region (internBytesRC.Outcome 0 x R ra t) (.done L) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, hdx, hr8, ⟨⟨hok, hg, hp⟩, hbs, hn32, hroom⟩,
     ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩, ⟨hlen, hag, hpad, hc0, hc1⟩, hfull⟩ := hpre
@@ -379,18 +382,20 @@ theorem r_done {k : Nat} (hk : XInfixAt code k)
   have hP : placeU x.img.top (bytesNode x.b) = pl x := placeU_bytes _ _
   xrun hk
   refine exit_runs (fun m hm' => ?_)
-  refine var_jump (C := internBytesC) (x := x)
+  refine GenMk.jump_any (C := internBytesRC) (x := x)
     (xf := ⟨x.st.padTop2 (bytesNode x.b), { x.img with us := L, top := pl x }, x.g, bytesNode x.b⟩)
     (F := s.regs.rdi.toBitVec ↦ᵣ x.bs) hgv
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (fun _ => trivial) (fun _ _ h => h) (fun _ h => Or.inl h)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (fun _ _ h => h) ?_ (fun _ => trivial) (fun _ _ h => h) (fun _ h => Or.inl h)
   · exact hsp
   · exact hsaved
   · exact hdf
   · exact hkept
   · exact hal
-  · delta GenVar.genVarC StoreCells2 HotCellsApp2 HotCells MachineData.noMem; try dsimp only
+  · delta GenVar.genVarRC withPost GenVar.genVarC StoreCells2 HotCellsApp2 HotCells MachineData.noMem; try dsimp only
     xsep hm'
-  · refine ⟨hP ▸ StoreImgOK2.pad _ hok _ hlen hag hc, GenOK.padTop2 hg _,
+  · refine ⟨hP ▸ StoreImgOK2.pad _ hok _ hlen hag hc (fun hp => by
+        rw [hP] at hp
+        exact ⟨hpad hp, by have := hok.arena.len; have := hok.limit; omega⟩), GenOKx.padTop2 hg _,
       PayloadOK2.padTop2 (PayloadOK2.of_agree hok.wf2 hp (fun j hj => hag j (by rw [hok.top]; exact hj))) _,
       ConLecheX86.Link.kidsOK_bytes _ _, genVar_bytes _, ?_, ?_, ?_, cand_str2 hnu hc0 hc1 hfull, ?_, ?_⟩
     · rw [ConLecheX86.Link.bytesNode_fits, ← hnu]; exact decide_eq_true hn32
@@ -404,9 +409,9 @@ theorem r_done {k : Nat} (hk : XInfixAt code k)
   · exact ⟨StoreAcc2.of_us ⟨hwS, hwB, hwA, hwL, hwP⟩ _ (pl x) hlen, hgacc⟩
   · exact hstk
   · intro u
-    delta GenVar.genVarC internBytesC MachineData.noMem; try dsimp only
+    delta GenVar.genVarRC internBytesRC withPost MachineData.noMem; try dsimp only
     rw [freshW_bytes, hI, hP]
-    refine sepConj_mono (genMadePost2_cand hlen hag htp hpad ?_ ?_ ?_) ?_
+    refine sepConj_mono (genMadeRPost2_cand hlen hag htp hpad ?_ ?_ ?_) ?_
     · intro h st' hi
       rcases Store.internP2_handle hok.wf2 hi with h1 | h1
       · left; rw [hok.top]; exact h1
@@ -416,9 +421,9 @@ theorem r_done {k : Nat} (hk : XInfixAt code k)
     · rw [hdi]; exact entails_refl _
 
 /-- **`st_intern_str` meets its contract** at every placement `k`, given `st_gen_var`'s contract. -/
-theorem intern_str_meets_code {k : Nat} (hk : XInfixAt code k)
-    (hgv : GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
-    internBytesC.Meets 0 (Kraken.Labels.label! "st_intern_str") := by
+theorem intern_str_room_code {k : Nat} (hk : XInfixAt code k)
+    (hgv : GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
+    internBytesRC.Meets 0 (Kraken.Labels.label! "st_intern_str") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
@@ -433,15 +438,37 @@ theorem intern_str_meets_code {k : Nat} (hk : XInfixAt code k)
 
 end Str
 
+theorem st_intern_bytes_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_intern_str k)
+    (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
+    ConLecheX86.F2.Prove.Store.internBytesRC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
+  Str.intern_str_room_code (Str.code_eq_text ▸ hk) hgv
+
+/-- `internBytesC` from the second contract. -/
 theorem st_intern_bytes_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_intern_str k)
-    (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
+    (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.InternBytes.internBytesC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
-  Str.intern_str_meets_code (Str.code_eq_text ▸ hk) hgv
+  meets_weaken (st_intern_bytes_room_f2 hk hgv) fun _ _ _ => sepConj_mono_left GenMadeRPost2.weaken
 
 /-- **`st_intern_str` meets `internStrC`** (a string): `internBytesC` at the string's UTF-8 bytes. -/
 theorem st_intern_str_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_intern_str k)
-    (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
+    (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
   ConLecheX86.F2.Prove.Store.InternBytes.internStrC_of_bytes (st_intern_bytes_meets_f2 hk hgv)
+
+/-- **`st_intern_str` meets `internStrRC`** (a string): `internStrC` with T_APP's limit and count kept. -/
+theorem st_intern_str_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_intern_str k)
+    (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
+    ConLecheX86.F2.Prove.Store.internStrRC.Meets 0 (Kraken.Labels.label! "st_intern_str") := by
+  intro x R ra t hcall hargs hacc hstk
+  have hp : ∀ t s, internBytesRC.post ⟨x.st, x.img, x.g, x.x.toUTF8, x.bs⟩ t s = internStrRC.post x t s := by
+    intro t s
+    show GenMadeRPost2 (x.st.internC2 (bytesNode x.x.toUTF8)) _ _ _ (placeU _ (bytesNode x.x.toUTF8)) _ _ ∗ _ = _
+    rw [ConLecheX86.Link.bytesNode_toUTF8]
+    rfl
+  refine eventually_weaken _ _ _ _ (fun st hs => ?_)
+    (st_intern_bytes_room_f2 hk hgv ⟨x.st, x.img, x.g, x.x.toUTF8, x.bs⟩ R ra t hcall hargs hacc hstk)
+  unfold Contract.Outcome at hs ⊢
+  rw [hp] at hs
+  exact hs
 
 end ConLecheX86.F2.Prove.Store.GenChunkMk

@@ -13,6 +13,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Flush.Rehash.Rd64
 import ConLecheX86.F2.Gen.HideBV
 
+open Kraken.X64
+
 /-! `r_vprobeK`, the branch class `app` (see HoistRR15v). -/
 
 open Kraken.X64.Parser

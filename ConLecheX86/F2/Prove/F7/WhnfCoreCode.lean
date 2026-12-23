@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WhnfCoreCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -868,7 +870,7 @@ whnf_core__proj_go:
   movl 8(%r15,%rbx,4), %esi
   movq 24(%r15,%rbx,4), %rdx
   movq 0(%rbp), %rcx
-  callq proj_lazy
+  callq wm_proj
   testq %rax, %rax
   jne whnf_core__cont_key
   movl 12(%r15,%rbx,4), %edi
@@ -1000,6 +1002,6 @@ whnf_core__ef_b0:
 def code : Program := c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++ c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++ c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++ c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c15 ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c27m ++ c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++ c33 ++ c34 ++ c35 ++ c36 ++ c37
 
 set_option maxRecDepth 20000 in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.whnf_core := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.whnf_core := by rfl
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

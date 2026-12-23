@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.Closed.HmeqWalk
 import ConLecheX86.F2.Prove.F11.CcvEight158
 import ConLecheX86.F2.Compose.Bridge.PinViewWholeM
@@ -5,6 +6,8 @@ import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.Hand.F2.Prove.F9.ResolveCR
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.Model.ResolveMark
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -23,7 +26,7 @@ theorem hwalk_theTierM [X86WP.XHost] (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.
       ConLecheX86.Prove.F7.LiveE s.store e →
       ConLecheX86.F2.Prove.F9.Resolve.cvResolveKR (ConLecheX86.F2.Compose.TierM.theTierMR M L) fe e s
         = ConLecheX86.Model.Arms.resolveAtR
-            (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+            (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
             (ConLecheX86.F2.Compose.Tier.theColdM3 L2) fe e s := by
   intro fe e s env h1 h2 h3 h4 h5
   have h := ConLecheX86.F2.Compose.Closed.HmeqWalk.hwalk_theTier L fe e s env h1 h2 h3 h4 h5
@@ -57,7 +60,7 @@ theorem hwalk_of_ccvResM [X86WP.XHost] (M : LMap) {L2 : Lim2} (L : ConLecheX86.F
     (hlive : ConLecheX86.Prove.F7.LiveE s.store e) :
     ConLecheX86.F2.Prove.F9.Resolve.cvResolveKR (ConLecheX86.F2.Compose.TierM.theTierMR M L) fe e s
       = ConLecheX86.Model.Arms.resolveAtR
-          (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+          (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
           (ConLecheX86.F2.Compose.Tier.theColdM3 L2) fe e s := by
   obtain ⟨hwf, hwk, env, henv, hres⟩ := hR fe x s hk
   exact hwalk_theTierM M L fe e s env hwf henv
@@ -71,7 +74,7 @@ theorem hwalk_krepM [X86WP.XHost] (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Pro
     (hlive : ConLecheX86.Prove.F7.LiveE s.store e) :
     ConLecheX86.F2.Prove.F9.Resolve.cvResolveKR (ConLecheX86.F2.Compose.TierM.theTierMR M L) fe e s
       = ConLecheX86.Model.Arms.resolveAtR
-          (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+          (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
           (ConLecheX86.F2.Compose.Tier.theColdM3 L2) fe e s :=
   hwalk_of_ccvResM M L (ccvRes_theTierM M L) hk hlive
 
@@ -82,7 +85,7 @@ theorem hmeqAtM [X86WP.XHost] (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.V
       (s.store.decodeE e).isSome →
       ConLecheX86.F2.Prove.F9.Resolve.cvResolveKR (ConLecheX86.F2.Compose.TierM.theTierMR M L) fe e s
         = ConLecheX86.Model.Arms.resolveAtR
-            (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+            (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
             (ConLecheX86.F2.Compose.Tier.theColdM3 L2) fe e s :=
   fun _ _ _ _ hk hd => hwalk_krepM M L hk (ConLecheX86.Prove.F11.liveE_of_decodeE hd)
 

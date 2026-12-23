@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.Knot
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

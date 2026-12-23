@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Env.BlockLit
 import ConLecheX86.Prove.Env.View
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Env

@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F7.WcR3Aux
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -19,7 +21,7 @@ open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 open ConLecheX86.Prove.F7 (HFD TowerCell cStackSlack fuelTop)
 open ConLecheX86.Prove.F7.WhnfCore (Needs)
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- The memory at the entry's exits after the fuel step: the fuel word counted down by two, the return cell, the
 limit word, the arena, the rest of the knot's cells, the tower cell, the stack area below the return cell, the

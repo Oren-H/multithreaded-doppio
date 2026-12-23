@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F1.PgView
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.PgView (LOK)
 open ConLecheX86.Prove.F1.Decl (DeclImg)

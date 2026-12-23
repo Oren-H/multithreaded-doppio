@@ -4,6 +4,8 @@ public import X86WP.Mech.Contract
 public import X86WP.Core
 public import X86WP.Operand
 
+open Kraken.X64
+
 @[expose] public section
 
 open Kraken (Labels WellFormedLayout)
@@ -108,8 +110,6 @@ theorem call_meets [XHost] {p : Program} {k i : Nat} {aw : Width} {tgt : RelRegO
       show StackAt d (callEntry s _).regs.rsp.toBitVec
       rw [callEntry_rsp]; exact hstk) hout)
 
-/-- **A call to an end** (the entry of a panic function, a noreturn function behind a model): the
-run stops at the callee's entry, where `post` holds. -/
 theorem call_end [XHost] {p : Program} {k i : Nat} {aw : Width} {tgt : RelRegOrMem}
     (hk : XInfixAt p k)
     (hi : p[i]? = some (.instr (.regular aw .W64 (.call tgt))))

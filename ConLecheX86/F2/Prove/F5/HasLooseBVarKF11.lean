@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
@@ -136,13 +138,11 @@ theorem hlbK_of_readC {V : ConLecheX86.F2.Prove.F7.KView} {nd : Nat} (L : LbvVie
     rw [← sepConj_assoc]
     exact sepConj_mono_left (entails_anyHeap _)
 
-/-- **B76**: every premise `(hasLooseBVarInK T _).Meets 0 "has_loose_bvar_in"`. -/
 theorem hasLooseBVarInK_of_readC (T : TierI) {nd : Nat} (L : LbvView T.V)
     (hc : Read.hasLooseBVarInC.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")) :
     (hasLooseBVarInK T nd).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in") :=
   hlbK_of_readC (V := T.V) L hc
 
-/-- **B76**: every premise `(hlbInK T _).Meets 0 "has_loose_bvar_in"`. -/
 theorem hlbInK_of_readC (T : TierI) {nd : Nat} (L : LbvView T.V)
     (hc : Read.hasLooseBVarInC.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")) :
     (hlbInK T nd).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in") :=

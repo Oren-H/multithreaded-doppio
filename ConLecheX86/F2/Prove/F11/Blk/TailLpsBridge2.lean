@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.Prove.F11.G4Callees
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F11 (lo32 hi32 RO InRO)

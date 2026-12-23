@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.Store.HotLemmas
 import ConLecheX86.M1.LinkIntern
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store
@@ -70,7 +72,9 @@ theorem StoreImgOK2.addNode_other {img img' : StoreImg2} (hok : StoreImgOK2 st i
     (htop : img'.top = placeU st.top v + v.units)
     (hlim : img'.limit = img.limit)
     (happ : keyApp v = none) (hlam : keyLam v = none) (hpi : keyPi v = none)
-    (htapp : img'.tapp = img.tapp) (htlam : img'.tlam = img.tlam) (htpi : img'.tpi = img.tpi) :
+    (htapp : img'.tapp = img.tapp) (htlam : img'.tlam = img.tlam) (htpi : img'.tpi = img.tpi)
+    (hlen : img'.us.length = img.us.length) (hag : ∀ j, j < st.top → img'.us.getD j 0 = img.us.getD j 0)
+    (hpad : st.top < placeU st.top v → img'.us.getD st.top 0 = 0) :
     StoreImgOK2 (ConLecheX86.Link.addNode2 st v) img' := by
   have hwf := hok.wf
   have hX := ConLecheX86.Link.addNode2_ext hwf v
@@ -84,12 +88,18 @@ theorem StoreImgOK2.addNode_other {img img' : StoreImg2} (hok : StoreImgOK2 st i
     · obtain rfl := Option.some.inj hw
       exact Or.inr hkf
     · exact Or.inl hw
-  refine ⟨ConLecheX86.Link.addNode2_WF2 hok.wf2 hk hidx hfits hroom, harena, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨ConLecheX86.Link.addNode2_WF2 hok.wf2 hk hidx hfits hroom, harena, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [htop]; rfl
   · rw [hlim]; exact hok.limit
-  · rw [htapp]; exact HotOK.add_other hok.tapp hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none happ))
-  · rw [htlam]; exact HotOK.add_other hok.tlam hold (hnew keyLam hlam)
-  · rw [htpi]; exact HotOK.add_other hok.tpi hold (hnew keyPi hpi)
+  · rw [htapp]; exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none happ))
+  · rw [htlam]; exact hok.tlam.add_other hold (hnew keyLam hlam)
+  · rw [htpi]; exact hok.tpi.add_other hold (hnew keyPi hpi)
+  · exact BehindOK.add hok.wf2 hok.behind (fun g => by
+      rw [ConLecheX86.Link.addNode2_node?]
+      by_cases h : placeU st.top v = g
+      · rw [ite_eq_left h, ite_eq_left h.symm]
+      · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]) rfl
+      (by rw [hok.arena.len]; exact hroom) hlen hag hpad
 
 /-- `Grow2` for a miss that writes units at `top` and above only. -/
 theorem Grow2.of_above {img img' : StoreImg2} (hlen : img'.us.length = img.us.length)

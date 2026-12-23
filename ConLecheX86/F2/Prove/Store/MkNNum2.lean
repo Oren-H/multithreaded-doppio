@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.Store.GenFix2
 import ConLecheX86Text.F2
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.MakerTail

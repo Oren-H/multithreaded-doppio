@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.FkcC3MDis2
 import ConLecheX86.F2.Compose.Closed.FamTeleMDis
 import ConLecheX86.F2.Compose.Supply.Part228
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -14,7 +16,7 @@ namespace ConLecheX86.F2.Compose.Closed.NckC3MPaid
 
 theorem fkc_c3M_tier (PartC3_callees : ConLecheX86.F2.Compose.Closed.PartC3.Callees) :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) {ro : Program} [XHost]
-      [HostOf ConLecheX86.Text.Version9.code ro] (V : ConLecheX86.F2.Compose.Views)
+      [HostOf ConLecheX86.Text.Version14.code ro] (V : ConLecheX86.F2.Compose.Views)
       (_EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
       (_hwh : (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Model.knotFuel).Meets 0

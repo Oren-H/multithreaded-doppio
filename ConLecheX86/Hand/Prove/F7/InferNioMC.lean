@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.Infer.Entry
 import ConLecheX86.F2.Prove.Kept.TypeGet
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -15,7 +17,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer
 
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] {L : Lim2} (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- T1's facts at the ghost `a` and the frame `Fr` with the stack area up to `r` (`T1Facts` with `r` for the
 entry's stack pointer): the knot's cells, its words (`S_FUEL` one below `y.φ`, tower `false`) and the area

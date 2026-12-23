@@ -95,7 +95,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -149,6 +148,8 @@ import ConLecheX86.Compose.Bridge.FrPreJ
 import ConLecheX86.Prove.F10.HoistPMC16
 import ConLecheX86.F2.Compose.FrPost.PostJ
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
@@ -163,7 +164,7 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.FrPost
 
 variable [XHost]
 
-theorem accWJS (code ro : _root_.Program) (k0 k1 : Nat) : ConLecheX86.F2.Compose.FrPost.HqJ5.AccWJS code ro k0 k1 :=
+theorem accWJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : ConLecheX86.F2.Compose.FrPost.HqJ5.AccWJS code ro k0 k1 :=
   fun _ hc => ConLecheX86.F2.Compose.FrPost.AccWJ.accWJ hc
 
 end ConLecheX86.F2.Compose.FrPost.HqClosed

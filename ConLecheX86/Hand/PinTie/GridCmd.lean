@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.PinTie.WordsDefs
 import ConLecheX86.Hand.PinTie.Grid
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 /-- One chunk before the rest. -/

@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.PinTie.GridCmd
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 set_option maxRecDepth 1000000 in

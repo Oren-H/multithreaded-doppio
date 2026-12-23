@@ -3,6 +3,8 @@ import ConLecheX86.Hand.F2.Compose.Supply.TopModelM3AtR
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.Top (TopModel)

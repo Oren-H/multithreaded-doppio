@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Kept.ModelLink
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept

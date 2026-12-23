@@ -17,6 +17,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.OuterF11M
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St)

@@ -166,6 +166,8 @@ import ConLecheX86.F2.Model2.Base
 import ConLecheX86.F2.Copies.MapDKXF11
 import Lean
 
+open Kraken.X64
+
 open Lean Elab Command
 
 set_option maxHeartbeats 0 in

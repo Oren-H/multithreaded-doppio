@@ -40,6 +40,7 @@ theorem m3Bodies_ok : ArmsOK m3Bodies := fun {P env fe} henv =>
   { whnfCore := whnfCoreBodyH_spec P env fe henv
     whnf := M3c.whnfBodyH_spec henv
     infer := inferB_link henv
+    inferW := fun eager k hk => BodySpecW.of_infer (inferB_link henv eager k hk)
     inferIO := inferIOB_link henv
     defeq := M3c.defeqBodyB_spec henv }
 

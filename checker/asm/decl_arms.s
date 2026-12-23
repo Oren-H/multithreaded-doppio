@@ -25,7 +25,15 @@ value_check__fv:
     movl %r12d, %edi
     xorl %esi, %esi
     xorl %edx, %edx
+    cmpb $6, 0(%r15,%r12,4)
+    jne value_check__inf
+    movl %ebp, %esi
+    shlq $32, %rsi
+    callq infer_body
+    jmp value_check__cmp
+value_check__inf:
     callq infer
+value_check__cmp:
     movl %eax, %edi
     movl %ebp, %esi
     xorl %edx, %edx

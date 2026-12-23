@@ -1,15 +1,11 @@
 import ConLecheX86.Prove.View.RBits
 import ConLecheX86.Compose.F7Edges.F7Edges10Pm
 import ConLecheX86.Compose.Bridge.KeptPutFacts
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp

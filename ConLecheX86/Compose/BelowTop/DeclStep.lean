@@ -4,6 +4,8 @@ import ConLecheX86.M4a.Real
 import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.Prove.View.WholeLaws
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

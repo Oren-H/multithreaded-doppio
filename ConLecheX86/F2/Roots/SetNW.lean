@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Env.Push
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Env.InstallQuot
 
 theorem rd_setNW (us : List (BitVec 32)) (n o : Nat) :

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -84,11 +86,6 @@ theorem rAbs_r13 {a b : BitVec 64} (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 3
     (a ||| b <<< 32).toNat = a.toNat + b.toNat * 2 ^ 32 := by
   rw [BitVec.or_comm, AbsGo.key_or ha hb, absKey, BitVec.toNat_ofNat]
   omega
-
-omit [XHost] in
-theorem rAbs_sat {a : BitVec 64} (h : a.ult 65535#64 = true) : a.toNat < satLbr := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-  unfold satLbr; omega
 
 omit [XHost] in
 theorem rAbs_nc {g : BitVec 32} (h : decide (4294967296 ≤ 1 + g.toNat) = false) : g.toNat + 1 < 2 ^ 32 := by

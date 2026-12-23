@@ -15,12 +15,12 @@ defeq_stuck:
     movq %rdx, %r12
     movzbl 0(%r15,%rbx,4), %eax
     movzbl 0(%r15,%rbp,4), %ecx
+    cmpl $5, %eax
+    je defeq_stuck__app_a
     cmpl $6, %eax
     je defeq_stuck__lam_a
     cmpl $6, %ecx
     je defeq_stuck__lam_b
-    cmpl $5, %eax
-    je defeq_stuck__app_a
     cmpl $2, %eax
     je defeq_stuck__fvar
     cmpl $4, %eax
@@ -29,6 +29,8 @@ defeq_stuck:
 defeq_stuck__app_a:
     cmpl $5, %ecx
     je defeq_stuck__app_app
+    cmpl $6, %ecx
+    je defeq_stuck__lam_b
     jmp defeq_stuck__irrel
 defeq_stuck__fvar:
     cmpl $2, %ecx
@@ -58,34 +60,28 @@ defeq_stuck__ab_sl_one:
     addq $1, %rax
     jmp defeq_stuck__ab_k
 defeq_stuck__app_app:
-    movl %ebx, %edx
     xorl %r13d, %r13d
 defeq_stuck__aa_sl:
-    movl 4(%r15,%rdx,4), %edx
-    cmpb $5, 0(%r15,%rdx,4)
+    movl 4(%r15,%rdi,4), %edi
+    cmpb $5, (%r15,%rdi,4)
     jne defeq_stuck__aa_sl_one
-    movl 4(%r15,%rdx,4), %edx
+    movl 4(%r15,%rdi,4), %edi
     addq $2, %r13
-    cmpb $5, 0(%r15,%rdx,4)
+    cmpb $5, (%r15,%rdi,4)
     je defeq_stuck__aa_sl
 defeq_stuck__aa_k:
-    movl %edx, (%rsp)
-    movl %ebp, %edx
     xorl %eax, %eax
 defeq_stuck__ab_sl:
-    movl 4(%r15,%rdx,4), %edx
-    cmpb $5, 0(%r15,%rdx,4)
+    movl 4(%r15,%rsi,4), %esi
+    cmpb $5, (%r15,%rsi,4)
     jne defeq_stuck__ab_sl_one
-    movl 4(%r15,%rdx,4), %edx
+    movl 4(%r15,%rsi,4), %esi
     addq $2, %rax
-    cmpb $5, 0(%r15,%rdx,4)
+    cmpb $5, (%r15,%rsi,4)
     je defeq_stuck__ab_sl
 defeq_stuck__ab_k:
     cmpq %rax, %r13
     jne defeq_stuck__irrel
-    movl (%rsp), %edi
-    movl %edx, %esi
-    movq %r12, %rdx
     callq defeq
     testl %eax, %eax
     je defeq_stuck__irrel
@@ -100,26 +96,22 @@ defeq_stuck__room:
     cmpq %rcx, %rax
     jb cl_exhausted
     subq %rcx, %rsp
-    movl %ebx, %edi
-    movq %rsp, %rsi
     movq %r13, %rdx
 defeq_stuck__wm2f0l:
-    movl 8(%r15,%rdi,4), %eax
-    movl 4(%r15,%rdi,4), %edi
-    movl %eax, -4(%rsi,%rdx,4)
+    movl 8(%r15,%rbx,4), %eax
+    movl 4(%r15,%rbx,4), %ebx
+    movl %eax, -4(%rsp,%rdx,4)
     subq $1, %rdx
     jne defeq_stuck__wm2f0l
-    movl %ebp, %edi
-    leaq (%rsp,%r13,4), %rsi
+    leaq (%rsp,%r13,4), %rbx
     movq %r13, %rdx
 defeq_stuck__wm2f1l:
-    movl 8(%r15,%rdi,4), %eax
-    movl 4(%r15,%rdi,4), %edi
-    movl %eax, -4(%rsi,%rdx,4)
+    movl 8(%r15,%rbp,4), %eax
+    movl 4(%r15,%rbp,4), %ebp
+    movl %eax, -4(%rbx,%rdx,4)
     subq $1, %rdx
     jne defeq_stuck__wm2f1l
-    movq %rsi, %rbx
-    leaq (%rsi,%r13,4), %rbp
+    leaq (%rbx,%r13,4), %rbp
     negq %r13
 defeq_stuck__dl_loop:
     movl (%rbx,%r13,4), %edi
@@ -174,7 +166,12 @@ defeq_stuck__irrel:
     movl %ebp, %esi
     movq %r12, %rdx
     callq stuck_irrel
-    jmp defeq_stuck__ret
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
 defeq_stuck__true:
     movl $1, %eax
 defeq_stuck__ret:

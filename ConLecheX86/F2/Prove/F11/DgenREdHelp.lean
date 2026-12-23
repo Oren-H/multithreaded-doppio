@@ -74,6 +74,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.G2.Ctors
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -404,9 +406,6 @@ def EdG (a : IArgs T GA) (g : G T) : Prop :=
 /-- The cut `ed`'s link of MS' and CTORS to the input classes and the table (`EdDone`'s first part, C(2)). -/
 theorem EdG.link {a : IArgs T GA} {g : G T} (h : EdG T a g) : CtorsLink a.a.ms a.a.tbl g.ms2 g.ctors := h.1.1
 
-/-- **`PbSz` over the classes**: the `ClassGen` has the block's counts, its constructors are linked to the classes `x.ms` (`CtorsLink`,
-whose `nF_cases` is `pbSz_of_genIn_cls`' `hct`), and C(1)'s conjunct `hPbSzCls` (GenIn v9's text) bounds every
-class's constructors. At GenIn v9's landing the body is `pbSz_of_genIn_cls hnP hsl hlt hL.nF_cases hPbSzCls`. -/
 theorem pbSz_of_cls {x : GenA} {g : ClassGen} {tbl : List NestCtorNf} {ms2 : List TargetMajor}
     (hnP : g.nP = x.p.nP) (hsl : g.slots = x.rd.slots) (hlt : x.p.nP + x.rd.slots.length < 2 ^ 32)
     (hL : CtorsLink x.ms tbl ms2 g.ctors)
@@ -441,8 +440,6 @@ structure LawsEd (P : Ph T) (a : IArgs T GA) (nd : Nds) where
   /-- GenIn's BLOCK fact `x.b.top ≤ x.b.bw.length` at the BLOCK `b` (`a.a.b` at `P0C`): `rtoSig.regs` asks it of
   the BLOCK `ib_class_rec_tys_ok` reads. -/
   btop : b.top ≤ b.bw.length
-  /-- GenIn v5's size fact at the arguments: every recursor class's indices fit after the prefix (`rtoSig.regs`'
-  nIdx bound, with `pre.length = nP + |rd.slots|` and `CtorsLink.cls`). -/
   nidx32 : ∀ c ∈ a.a.rd.recCls, ∀ M, a.a.ms[c]? = some M → a.a.p.nP + a.a.rd.slots.length + M.nIdx + 1 < 2 ^ 32
   shk : ShK a.a.p hdr
   shnr : ShNR a.a.p hdr

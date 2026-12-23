@@ -1,5 +1,7 @@
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Prove.Walk

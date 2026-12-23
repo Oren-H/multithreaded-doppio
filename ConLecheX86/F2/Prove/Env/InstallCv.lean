@@ -1,8 +1,11 @@
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.InstallCvDefs
 import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.Prove.Env.InstallCv
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
@@ -396,7 +399,7 @@ theorem env_install_cv_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env
 
 /-- With env_lit_res's pinned text placed in the same host. -/
 theorem env_install_cv_meets_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.env_install_cv k)
-    (hk' : XInfixAt ConLecheX86.Text.Version9.fn.env_lit_res k') :
+    (hk' : XInfixAt ConLecheX86.Text.Version14.fn.env_lit_res k') :
     envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv") :=
   env_install_cv_meets hk (ConLecheX86.F2.Prove.Env.LitRes.env_lit_res_meets hk')
 

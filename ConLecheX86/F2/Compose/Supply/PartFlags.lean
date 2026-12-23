@@ -5,6 +5,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Supply.PartFlags

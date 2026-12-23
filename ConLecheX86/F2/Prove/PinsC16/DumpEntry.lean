@@ -35,6 +35,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.PinsC16.DumpEntry
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

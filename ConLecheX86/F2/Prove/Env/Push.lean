@@ -12,6 +12,9 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.Prove.Env.Push
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
@@ -155,9 +158,17 @@ theorem StoreImgOK2.setNW {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st i
     arena := ArenaOK2.setNW hok.wf2 hok.arena hn o n' d
     top := hok.top
     limit := hok.limit
-    tapp := ConLecheX86.Prove.Env.HotOK.setDecl hok.tapp n' d
-    tlam := ConLecheX86.Prove.Env.HotOK.setDecl hok.tlam n' d
-    tpi := ConLecheX86.Prove.Env.HotOK.setDecl hok.tpi n' d }
+    tapp := hok.tapp.congr (fun _ => rfl)
+    tlam := hok.tlam.congr (fun _ => rfl)
+    tpi := hok.tpi.congr (fun _ => rfl)
+    behind := by
+      obtain ⟨en, hen, hv⟩ := node?_eq_some hn
+      refine BehindOK.congr (st := st) ?_ (fun _ => rfl) rfl rfl (fun _ _ => rfl)
+      refine hok.behind.write_in hok.wf2 (setNW_length ..) (j := n + 4) ⟨n, en, hen, Nat.lt_add_of_pos_right (by decide), ?_⟩
+        (fun m hm => setNW_getD_ne (Ne.symm hm))
+      have h6 : 6 ≤ en.node.units := by rw [hv]; cases v <;> simp [Node.units, Node.small, Node.words]
+      simp only [Handle] at *
+      omega }
 
 /-! ## The view after an install -/
 
@@ -285,6 +296,7 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
         rw [hlen]; exact hR.eb_geom
       rb_geom := hR.rb_geom
       ob_geom := hR.ob_geom
+      rb_eb := hR.rb_eb
       ows_len := hR.ows_len
       mws_len := hR.mws_len
       rws_len := hR.rws_len

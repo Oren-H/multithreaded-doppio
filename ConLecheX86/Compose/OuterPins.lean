@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.Prove.Pins.Spec
 import ConLecheX86.M6.PinsLink
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins
 open ConLecheX86.Prove.Pins

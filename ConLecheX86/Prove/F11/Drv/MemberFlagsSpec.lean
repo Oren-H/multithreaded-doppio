@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Drv.Shape
 import ConLecheX86.Prove.F0.GiveUp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech
 
 namespace ConLecheX86.Prove.F11.Drv.MemberFlagsCheck

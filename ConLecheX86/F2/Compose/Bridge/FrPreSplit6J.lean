@@ -4,6 +4,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.FrPost.SideShare
 import ConLecheX86.F2.Prove.F9.FrPreLCellsM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Compose.Bridge.FrPreSplit (inT T3 T6)

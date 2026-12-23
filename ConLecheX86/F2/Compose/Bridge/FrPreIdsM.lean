@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Bridge.FrPreIdsM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLecheX86.Prove.F1.Apply (IdImg IdAcc)
 open ConLecheX86.Prove.F0.Layout (at')

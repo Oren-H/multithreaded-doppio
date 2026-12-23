@@ -26,6 +26,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.ReplaceK
 import ConLecheX86.F2.Prove.F11.NestState.CtorNfC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open_if_ns ConLecheX86.Prove.F7

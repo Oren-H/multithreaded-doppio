@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Supply.HclImcMAt
 import ConLecheX86.F2.Compose.Supply.CapTiersFam
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)

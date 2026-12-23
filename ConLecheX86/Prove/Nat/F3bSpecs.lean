@@ -3,6 +3,8 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import ConLecheX86.Pilot.Words
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open X86WP (XHost)
 

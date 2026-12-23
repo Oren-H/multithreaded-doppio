@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5c.Contracts
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.F2.Prove.Lvl.SubstM

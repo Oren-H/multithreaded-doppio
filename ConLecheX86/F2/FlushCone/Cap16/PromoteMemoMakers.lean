@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteMemoT
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoMakers
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F5c (WalkCells)

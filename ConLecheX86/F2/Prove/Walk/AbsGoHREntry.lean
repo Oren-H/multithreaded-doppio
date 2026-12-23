@@ -8,6 +8,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Slot
 import ConLecheX86.F2.Prove.Walk.JmpTail
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -62,7 +64,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
     rw [BitVec.toNat_setWidth, rFvar_lo hfo' hi32]; omega
   have hD := rFvar_d h13 hd32
   have hK := rFvar_k h13 hd32
-  have hc32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [satLbr] at hc0; omega
+  have hc32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [absLim] at hc0; omega
   have hrsi : s.regs.rsi.toBitVec.toNat = cOf t := by rw [hsi]
   have hx32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = hOf t := by
     simp only [BitVec.toNat_setWidth]; rw [← hrdi]; omega
@@ -213,7 +215,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd
   simp only [LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h14, ← h15]
   obtain ⟨-, hhl, -⟩ := kid_facts2 hok hhd
-  have hc32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [satLbr] at hc; omega
+  have hc32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [absLim] at hc; omega
   have hkey : (s.regs.rsi.toBitVec <<< 32 ||| s.regs.rdi.toBitVec) = keyOf t := by
     rw [key_or hh32 hc32, keyOf, hdi, hsi]
   have hrcx : (x.wbase + ((11400714819323198485#64 * (s.regs.rsi.toBitVec <<< 32 ||| s.regs.rdi.toBitVec)) >>> 44 &&&
@@ -226,8 +228,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd
   have hlen2 : x.ws.length = 2097152 := hlen
   have hrdi : s.regs.rdi.toBitVec.toNat = hOf t := by rw [hdi]
   have hh32t : hOf t < 2 ^ 32 := by rw [← hrdi]; exact hh32
-  have hc16 : cOf t < 2 ^ 16 := by
-    have h := hc; simp only [satLbr] at h; unfold cOf; rw [← hsi]; omega
+  have hc16 : cOf t < 2 ^ 31 := by
+    have h := hc; simp only [absLim] at h; unfold cOf; rw [← hsi]; omega
   have hvacc' : V.acc t.regs.r14.toBitVec x.vi := by rw [← h14]; exact hvacc
   obtain ⟨v, hv⟩ := view_of_isSome hhd
   have htag : ConLecheX86.Prove.Store.fld (hdrAt x.img.us s.regs.rdi.toBitVec.toNat) 0 8 = tagOf (.e v) := rEntry_hdr_tag hok hv

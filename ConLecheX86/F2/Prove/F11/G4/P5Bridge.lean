@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.M3c
 
 namespace ConLecheX86.F2.Prove.F11.G4.P5

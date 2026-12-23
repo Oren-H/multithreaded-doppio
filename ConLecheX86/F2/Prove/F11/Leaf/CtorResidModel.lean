@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Leaf.CtorResidModel
 import ConLecheX86.F2.Model2.Copy1
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 
 namespace ConLecheX86.F2.Prove.F11.Leaf.CtorResid

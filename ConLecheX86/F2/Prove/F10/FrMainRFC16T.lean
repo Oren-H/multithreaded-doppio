@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Flush.Rehash.Rd64
 import ConLecheX86.F2.Prove.F10.FrMainREC16
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Compose.Supply.ResetTwin
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F1.PgView
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -40,7 +42,7 @@ set_option maxHeartbeats 4000000 in
 theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)} {k : Nat}
     (hk : XInfixAt code k) (D dr dp : Nat) (hD : D + 16 < 2 ^ 64) (hdr : dr ≤ D) (hdp : dp ≤ D)
     (hrs : (ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
-    (hrn : ∀ pre, (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT (frV T) (F.view pre) room).Meets dp (Kraken.Labels.label! "rn_front"))
+    (hrn : ∀ pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT (frV T) (F.view pre) room)).Meets dp (Kraken.Labels.label! "rn_front"))
     (hstream : StreamInOK room) (hrestart : FRestart F)
     (x : Args T F H) (R : SepProp) (ra : Int64) (t : MachineData) (g : G1 T F) :
     (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.cutsT room preB D x R ra t).Region ((ConLecheX86.F2.Prove.F10.FrMainC16.Twin.frMainCT T F room H preB HK).Outcome (D + 16) x R ra t) (.flag g) := by
@@ -51,7 +53,7 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
   obtain ⟨hsp, hal, hsaved, hdf, hkept, hstk, hret8, hargs, hacc, hD'⟩ := hcom
   obtain ⟨hrun, hs0, hst0, hpok, hpacc, hhr, hn5, hsz5, hdec, hnm, hkp⟩ := hM
   obtain ⟨hbok, hbfl, hroom, hd0, hF0, hpl, hil, hoc, hneeds⟩ := hargs
-  obtain ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab⟩ := hacc
+  obtain ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab, hrd⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   obtain ⟨hio, ⟨hvo, hflo, he2o, hc3o, hdzo⟩, ⟨hdo, hfo⟩⟩ := hpok
   obtain ⟨hsa, hva, hia1, ⟨hda1, hfa1⟩⟩ := hpacc
@@ -198,7 +200,7 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
         (⟨p2, ⟨img2, vi2, ids2, g.wi⟩, x.inA, x.inB, x.tb, x.pb, x.hpb⟩ : FrArgs (frV T) (F.view g.p1.decls)) (frame := F3)
       case hd => omega
       case hmem =>
-        simp only [ConLecheX86.F2.Prove.F1.Rn.rnFrontCT, ConLecheX86.F2.Prove.Twin.frParseCT, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
+        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.F1.Rn.rnFrontCT, ConLecheX86.F2.Prove.Twin.frParseCT, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64]
         try rw [e1]
         rw [hb]
@@ -212,7 +214,7 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
         rw [hdecl2, Array.append_empty]
         simpa using hdo
       case hacc =>
-        refine ⟨⟨hina, ?_, ?_, htr, htw, hnil, hsa2, hva2, hia2, hda1, hfa1⟩, htab⟩
+        refine ⟨⟨⟨hina, ?_, ?_, htr, htw, hnil, hsa2, hva2, hia2, hda1, hfa1⟩, htab⟩, hrd⟩
         · show RdOK (s.regs.r14.toBitVec + 744#64) 8
           xacc
         · show RdOK (s.regs.r14.toBitVec + 2168#64) 8
@@ -228,7 +230,8 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
           | replace hm' := any_absorb hm')
       case hret =>
         intro s3 _
-        simp only [ConLecheX86.F2.Prove.F1.Rn.rnFrontCT]
+        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.F1.Rn.rnFrontCT]
+        refine ConLecheX86.F2.Prove.F10.FrMainC16.fm_openL ?_
         refine ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun p3 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun q3 =>
           ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun m3 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun T3 =>
           ConLecheX86.Prove.F10.FrMainC16.fm_openP (fun hφ => ?_)))))
@@ -251,7 +254,7 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
         xcut (.parsed ⟨g.rN, g.p0, g.p1, p2, p3, q3.img, q3.vi, q3.ids, q3.wi, g.hs, keys, T3⟩)
         · exact ⟨⟨hsp, hal, ⟨hbx, hbp, h12, h13, h14, h15⟩, rfl, hkept, hstk, hret8,
             ⟨hbok, hbfl, hroom, hd0, hF0, hpl, hil, hoc, hneeds⟩,
-            ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab⟩, hD'⟩,
+            ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab, hrd⟩, hD'⟩,
             hrun, hs0, hst0, hst2, hst3, hpok3, hpacc3, hhr, hsz5, hkeysH, hkf, F.keep_trans hkp.1 hkp3, hdecA,
             hkp.2.1.trans ((ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr2).trans (ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr3)),
             ConLecheX86.Prove.Twin.IdKeep.trans' (ConLecheX86.Prove.Twin.IdKeep.trans' hkp.2.2 hidk2) hidk3⟩

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F5.InstLiftGoRApp
 import ConLecheX86.F2.Prove.F5.InstLiftGoStep
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -210,7 +212,7 @@ theorem r_appF {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           GoArgs.sub_gen, GoArgs.sub_wbase, GoArgs.sub_lim, GoArgs.sub_cs, GoArgs.sub_top, GoArgs.sub_vs,
           callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine ⟨hls.img, hls.vok, by rw [hrdi]; exact ha32.2.2, by rw [hrdi]; exact hda,
-          by rw [hbp]; exact hc0, by rw [hrdi, hbp]; exact hcF, htop,
+          by rw [hbp]; exact Or.inl hc0, by rw [hrdi, hbp]; exact hcF, htop,
           fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
         intro _
         have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; bv_omega

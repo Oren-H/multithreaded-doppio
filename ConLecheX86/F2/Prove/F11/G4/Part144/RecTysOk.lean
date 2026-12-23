@@ -1,3 +1,5 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.F2.Prove.F11.G4.P5Spec
 import ConLecheX86.F2.Prove.F11.G4.P1Spec
 import ConLecheX86.F2.Prove.F11.G4.Calls
@@ -72,6 +74,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.G2.AbsSorts
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

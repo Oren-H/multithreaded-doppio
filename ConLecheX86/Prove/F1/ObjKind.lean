@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.ObjFrame
 import ConLecheX86.Prove.F1.NatListLemmas
 import ConLecheX86.Prove.F1.PiKey
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 
 namespace ConLecheX86.Prove.F1.Obj

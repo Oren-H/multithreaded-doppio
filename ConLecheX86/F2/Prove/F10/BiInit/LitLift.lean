@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.View.RBitsIntern
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.View (intern2_fields internC2_fields)

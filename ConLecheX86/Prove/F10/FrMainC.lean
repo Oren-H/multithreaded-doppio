@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Pins.Init
 import ConLecheX86.M6.BuiltinLink
 import ConLecheX86.Prove.F1.PgView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin ConLecheX86.Model.Prep
 open ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply ConLecheX86.Prove.F1.Decl ConLecheX86.Prove.F1.Lines

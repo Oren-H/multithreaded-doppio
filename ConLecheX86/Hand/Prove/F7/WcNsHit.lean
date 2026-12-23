@@ -2,17 +2,20 @@ import ConLecheX86.F2.Prove.F7.WcProjAux
 import ConLecheX86.Hand.Prove.F7.WcT2
 import ConLecheX86.F2.Prove.Kept.ModelLink
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLeche
 open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Hand.Prove.F7.WcNsHit
 
 /-- **The knot's whnfCore of a projection on a plain memo hit** (full mode): the memo's answer, the state kept. -/
-theorem core_proj_hit {L : Lim2} {K : EnvV → Nat → Bool → KnotH}
+theorem core_proj_hit {L : WcL} {K : EnvV → Nat → Bool → KnotH}
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopPF2 L fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
     {fe : EnvV} {e : Bool} {f d : Nat} {h r : Handle} {σ : RState} {sn i pe : Nat}
     (hv : σ.store.viewE? h = some (.proj sn i pe)) (hp : probeU fe e .whnfCore h σ = .ok (some r, σ)) :
     (K fe (f + 1) e).whnfCore false d h σ = .ok (r, σ) := by
@@ -47,9 +50,9 @@ theorem proj_h5 [X86WP.XHost] {W : ConLecheX86.F2.Prove.F7.KView}
 /-- **`whnf_core__ns_call`'s in-place hit, model side**: at a knot view with the plain whnfCore read `WcT2`, a
 projection `h` whose unit `h + 5` is nonzero has, in full mode with the plain tower, the knot's whnfCore answer that
 unit, the state kept; the unit is a live expression node. -/
-theorem ns_hit [X86WP.XHost] {W : ConLecheX86.F2.Prove.F7.KView} {L : Lim2} {K : EnvV → Nat → Bool → KnotH}
+theorem ns_hit [X86WP.XHost] {W : ConLecheX86.F2.Prove.F7.KView} {L : WcL} {K : EnvV → Nat → Bool → KnotH}
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopPF2 L fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
     (hT : ConLecheX86.Hand.Prove.F7.WcT2.WcT2 W (fun fe e => probeU fe e .whnfCore))
     {S B : BitVec 64} {fe : EnvV} {x : ConLecheX86.F2.Prove.F7.KImg W} {σ : RState}
     (hrep : ConLecheX86.F2.Prove.F7.KRep W fe x σ) (hacc : ConLecheX86.F2.Prove.F7.KAcc W S B x)

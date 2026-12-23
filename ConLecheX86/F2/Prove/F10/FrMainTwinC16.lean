@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.F10.FrMainCutsC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
@@ -11,6 +11,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F1.PgView
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -59,7 +61,7 @@ def frMainCT (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Li
         (((t.regs.r14.toBitVec + 1416#64) ↦₆₄ ConLecheX86.Hand.Own.Weak.pnA) ∗
           ((t.regs.r14.toBitVec + 1424#64) ↦₆₄ BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen) ∗
           ((t.regs.r14.toBitVec + 848#64) ↦₆₄ 0#64) ∗ ((t.regs.r14.toBitVec + 856#64) ↦₆₄ 0#64)) ∗
-        ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec g.tabs) }
+        ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec) }
 
 def M1T {T : BiTabs} {F : RestFam} {H : HoistSpec} (room : Room) (preB : List (BitVec 8)) (x : Args T F H)
     (B S : BitVec 64) (g : G1 T F) : Prop :=

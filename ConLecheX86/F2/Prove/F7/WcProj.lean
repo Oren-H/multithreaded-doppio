@@ -3,6 +3,8 @@ import ConLecheX86.Hand.Prove.F7.WcKw
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.Prove.F7.WcSkip
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -15,10 +17,10 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 open ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 set_option maxHeartbeats 3200000 in
-/-- **From `whnf_core__proj_go`** (full mode, the lookup's miss: `probeU` answered `none` at `σ1`): `proj_lazy`, then
+/-- **From `whnf_core__proj_go`** (full mode, the lookup's miss: `probeU` answered `none` at `σ1`): `wm_proj`, then
 `whnf(pe, d)` and `reduce_proj`. -/
 theorem proj_go {k0 : Nat} (hk : XInfixAt code k0) {N : Needs} (H : Hyp W K L N) (n : Nat)
     (hbelow : KnotBelow (KView.withEnv W) K n) (y : KArgs (KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
@@ -90,8 +92,8 @@ theorem proj_go {k0 : Nat} (hk : XInfixAt code k0) {N : Needs} (H : Hyp W K L N)
   rw [Whnf.KCells_eq, hB]
   xrun hk
   wcallK2 (H.pl f hb1) with
-    (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨pe, sn, i, y.a.d⟩⟩ :
-      KArgs (KView.withEnv W) ConLecheX86.Hand.Prove.F7.ProjLazy.PL) (frame := FL)
+    (⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨pe, sn, i, y.a.d, 0⟩⟩ :
+      KArgs (KView.withEnv W) ConLecheX86.F2.Prove.Head.PjA) (frame := FL)
   case hmem =>
     simp only [KAt, KnotWords, LimitCell, Whnf.KCells_eq]
     rw [hB, hsp]

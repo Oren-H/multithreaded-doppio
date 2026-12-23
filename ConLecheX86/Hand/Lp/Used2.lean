@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Lp.Used
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Lp
 
 open ConLecheX86.Model

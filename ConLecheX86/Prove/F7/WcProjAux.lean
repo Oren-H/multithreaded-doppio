@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F7.WcR2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLeche
 
 set_option linter.unusedSimpArgs false

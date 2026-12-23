@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F7.M2c.CtorView
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.KEnv
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.Prove.F7.ReduceNatBase
 import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -416,7 +418,7 @@ theorem ctorView_meets_code {k : Nat} (hk : XInfixAt code_ctor_view k) (nd : Nat
   exact (cuts W nd x R ra t).runs_label (fun | .entry => r_entry W hk nd hnd hsl hf x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem ctor_view_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.major_to_ctor k) (nd : Nat)
+theorem ctor_view_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.major_to_ctor k) (nd : Nat)
     (hnd : 16 ≤ nd)
     (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
     (hf : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :

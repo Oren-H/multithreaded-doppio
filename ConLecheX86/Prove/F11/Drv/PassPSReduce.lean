@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Drv.ReduceShape
 import ConLecheX86.Prove.F11.Drv.PassFreeze
 import ConLecheX86.Prove.F11.Iota.FlagsAtForms
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

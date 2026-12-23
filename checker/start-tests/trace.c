@@ -113,7 +113,21 @@ int main(int argc, char **argv) {
   static map m[512]; int nm = maps(m, 512);
   u64 slo = 0, shi = 0;
   for (int i = 0; i < nm; i++) if (strstr(m[i].line, "[stack]")) { slo = m[i].lo; shi = m[i].hi; }
+  if (slo && r0.rsp - 8 < slo) {   // rsp is the first byte of the stack's mapping (one start in 256 when the argument addresses take more
+    // than 128 KB). Linux then maps the 8 bytes at the first access, if every limit of the program allows it. A read by the tracer is held
+    // against the tracer's limits, so the program reads them itself: its first instruction is replaced by mov -8(%rsp),%rax; int3, and put back.
+    long code = ptrace(PTRACE_PEEKTEXT, pid, r0.rip, 0); int t = 0;
+    ptrace(PTRACE_POKETEXT, pid, r0.rip, (code & ~0xffffffffffffL) | 0xccf824448b48L);
+    ptrace(PTRACE_CONT, pid, 0, 0); waitpid(pid, &t, 0);
+    if (!WIFSTOPPED(t)) { fprintf(stderr, "trace: the program ended at the 8 bytes below rsp\n"); return 2; }
+    if (WSTOPSIG(t) != SIGTRAP) bad("entry: the program cannot read the 8 bytes below rsp: signal", r0.rsp, WSTOPSIG(t));
+    ptrace(PTRACE_POKETEXT, pid, r0.rip, code); ptrace(PTRACE_SETREGS, pid, 0, &r0);
+    nm = maps(m, 512);
+    for (int i = 0; i < nm; i++) if (strstr(m[i].line, "[stack]")) { slo = m[i].lo; shi = m[i].hi; }
+  }
   if (!slo || r0.rsp - 8 < slo || r0.rsp >= shi) bad("entry: the 8 bytes below rsp are not in the stack's mapping", r0.rsp, slo);
+  for (int i = 0; i < nm; i++)
+    if (strstr(m[i].line, "[stack]") && !strstr(m[i].line, " rw")) bad("entry: the stack cannot be read and written", m[i].lo, m[i].hi);
   u64 below = r0.rsp - slo > 65536 ? 65536 : r0.rsp - slo;
   size_t sn = (size_t)(shi - (r0.rsp - below));
   unsigned char *s0 = malloc(sn), *s1 = malloc(sn);

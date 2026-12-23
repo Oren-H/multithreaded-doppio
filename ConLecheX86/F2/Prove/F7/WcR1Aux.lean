@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreLemmas
 import ConLecheX86.Prove.F7.WcR1Aux
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -19,7 +21,7 @@ open_if_ns ConLecheX86.F2.Prove.F7
 
 section Cuts
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- **The cut table with one memory assertion per cut** (`cuts` with `∃∗`). -/
 def cutsS (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :

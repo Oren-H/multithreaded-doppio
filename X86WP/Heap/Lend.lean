@@ -2,13 +2,13 @@ module
 
 public import X86WP.Heap.Extra
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap
 
 open SepProp
-
-/-! ## Two lemmas of ARM's ProofLib on `Satisfies` -/
 
 /-- Drop the left conjunct. -/
 theorem SepProp.Satisfies.drop_left {m : Mem 64} {P Q : SepProp} (h : m ⊨ P ∗ Q) : m ⊨ Q := by
@@ -44,8 +44,6 @@ theorem roImage_phys (h : Heap) (a : BitVec 64) :
 
 @[simp] theorem roImage_mapped (h : Heap) (a : BitVec 64) : (roImage h).mapped a = false := rfl
 
-/-- A heap of byte cells only: every cell read-write or read-only, no mapping token (ARM: also no ghost
-entry). -/
 structure Plain (h : Heap) : Prop where
   cells : ∀ a c, h.phys a = some c → (∃ b, c = .rw b) ∨ (∃ b, c = .ro b)
   mapped : h.mapped = fun _ => false
@@ -55,7 +53,7 @@ structure SubPlain (hl h : Heap) : Prop where
   cells : ∀ a c, hl.phys a = some c → h.phys a = some c
   mapped : hl.mapped = fun _ => false
 
-/-- Every cell of the x86 heap is read-write or read-only (ARM has three more kinds). -/
+/-- Every cell of the x86 heap is read-write or read-only. -/
 theorem cells_rw_or_ro (c : HeapCell) : (∃ b, c = .rw b) ∨ (∃ b, c = .ro b) := by
   cases c with
   | rw b => exact Or.inl ⟨b, rfl⟩
@@ -98,7 +96,7 @@ theorem union_phys_right {h₁ h₂ : Heap} {a : BitVec 64} (h : h₁.phys a = n
     (h₁.union h₂).phys a = h₂.phys a := by
   simp [h]
 
-/-- A heap united with itself (ARM: `Heap.union_self` of ProofLib). -/
+/-- A heap united with itself. -/
 theorem union_self (h : Heap) : h.union h = h := by
   ext a <;> simp
 
@@ -119,8 +117,6 @@ theorem disj_of_ro {h₁ h₂ : Heap} (hd : h₁.Disjoint h₂) {a : BitVec 64} 
 
 /-! ## Moves on `Satisfies` -/
 
-/-- What `m ⊨ exactly h ∗ F` says: `h` beside a disjoint heap of `F`, the union matched by `m` (new on x86;
-ARM's proofs unfold the same with `satisfies_iff` and `holds_sepConj_iff`). -/
 theorem sat_exactly_sepConj_iff {h₁ : Heap} {F : SepProp} {m : Mem 64} :
     (m ⊨ exactly h₁ ∗ F) ↔ ∃ hF, h₁.Disjoint hF ∧ F.holds hF ∧ (h₁.union hF).KMatches m := by
   constructor
@@ -252,9 +248,6 @@ theorem AvoidRW.sepConj {h₁ : Heap} {A B : SepProp} (hA : AvoidRW h₁ A) (hB 
   rw [union_phys_right (hA gA hAh hdA a b ha)]
   exact hB gB hBh hdB a b ha
 
-/-- **Taking the exclusive cells back**: next to the read-only image of `h₁`, with nothing else at its
-read-write cells, the memory holds `h₁` itself again. (ARM also needs `rw` permission at those cells, premise
-`hrw`; Kraken's memory has no permissions, and the read-only image already fixes every byte.) -/
 theorem sat_regain {h₁ : Heap} {G : SepProp} {m : Mem 64} (hp : Plain h₁) (hav : AvoidRW h₁ G)
     (h : m ⊨ exactly (roImage h₁) ∗ G) : m ⊨ exactly h₁ ∗ G := by
   obtain ⟨hG, hd, hGh, hM⟩ := sat_exactly_sepConj_iff.mp h
@@ -285,10 +278,6 @@ def Lends (Own Lent : SepProp) : Prop :=
 
 namespace Lend
 
-/-- **The core of lending**, on memories: from the caller's `Own ∗ Q` with frame `R` at the call, the
-callee's `Lent ∗ Q` with a frame `R''` such that (1) at any end, `R''` gives back `R`; (2) at a return with a
-kept part `Q'` without read-only cells, `Q' ∗ R''` gives back `Own ∗ Q'` with `R`. (ARM's clause (2) also
-assumes `PermSafe m0 m`; not needed on x86, see the header.) -/
 theorem core {Own Lent Q R : SepProp} {m0 : Mem 64} (hlend : Lends Own Lent)
     (h0 : m0 ⊨ (Own ∗ Q) ∗ R) :
     ∃ R'' : SepProp, (m0 ⊨ (Lent ∗ Q) ∗ R'') ∧
@@ -540,7 +529,6 @@ theorem Lends.pointsToWords64 (a : BitVec 64) (ws : List (BitVec 64)) :
 
 /-! ## Read-only assertions may be held twice (keep a copy of the rodata before a call) -/
 
-/-- Every heap of `P` is made of read-only byte cells only (no mapping token; ARM: also no ghost entry). -/
 def ROPlain (P : SepProp) : Prop :=
   ∀ h, P.holds h → (∀ a c, h.phys a = some c → ∃ b, c = .ro b) ∧ h.mapped = (fun _ => false)
 

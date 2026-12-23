@@ -9,6 +9,8 @@ import ConLecheX86.Prove.F11.Drv.PassCtorClassBound
 import ConLecheX86.Prove.F11.Drv.ClassReadRoom
 import ConLecheX86.Prove.F11.G4.Part144.CbcEntryModel
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

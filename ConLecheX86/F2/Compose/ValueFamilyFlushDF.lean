@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.ValueFamilyFlushM
 import ConLecheX86.F2.Prove.F9.DeclFacts2Names
 import ConLecheX86.F2.Prove.F9.FlushInstTheMAt0
@@ -7,6 +8,8 @@ import ConLecheX86.Hand.F2.Flush.Below.ArmsJoin2aR
 import ConLecheX86.Hand.F2.Flush.Below.DeclStepBelow2R
 import ConLecheX86.Hand.F2.Prove.F9.DeclStepNamesRF2
 import ConLecheX86.Hand.Model.ResolveMark
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -22,7 +25,7 @@ namespace ConLecheX86.F2.Compose.BelowTop.DeclStep
 `Final.declStep_below_stOK` (same order, same text). -/
 structure BelowHyps2 [XHost] (L2 : Lim2) : Prop where
   leaves : Leaves (T0R L2)
-  hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (m3BodiesU5F2 L2 fe) knotFuel false)
+  hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (knotBodiesF2 L2 fe) knotFuel false)
   /-- the nat-op pin arm keeps the store's top part -/
   hN : ∀ {wk : Wk} {V : EnvV} {ci : CInfoH} {σ σ' : RState} {u : Unit},
     (KW L2).natOpArmH wk V ci σ = .ok (u, σ') → ExtTop σ.store σ'.store
@@ -64,7 +67,8 @@ theorem declFacts2At_of_hyps [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
   below_stOK := by
     intro rd room cap preB r σ σ' hok h
     have hx : ExtTop σ.rs.store σ'.rs.store :=
-      declStep_theParts_belowR (armsBelow_of5R H.hk H.hN H.hD H.hBy H.hOf H.hGb H.hR H.hq) H.hIR (hCBR H.leaves) h
+      declStep_theParts_belowR (armsBelow_of5R H.hk
+        (fun fe d i p => ConLecheX86.F2.Prove.F11.KeepU5.kExtKeep_inferLamWHF2 (H.hk fe) d p i) H.hN H.hD H.hBy H.hOf H.hGb H.hR H.hq) H.hIR (hCBR H.leaves) h
     exact ⟨(hx hok).1, (hx hok).2.2, (hx hok).2.1.top⟩
   names := by
     intro rd room cap preB r σ σ' hwf h

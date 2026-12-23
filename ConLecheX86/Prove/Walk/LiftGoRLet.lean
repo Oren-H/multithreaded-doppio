@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Walk.LiftGoModel
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.Store.WordsSub
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit

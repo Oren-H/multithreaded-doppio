@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.Lvl.LlqT
 import ConLecheX86.Hand.LlqReplay
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Lvl.LvlC ConLecheX86.F2.Prove.Lvl.LeqModel

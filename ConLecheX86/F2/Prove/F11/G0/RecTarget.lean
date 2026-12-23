@@ -10,6 +10,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.Facts2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open ConLecheX86.Link.Ind.Facts (ExprOpsAux.tagOf_apply ExprOpsAux.tagV ExprOpsAux.viewApp_apply
   ExprOpsAux.viewBind_apply ExprOpsAux.stripPis_run ExprOps.RelBP ExprOps.denoteBP ExprOpsAux.denoteBP_some)

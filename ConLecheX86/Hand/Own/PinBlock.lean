@@ -3,6 +3,8 @@ import ConLecheX86.Isa.RoImage
 import ConLecheX86.Compose.QuadBytes
 import ConLecheX86.Hand.Own.PinConst
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Own.PinCarve
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp

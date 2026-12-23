@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Closed.AllLpM
 import ConLecheX86.F2.Compose.TierF11M
@@ -32,6 +32,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open Kraken.X64.Parser
@@ -46,7 +48,7 @@ open ConLecheX86.F2.Compose.CutTieC3 ConLecheX86.F2.Compose.Placed3
 
 theorem ib_check_tables_closed_c3_fieldM {ro : Program} {V : ConLecheX86.F2.Compose.Views}
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_tables k → ∀ (nd : Nat), 32 ≤ nd →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V),
@@ -62,7 +64,7 @@ theorem ib_check_tables_closed_c3_fieldM {ro : Program} {V : ConLecheX86.F2.Comp
     rw [hV]; exact ConLecheX86.F2.Prove.F9.UcM.ucLinkOfWholeM M V.WL
   have hlp : (ConLecheX86.F2.Prove.F9.Resolve.allLPDN T nd).Meets 0
       (Kraken.Labels.label! "all_lparams_defined") :=
-    ConLecheX86.F2.Compose.Closed.OfM.all_lparams_defined_closedM (code := ConLecheX86.Text.Version9.code)
+    ConLecheX86.F2.Compose.Closed.OfM.all_lparams_defined_closedM (code := ConLecheX86.Text.Version14.code)
       (ro := ro) (InstRev3_walk_wrap_c3 ▸ inf3_walk_wrap) ConLecheX86.Hand.Compose.PlacedLpu.inf3_lpu ConLecheX86.Hand.Compose.PlacedLpu2.inf3_lpu2 T M nd h32 V.WL hV p_lp
   have hcr : (ConLecheX86.F2.Prove.F9.Resolve.constsResolveDC T nd).Meets 0
       (Kraken.Labels.label! "consts_resolve") :=
@@ -85,7 +87,7 @@ theorem ib_check_tables_closed_c3_fieldM {ro : Program} {V : ConLecheX86.F2.Comp
       (ConLecheX86.F2.Prove.Env.FindTable.env_find_table_meets p_et))
 
 /-- **The tail's `h_tab` at the map**. -/
-theorem h_tab_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem h_tab_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     ∀ nT : Nat, 32 ≤ nT →
       (ConLecheX86.F2.Prove.F11.Tbl.checkTablesC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nT).Meets 0

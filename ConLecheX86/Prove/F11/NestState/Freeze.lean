@@ -3,6 +3,8 @@ import X86WP.Heap.Store
 import ConLecheX86.Prove.F9.Words32RO
 import X86WP.Heap.Lend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F9 (pointsToWords32RO pointsToWords32RO_nil pointsToWords32RO_cons)
 

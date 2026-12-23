@@ -1,8 +1,12 @@
+-- Holds text of Kraken (https://github.com/AeneasVerif/kraken; MIT License, Copyright (c) 2026 AeneasVerif: LICENSES/Kraken-LICENSE), changed.
 module
 
 public import ConLecheX86.Check.Statement2
 public import ConLecheX86.Isa.Statement2Bridge
+public import ConLecheX86.Isa.FirstReturnV2
 import all Kraken.Mem
+
+open Kraken.X64
 
 @[expose] public section
 
@@ -23,6 +27,7 @@ def KeysKept (m : DataMem) : Effects → Prop
   | .unaligned_sp .. => True
   | .nonmem_load .. => True
   | .nonmem_store .. => True
+  | .nonmem_rmw .. => True
   | @Kraken.Effects.undefined _ α _ cont => ∀ v : α, KeysKept m (cont v)
   | .require_read_access _ cont => KeysKept m (cont ())
   | .require_write_access _ cont => KeysKept m (cont ())
@@ -127,6 +132,21 @@ theorem kk_storeAvx {s : MachineData} {addr : BitVec 64} {w : AvxWidth} {v : w.t
     exact hk _ (fun x => (storeInt_keys hi _ x).trans (hs x))
   · trivial
 
+theorem kk_rmw {s : MachineData} {addr : BitVec 64} {w : Width} {op : w.type → Option w.type}
+    {ret : w.type → MachineData → Effects}
+    (hk : ∀ v s', SameKeys m s'.dmem → KeysKept m (ret v s')) (hs : SameKeys m s.dmem) :
+    KeysKept m (s.rmw addr w op ret) := by
+  unfold MachineData.rmw Kraken.Effects.rmw
+  apply kk_require_read
+  apply kk_require_write
+  split
+  · rename_i i hi
+    dsimp only
+    split
+    · exact hk _ _ (fun x => (storeInt_keys hi _ x).trans (hs x))
+    · exact hk _ _ hs
+  · trivial
+
 theorem kk_repeatString [AddressSize] {step : MachineData → (MachineData → Effects) → Effects}
     (hstep : ∀ s (k : MachineData → Effects), (∀ s', SameKeys m s'.dmem → KeysKept m (k s')) →
       SameKeys m s.dmem → KeysKept m (step s k)) :
@@ -197,6 +217,31 @@ theorem kk_operand {w} {o : Operand w} {s : MachineData} {p : Std.Rco Int64}
   | regOrMem o => exact kk_regOrMem hk hs
   | imm => exact hk _ _ hs
 
+theorem kk_shiftCount {o : AvxShiftCount} {s : MachineData} {p : Std.Rco Int64}
+    {ret : Nat → MachineData → Effects} {ca : Bool}
+    (hk : ∀ v s', SameKeys m s'.dmem → KeysKept m (ret v s')) (hs : SameKeys m s.dmem) :
+    KeysKept m (o.interp s p ret ca) := by
+  cases o with
+  | regOrMem o => exact kk_avxRegOrMem (ret := fun v s => ret (v.take 64).toNat s) (fun _ s' hs' => hk _ s' hs') hs
+  | imm8 => exact hk _ _ hs
+
+theorem kk_bitTest {w} {s : MachineData} {dst : RegOrMem w} {src : Operand w} {p : Std.Rco Int64}
+    {update : Option (w.type → w.type → w.type)} {next : MachineData → Effects}
+    (hk : ∀ s', SameKeys m s'.dmem → KeysKept m (next s')) (hs : SameKeys m s.dmem) :
+    KeysKept m (s.bitTest dst src p update next) := by
+  unfold MachineData.bitTest
+  refine kk_operand (fun b s hs => ?_) hs
+  dsimp only
+  cases dst with
+  | reg r => cases update with
+    | none => exact fun _ => hk _ hs
+    | some f => exact fun _ => hk _ hs
+  | mem a =>
+    refine kk_load (fun v s' hs' => ?_) hs
+    cases update with
+    | none => exact fun _ => hk _ hs'
+    | some f => exact kk_store (fun s'' hs'' => fun _ => hk _ hs'') hs'
+
 theorem kk_relRegOrMem {o : RelRegOrMem} {s : MachineData} {p : Std.Rco Int64}
     {ret : BitVec 64 → MachineData → Effects}
     (hk : ∀ v s', SameKeys m s'.dmem → KeysKept m (ret v s')) (hs : SameKeys m s.dmem) :
@@ -243,6 +288,9 @@ macro "domkeep_auto" : tactic => `(tactic| repeat' (first
   | with_reducible apply kk_setAvxLegacy
   | with_reducible apply kk_operand
   | with_reducible apply kk_relRegOrMem
+  | with_reducible apply kk_shiftCount
+  | with_reducible apply kk_bitTest
+  | with_reducible apply kk_rmw
   | with_reducible apply kk_load
   | with_reducible apply kk_store
   | with_reducible apply kk_loadAvx
@@ -313,6 +361,25 @@ theorem kk_directive [Kraken.Labels] (d : Directive) (s : MachineData) (p : Std.
     cases n with
     | zero => exact hnext s hs
     | succ => trivial
+  | align a b =>
+    simp only [Directive.interp]
+    split
+    · exact hnext s hs
+    · split
+      · exact hnext s hs
+      · cases b with
+        | none => trivial
+        | some b =>
+          dsimp only
+          split
+          · exact kk_exec (hnext s hs)
+          · trivial
+  | nop _ => exact kk_exec (hnext s hs)
+  | nops n =>
+    simp only [Directive.interp]
+    split
+    · exact hnext s hs
+    · exact kk_exec (hnext s hs)
 
 theorem kk_directives [Kraken.Labels] (ds : List (Kraken.Sized Directive)) (s : MachineData) (pc : Int64)
     (ret : Int64 → MachineData → Effects)
@@ -344,6 +411,7 @@ theorem allP_keysKept {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop} {post
   | unaligned_sp _ => exact h.elim
   | nonmem_load _ _ _ _ _ => exact h.elim
   | nonmem_store _ _ _ _ _ => exact h.elim
+  | nonmem_rmw => exact h.elim
   | undefined _ ih => exact fun v => ih v (h v) (hk v)
   | require_read_access _ _ ih => exact ⟨h.1, ih () h.2 hk⟩
   | require_write_access _ _ ih => exact ⟨h.1, ih () h.2 hk⟩
@@ -372,6 +440,18 @@ theorem eventually_sameMap {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop} 
   | done s hp => exact .done s ⟨hp, fun _ => Iff.rfl⟩
   | step s mid hs _ ih =>
     refine .step s (fun s' => mid s' ∧ SameMap s s') (step1P_sameMap hs) ?_
+    rintro mid' ⟨hmid, hsm⟩
+    exact eventually_weaken _ _ _ _ (fun s' ⟨hp, hsm'⟩ => ⟨hp, fun x => (hsm' x).trans (hsm x)⟩) (ih mid' hmid)
+
+/-- **(B')** the same for a run whose steps are all made in the text. -/
+theorem eventually_sameMapIn [Host] {code : Program} {k0 : Nat} {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop}
+    {e : Executable} {post : MachineState → Prop} {s0 : MachineState}
+    (h : Eventually (FirstReturn.StepIn code k0 (step1P Rd Wr Ex e)) post s0) :
+    Eventually (FirstReturn.StepIn code k0 (step1P Rd Wr Ex e)) (fun s' => post s' ∧ SameMap s0 s') s0 := by
+  induction h with
+  | done s hp => exact .done s ⟨hp, fun _ => Iff.rfl⟩
+  | step s mid hs _ ih =>
+    refine .step s (fun s' => mid s' ∧ SameMap s s') ⟨hs.1, step1P_sameMap hs.2⟩ ?_
     rintro mid' ⟨hmid, hsm⟩
     exact eventually_weaken _ _ _ _ (fun s' ⟨hp, hsm'⟩ => ⟨hp, fun x => (hsm' x).trans (hsm x)⟩) (ih mid' hmid)
 

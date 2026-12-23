@@ -207,8 +207,6 @@ theorem installHs_finish (hC : CoreSpec C KOK) {σ σ' σ₂ : DS C} {c4 : C.CS}
       have := EnvOK.addTables hok hQ'
       simpa [Env.pushDelta] using this
     have hv' := Install.envOKV_ofT hok' hwk'
-    have hkok := hC.install (V' := EnvV.ofT { E2 with tables := E2.tables ++ Q.toArray } σ.wk) hk4 rfl
-      (Kept.envExt_of_kind hB.facts.storedT hpure) hm hR hok' hv'
     have hwfP' : EnvWF (P.pushDelta Ld Qd) := Kept.kind_envWF hB.envWF hpure
     have hfind : ∀ n ci, P.find? n = some ci → (P.pushDelta Ld Qd).find? n = some ci := by
       intro n ci hn
@@ -231,8 +229,12 @@ theorem installHs_finish (hC : CoreSpec C KOK) {σ σ' σ₂ : DS C} {c4 : C.CS}
     have hQs : ((E2.tables ++ Q.toArray).toList.drop σ.env.tables.size).mapM st'.decPT = some Qd := by
       rw [Array.toList_append, hts, List.drop_left' (Array.length_toList)]
       simpa using hQ'
+    have hH : HeadEnv (P.pushDelta Ld Qd) := Kept.kind_headEnv hB.facts.tables hB.envWF (Kept.natTrioB_of hB.facts.stored.natTrio) hpure
+      (Kept.factsOkH_sound hok' hwk' hLs hQs hf).1
+    have hkok := hC.install (V' := EnvV.ofT { E2 with tables := E2.tables ++ Q.toArray } σ.wk) hk4 rfl
+      (Kept.envExt_of_kind hB.facts.storedT hpure) hm hR hok' hv' hH
     have hfacts : Kept.Facts (P.pushDelta Ld Qd) :=
-      Kept.Facts.of_factsOkH hB.facts hwfP' rfl hfind hok' hwk' hLs hQs hf hRL hRQ
+      Kept.Facts.of_factsOkH hB.facts hwfP' rfl hfind hok' hwk' hLs hQs hf hRL hRQ hH
     refine ⟨P.pushDelta Ld Qd, ⟨?_, ?_, hfacts, hwfP', ?_⟩, trivial, trivial, ?_, hpure⟩
     · exact hkok
     · simp only [hC.store_with]

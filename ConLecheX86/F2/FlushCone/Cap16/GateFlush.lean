@@ -4,6 +4,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteInst
 import ConLecheX86.F2.Prove.F9.FlushInstTheM
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg kindOf u32At)

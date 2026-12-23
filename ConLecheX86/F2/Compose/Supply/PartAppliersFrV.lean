@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Compose.Supply.FrVMakers
 import ConLecheX86.F2.Compose.Supply.TablesKeepFrV
@@ -7,6 +8,8 @@ import ConLecheX86.F2.Prove.F1.TwinMakersC
 import ConLecheX86.F2.Prove.F1.TwinMakersB
 import ConLecheX86.F2.Prove.F1.PaByteVal
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open ConLecheX86.F2.Prove.F10.FrMain (frV)
@@ -20,19 +23,19 @@ variable [XHost] {T : BiTabs} {dg : Nat}
 /-! ## The three hot appliers (TablesKeep2 at `frV T`, native makers) -/
 
 theorem app_frV (hTK : ConLecheX86.Prove.Store.TablesKeep2 (frV T)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_app k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_app k) (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app")) :
     (ConLecheX86.F2.Prove.F1.PaApp.paAppCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_app") :=
   (ConLecheX86.F2.Prove.F1.PaApp.pa_app_meetsT hk _ hTK hdg hmk)
 
 theorem pi_frV (hTK : ConLecheX86.Prove.Store.TablesKeep2 (frV T)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_pi k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_pi k) (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.mkPiC.Meets dg (Kraken.Labels.label! "st_mk_pi")) :
     (ConLecheX86.F2.Prove.F1.PaPi.paPiCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_pi") :=
   (ConLecheX86.F2.Prove.F1.PaPi.pa_pi_meetsT hk _ hTK hdg hmk)
 
 theorem lam_frV (hTK : ConLecheX86.Prove.Store.TablesKeep2 (frV T)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lam k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lam k) (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.mkLamC.Meets dg (Kraken.Labels.label! "st_mk_lam")) :
     (ConLecheX86.F2.Prove.F1.PaLam.paLamCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_lam") :=
   (ConLecheX86.F2.Prove.F1.PaLam.pa_lam_meetsT hk _ hTK hdg hmk)
@@ -40,26 +43,26 @@ theorem lam_frV (hTK : ConLecheX86.Prove.Store.TablesKeep2 (frV T)) {k : Nat}
 /-! ## The appliers whose makers bi_init's `BiMakers0 T` gives -/
 
 theorem const_frV (hM : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_const k) (hdc : dg + 32 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_const k) (hdc : dg + 32 < 2 ^ 64) :
     (ConLecheX86.F2.Prove.F1.PaConst.paConstCT (frV T)).Meets (dg + 32) (Kraken.Labels.label! "pa_const") :=
   ConLecheX86.F2.Prove.F1.PaConst.pa_const_meetsT hk _ declOK_frV hdc
     (fun hs => mkLListVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any (hM.llist hs) dg))
     (mkConstVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any hM.const dg))
 
 theorem lsucc_frV (hM : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lsucc k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lsucc k) (hdg : dg + 16 < 2 ^ 64) :
     (ConLecheX86.F2.Prove.F1.PaLSucc.paLSuccCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_lsucc") :=
   (ConLecheX86.F2.Prove.F1.PaLSucc.pa_lsucc_meetsT hk _ hdg
     (mkLSuccVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any hM.lsucc dg)))
 
 theorem lmax_frV (hM : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lmax k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lmax k) (hdg : dg + 16 < 2 ^ 64) :
     (ConLecheX86.F2.Prove.F1.PaLMax.paLMaxCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_lmax") :=
   (ConLecheX86.F2.Prove.F1.PaLMax.pa_lmax_meetsT hk _ hdg
     (mkLMaxVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any hM.lmax dg)))
 
 theorem lparam_frV (hM : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lparam k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lparam k) (hdg : dg + 16 < 2 ^ 64) :
     (ConLecheX86.F2.Prove.F1.PaLParam.paLParamCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_lparam") :=
   (ConLecheX86.F2.Prove.F1.PaLParam.pa_lparam_meetsT hk _ hdg
     (mkLParamVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any hM.lparam dg)))
@@ -71,13 +74,13 @@ theorem bvar_frV (hM : BiMakers0 T) {k : Nat}
     (mkBVarVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any hM.bvar dg)))
 
 theorem sort_frV (hM : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_sort k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_sort k) (hdg : dg + 16 < 2 ^ 64) :
     (ConLecheX86.F2.Prove.F1.PaSort.paSortCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_sort") :=
   (ConLecheX86.F2.Prove.F1.PaSort.pa_sort_meetsT hk _ hdg
     (mkSortVC_frV (ConLecheX86.Compose.Bridge.B11.meets_any hM.sort dg)))
 
 theorem nstr_frV (hM : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_nstr k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_nstr k) (hdg : dg + 16 < 2 ^ 64)
     (hmis : ∀ x : String, (ConLecheX86.F2.Prove.Store.internStrVC T.V x).Meets dg
       (Kraken.Labels.label! "st_intern_str")) :
     (ConLecheX86.F2.Prove.F1.PaNStr.paNStrCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_nstr") :=
@@ -86,27 +89,27 @@ theorem nstr_frV (hM : BiMakers0 T) {k : Nat}
 
 /-! ## The appliers whose makers are the eight premises at `T.V` -/
 
-theorem nnum_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_nnum k) (hdg : dg + 16 < 2 ^ 64)
+theorem nnum_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_nnum k) (hdg : dg + 16 < 2 ^ 64)
     (hmnn : (ConLecheX86.F2.Prove.Store.mkNNumVC T.V).Meets dg (Kraken.Labels.label! "st_mk_nnum")) :
     (ConLecheX86.F2.Prove.F1.PaNNum.paNNumCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_nnum") :=
   (ConLecheX86.F2.Prove.F1.PaNNum.pa_nnum_meetsT hk _ hdg (mkNNumVC_frV hmnn))
 
-theorem limax_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_limax k) (hdg : dg + 16 < 2 ^ 64)
+theorem limax_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_limax k) (hdg : dg + 16 < 2 ^ 64)
     (hmli : (ConLecheX86.F2.Prove.Store.mkLIMaxVC T.V).Meets dg (Kraken.Labels.label! "st_mk_limax")) :
     (ConLecheX86.F2.Prove.F1.PaLIMax.paLIMaxCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_limax") :=
   (ConLecheX86.F2.Prove.F1.PaLIMax.pa_limax_meetsT hk _ hdg (mkLIMaxVC_frV hmli))
 
-theorem let_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_let k) (hdg : dg + 16 < 2 ^ 64)
+theorem let_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_let k) (hdg : dg + 16 < 2 ^ 64)
     (hmle : (ConLecheX86.F2.Prove.Store.mkLetVC T.V).Meets dg (Kraken.Labels.label! "st_mk_let")) :
     (ConLecheX86.F2.Prove.F1.PaLet.paLetCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_let") :=
   (ConLecheX86.F2.Prove.F1.PaLet.pa_let_meetsT hk _ hdg (mkLetVC_frV hmle))
 
-theorem proj_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_proj k) (hdg : dg + 16 < 2 ^ 64)
+theorem proj_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_proj k) (hdg : dg + 16 < 2 ^ 64)
     (hmpj : (ConLecheX86.F2.Prove.Store.mkProjVC T.V).Meets dg (Kraken.Labels.label! "st_mk_proj")) :
     (ConLecheX86.F2.Prove.F1.PaProj.paProjCT (frV T)).Meets (dg + 16) (Kraken.Labels.label! "pa_proj") :=
   (ConLecheX86.F2.Prove.F1.PaProj.pa_proj_meetsT hk _ declOK_frV hdg (mkProjVC_frV hmpj))
 
-theorem natval_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_natval k) (hdg : dg + 16 < 2 ^ 64)
+theorem natval_frV {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_natval k) (hdg : dg + 16 < 2 ^ 64)
     (hmnl : ∀ lr, (ConLecheX86.F2.Prove.Store.mkNatLitVC T.V lr).Meets dg (Kraken.Labels.label! "st_mk_natlit"))
     (hmfd : ∀ lr ds, (ConLecheX86.F2.Prove.F1.PaNatVal.fromDecVC T.V lr ds).Meets dg
       (Kraken.Labels.label! "nat_from_dec")) :
@@ -140,43 +143,43 @@ section Fam
 variable {ι : Sort u} {Tf : ι → BiTabs}
 
 theorem app_fam (hTK : ∀ i, ConLecheX86.Prove.Store.TablesKeep2 (frV (Tf i))) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_app k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_app k) (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaApp.paAppCT (frV (Tf i))).Meets (dg + 16) (Kraken.Labels.label! "pa_app") :=
   fun i => app_frV (hTK i) hk hdg hmk
 
 theorem pi_fam (hTK : ∀ i, ConLecheX86.Prove.Store.TablesKeep2 (frV (Tf i))) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_pi k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_pi k) (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.mkPiC.Meets dg (Kraken.Labels.label! "st_mk_pi")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaPi.paPiCT (frV (Tf i))).Meets (dg + 16) (Kraken.Labels.label! "pa_pi") :=
   fun i => pi_frV (hTK i) hk hdg hmk
 
 theorem lam_fam (hTK : ∀ i, ConLecheX86.Prove.Store.TablesKeep2 (frV (Tf i))) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lam k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lam k) (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.mkLamC.Meets dg (Kraken.Labels.label! "st_mk_lam")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaLam.paLamCT (frV (Tf i))).Meets (dg + 16) (Kraken.Labels.label! "pa_lam") :=
   fun i => lam_frV (hTK i) hk hdg hmk
 
 theorem const_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_const k) (hdc : dg + 32 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_const k) (hdc : dg + 32 < 2 ^ 64) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaConst.paConstCT (frV (Tf i))).Meets (dg + 32)
       (Kraken.Labels.label! "pa_const") :=
   fun i => const_frV (hM i) hk hdc
 
 theorem lsucc_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lsucc k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lsucc k) (hdg : dg + 16 < 2 ^ 64) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaLSucc.paLSuccCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_lsucc") :=
   fun i => lsucc_frV (hM i) hk hdg
 
 theorem lmax_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lmax k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lmax k) (hdg : dg + 16 < 2 ^ 64) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaLMax.paLMaxCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_lmax") :=
   fun i => lmax_frV (hM i) hk hdg
 
 theorem lparam_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_lparam k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_lparam k) (hdg : dg + 16 < 2 ^ 64) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaLParam.paLParamCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_lparam") :=
   fun i => lparam_frV (hM i) hk hdg
@@ -188,44 +191,44 @@ theorem bvar_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
   fun i => bvar_frV (hM i) hk hdg
 
 theorem sort_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_sort k) (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_sort k) (hdg : dg + 16 < 2 ^ 64) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaSort.paSortCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_sort") :=
   fun i => sort_frV (hM i) hk hdg
 
 theorem nstr_fam (hM : ∀ i, BiMakers0 (Tf i)) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_nstr k) (hdg : dg + 16 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_nstr k) (hdg : dg + 16 < 2 ^ 64)
     (hmis : ∀ i (x : String), (ConLecheX86.F2.Prove.Store.internStrVC (Tf i).V x).Meets dg
       (Kraken.Labels.label! "st_intern_str")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaNStr.paNStrCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_nstr") :=
   fun i => nstr_frV (hM i) hk hdg (hmis i)
 
-theorem nnum_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_nnum k) (hdg : dg + 16 < 2 ^ 64)
+theorem nnum_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_nnum k) (hdg : dg + 16 < 2 ^ 64)
     (hmnn : ∀ i, (ConLecheX86.F2.Prove.Store.mkNNumVC (Tf i).V).Meets dg (Kraken.Labels.label! "st_mk_nnum")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaNNum.paNNumCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_nnum") :=
   fun i => nnum_frV hk hdg (hmnn i)
 
-theorem limax_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_limax k) (hdg : dg + 16 < 2 ^ 64)
+theorem limax_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_limax k) (hdg : dg + 16 < 2 ^ 64)
     (hmli : ∀ i, (ConLecheX86.F2.Prove.Store.mkLIMaxVC (Tf i).V).Meets dg (Kraken.Labels.label! "st_mk_limax")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaLIMax.paLIMaxCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_limax") :=
   fun i => limax_frV hk hdg (hmli i)
 
-theorem let_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_let k) (hdg : dg + 16 < 2 ^ 64)
+theorem let_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_let k) (hdg : dg + 16 < 2 ^ 64)
     (hmle : ∀ i, (ConLecheX86.F2.Prove.Store.mkLetVC (Tf i).V).Meets dg (Kraken.Labels.label! "st_mk_let")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaLet.paLetCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_let") :=
   fun i => let_frV hk hdg (hmle i)
 
-theorem proj_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_proj k) (hdg : dg + 16 < 2 ^ 64)
+theorem proj_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_proj k) (hdg : dg + 16 < 2 ^ 64)
     (hmpj : ∀ i, (ConLecheX86.F2.Prove.Store.mkProjVC (Tf i).V).Meets dg (Kraken.Labels.label! "st_mk_proj")) :
     ∀ i, (ConLecheX86.F2.Prove.F1.PaProj.paProjCT (frV (Tf i))).Meets (dg + 16)
       (Kraken.Labels.label! "pa_proj") :=
   fun i => proj_frV hk hdg (hmpj i)
 
-theorem natval_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_natval k) (hdg : dg + 16 < 2 ^ 64)
+theorem natval_fam {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_natval k) (hdg : dg + 16 < 2 ^ 64)
     (hmnl : ∀ i lr, (ConLecheX86.F2.Prove.Store.mkNatLitVC (Tf i).V lr).Meets dg
       (Kraken.Labels.label! "st_mk_natlit"))
     (hmfd : ∀ i lr ds, (ConLecheX86.F2.Prove.F1.PaNatVal.fromDecVC (Tf i).V lr ds).Meets dg

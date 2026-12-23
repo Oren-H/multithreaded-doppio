@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F1.ValBase
 import ConLecheX86.Prove.Store.GenProbe
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Prove.Exit

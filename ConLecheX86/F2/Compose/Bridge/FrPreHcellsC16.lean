@@ -31,6 +31,8 @@ import ConLecheX86.F2.Compose.Values.FrPreDeclM
 import ConLecheX86.F2.Compose.Bridge.FrPreHcells
 import ConLecheX86.F2.Prove.F10.FrMainC
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Builtin

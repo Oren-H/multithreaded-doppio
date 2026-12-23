@@ -2,6 +2,8 @@ import ConLecheX86.Prove.PinsC16.Compose.FrPost.PinsCells
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.Prove.F0.LayoutFactsM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Model.Pins

@@ -5,6 +5,8 @@ import ConLecheX86.M1.LinkHC
 import AsmRead
 import ConLecheX86.Prove.Lvl.EquivC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser

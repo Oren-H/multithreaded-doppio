@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.G4.P4BlockSpec
 import ConLecheX86.Prove.F11.NestN.NctxForms
 import ConLecheX86.Prove.F11.DreadSpec
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap SepProp
@@ -401,7 +403,7 @@ theorem frz_memRegion (a : BitVec 64) (n : Nat) : NestSt.Freezes (memRegion a n)
 omit [XHost] in
 theorem ent_eq {P Q : SepProp} (e : P = Q) : P ⊢ Q := e ▸ entails_refl P
 
-/-- `Dread.chunks` with `m ≤ w` added to each cons arm's pieces (GAP 5). -/
+/-- `Dread.chunks` with `m ≤ w` added to each cons arm's pieces. -/
 def chunksB : List ClassSlot → List (BitVec 64) → BitVec 64 → BitVec 64 → SepProp
   | sl :: sls, P :: Ps, u, w => ∃∗ m : BitVec 64, ⌜m.toNat ≤ w.toNat⌝ ∗ (Dread.chunk sl u m P ∗ chunksB sls Ps m w)
   | _, _, u, w => memRegion u (w.toNat - u.toNat)
@@ -665,7 +667,6 @@ omit [XHost] in
 theorem rd_rearr5 (X W A1 C A2 : SepProp) : (X ∗ (W ∗ (A1 ∗ (C ∗ A2)))) = ((X ∗ C) ∗ (W ∗ (A1 ∗ A2))) := by
   ac_rfl
 
-/-- **The slot region frozen** (with GAP 5's bound in `chunksB`). -/
 theorem slots_freeze {lo hi : BitVec 64} (hwr : WrOK lo (hi.toNat - lo.toNat)) (sls : List ClassSlot)
     (SA M RC : BitVec 64) (hSA : lo.toNat ≤ SA.toNat) (hRC : RC.toNat ≤ hi.toNat) :
     NestSt.Freezes (SlotsRegB sls SA M RC) (Chunks (fun R R32 => Dgen.GSlots R R32 SA sls) ∗ anyHeap) := by
@@ -800,7 +801,6 @@ theorem chunks_leB : ∀ (sls : List ClassSlot) (Ps : List (BitVec 64)) (u w : B
     exact ⟨hmw, (sepConj_mono_right pure_drop) h hh2⟩
 
 omit [XHost] in
-/-- GAP 5 closed: `Dread.chunks` entails `chunksB`. -/
 theorem chunks_le (sls : List ClassSlot) (Ps : List (BitVec 64)) (u w : BitVec 64) :
     Dread.chunks sls Ps u w ⊢ chunksB sls Ps u w :=
   entails_trans (chunks_leB sls Ps u w) pure_drop

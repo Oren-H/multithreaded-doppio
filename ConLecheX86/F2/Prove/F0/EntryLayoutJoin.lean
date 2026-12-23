@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinRunS
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinRunT
 import ConLecheX86.F2.Prove.F0.EntryLayoutJoinArena
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -418,20 +420,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
     refine jstepC (a := 53) (n := 4) (C0 := fun S => u32At S S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32))
       (C1 := fun S => u32At S S_OVL_GEN (BitVec.ofNat 32 1))
       (fun F s h1 h2 h3 h => run_cM x.toArgs F _ h1 h2 h3 h) hi9 (fun s10 hi10 => ?_)
-    refine jstepL (a := 57) (n := 13) (fun F s h1 h2 h3 h => run_cS x.toArgs F ?hgo h1 h2 h3 h) hi10
+    refine jstepL (a := 57) (n := 15) (fun F s h1 h2 h3 h => run_cS x.toArgs F ?hgo h1 h2 h3 h) hi10
       (fun s11 hi11 => ?_)
     case hgo =>
       intro s' M' hw
       exact exit_goto_at hbF hlF (by rw [Nat.add_assoc, ← List.length_append, ← bF_im]) hw
-    refine jstepL (a := 70) (n := 13) (fun F s h1 h2 h3 h => run_cZ1 x.toArgs F h1 h2 h3 h) hi11 (fun s12 hi12 => ?_)
-    refine jstepL (a := 83) (n := 15) (fun F s h1 h2 h3 h => run_cZ2 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
-    refine jstepL (a := 98) (n := 20) (fun F s h1 h2 h3 h => run_cZ3 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
+    refine jstepL (a := 72) (n := 13) (fun F s h1 h2 h3 h => run_cZ1 x.toArgs F h1 h2 h3 h) hi11 (fun s12 hi12 => ?_)
+    refine jstepL (a := 85) (n := 15) (fun F s h1 h2 h3 h => run_cZ2 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
+    refine jstepL (a := 100) (n := 20) (fun F s h1 h2 h3 h => run_cZ3 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
     rw [SepProp.sepConj_left_comm (u32At _ S_HSAT _), SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _)]
-    refine jstepC (a := 118) (n := 7) (C0 := fun _ => u32At (at' x.W W_ARENA) OFF_B1 x.oldB1)
+    refine jstepC (a := 120) (n := 7) (C0 := fun _ => u32At (at' x.W W_ARENA) OFF_B1 x.oldB1)
       (C1 := fun _ => u32At (at' x.W W_ARENA) OFF_B1 0#32)
       (fun F s h1 h2 h3 h => run_cN x.toArgs F _ h1 h2 h3 hBF h) hi14 (fun s' hi' => ?_)
-    rw [show (118 + 7 : Nat) = 125 from rfl,
-      lmemL_all _ _ _ _ 125 (by rw [wsT_length, offsF_length]) offsF_length]
+    rw [show (120 + 7 : Nat) = 127 from rfl,
+      lmemL_all _ _ _ _ 127 (by rw [wsT_length, offsF_length]) offsF_length]
     obtain ⟨-, -, -, -, hk'⟩ := hi'
     obtain ⟨ebx, ebp, e12, e13, e14, e15, esp, edf, ek⟩ := hb0.trans (Base.of_keeps hk')
     rw [← esp]
@@ -506,16 +508,16 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
     refine jstepC (a := 62) (n := 4) (C0 := fun S => u32At S S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32))
       (C1 := fun S => u32At S S_OVL_GEN (BitVec.ofNat 32 1))
       (fun F s h1 h2 h3 h => run_sM x.toArgs F _ h1 h2 h3 h) hi10 (fun s11 hi11 => ?_)
-    refine jstepL (a := 66) (n := 13) (fun F s h1 h2 h3 h => run_sS x.toArgs F ?hgo h1 h2 h3 h) hi11
+    refine jstepL (a := 66) (n := 15) (fun F s h1 h2 h3 h => run_sS x.toArgs F ?hgo h1 h2 h3 h) hi11
       (fun s12 hi12 => ?_)
     case hgo =>
       intro s' M' hw
       exact exit_goto_at hbS hlS (by rw [Nat.add_assoc (k + bF.length), ← List.length_append, ← bS_im]) hw
-    refine jstepL (a := 79) (n := 14) (fun F s h1 h2 h3 h => run_sZ1 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
-    refine jstepL (a := 93) (n := 17) (fun F s h1 h2 h3 h => run_sZ2 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
-    refine jstepL (a := 110) (n := 15) (fun F s h1 h2 h3 h => run_sZ3 x.toArgs F h1 h2 h3 h) hi14 (fun s' hi' => ?_)
-    rw [show (110 + 15 : Nat) = 125 from rfl,
-      lmemL_all _ _ _ _ 125 (by rw [wsT_length, offsSm_length]) offsSm_length]
+    refine jstepL (a := 81) (n := 14) (fun F s h1 h2 h3 h => run_sZ1 x.toArgs F h1 h2 h3 h) hi12 (fun s13 hi13 => ?_)
+    refine jstepL (a := 95) (n := 17) (fun F s h1 h2 h3 h => run_sZ2 x.toArgs F h1 h2 h3 h) hi13 (fun s14 hi14 => ?_)
+    refine jstepL (a := 112) (n := 15) (fun F s h1 h2 h3 h => run_sZ3 x.toArgs F h1 h2 h3 h) hi14 (fun s' hi' => ?_)
+    rw [show (112 + 15 : Nat) = 127 from rfl,
+      lmemL_all _ _ _ _ 127 (by rw [wsT_length, offsSm_length]) offsSm_length]
     obtain ⟨-, -, -, -, hk'⟩ := hi'
     obtain ⟨ebx, ebp, e12, e13, e14, e15, esp, edf, ek⟩ := hb0.trans (Base.of_keeps hk')
     rw [← esp]

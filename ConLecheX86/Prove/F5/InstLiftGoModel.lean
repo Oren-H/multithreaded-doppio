@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F5.InstLiftC
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.M1.LinkInternAux
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F5.InstLift
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store

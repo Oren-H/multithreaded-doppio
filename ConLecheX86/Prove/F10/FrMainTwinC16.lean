@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F10.FrMainCutsC16
 import ConLecheX86.Prove.F10.PartPrepTwinC16
-import ConLecheX86.Prove.F10.TwinC
+import ConLecheX86.Prove.F10.PartTwinC
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

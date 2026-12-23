@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.HoleMFrame
 import ConLecheX86.Prove.Store.AccGrow
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store

@@ -13,6 +13,8 @@ import ConLecheX86.Prove.F1.ValBase
 import Kraken.X64.Parser
 import ConLecheX86Text.Pins1b
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store
 

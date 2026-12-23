@@ -1,8 +1,10 @@
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 -- Some lemmas follow Batteries (https://github.com/leanprover-community/batteries, commit b4b25a3).
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
 import ConLecheX86.Prove.Pins.ReadSpec
 import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.AccGrow
+
+open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store
 

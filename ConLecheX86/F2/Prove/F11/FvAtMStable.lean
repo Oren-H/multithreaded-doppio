@@ -35,6 +35,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.Rfv.FvAtM
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rfv
 

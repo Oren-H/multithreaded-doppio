@@ -3,6 +3,9 @@ import ConLecheX86.Prove.Lvl.LvlLemmas
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link
@@ -227,7 +230,11 @@ theorem StoreImgOK2.lput {st : Store} {img : StoreImg2} {u v : Nat} (hok : Store
   refine ⟨hwf, ⟨by rw [lput_length]; exact hok.arena.len, ?_, ?_, fun (h : Nat) ent he => ?_,
     fun (g : Nat) eg hg => fvr_frame hwf.toWF (fun (c : Nat) ec hc => lput_ne (hoff c ec hc)) hg
       (hok.arena.fvr g eg hg)⟩, hok.top, hok.limit,
-    hok.tapp, hok.tlam, hok.tpi⟩
+    hok.tapp, hok.tlam, hok.tpi, hok.behind.write_in hwf (lput_length ..)
+      ⟨u, eu, heu, by show (u : Nat) < u + 4; omega, by
+        have h6 : eu.node.units = 6 := by rw [hlv]; cases lv <;> rfl
+        show u + 4 < u + eu.node.units
+        omega⟩ (fun m hm => lput_ne hm)⟩
   · show (LvlC.lput img.us u v).getD 0 0 = 0
     rw [lput_ne (by omega)]; exact hok.arena.unit0
   · show (LvlC.lput img.us u v).getD 1 0 = 0

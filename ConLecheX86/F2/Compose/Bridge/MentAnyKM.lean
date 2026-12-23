@@ -5,6 +5,8 @@ import ConLecheX86.F2.Compose.Bridge.MentAnyK
 import ConLecheX86.F2.Compose.Bridge.RfvKM
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.View
   ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk ConLecheX86.Prove.F11

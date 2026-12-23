@@ -8,7 +8,9 @@ import ConLecheX86.F2.Prove.F1.Rn.PgApply.Expr
 import ConLecheX86.F2.Prove.F1.Rn.PgApply.Ind
 import ConLecheX86.F2.Prove.F1.Rn.PgApply.Ret
 import ConLecheX86.F2.Prove.F1.Rn.PgApply.Entry
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -119,9 +121,9 @@ theorem pgApply_meets_code {k : Nat} (hk : XInfixAt code k) (room : Room) {dc : 
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, hdc⟩ hmem
 
 set_option maxRecDepth 8192 in
-theorem code_eq_text : ConLecheX86.Text.Version9.fn.pg_apply = code := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version14.fn.pg_apply = code := by rfl
 
-theorem pg_apply_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pg_apply k) (room : Room) {dc : Nat}
+theorem pg_apply_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pg_apply k) (room : Room) {dc : Nat}
     (hdc : dc + 16 < 2 ^ 64)
     (hnatval : ∀ lr, (paNatValCT V lr).Meets dc (Kraken.Labels.label! "pa_natval"))
     (happ : (applyCT V exprEntryF2 PaApp.regs).Meets dc (Kraken.Labels.label! "pa_app"))

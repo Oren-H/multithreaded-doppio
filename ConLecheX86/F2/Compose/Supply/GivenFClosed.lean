@@ -1,6 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.F7.DefeqStated
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.GivenFAt
 import ConLecheX86.F2.Prove.F7.KnotWc
+import ConLecheX86.F2.Prove.Head.KnotB
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
@@ -9,7 +13,7 @@ open ConLecheX86.F2.Compose.ValueM (MapAt mapAtOf viewsAt)
 namespace ConLecheX86.F2.Compose.Supply.GivenFClosed
 
 theorem knotFns_at [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (hc3 : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
     (P : MapAt) (n : Nat) :
@@ -18,22 +22,22 @@ theorem knotFns_at [XHost]
 
 /-- **Per call, `Given`'s three knot entries** from `hc3`. -/
 theorem knot_entries_IMc [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (hc3 : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
     (a : CallArgs) (n : Nat) :
     ConLecheX86.F2.Compose.Supply.CalleesMapC16.WhnfAt (mapAtOf a) n ∧
       ConLecheX86.F2.Compose.Supply.RestIMc.InferAt (mapAtOf a) n ∧
-      ConLecheX86.F2.Compose.Supply.RestIMc.DefeqAt (mapAtOf a) n :=
+      ConLecheX86.F2.Compose.Supply.RestIMc.DefeqAt (mapAtOf a) n ∧
+      ConLecheX86.F2.Compose.Supply.RestIMc.InferLamAt (mapAtOf a) n :=
   ConLecheX86.F2.Compose.Supply.GivenFAt.knot_entries_IMc (knotFns_at hc3) a n
 
 abbrev HdbodyM [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) : Prop :=
   ∀ f : Nat, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (f + 1) →
-    (ConLecheX86.F2.Prove.F7.armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
+    (ConLecheX86.F2.Prove.F7.V13.armNeC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2)
-      (fun e k fe => ConLecheX86.Model.M3c.defeqBodyBGF2 (fun _ k => ConLecheX86.Model.M3c.propIrrelSHF2 k fe)
-        (fun e k => ConLecheX86.Model.M3c.lazyDeltaStepFHF2 e k fe) fe e k) f).Meets 0
+      (ConLecheX86.F2.Prove.F7.DefeqStated.bodyU (ConLecheX86.F2.Prove.Head.UWm V.L2)) f).Meets 0
       (Kraken.Labels.label! "defeq_body")
 
 end ConLecheX86.F2.Compose.Supply.GivenFClosed

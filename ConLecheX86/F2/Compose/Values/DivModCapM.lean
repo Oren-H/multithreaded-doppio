@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Values.F9PinsCompM
 import ConLecheX86.F2.Compose.Values.F9PinsCapM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -6,6 +6,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.Values.DivModCapM
 
@@ -45,7 +47,7 @@ theorem divMod_capM (hSCA : ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstCon
     (hk : XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k)
     (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
     (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version9.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0)
     (hkSA : XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA)
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
     (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)

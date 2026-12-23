@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.M4a.IfaceWholeFacts
 import ConLecheX86.Compose.HostOf
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose
 
 open X86WP (XHost)

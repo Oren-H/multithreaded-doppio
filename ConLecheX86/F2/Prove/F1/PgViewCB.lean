@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F1.PgViewC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.PgView (LImg LKeepC LKeepC.refl LKeepC.trans LOKc LAccC LCellsC LCellsC_noRO LRo

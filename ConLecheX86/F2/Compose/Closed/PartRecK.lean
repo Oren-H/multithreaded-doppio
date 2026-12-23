@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.Supply.FlagsTie
 import ConLecheX86.Prove.F11.RecKExp
 import ConLecheX86.Prove.F11.Iota.LeavesC
@@ -46,6 +46,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
 
@@ -57,7 +59,7 @@ open ConLecheX86.Compose (HostOf)
 variable [XHost]
 
 theorem ib_rec_k_expected_closed_c3 {ro : Program}
-    [HostOf ConLecheX86.Text.Version9.code ro] :
+    [HostOf ConLecheX86.Text.Version14.code ro] :
     (ConLecheX86.Prove.F11.RecK.rkC ConLecheX86.Prove.F11.shapeV).Meets 0
       (Kraken.Labels.label! "ib_rec_k_expected") := by
   obtain ⟨kf, hkf⟩ := HostOf.placed (ro := ro)

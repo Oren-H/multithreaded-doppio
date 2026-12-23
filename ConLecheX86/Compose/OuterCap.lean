@@ -3,6 +3,8 @@ import ConLecheX86.M1.Layout
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.Prove.PinsC16.Compose.Outer
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer)
 open ConLecheX86.Model.Layout (S_SCR_BASE S_SCR_MARK S_TAPP_MARK S_TLAM_MARK S_TPI_MARK S_TGEN_MARK S_FLUSH_N

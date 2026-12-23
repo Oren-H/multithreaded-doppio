@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Drv.BlockDeclKeepShared
 import ConLecheX86.Prove.F11.Drv.DkInds
 import ConLecheX86.Prove.F11.Drv.ReduceMembersDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.Prove.F11.Drv.FreshCtors33

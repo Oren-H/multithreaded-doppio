@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCuts2
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockModel2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F11 (lo32 hi32 TierI IArgs RsTgt)

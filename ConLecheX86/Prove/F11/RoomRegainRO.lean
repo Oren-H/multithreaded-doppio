@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.RoomRegain
 import X86WP.Heap.Bytes
 
+open Kraken.X64
+
 namespace X86WP.Heap
 
 open SepProp Lend

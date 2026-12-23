@@ -2,6 +2,9 @@ import ConLecheX86.F2.Prove.F7.WhnfCore
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode
 import ConLecheX86.F2.Prove.F7.UnfoldDefM
+import ConLecheX86.F2.Prove.F7.UnfoldWhnfM2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -42,7 +45,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
     (hk : XInfixAt ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.uaPre k0) (nua n : Nat)
     (y : KArgs (KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData)
     (kk v : Nat) (σ1 : RState) (x1 : KImg (KView.withEnv W)) (φ1 : Nat) :
-    (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts W K L nua n y R ra t).Region
+    (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts W K nua n y R ra t).Region
       ((ConLecheX86.Hand.Prove.F7.WhnfCoreUaC.uaC (KView.withEnv W) K nua n).Outcome 0 y R ra t)
       (.cv kk v σ1 x1 φ1) := by
   xenter hk
@@ -91,7 +94,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
     xcut (.k0 σ1 x1 φ1 v)
     · exact ⟨hEnt, ⟨by rw [pk_nil]; exact hsp, hbp, h14, h15, hdf, hkept⟩,
         ⟨hHK [] v σ1 (ConLecheX86.F2.Prove.F7.UnfoldDef.args_zero hnum)
-          (ConLecheX86.F2.Prove.F7.UnfoldDef.mkAppN_nil v σ1), hStp⟩, hacc, hax, hlv⟩
+          (ConLecheX86.F2.Prove.F7.UnfoldWhnf.fusedTermHF2_nil v σ1), hStp⟩, hacc, hax, hlv⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
       refine sat_sepExists.2 ⟨l, ?_⟩
       simp only [Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]

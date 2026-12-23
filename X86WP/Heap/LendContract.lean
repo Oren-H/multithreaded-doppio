@@ -3,6 +3,8 @@ module
 public import X86WP.Mech.Contract
 public import X86WP.Heap.Lend
 
+open Kraken.X64
+
 @[expose] public section
 
 open Kraken.X64.Stack Kraken.X64.SysV
@@ -12,6 +14,8 @@ namespace X86WP.Heap
 
 open SepProp
 
+/-- **The contract of a call that lends `Own`**: the caller passes `Own ∗ Q` and has `Own ∗ Q'` at the
+return; arguments, results and the other ends are the callee's. -/
 def lendC {α : Type} (c : Contract α) (Own Q : α → MachineData → SepProp)
     (Q' : α → MachineData → MachineData → SepProp) : Contract α where
   pre := fun x t => Own x t ∗ Q x t
@@ -21,6 +25,9 @@ def lendC {α : Type} (c : Contract α) (Own Q : α → MachineData → SepProp)
   res := c.res
   ends := c.ends
 
+/-- **RO lending**: a caller that holds `Own` exclusively lends it read-only
+(`Lent`) to a callee whose contract is `c`, and has `Own` again, on the same heap, at the callee's return.
+At the callee's other ends the caller's frame `R` is kept, as in every contract. -/
 theorem meets_lend [XHost] {α : Type} {c : Contract α} {d : Nat} {entry : Int64}
     (hc : c.Meets d entry)
     (Own Lent Q : α → MachineData → SepProp) (Q' : α → MachineData → MachineData → SepProp)

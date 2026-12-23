@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.ReadBlockC
 import ConLecheX86.Prove.F11.DgenDeclKeepB
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Link.Rerun (StLaws)
 open ConLecheX86.Prove.F11.EnvKeepRead

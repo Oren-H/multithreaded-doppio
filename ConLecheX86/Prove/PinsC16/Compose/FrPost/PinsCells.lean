@@ -6,6 +6,8 @@ import ConLecheX86.Prove.PinsC16.ReadSpec
 import ConLecheX86.Prove.PinsC16.Spec
 import ConLecheX86Text.Checker3C16
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Model.Pins

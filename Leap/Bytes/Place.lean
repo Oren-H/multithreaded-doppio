@@ -4,6 +4,8 @@ public import Leap.Bytes.Meaning
 public import Kraken.X64.Monotonicity
 public import Kraken.X64.OmniSemantics
 
+open Kraken.X64
+
 /-!
 # A placement of Kraken from the bytes of a binary
 
@@ -141,6 +143,9 @@ theorem step_le {o o' : Nat} {d : Directive} (h : step s o d = some o') : o ≤ 
   | label l => exact Nat.le_of_eq (step_label s h).1.symm
   | byteArray arr => exact (step_byteArray s h).1 ▸ Nat.le_add_right _ _
   | word n e => exact (step_word s h).1 ▸ Nat.le_add_right _ _
+  | align _ _ => simp [step] at h
+  | nop _ => simp [step] at h
+  | nops _ => simp [step] at h
 
 /-- A walk does not go back. -/
 theorem walk_le : ∀ {ds : Program} {o o' : Nat}, walk s o ds = some o' → o ≤ o'
@@ -172,6 +177,9 @@ theorem walk_label : ∀ {ds : Program} {o o' : Nat}, walk s o ds = some o' →
     | instr i => exact tail (by simpa [Kraken.Program.labels, List.filterMap_cons] using hl)
     | byteArray arr => exact tail (by simpa [Kraken.Program.labels, List.filterMap_cons] using hl)
     | word n e => exact tail (by simpa [Kraken.Program.labels, List.filterMap_cons] using hl)
+    | align _ _ => simp [step] at h1
+    | nop _ => simp [step] at h1
+    | nops _ => simp [step] at h1
 
 end Walk
 
@@ -216,6 +224,9 @@ theorem size_at (h : Seg L prog l s K o ds o') {i : Nat} {d : Directive} {oi oi'
   | word n e =>
     obtain ⟨rfl, -⟩ := @step_word L s _ _ _ _ h2
     exact ⟨by simp, Nat.le_add_right _ _⟩
+  | align _ _ => simp [step] at h2
+  | nop _ => simp [step] at h2
+  | nops _ => simp [step] at h2
 
 /-- The bytes before the directive `i` of the part are the bytes the walk has passed. -/
 theorem sizeBefore (h : Seg L prog l s K o ds o') :

@@ -36,12 +36,7 @@ import ConLecheX86.Prove.F9.LpsHas
 import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -49,6 +44,7 @@ import ConLecheX86.Prove.Kept.FreshStep
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.RuleGet
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof
@@ -134,7 +130,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.ResetIds
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
@@ -306,7 +301,7 @@ import ConLecheX86.Prove.Lvl.Subst
 import ConLecheX86.F2.Compose.Bridge.KnotArmsPc
 import ConLecheX86.F2.Compose.Bridge.KnotArmsDefeqM
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
-import ConLecheX86.F2.Compose.Bridge.MakerKM
+import ConLecheX86.F2.Compose.Bridge.MakerKMLz
 import ConLecheX86.F2.Compose.Bridge.LvlEquivK
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.F2.Prove.F10.Mk0
@@ -316,6 +311,8 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.ZeroCMInst
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Cap16.ZeroAfter
 
 open X86WP X86WP.Heap SepProp

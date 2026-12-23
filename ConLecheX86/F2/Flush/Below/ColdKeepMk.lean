@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Supply.PartColdKeep
 import ConLecheX86.F2.Models.AliasPins
 import ConLecheX86.F2.Flush.Below.IndRouteMk
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche

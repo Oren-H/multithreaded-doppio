@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.G4.P3SpecSF
 import ConLecheX86.Prove.F11.TierLend
 import X86WP.Heap.LendContract
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

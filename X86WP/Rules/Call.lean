@@ -4,6 +4,8 @@ public import X86WP.Rules.Int
 public import X86WP.Mech.Rules
 public import X86WP.Heap.Bridge
 
+open Kraken.X64
+
 @[expose] public section
 
 open Std Std.ExtHashMap

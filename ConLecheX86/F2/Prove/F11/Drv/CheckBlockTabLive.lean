@@ -43,6 +43,8 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Model2.Copy1
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open_if_ns ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11

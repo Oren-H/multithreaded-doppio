@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Carry.Tie
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
@@ -55,6 +55,8 @@ import ConLecheX86.Hand.F2.Prove.F9.R2.UcGoMeets
 import ConLecheX86.Hand.F2.Prove.F9.R2.UcTop
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -66,25 +68,25 @@ namespace ConLecheX86.F2.Compose.Supply.CcvEnvMapC16
 
 set_option maxRecDepth 100000 in
 /-- `consts_resolve` is a part of the composed code. -/
-theorem p_consts_resolve : ConLecheX86.Text.Version9.fn.consts_resolve <:+: ConLecheX86.Text.Version9.code := by
-  delta ConLecheX86.Text.Version9.code
+theorem p_consts_resolve : ConLecheX86.Text.Version14.fn.consts_resolve <:+: ConLecheX86.Text.Version14.code := by
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 /-- `ensure_sort` is a part of the composed code. -/
-theorem p_ensure_sort : ConLecheX86.Text.F2.fn.ensure_sort <:+: ConLecheX86.Text.Version9.code := by
+theorem p_ensure_sort : ConLecheX86.Text.F2.fn.ensure_sort <:+: ConLecheX86.Text.Version14.code := by
   rw [← ConLecheX86.Carry.Tie.ensure_sort]
-  delta ConLecheX86.Text.Version9.code
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 /-- `UcCodeR.code`, which is `unres_class.s` whole (`code_eq_text`), is a part of the composed code. -/
-theorem p_uc_code : ConLecheX86.F2.Prove.F9.UcCodeR.code <:+: ConLecheX86.Text.Version9.code := by
+theorem p_uc_code : ConLecheX86.F2.Prove.F9.UcCodeR.code <:+: ConLecheX86.Text.Version14.code := by
   rw [ConLecheX86.F2.Prove.F9.UcCodeR.code_eq_text]
-  delta ConLecheX86.Text.Version9.code
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
 
 include ro
 

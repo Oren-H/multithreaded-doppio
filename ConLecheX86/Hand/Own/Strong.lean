@@ -3,6 +3,8 @@ module
 public import ConLecheX86.Hand.Own.Claim
 public import ConLecheX86.Check.TwoStepStatement
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Hand.Own.Strong

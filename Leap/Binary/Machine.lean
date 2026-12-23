@@ -3,6 +3,8 @@ module
 public import Leap.Bytes.Meaning
 public import Leap.Statement.Call
 
+open Kraken.X64
+
 /-!
 # The machine that runs the bytes
 

@@ -309,11 +309,7 @@ import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -395,6 +391,8 @@ import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.View.LitView
 import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 

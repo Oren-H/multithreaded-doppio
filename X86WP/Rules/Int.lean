@@ -2,6 +2,8 @@ module
 
 public import X86WP.Operand
 
+open Kraken.X64
+
 @[expose] public section
 
 set_option linter.unusedSimpArgs false
@@ -246,14 +248,8 @@ theorem wpS_ret {asz w : Width} {ra : BitVec 64}
   simp only [hv, Kraken.Effects.AllC]
   exact Or.inr (h m hm)
 
-theorem wpS_nop {asz w : Width} {n : Nat} (h : wpS rest Q E s M) :
-    wpS (.instr (.regular asz w (.nop n)) :: rest) Q E s M := by
-  intro m hm; apply wp_one; intro k
-  simp only [Directive.body, Instr.body, Operation.interp, Kraken.Effects.AllC]
-  exact Or.inl ⟨trivial, h m hm⟩
-
-theorem wpS_nopalign {asz w : Width} {n : Nat} {pad : Option Nat} (h : wpS rest Q E s M) :
-    wpS (.instr (.regular asz w (.nopalign n pad)) :: rest) Q E s M := by
+theorem wpS_nop {asz w : Width} (h : wpS rest Q E s M) :
+    wpS (.instr (.regular asz w .nop) :: rest) Q E s M := by
   intro m hm; apply wp_one; intro k
   simp only [Directive.body, Instr.body, Operation.interp, Kraken.Effects.AllC]
   exact Or.inl ⟨trivial, h m hm⟩

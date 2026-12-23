@@ -3,6 +3,8 @@ import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F7.LitK
 import ConLecheX86.Prove.View.LitView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Compose.Bridge.LitKnot

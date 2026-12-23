@@ -4,6 +4,8 @@ import ConLecheX86.F2.Models.AliasBlk
 import ConLecheX86.F2.Models.AliasRec
 import ConLecheX86.F2.Models.AliasCtor
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

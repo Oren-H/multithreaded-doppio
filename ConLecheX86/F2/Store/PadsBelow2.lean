@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Store.PackedEdge2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Model.Store

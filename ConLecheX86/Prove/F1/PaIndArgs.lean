@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.IndLRec
 import ConLecheX86.Prove.F1.IndApart
 import ConLecheX86.Prove.F1.PaIndResC
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse
 open ConLecheX86.Prove.F1.Apply
 

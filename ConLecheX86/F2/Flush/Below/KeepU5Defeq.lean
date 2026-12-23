@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.BelowKeep.Defeq
 import ConLecheX86.F2.Models.Bodies
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.M3c
@@ -188,6 +190,50 @@ theorem kExtKeep_unfoldWhnfCH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth
       · exact kExtKeep_pure _
     · exact kExtKeep_pure _
   · exact kExtKeep_pure _
+
+theorem kExtKeep_unfoldFusedH (fe : EnvV) (e : H) :
+    KExtKeep (unfoldFusedH fe e) := by
+  unfold unfoldFusedH
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appFn e)) (fun hd => ?_)
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_viewE hd)) (fun v => ?_)
+  split
+  · refine kExtKeep_bind (by first
+      | exact kExtKeep_of_stateSame (kStateSame_Red_findC fe _)
+      | exact kExtKeep_of_stateSame (kStateSame_findC fe _)) (fun o => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_lsLen _)) (fun n => ?_)
+      split
+      · refine kExtKeep_bind (kExtKeep_constValH fe kExtKeep_instLevelParamsH hd) (fun v' => ?_)
+        refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appArgs e)) (fun args => ?_)
+        refine kExtKeep_bind (kExtKeep_fusedTermH v' args) (fun a => ?_)
+        exact kExtKeep_pure _
+      · exact kExtKeep_pure _
+    · exact kExtKeep_pure _
+  · exact kExtKeep_pure _
+
+/-- `whnfLoopFH` (the loop of `whnf` with the fused unfolding): the proof of `kExtKeep_whnfLoopH`. -/
+theorem kExtKeep_whnfLoopFH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth : Nat) :
+    ∀ (n : Nat) (e : H), KExtKeep (whnfLoopFH K fe depth n e)
+  | 0, _ => by unfold whnfLoopFH; exact kExtKeep_throw _
+  | n + 1, e => by
+    unfold whnfLoopFH
+    refine kExtKeep_bind (hK.whnfCore false depth e) (fun e1 => ?_)
+    refine kExtKeep_bind (kExtKeep_reduceNatH hK fe depth e1) (fun o => ?_)
+    split
+    · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun b => ?_)
+      split
+      · exact kExtKeep_pure _
+      · exact kExtKeep_whnfLoopFH hK fe depth n _
+    · refine kExtKeep_bind (kExtKeep_unfoldFusedH fe e1) (fun o2 => ?_)
+      split
+      · exact kExtKeep_whnfLoopFH hK fe depth n _
+      · exact kExtKeep_pure _
+
+/-- **The body of `whnf`** with the fused unfolding, given the knot one level down. -/
+theorem kExtKeep_whnfBodyFH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool)
+    (depth : Nat) (e : H) : KExtKeep (whnfBodyFH fe eager K depth e) := by
+  unfold whnfBodyFH
+  exact kExtKeep_whnfLoopFH hK fe depth _ e
 
 theorem kExtKeep_lazyDeltaStepFH {K : KnotH} (hK : KnotKeepsX K) (eager : Bool) (fe : EnvV)
     (depth : Nat) (a b : H) : KExtKeep (lazyDeltaStepFH eager K fe depth a b) := by

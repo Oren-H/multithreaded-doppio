@@ -33,6 +33,8 @@ import ConLecheX86.F2.Prove.F11.G4T.ASpec
 import ConLecheX86.F2.Prove.F11.G4T.FSpec
 import ConLecheX86.F2.Prove.F7.Knot
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Closed

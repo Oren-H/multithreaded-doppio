@@ -9,6 +9,8 @@ import ConLecheX86.Prove.F10.HoistPSC16
 import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Prep ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Decl

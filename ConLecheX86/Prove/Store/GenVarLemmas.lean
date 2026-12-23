@@ -4,6 +4,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.Prove.Store.GenProbe
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Store.GenVar

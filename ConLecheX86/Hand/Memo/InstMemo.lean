@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Walk.InstRevStable
 import ConLecheX86.F2.Prove.Walk.Inst1Model
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk.InstMemo
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.F2.Prove.Walk
@@ -24,7 +26,7 @@ theorem range_ext {st st' : Store} {e r : Handle} {E : Expr} {args : Array Handl
         · rename_i w hq
           cases hrun
           have hspec := instRevGo_specF2 (useMemo := memoNever) (As := As) (Nat.min_le_right n args.size)
-            (min n args.size - 0) (Nat.sub_le _ _) e d { st := st } E r w hd (by simpa using hc)
+            (min n args.size - 0) (Nat.sub_le _ _) e d { st := st } E r w
             ⟨hwf, ha, MemoOK.empty _ _⟩ he hq
           exact hspec.2.1.ext
         · cases hrun
@@ -60,7 +62,7 @@ theorem range_rewalk {st st' t : Store} {e r : Handle} {E : Expr} {args : Array 
         · rename_i w hq
           cases hrun
           have hst := instRevGo_stable (As := As) (Nat.min_le_right n args.size) (min n args.size - 0)
-            (Nat.sub_le _ _) e d { st := st } E r w hd (by simpa using hc) ⟨hwf, ha, MemoOK.empty _ _⟩ he hq
+            (Nat.sub_le _ _) e d { st := st } E r w ⟨hwf, ha, MemoOK.empty _ _⟩ he hq
             { st := t } hwt hxt
           simp only [Nat.sub_zero] at hst
           simp [hst]

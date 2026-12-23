@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.PiObjFr
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F1.PiObj
 
 open ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.Obj ConLecheX86.Prove.F1.Desc

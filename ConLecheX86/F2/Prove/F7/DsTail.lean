@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
@@ -142,10 +144,18 @@ theorem r_irrel {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep0.1.wf
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have hra : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; bv_omega
+  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by omega)
+  have hsr : RdOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsr0
+  have hsw : WrOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsw0
+  have hm1 : m ⊨ DsFrame V x R ra t s.regs.rsp.toBitVec xi φ w0 := by
+    simp only [DsFrame, DsMem] at hm0 ⊢
+    rw [← hra]
+    exact hm0
   refine X86WP.Loop.region_enter_at (b := ConLecheX86.F2.Prove.F7.DefeqStuck.b10) (l := "defeq_stuck__irrel")
-    (M := SepProp.Satisfies (DsMem V x R ra t s.regs.rsp.toBitVec xi φ w0))
-    hb10 (X86WP.Loop.label_head hb10 rfl) (X86WP.Loop.fall_key _ _) hm0 ?_
-  simp only [DsMem]
+    (M := SepProp.Satisfies (DsFrame V x R ra t s.regs.rsp.toBitVec xi φ w0))
+    hb10 (X86WP.Loop.label_head hb10 rfl) (X86WP.Loop.fall_key _ _) hm1 ?_
+  simp only [DsFrame]
   xrun hk
   xcallK2 hsi with { x with x := xi, σ := σ, φ := φ } (frame := F1)
   case hmem =>
@@ -179,17 +189,15 @@ theorem r_irrel {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
     have hX : x.σ.store.Ext σ1.store := hext.trans hext1
     have hΦ : φ1 ≤ x.φ := Nat.le_trans hφ1 hφ
     have hRet : RetTail V K n x v1 σ1 := htail v1 σ1 hrun1
+    simp only [KAt, emp_sepConj]
     xrun hk
-    xcut (Cut.ret v1 σ1 x1 φ1)
-    case pre =>
-      exact ⟨⟨hsp, hbx, hbp, hr12, h14, h15, rfl, hkept, hal⟩,
-        ⟨hst.1, hst.2.1, hrep1, hG, hX, hΦ, ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hpk hext1_pk, hroom⟩,
-        hRet, hres1⟩
-    case mem =>
-      refine ⟨w0, ?_⟩
-      simp only [DsMem]
-      simp only [KAt, emp_sepConj] at hm
+    xend
+    refine ds_ret V K (w0 := w0) hregs
+      ⟨hst.1, hst.2.1, hrep1, hG, hX, hΦ, ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hpk hext1_pk, hroom⟩
+      hRet hres1 ?_ (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ?_
+    · rw [hra]; bv_omega
+    · simp only [DsMem]
+      rw [hra]
       xsep hm
-    case meas => exact (by decide : (1 : Nat) < 10)
 
 end ConLecheX86.F2.Prove.F7.DefeqStuck

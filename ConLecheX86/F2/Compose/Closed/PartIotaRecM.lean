@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.FieldsF7
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.View.WholeM
@@ -24,6 +24,8 @@ import ConLecheX86.F2.Compose.Bridge.B11Lvl
 import ConLecheX86.F2.Compose.Bridge.WTgParts
 import ConLecheX86.F2.Prove.Lvl.Subst
 import ConLecheX86.F2.Prove.F7.KnotRefl
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp

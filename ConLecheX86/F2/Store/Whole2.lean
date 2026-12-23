@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.Prove.Store.Whole
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Store
@@ -20,7 +22,7 @@ def WholeCells2 (B S : BitVec 64) (w : WholeImg2) : SepProp :=
 /-- The image stands for the store, all four views (second form). -/
 structure WholeOK2 (st : Store) (w : WholeImg2) : Prop where
   img : StoreImgOK2 st w.img
-  gen : GenOK st w.g
+  gen : GenOKx st w.g
   pay : PayloadOK2 st w.img.us
   bv : BvarOK st w.bv
 

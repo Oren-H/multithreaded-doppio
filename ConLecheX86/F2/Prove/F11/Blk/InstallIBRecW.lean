@@ -60,6 +60,8 @@ import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open Kraken.X64.Parser

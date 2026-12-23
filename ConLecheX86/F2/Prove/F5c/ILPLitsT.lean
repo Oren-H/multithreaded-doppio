@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5c.LPModelT
 import ConLecheX86.F2.Roots.Prove.F5c.CtFacts
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store

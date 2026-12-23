@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Node2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashEdisp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -30,10 +32,11 @@ theorem ScanInv2.step_bvar {st : Store} {sb i sz b : Nat} {ent : Entry} {img0 im
   have hkp : keyPi ent.node = none := by rw [hb]; rfl
   have hkg : inGen ent.node = false := by rw [hb]; rfl
   refine ScanInv2.step_tabled hs hwf hA hP hsz rfl rfl rfl rfl
-    (HotOK.grow hs.tables.tapp hagree hnone (fun v hv => by rw [hsame v hv]; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hka))
-    (HotOK.grow hs.tables.tlam hagree hnone (fun v hv => by rw [hsame v hv]; exact hkl))
-    (HotOK.grow hs.tables.tpi hagree hnone (fun v hv => by rw [hsame v hv]; exact hkp))
-    (GenOK.grow hs.tables.tgen hagree hnone (fun v hv => by rw [hsame v hv]; exact hkg))
+    (hs.tables.tapp.grow hagree hnone
+      (fun v hv => Or.inl (by rw [hsame v hv]; exact ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none hka)))
+    (hs.tables.tlam.grow hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkl)))
+    (hs.tables.tpi.grow hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkp)))
+    (GenOKx.grow hs.tables.tgen hagree hnone (fun v hv => Or.inl (by rw [hsame v hv]; exact hkg)))
     ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩
     (fun hf => by rw [hb] at hf; cases hf)
     (fun hk => by rw [hb] at hk; cases hk)
@@ -41,17 +44,13 @@ theorem ScanInv2.step_bvar {st : Store} {sb i sz b : Nat} {ent : Entry} {img0 im
     (by rw [hb]; trivial) ?_
   exact
     { count_app := by
-        rw [hs.room.count_app, kindCount, kindCount, nodeCount_step2 hwf hP hsz]
-        simp [hka]
+        rw [hs.room.count_app, enterCount_other hwf hP hsz hka]
       count_lam := by
-        rw [hs.room.count_lam, kindCount, kindCount, nodeCount_step2 hwf hP hsz]
-        simp [hkl]
+        rw [hs.room.count_lam, enterCount_other hwf hP hsz hkl]
       count_pi := by
-        rw [hs.room.count_pi, kindCount, kindCount, nodeCount_step2 hwf hP hsz]
-        simp [hkp]
+        rw [hs.room.count_pi, enterCount_other hwf hP hsz hkp]
       count_gen := by
-        rw [hs.room.count_gen, genCount, genCount, nodeCount_step2 hwf hP hsz]
-        simp [hkg]
+        rw [hs.room.count_gen, genEnterCount_other hwf hP hsz (Or.inl hkg)]
       limit_app := hs.room.limit_app
       limit_lam := hs.room.limit_lam
       limit_pi := hs.room.limit_pi
@@ -137,9 +136,9 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     have h8 : tagOf v = 8 := by
       rw [← htag, hu]
       decide
-    xcut (Cut2.w3key img g h v)
+    xcut (Cut2.letk img g h v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hlt, ⟨hnra, hnrc⟩, key3_of_tag (Or.inl h8)⟩
+        hinv, hv, hlt, ⟨hnra, hnrc⟩, isLet_of_tag h8⟩
     · exact hm
     · exact room_lt (by omega)
   ·
@@ -149,7 +148,7 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
       decide
     xcut (Cut2.w3key img g h v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hlt, ⟨hnra, hnrc⟩, key3_of_tag (Or.inr h11)⟩
+        hinv, hv, hlt, ⟨hnra, hnrc⟩, key3_of_tag (Or.inr h11), notLet_of_tag (by omega)⟩
     · exact hm
     · exact room_lt (by omega)
   ·
@@ -161,7 +160,7 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     have hu6 : v.units = 6 := by rw [units_not_small hns, hwords]
     xcut (Cut2.fix img g h 6 v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
+        hinv, ⟨hv, letBehindB_tag (tag_ne_of htag n8 (by omega))⟩, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
       · rw [hw3]
       · first | rfl | decide | simp
     · exact hm

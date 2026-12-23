@@ -52,6 +52,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.FrPost.SideShare
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Model.Layout
@@ -75,7 +77,7 @@ def frWordsJ5 (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64)
 
 /-- The stage-5 frame's areas: `FrameJ.frAreasJ` less the limb area. -/
 def frAreasJ5 (M : LMap) : List (Nat × Nat) :=
-  [(W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog),
    (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG), (M.lbv, C_LBV_BYTES),
    (M.pair, 32 * 2 ^ M.pairMaxLog),
@@ -145,8 +147,13 @@ def CapLay (M : LMap) (W : BitVec 64) (inl L : Nat) : SepProp :=
     ((at' W M.pwm ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS 0#64) ∗
       ConLecheX86.Hand.Kept.FrPwm.entryExtra W (at' W M.pwm))
 
+/-- **The counts' table's share of the frame**: its zero area at `W' + W_LVCNT`, the kept field's sixth tenant's
+(`FrXs.cnt_entry`). `fr_main` does not touch it. -/
+def CntLay (W : BitVec 64) : SepProp :=
+  zeroAreas W [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES)]
+
 def FrFJ5 (a : CallArgs) : SepProp :=
-  CapLay (F2.Prove.F9.ClCheck.ELM.mapOf a) (Wof a) a.b.size (Lof a) ∗ FrFJ5o a
+  CapLay (F2.Prove.F9.ClCheck.ELM.mapOf a) (Wof a) a.b.size (Lof a) ∗ (CntLay (Wof a) ∗ FrFJ5o a)
 
 omit [XHost] in
 set_option maxRecDepth 100000 in

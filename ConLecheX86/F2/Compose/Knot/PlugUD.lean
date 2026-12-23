@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KnotWc
@@ -11,7 +11,8 @@ import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.F2.Prove.F7.UnfoldDefBase
 import ConLecheX86.Hand.Prove.F7.InlineKnotMk
 import ConLecheX86.Hand.Prove.F7.InlineKnotMkN
-import ConLecheX86.F2.Prove.F7.UnfoldWhnfHead2
+import ConLecheX86.F2.Prove.F7.UnfoldDefC
+import X86WP.Mech.Conseq
 import ConLecheX86.F2.Prove.F5.SpineText2
 import ConLecheX86.F2.Prove.Env.EnvFind
 import ConLecheX86.F2.Prove.F5.MkAppNKUnfold
@@ -20,6 +21,8 @@ import ConLecheX86.F2.Prove.Store.MkApp2
 import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.F5c.LiftCvalM
 import ConLecheX86.Hand.Lx.LiftCvalMX
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model

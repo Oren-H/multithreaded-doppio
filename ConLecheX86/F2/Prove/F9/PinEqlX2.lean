@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.PinEqeBase2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
 open ConLecheX86.Prove.F10.B3 (rd_lp rd_tag rd_fields rd_live node_of_decodeL tag8_eq_iff pack_lo32 pack_hi32

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.Env.TestText
 import ConLecheX86.F2.Prove.F7.WcallK2
@@ -13,6 +13,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -644,13 +646,13 @@ theorem str_of_list_expand_meets_code {k : Nat} (hk : XInfixAt code k) {no ns nd
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 /-- The blocks are the text's: the first function of `str_of_list.s`. -/
-theorem code_eq_text : ConLecheX86.Text.Version9.fn.str_of_list =
-    ConLecheX86.Text.Version9.fn.str_of_list.take 0 ++ (code ++ ConLecheX86.Text.Version9.fn.str_of_list.drop 29) := by
+theorem code_eq_text : ConLecheX86.Text.Version14.fn.str_of_list =
+    ConLecheX86.Text.Version14.fn.str_of_list.take 0 ++ (code ++ ConLecheX86.Text.Version14.fn.str_of_list.drop 29) := by
   rfl
 
 /-- **`str_of_list_expand`, the pinned text, meets its contract**: at every placement of `str_of_list.s`, given the
 contracts of `of_list_on` and `str_lit_to_ctor` and the view's law of slot 17. -/
-theorem str_of_list_expand_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.str_of_list k) {no ns nd : Nat}
+theorem str_of_list_expand_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.str_of_list k) {no ns nd : Nat}
     (hno : no + 16 ≤ nd) (hns : ns ≤ nd)
     (hol : (ofListOnK V no).Meets 0 (Kraken.Labels.label! "of_list_on"))
     (hstr : (strLitK V ns).Meets 0 (Kraken.Labels.label! "str_lit_to_ctor"))

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F1.Rn.LineLift
 import ConLecheX86.Prove.F1.FrLinesC16
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum
 open ConLecheX86.Link.Renum (stepR DenseAt nameEntry_sizesF2 levelEntry_sizesF2 exprEntry_sizesF2)

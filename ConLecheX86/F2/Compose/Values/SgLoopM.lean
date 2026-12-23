@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Values.SgLoopOf
 import ConLecheX86.F2.Compose.Values.SgGatesGeo
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -27,7 +29,7 @@ structure LoopPlaces : Prop where
   termGuard : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard k
   tpGuard : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard k
   tpCheck : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.dm_tp_check k
-  subst0 : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.subst_const0 k
+  subst0 : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 k
   substAll : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.subst_const_all k
 
 section Whole

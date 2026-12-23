@@ -19,6 +19,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.FrPost.Pure
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclsOK DeclAcc RecAt)

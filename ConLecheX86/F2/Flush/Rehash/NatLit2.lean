@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Llist2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashNatLit
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16
@@ -79,7 +81,7 @@ theorem r_natlit2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     have hu6 : v.units = 6 := by rw [units_not_small hns, hwords]
     xcut (Cut2.fix img g h 6 v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hu6, hlt, { rdx := by rw [hw3]; exact hrdx, rcx := hnrc, rsi := hrsi, fixed := hfixed }⟩
+        hinv, ⟨hv, letBehindB_tag (by omega)⟩, hu6, hlt, { rdx := by rw [hw3]; exact hrdx, rcx := hnrc, rsi := hrsi, fixed := hfixed }⟩
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2] at hm ⊢; xsep hm)
@@ -105,7 +107,7 @@ theorem r_natlit2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     xrun hk
     xcut (Cut2.var img g h v.units (h + 6) (h + v.units) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, rfl, hlt,
+        hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
         { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by rw [hoff], hiq := by omega,
           small := by omega }⟩
       · have hq : (s.regs.rdi.toBitVec + 6#64).toNat = h + 6 := by

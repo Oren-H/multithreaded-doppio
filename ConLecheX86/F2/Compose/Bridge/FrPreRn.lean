@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.FrPreSplitJ
 import ConLecheX86.Compose.Bridge.FrPreSplit3H
 import ConLecheX86.F2.Prove.F1.Rn.ParseC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F9.ClCheck (zbytes zbytes_split)
 open ConLecheX86.Prove.F1.Rn (TabCells TabAcc tabAt tabLen zeroTab)

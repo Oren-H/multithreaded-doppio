@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -33,7 +35,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   obtain ⟨hsa, hva, hwW, hrA⟩ := id hacc
   obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp,
-    hr13x⟩ := id hargs
+    hr13x, hrest⟩ := id hargs
   simp only [MachineData.noMem] at hdi32 hdec hsi1 hcut hrsp hsa hva
   have hr13 : s.regs.r13.toBitVec = BitVec.setWidth 64 x.gen := by rw [h13]; exact hr13x rfl
   have hlo13 : BitVec.setWidth 32 s.regs.r13.toBitVec = x.gen := by
@@ -100,7 +102,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
          rw [show (Y.toNat + 8) % 8 = 0 by omega, Nat.mul_zero, BitVec.ushiftRight_zero] at hge
          exact hge)
       | (rw [show 2 * slotOf (keyOf x t) + 1 = (Y + 8#64).toNat / 8 by omega]; exact hge)
-    have hst := memo_hit_stable (hmi2 (hmi1 rfl)) (hdi ▸ hdi32) (hsi ▸ hsi16) hk16' hkw hgw
+    have hst := memo_hit_stable (hmi2 (hmi1 rfl)) (hdi ▸ hdec) (fun h => (hrest.2 h).1) (hdi ▸ hdi32) (hsi ▸ hsi16) hk16' hkw hgw
     have hres : (BitVec.setWidth 64 (BitVec.setWidth 32
         (x.ws.getD ((Y.toNat + 12) / 8) 0#64 >>> (8 * ((Y.toNat + 12) % 8))))).toNat =
         (wRes x.ws (slotOf (keyOf x t))).toNat := by

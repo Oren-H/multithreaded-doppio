@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Cap16.DrvFoldF
 import ConLecheX86.Prove.F9.DeclTbl30C16
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

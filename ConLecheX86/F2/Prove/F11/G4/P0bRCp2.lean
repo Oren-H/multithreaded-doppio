@@ -45,6 +45,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -153,10 +155,6 @@ theorem cctRO_sub (a : BitVec 64) (x : ClassCtor) :
       (a ↦₆₄ᵣ* y.1) ∗ (cctKinds y.1 ↦₆₄ᵣ* x.kinds.map kindWord) := by
   unfold CctRO; exact sepExists_pure_eq _ _
 
-/-- The type load `movl 12(%a,%idx,4)` of unit `idx + 3` of a u32 list, as a memory fact the
-stepping takes as an assumption. Without it the side-goal search of that
-step does not end (probe Q1: `xstep 5` more than 54 minutes, `xstep 4` 50 s), although `MemRd.of_words32_ix` reads
-it: the fact is that rule applied by hand, here. -/
 theorem cp2_rd12U {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P F : SepProp} {a : BitVec 64} {us : List (BitVec 32)} (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F)
     (idx : BitVec 64) (hj : idx.toNat + 3 < us.length)

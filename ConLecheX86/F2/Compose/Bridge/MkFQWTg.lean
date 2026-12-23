@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env
@@ -22,7 +24,7 @@ variable [XHost]
 theorem qrep_of_mkFVarDG {i0 : StoreTImg}
     {x : QX (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))} (hq : QRep x)
     {i ty h : Handle} {st' : Store} {img' : StoreImg2} {g' : GenImg} (hmk : x.st.mkFVar2 i ty = some (h, st'))
-    (hok : StoreImgOK2 st' img') (hgo : GenOK st' g') (hpo : PayloadOK2 st' img'.us) (hg : Grow2 x.img img')
+    (hok : StoreImgOK2 st' img') (hgo : GenOKx st' g') (hpo : PayloadOK2 st' img'.us) (hg : Grow2 x.img img')
     (hgb : g'.base = x.tv.gen.base) (hgl : g'.lg = x.tv.gen.lg) :
     QRep ({ x with st := st', img := img', tv := ({ x.tv with gen := g' } : StoreTImg) } :
       QX (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))) where

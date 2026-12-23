@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.Blk.RecsNodup
 import ConLecheX86.Prove.F11.Blk.NodupCross
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind
@@ -10,8 +12,6 @@ namespace ConLecheX86.F2.Prove.F11.Blk.NodupCross
 
 variable {σ : Type} [IndCtx σ]
 
-/-- **`blockConstantsF2`' answer is the three groups, concatenated**, with each group's own run (record
-`blockConstants_split`). -/
 theorem blockConstants_split {p : BlockShape} {t t' : σ} {cs : List CInfoH}
     (h : (blockConstantsF2 p : AM σ (List CInfoH)) t = .ok (cs, t')) :
     ∃ (isRec : Bool) (F R : List CInfoH) (t₁ t₂ t₃ : σ),
@@ -79,8 +79,6 @@ theorem checkBlockPass_post' {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockS
   have hq : q = _ := (pure_ok h).1
   exact ⟨fe₁, p₁, t₁, hinds, by rw [hq], by rw [hq]⟩
 
-/-- `checkBlockIndsF2`' answer view IS `consBlockInds`' answer, at the shape it returns (record
-`checkBlockInds_cons`). -/
 theorem checkBlockInds_cons {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape} {isRec : Bool}
     {t t' : σ} {fe₁ : EnvV} {p₁ : BlockShape}
     (h : checkBlockIndsF2 mode fe p isRec t = .ok ((fe₁, p₁), t')) :

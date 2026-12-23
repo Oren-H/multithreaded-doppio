@@ -13,7 +13,7 @@ relaxedAutoImplicit = false
 # The instruction semantics.
 [[require]]
 name = "Kraken"
-path = "kraken/5d7685b8-lean-4.37.0"
+path = "kraken/f354d1e3"
 
 # The specification: con-leche, whose plain checking function, parser and definition of a model the theorem names.
 [[require]]

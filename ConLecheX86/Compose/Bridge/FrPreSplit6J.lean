@@ -1,5 +1,7 @@
 import ConLecheX86.Compose.Bridge.FrPreSplitJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout
 open ConLecheX86.Check (CallArgs)

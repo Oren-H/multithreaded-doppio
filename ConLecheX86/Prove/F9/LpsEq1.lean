@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.PinListPass2Base
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 open ConLecheX86.Prove.F9.Pin

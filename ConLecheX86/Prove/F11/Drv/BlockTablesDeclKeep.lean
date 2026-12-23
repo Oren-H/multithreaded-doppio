@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.DgenDeclKeepA
 import ConLecheX86.Prove.F11.Iota.BlockReadsDecl113
 import ConLecheX86.M4b.Install
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Drv.BlockTablesKeep
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

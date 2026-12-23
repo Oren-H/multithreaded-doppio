@@ -70,6 +70,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.View
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.View

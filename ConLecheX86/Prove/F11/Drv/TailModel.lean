@@ -2,6 +2,8 @@ import ConLecheX86.M4b.BlockTail
 import ConLecheX86.M4b.Ovl
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 
 namespace ConLecheX86.Prove.F11.Drv.TailModel

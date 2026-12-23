@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.G4.Part144.CbcEntryModel
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.SlotLive259
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
 open_if_ns ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11

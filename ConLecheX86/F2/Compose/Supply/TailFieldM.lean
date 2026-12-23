@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Drv.PushersSpec
@@ -61,13 +61,7 @@ import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86Text.F9A2
 import ConLecheX86Text.G6b1
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -75,6 +69,7 @@ import ConLecheX86.Prove.Kept.FreshStep
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.RuleGet
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Store.GenFixProof
@@ -139,6 +134,7 @@ import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
+import Kraken.X64.Parser
 import ConLecheX86.Prove.F7.G7aEtaSpec
 import ConLecheX86.Prove.F7.PropPwLsubSpec
 import ConLecheX86Text.Lvl1
@@ -180,7 +176,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.ResetIds
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
@@ -384,7 +379,8 @@ import ConLecheX86.Prove.F9.PinsB.QuotPinHit
 import ConLecheX86.Prove.F9.PinsB.StdAxiom
 import ConLecheX86.Prove.F9.PinsB.TrustCompiler
 import ConLecheX86.Prove.F9.PinsB.OfReduceAx
-import ConLecheX86.Prove.F1.PfNatB1Run
+import ConLecheX86.Prove.F1.PfNat
+import ConLecheX86.Prove.F1.SwarBsr
 import ConLecheX86.Prove.F1.ObjKnot
 import ConLecheX86.Prove.F1.PgMetaProof
 import ConLecheX86.Prove.F1.PaIndBuild
@@ -503,6 +499,8 @@ import ConLecheX86.F2.Prove.F11.LeafForm
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -513,7 +511,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.TailFieldM
 
-theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (isRecKC : ∀ T : ConLecheX86.F2.Prove.F11.TierI,
       Contract (ConLecheX86.F2.Prove.F11.IArgs T ConLecheX86.Prove.F11.G2.ShA))

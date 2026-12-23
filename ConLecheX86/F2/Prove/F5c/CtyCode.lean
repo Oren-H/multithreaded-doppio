@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -55,6 +57,6 @@ const_ty_at__done:
 
 def code : Program := b0 ++ b1 ++ b2
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.const_ty_at := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.const_ty_at := by rfl
 
 end ConLecheX86.F2.Prove.F5c.CtyCode

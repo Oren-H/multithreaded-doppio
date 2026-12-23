@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.StreamKCheckCode
 import ConLecheX86.Prove.F11.StreamRO
 import ConLecheX86.Prove.F11.StreamRec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 

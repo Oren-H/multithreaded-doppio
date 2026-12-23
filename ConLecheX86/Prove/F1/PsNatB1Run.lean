@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PsNatB1
 import ConLecheX86.Prove.F1.PsNatRun
 import ConLecheX86.Prove.F1.Swar
 import ConLecheX86.Prove.F1.PsNatVal
 import ConLecheX86.Isa.Bits
 import ConLecheX86.Prove.F1.SwarBsr
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
@@ -298,7 +300,7 @@ every caller's frame and return address, the call either returns with the System
 unchanged, `rsi`, `rdi`, `r8`-`r11` kept, and `rdx = p + n`, `rax = v` where con-leche's `parseNumber` of the line
 reads the natural number `v < 10^19` from its first `n` bytes; or it jumps to a give-up exit with the caller's frame
 unchanged. -/
-theorem ps_nat_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ps_nat k) :
+theorem ps_nat_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ps_nat k) :
     psNatC.Meets 0 (Kraken.Labels.label! "ps_nat") :=
   psNat_meets_code (code_eq_text ▸ hk)
 

@@ -9,6 +9,8 @@ public meta import Kraken.X64.Parser
 public meta import Kraken.X64.PrintATT
 public meta import Lean.Elab.Command
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace AsmRead

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SubstMC
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.LeqFn
 import ConLecheX86.F2.Prove.Lvl.LeqTop
 import ConLecheX86.F2.Prove.Lvl.LeqRest1
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.Lvl.LeqImax1
 import ConLecheX86.F2.Prove.Lvl.LeqImax2
 import ConLecheX86.F2.Prove.Lvl.LeqImax3
 import ConLecheX86.F2.Prove.Lvl.LeqByc
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -45,7 +47,7 @@ theorem regions {k : Nat} (hk : XInfixAt code k) {V : Tables2} [HasLlq V] (cs : 
     · exact r_r1_cn hk cs n hrec x R ra t σ img vi
   byc n hrec x R ra t σ img vi := r_byc hk cs n hrec x R ra t σ img vi
 
-theorem lvl_leq_core_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_leq k) {V : Tables2} [HasLlq V]
+theorem lvl_leq_core_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) {V : Tables2} [HasLlq V]
     (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
     (hsubst : (lvlSubstMC V).Meets 0 (Kraken.Labels.label! "lvl_subst_m"))
     (hzero : (mkLZeroVC V).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))

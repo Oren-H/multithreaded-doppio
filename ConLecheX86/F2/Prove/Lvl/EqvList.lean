@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.Lvl.Equiv
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Link
@@ -517,9 +519,6 @@ private theorem rsp_sub40 (r : BitVec 64) : r + 40#64 - 40#64 = r := by bv_omega
 
 private theorem rsp_sub48 (r : BitVec 64) : r + 40#64 - 48#64 = r - 8#64 := by bv_omega
 
-/-- The same identity as `rsp_sub48` read right to left, with the literal spelled `BitVec.ofNat 64 48`
-as the call site writes it. Its own site (the `hsa8` rewrite in the loop body) cost 221 s as
-`rw [hrsp]; bv_omega` and was the single most expensive call left after the six above. -/
 private theorem rsp_ofNat48 (r : BitVec 64) : r - 8#64 = r + 40#64 - BitVec.ofNat 64 48 := by bv_omega
 
 set_option maxHeartbeats 100000000 in

@@ -3,6 +3,8 @@ import ConLecheX86.Compose.FrPost.FrameM
 import ConLecheX86.Compose.OuterF11M
 import ConLecheX86.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at' words64_zero at'_add)

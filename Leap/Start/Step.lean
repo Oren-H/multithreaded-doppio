@@ -1,7 +1,9 @@
 module
 
 public import Leap.Start.Os
-public import Kraken.X64.WP.Host
+public import ConLecheStatement.KrakenWP.Host
+
+open Kraken.X64
 
 /-!
 # A call of a routine of `os.s`, as one step of the process

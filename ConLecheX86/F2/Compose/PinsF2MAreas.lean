@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.PinsF2MHsx
 import ConLecheX86.F2.Compose.PinsF2MStackK
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -55,6 +57,20 @@ theorem off_ge {a : CallArgs} (h : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) :
     simp only [small]
     have : W_ARENA_SM = 10267656192 := rfl
     omega
+
+/-- A range `[o, o + n)` of the work region above its first page and below the map's end gives `RgKw` for its bytes. -/
+theorem range_rgKw [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
+    (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) (hB : BootOK a) (hS : SliceOk a.work a.wlen)
+    (o n : Nat) (ho : 4096 ≤ o) (hin : o + n ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).endB) :
+    ∀ x b, (x - (Wof a + BitVec.ofNat 64 o)).toNat < n →
+      ConLecheX86.F2.Compose.PinsM.Keep.RgKw code ro k0 k1 a x (.rw b) := by
+  intro x b hx
+  have hle := (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.endB_le
+  have h := area_in a.work (ConLecheX86.Prove.F9.ClCheck.padOf a.work) x a.wlen o n
+    (ConLecheX86.Prove.F9.ClCheck.padOf_lt a.work) hB hS ho
+    (by have : ConLecheX86.Prove.F9.ClCheck.Lof a = a.wlen - (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat := rfl
+        omega) hx
+  exact ⟨h.1, h.2.1, h.2.2⟩
 
 /-- A top area `(o, n)` of `mapOf a` gives `RgKw` for its bytes. -/
 theorem area_rgKw [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}

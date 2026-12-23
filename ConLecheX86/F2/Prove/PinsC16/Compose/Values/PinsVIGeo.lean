@@ -10,6 +10,8 @@ import ConLecheX86.Prove.PinsC16.Compose.Outer
 import ConLecheX86.Compose.OuterF11
 import ConLecheX86.Prove.PinsC16.MkWhole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store

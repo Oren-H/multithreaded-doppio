@@ -1,7 +1,8 @@
 #!/bin/bash
 # check.sh [--incremental] [--jobs=N] [--lean-kernel] [--out=<folder>] [--config=<file>]
 #
-# Checks the theorem of this repository, from its Lean source to two further checkers (VERIFY.md). What it holds the
+# Checks the theorem of this repository, from its Lean source to two further checkers (VERIFY.md), and with it the
+# additional theorem, if check.conf names one (its lines also-...): the same steps, one build, one export. What it holds the
 # tree against is written in check.conf: the statement, the files a reader reads, Lean's version, and the two projects
 # the statement is written with (con-leche and Kraken: an address and a commit, or a folder and its hash; without a
 # line for Kraken its files count as this repository's).
@@ -13,13 +14,15 @@
 #                  file sees, as Lake lists them, are exactly those of statement-reads (what a reader reads) and of
 #                  statement-data (the bytes of the binary: files whose compiled form hands on constants and nothing
 #                  that could change how another file is read). Lean also says which axioms the theorem rests on:
-#                  propext, Quot.sound, Classical.choice and no other;
-#   4. export      `leanexport`: the theorem and everything its proof rests on, as the terms a kernel checks, in
-#                  one file. The file holds the theorem, and its axioms are again those three and no other;
+#                  propext, Quot.sound, Classical.choice and no other. The additional theorem's statement is read in
+#                  a file of its own, which may see the files of also-reads too; the main statement is read without them;
+#   4. export      `leanexport`: the theorem (both theorems) and everything the proof rests on, as the terms a kernel
+#                  checks, in one file. The file holds the theorem, and its axioms are again those three and no other;
 #   5. con-leche   con-leche, built from the commit that check.conf names, checks every declaration of the export
 #                  (its default call);
 #   6. comparison  con-leche compares the two: the theorem of the export has the statement of step 3, over the same
-#                  definitions (`--compare`). So nothing that another file declares can change how it is read;
+#                  definitions (`--compare`; both theorems in one call, so both speak of one and the same constant
+#                  for the binary's bytes). So nothing that another file declares can change how it is read;
 #   7. leap        the copy of checker/bin/leap, the program the theorem is about, checks every declaration of
 #                  the export. The file on the disk is still that of step 1.
 # 7 runs beside 5 and 6. With --lean-kernel, a step 8: the Lean kernel once more, on the export
@@ -63,6 +66,8 @@ py=(python3 -I -X utf8)
 [ -f "$conf" ] || { echo "check: no $conf"; exit 2; }
 twice=$(awk 'NF {n[$1]++} END {for (k in n) if (n[k] > 1) {print k; exit}}' "$conf")
 [ -z "$twice" ] || { echo "check: $conf gives $twice more than once"; exit 2; }
+odd=$(awk 'NF && $1 !~ /^#/ {print $1}' "$conf" | grep -vxE 'target|module|theorem|statement|statement-imports|statement-reads|statement-data|also-(module|theorem|statement|imports|reads)|con-leche|kraken|lean|binary|sha256|leap-arguments' | head -1)
+[ -z "$odd" ] || { echo "check: $conf has a line for $odd, which this script does not know"; exit 2; }
 setting() { awk -v k="$1" '$1 == k {$1 = ""; sub(/^ +/, ""); print; exit}' "$conf"; }
 target=$(setting target); module=$(setting module)
 theorem=$(setting theorem); statement=$(setting statement)
@@ -70,6 +75,9 @@ binary=$(setting binary); want=$(setting sha256); lean=$(setting lean)
 read -r -a imports <<< "$(setting statement-imports)"
 read -r -a reads <<< "$(setting statement-reads)"
 read -r -a data <<< "$(setting statement-data)"
+also=$(setting also-theorem); also_module=$(setting also-module); also_statement=$(setting also-statement)
+read -r -a also_imports <<< "$(setting also-imports)"
+read -r -a also_reads <<< "$(setting also-reads)"
 read -r cl_where cl_hash <<< "$(setting con-leche)"
 read -r kr_where kr_hash <<< "$(setting kraken)"
 read -r -a leap_args <<< "$(setting leap-arguments)"
@@ -80,7 +88,17 @@ done
 [ "${#imports[@]}" -gt 0 ] || { echo "check: $conf lacks a line for statement-imports"; exit 2; }
 [ "${#reads[@]}" -gt 0 ] || { echo "check: $conf lacks a line for statement-reads"; exit 2; }
 case "$statement" in *"{sha256}"*) ;; *) echo "check: the statement of $conf does not hold {sha256}: it is about no file"; exit 2 ;; esac
-case "$statement" in *--*|*/-*) echo "check: the statement of $conf holds a comment"; exit 2 ;; esac
+case "$statement$also_statement" in *--*|*/-*) echo "check: the statement of $conf holds a comment"; exit 2 ;; esac
+# the additional theorem: all of its lines or none; and it is about the same file: its statement holds the word that stands
+# before the sha256 in the main statement (the constant for the binary's bytes)
+if awk '$1 ~ /^also-/ {f = 1} END {exit !f}' "$conf"; then
+  for k in also-theorem also-module also-statement also-imports; do
+    [ -n "$(setting "$k")" ] || { echo "check: $conf has a line for an additional theorem and lacks one for $k"; exit 2; }
+  done
+  [ "$also" != "$theorem" ] || { echo "check: $conf names $theorem twice"; exit 2; }
+  about=${statement%%"{sha256}"*}; about=$(awk '{print $NF}' <<< "${about%0x}")
+  case " $also_statement " in *" $about "*) ;; *) echo "check: the also-statement of $conf does not hold $about, which the main statement gives the sha256 of: it may be about another file"; exit 2 ;; esac
+fi
 [ -n "$out" ] || out=$top/check-out-$(date +%Y%m%d-%H%M%S)
 case "$top$out" in *:*|*$'\n'*) echo "check: a folder with a colon or a line end in its name is not taken: $top, $out"; exit 2 ;; esac
 mkdir "$out" || exit 2
@@ -111,9 +129,11 @@ if bad:
   case "$2" in
     *://*)
       [ "$(git -C "$4" rev-parse HEAD)" = "$3" ] || fail "2 build: $4 is not at the commit $3"
-      [ -z "$(git -C "$4" status --porcelain)" ] || fail "2 build: $4 has changed or added files"
+      [ -z "$(git -C "$4" status --porcelain --untracked-files=all --ignored | grep -vE '^!! "?(.*/)?\.lake/')" ] || fail "2 build: $4 has changed or added files"
       echo "check: 2 build: $1 is $2 at $3" ;;
     *)
+      odd=$(find "$4" -name .lake -prune -o \( ! -type f ! -type d -o ! -readable \) -print | head -1)
+      [ -z "$odd" ] || fail "2 build: $odd is no plain file that can be read: the sum would not hold it"
       [ "$(cd "$4" && find . -name .lake -prune -o \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)" = "$3" ] \
         || fail "2 build: the files of $4 together do not have the sha256 that $name gives for $1"
       echo "check: 2 build: $1 is the folder $2, whose files together have the sha256 $3" ;;
@@ -153,8 +173,11 @@ if [ -n "$compiled" ] && [ "$incremental" = "0" ]; then
 fi
 how="from nothing"; [ -z "$compiled" ] || how="from compiled files that were here"
 t0=$(date +%s)
-lake build "$target" "+$module" "${imports[@]/#/+}" > "$out/build.log" 2>&1 \
+lake build "$target" "+$module" "${imports[@]/#/+}" ${also:+"+$also_module" "${also_imports[@]/#/+}"} > "$out/build.log" 2>&1 \
   || { tail -20 "$out/build.log"; fail "2 build: lake build $target failed"; }
+if grep -i -m 1 'manifest out of date' "$out/build.log"; then fail "2 build: the lakefile and lake-manifest.json name different packages"; fi
+said_lean=$(lake env lean --version)
+case "$said_lean" in "Lean (version ${lean#*:v},"*) ;; *) fail "2 build: the Lean that runs is '$said_lean', $(basename "$conf") names $lean" ;; esac
 if grep -q 'declaration uses.*sorry' "$out/build.log"; then
   grep -m 10 'declaration uses.*sorry' "$out/build.log"; fail "2 build: a declaration uses sorry"
 fi
@@ -171,15 +194,18 @@ held con-leche "$cl_where" "$cl_hash" "$package"
 [ -z "$kr_where" ] || held Kraken "$kr_where" "$kr_hash" "$kr_folder"
 
 # 3. the statement: the files it is read with, as Lake names them
-sees "${imports[@]}" > "$out/sees-unsorted.txt" 2> "$out/sees.err" \
-  || { head -5 "$out/sees.err"; broke "3 statement: the imports of ${imports[*]} cannot be listed"; }
-grep . "$out/sees-unsorted.txt" | LC_ALL=C sort -u > "$out/sees.txt"
-mapfile -t seen < "$out/sees.txt"
+# files_of TAG IMPORT...: the files of this repository that a file with these imports sees go to $out/reads<TAG>.txt
+files_of() {
+local tag=$1 seen; shift
+sees "$@" > "$out/sees-unsorted$tag.txt" 2> "$out/sees.err" \
+  || { head -5 "$out/sees.err"; broke "3 statement: the imports of $* cannot be listed"; }
+grep . "$out/sees-unsorted$tag.txt" | LC_ALL=C sort -u > "$out/sees$tag.txt"
+mapfile -t seen < "$out/sees$tag.txt"
 seen=("${seen[@]/#/+}"); seen=("${seen[@]/%/:lean}")
-lake query "${seen[@]}" > "$out/sources.txt" 2> "$out/sources.err" \
+lake query "${seen[@]}" > "$out/sources$tag.txt" 2> "$out/sources.err" \
   || { head -5 "$out/sources.err"; fail "3 statement: Lake finds no source file for a module that the statement sees"; }
 # which of them are this repository's: all but those of the two projects that step 2 held
-paste -d '\n' "$out/sees.txt" "$out/sources.txt" | "${py[@]}" -c '
+paste -d '\n' "$out/sees$tag.txt" "$out/sources$tag.txt" | "${py[@]}" -c '
 import json, os, sys
 top, held = os.path.realpath("."), [os.path.realpath(d) + os.sep for d in sys.argv[1:]]
 roots = [""] + [p["dir"].rstrip("/") + "/" for p in json.load(open("lake-manifest.json"))["packages"] if p["type"] == "path"]
@@ -193,25 +219,44 @@ for m, f in zip(lines[0::2], lines[1::2]):
     if not any(real.startswith(h) for h in held):
         path = os.path.relpath(real, top) if real.startswith(top + os.sep) else real
         print(m, path, "at its place" if any(path == d + tail[1:] for d in roots) else "elsewhere", sep="\t")
-' "$package" ${kr_folder:+"$kr_folder"} > "$out/reads.tsv" 2> "$out/reads.err" \
+' "$package" ${kr_folder:+"$kr_folder"} > "$out/reads$tag.tsv" 2> "$out/reads.err" \
   || { head -3 "$out/reads.err"; broke "3 statement: the files that the statement sees cannot be told apart"; }
-cut -f1 "$out/reads.tsv" > "$out/reads.txt"
+cut -f1 "$out/reads$tag.tsv" > "$out/reads$tag.txt"
+}
+# placed TAG: each of these files lies where its name says
+placed() {
+  local m path place
+  while IFS=$'\t' read -r m path place; do
+    [ "$place" = "at its place" ] || fail "3 statement: the module $m is the file $path, which is not where its name says"
+  done < "$out/reads$1.tsv"
+}
+files_of "" "${imports[@]}"
 while read -r m; do
   listed "$m" "${reads[@]}" "${data[@]}" \
     || fail "3 statement: it is read with the module $m, which $name names neither in statement-reads nor in statement-data (all of them: $out/reads.txt)"
 done < "$out/reads.txt"
-while IFS=$'\t' read -r m path place; do
-  [ "$place" = "at its place" ] || fail "3 statement: the module $m is the file $path, which is not where its name says"
-done < "$out/reads.tsv"
+placed ""
 for m in "${reads[@]}" "${data[@]}"; do
   grep -qxF -- "$m" "$out/reads.txt" || fail "3 statement: $name names $m, which the statement does not see (all that it sees: $out/reads.txt)"
 done
+if [ -n "$also" ]; then
+  files_of Also "${also_imports[@]}"
+  while read -r m; do
+    listed "$m" "${reads[@]}" "${data[@]}" "${also_reads[@]}" \
+      || fail "3 statement: the additional statement is read with the module $m, which $name names neither in statement-reads, nor in statement-data, nor in also-reads (all of them: $out/readsAlso.txt)"
+  done < "$out/readsAlso.txt"
+  placed Also
+  for m in "${also_reads[@]}"; do
+    grep -qxF -- "$m" "$out/readsAlso.txt" || fail "3 statement: also-reads of $name names $m, which the additional statement does not see (all that it sees: $out/readsAlso.txt)"
+    ! listed "$m" "${reads[@]}" "${data[@]}" || fail "3 statement: $m stands in also-reads and in another list of $name"
+  done
+fi
 # the data: no file that a reader reads sees it, and its compiled form hands on constants and nothing else
 if [ "${#data[@]}" -gt 0 ]; then
-  sees "${reads[@]}" > "$out/readers-see.txt" 2> "$out/sees.err" || broke "3 statement: the imports of the files to read cannot be listed"
+  sees "${reads[@]}" "${also_reads[@]}" > "$out/readers-see.txt" 2> "$out/sees.err" || broke "3 statement: the imports of the files to read cannot be listed"
   for m in "${data[@]}"; do
     ! listed "$m" "${reads[@]}" || fail "3 statement: $m stands in statement-reads and in statement-data"
-    ! grep -qxF -- "$m" "$out/readers-see.txt" || fail "3 statement: a file of statement-reads sees $m, which is listed as data"
+    ! grep -qxF -- "$m" "$out/readers-see.txt" || fail "3 statement: a file of statement-reads${also:+ or also-reads} sees $m, which is listed as data"
   done
   cat > "$out/data.lean" << 'EOF'
 import Lean
@@ -244,38 +289,56 @@ EOF
   fi
 fi
 # (_root_: a theorem named A.b is otherwise read inside the namespace A, where a constant A.X takes the place of X)
-# the statement, read by Lean with these files alone; then the theorem and its axioms, as Lean says them
-says=${statement//\{sha256\}/$have}
-{ for i in "${imports[@]}"; do echo "import $i"; done; echo "universe u v w"; echo "theorem _root_.$theorem : $says := sorry"; echo "#check @$theorem"; } > "$out/LeapStatement.lean"
-lake env lean -R "$out" -o "$out/LeapStatement.olean" "$out/LeapStatement.lean" > "$out/statement.log" 2>&1 \
-  || { head -20 "$out/statement.log"; fail "3 statement: Lean cannot read the statement of $name with ${imports[*]} alone: $says"; }
-{ echo "import $module"; echo "universe u v w"; echo "#check @$theorem"; echo "#print axioms $theorem"; echo "example : $says :="; echo "  @$theorem"; } > "$out/theorem.lean"
-lake env lean -R "$out" "$out/theorem.lean" > "$out/theorem.log" 2>&1 \
-  || { head -40 "$out/theorem.log"; fail "3 statement: $theorem is not a theorem with the statement of $name: $says"; }
-echo "check: 3 statement: $theorem : $says"
-echo "check: 3 statement: as Lean reads it:"
-grep -v 'declaration uses' "$out/statement.log" | sed 's/^/    /'
+# in_words TAG THEOREM MODULE STATEMENT IMPORT...: the STATEMENT, read by Lean with these imports alone; then the theorem and its
+# axioms, as Lean says them (they go to `said`)
+in_words() {
+  local tag=$1 t=$2 mod=$3 says=${4//\{sha256\}/$have} i a; shift 4
+  { for i in "$@"; do echo "import $i"; done; echo "universe u v w"; echo "theorem _root_.$t : $says := sorry"; echo "#check @$t"; } > "$out/LeapStatement$tag.lean"
+  lake env lean -R "$out" -o "$out/LeapStatement$tag.olean" "$out/LeapStatement$tag.lean" > "$out/statement$tag.log" 2>&1 \
+    || { head -20 "$out/statement$tag.log"; fail "3 statement: Lean cannot read the statement of $name with $* alone: $says"; }
+  { echo "import $mod"; echo "universe u v w"; echo "#check @$t"; echo "#print axioms $t"; echo "example : $says :="; echo "  @$t"; } > "$out/theorem$tag.lean"
+  lake env lean -R "$out" "$out/theorem$tag.lean" > "$out/theorem$tag.log" 2>&1 \
+    || { head -40 "$out/theorem$tag.log"; fail "3 statement: $t is not a theorem with the statement of $name: $says"; }
+  echo "check: 3 statement: ${tag:+the additional theorem }$t : $says"
+  echo "check: 3 statement: as Lean reads it:"
+  grep -v 'declaration uses' "$out/statement$tag.log" | sed 's/^/    /'
+  said=$(tr '\n' ' ' < "$out/theorem$tag.log" | sed -n "s/.*depends on axioms: \[\([^]]*\)\].*/\1/p" | tr -d ' ' | tr ',' '\n' | LC_ALL=C sort | paste -sd ' ')
+}
+# rests TAG THEOREM: the axioms in `said` are Lean's three and no other
+rests() {
+  local a
+  for a in $said; do
+    case "$a" in propext|Quot.sound|Classical.choice) ;; *) fail "3 statement: $2 rests on the axiom $a" ;; esac
+  done
+  [ -n "$said" ] || grep -q 'does not depend on any axioms' "$out/theorem$1.log" || broke "3 statement: Lean's answer was not understood"
+}
+in_words "" "$theorem" "$module" "$statement" "${imports[@]}"
 echo "check: 3 statement: the files of this repository that it is read with, for you to read:"
 printf '%s\n' "${reads[@]}" | paste -sd ' ' | fold -s -w 110 | sed 's/^/    /'
 echo "check: 3 statement: beside them ${#data[@]} files of data, which hand on constants and nothing else, and files of con-leche${kr_where:+ and Kraken}"
-said=$(tr '\n' ' ' < "$out/theorem.log" | sed -n "s/.*depends on axioms: \[\([^]]*\)\].*/\1/p" | tr -d ' ' | tr ',' '\n' | LC_ALL=C sort | paste -sd ' ')
-for x in $said; do
-  case "$x" in propext|Quot.sound|Classical.choice) ;; *) fail "3 statement: $theorem rests on the axiom $x" ;; esac
-done
-[ -n "$said" ] || grep -q 'does not depend on any axioms' "$out/theorem.log" || broke "3 statement: Lean's answer was not understood"
+rests "" "$theorem"
 echo "check: 3 statement: axioms: ${said:-none}"
+if [ -n "$also" ]; then
+  main_said=$said
+  in_words Also "$also" "$also_module" "$also_statement" "${also_imports[@]}"
+  echo "check: 3 statement: the files that it is read with and the main statement is not, for you to read:"
+  printf '%s\n' "${also_reads[@]}" | paste -sd ' ' | fold -s -w 110 | sed 's/^/    /'
+  rests Also "$also"
+  echo "check: 3 statement: axioms: ${said:-none}"
+  said=$(printf '%s\n' $main_said $said | grep . | LC_ALL=C sort -u | paste -sd ' ')
+fi
 
 # 4. the export
 x=$out/headline.ndjson
+rest="it rests"; [ -z "$also" ] || rest="they rest"
 t0=$(date +%s)
 lean_path=$(lake env printenv LEAN_PATH) || broke "4 export: no LEAN_PATH"
 tools=$(lake env lean --print-prefix)/bin
-LEAN_PATH=$lean_path "$tools/leanexport" "$module" -- "$theorem" > "$x" 2> "$out/export.err" || { head -5 "$out/export.err"; broke "4 export: leanexport failed"; }
+LEAN_PATH=$lean_path "$tools/leanexport" "$module" ${also:+"$also_module"} -- "$theorem" ${also:+"$also"} > "$x" 2> "$out/export.err" || { head -5 "$out/export.err"; broke "4 export: leanexport failed"; }
 [ ! -s "$out/export.err" ] || { head -5 "$out/export.err"; broke "4 export: leanexport complained"; }
 LC_ALL=C grep -E '^\{"(in"|axiom|thm|def|opaque|quot|inductive)' "$x" | "${py[@]}" -c '
 import json, sys
-names, axioms, n, found = {0: ""}, [], 0, False
-want = sys.argv[1]
+names, axioms, n, want = {0: ""}, [], 0, set(sys.argv[1:])
 for line in sys.stdin:
     r = json.loads(line)
     if "in" in r:
@@ -288,17 +351,17 @@ for line in sys.stdin:
     if "axiom" in r:
         axioms.append(names[r["axiom"]["name"]])
     elif "thm" in r:
-        found = found or names[r["thm"]["name"]] == want
-print(n, "yes" if found else "no", " ".join(sorted(axioms)))
-' "$theorem" > "$out/export.count" || broke "4 export: the export could not be read"
+        want.discard(names[r["thm"]["name"]])
+print(n, "no" if want else "yes", " ".join(sorted(axioms)))
+' "$theorem" ${also:+"$also"} > "$out/export.count" || broke "4 export: the export could not be read"
 read -r declared found axioms < "$out/export.count"
-[ "$found" = "yes" ] || fail "4 export: the export does not hold the theorem $theorem"
+[ "$found" = "yes" ] || fail "4 export: the export does not hold the theorem $theorem${also:+, or not $also}"
 for a in $axioms; do
   case "$a" in propext|Quot.sound|Classical.choice) ;; *) fail "4 export: the export holds the axiom $a" ;; esac
 done
 [ "$axioms" = "$said" ] || fail "4 export: the axioms of the export ($axioms) are not those Lean printed ($said)"
-echo "check: 4 export: $theorem and everything it rests on: $declared declarations, $(wc -c < "$x") bytes, sha256 $(sha256sum < "$x" | cut -d' ' -f1), $(took "$t0"); axioms: ${axioms:-none}"
-LEAN_PATH=$out:$lean_path "$tools/leanexport" LeapStatement -- "$theorem" > "$out/statement.ndjson" 2> "$out/statement.err" \
+echo "check: 4 export: $theorem${also:+, $also} and everything $rest on: $declared declarations, $(wc -c < "$x") bytes, sha256 $(sha256sum < "$x" | cut -d' ' -f1), $(took "$t0"); axioms: ${axioms:-none}"
+LEAN_PATH=$out:$lean_path "$tools/leanexport" LeapStatement ${also:+LeapStatementAlso} -- "$theorem" ${also:+"$also"} > "$out/statement.ndjson" 2> "$out/statement.err" \
   || { head -5 "$out/statement.err"; broke "4 export: leanexport failed on the statement"; }
 [ ! -s "$out/statement.err" ] || { head -5 "$out/statement.err"; broke "4 export: leanexport complained of the statement"; }
 
@@ -326,8 +389,9 @@ case "$rc" in
 esac
 t0=$(date +%s)
 "$checker" --verified "${jobs[@]}" --compare -- "$out/statement.ndjson" "$x" > "$out/comparison.log" 2>&1; rc=$?
-if [ "$rc" = "0" ] && grep -qxF "con-leche: theorem $theorem justified by the solution" "$out/comparison.log"; then
-  echo "check: 6 comparison: the theorem of the export has the statement of step 3, over the same definitions, $(took "$t0")"
+justified() { grep -qxF "con-leche: theorem $1 justified by the solution" "$out/comparison.log"; }
+if [ "$rc" = "0" ] && justified "$theorem" && { [ -z "$also" ] || justified "$also"; }; then
+  echo "check: 6 comparison: the theorem of the export has the statement of step 3, over the same definitions${also:+ (both theorems)}, $(took "$t0")"
 else
   grep -v '^con-leche: stats' "$out/comparison.log" | tail -2 | cut -c1-400
   echo "check: 6 comparison: con-leche does not find that the theorem of the export has the statement of step 3 (exit $rc)"
@@ -363,4 +427,4 @@ fi
 echo "check: $(took "$start") in all; the logs and the export are in $out"
 [ "$refused" = "0" ] || { echo "FAILED"; exit 1; }
 [ "$unsure" = "0" ] || { echo "NOT CONFIRMED: Lean accepts the theorem, and a second checker gave no verdict"; exit 3; }
-echo "CHECKED: $theorem (built $how; axioms ${axioms:-none}; its export accepted by con-leche and by Leap)"
+echo "CHECKED: $theorem${also:+, and the additional theorem $also} (built $how; axioms ${axioms:-none}; its export accepted by con-leche and by Leap)"

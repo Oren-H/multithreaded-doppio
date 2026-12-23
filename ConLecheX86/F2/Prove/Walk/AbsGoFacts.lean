@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Walk.AbsGoCuts
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Store2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Walk.AbsGo

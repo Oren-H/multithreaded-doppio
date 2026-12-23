@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.PinsC.Iface
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.F9.Pin
 
 namespace ConLecheX86.Prove.F9.PinsC

@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Walk.WrapLemmas
 import AsmRead
 import ConLecheX86Text.InstRev3
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 

@@ -20,7 +20,7 @@
    "name": "Kraken",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "kraken/5d7685b8-lean-4.37.0",
+   "dir": "kraken/f354d1e3",
    "copy": false,
    "configFile": "lakefile.toml"
   }

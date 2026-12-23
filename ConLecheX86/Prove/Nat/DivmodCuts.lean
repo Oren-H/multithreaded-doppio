@@ -10,6 +10,8 @@ import ConLecheX86.Prove.Nat.F3bSpecs
 import ConLecheX86.Prove.Nat.DivmodMath
 import ConLecheX86.Prove.Nat.DivmodCode
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86 ConLecheX86.Limbs
@@ -33,10 +35,13 @@ def Facts [XHost] (x : DivArgs) : Prop :=
 abbrev _root_.ConLecheX86.Prove.Nat.DivArgs.A (x : DivArgs) : Nat := natOfWords x.a
 abbrev _root_.ConLecheX86.Prove.Nat.DivArgs.B (x : DivArgs) : Nat := natOfWords x.b
 
+/-- The words of `a` that path L's bit loop walks: `la - lb + 1`. -/
+def _root_.ConLecheX86.Prove.Nat.DivArgs.mw (x : DivArgs) : Nat := x.a.length - x.b.length + 1
+
 /-! ## The cut table -/
 
 inductive Cut
-  | entry | sLoop | wLoop | cLoop | zLoop
+  | entry | sLoop | wLoop | cLoop | qzLoop | tLoop
   | bit (Q R : List (BitVec 64))
   | dbl (Q R : List (BitVec 64)) (β : Bool)
   | cmp (Q R : List (BitVec 64))
@@ -66,7 +71,8 @@ def qbuf (x : DivArgs) (Q : List (BitVec 64)) : List (BitVec 64) := Q ++ x.q.dro
 def cuts (x : DivArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab
     | .entry => "nat_divmod" | .sLoop => "nat_divmod__s_loop" | .wLoop => "nat_divmod__w_loop"
-    | .cLoop => "nat_divmod__c_loop" | .zLoop => "nat_divmod__z_loop" | .bit _ _ => "nat_divmod__bit_loop"
+    | .cLoop => "nat_divmod__c_loop" | .qzLoop => "nat_divmod__qz_loop"
+    | .tLoop => "nat_divmod__t_loop" | .bit _ _ => "nat_divmod__bit_loop"
     | .dbl _ _ _ => "nat_divmod__dbl_loop" | .cmp _ _ => "nat_divmod__cmp_loop"
     | .sub _ _ => "nat_divmod__sub_loop" | .stripR _ _ => "nat_divmod__strip_r"
     | .stripQ _ _ => "nat_divmod__strip_q_loop"
@@ -81,9 +87,14 @@ def cuts (x : DivArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut w
         s.regs.r10.toBitVec = x.b.getD 0 0#64 ∧ s.regs.rcx.toBitVec.toNat ≤ x.a.length ∧
         s.regs.rdx.toBitVec.toNat = natOfWords (x.a.drop s.regs.rcx.toBitVec.toNat) % x.B
     | .cLoop => fun s => Frame t s ∧ Facts x ∧ LRegs x s ∧
-        s.regs.rdi.toBitVec = x.pa ∧ s.regs.r11.toBitVec.toNat ≤ x.a.length
-    | .zLoop => fun s => Frame t s ∧ Facts x ∧ LRegs x s ∧
-        s.regs.r11.toBitVec.toNat ≤ x.b.length + 1
+        s.regs.rdi.toBitVec = x.pa ∧ s.regs.rcx.toBitVec = BitVec.ofNat 64 x.mw ∧
+        s.regs.r11.toBitVec.toNat < x.mw
+    | .qzLoop => fun s => Frame t s ∧ Facts x ∧ LRegs x s ∧
+        s.regs.rdi.toBitVec = x.pa ∧ s.regs.rcx.toBitVec = BitVec.ofNat 64 x.mw ∧
+        x.mw ≤ s.regs.r11.toBitVec.toNat ∧ s.regs.r11.toBitVec.toNat < x.a.length
+    | .tLoop => fun s => Frame t s ∧ Facts x ∧ LRegs x s ∧
+        s.regs.rdi.toBitVec = x.pa + BitVec.ofNat 64 (8 * x.mw) ∧ s.regs.rcx.toBitVec = BitVec.ofNat 64 x.mw ∧
+        s.regs.r11.toBitVec.toNat + 1 < x.b.length
     | .bit Q R' => fun s => Frame t s ∧ Facts x ∧ LRegs x s ∧
         s.regs.rcx.toBitVec.toNat ≤ 64 * x.a.length ∧ Q.length = x.a.length ∧ R'.length = x.b.length + 1 ∧
         natOfWords Q = qv x.A x.B s.regs.rcx.toBitVec.toNat ∧ natOfWords R' = rv x.A x.B s.regs.rcx.toBitVec.toNat
@@ -137,11 +148,17 @@ def cuts (x : DivArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut w
         (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗
           (x.pq ↦₆₄* (x.a.take s.regs.r11.toBitVec.toNat ++ x.q.drop s.regs.r11.toBitVec.toNat)) ∗
           (x.pr ↦₆₄* x.r)) ∗ R))
-    | .zLoop => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+    | .qzLoop => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
-        (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.pq ↦₆₄* qbuf x x.a) ∗
-          (x.pr ↦₆₄* (List.replicate s.regs.r11.toBitVec.toNat 0#64 ++
-            x.r.drop s.regs.r11.toBitVec.toNat))) ∗ R))
+        (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗
+          (x.pq ↦₆₄* ((x.a.take x.mw ++ List.replicate (s.regs.r11.toBitVec.toNat - x.mw) 0#64) ++
+            x.q.drop s.regs.r11.toBitVec.toNat)) ∗
+          (x.pr ↦₆₄* x.r)) ∗ R))
+    | .tLoop => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
+        (((x.pa ↦₆₄ᵣ* x.a.take x.mw) ∗ ((x.pa + BitVec.ofNat 64 (8 * x.mw)) ↦₆₄ᵣ* x.a.drop x.mw) ∗
+          (x.pb ↦₆₄ᵣ* x.b) ∗ (x.pq ↦₆₄* qbuf x (x.a.take x.mw ++ List.replicate (x.a.length - x.mw) 0#64)) ∗
+          (x.pr ↦₆₄* ((x.a.drop x.mw).take s.regs.r11.toBitVec.toNat ++ x.r.drop s.regs.r11.toBitVec.toNat))) ∗ R))
     | .bit Q R' => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
         (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.pq ↦₆₄* qbuf x Q) ∗
@@ -172,8 +189,9 @@ def cuts (x : DivArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut w
     | .entry => fun _ => 2 ^ 200
     | .sLoop => fun s => 2 ^ 54 - s.regs.r10.toBitVec.toNat
     | .wLoop => fun s => 2 ^ 54 + s.regs.rcx.toBitVec.toNat
-    | .cLoop => fun s => 2 ^ 60 * (64 * x.a.length) + 2 ^ 57 + (2 ^ 54 - s.regs.r11.toBitVec.toNat)
-    | .zLoop => fun s => 2 ^ 60 * (64 * x.a.length) + 2 ^ 56 + (2 ^ 54 - s.regs.r11.toBitVec.toNat)
+    | .cLoop => fun s => 2 ^ 60 * (64 * x.a.length) + 2 ^ 58 + (2 ^ 54 - s.regs.r11.toBitVec.toNat)
+    | .qzLoop => fun s => 2 ^ 60 * (64 * x.a.length) + 2 ^ 57 + (2 ^ 54 - s.regs.r11.toBitVec.toNat)
+    | .tLoop => fun s => 2 ^ 60 * (64 * x.a.length) + 2 ^ 56 + (2 ^ 54 - s.regs.r11.toBitVec.toNat)
     | .bit _ _ => fun s => 2 ^ 60 * s.regs.rcx.toBitVec.toNat + 2 ^ 55
     | .dbl _ _ _ => fun s => 2 ^ 60 * s.regs.rcx.toBitVec.toNat + 2 ^ 55 + 3 * 2 ^ 54 +
         (2 ^ 54 - s.regs.r11.toBitVec.toNat)

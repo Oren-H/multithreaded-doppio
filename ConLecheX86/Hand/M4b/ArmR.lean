@@ -19,7 +19,7 @@ theorem IndHyp.ofSpecR {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV →
   ccv := fun henv hk hd h =>
     checkConstantValAt_linkR hC hK hM henv hk
       (fun h0 => (EnvOKV.env_eq_of_ovl_nil (hC.view hk) (hC.base hk) h0) ▸ hC.res hk) hd h
-  kept := fun hk h₁ h₂ hb hv => hC.phase hk h₁ h₂ hb hv
+  kept := fun hk h₁ h₂ hb hv hr => hC.phase hk h₁ h₂ hb hv hr
 
 theorem indArmH_okR {C : CoreI} {K : ColdI C} {KOK : Env → Env → EnvV → C.CS → Prop}
     (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK C KOK) :

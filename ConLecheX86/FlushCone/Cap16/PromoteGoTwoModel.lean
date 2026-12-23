@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PromoteGo
 import ConLecheX86.FlushCone.Cap16.PartSrcBelow
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Cap16 (denoteAgree)
 open ConLecheX86.Prove.Store (LitResOK)

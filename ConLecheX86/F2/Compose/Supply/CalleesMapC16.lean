@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.Env.EnvFind
 import ConLecheX86.Prove.Env.TableLemmas
@@ -15,13 +16,7 @@ import ConLecheX86.Prove.F9.DrvFold
 import ConLecheX86.Prove.F9.DeclStep
 import ConLecheX86.Prove.F9.LpsHas
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -29,6 +24,7 @@ import ConLecheX86.Prove.Kept.FreshStep
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.RuleGet
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof
@@ -77,6 +73,7 @@ import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
+import Kraken.X64.Parser
 import ConLecheX86.Prove.F7.G7aEtaSpec
 import ConLecheX86.Prove.F7.PropPwLsubSpec
 import ConLecheX86.Prove.F1.PsNatRun
@@ -117,7 +114,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.ResetIds
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
@@ -333,6 +329,8 @@ import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP (XHost)
 open ConLecheX86.Compose (HostOf)
@@ -348,12 +346,13 @@ namespace ConLecheX86.F2.Compose.Supply.CalleesMapC16
 abbrev WhnfAt [XHost] (P : MapAt) (n : Nat) : Prop :=
   (ConLecheX86.F2.Prove.F7.whnfC
       (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV P.M (viewsAt P.M P.Lw P.is n).WL)
-      (ConLecheX86.F2.Prove.F7.theKnot (P.M.lim2 n) (ConLecheX86.Model.m3BodiesU5F2 (P.M.lim2 n)))
+      (ConLecheX86.F2.Prove.F7.theKnot (P.M.lim2 n) (ConLecheX86.Model.knotBodiesF2 (P.M.lim2 n)))
       ConLecheX86.Prove.F7.fuelTop).Meets 0 (Kraken.Labels.label! "whnf")
 
 /-- **The callees at a map that other rows supply**, each in the form `Callees` asks. -/
 structure Rest [XHost] (P : MapAt) (n : Nat) : Prop where
   infer : (ConLecheX86.F2.Prove.F9.Arms.inferCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "infer")
+  inferW : (ConLecheX86.F2.Prove.F9.Arms.inferWCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "infer_body")
   defeq : (ConLecheX86.F2.Prove.F9.Arms.defeqCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq")
   mkLZero : (ConLecheX86.F2.Prove.F9.Arms.mkLZeroCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "st_mk_lzero")
   lvlEquiv : (ConLecheX86.F2.Prove.F9.Arms.lvlEquivCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "lvl_equiv")
@@ -405,6 +404,7 @@ theorem callees_at (P : MapAt) (n : Nat) (s : Supplied P n) (h : Rest P n) : Cal
     { allLP := s.allLP
       resolve := s.resolve
       infer := h.infer
+      inferW := h.inferW
       defeq := h.defeq
       hlb := s.hlb }
   pc :=
@@ -427,7 +427,7 @@ theorem callees_at (P : MapAt) (n : Nat) (s : Supplied P n) (h : Rest P n) : Cal
   ofRed := s.ofRed
   ind := h.ind
 
-theorem armsX_IM_rest {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem armsX_IM_rest {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (keepsDecl_AW_closed : ∀ V : ConLecheX86.F2.Compose.Views,
       KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
     (s : ∀ a : CallArgs, Supplied (mapAtOf a) a.b.size)

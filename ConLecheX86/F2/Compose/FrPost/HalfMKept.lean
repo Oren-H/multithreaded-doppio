@@ -9,6 +9,8 @@ import ConLecheX86.Prove.F0.LayoutFactsM
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Compose.FrPost.HalfM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')

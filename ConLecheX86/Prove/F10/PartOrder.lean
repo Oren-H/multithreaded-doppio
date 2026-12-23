@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F10.PrepC
 import ConLecheX86.Prove.F0.LayoutCells
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Model.Layout

@@ -643,7 +643,7 @@ whnf_core__proj_go:
     movl 8(%r15,%rbx,4), %esi
     movq 24(%r15,%rbx,4), %rdx
     movq 0(%rbp), %rcx
-    callq proj_lazy
+    callq wm_proj
     testq %rax, %rax
     jne whnf_core__cont_key
     movl 12(%r15,%rbx,4), %edi

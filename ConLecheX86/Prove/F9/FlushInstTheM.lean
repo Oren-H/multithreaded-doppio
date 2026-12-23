@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.FlushInstCapM
 import ConLecheX86.Prove.F9.ClCheckCapAcceptT
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws)

@@ -1,6 +1,8 @@
 import X86WP.Heap.Extra
 import X86WP.Heap.Region
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.Dread

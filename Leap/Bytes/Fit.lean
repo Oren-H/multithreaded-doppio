@@ -2,6 +2,8 @@ module
 
 public import Leap.Bytes.Walk
 
+open Kraken.X64
+
 /-!
 # An instruction of the text against the bytes of the section, in few steps
 
@@ -84,8 +86,8 @@ def RawSrc.operand (p : Prefixes) (w : Width) : RawSrc → Operand w
   | .imm v => .imm (.int64 (Int64.ofNat v))
 
 /-- **An instruction as the bytes spell it.** In `two`, `k` is 0 to 7 for the eight binary operations of `binop`, 8 for
-`mov`, 9 for `test`; in `one` 0 to 6 for `pop inc dec neg not mul div`; in the shifts 4 for `shl`, 5 for `shr`; in `rel` 0
-for `jmp`, 1 for `call`. -/
+`mov`, 9 for `test`; in `one` 0 to 6 for `pop inc dec neg not mul div`; in the shifts 4 for `shl`, 5 for `shr`, 7 for `sar`; in
+`rel` 0 for `jmp`, 1 for `call`. -/
 inductive Raw where
   | two (k : Nat) (d : RawRM) (s : RawSrc)
   | one (k : Nat) (d : RawRM)
@@ -93,6 +95,7 @@ inductive Raw where
   | setcc (cc : Nat) (d : RawRM)
   | cmov (cc r : Nat) (s : RawRM)
   | movzx (v : Width) (r : Nat) (s : RawRM)
+  | movsx (v : Width) (r : Nat) (s : RawRM)
   | lea (r base idx disp : Nat)
   | imul2 (r : Nat) (s : RawRM)
   | imul3 (r : Nat) (s : RawRM) (v : Nat)
@@ -115,7 +118,8 @@ def oneOp {w : Width} (k : Nat) : RegOrMem w → Operation w :=
   | 0 => .pop | 1 => .inc | 2 => .dec | 3 => .neg | 4 => .not | 5 => .mul | _ => .div
 
 /-- The operation of a shift. -/
-def shiftOp {w : Width} (k : Nat) : RegOrMem w → ShiftCountExpr → Operation w := if k = 4 then .shl else .shr
+def shiftOp {w : Width} (k : Nat) : RegOrMem w → ShiftCountExpr → Operation w :=
+  if k = 4 then .shl else if k = 5 then .shr else .sar
 
 /-- The operation of a relative jump or call. -/
 def relOp {w : Width} (k : Nat) : RelRegOrMem → Operation w := if k = 0 then .jmp else .call
@@ -128,6 +132,7 @@ def Raw.decoded (p : Prefixes) (w : Width) : Raw → Decoded
   | .setcc cc d => .instr (.regular .W64 w (.setcc (cond cc) (rmAt p w d.rm)))
   | .cmov cc r s => .instr (.regular .W64 w (.cmovcc (cond cc) (reg p w r) (rmAt p w s.rm)))
   | .movzx v r s => .instr (.regular .W64 w (.movzx (.reg (reg p w r)) (rmAt p v s.rm)))
+  | .movsx v r s => .instr (.regular .W64 w (.movsx (.reg (reg p w r)) (rmAt p v s.rm)))
   | .lea r b i d => .instr (.regular .W64 w (.lea (reg p w r) ⟨baseOf b, idxOf i, .int64 (Int64.ofNat d)⟩))
   | .imul2 r s => .instr (.regular .W64 w (.imul none (.reg (reg p w r)) (.regOrMem (rmAt p w s.rm))))
   | .imul3 r s v =>
@@ -396,6 +401,7 @@ def isOp {w : Width} (op : Operation w) (r : Raw) : Bool :=
   | .div d => isOne pf lo hi 6 d r
   | .shl d c => isShift pf lo hi 4 d c r
   | .shr d c => isShift pf lo hi 5 d c r
+  | .sar d c => isShift pf lo hi 7 d c r
   | .jmp t => isRel lo hi 0 t r
   | .call t => isRel lo hi 1 t r
   | .push s => match r with
@@ -410,6 +416,11 @@ def isOp {w : Width} (op : Operation w) (r : Raw) : Bool :=
     | _ => false
   | @Operation.movzx _ v d s => match r with
     | .movzx v' d' s' =>
+      bif Nat.beq (widthEnc v) (widthEnc v') then bif isRM pf lo hi d (.reg d') then isRM pf lo hi s s' else false
+      else false
+    | _ => false
+  | @Operation.movsx _ v d s => match r with
+    | .movsx v' d' s' =>
       bif Nat.beq (widthEnc v) (widthEnc v') then bif isRM pf lo hi d (.reg d') then isRM pf lo hi s s' else false
       else false
     | _ => false
@@ -463,7 +474,7 @@ theorem op_ok {w : Width} {op : Operation w} {r : Raw} (h : isOp pf lo hi op r =
   cases op
   case mov | test | add | or | adc | sbb | and | sub | xor | cmp => exact resolve_two pf lo hi h rfl
   case pop | inc | dec | neg | not | mul | div => exact resolve_one pf lo hi h rfl
-  case shl | shr => rw [shift_ok pf lo hi h]; rfl
+  case shl | shr | sar => rw [shift_ok pf lo hi h]; rfl
   case jmp t | call t =>
     cases t <;> try cases h
     cases r <;> try cases h
@@ -494,6 +505,13 @@ theorem op_ok {w : Width} {op : Operation w} {r : Raw} (h : isOp pf lo hi op r =
     obtain rfl := beq_eq h1
     simp only [resolve, ↓reduceIte, numOperation, reg_ok pf h2, rm_ok pf lo hi h3, cond_enc, Raw.decoded, Option.map_some]
   case movzx v d s =>
+    cases r <;> try cases h
+    simp only [isOp, Bool.cond_eq_ite, Bool.ite_false_right, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨h1, h2, h3⟩ := h
+    obtain rfl := widthEnc_inj h1
+    simp only [resolve, ↓reduceIte, numOperation, rm_ok pf lo hi h2, rm_ok pf lo hi h3, Raw.decoded, Option.map_some]
+    rfl
+  case movsx v d s =>
     cases r <;> try cases h
     simp only [isOp, Bool.cond_eq_ite, Bool.ite_false_right, Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
@@ -778,7 +796,8 @@ def rowN (p : Prefixes) (v : Width) (z op c M : Nat) (ret : Width → Raw → Na
         else bif Nat.beq op 0xC1 then modrmN p c M fun k m c M =>
           let k := Nat.mod k 8
           bif Nat.beq k 4 then ret v (.shiftImm 4 m (immN 1 .W8 M)) (Nat.add c 1)
-          else bif Nat.beq k 5 then ret v (.shiftImm 5 m (immN 1 .W8 M)) (Nat.add c 1) else 0
+          else bif Nat.beq k 5 then ret v (.shiftImm 5 m (immN 1 .W8 M)) (Nat.add c 1)
+          else bif Nat.beq k 7 then ret v (.shiftImm 7 m (immN 1 .W8 M)) (Nat.add c 1) else 0
         else bif Nat.beq op 0xE9 then ret .W64 (.rel 0 (relN 4 M)) (Nat.add c 4)
         else bif Nat.beq op 0xC7 then modrmN p c M fun k m c M =>
           bif Nat.beq (Nat.mod k 8) 0 then ret v (.two 8 m (.imm (immN z v M))) (Nat.add c z) else 0
@@ -796,10 +815,12 @@ def rowN (p : Prefixes) (v : Width) (z op c M : Nat) (ret : Width → Raw → Na
           else bif Nat.beq k 6 then ret .W64 (.push (.rm m)) c else 0
         else bif Nat.beq op 0xD3 then modrmN p c M fun k m c _ =>
           let k := Nat.mod k 8
-          bif Nat.beq k 4 then ret v (.shiftCl 4 m) c else bif Nat.beq k 5 then ret v (.shiftCl 5 m) c else 0
+          bif Nat.beq k 4 then ret v (.shiftCl 4 m) c else bif Nat.beq k 5 then ret v (.shiftCl 5 m) c
+          else bif Nat.beq k 7 then ret v (.shiftCl 7 m) c else 0
         else bif Nat.beq op 0xD1 then modrmN p c M fun k m c _ =>
           let k := Nat.mod k 8
-          bif Nat.beq k 4 then ret v (.shiftImm 4 m 1) c else bif Nat.beq k 5 then ret v (.shiftImm 5 m 1) c else 0
+          bif Nat.beq k 4 then ret v (.shiftImm 4 m 1) c else bif Nat.beq k 5 then ret v (.shiftImm 5 m 1) c
+          else bif Nat.beq k 7 then ret v (.shiftImm 7 m 1) c else 0
         else bif Nat.beq op 0xC6 then modrmN p c M fun k m c M =>
           bif Nat.beq (Nat.mod k 8) 0 then ret .W8 (.two 8 m (.imm (immN 1 .W8 M))) (Nat.add c 1) else 0
         else bif Nat.beq op 0xF6 then modrmN p c M fun k m c M =>
@@ -833,6 +854,7 @@ def rowN (p : Prefixes) (v : Width) (z op c M : Nat) (ret : Width → Raw → Na
       bif Nat.beq op 0x69 then modrmN p c M fun r m c M => ret v (.imul3 r m (immN z v M)) (Nat.add c z)
       else bif Nat.beq op 0x6B then modrmN p c M fun r m c M => ret v (.imul3 r m (immN 1 v M)) (Nat.add c 1)
       else bif Nat.beq op 0x6A then ret .W64 (.push (.imm (immN 1 .W64 M))) (Nat.add c 1)
+      else bif Nat.beq op 0x63 then bif p.w then modrmN p c M fun r m c _ => ret .W64 (.movsx .W32 r m) c else 0
       else 0
     else bif Nat.ble 0x58 op then ret .W64 (.one 0 (.reg (Nat.add (Nat.sub op 0x58) p.b))) c
     else bif Nat.ble 0x50 op then ret .W64 (.push (.rm (.reg (Nat.add (Nat.sub op 0x50) p.b)))) c
@@ -988,8 +1010,17 @@ theorem row_ok {p : Prefixes} (hp : p.Ok) {op c M k u : Nat} {ret : Width → Ra
         · cases h69 : Nat.beq op 0x69 <;> rw [h69] at h
           cases h6B : Nat.beq op 0x6B <;> rw [h6B] at h
           cases h6A : Nat.beq op 0x6A <;> rw [h6A] at h
+          cases h63 : Nat.beq op 0x63 <;> rw [h63] at h
           all_goals dsimp only [Bool.cond_false, Bool.cond_true] at h
           · exact hno h
+          · obtain rfl := beq_eq h63
+            cases hw : p.w <;> rw [hw] at h <;> dsimp only [Bool.cond_false, Bool.cond_true] at h
+            · exact hno h
+            · unfold row
+              dsimp only
+              rw [ite_eq_right c40, ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
+                ite_eq_right (by decide), ite_eq_left hw]
+              exact leaf_modrm hp h fun r m n c M hn h => leaf_end h rfl
           · obtain rfl := beq_eq h6A
             exact leaf_imm (g := fun x => .push (.imm x)) (by decide) (by omega) h fun x rest => rfl
           · obtain rfl := beq_eq h6B
@@ -1104,8 +1135,11 @@ theorem row_ok {p : Prefixes} (hp : p.Ok) {op c M k u : Nat} {ret : Width → Ra
             try dsimp only at h ⊢
             cases h4 : Nat.beq (Nat.mod r 8) 4 <;> rw [h4] at h
             cases h5 : Nat.beq (Nat.mod r 8) 5 <;> rw [h5] at h
+            cases h7 : Nat.beq (Nat.mod r 8) 7 <;> rw [h7] at h
             all_goals dsimp only [Bool.cond_false, Bool.cond_true] at h
             · exact hno h
+            · rw [show r % 8 = 7 from beq_eq h7]
+              exact leaf_end h rfl
             · rw [show r % 8 = 5 from beq_eq h5]
               exact leaf_end h rfl
             · rw [show r % 8 = 4 from beq_eq h4]
@@ -1115,8 +1149,11 @@ theorem row_ok {p : Prefixes} (hp : p.Ok) {op c M k u : Nat} {ret : Width → Ra
             try dsimp only at h ⊢
             cases h4 : Nat.beq (Nat.mod r 8) 4 <;> rw [h4] at h
             cases h5 : Nat.beq (Nat.mod r 8) 5 <;> rw [h5] at h
+            cases h7 : Nat.beq (Nat.mod r 8) 7 <;> rw [h7] at h
             all_goals dsimp only [Bool.cond_false, Bool.cond_true] at h
             · exact hno h
+            · rw [show r % 8 = 7 from beq_eq h7]
+              exact leaf_end h rfl
             · rw [show r % 8 = 5 from beq_eq h5]
               exact leaf_end h rfl
             · rw [show r % 8 = 4 from beq_eq h4]
@@ -1172,8 +1209,13 @@ theorem row_ok {p : Prefixes} (hp : p.Ok) {op c M k u : Nat} {ret : Width → Ra
             try dsimp only at h
             cases h4 : Nat.beq (Nat.mod r 8) 4 <;> rw [h4] at h
             cases h5 : Nat.beq (Nat.mod r 8) 5 <;> rw [h5] at h
+            cases h7 : Nat.beq (Nat.mod r 8) 7 <;> rw [h7] at h
             all_goals dsimp only [Bool.cond_false, Bool.cond_true] at h
             · exact hno h
+            · exact leaf_imm (g := fun x => .shiftImm 7 m x) (by decide) (by omega) h fun x rest => by
+                dsimp only
+                rw [show r % 8 = 7 from beq_eq h7]
+                rfl
             · exact leaf_imm (g := fun x => .shiftImm 5 m x) (by decide) (by omega) h fun x rest => by
                 dsimp only
                 rw [show r % 8 = 5 from beq_eq h5]
@@ -1452,7 +1494,7 @@ theorem fit_sound [Labels] {lo M n : Nat} {i : Instr} (h : fit lo M i = n) (hn :
           cases r <;> first | rfl | skip
           cases op
           case imul d _ _ => cases d <;> cases hop
-          case shl _ c | shr _ c => cases c <;> cases hop
+          case shl _ c | shr _ c | sar _ c => cases c <;> cases hop
           case jmp t | call t => cases t <;> cases hop
           case jcc =>
             simp only [isOp, Bool.cond_eq_ite, Bool.ite_false_right, Bool.and_eq_true, decide_eq_true_eq] at hop

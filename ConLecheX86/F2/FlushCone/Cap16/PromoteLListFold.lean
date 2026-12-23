@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 set_option linter.unusedVariables false

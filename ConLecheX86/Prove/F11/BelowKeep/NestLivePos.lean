@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.NestLiveC
 import ConLecheX86.Prove.F11.BelowKeep.PosWalk
 import ConLecheX86.Prove.F11.NestN.NctxForms
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false

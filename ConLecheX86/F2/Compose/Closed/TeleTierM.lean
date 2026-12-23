@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Prove.F9.EnsureSort
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -34,7 +36,7 @@ theorem ib_check_tele_tierOfM {ro : Program} (M : LMap) (V : Views)
     (stripPisBodyIC_text : ∀ [XHost] (T : TierI) (nd : Nat) {k_sp : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_strip_pis k_sp →
       (ConLecheX86.F2.Prove.F11.stripPisBodyIC T nd).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body"))
-    (ccvIC_tier_c3M_closed_ro : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    (ccvIC_tier_c3M_closed_ro : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : LMap) (V : Views) {nc : Nat}, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc →
       (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Prove.F7.fuelTop).Meets 0
@@ -44,9 +46,9 @@ theorem ib_check_tele_tierOfM {ro : Program} (M : LMap) (V : Views)
         (Kraken.Labels.label! "ensure_sort") →
       (ConLecheX86.F2.Prove.F11.ccvIC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nc).Meets 0
         (Kraken.Labels.label! "check_constant_val"))
-    (F : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro],
+    (F : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
       ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro] {k : Nat},
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_check_tele k →
       ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
         (ConLecheX86.F2.Prove.F11.G2.teleC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0

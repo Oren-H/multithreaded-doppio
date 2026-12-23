@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.LpCode2
 import ConLecheX86.F2.Prove.F9.Lp
 import ConLecheX86.F2.Store.Views2
@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.Prove.F9.LpOut
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -175,7 +177,7 @@ theorem lp_go_set_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Lp
   exact (cuts ans Q x R ra t).runs_label (fun | .entry => r_set hk ans Q ht1 hc3 x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
-theorem lp_go_set_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.all_lparams_defined k)
+theorem lp_go_set_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.all_lparams_defined k)
     (ans : Handle → Option Bool) (Q : LArgs → Prop)
     (ht1 : (t1Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__t1"))
     (hc3 : (c3Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__c3")) :

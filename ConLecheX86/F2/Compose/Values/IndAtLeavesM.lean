@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F9.LpsHas
@@ -38,6 +38,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.F2.Compose.Placed3.New
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 
@@ -49,10 +51,10 @@ open ConLecheX86.F2.Compose.Values.IndOutM (WM KnM)
 
 namespace ConLecheX86.F2.Compose.Values.IndAtLeavesM
 
-theorem rb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem rb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views)
-    (hCG : ∀ (_ : ConLecheX86.Text.F2.fn.ib_alloc <:+: ConLecheX86.Text.Version9.code)
-        (_ : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: ConLecheX86.Text.Version9.code)
+    (hCG : ∀ (_ : ConLecheX86.Text.F2.fn.ib_alloc <:+: ConLecheX86.Text.Version14.code)
+        (_ : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: ConLecheX86.Text.Version14.code)
         (σ : Type) [IndCtx σ] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_ctor_groups k →
         (ConLecheX86.F2.Prove.F11.Blk.ctorGroupsC σ).Meets 0 (Kraken.Labels.label! "ib_ctor_groups"))
     (hLK : ∀ (M : LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2)
@@ -63,12 +65,12 @@ theorem rb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
         (ConLecheX86.F2.Prove.F11.lvlEquivK T nd).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
     (hLT : ∀ (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
         {ke ks kl ksu kls klm kli klz kg kp kgf : Nat},
-        XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv ke → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify ks →
-        XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl → XInfixAt ConLecheX86.Text.Version9.fn.lvl_subst_m ksu →
-        XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lsucc kls → XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lmax klm →
-        XInfixAt ConLecheX86.Text.Version9.fn.st_mk_limax kli → XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero klz →
+        XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv ke → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify ks →
+        XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl → XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m ksu →
+        XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc kls → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax klm →
+        XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax kli → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero klz →
         XInfixAt ConLecheX86.Text.F2.fn.leqv_get kg → XInfixAt ConLecheX86.Text.F2.fn.leqv_put kp →
-        XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix kgf → ∀ m : Nat,
+        XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix kgf → ∀ m : Nat,
         (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) m).Meets 0
           (Kraken.Labels.label! "lvl_equiv"))
     (hPL : ∀ (M : LMap) (V : ConLecheX86.F2.Compose.Views) (nd : Nat), 24 ≤ nd →
@@ -120,7 +122,7 @@ theorem rb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
       (fun _ _ _ h1 h2 => ⟨h1, h2⟩) 3984 (Nat.zero_le _)
       (ConLecheX86.F2.Prove.F10.Mk0.st_mk_nanon_meets_full_f2 h_an h_gf))
 
-theorem inst_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem inst_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) {ℓ : Nat} (hM : M.Is ℓ) (V : ConLecheX86.F2.Compose.Views)
     (hEdge : (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ovl_push k →
         ConLecheX86.F2.Prove.Env.ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push")) →
@@ -163,7 +165,7 @@ theorem inst_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code r
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I_eq (ConLecheX86.F2.Compose.TierM.tierOfMR M V).cells_noRO
     hEdge hIR hCA hRF hCM
 
-theorem ind_atM' [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem ind_atM' [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat)
     (hIA : ∀ (M : LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat),
       (ConLecheX86.F2.Prove.F11.Blk.readBlockIC
@@ -185,8 +187,8 @@ theorem ind_atM' [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text
         (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M (ConLecheX86.F2.Compose.ValueM.outerAt (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).L2 M Lw)
           (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).LR).toIface (some 6)).Meets 0
       (Kraken.Labels.label! "ib_check_ind_decl"))
-    (hCG : ∀ (_ : ConLecheX86.Text.F2.fn.ib_alloc <:+: ConLecheX86.Text.Version9.code)
-        (_ : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: ConLecheX86.Text.Version9.code)
+    (hCG : ∀ (_ : ConLecheX86.Text.F2.fn.ib_alloc <:+: ConLecheX86.Text.Version14.code)
+        (_ : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: ConLecheX86.Text.Version14.code)
         (σ : Type) [IndCtx σ] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_ctor_groups k →
         (ConLecheX86.F2.Prove.F11.Blk.ctorGroupsC σ).Meets 0 (Kraken.Labels.label! "ib_ctor_groups"))
     (hLK : ∀ (M : LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2)
@@ -197,12 +199,12 @@ theorem ind_atM' [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text
         (ConLecheX86.F2.Prove.F11.lvlEquivK T nd).Meets 0 (Kraken.Labels.label! "lvl_equiv"))
     (hLT : ∀ (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
         {ke ks kl ksu kls klm kli klz kg kp kgf : Nat},
-        XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv ke → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify ks →
-        XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl → XInfixAt ConLecheX86.Text.Version9.fn.lvl_subst_m ksu →
-        XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lsucc kls → XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lmax klm →
-        XInfixAt ConLecheX86.Text.Version9.fn.st_mk_limax kli → XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero klz →
+        XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv ke → XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify ks →
+        XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl → XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst_m ksu →
+        XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lsucc kls → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lmax klm →
+        XInfixAt ConLecheX86.Text.Version14.fn.st_mk_limax kli → XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero klz →
         XInfixAt ConLecheX86.Text.F2.fn.leqv_get kg → XInfixAt ConLecheX86.Text.F2.fn.leqv_put kp →
-        XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix kgf → ∀ m : Nat,
+        XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix kgf → ∀ m : Nat,
         (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) m).Meets 0
           (Kraken.Labels.label! "lvl_equiv"))
     (hPL : ∀ (M : LMap) (V : ConLecheX86.F2.Compose.Views) (nd : Nat), 24 ≤ nd →
@@ -254,7 +256,7 @@ theorem ind_atM' [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text
           (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).LR).toIface (some 6)).Meets 0
       (Kraken.Labels.label! "ib_check_ind_decl") :=
   hIA M hM n
-    (rb_atM (ro := ConLecheX86.Text.Version9.rodata) M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n) hCG hLK hLT hPL) h_cb
-    (inst_atM (ro := ConLecheX86.Text.Version9.rodata) M hM (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n) hEdge hIR hCA hRF hCM) h_ip
+    (rb_atM (ro := ConLecheX86.Text.Version14.rodata) M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n) hCG hLK hLT hPL) h_cb
+    (inst_atM (ro := ConLecheX86.Text.Version14.rodata) M hM (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n) hEdge hIR hCA hRF hCM) h_ip
 
 end ConLecheX86.F2.Compose.Values.IndAtLeavesM

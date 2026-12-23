@@ -4,13 +4,13 @@ public import Leap.Bytes.Fast
 public import Leap.Bytes.Binary.Data
 public import Leap.Bytes.Binary.Symbols
 public import Leap.Bytes.Binary.Texts
-import all ConLecheX86Text.Version9
+import all ConLecheX86Text.Version14
 
 /-!
 # A text over the bytes of its section: Code07
 
-The parts from 98 on, before 115, of the 458 parts of `Leap.Bytes.Binary.checkerCode`, laid over the section `text`.
-Lean's kernel checks each theorem by evaluation.
+The parts from 113 on, before 129, of the 483 parts of `Leap.Bytes.Binary.checkerCode`, laid over the section
+`text`. Lean's kernel checks each theorem by evaluation.
 
 Written by `checker/maker/bytes_parts.lean`; not to be edited.
 -/
@@ -19,55 +19,52 @@ public section
 
 namespace Leap.Bytes.Binary
 
-theorem code98 : Laid false labels text 32638 ConLecheX86.Text.Version9.fn.ib_class_seeds 32904 :=
+theorem code113 : Laid false labels text 36666 ConLecheX86.Text.Version14.fn.ib_flags_at 36881 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code99 : Laid false labels text 32904 ConLecheX86.Text.Version9.fn.ib_class_stream_recs 32955 :=
+theorem code114 : Laid false labels text 36881 ConLecheX86.Text.Version14.fn.ib_former_shape 36934 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code100 : Laid false labels text 32955 ConLecheX86.Text.Version9.fn.ib_classes_ctors 33530 :=
+theorem code115 : Laid false labels text 36934 ConLecheX86.Text.Version14.fn.ib_fvar_range 37340 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code101 : Laid false labels text 33530 ConLecheX86.Text.Version9.fn.ib_classes_nfs 33677 :=
+theorem code116 : Laid false labels text 37340 ConLecheX86.Text.Version14.fn.ib_gen_rec_check 38065 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code102 : Laid false labels text 33677 ConLecheX86.Text.Version9.fn.ib_close_tele 33839 :=
+theorem code117 : Laid false labels text 38065 ConLecheX86.Text.Version14.fn.ib_inst_pis_with 38141 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code103 : Laid false labels text 33839 ConLecheX86.Text.Version9.fn.ib_cons_ctors 34036 :=
+theorem code118 : Laid false labels text 38141 ConLecheX86.Text.Version14.fn.ib_install 38690 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code104 : Laid false labels text 34036 ConLecheX86.Text.Version9.fn.ib_cons_recs_bare 34220 :=
+theorem code119 : Laid false labels text 38690 ConLecheX86.Text.Version14.fn.ib_install_prefix 38784 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code105 : Laid false labels text 34220 ConLecheX86.Text.Version9.fn.ib_crec_make.seg0 35052 :=
+theorem code120 : Laid false labels text 38784 ConLecheX86.Text.Version14.fn.ib_iota_parts_at 39458 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code106 : Laid false labels text 35052 ConLecheX86.Text.Version9.fn.ib_crec_make.seg1 35053 :=
+theorem code121 : Laid false labels text 39458 ConLecheX86.Text.Version14.fn.ib_iota_parts_of 39842 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code107 : Laid false labels text 35053 ConLecheX86.Text.Version9.fn.ib_ctor_groups 35414 :=
+theorem code122 : Laid false labels text 39842 ConLecheX86.Text.Version14.fn.ib_iota_parts_rel 40240 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code108 : Laid false labels text 35414 ConLecheX86.Text.Version9.fn.ib_drop_vars 35470 :=
+theorem code123 : Laid false labels text 40240 ConLecheX86.Text.Version14.fn.ib_iota_rec_of 40578 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code109 : Laid false labels text 35470 ConLecheX86.Text.Version9.fn.ib_family_key_checks 35749 :=
+theorem code124 : Laid false labels text 40578 ConLecheX86.Text.Version14.fn.ib_is_rec 40828 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code110 : Laid false labels text 35749 ConLecheX86.Text.Version9.fn.ib_family_telescope 35839 :=
+theorem code125 : Laid false labels text 40828 ConLecheX86.Text.Version14.fn.ib_large_elim_allowed 40892 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code111 : Laid false labels text 35839 ConLecheX86.Text.Version9.fn.ib_field_sorts 36036 :=
+theorem code126 : Laid false labels text 40892 ConLecheX86.Text.Version14.fn.ib_lvl_eq 41186 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code112 : Laid false labels text 36036 ConLecheX86.Text.Version9.fn.ib_flags_at 36251 :=
+theorem code127 : Laid false labels text 41186 ConLecheX86.Text.Version14.fn.ib_member_counts 41393 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code113 : Laid false labels text 36251 ConLecheX86.Text.Version9.fn.ib_former_shape 36304 :=
-  .of_fast binary_wf (by decide +kernel)
-
-theorem code114 : Laid false labels text 36304 ConLecheX86.Text.Version9.fn.ib_fvar_range 36710 :=
+theorem code128 : Laid false labels text 41393 ConLecheX86.Text.Version14.fn.ib_member_flags_check 41574 :=
   .of_fast binary_wf (by decide +kernel)
 
 end Leap.Bytes.Binary

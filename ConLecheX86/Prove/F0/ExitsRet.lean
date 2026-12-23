@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F0.Exits
 import ConLecheX86.Check.Statement2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check
 open X86WP (XHost)

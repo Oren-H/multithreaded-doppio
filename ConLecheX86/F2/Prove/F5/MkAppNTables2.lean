@@ -8,6 +8,8 @@ import ConLecheX86.Prove.View.RBitsIntern
 import ConLecheX86.M2.ResOK
 import ConLecheX86.F2.Model2.RepairResOK
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

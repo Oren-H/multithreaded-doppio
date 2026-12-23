@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.ObjKindAll
 import ConLecheX86.Prove.F1.ObjFrame
 import ConLecheX86.Prove.F1.ObjListLemmas
@@ -17,6 +17,8 @@ import X86WP.Heap.Window
 import X86WP.Heap.Narrow
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
@@ -145,7 +147,7 @@ pi_obj__close:
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
 /-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pi_obj := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pi_obj := by rfl
 
 /-! ## con-leche's object reader, one member at a time -/
 

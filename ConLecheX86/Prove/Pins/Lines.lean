@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Pins.View
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Link
 
 namespace ConLecheX86.Prove.Pins

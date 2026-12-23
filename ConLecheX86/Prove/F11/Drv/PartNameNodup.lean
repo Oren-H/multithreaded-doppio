@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Drv.CheckBlockModel
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Drv.PartNameNodup
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

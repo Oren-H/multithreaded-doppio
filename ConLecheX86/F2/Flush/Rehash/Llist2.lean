@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Flush.Rehash.NotLevel2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16
@@ -164,7 +166,7 @@ theorem r_llist2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   xrun hk
   xcut (Cut2.var img g h v.units h (h + v.units) v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, hv, rfl, hlt,
+      hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
       { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by omega, hiq := by omega,
         small := by omega }⟩
     · rw [hrdi]
@@ -211,7 +213,7 @@ theorem r_tstr2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   xrun hk
   xcut (Cut2.var img g h v.units h (h + v.units) v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, hv, rfl, hlt,
+      hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
       { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by omega, hiq := by omega,
         small := by omega }⟩
     · rw [hrdi]

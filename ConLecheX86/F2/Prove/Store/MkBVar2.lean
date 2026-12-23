@@ -11,6 +11,8 @@ import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -310,7 +312,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         StoreImgOK2.addNode_other hok trivial (hbv.index_none hwf hs)
           (by simp only [Node.fits]; exact decide_eq_true hi') hroom' harena
           (by show x.img.top + x.img.top % 2 + 6 = placeU x.st.top (.e (.bvar x.i)) + 6; rw [hP])
-          rfl rfl rfl rfl rfl rfl rfl
+          rfl rfl rfl rfl rfl rfl rfl hlenU (fun j hj => hold j (by rw [hok.top]; exact hj)) (fun hp => by
+            rw [hP] at hp
+            rw [← hok.top] at hp ⊢
+            show (missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD x.img.top 0 = 0
+            rw [missUs_pad hp (by omega)])
       have hbv' : BvarOK (ConLecheX86.Link.addNode2 x.st (.e (.bvar x.i)))
           (x.bv.put x.i (x.img.top + x.img.top % 2)) := by
         rw [← hP]; exact hbv.put2 hwf hi' hs (by rw [hP]; omega)

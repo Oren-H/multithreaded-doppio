@@ -30,6 +30,8 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open X86WP (RdOK XHost)
 

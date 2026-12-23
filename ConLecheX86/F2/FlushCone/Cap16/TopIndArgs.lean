@@ -3,6 +3,8 @@ import ConLecheX86.FlushCone.Cap16.TopCrecList
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.FlushCone.Cap16.TopIndArgs
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

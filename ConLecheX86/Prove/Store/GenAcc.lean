@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.Store.GenView
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP
 
 namespace ConLecheX86.Prove.Store

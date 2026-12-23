@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Heap.Words
 import ConLecheX86.Prove.Walk.Memo
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp ConLecheX86.Prove.Walk ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F11.TargetAbs

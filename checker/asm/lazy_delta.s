@@ -17,15 +17,15 @@ lazy_delta:
 lazy_delta__iter:
     subq $1, 64(%r14)
     jb cl_exhausted
-    movzbl 0(%r15,%rbx,4), %eax
-    cmpl $5, %eax
+    movl (%r15,%rbx,4), %r10d
+    cmpb $5, %r10b
     jne lazy_delta__pa
     movl 4(%r15,%rbx,4), %eax
     cmpl 8476(%r14), %eax
     je lazy_delta__off
 lazy_delta__pb:
-    movzbl 0(%r15,%rbp,4), %eax
-    cmpl $5, %eax
+    movl (%r15,%rbp,4), %r11d
+    cmpb $5, %r11b
     jne lazy_delta__pb2
     movl 4(%r15,%rbp,4), %eax
     cmpl 8476(%r14), %eax
@@ -37,14 +37,32 @@ lazy_delta__off:
     callq defeq_offset
     cmpl $2, %eax
     jne lazy_delta__out
+    movl (%r15,%rbx,4), %r10d
+    movl (%r15,%rbp,4), %r11d
 lazy_delta__none:
     cmpb $0, 1240(%r14)
     jne lazy_delta__fold_a
-    movl 0(%r15,%rbx,4), %eax
-    orl 0(%r15,%rbp,4), %eax
-    testl $256, %eax
+    orl %r11d, %r10d
+    testl $256, %r10d
     jne lazy_delta__step
 lazy_delta__fold_a:
+    cmpb $5, (%r15,%rbx,4)
+    jne lazy_delta__fold_b
+    movl 4(%r15,%rbx,4), %eax
+    cmpb $5, (%r15,%rax,4)
+    jne lazy_delta__ra_one
+    movl 4(%r15,%rax,4), %ecx
+    cmpb $4, (%r15,%rcx,4)
+    jne lazy_delta__fold_b
+    movl 12(%r15,%rcx,4), %edx
+    cmpq $0, 8(%r15,%rdx,4)
+    jne lazy_delta__fold_b
+    movl 8(%r15,%rcx,4), %edx
+    movzbl 20(%r15,%rdx,4), %edx
+    andl $31, %edx
+    subl $8, %edx
+    jbe lazy_delta__fold_b
+lazy_delta__ra_call:
     movq %rbx, %rdi
     movq %r12, %rsi
     callq reduce_nat
@@ -56,6 +74,23 @@ lazy_delta__fold_a:
     callq defeq
     jmp lazy_delta__out
 lazy_delta__fold_b:
+    cmpb $5, (%r15,%rbp,4)
+    jne lazy_delta__step
+    movl 4(%r15,%rbp,4), %eax
+    cmpb $5, (%r15,%rax,4)
+    jne lazy_delta__rb_one
+    movl 4(%r15,%rax,4), %ecx
+    cmpb $4, (%r15,%rcx,4)
+    jne lazy_delta__step
+    movl 12(%r15,%rcx,4), %edx
+    cmpq $0, 8(%r15,%rdx,4)
+    jne lazy_delta__step
+    movl 8(%r15,%rcx,4), %edx
+    movzbl 20(%r15,%rdx,4), %edx
+    andl $31, %edx
+    subl $8, %edx
+    jbe lazy_delta__step
+lazy_delta__rb_call:
     movq %rbp, %rdi
     movq %r12, %rsi
     callq reduce_nat
@@ -82,33 +117,18 @@ lazy_delta__s_ha_done:
     cmpb $4, 0(%r15,%rax,4)
     jne lazy_delta__s_hb_start
     movl 8(%r15,%rax,4), %edi
-    movl 16(%r15,%rdi,4), %eax
-    testl %eax, %eax
+    movl 16(%r15,%rdi,4), %ecx
+    testl %ecx, %ecx
     je lazy_delta__ef_a0
     movq 1248(%r14), %rdx
-    leaq (%rdx,%rax,8), %rax
-lazy_delta__ef_a_k:
-    cmpb $2, 0(%rax)
+    movzwl (%rdx,%rcx,8), %esi
+    cmpb $2, %sil
     jne lazy_delta__s_hb_start
-    movq 0(%rax), %rcx
-    shrq $8, %rcx
-    movzbl %cl, %ecx
-    cmpl $1, %ecx
-    jne lazy_delta__s_ha_reg
-    movq $2, 24(%rsp)
-    jmp lazy_delta__s_ha_unf
-lazy_delta__s_ha_reg:
-    movq $0, 24(%rsp)
-    cmpl $2, %ecx
-    jne lazy_delta__s_ha_unf
-    movq $1, 24(%rsp)
-    movq 24(%rax), %rcx
+    movl %esi, 24(%rsp)
     movq %rcx, 32(%rsp)
-lazy_delta__s_ha_unf:
-    movl 12(%rax), %ecx
+    movl 12(%rdx,%rcx,8), %ecx
     movl (%rdx,%rcx,8), %ecx
-    movq 0(%rsp), %rsi
-    movl 12(%r15,%rsi,4), %esi
+    movl 12(%r15,%rax,4), %esi
     cmpq 8(%r15,%rsi,4), %rcx
     jne lazy_delta__s_hb_start
 lazy_delta__s_hby_start:
@@ -127,48 +147,35 @@ lazy_delta__s_hby_done:
     cmpb $4, 0(%r15,%rax,4)
     jne lazy_delta__s_a_unf
     movl 8(%r15,%rax,4), %edi
-    movl 16(%r15,%rdi,4), %eax
-    testl %eax, %eax
+    movl 16(%r15,%rdi,4), %ecx
+    testl %ecx, %ecx
     je lazy_delta__ef_b0
     movq 1248(%r14), %rdx
-    leaq (%rdx,%rax,8), %rax
-lazy_delta__ef_b_k:
-    cmpb $2, 0(%rax)
+    movzwl (%rdx,%rcx,8), %esi
+    cmpb $2, %sil
     jne lazy_delta__s_a_unf
-    movq 0(%rax), %rcx
-    shrq $8, %rcx
-    movzbl %cl, %ecx
-    cmpl $1, %ecx
-    jne lazy_delta__s_hby_reg
-    movq $2, 48(%rsp)
-    jmp lazy_delta__s_hby_unf
-lazy_delta__s_hby_reg:
-    movq $0, 48(%rsp)
-    cmpl $2, %ecx
-    jne lazy_delta__s_hby_unf
-    movq $1, 48(%rsp)
-    movq 24(%rax), %rcx
+    movl %esi, 48(%rsp)
     movq %rcx, 56(%rsp)
-lazy_delta__s_hby_unf:
-    movl 12(%rax), %ecx
+    movl 12(%rdx,%rcx,8), %ecx
     movl (%rdx,%rcx,8), %ecx
-    movq 8(%rsp), %rsi
-    movl 12(%r15,%rsi,4), %esi
+    movl 12(%r15,%rax,4), %esi
     cmpq 8(%r15,%rsi,4), %rcx
     jne lazy_delta__s_a_unf
 lazy_delta__s_both:
-    movq 48(%rsp), %rax
-    movq 24(%rsp), %rcx
-    cmpq %rcx, %rax
-    jb lazy_delta__s_unfold_a
-    ja lazy_delta__s_unfold_b
-    cmpq $1, %rax
+    movl 48(%rsp), %eax
+    movl 24(%rsp), %ecx
+    cmpl %ecx, %eax
+    jne lazy_delta__s_hdiff
+    cmpb $2, 49(%rsp)
     jne lazy_delta__s_same
+    movq 1248(%r14), %rdx
     movq 56(%rsp), %rax
+    movq 24(%rdx,%rax,8), %rax
     movq 32(%rsp), %rcx
+    movq 24(%rdx,%rcx,8), %rcx
     cmpq %rcx, %rax
-    jb lazy_delta__s_unfold_a
-    ja lazy_delta__s_unfold_b
+    jb lazy_delta__s_ra
+    ja lazy_delta__s_rb
     cmpb $5, 0(%r15,%rbx,4)
     jne lazy_delta__s_same
     cmpb $5, 0(%r15,%rbp,4)
@@ -185,14 +192,32 @@ lazy_delta__s_both:
     testl %eax, %eax
     jne lazy_delta__s_eq
 lazy_delta__s_same:
+    movl 0(%rsp), %eax
+    cmpl 8(%rsp), %eax
+    jne lazy_delta__s_same_u
+    movq 32(%rsp), %rax
+    movq 1248(%r14), %rcx
+    movl 20(%rcx,%rax,8), %ecx
+    cmpb $6, 0(%r15,%rcx,4)
+    jne lazy_delta__s_same_u
+    movq %rbx, %rdi
+    movq %rbp, %rsi
+    movq %r12, %rdx
+    callq proj_field
+    cmpl $1, %eax
+    je lazy_delta__s_eq
+    jb lazy_delta__false
+lazy_delta__s_same_u:
     movq %rbx, %rdi
     movq %r12, %rdx
+    movq $-1, %r10
     callq unfold_whnf_c
     testq %rax, %rax
     je lazy_delta__stop
     movq %rax, 64(%rsp)
     movq %rbp, %rdi
     movq %r12, %rdx
+    movq $-1, %r10
     callq unfold_whnf_c
     testq %rax, %rax
     je lazy_delta__stop
@@ -201,6 +226,31 @@ lazy_delta__s_same:
     movq $0, 0(%rsp)
     movq $0, 8(%rsp)
     jmp lazy_delta__s_quick
+lazy_delta__s_ra:
+    movl $1, %r10d
+    cmpb $2, 49(%rsp)
+    jne lazy_delta__s_ta
+    shlq $32, %r10
+    movq 1248(%r14), %rdx
+    movq 56(%rsp), %rax
+    addq 24(%rdx,%rax,8), %r10
+    jb lazy_delta__s_xa
+    jmp lazy_delta__s_ta
+lazy_delta__s_na:
+    xorl %r10d, %r10d
+lazy_delta__s_ta:
+    cmpb $5, (%r15,%rbp,4)
+    jne lazy_delta__s_xa
+    movq 8(%rsp), %rax
+    cmpb $4, (%r15,%rax,4)
+    jne lazy_delta__s_unfold_a
+    cmpl 8476(%r14), %eax
+    je lazy_delta__s_xa
+    movl 8(%r15,%rax,4), %eax
+    testb $24, 20(%r15,%rax,4)
+    je lazy_delta__s_unfold_a
+lazy_delta__s_xa:
+    movq $-1, %r10
 lazy_delta__s_unfold_a:
     movq %rbx, %rdi
     movq %r12, %rdx
@@ -210,6 +260,31 @@ lazy_delta__s_unfold_a:
     movq %rax, %rbx
     movq $0, 0(%rsp)
     jmp lazy_delta__s_quick
+lazy_delta__s_rb:
+    movl $1, %r10d
+    cmpb $2, 25(%rsp)
+    jne lazy_delta__s_tb
+    shlq $32, %r10
+    movq 1248(%r14), %rdx
+    movq 32(%rsp), %rax
+    addq 24(%rdx,%rax,8), %r10
+    jb lazy_delta__s_xb
+    jmp lazy_delta__s_tb
+lazy_delta__s_nb:
+    xorl %r10d, %r10d
+lazy_delta__s_tb:
+    cmpb $5, (%r15,%rbx,4)
+    jne lazy_delta__s_xb
+    movq 0(%rsp), %rax
+    cmpb $4, (%r15,%rax,4)
+    jne lazy_delta__s_unfold_b
+    cmpl 8476(%r14), %eax
+    je lazy_delta__s_xb
+    movl 8(%r15,%rax,4), %eax
+    testb $24, 20(%r15,%rax,4)
+    je lazy_delta__s_unfold_b
+lazy_delta__s_xb:
+    movq $-1, %r10
 lazy_delta__s_unfold_b:
     movq %rbp, %rdi
     movq %r12, %rdx
@@ -254,33 +329,18 @@ lazy_delta__s_hb_done:
     cmpb $4, 0(%r15,%rax,4)
     jne lazy_delta__stop
     movl 8(%r15,%rax,4), %edi
-    movl 16(%r15,%rdi,4), %eax
-    testl %eax, %eax
+    movl 16(%r15,%rdi,4), %ecx
+    testl %ecx, %ecx
     je lazy_delta__ef_c0
     movq 1248(%r14), %rdx
-    leaq (%rdx,%rax,8), %rax
-lazy_delta__ef_c_k:
-    cmpb $2, 0(%rax)
+    movzwl (%rdx,%rcx,8), %esi
+    cmpb $2, %sil
     jne lazy_delta__stop
-    movq 0(%rax), %rcx
-    shrq $8, %rcx
-    movzbl %cl, %ecx
-    cmpl $1, %ecx
-    jne lazy_delta__s_hb_reg
-    movq $2, 48(%rsp)
-    jmp lazy_delta__s_hb_unf
-lazy_delta__s_hb_reg:
-    movq $0, 48(%rsp)
-    cmpl $2, %ecx
-    jne lazy_delta__s_hb_unf
-    movq $1, 48(%rsp)
-    movq 24(%rax), %rcx
+    movl %esi, 48(%rsp)
     movq %rcx, 56(%rsp)
-lazy_delta__s_hb_unf:
-    movl 12(%rax), %ecx
+    movl 12(%rdx,%rcx,8), %ecx
     movl (%rdx,%rcx,8), %ecx
-    movq 8(%rsp), %rsi
-    movl 12(%r15,%rsi,4), %esi
+    movl 12(%r15,%rax,4), %esi
     cmpq 8(%r15,%rsi,4), %rcx
     jne lazy_delta__stop
 lazy_delta__s_dispatch:
@@ -295,13 +355,13 @@ lazy_delta__s_dispatch:
 lazy_delta__s_dproj:
     movq 0(%rsp), %rax
     cmpb $11, 0(%r15,%rax,4)
-    jne lazy_delta__s_unfold_b
+    jne lazy_delta__s_nb
     movq %rbx, %rdi
     xorl %esi, %esi
     movq %r12, %rdx
     callq whnf_core
     cmpl %eax, %ebx
-    je lazy_delta__s_unfold_b
+    je lazy_delta__s_nb
     movq %rax, %rbx
     movq $0, 0(%rsp)
     jmp lazy_delta__s_quick
@@ -317,26 +377,22 @@ lazy_delta__s_a_unf:
 lazy_delta__s_aproj:
     movq 8(%rsp), %rax
     cmpb $11, 0(%r15,%rax,4)
-    jne lazy_delta__s_unfold_a
+    jne lazy_delta__s_na
     movq %rbp, %rdi
     xorl %esi, %esi
     movq %r12, %rdx
     callq whnf_core
     cmpl %eax, %ebp
-    je lazy_delta__s_unfold_a
+    je lazy_delta__s_na
     movq %rax, %rbp
     movq $0, 8(%rsp)
     jmp lazy_delta__s_quick
 lazy_delta__stop:
     movq 0(%rsp), %r8
     movq 8(%rsp), %r9
-    movq %rbp, %rdx
-    shlq $32, %rdx
-    orq %rbx, %rdx
+    movl %ebp, %edx
+    movl %ebx, %edi
     movl $2, %eax
-    jmp lazy_delta__out
-lazy_delta__false:
-    xorl %eax, %eax
 lazy_delta__out:
     addq $80, %rsp
     popq %r12
@@ -344,13 +400,13 @@ lazy_delta__out:
     popq %rbx
     retq
 lazy_delta__pa:
-    cmpl $9, %eax
+    cmpb $9, %r10b
     je lazy_delta__off
     cmpl 8472(%r14), %ebx
     jne lazy_delta__pb
     jmp lazy_delta__off
 lazy_delta__pb2:
-    cmpl $9, %eax
+    cmpb $9, %r11b
     je lazy_delta__off
     cmpl 8472(%r14), %ebp
     jne lazy_delta__none
@@ -359,15 +415,94 @@ lazy_delta__ef_a0:
     callq env_find
     testq %rax, %rax
     je lazy_delta__s_hb_start
-    jmp lazy_delta__ef_a_k
+    movzwl (%rax), %esi
+    cmpb $2, %sil
+    jne lazy_delta__s_hb_start
+    movl %esi, 24(%rsp)
+    movq %rax, %rcx
+    subq 1248(%r14), %rcx
+    sarq $3, %rcx
+    movq %rcx, 32(%rsp)
+    movl 12(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movq (%rsp), %rsi
+    movl 12(%r15,%rsi,4), %esi
+    cmpq 8(%r15,%rsi,4), %rcx
+    jne lazy_delta__s_hb_start
+    jmp lazy_delta__s_hby_start
 lazy_delta__ef_b0:
     callq env_find
     testq %rax, %rax
     je lazy_delta__s_a_unf
-    jmp lazy_delta__ef_b_k
+    movzwl (%rax), %esi
+    cmpb $2, %sil
+    jne lazy_delta__s_a_unf
+    movl %esi, 48(%rsp)
+    movq %rax, %rcx
+    subq 1248(%r14), %rcx
+    sarq $3, %rcx
+    movq %rcx, 56(%rsp)
+    movl 12(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movq 8(%rsp), %rsi
+    movl 12(%r15,%rsi,4), %esi
+    cmpq 8(%r15,%rsi,4), %rcx
+    jne lazy_delta__s_a_unf
+    jmp lazy_delta__s_both
 lazy_delta__ef_c0:
     callq env_find
     testq %rax, %rax
     je lazy_delta__stop
-    jmp lazy_delta__ef_c_k
+    movzwl (%rax), %esi
+    cmpb $2, %sil
+    jne lazy_delta__stop
+    movl %esi, 48(%rsp)
+    movq %rax, %rcx
+    subq 1248(%r14), %rcx
+    sarq $3, %rcx
+    movq %rcx, 56(%rsp)
+    movl 12(%rax), %ecx
+    movl (%rdx,%rcx,8), %ecx
+    movq 8(%rsp), %rsi
+    movl 12(%r15,%rsi,4), %esi
+    cmpq 8(%r15,%rsi,4), %rcx
+    jne lazy_delta__stop
+    jmp lazy_delta__s_dispatch
+lazy_delta__s_hdiff:
+    cmpb $1, 49(%rsp)
+    je lazy_delta__s_rb
+    cmpb $1, 25(%rsp)
+    je lazy_delta__s_ra
+    cmpb $2, 49(%rsp)
+    je lazy_delta__s_rb
+    cmpb $2, 25(%rsp)
+    je lazy_delta__s_ra
+    jmp lazy_delta__s_same
+lazy_delta__false:
+    xorl %eax, %eax
+    jmp lazy_delta__out
+lazy_delta__ra_one:
+    cmpb $4, (%r15,%rax,4)
+    jne lazy_delta__fold_b
+    movl 12(%r15,%rax,4), %edx
+    cmpq $0, 8(%r15,%rdx,4)
+    jne lazy_delta__fold_b
+    movl 8(%r15,%rax,4), %edx
+    cmpl 8212(%r14), %edx
+    je lazy_delta__ra_call
+    cmpl 8596(%r14), %edx
+    jne lazy_delta__fold_b
+    jmp lazy_delta__ra_call
+lazy_delta__rb_one:
+    cmpb $4, (%r15,%rax,4)
+    jne lazy_delta__step
+    movl 12(%r15,%rax,4), %edx
+    cmpq $0, 8(%r15,%rdx,4)
+    jne lazy_delta__step
+    movl 8(%r15,%rax,4), %edx
+    cmpl 8212(%r14), %edx
+    je lazy_delta__rb_call
+    cmpl 8596(%r14), %edx
+    jne lazy_delta__step
+    jmp lazy_delta__rb_call
 .size lazy_delta, .-lazy_delta

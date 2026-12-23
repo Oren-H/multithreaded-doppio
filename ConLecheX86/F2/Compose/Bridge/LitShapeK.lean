@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.Bridge.LitShapeK
 import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.Prove.F11.G4.LsDecNs
@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

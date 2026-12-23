@@ -80,6 +80,8 @@ import ConLecheX86.Compose.TierF11
 import ConLecheX86.Prove.F11.G0.Strip
 import ConLecheX86.Prove.F11.G0.Alloc
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose.Supply.Part227
 
 open X86WP X86WP.Mech

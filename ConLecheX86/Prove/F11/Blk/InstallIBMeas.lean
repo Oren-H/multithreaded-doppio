@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Blk.InstallIBCuts
 
+open Kraken.X64
+
 set_option linter.unusedSectionVars false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

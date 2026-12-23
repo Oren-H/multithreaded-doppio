@@ -5,6 +5,7 @@ public import ConLecheX86.F2.Models.DefeqGLink
 public import ConLecheX86.F2.Models.PropIrrelLink
 public import ConLecheX86.F2.Models.FusedLink
 public import ConLecheX86.F2.Models.StrictBodies
+public import ConLecheX86.F2.Models.LamWantedSpine
 public import ConLecheX86.Hand.Model.ProjLazy
 public import ConLecheX86.Hand.Link.ProjLazy
 
@@ -16,16 +17,19 @@ open ConLeche
 
 def m3BodiesU5 (fe : EnvV) : Bodies where
   whnfCore := fun eager k c => ConLecheX86.Hand.Model.ProjLazy.whnfCoreBodyP fe eager k c
-  whnf := M3c.whnfBodyH fe
-  infer := inferSB fe
+  whnf := M3c.whnfBodyFH fe
+  infer := inferSWB fe
   inferIO := inferIOB fe
   defeq := M3c.defeqBodyBG (fun _ k => M3c.propIrrelSH k fe) (fun eager k => M3c.lazyDeltaStepFH eager k fe) fe
+  inferW := fun _ k d e p => inferLamWH k d p e
 
 theorem m3BodiesU5_fields (fe : EnvV) :
     m3BodiesU5 fe = { m3Bodies fe with
       whnfCore := fun eager k c => ConLecheX86.Hand.Model.ProjLazy.whnfCoreBodyP fe eager k c
-      infer := inferSB fe
-      defeq := M3c.defeqBodyBG (fun _ k => M3c.propIrrelSH k fe) (fun eager k => M3c.lazyDeltaStepFH eager k fe) fe } :=
+      whnf := M3c.whnfBodyFH fe
+      infer := inferSWB fe
+      defeq := M3c.defeqBodyBG (fun _ k => M3c.propIrrelSH k fe) (fun eager k => M3c.lazyDeltaStepFH eager k fe) fe
+      inferW := fun _ k d e p => inferLamWH k d p e } :=
   rfl
 
 end ConLecheX86.Model
@@ -36,8 +40,9 @@ open ConLeche ConLecheX86.Model
 
 theorem m3BodiesU5_ok : ArmsOK m3BodiesU5 := fun {P env fe} henv =>
   { whnfCore := ConLecheX86.Hand.Link.ProjLazy.whnfCoreBodyP_spec P env fe henv
-    whnf := M3c.whnfBodyH_spec henv
-    infer := inferSB_link henv
+    whnf := M3c.whnfBodyFH_spec henv
+    infer := inferSWB_link henv
+    inferW := fun eager k hk => inferLamWH_specW henv hk
     inferIO := inferIOB_link henv
     defeq := M3c.defeqBodyBG_spec
       (fun _ _ hk => fun hs ha hb hwa hwb => M3c.propIrrelSH_spec hk hs ha hb hwa hwb)

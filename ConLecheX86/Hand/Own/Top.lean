@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Own.WeakLemmas
 import ConLecheX86.Hand.Own.PinCells
+
+open Kraken.X64
 
 namespace ConLecheX86.Hand.Own.Top
 
@@ -12,12 +14,12 @@ def TwoStepOwnOf (code ro : Program) : Prop :=
   TwoStepOwnW @CallInE code ro
 
 def TwoStepF2Own : Prop :=
-  TwoStepOwnOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata
+  TwoStepOwnOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata
 
 /-- The two-call form with `ClaimOwn` from the closed text, its two labels and the "eventually" clauses. -/
 theorem twoStepOwn_of_G {code ro : Program} (hC : V2.ClosedText code ro)
     (hp : PARSE_ENTRY ∈ Kraken.Program.labels code) (hf : FOLD_ENTRY ∈ Kraken.Program.labels code)
-    (h : TwoStepGW @CallInE ClaimOwn code ro) : TwoStepOwnOf code ro :=
+    (h : TwoStepGWIn @CallInE ClaimOwn code ro) : TwoStepOwnOf code ro :=
   twoStepOwnW_of_G hC hp hf h
 
 end ConLecheX86.Hand.Own.Top

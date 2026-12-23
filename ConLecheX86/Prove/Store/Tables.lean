@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Store.MakerC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

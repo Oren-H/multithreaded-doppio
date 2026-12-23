@@ -35,6 +35,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.SubstMemo
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins ConLecheX86.Link ConLecheX86.Prove.F9.Pin
 open ConLecheX86.Prove.Store (Tables2)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin (CoreLaws MD RD loopM contA contG afterSps afterHits scaList rdOf prfOf)

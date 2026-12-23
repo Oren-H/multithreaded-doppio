@@ -22,6 +22,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.Sig
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -45,14 +47,45 @@ abbrev envOf [XHost] {W : KView} (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEn
 
 section Helpers
 
-variable [XHost] (V : KView) (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 def bodyM (n : Nat) (x : HFD) (fe : EnvV) (e : Bool) : RM Handle :=
-  if x.f then inferBodyIOHF2 (K fe n e) fe x.d x.i else inferBodySHF2 (K fe n e) fe x.d x.i
+  if x.f then inferBodyIOHF2 (K fe n e) fe x.d x.i else inferBodyWHF2 L e (K fe n e) fe x.d x.i
+
+omit [XHost] in
+/-- At every node but an application and a let the full body is models' strict body `inferBodySHF2`. -/
+theorem bodyM_other {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool}
+    {σ : RState} {v : NodeE} (hv : σ.store.viewE? x.i = some v) (hn : tagOf (.e v) ≠ 5)
+    (hn8 : tagOf (.e v) ≠ 8 := by simp [tagOf]) :
+    bodyM L K n x fe e σ =
+      (if x.f then inferBodyIOHF2 (K fe n e) fe x.d x.i else inferBodySHF2 (K fe n e) fe x.d x.i) σ := by
+  unfold bodyM
+  cases x.f
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    delta inferBodyWHF2
+    rw [show ∀ f : NodeE → RM Handle, (viewE x.i >>= f) σ = f v σ from fun f =>
+      ConLecheX86.Prove.F7.RM.bind_ok (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
+    cases v
+    case app => exact absurd rfl hn
+    case letE => exact absurd rfl hn8
+    all_goals rfl
+  · rfl
+
+omit [XHost] in
+/-- At a let the full body is the nest `inferLetHF2`. -/
+theorem bodyM_let {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool}
+    {σ : RState} {ty v b : Handle} (hf : x.f = false) (hv : σ.store.viewE? x.i = some (.letE ty v b)) :
+    bodyM L K n x fe e σ = inferLetHF2 (K fe n e) x.d ty v b σ := by
+  unfold bodyM
+  rw [hf]
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  delta inferBodyWHF2
+  rw [show ∀ f : NodeE → RM Handle, (viewE x.i >>= f) σ = f (.letE ty v b) σ from fun f =>
+    ConLecheX86.Prove.F7.RM.bind_ok (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
 
 /-- **`infer_body` at rank `n`** (guarded; it reads the environment: `V := KView.withEnv W`). -/
 def bodyC (n : Nat) : Contract (KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) :=
-  rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := HFD.regs, res := resH } (bodyM K n) n
+  rmC (ConLecheX86.F2.Prove.F7.KView.withEnv W) { regs := HFD.regs, res := resH } (bodyM L K n) n
 
 /-- The record `DA`'s registers in `infer_darg`'s order: `defeq`'s three arguments `(ta, ty, d)` in `rdi`, `rsi`,
 `rdx`, the argument `a` in `rcx`; the three handles live. -/

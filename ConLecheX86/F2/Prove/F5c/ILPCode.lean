@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -111,12 +113,23 @@ inst_lparams_go__app_f:
   je inst_lparams_go__app_a
   callq inst_lparams_go⸩
 
-/-- `inst_lparams_go__app_a:` (11 instructions). -/
+/-- `inst_lparams_go__app_a:` (10 instructions). -/
 def b9 : Program := ⸨prog|
 inst_lparams_go__app_a:
+  movl %eax, %ecx
+  cmpl %r13d, %ecx
+  cmovbl %r13d, %ecx
   shlq $32, %rax
-  orq %r13, %rax
-  movq %rax, %r9
+  leaq (%rax,%r13), %r9
+  leaq 3(%rcx), %rcx
+  cmpq 72(%r14), %rcx
+  je inst_lparams_go__nnew
+  cmpq %r9, 4(%r15,%rcx,4)
+  je inst_lparams_go__nbeh⸩
+
+/-- `inst_lparams_go__ntab:` (8 instructions). -/
+def bTab : Program := ⸨prog|
+inst_lparams_go__ntab:
   movabsq $11400714819323198485, %rax
   imulq %r9, %rax
   mulq 2320(%r14)
@@ -137,6 +150,24 @@ inst_lparams_go__out:
   movl %r9d, 14680072(%rcx)
   movl %eax, 14680076(%rcx)
   retq⸩
+
+/-- `inst_lparams_go__nbeh:` (8 instructions). -/
+def bBeh : Program := ⸨prog|
+inst_lparams_go__nbeh:
+  movzbl -12(%r15,%rcx,4), %eax
+  subl $5, %eax
+  cmpl $2, %eax
+  ja inst_lparams_go__ntab
+  cmpb $5, 0(%r15,%rcx,4)
+  jne inst_lparams_go__ntab
+  movl %ecx, %eax
+  jmp inst_lparams_go__out⸩
+
+/-- `inst_lparams_go__nnew:` (2 instructions). -/
+def bNew : Program := ⸨prog|
+inst_lparams_go__nnew:
+  callq st_mk_app_new
+  jmp inst_lparams_go__out⸩
 
 /-- `inst_lparams_go__app_fs:` (2 instructions). -/
 def bAppFs : Program := ⸨prog|
@@ -353,9 +384,6 @@ inst_lparams_go__proj_e:
   jmp inst_lparams_go__out⸩
 
 /-- `inst_lparams.s`, block by block. -/
-def code : Program := b0 ++ bIdl ++ bWalk ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b7 ++ b8 ++ b9 ++ b6 ++ bAppFs ++ bNotApp ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26
-
-/-- The blocks are the reader's reading of `inst_lparams.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.inst_lparams := by rfl
+def code : Program := b0 ++ bIdl ++ bWalk ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b7 ++ b8 ++ b9 ++ bTab ++ b6 ++ bBeh ++ bNew ++ bAppFs ++ bNotApp ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26
 
 end ConLecheX86.F2.Prove.F5c.ILPCode

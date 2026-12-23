@@ -26,6 +26,8 @@ import ConLecheX86.F2.Model2.Repair1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin

@@ -5,6 +5,8 @@ import ConLecheX86.F2.Compose.Closed.walk_wrap
 import ConLecheX86.F2.Prove.F11.NestOccGo
 import ConLecheX86.F2.Prove.F11.NestOccTop
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 

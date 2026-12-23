@@ -76,6 +76,14 @@ cap_promote__done:
     movq %rax, 1272(%r14)
     movq 72(%r14), %rax
     movq %rax, 2104(%r14)
+    cmpq 2112(%r14), %rax
+    jae cap_promote__full
+    movl $0, (%r15,%rax,4)
+    addq $1, %rax
+    cmpq 2112(%r14), %rax
+    jae cap_promote__full
+    movl $0, (%r15,%rax,4)
+cap_promote__full:
     addq $8, %rsp
     popq %r13
     popq %r12

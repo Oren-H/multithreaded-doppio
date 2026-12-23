@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostM
 import ConLecheX86.F2.Compose.Bridge.FrPreViM
@@ -20,6 +21,8 @@ import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check
 open X86WP (XHost)
@@ -34,7 +37,7 @@ open ConLecheX86.Prove.F10.BiInit (stepsA nstepsA strlenA strsA)
 namespace ConLecheX86.F2.Compose.Bridge.FrAccBiM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-open ConLecheX86.Text.Version9 (rodata)
+open ConLecheX86.Text.Version14 (rodata)
 open ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 
 section Gen

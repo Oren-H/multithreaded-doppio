@@ -16,6 +16,8 @@ import ConLecheX86.Prove.Kept.ModelGrow
 import ConLecheX86.Prove.Store.GenView
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St fvW)
@@ -36,13 +38,9 @@ private theorem bvar_retop {st st' : ConLecheX86.Model.Store} {b : ConLecheX86.P
     fun h i hv => hb.complete h i (by rw [← hn]; exact hv)⟩
 
 private theorem gen_retop {st st' : ConLecheX86.Model.Store} {g : ConLecheX86.Prove.Store.GenImg}
-    (hn : ∀ h, st'.node? h = st.node? h) (hg : ConLecheX86.Prove.Store.GenOK st g) :
-    ConLecheX86.Prove.Store.GenOK st' g :=
-  ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt,
-    fun i hi h0 => by
-      obtain ⟨v, hv, hin, hs⟩ := hg.sound i hi h0
-      exact ⟨v, by rw [hn]; exact hv, hin, hs⟩,
-    fun h v hv hin => hg.complete h v (by rw [← hn]; exact hv) hin, hg.lg_ge3, hg.al8, hg.nowrap⟩
+    (hn : ∀ h, st'.node? h = st.node? h) (hg : ConLecheX86.Prove.Store.GenOKx st g) :
+    ConLecheX86.Prove.Store.GenOKx st' g :=
+  hg.congr hn
 
 /-- The retopped store keeps every entry (node and header): below the old top by `restrict_nodes`, above it both
 are empty (`WF`). -/
@@ -328,8 +326,8 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
     omega
   have htwo := hwf2.top_two
   have hrt : σ.rs.store.top = σ.core.store.top := rfl
-  refine ⟨⟨?_, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_, rfl, ConLecheX86.Prove.Env.Block.hotOK_congr hn hso.tapp,
-    ConLecheX86.Prove.Env.Block.hotOK_congr hn hso.tlam, ConLecheX86.Prove.Env.Block.hotOK_congr hn hso.tpi⟩,
+  refine ⟨⟨?_, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_, rfl, hso.tapp.congr hn, hso.tlam.congr hn, hso.tpi.congr hn,
+    ConLecheX86.Prove.Store.BehindOK.raise hwf2 hso.behind hn (by rw [List.length_append]; omega) hag (fun _ => ?_)⟩,
     ?_, ?_⟩
   ·
     rw [retopSt_store]
@@ -373,6 +371,19 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
     rw [retopSt_store, ConLecheX86.Link.restrict_top]
     show scrBase x.img.top = scrBase σ.core.store.top
     rw [hso.top]
+  ·
+    have hfit := hR.tier
+    have hz := hR.zunit
+    rw [hso.top] at hz
+    simp only [tierOkSm, scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit
+    refine ⟨hz, ?_, fun _ _ => ?_⟩
+    · rw [hlenA]
+      show σ.core.store.top + 3 ≤ M.arenaWords
+      omega
+    · have hz1 := hR.zunit1
+      rw [hso.top] at hz1
+      show ((x.img.us ++ wt).getD (σ.core.store.top + 1) 0).toNat % 256 = 0
+      rw [hz1]; rfl
   ·
     obtain ⟨hb, hg, hp⟩ := hR.rep.2.1
     exact ⟨bvar_retop hn hb, gen_retop hn hg,

@@ -17,6 +17,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -36,7 +38,7 @@ noncomputable section
 
 section PeelModel
 
-variable {L : Lim2} {fe : EnvV} {eg : Bool} {sn : Handle} {i : Nat} {pe : Handle} {na : Nat}
+variable {L : Lim2} {fe : EnvV} {eg : Bool} {sn : Handle} {i : Nat} {pe : Handle} {hh na : Nat}
 
 /-- Two runs that agree at `σ` agree under every continuation. -/
 theorem pb_bind_congr {α β : Type} {x y : RM α} {K : α → RM β} {σ : RState} (h : x σ = y σ) :
@@ -46,7 +48,7 @@ theorem pb_bind_congr {α β : Type} {x y : RM α} {K : α → RM β} {σ : RSta
 
 /-- No lambda left to peel: the body is the term itself. -/
 theorem pb_plPeel_zero (t : Handle) :
-    plPeel L fe eg sn i pe na 0 t = plBody L fe eg sn i pe na t := by
+    plPeel L fe eg sn i pe hh na 0 t = plBody L fe eg sn i pe hh na t := by
   simp only [plPeel, peelLamsH]
   rfl
 
@@ -65,13 +67,13 @@ theorem pb_peelLams_none {σ : RState} {t : Handle} {v : NodeE} (hv : σ.store.v
 
 /-- `plPeel` at a lambda: the peel of its body. -/
 theorem pb_plPeel_lam {σ : RState} {t ty b : Handle} (hv : σ.store.viewE? t = some (.lam ty b)) (m : Nat) :
-    plPeel L fe eg sn i pe na (m + 1) t σ = plPeel L fe eg sn i pe na m b σ := by
+    plPeel L fe eg sn i pe hh na (m + 1) t σ = plPeel L fe eg sn i pe hh na m b σ := by
   unfold plPeel
   exact pb_bind_congr (pb_peelLams_lam hv m)
 
 /-- `plPeel` at a node that is not a lambda while lambdas are left: `none`. -/
 theorem pb_plPeel_none {σ : RState} {t : Handle} {v : NodeE} (hv : σ.store.viewE? t = some v)
-    (hn : ∀ ty b, v ≠ .lam ty b) (m : Nat) : plPeel L fe eg sn i pe na (m + 1) t σ = .ok (none, σ) := by
+    (hn : ∀ ty b, v ≠ .lam ty b) (m : Nat) : plPeel L fe eg sn i pe hh na (m + 1) t σ = .ok (none, σ) := by
   unfold plPeel
   rw [ConLecheX86.Prove.F7.RM.bind_ok (pb_peelLams_none hv hn m)]
   rfl
@@ -82,7 +84,7 @@ end PeelModel
 
 section BodyModel
 
-variable {L : Lim2} {fe : EnvV} {eg : Bool} {sn : Handle} {i : Nat} {pe : Handle} {na : Nat}
+variable {L : Lim2} {fe : EnvV} {eg : Bool} {sn : Handle} {i : Nat} {pe : Handle} {hh na : Nat}
 
 /-- The store reads of the model: a read that finds its value leaves the state; one that does not stops. -/
 theorem pb_readS_run {α : Type} {σ : RState} {f : Store → Option α} {a : α} (h : f σ.store = some a) :
@@ -164,7 +166,7 @@ theorem pb_rp_head {b f : Handle} {σ σ' : RState} {v : NodeE} (hv : σ.store.v
 
 /-- A string literal: no field. -/
 theorem pb_plBody_str {σ : RState} {b sh : Handle} (hv : σ.store.viewE? b = some (.strLit sh)) :
-    plBody L fe eg sn i pe na b σ = .ok (none, σ) := by
+    plBody L fe eg sn i pe hh na b σ = .ok (none, σ) := by
   unfold plBody
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ConLecheX86.F2.Prove.F7.ProjLit.view_run hv)]
   rfl
@@ -172,7 +174,7 @@ theorem pb_plBody_str {σ : RState} {b sh : Handle} (hv : σ.store.viewE? b = so
 /-- `reduce_proj` answers `none`: no field. -/
 theorem pb_plBody_rpnone {σ σ' : RState} {b : Handle} {v : NodeE} (hv : σ.store.viewE? b = some v)
     (hns : ∀ sh, v ≠ .strLit sh) (hr : reduceProjCoreHF2 fe sn i b σ = .ok (none, σ')) :
-    plBody L fe eg sn i pe na b σ = .ok (none, σ') := by
+    plBody L fe eg sn i pe hh na b σ = .ok (none, σ') := by
   unfold plBody
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ConLecheX86.F2.Prove.F7.ProjLit.view_run hv)]
   cases v <;> first | exact absurd rfl (hns _) | (simp only; rw [ConLecheX86.Prove.F7.RM.bind_ok hr]; rfl)
@@ -180,7 +182,7 @@ theorem pb_plBody_rpnone {σ σ' : RState} {b : Handle} {v : NodeE} (hv : σ.sto
 /-- `reduce_proj` answers the field `f`: the rest is the head test of the body. -/
 theorem pb_plBody_some {σ σ' : RState} {b f : Handle} {v : NodeE} (hv : σ.store.viewE? b = some v)
     (hns : ∀ sh, v ≠ .strLit sh) (hr : reduceProjCoreHF2 fe sn i b σ = .ok (some f, σ')) :
-    plBody L fe eg sn i pe na b σ = plTail L fe eg sn i pe na b f σ' := by
+    plBody L fe eg sn i pe hh na b σ = plTail L fe eg sn i pe hh na b f σ' := by
   unfold plBody
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ConLecheX86.F2.Prove.F7.ProjLit.view_run hv)]
   cases v <;> first | exact absurd rfl (hns _) | (simp only; rw [ConLecheX86.Prove.F7.RM.bind_ok hr])
@@ -203,7 +205,7 @@ theorem kh_walk_at {k : Nat} (hk : XInfixAt codePL k) :
     ∃ k', XInfixAt (headK "proj_lazy__kh_l" "proj_lazy__khead" .rdi) k' := by
   have e : codePL = (p0 ++ p0p ++ p1o ++ p1 ++ p1w ++ p1k ++ p2 ++ p3 ++ p3k ++ p3c ++ p4 ++ p4l ++ p5) ++
       (headCode "proj_lazy__kh_l" .rdi ++ (endCode "proj_lazy__khead" ++ p6.tail)) ++
-      (p7 ++ p8 ++ p8w ++ p9 ++ p10 ++ p11 ++ p12) := by
+      (p7 ++ p7f ++ p7k ++ p8 ++ p8w ++ p9 ++ p9k ++ p10 ++ p11 ++ p12 ++ p13 ++ p13l) := by
     simp only [codePL, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, headK_of hk.append_left.append_right⟩
@@ -258,6 +260,13 @@ theorem pb_ofNat {r : BitVec 64} {a : Nat} (hr : r.toNat = a) : r = BitVec.ofNat
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ofNat, ← hr, Nat.mod_eq_of_lt r.isLt]
 
+omit [XHost] in
+/-- The head constant in `rbp` is one of the grown store. -/
+theorem HdK.ext {σ σ' : RState} {hh : Nat} {s s' : MachineData} (h : HdK σ hh s) (hext : σ.store.Ext σ'.store)
+    (hbp : s'.regs.rbp = s.regs.rbp) : HdK σ' hh s' := by
+  obtain ⟨h1, c, us, h2⟩ := h
+  exact ⟨by rw [hbp]; exact h1, c, us, ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext h2⟩
+
 /-- `Base` after a call that keeps `rsp`, the callee-saved registers and clears DF: the new image, state and fuel
 the call left. -/
 theorem pb_base_step {npl f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL} {t : MachineData}
@@ -276,10 +285,10 @@ theorem pb_base_step {npl f : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.wit
 
 set_option maxHeartbeats 40000000 in
 theorem r_peel {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
-    (g : G W) (na j tt : Nat) :
-    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.peel g na j tt) := by
+    (g : G W) (hh na j tt : Nat) :
+    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.peel g hh na j tt) := by
   xenter hk
-  obtain ⟨hB, h12, hnum, hsi, hdi, hjn, hlive, htie⟩ := hpre
+  obtain ⟨hB, hHd, h12, hnum, hsi, hdi, hjn, hlive, htie⟩ := hpre
   have hB0 := hB
   obtain ⟨hsp, hdf, hkept, hr14, hr15, hbx, hal, hlim, hargs, hacc, hrep, hgeo, hext, hφ1, hpk⟩ := hB
   obtain ⟨h14t, h15t, -, -, -, -, -, -⟩ := hargs
@@ -294,8 +303,8 @@ theorem r_peel {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
       | (rw [hz]; rfl)
       | (have := congrArg BitVec.toNat hz; simpa using this)
     have hjn' : j = na := by omega
-    xcut (.body g na tt)
-    · refine ⟨hB0, h12, hnum, hdi, hlive, ?_⟩
+    xcut (.body g hh na tt)
+    · refine ⟨hB0, hHd, h12, hnum, hdi, hlive, ?_⟩
       have h0' : na - j = 0 := by omega
       rw [h0'] at htie
       exact Tie.of_eq W K L htie (by rw [pb_plPeel_zero])
@@ -311,8 +320,8 @@ theorem r_peel {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
         have e0 : s.regs.rsi.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [h0]; rfl)
         rw [e0] at hne; simp at hne
       omega
-    xcut (.peel_l g na j tt)
-    · exact ⟨hB0, h12, hnum, hsi, hdi, hjn', hlive, htie⟩
+    xcut (.peel_l g hh na j tt)
+    · exact ⟨hB0, hHd, h12, hnum, hsi, hdi, hjn', hlive, htie⟩
     · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← h15]
       xsep hm
@@ -320,10 +329,10 @@ theorem r_peel {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
 
 set_option maxHeartbeats 40000000 in
 theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
-    (g : G W) (na j tt : Nat) :
-    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.peel_l g na j tt) := by
+    (g : G W) (hh na j tt : Nat) :
+    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.peel_l g hh na j tt) := by
   xenter hk
-  obtain ⟨hB, h12, hnum, hsi, hdi, hjn, hlive, htie⟩ := hpre
+  obtain ⟨hB, hHd, h12, hnum, hsi, hdi, hjn, hlive, htie⟩ := hpre
   have hB0 := hB
   obtain ⟨hsp, hdf, hkept, hr14, hr15, hbx, hal, hlim, hargs, hacc, hrep, hgeo, hext, hφ1, hpk⟩ := hB
   obtain ⟨h14t, h15t, -, -, -, -, -, -⟩ := hargs
@@ -385,7 +394,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
       rw [hsi] at hl
       simp only [BitVec.toNat_ofNat]
       omega
-    have htie1 : Tie W K L f x (plPeel L x.fe x.e x.a.sn x.a.i x.a.pe na m' bd) g.σ1 := by
+    have htie1 : Tie W K L f x (plPeel L x.fe x.e x.a.sn x.a.i x.a.pe hh na m' bd) g.σ1 := by
       rw [hm'] at htie
       exact Tie.of_eq W K L htie (pb_plPeel_lam hv m')
     xrun hk
@@ -397,8 +406,8 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
           have e1 : s.regs.rsi.toBitVec = 1#64 := BitVec.eq_of_toNat_eq (by rw [h1]; rfl)
           rw [e1] at hne; simp at hne
         omega
-      xcut (.peel_l g na (j + 1) bd)
-      · refine ⟨hB0, h12, hnum, hsi1, hdi1, hj1, hlb, ?_⟩
+      xcut (.peel_l g hh na (j + 1) bd)
+      · refine ⟨hB0, hHd, h12, hnum, hsi1, hdi1, hj1, hlb, ?_⟩
         have e1 : na - (j + 1) = m' := by omega
         rw [e1]
         exact htie1
@@ -415,8 +424,8 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
         | (simp only [beq_iff_eq] at hz; rw [hz]; rfl)
       have hm0 : m' = 0 := by omega
       subst hm0
-      xcut (.body g na bd)
-      · refine ⟨hB0, h12, hnum, hdi1, hlb, ?_⟩
+      xcut (.body g hh na bd)
+      · refine ⟨hB0, hHd, h12, hnum, hdi1, hlb, ?_⟩
         exact Tie.of_eq W K L htie1 (by rw [pb_plPeel_zero])
       · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
         rw [← h15]
@@ -428,10 +437,10 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
     {nr : Nat} (hnr : nr + 128 ≤ cStackSlack)
     (hRP : (ConLecheX86.F2.Prove.F7.WhnfCore.rpC W K nr f).Meets 0 (Kraken.Labels.label! "reduce_proj"))
     (hSL : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
-    (g : G W) (na b : Nat) :
-    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.body g na b) := by
+    (g : G W) (hh na b : Nat) :
+    (cuts W K L npl f x R ra t).Region ((plC W K L npl f).Outcome 0 x R ra t) (.body g hh na b) := by
   xenter hk
-  obtain ⟨hB, h12, hnum, hdi, hlive, htie⟩ := hpre
+  obtain ⟨hB, hHd, h12, hnum, hdi, hlive, htie⟩ := hpre
   have hB0 := hB
   obtain ⟨hsp, hdf, hkept, hr14, hr15, hbx, hal, hlim, hargs, hacc, hrep, hgeo, hext, hφ1, hpk⟩ := hB
   have hargs0 := hargs
@@ -558,8 +567,8 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
         have hfnb : Red.appFnS g.σ1.store b = some b := pb_appFnS_self hv hna
         have hh0 : h0 = b := by rw [hfnb] at hfn0; exact (Option.some.inj hfn0).symm
         subst hh0
-        xcut (.khead ⟨x', σ', φ'⟩ na h0 f' h0)
-        · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', h12, hr13, hdi,
+        xcut (.khead ⟨x', σ', φ'⟩ hh na h0 f' h0)
+        · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', hHd.ext hext' rfl, h12, hr13, hdi,
             pb_appFnS_self hv' hna, ⟨kk, us, ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext' hc0⟩, hlf,
             ConLecheX86.Prove.F7.LiveE.ext hext' hlive, hnum',
             fun r σ'' h2 => htie r σ'' ((pb_plBody_some hv hns hres).trans h2)⟩
@@ -596,8 +605,8 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
         · intro fl vh h' vh' hfn' hvh hnah hvhN
           have hh' : h' = h0 := by rw [hfn0'] at hfn'; exact (Option.some.inj hfn').symm
           subst hh'
-          xcut (.khead ⟨x', σ', φ'⟩ na b f' h')
-          · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', h12, hr13,
+          xcut (.khead ⟨x', σ', φ'⟩ hh na b f' h')
+          · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk', hHd.ext hext' rfl, h12, hr13,
               hvhN, hfn', ⟨kk, us, hc0'⟩, hlf, ConLecheX86.Prove.F7.LiveE.ext hext' hlive, hnum',
               fun r σ'' h2 => htie r σ'' ((pb_plBody_some hv hns hres).trans h2)⟩
           · simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]

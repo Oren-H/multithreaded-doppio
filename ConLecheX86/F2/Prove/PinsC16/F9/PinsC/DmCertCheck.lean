@@ -19,6 +19,8 @@ import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.DmCertCheckModelR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -175,7 +177,7 @@ theorem fvar_view (hP : PinsCIR A T) (hMF : MkFQ T) (S B : BitVec 64) (σ : DS A
       x1.st = stOR A σ ∧ PinsOK x1.st x1.hs ∧ GenImgsOK2 x1.st x1.img gi ∧
       (A.Acc S B → RdOK (S + 8192#64) (4 * x1.hs.length) ∧ StoreAcc2 B S x1.img ∧ GenAcc gi) ∧
       ∀ (i ty h : Nat) (st' : Store) (img' : StoreImg2) (g' : GenImg),
-        x1.st.mkFVar2 i ty = some (h, st') → StoreImgOK2 st' img' → GenOK st' g' → PayloadOK2 st' img'.us →
+        x1.st.mkFVar2 i ty = some (h, st') → StoreImgOK2 st' img' → GenOKx st' g' → PayloadOK2 st' img'.us →
         Grow2 x1.img img' → g'.base = gi.base → g'.lg = gi.lg → Fresh02 x1.img img' h 2 → Pad02 x1.img img' h →
         ∃ g'', (ConLecheX86.Prove.F9.PinsB.HCells S x1.hs ∗ ((StoreCells2 B S img' ∗ GenCells S g') ∗ Fr) ⊢
             A.V S B (withStR A σ st') g'') ∧

@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F9.DeclIface
 import ConLecheX86.Prove.F9.DrvFold
 import ConLecheX86.Prove.F9.FlushIface
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F1.RenumLines
 import ConLecheX86.F2.Prove.F10.FrMainCC16
 import ConLecheX86.F2.Compose.FrPost.FrontTopJ5
@@ -92,7 +93,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -134,6 +134,8 @@ import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.FrPost.FrontModel
 import ConLecheX86.F2.Prove.F1.PgViewC
 
+open Kraken.X64
+
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK mapOf)
@@ -170,7 +172,7 @@ theorem front_of_runAt {room : Room} {cap : Nat} {preB b pb : ByteArray} {rN : B
       .ok (ConLecheX86.Prove.F10.Prep.ofOrder (p1.decls ++ p3.decls) ord))
     (hpre : preB.size < USize.size) (hb : b.size < USize.size) :
     ∃ o : BiOut, biInitTF2 (Store.empty2 cap) = some (o, rN.st) ∧ o.H = rN.H ∧ o.flags = rN.flags ∧
-      frontHF2 (knotCoreF2 L2 (m3BodiesU5F2 L2)) ConLecheX86.Link.Renum.rdRen room cap preB prepH ini b pb =
+      frontHF2 (knotCoreF2 L2 (knotBodiesF2 L2)) ConLecheX86.Link.Renum.rdRen room cap preB prepH ini b pb =
         .ok ({ core := ini b.size p3.st, env := EnvT.empty, wk := o.wk.names,
                pins := Pins.pinsOfBuf pb, pst := Pins.pnInit pb, inl := (o.wk.nAnon, o.wk.lZero) },
              (ConLecheX86.Prove.F10.Prep.ofOrder (p1.decls ++ p3.decls) ord).toList) := by

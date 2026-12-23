@@ -1,6 +1,9 @@
 import ConLecheX86.Hand.Kept.ImView
 import ConLecheX86.Hand.Memo.Inst1Code
+import ConLecheX86.Hand.Memo.TagByte
 import ConLecheX86.F2.Prove.Walk.Inst1M
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
@@ -104,15 +107,15 @@ variable [XHost]
 /-- **The table's clause after a miss**: from the clause at `st`, a run of the memo-free top level of the call
 `(e, [v], d)` from `st` to `st'` with the answer `r`, and the slot at the offset `Y` holding the call's key words
 and `r`: the clause at `st'`, the same place, the access facts. -/
-theorem miss_post {g m : TblImg} {st st' : Store} {e v d : Nat} {E Ev : Expr} {Y k0 k1 r s : BitVec 64}
-    (ho : Y.toNat % 32 = 0) (hl : Y.toNat + 32 ≤ 8 * m.ws.length) (hok : TblOK st m) (hsame : TblSame g m)
-    (hacc : TblAcc m) (hwf : st.WF) (hwf' : st'.WF) (he : e < 2 ^ 32) (hv : v < 2 ^ 32) (hd : d < satLbr)
+theorem miss_post {S : BitVec 64} {g m : TblImg} {st st' : Store} {e v d : Nat} {E Ev : Expr} {Y k0 k1 r s : BitVec 64}
+    (ho : Y.toNat % 32 = 0) (hl : Y.toNat + 32 ≤ 8 * m.ws.length) (hok : TblOK st m) (hsame : TblKeep g m)
+    (hacc : TblAcc S m) (hwf : st.WF) (hwf' : st'.WF) (he : e < 2 ^ 32) (hv : v < 2 ^ 32) (hd : d < satLbr)
     (hdec : st.decodeE e = some E) (hEv : st.decodeE v = some Ev)
     (hq : instRevRangeWF2 memoNever st e #[v] 0 1 d = some (r.toNat, st'))
     (hk0 : k0.toNat = (1 + 8 * d) * 2 ^ 32 + e) (hk1 : k1.toNat = v) :
     TblOK st' (tblPut m s ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r)) ∧
-      TblSame g (tblPut m s ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r)) ∧
-      TblAcc (tblPut m s ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r)) := by
+      TblKeep g (tblPut m s ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r)) ∧
+      TblAcc S (tblPut m s ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r)) := by
   obtain ⟨f0, f1, f2, f3, fo, fl⟩ := final_words m.ws ho hl k0 k1 r
   have ha : ArgsDec st ([v] : List Nat).toArray #[Ev] :=
     ⟨rfl, fun j h _ => by
@@ -127,10 +130,9 @@ theorem miss_post {g m : TblImg} {st st' : Store} {e v d : Nat} {E Ev : Expr} {Y
   have hm1 := IMInv.write (i := Y.toNat / 32) hm0 hwf hwf' he hd (by simpa using hv) hdec ha hq hkk f3 fo
   have hs : TblSame m (tblPut m s ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r)) :=
     TblSame.put m s fl rfl
-  refine ⟨⟨fun _ => (iminv_iff st' _).mp hm1, hok.inv2.ext hwf hx, hok.geom.of_same hs⟩, hsame.trans hs, ?_⟩
-  refine ⟨?_, hacc.2⟩
-  show WrOK m.base (8 * ((keyed m.ws Y.toNat k0 k1).set (Y.toNat / 8 + 3) r).length)
-  rw [fl]; exact hacc.1
+  refine ⟨⟨fun _ => (iminv_iff st' _).mp hm1, hok.inv2.ext hwf hx, hok.geom.of_same hs,
+    hok.long.ext hwf hx⟩, hsame.trans (TblKeep.of_ws2 hs rfl),
+    TblAcc.same hs hacc⟩
 
 /-- The cells of the call's image at the view `imT V g`. -/
 theorem cells_vi {V : Tables2} {g : TblImg} (S : BitVec 64) (x : Args (imT V g)) :
@@ -144,13 +146,13 @@ def SlotIn {V : Tables2} {g : TblImg} (x : Args (imT V g)) (Y : BitVec 64) : Pro
 def tblRun {V : Tables2} {g : TblImg} (x : Args (imT V g)) (t : MachineData) (Y : BitVec 64) : TblImg :=
   tblPut x.vi.2 (x.vi.2.base + Y) (keyed x.vi.2.ws Y.toNat (key0 t) t.regs.rsi.toBitVec)
 
-/-- The state with `r9`, `r10`, `r11`, `rax` written as the values they are known to hold. -/
-theorem wpS_regs4 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
-    {M : DataMem → Prop} {a b c d : BitVec 64} (h9 : s.regs.r9.toBitVec = a) (h10 : s.regs.r10.toBitVec = b)
-    (h11 : s.regs.r11.toBitVec = c) (h0 : s.regs.rax.toBitVec = d)
-    (hw : wpS p Q E { s with regs := { s.regs with r9 := ⟨a⟩, r10 := ⟨b⟩, r11 := ⟨c⟩, rax := ⟨d⟩ } } M) :
+/-- The state with `r9`, `r10`, `r11` written as the values they are known to hold. -/
+theorem wpS_regs3 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
+    {M : DataMem → Prop} {a b c : BitVec 64} (h9 : s.regs.r9.toBitVec = a) (h10 : s.regs.r10.toBitVec = b)
+    (h11 : s.regs.r11.toBitVec = c)
+    (hw : wpS p Q E { s with regs := { s.regs with r9 := ⟨a⟩, r10 := ⟨b⟩, r11 := ⟨c⟩ } } M) :
     wpS p Q E s M := by
-  subst h9 h10 h11 h0
+  subst h9 h10 h11
   exact hw
 
 /-- The cells of a pair image at the view `imT V g`. -/
@@ -184,7 +186,7 @@ def cuts (V : Tables2) (g : TblImg) (dm dd : Nat) (x : Args (imT V g)) (R : SepP
     | .go => fun s => Regs t s ∧ Facts (imT V g) dm dd x t ∧ Live x t
     | .obs Y => fun s => Regs t s ∧ Facts (imT V g) dm dd x t ∧ Live x t ∧
         t.regs.rdx.toBitVec.toNat < satLbr ∧ SlotIn x Y ∧ s.regs.r9.toBitVec = x.vi.2.base + Y ∧
-        s.regs.r10.toBitVec = key0 t ∧ s.regs.r11.toBitVec = t.regs.rsi.toBitVec ∧ s.regs.rax.toBitVec = 0#64
+        s.regs.r10.toBitVec = key0 t ∧ s.regs.r11.toBitVec = t.regs.rsi.toBitVec
     | .run gn ws Y => fun s => Regs t s ∧ Facts (imT V g) dm dd x t ∧ Live x t ∧
         t.regs.rdx.toBitVec.toNat < satLbr ∧ SlotIn x Y ∧
         ws.length = aWords ∧ (∀ P, MemoOK P 0 gn ws) ∧ StampsLe gn ws
@@ -222,7 +224,7 @@ theorem r_entry {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
     ⟨hacc, hvacc, hwacc⟩, hstk, hrS, hal, hdd⟩ := id hF
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := id hacc
   rw [inst1C_pre, cells_vi]
-  simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+  simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf.cap_le
   obtain ⟨-, hdiw, -⟩ := MkApp.kid_facts2 hok (by rw [hdec]; rfl)
   have hfld := Inst1M.lbrCut_fld hok hdec s.regs.rdx.toBitVec.toNat
@@ -240,7 +242,7 @@ theorem r_entry {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
          simp only [decide_eq_true_eq] at h2; omega
        xcut .go
        · exact ⟨⟨rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩, hF, hcut⟩
-       · simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+       · simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
          xsep hm)
     |
       (have h1 := Inst1M.ult_eq (by assumption :
@@ -258,7 +260,7 @@ theorem r_entry {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
          ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, hsl⟩ ?_
        · rw [Inst1M.inst1_cut hok.wf hvd' hvd hcut]; exact congrArg (fun v => some (v, x.st)) hrax.symm
        · rw [cells_vi]
-         simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+         simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
          xsep hm)
     |
       (have h1 := Inst1M.ult_eq (by assumption :
@@ -269,8 +271,52 @@ theorem r_entry {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
          simp only [decide_eq_false_iff_not, BitVec.toNat_ofNat] at h1; omega
        xcut .go
        · exact ⟨⟨rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩, hF, hcut⟩
-       · simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+       · simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
          xsep hm)
+
+/-- **To the cut `obs`** from a state `s2` that has `s`'s registers but for `r9`, `r10`, `r11` (and `rax`). -/
+theorem to_obs {V : Tables2} {g : TblImg} {dm dd : Nat} {x : Args (imT V g)} {R : SepProp} {ra : Int64}
+    {t s s2 : MachineData} {Y : BitVec 64} {M : DataMem → Prop} (hR : Regs t s) (hF : Facts (imT V g) dm dd x t)
+    (hL : Live x t) (hcx : t.regs.rdx.toBitVec.toNat < satLbr) (hY : SlotIn x Y)
+    (e1 : s2.regs.rsp = s.regs.rsp) (e2 : s2.regs.rdi = s.regs.rdi) (e3 : s2.regs.rsi = s.regs.rsi)
+    (e4 : s2.regs.rdx = s.regs.rdx) (e5 : s2.regs.rbx = s.regs.rbx) (e6 : s2.regs.rbp = s.regs.rbp)
+    (e7 : s2.regs.r12 = s.regs.r12) (e8 : s2.regs.r13 = s.regs.r13) (e9 : s2.regs.r14 = s.regs.r14)
+    (e10 : s2.regs.r15 = s.regs.r15) (e11 : s2.df = s.df) (h9 : s2.regs.r9.toBitVec = x.vi.2.base + Y)
+    (h10 : s2.regs.r10.toBitVec = key0 t) (h11 : s2.regs.r11.toBitVec = t.regs.rsi.toBitVec)
+    (hM : ∀ m, M m → SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
+      ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗
+        (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells s.regs.r14.toBitVec x.vi.2) ∗
+        Inst1M.Cells s.regs.r14.toBitVec x x.top0 x.k0 x.one0 x.gen x.ws x.c0) ∗ R)) m) :
+    ExitS (fun a s' => X86WP.Runs a s' ((cuts V g dm dd x R ra t).Tgt ((inst1C (imT V g) dm dd).Outcome dd x R ra t) 3))
+      (Kraken.Labels.label! "inst1_m__imobs") s2 M := by
+  obtain ⟨hsp, hdi, hsi, hdx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept⟩ := hR
+  xcut (.obs Y)
+  · exact ⟨⟨by rw [e1]; exact hsp, e2.trans hdi, e3.trans hsi, e4.trans hdx, ⟨e5.trans hbx, e6.trans hbp, e7.trans h12,
+      e8.trans h13, e9.trans h14, e10.trans h15⟩, e11.trans hdf, hkept⟩, hF, hL, hcx, hY, h9, h10, h11⟩
+  · rw [e1, e9, e10]; exact hM m hm
+
+/-- `to_obs` at the state the steps leave: `s` with new `r8`, `r9`, `r10`, `r11`. Its `rax`, its three new values and the rest are
+variables HERE, so that the checker tells it from `s` at the first register: at the stepped state itself `rax` is still that of
+`s`, and the comparison of the two states would go on to `r9` and unfold the hash. -/
+theorem to_obs_step {V : Tables2} {g : TblImg} {dm dd : Nat} {x : Args (imT V g)} {R : SepProp} {ra : Int64}
+    {t s : MachineData} {Y : BitVec 64} {M : DataMem → Prop} (hR : Regs t s) (hF : Facts (imT V g) dm dd x t)
+    (hL : Live x t) (hcx : t.regs.rdx.toBitVec.toNat < satLbr) (hY : SlotIn x Y)
+    (hM : ∀ m, M m → SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
+      ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗
+        (V.cells s.regs.r14.toBitVec x.vi.1 ∗ tblCells s.regs.r14.toBitVec x.vi.2) ∗
+        Inst1M.Cells s.regs.r14.toBitVec x x.top0 x.k0 x.one0 x.gen x.ws x.c0) ∗ R)) m) :
+    ∀ a b8 b9 b10 b11 z f d, b9 = x.vi.2.base + Y → b10 = key0 t → b11 = t.regs.rsi.toBitVec →
+    ExitS (fun a s' => X86WP.Runs a s' ((cuts V g dm dd x R ra t).Tgt ((inst1C (imT V g) dm dd).Outcome dd x R ra t) 3))
+      (Kraken.Labels.label! "inst1_m__imobs")
+      ({ regs := { rax := a, rbx := s.regs.rbx, rcx := s.regs.rcx, rdx := s.regs.rdx, rsi := s.regs.rsi,
+                   rdi := s.regs.rdi, rsp := s.regs.rsp, rbp := s.regs.rbp, r8 := ⟨b8⟩, r9 := ⟨b9⟩, r10 := ⟨b10⟩,
+                   r11 := ⟨b11⟩, r12 := s.regs.r12, r13 := s.regs.r13, r14 := s.regs.r14, r15 := s.regs.r15 },
+         zmms := z, status := f, df := s.df, dmem := d } : MachineData)
+      M := by
+  intro a b8 b9 b10 b11 z f d h9 h10 h11
+  exact to_obs hR hF hL hcx hY rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl h9 h10 h11 hM
 
 set_option maxHeartbeats 4000000 in
 theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
@@ -288,7 +334,7 @@ theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
   rw [← h14, ← h15] at hacc'
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := (hacc' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img)
   have htacc' : WrOK x.vi.snd.base (8 * x.vi.snd.ws.length) := htacc.1
-  simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+  simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
   xrun hk
   ·
     xend
@@ -299,66 +345,78 @@ theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
       rw [← hdx]; simp only [decide_eq_true_eq, BitVec.toNat_ofNat] at h1; unfold satLbr; omega
     have hgeo := htok.geom
     have hgend := geom_end1 hgeo
-    have hW : 8 * keptMemoW = 32 := rfl
-    obtain ⟨hY32, hYlen⟩ := hgeo.slot (((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) +
+    obtain ⟨hJ, hY32, hYlen⟩ := TagByte.idx1 hgeo htacc.2.2.2.2.2 (((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) +
       ((s.regs.rdx.toBitVec * 8#64 + 1#64) <<< 32 ||| s.regs.rdi.toBitVec) * 1821285621#64) * 1821285621#64 *
-      18446744072069020081#64) >>> 32)
-    rw [hW] at hY32 hYlen
-    generalize hYe : (((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) +
+      18446744072069020081#64) >>> 37)
+    generalize hJe : ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) +
       ((s.regs.rdx.toBitVec * 8#64 + 1#64) <<< 32 ||| s.regs.rdi.toBitVec) * 1821285621#64) * 1821285621#64 *
-      18446744072069020081#64) >>> 32 &&& x.vi.snd.mask) = Y at hY32 hYlen ⊢
-    clear hYe
-    have hY8 : (Y + 8#64).toNat = Y.toNat + 8 := toNat_add_c (by omega)
-    have hY16 : (Y + 16#64).toNat = Y.toNat + 16 := toNat_add_c (by omega)
-    have hY24 : (Y + 24#64).toNat = Y.toNat + 24 := toNat_add_c (by omega)
-    have hw0 : WrOK (x.vi.snd.base + Y) 8 := slot_wr0 htacc' (by omega)
-    have hw8 : WrOK (x.vi.snd.base + Y + 8#64) 8 := slot_wr htacc' 8 (by omega)
-    have hw16 : WrOK (x.vi.snd.base + Y + 16#64) 8 := slot_wr htacc' 16 (by omega)
-    have hw24 : WrOK (x.vi.snd.base + Y + 24#64) 8 := slot_wr htacc' 24 (by omega)
-    have hr0 : RdOK (x.vi.snd.base + Y) 8 := RdOK.of_wr hw0
-    have hr8 : RdOK (x.vi.snd.base + Y + 8#64) 8 := RdOK.of_wr hw8
-    have hr16 : RdOK (x.vi.snd.base + Y + 16#64) 8 := RdOK.of_wr hw16
-    have hr24 : RdOK (x.vi.snd.base + Y + 24#64) 8 := RdOK.of_wr hw24
+      18446744072069020081#64) >>> 37 &&& (x.vi.snd.mask >>> 5) = J at hJ hY32 hYlen ⊢
+    clear hJe
+    have heb : s.regs.r14.toBitVec + J + 278921216#64 = s.regs.r14.toBitVec + 278921216#64 + BitVec.ofNat 64 J.toNat := by
+      rw [BitVec.ofNat_toNat, BitVec.setWidth_eq, BitVec.add_assoc, BitVec.add_comm J, ← BitVec.add_assoc]
+    have hwT : WrOK (s.regs.r14.toBitVec + J + 278921216#64) 1 := by
+      rw [heb]
+      have := htacc.2.2.2.1
+      rw [← h14] at this
+      exact this.sub _ 1 (by omega)
+    have hrT := RdOK.of_wr hwT
+    have hY8 : (J <<< 5 + 8#64).toNat = (J <<< 5).toNat + 8 := toNat_add_c (by omega)
+    have hY16 : (J <<< 5 + 16#64).toNat = (J <<< 5).toNat + 16 := toNat_add_c (by omega)
+    have hY24 : (J <<< 5 + 24#64).toNat = (J <<< 5).toNat + 24 := toNat_add_c (by omega)
+    have hw0 : WrOK (x.vi.snd.base + J <<< 5) 8 := slot_wr0 htacc' (by omega)
+    have hw8 : WrOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := slot_wr htacc' 8 (by omega)
+    have hw16 : WrOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := slot_wr htacc' 16 (by omega)
+    have hw24 : WrOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := slot_wr htacc' 24 (by omega)
+    have hr0 : RdOK (x.vi.snd.base + J <<< 5) 8 := RdOK.of_wr hw0
+    have hr8 : RdOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := RdOK.of_wr hw8
+    have hr16 : RdOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := RdOK.of_wr hw16
+    have hr24 : RdOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := RdOK.of_wr hw24
     have hk0 : (s.regs.rdx.toBitVec * 8#64 + 1#64) <<< 32 ||| s.regs.rdi.toBitVec = key0 t := by
       rw [hdx, hdi]; exact key0_eq (by unfold satLbr at hcx; exact hcx) hrdi
     have hk1 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) = t.regs.rsi.toBitVec := by
       rw [hsi]; exact zext32_eq hrsi
     have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
+    refine TagByte.wpS_byte (F := ?fb) hJ (by decide) heb ?hb ?_
+    case hb => xent
+    intro tb
     xrun hk
     ·
-      xcut (.obs Y)
-      · exact ⟨⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩, hF, hL, hcx, ⟨hY32, hYlen⟩, rfl, hk0, hk1, trivial⟩
-      · simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
-        xsep hm
+      refine to_obs_step ⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩ hF hL hcx ⟨hY32, hYlen⟩ (fun m hm => ?_) _ _ _ _ _ _ _ _ rfl
+        hk0 hk1
+      have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+      xsep hm
     ·
-      xcut (.obs Y)
-      · exact ⟨⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩, hF, hL, hcx, ⟨hY32, hYlen⟩, rfl, hk0, hk1, trivial⟩
-      · simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
-        xsep hm
+      refine to_obs_step ⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩ hF hL hcx ⟨hY32, hYlen⟩ (fun m hm => ?_) _ _ _ _ _ _ _ _ rfl
+        hk0 hk1
+      have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+      xsep hm
     ·
-      xcut (.obs Y)
-      · exact ⟨⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩, hF, hL, hcx, ⟨hY32, hYlen⟩, rfl, hk0, hk1, trivial⟩
-      · simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
-        xsep hm
+      refine to_obs_step ⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩ hF hL hcx ⟨hY32, hYlen⟩ (fun m hm => ?_) _ _ _ _ _ _ _ _ rfl
+        hk0 hk1
+      have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+      xsep hm
     ·
       rename_i hh0 hh1 hh2
       xend
       have hwf := hok.wf
       have hm0 : IMInv x.st x.vi.snd.ws := (iminv_iff x.st x.vi.snd.ws).mpr (htok.inv1 hwf)
       have hd' : t.regs.rdx.toBitVec.toNat < 65535 := by unfold satLbr at hcx; exact hcx
-      have s0 : slotW x.vi.snd.ws (Y.toNat / 32) 0 =
+      have s0 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 0 =
           (1 + 8 * t.regs.rdx.toBitVec.toNat) * 2 ^ 32 + t.regs.rdi.toBitVec.toNat := by
-        rw [slotW_eq, show 4 * (Y.toNat / 32) + 0 = Y.toNat / 8 by omega, hh0, hk0, key0_toNat hd' hrdi]
-      have s1 : slotW x.vi.snd.ws (Y.toNat / 32) 1 = t.regs.rsi.toBitVec.toNat := by
-        rw [slotW_eq, show 4 * (Y.toNat / 32) + 1 = (Y + 8#64).toNat / 8 by omega, hh1, hk1]
-      have s2 : slotW x.vi.snd.ws (Y.toNat / 32) 2 = 0 := by
-        rw [slotW_eq, show 4 * (Y.toNat / 32) + 2 = (Y + 16#64).toNat / 8 by omega, hh2]
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 0 = (J <<< 5).toNat / 8 by omega, hh0, hk0, key0_toNat hd' hrdi]
+      have s1 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 1 = t.regs.rsi.toBitVec.toNat := by
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 1 = (J <<< 5 + 8#64).toNat / 8 by omega, hh1, hk1]
+      have s2 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 2 = 0 := by
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 2 = (J <<< 5 + 16#64).toNat / 8 by omega, hh2]
         rfl
-      have s3 : slotW x.vi.snd.ws (Y.toNat / 32) 3 = (x.vi.snd.ws.getD ((Y + 24#64).toNat / 8) 0#64).toNat := by
-        rw [slotW_eq, show 4 * (Y.toNat / 32) + 3 = (Y + 24#64).toNat / 8 by omega]
+      have s3 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 3 = (x.vi.snd.ws.getD ((J <<< 5 + 24#64).toNat / 8) 0#64).toNat := by
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 3 = (J <<< 5 + 24#64).toNat / 8 by omega]
       have hkk : imKeyN t.regs.rdi.toBitVec.toNat t.regs.rdx.toBitVec.toNat [t.regs.rsi.toBitVec.toNat] =
-          some (slotW x.vi.snd.ws (Y.toNat / 32) 0, slotW x.vi.snd.ws (Y.toNat / 32) 1,
-            slotW x.vi.snd.ws (Y.toNat / 32) 2) := by
+          some (slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 0, slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 1,
+            slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 2) := by
         rw [s0, s1, s2]; rfl
       have hres := IMInv.hit1 hm0 hwf hrdi hrsi hcx hvd (by rw [hdec]; rfl) hkk
       rw [s3] at hres
@@ -367,8 +425,15 @@ theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
       · show s.regs.rsp.toBitVec + 8#64 = _
         rw [hsp]
       · rw [← hsp, ← h14, ← h15, cells_vi]
-        simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+        have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+        simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
         xsep hm
+    ·
+      refine to_obs_step ⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩ hF hL hcx ⟨hY32, hYlen⟩ (fun m hm => ?_) _ _ _ _ _ _ _ _ rfl
+        hk0 hk1
+      have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+      xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- The region `obs`: the key written into the slot, the slot into `S + 3584`, the generation bumped (`walk_wrap` at
@@ -378,7 +443,7 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (cal : CalleesM V dm) {k 
     (ra : Int64) (t : MachineData) (Y : BitVec 64) :
     (cuts V g dm dd x R ra t).Region ((inst1C (imT V g) dm dd).Outcome dd x R ra t) (.obs Y) := by
   xenter hk
-  obtain ⟨⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩, hF, hL, hcx, ⟨hY32, hYlen⟩, hr9, hr10, hr11, hrax⟩ := hpre
+  obtain ⟨⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩, hF, hL, hcx, ⟨hY32, hYlen⟩, hr9, hr10, hr11⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hrdi, hdec, hrsi, hvd, hlen, hwb, hsl, hlim48, hdd32, hrsp32, hS, hlimr⟩,
     ⟨hacc, hvacc, hwacc⟩, hstk, hrS, hal, hdd⟩ := id hF
   obtain ⟨hvok1, htok, hsame⟩ := id hvok
@@ -396,9 +461,9 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (cal : CalleesM V dm) {k 
   have hw0 : WrOK (x.vi.snd.base + Y) 8 := slot_wr0 htacc' (by omega)
   have hw8 : WrOK (x.vi.snd.base + Y + 8#64) 8 := slot_wr htacc' 8 (by omega)
   have hw16 : WrOK (x.vi.snd.base + Y + 16#64) 8 := slot_wr htacc' 16 (by omega)
-  refine wpS_regs4 hr9 hr10 hr11 hrax ?_
+  refine wpS_regs3 hr9 hr10 hr11 ?_
   rw [Inst1M.grant3 _ (by omega) hdd]
-  simp only [tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
+  simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
   xrun hk
   ·
     have hnc : x.gen.toNat + 1 < 2 ^ 32 := by
@@ -409,7 +474,7 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (cal : CalleesM V dm) {k 
     · exact ⟨⟨hsp, hdi, hsi, hdx, hsaved, hdf, hkept⟩, hF, hL, hcx, ⟨hY32, hYlen⟩, hlen,
         fun P => hb.1 P 0 (by decide), hb.2.1⟩
     · simp only [hY8, hY16, hi1, hi2] at hm
-      simp only [RunMem, tblRun, tblPut, keyed, tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2,
+      simp only [RunMem, tblRun, tblPut, keyed, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2,
         HotCells]
       xsep hm
   ·
@@ -424,12 +489,12 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (cal : CalleesM V dm) {k 
         tbl1Cells s.regs.r14.toBitVec (tblPut x.vi.2 (x.vi.2.base + Y)
           (((x.vi.2.ws.set (Y.toNat / 8) (key0 t)).set ((Y + 8#64).toNat / 8) t.regs.rsi.toBitVec).set
             ((Y + 16#64).toNat / 8) 0#64)) ∗
-        tbl2Cells s.regs.r14.toBitVec x.vi.2 ∗
+        (tbl2Cells s.regs.r14.toBitVec x.vi.2 ∗ tbl3Cells s.regs.r14.toBitVec x.vi.2 ∗ tagCells s.regs.r14.toBitVec x.vi.2) ∗
         ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 3840#64) ↦₆₄ x.c0) ∗ R
     case hd => omega
     case hmem =>
       simp only [Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
-        emp_sepConj, StoreCells2, HotCellsApp2, HotCells, tbl1Cells, tbl2Cells, tblPut]
+        emp_sepConj, StoreCells2, HotCellsApp2, HotCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblPut]
       rw [Inst1M.sub8_8']
       xent
     case hal =>
@@ -450,9 +515,9 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (cal : CalleesM V dm) {k 
       xcut (.run 1#32 (clearStamps x.ws) Y)
       · exact ⟨⟨hsp, hdi'.trans hdi, hsi'.trans hsi, hdx'.trans hdx, hsaved, rfl, hkept⟩, hF, hL, hcx,
           ⟨hY32, hYlen⟩, (length_clearStamps _).trans hlen, fun P => hwr.1 P 0 (by decide), hwr.2.1⟩
-      · simp only [StoreCells2, HotCellsApp2, HotCells, tbl1Cells, tbl2Cells, tblPut] at hm
+      · simp only [StoreCells2, HotCellsApp2, HotCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblPut] at hm
         simp only [hY8, hY16, hi1, hi2] at hm
-        simp only [RunMem, tblRun, tblPut, keyed, tblCells, tbl1Cells, tbl2Cells, Inst1M.Cells, StoreCells2, HotCellsApp2,
+        simp only [RunMem, tblRun, tblPut, keyed, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2,
           HotCells]
         xsep hm
 
@@ -504,7 +569,7 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
     simp only [keyed, List.length_set]
   simp only [RunMem, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
   xrun hk
-  xcallHe hgo with (⟨gArgs x s Ev gn ws, kd48 1 s.regs.rdx.toBitVec.toNat⟩ : GoMArgs V) (frame := Fp)
+  xcallHe hgo with (⟨gArgs x s Ev gn ws, kd48 1 s.regs.rdx.toBitVec.toNat, ConLecheX86.F2.Prove.Walk.Rest.none⟩ : GoMArgs V) (frame := Fp)
   case Fp =>
     exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbp.toBitVec) ∗ (((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.r13.toBitVec) ∗
@@ -526,7 +591,8 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
     simp only [goMC, gArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨hok, hvok1, Inst1M.argsDec1 hrsi' hEv', Nat.le_refl _, fun _ => KOK.of_small (Nat.succ_pos 0) (by decide), fun _ => trivial,
       Inst1M.top468 hS', by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, by rw [hdx]; exact hcx,
-      by rw [hdi, hdx]; exact hL, hwl, hwb, fun _ => trivial, fun _ => hmi _, hsg, hlim48, ?_, fun _ => trivial⟩
+      by rw [hdi, hdx]; exact hL, hwl, hwb, fun _ => trivial, fun _ => hmi _, hsg, hlim48, ?_, fun _ => trivial,
+      ConLecheX86.F2.Prove.Walk.RestOK.none _ _ _ _⟩
     intro hl
     rw [hr'] at hl ⊢
     have := hlimr (by omega)
@@ -551,7 +617,7 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
         Inst1M.wpS_pure fun hφ => ?_
     obtain ⟨hrun, hok', hvok', hvacc'', hgr, hlen', -, hsl', -⟩ := hφ
     have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
-    simp only [tblCells, tbl1Cells, tbl2Cells, tblRun, tblPut]
+    simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblRun, tblPut]
     xrun hk
     xend
     rw [gArgs_args x s Ev gn ws hrsi'] at hrun
@@ -573,7 +639,7 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
       rw [← hsp, Inst1M.grant3 _ (by omega) hdd, Inst1M.sub8_8,
         Inst1M.grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by omega) (by omega), Inst1M.sub16_8,
         Inst1M.sub24_8, show dd - 16 - 16 = dd - 32 by omega, ← h14, ← h15, cells_pair]
-      simp only [Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells, tblCells, tbl1Cells, tbl2Cells, tblPut]
+      simp only [Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblPut]
       simp only [gArgs, WalkCellsM, WalkCells, StateCells, StoreCells2, HotCellsApp2, HotCells,
         List.length_singleton, Inst1M.a468, ConLecheX86.Prove.Store.pointsToWords32_cons,
         ConLecheX86.Prove.Store.pointsToWords32_nil, sepConj_emp, hY24, hi3] at hm

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F0.LayoutCapM
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (nb hotLimit hotWords)
 

@@ -17,6 +17,8 @@ import ConLecheX86.Prove.F11.G2.Ctors
 import ConLecheX86.Prove.F11.TierCall
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open Kraken.X64.Parser

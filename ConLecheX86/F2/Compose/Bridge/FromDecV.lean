@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Nat.NatEntries
 import ConLecheX86.Prove.F1.PaNatVal
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -35,7 +37,7 @@ structure LimbPartT (V : Tables2) (G : GenPart V) where
   made : ∀ {st st' : Store} {img img' : StoreImg2} {i : V.Img} {v : Node} {h : Handle} {g' : GenImg}
     {l : List (BitVec 64)},
     V.ok st img i → StoreImgOK2 st img → inGen v = true → GenMake st v h st' → StoreImgOK2 st' img' →
-    GenOK st' g' → PayloadOK2 st' img'.us → Grow2 img img' → g'.base = (G.gen i).base → g'.lg = (G.gen i).lg →
+    GenOKx st' g' → PayloadOK2 st' img'.us → Grow2 img img' → g'.base = (G.gen i).base → g'.lg = (G.gen i).lg →
     l.length = (lsp i).length → (Store.PadsOK2 st img.us → Store.PadsOK2 st' img'.us) → V.ok st' img' (upd i g' l)
   upd_acc : ∀ {st img S i g} {l : List (BitVec 64)}, V.ok st img i → V.acc S i → g.base = (G.gen i).base →
     g.lg = (G.gen i).lg → l.length = (lsp i).length → V.acc S (upd i g l)

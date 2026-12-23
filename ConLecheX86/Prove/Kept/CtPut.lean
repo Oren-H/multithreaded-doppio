@@ -3,6 +3,8 @@ import X86WP.Heap.Field
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept.Fresh (FArgs freshC fCells freshStore FreshWords NameOK)

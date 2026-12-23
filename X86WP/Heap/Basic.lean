@@ -29,7 +29,7 @@ def pure (φ : Prop) : SepProp := ⟨fun h => h = Heap.empty ∧ φ⟩
 def sepImp (P Q : SepProp) : SepProp :=
   ⟨fun h₁ => ∀ h₂ : Heap, h₁.Disjoint h₂ → P.holds h₂ → Q.holds (h₁.union h₂)⟩
 
-/-- `P` holds no read-only cell (ARM: `SepProp.NoRO`). -/
+/-- `P` holds no read-only cell. -/
 def NoRO (P : SepProp) : Prop :=
   ∀ h, P.holds h → ∀ a b, h.phys a ≠ some (.ro b)
 
@@ -42,7 +42,7 @@ infix:50 " ⊢ " => SepProp.Entails
 notation "⌜" φ "⌝" => SepProp.pure φ
 infixr:55 " -∗ " => SepProp.sepImp
 
-/-! ## Points-to assertions (ARM text) -/
+/-! ## Points-to assertions -/
 
 /-- 16-bit little-endian points-to (`a ↦₁₆ v`). -/
 def pointsTo16 (a : BitVec 64) (v : BitVec 16) : SepProp :=
@@ -124,7 +124,7 @@ infix:70 " ↦₆₄ᵣ " => pointsTo64RO
 infix:70 " ↦₁₂₈ᵣ " => pointsTo128RO
 infix:70 " ↦₆₄ᵣ* " => pointsToWords64RO
 
-/-- Exactly the partial heap `h` (ARM: `Lend.exactly`). -/
+/-- Exactly the partial heap `h`. -/
 def exactly (h : Heap) : SepProp := ⟨fun h' => h' = h⟩
 
 end X86WP.Heap

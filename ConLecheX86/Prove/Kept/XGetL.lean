@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.XGetC
 import X86WP.Heap.FldSimp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Walk.LiftGoC
 import ConLecheX86.M3a.Abstract
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 

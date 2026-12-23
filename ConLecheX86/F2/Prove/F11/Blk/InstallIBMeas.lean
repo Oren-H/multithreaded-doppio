@@ -46,6 +46,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.F11.Blk.InstallIBMeas
 
+open Kraken.X64
+
 set_option linter.unusedSectionVars false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

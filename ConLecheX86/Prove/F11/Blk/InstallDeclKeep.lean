@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.EnvKeepRead
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.M4b.Install
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Link.Rerun
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.EnvKeepRead

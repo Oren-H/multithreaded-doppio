@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.ib_close_tele
 import ConLecheX86.F2.Compose.Closed.st_mk_pi
@@ -10,6 +10,8 @@ import ConLecheX86.F2.Compose.Bridge.PartMakerLeafM
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost XInfixAt)
@@ -18,7 +20,7 @@ open Kraken.X64.Parser
 namespace ConLecheX86.F2.Compose.Closed.NestHctM
 
 theorem close_tele_general_TM {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (c nd : Nat)
@@ -43,7 +45,7 @@ theorem close_tele_general_TM {ro : Program} [XHost]
       (ConLecheX86.F2.Compose.Closed.st_mk_pi_closed hk_pi) c)
 
 theorem nest_hct_c3M {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) :
     (ConLecheX86.F2.Prove.F11.Leaf.closeTeleG (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0
       (Kraken.Labels.label! "ib_close_tele") :=

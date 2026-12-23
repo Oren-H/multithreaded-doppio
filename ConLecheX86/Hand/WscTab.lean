@@ -2,6 +2,8 @@ import ConLecheX86.M3a.ScopeLink
 import ConLecheX86.Prove.F5.Wscoped2C
 import ConLecheX86.Prove.Lvl.LvlC
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link

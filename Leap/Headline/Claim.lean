@@ -21,6 +21,6 @@ namespace Leap
 /-- **The claim about the binary**: on a 64-bit Lean, the binary, which is the file with this SHA-256, answers 0 only for a
 file that has a model and that con-leche's plain checking function accepts (`Soundness`). -/
 def Claim.{w} : Prop :=
-  _root_.System.Platform.numBits = 64 → _root_.Leap.Soundness.{w} _root_.Leap.binary 0x18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059
+  _root_.System.Platform.numBits = 64 → _root_.Leap.Soundness.{w} _root_.Leap.binary 0xd59751742680a103be11f3cf18caf96f8db45ac655ac9820aaff255b9615757d
 
 end Leap

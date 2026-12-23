@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.M4b.Positivity
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 

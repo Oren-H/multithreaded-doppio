@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Walk.Memo
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Walk
 
 /-- **A put with a stamp at most the generation** keeps every stamp at most the generation. -/

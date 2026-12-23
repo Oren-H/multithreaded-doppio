@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.ObjKind
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 
 namespace ConLecheX86.Prove.F1.Obj

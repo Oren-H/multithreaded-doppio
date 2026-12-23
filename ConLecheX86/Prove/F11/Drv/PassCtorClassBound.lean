@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Drv.PassCtorFieldBound
 import ConLecheX86.Prove.F11.Blk.ReadBlockModel
 import ConLecheX86.Prove.F11.G4.P4BlockModel
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

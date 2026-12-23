@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.F5.SpineText2
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 

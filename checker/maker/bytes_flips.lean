@@ -24,7 +24,7 @@ import Leap.Bytes.Binary.Data
 import Leap.Bytes.Binary.Symbols
 import Leap.Bytes.Binary.Texts
 
-open Leap.Bytes
+open Kraken.X64 Leap.Bytes
 
 namespace BytesFlips
 

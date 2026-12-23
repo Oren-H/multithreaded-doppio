@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Prove.Cap16.PartRehash
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link ConLecheX86.Link.Kept
 
@@ -8,24 +10,6 @@ namespace ConLecheX86.Prove.Cap16
 /-- The store cut to `[1, i)`, the scan's partial store (top and capacity as they were: the text writes
 neither `S_ARENA_TOP` nor `S_ARENA_LIMIT`). -/
 def cutTo (st : Store) (i : Nat) : Store := st.restrict (fun h => decide (h < i)) i st.cap
-
-/-- A hot table's facts carry to any store that decodes every handle alike. -/
-theorem HotOK.congr {keyOf : Node → Option (BitVec 64)} {st₁ st₂ : Store} {t : HotImg}
-    (h : HotOK keyOf st₁ t) (he : ∀ h : Handle, st₁.node? h = st₂.node? h) : HotOK keyOf st₂ t :=
-  { h with
-    sound := fun i hi hne => by
-      obtain ⟨v, hv, hk⟩ := h.sound i hi hne
-      exact ⟨v, by rw [← he]; exact hv, hk⟩
-    complete := fun hh v k hv hk => h.complete hh v k ((he hh).trans hv) hk }
-
-/-- T_GEN's facts carry to any store that decodes every handle alike. -/
-theorem GenOK.congr {st₁ st₂ : Store} {t : GenImg} (h : GenOK st₁ t)
-    (he : ∀ h : Handle, st₁.node? h = st₂.node? h) : GenOK st₂ t :=
-  { h with
-    sound := fun i hi hne => by
-      obtain ⟨v, hv, hg, hs⟩ := h.sound i hi hne
-      exact ⟨v, by rw [← he]; exact hv, hg, hs⟩
-    complete := fun hh v hv hg => h.complete hh v ((he hh).trans hv) hg }
 
 /-! ## Counting the nodes of one kind -/
 
@@ -71,37 +55,5 @@ theorem nodeCount_succ (st : Store) (P : Nat) (p : Node → Bool) :
     | rfl
     | (congr 1 <;> first | rfl | exact Subsingleton.elim _ _)
     | simp
-
-/-- Handles with no node do not count. -/
-theorem nodeCount_gap {st : Store} {a b : Nat} {p : Node → Bool} (hab : a ≤ b)
-    (hg : ∀ j, a ≤ j → j < b → st.node? j = none) : nodeCount st b p = nodeCount st a p := by
-  induction b with
-  | zero =>
-    have ha : a = 0 := Nat.le_zero.mp hab
-    rw [ha]
-  | succ n ih =>
-    rcases Nat.lt_or_ge n a with h1 | h1
-    · have hn : a = n + 1 := by omega
-      rw [hn]
-    · rw [nodeCount_succ, ih (by omega) (fun j hj1 hj2 => hg j hj1 (by omega)),
-        hg n h1 (by omega)]
-      simp
-
-/-- The count only grows with the handle. -/
-theorem nodeCount_mono {st : Store} {a b : Nat} {p : Node → Bool} (hab : a ≤ b) :
-    nodeCount st a p ≤ nodeCount st b p := by
-  induction b with
-  | zero =>
-    have ha : a = 0 := Nat.le_zero.mp hab
-    rw [ha]
-    exact Nat.le_refl _
-  | succ n ih =>
-    rcases Nat.lt_or_ge n a with h1 | h1
-    · have hn : a = n + 1 := by omega
-      rw [hn]
-      exact Nat.le_refl _
-    · rw [nodeCount_succ]
-      have := ih (by omega)
-      omega
 
 end ConLecheX86.Prove.Cap16

@@ -14,6 +14,8 @@ import ConLecheX86.Prove.F7.Whnf
 import X86WP.Heap.Words
 import ConLecheX86.Prove.F11.DreadSlotsModel
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

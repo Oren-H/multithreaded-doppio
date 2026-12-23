@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.SubstAllIface
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store

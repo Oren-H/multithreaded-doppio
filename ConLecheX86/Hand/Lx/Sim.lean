@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Lx.ModelG
 import ConLecheX86.Hand.Lx.ReplayN
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Prove.F5c (u32Of ULoc LPLists LvOK)
 open ConLecheX86.F2.Prove.F5c ConLecheX86.Prove.Store

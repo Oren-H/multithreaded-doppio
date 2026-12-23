@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F0.LayoutSpec
 import ConLecheX86.Prove.Cap16.ZeroSide.Defs
 import X86WP.Heap.Words
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.F2.Prove.Kept.MemoTable (FlushKeep)
@@ -280,11 +282,37 @@ theorem words64_zero_halves (a : BitVec 64) (n : Nat) :
       pointsToWords32_cons, pointsToWords32_cons, ← sepConj_assoc, e3]
     rfl
 
+/-- **The tags' zero words**: the two regions of one byte per place of the memo's tables 1 and 2 (524,288 bytes at `S + 278921216`,
+262,144 bytes right after them), in the window's hole between the second count word and the table. -/
+def tagWords (S : BitVec 64) : SepProp :=
+  ((S + 278921216#64) ↦₆₄* List.replicate 65536 0#64) ∗ ((S + 279445504#64) ↦₆₄* List.replicate 32768 0#64)
+
+/-- The window's hole gives the tags' words. -/
+theorem hole_tags {S X : BitVec 64} (hX : X = S + 276824840#64) :
+    (X ↦₆₄* List.replicate 524191 0#64) ⊢ tagWords S ∗ anyHeap := by
+  subst hX
+  have hsplit : List.replicate 524191 0#64 =
+      List.replicate 262047 0#64 ++ (List.replicate 65536 0#64 ++ (List.replicate 32768 0#64 ++
+        List.replicate 163840 0#64)) := by
+    simp only [List.replicate_append_replicate]
+  rw [hsplit, WordList.words_append, WordList.words_append, WordList.words_append]
+  simp only [List.length_replicate]
+  have b1 : S + 276824840#64 + BitVec.ofNat 64 (8 * 262047) = S + 278921216#64 := by
+    rw [BitVec.add_assoc]; rfl
+  have b2 : S + 278921216#64 + BitVec.ofNat 64 (8 * 65536) = S + 279445504#64 := by
+    rw [BitVec.add_assoc]; rfl
+  rw [b1, b2]
+  unfold tagWords
+  refine entails_trans (sepConj_mono_left (entails_anyHeap _)) ?_
+  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _)))) ?_
+  exact entails_trans (Entails.of_eq (by ac_rfl)) (sepConj_mono_right (entails_anyHeap (anyHeap ∗ anyHeap)))
+
 /-- **The entry's cells from the carved window**: the window's zero words give the tenant's zero image (the
-dictionary's 64 words, the count word, the second dictionary's 64 words, its count word, the table, the side table)
-and the rest of the window. -/
-theorem cells_entry (S : BitVec 64) :
-    ((S + BitVec.ofNat 64 dictOff) ↦₆₄* List.replicate winWords 0#64) ⊢ cells S FrLpu.entry ∗ anyHeap := by
+dictionary's 64 words, the count word, the second dictionary's 64 words, its count word, the table, the side table),
+the tags' zero words, and the rest of the window. -/
+theorem cells_entry_tags (S : BitVec 64) :
+    ((S + BitVec.ofNat 64 dictOff) ↦₆₄* List.replicate winWords 0#64) ⊢
+      (cells S FrLpu.entry ∗ tagWords S) ∗ anyHeap := by
   have hsplit : List.replicate winWords 0#64 =
       List.replicate 32 0#64 ++ (List.replicate 1 0#64 ++ (List.replicate 31 0#64 ++
         (List.replicate 32 0#64 ++ (List.replicate 1 0#64 ++ (List.replicate 524191 0#64 ++
@@ -314,16 +342,16 @@ theorem cells_entry (S : BitVec 64) :
       BitVec.add_assoc, BitVec.add_assoc]; rfl
   rw [a5, a4, a3, a2, a1, words64_zero_halves,
     words64_zero_halves (S + BitVec.ofNat 64 dict2Off) 32]
-  show _ ⊢ ((((S + BitVec.ofNat 64 dictOff) ↦₃₂* List.replicate 64 0#32) ∗
+  show _ ⊢ (((((S + BitVec.ofNat 64 dictOff) ↦₃₂* List.replicate 64 0#32) ∗
     ((S + BitVec.ofNat 64 cntOff) ↦₆₄ 0#64) ∗ ((S + BitVec.ofNat 64 tblOff) ↦₆₄* List.replicate tblWords 0#64)) ∗
     (((S + BitVec.ofNat 64 dict2Off) ↦₃₂* List.replicate 64 0#32) ∗
     ((S + BitVec.ofNat 64 cnt2Off) ↦₆₄ 0#64) ∗
-      ((S + BitVec.ofNat 64 tbl2Off) ↦₆₄* List.replicate tbl2Words 0#64))) ∗ anyHeap
+      ((S + BitVec.ofNat 64 tbl2Off) ↦₆₄* List.replicate tbl2Words 0#64))) ∗ tagWords S) ∗ anyHeap
   rw [show List.replicate 1 0#64 = [0#64] from rfl, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
     pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, show 2 * 32 = 64 from rfl]
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _)))) ?_
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-    (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))))))) ?_
+    (sepConj_mono_right (sepConj_mono_left (hole_tags (S := S) (by rw [BitVec.add_assoc]; rfl)))))))) ?_
   exact entails_trans (Entails.of_eq (by ac_rfl)) (sepConj_mono_right (entails_anyHeap (anyHeap ∗ anyHeap)))
 
 open ConLecheX86.Prove.Cap16.ZeroSide (Area) in

@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.TopCanon
 import ConLecheX86.F2.Flush.PromoteGo2
 import ConLecheX86.F2.Store.Store2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link
 
 set_option linter.unusedVariables false

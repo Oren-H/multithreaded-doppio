@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Compose.Values.FrPreDeclM
 import ConLecheX86.F2.Compose.Values.FrPreM
 
+open Kraken.X64
+
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Prove.F1.PgView (RestFam)
 open ConLecheX86.Prove.F10.Prep (OrderImg)
@@ -30,7 +32,7 @@ theorem ordRoom_keep (cap : Nat) (wi : LImg) :
   fun _ h => h.2.1
 
 theorem bcapKeep (cap : Nat) (wi : LImg) : BcapKeep (lineFc cap) wi :=
-  fun _ h => h.2.2
+  fun _ h => h.2.2.1
 
 theorem ordRoom_of (cap : Nat) (wi : LImg) (o : OrderImg) (h1 : wi.d.cap ≤ o.cells.length)
     (h2 : wi.d.cap ≤ 2 ^ 28) : OrdRoom (lineFc cap) wi o :=

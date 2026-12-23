@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.PadKeep2
 import ConLecheX86.F2.Store.PadsN2
 import ConLecheX86.Compose.Bridge.B11Gen
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Compose.Bridge.B11 (meets_any pre_shuffle post_shuffle)
@@ -35,14 +37,14 @@ structure GenPart (V : Tables2) where
   /-- The view's other cells. -/
   fr : BitVec 64 → V.Img → SepProp
   cells : ∀ S i, V.cells S i ⊢ GenCells S (gen i) ∗ fr S i
-  ok : ∀ {st img i}, V.ok st img i → GenOK st (gen i) ∧ PayloadOK2 st img.us
+  ok : ∀ {st img i}, V.ok st img i → GenOKx st (gen i) ∧ PayloadOK2 st img.us
   acc : ∀ {S i}, V.acc S i → GenAcc (gen i)
   /-- The image with T_GEN replaced. -/
   upd : V.Img → GenImg → V.Img
   upd_cells : ∀ S i g, GenCells S g ∗ fr S i ⊢ V.cells S (upd i g)
   made : ∀ {st st' : Store} {img img' : StoreImg2} {i : V.Img} {v : Node} {h : Handle} {g' : GenImg},
     V.ok st img i → StoreImgOK2 st img → inGen v = true → GenMake st v h st' → StoreImgOK2 st' img' →
-    GenOK st' g' → PayloadOK2 st' img'.us → Grow2 img img' → g'.base = (gen i).base → g'.lg = (gen i).lg →
+    GenOKx st' g' → PayloadOK2 st' img'.us → Grow2 img img' → g'.base = (gen i).base → g'.lg = (gen i).lg →
     (Store.PadsOK2 st img.us → Store.PadsOK2 st' img'.us) →
     V.ok st' img' (upd i g')
   upd_acc : ∀ {S i g}, V.acc S i → g.base = (gen i).base → g.lg = (gen i).lg → V.acc S (upd i g)

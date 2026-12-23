@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F1.PgView
 import ConLecheX86.Prove.F1.IndLRec
 import ConLecheX86.Prove.F1.ObjFresh
@@ -6,6 +7,8 @@ import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.LineSchema
 import ConLeche.Verify.Scan.Spec.Line
 import ConLeche.Verify.Scan.Proof.JsonParse
+
+open Kraken.X64
 
 open ConLeche ConLeche.Frontend
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText)

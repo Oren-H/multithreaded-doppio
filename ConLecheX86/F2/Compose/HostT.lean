@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Entries.BridgeProof
 import ConLecheX86.F2.Compose.PinsF2M
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Check.V2 (InBlock ImageSet)

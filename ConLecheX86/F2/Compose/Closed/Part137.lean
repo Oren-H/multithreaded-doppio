@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.B21
@@ -54,6 +54,8 @@ import ConLecheX86.F2.Prove.Kept.PmGet
 import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.F2.Prove.Store.TabsZero
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model (Lim2)

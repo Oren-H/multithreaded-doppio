@@ -3,6 +3,8 @@ import X86WP.Heap.Narrow
 import X86WP.Rules.Gap.Stack
 import ConLecheX86.Pilot.WordArrays
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Store
@@ -59,7 +61,7 @@ end ConLecheX86.Prove.Store
 
 attribute [xnorm] List.length_set
 
-/-! ## Lists of 32-bit cells (the 4-byte hot slots of R0 X1-1) -/
+/-! ## Lists of 32-bit cells -/
 
 namespace ConLecheX86.Prove.Store
 

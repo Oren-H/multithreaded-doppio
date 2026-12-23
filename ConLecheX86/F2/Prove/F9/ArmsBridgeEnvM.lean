@@ -6,6 +6,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
@@ -216,10 +218,6 @@ theorem lps_post (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (N : Se
       ((DeclCells S d ∗ ConLecheX86.F2.Prove.F9.IfaceWholeM.VW O M S B σ g) ∗ N) :=
   Entails.of_eq (lps_eq O M S B d σ g N l k hl).symm
 
-/-- **`lps_nodup` at the map.** The native word list is the slice of BLOCK that holds the counted list, and
-every step of the old proof -- the slice's length, the register facts, the words read back, the read-access
-fact and the answer -- speaks of DECL / BLOCK and of the registers, not of the view. Only the pre and post
-steps carry the view, and those are `lps_pre` and `lps_post` of this file. -/
 theorem lpsNodup_bridge (h : ConLecheX86.Prove.F9.LpsNodup.lpsNodupC.Meets 0 l) :
     (lpsNodupCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).Meets 0 l := by
   refine meets_refine_res h ?_

@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.FlushCone.Cap16.TopIndProjRep
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.G7eCode
+import ConLecheX86.F2.Prove.F7.V13.Code
+import ConLecheX86.F2.Prove.F7.V13.ArmNe
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KFacts
@@ -22,6 +24,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -155,28 +159,13 @@ theorem pg_zero {o : Option Bool} (h : pgCode o = 0) : o = none := by
   | none => rfl
   | some r => simp [pgCode] at h
 
-/-- A value byte with no borrow on `subl $1`: the probe's answer is some `r`, and `eax - 1` is `r`. -/
-theorem vbyte_hit {w : BitVec 64} {o : Option Bool} (hv : X86WP.Heap.fld w.toNat 0 8 = pgCode o)
-    (hc : (BitVec.setWidth 32 (BitVec.setWidth 8 w)).ult 1#32 = false) :
-    ∃ r, o = some r ∧ (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 w) - 1#32)).toNat = r.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hc
-  simp only [X86WP.Heap.fld, Nat.pow_zero, Nat.div_one] at hv
+/-- A way's value byte, read into `eax`: the probe's answer is some `r`, and the byte is `r`. -/
+theorem vbyte_hit {w : BitVec 64} {o : Option Bool} (hv : X86WP.Heap.fld w.toNat 0 8 + 1 = pgCode o) :
+    ∃ r, o = some r ∧ (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 w))).toNat = r.toNat := by
+  rw [ConLecheX86.Prove.Kept.PmGet.byte0]
   cases o with
   | none => simp only [pgCode] at hv; omega
-  | some r =>
-    refine ⟨r, rfl, ?_⟩
-    simp only [pgCode] at hv
-    have := Bool.toNat_le r
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-
-/-- A value byte with a borrow on `subl $1` (the byte is `0`): the probe's answer is none. -/
-theorem vbyte_miss {w : BitVec 64} {o : Option Bool} (hv : X86WP.Heap.fld w.toNat 0 8 = pgCode o)
-    (hc : (BitVec.setWidth 32 (BitVec.setWidth 8 w)).ult 1#32 = true) : o = none := by
-  apply pg_zero
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hc
-  simp only [X86WP.Heap.fld, Nat.pow_zero, Nat.div_one] at hv
-  omega
+  | some r => exact ⟨r, rfl, by simp only [pgCode] at hv; omega⟩
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
@@ -246,7 +235,7 @@ def cuts (P : PairKView V) (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (defeqC V K n).args x s ∧ (defeqC V K n).acc x s
     | .miss => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (defeqC V K n).args x s ∧ (defeqC V K n).acc x s ∧
-        1 ≤ x.φ ∧ x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧ x.a.a ≠ x.a.b ∧ x.σ.getB x.e (x.a.a, x.a.b) = none ∧
+        1 ≤ x.φ ∧ x.a.a ≠ x.a.b ∧ x.σ.getB x.e (x.a.a, x.a.b) = none ∧
         s.regs.r8.toBitVec = ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b ∧
         s.regs.rax.toBitVec = (P.pi x.x.kept).base + ((11400714819323198485#64 *
           ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) >>> (59 - (P.pi x.x.kept).lg) &&& 18446744073709551584#64)
@@ -351,11 +340,11 @@ theorem key_hi {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
   omega
 
 omit [XHost] in
-/-- The value word of the in-place write (`lea 1(%rax,%rcx)` of the result and the tower byte shifted by 8, cut to
+/-- The value word of the in-place write (`lea (%rax,%rcx)` of the result and the tower byte shifted by 8, cut to
 32 bits) is the PAIR's value word. -/
 theorem val_lea {r : BitVec 64} {v : Bool} (e : Bool) (hr : r.toNat = v.toNat) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (r + BitVec.setWidth 64
-      (BitVec.setWidth 32 (BitVec.setWidth 8 (BitVec.ofNat 64 e.toNat)) <<< 8) + 1#64)) =
+      (BitVec.setWidth 32 (BitVec.setWidth 8 (BitVec.ofNat 64 e.toNat)) <<< 8))) =
     ConLecheX86.Prove.Kept.PairImg.val e v := by
   apply BitVec.eq_of_toNat_eq
   have hv : v.toNat < 2 := by cases v <;> decide

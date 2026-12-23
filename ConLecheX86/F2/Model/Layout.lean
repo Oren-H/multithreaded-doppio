@@ -1,4 +1,4 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
 
 @[expose] public section
@@ -34,7 +34,7 @@ def S_TGEN_BASE : Nat := 320
 def S_TGEN_MASK : Nat := 328
 def S_TGEN_SHIFT : Nat := 336
 def S_TGEN_LIMIT : Nat := 352
-/-- bulk walk: S_IR_K << WM_KEY_K_SHIFT, the k part of inst_rev_go_m's memo key; written wherever S_IR_K is written for a memo walk [X10] -/
+/-- bulk walk: S_IR_K << WM_KEY_K_SHIFT, the k part of inst_rev_go_m's memo key; written wherever S_IR_K is written for a memo walk -/
 def S_IR_K48 : Nat := 3840
 def S_ILIFT_TOP : Nat := 472
 def S_ILIFT_K : Nat := 480
@@ -147,7 +147,7 @@ def C_TPI_MINLOG : Nat := 24
 def C_TGEN_MINLOG : Nat := 23
 def C_TINT_MAXLOG : Nat := 31
 def C_XMAP_DIVLOG : Nat := 8
-/-- XMAP smallest (A12D-FA1: was 16) [A12D-FA1] -/
+/-- XMAP smallest -/
 def C_XMAP_MINLOG : Nat := 24
 def C_XMAP_MAXLOG : Nat := 31
 def C_PAIR_DIVLOG : Nat := 8
@@ -169,7 +169,7 @@ def C_STRBUF : Nat := 268435456
 def C_ORD : Nat := 67108864
 def NF_OFF : Nat := 20
 def NF_NUM_MASK : Nat := 31
-/-- (A12: in 4-byte units) words of N_ANON and N_STR [A12] -/
+/-- words of N_ANON and N_STR -/
 def NW_NAME : Nat := 6
 def S_PN_BASE : Nat := 840
 def S_PN_SLOT : Nat := 864
@@ -234,7 +234,7 @@ def S_PBUF_BYTES : Nat := 2168
 def S_STRBUF_BYTES : Nat := 2176
 /-- 1 iff entry_layout laid out the small map; 0 = the full map (cap_tiers and drv_fold's boundary test read it). ENTRY (entry_layout): 0 or 1 -/
 def S_SMALL : Nat := 2184
-/-- least L (bytes past W') for the small map: below it entry_layout answers NO_CLAIM (cl_exhausted); at or above W_END the full map (A12D-FA1: was 10737418240) [A12D-FA1] -/
+/-- least L (bytes past W') for the small map: below it entry_layout answers NO_CLAIM (cl_exhausted); at or above W_END the full map -/
 def W_SMALL_MIN : Nat := 14159970304
 /-- small map: TAIL (320 MiB) -/
 def W_TAIL_SM : Nat := 335544320
@@ -283,43 +283,43 @@ def C_ENV_SM : Nat := 134217728
 def W_IB_SM : Nat := 1056964608
 /-- small map: IB bytes -/
 def C_IB_SM : Nat := 16777216
-/-- small map: the call stack's top (2 GiB; W_STACK_LO stays 1 GiB) -/
-def W_STACK_HI_SM : Nat := 2147483648
-/-- small map: limb space (2 GiB) -/
-def W_LIMB_SM : Nat := 2147483648
+/-- small map: the call stack's top (W_PWM_SM; W_STACK_LO stays 1 GiB) -/
+def W_STACK_HI_SM : Nat := 2701131776
+/-- small map: limb space (6 GiB, behind T_APP) -/
+def W_LIMB_SM : Nat := 6442450944
 def C_LIMB_SM : Nat := 536871424
-/-- small map: PAIR (2.5625 GiB) (A12D-FA1: was 2751463424) [A12D-FA1] -/
+/-- small map: PAIR (2.5625 GiB) -/
 def W_PAIR_SM : Nat := 2751463424
-/-- small map: PAIR largest (2^23 sets = 256 MiB) (A12D-FA1: was 23) [A12D-FA1] -/
+/-- small map: PAIR largest (2^23 sets = 256 MiB) -/
 def C_PAIR_MAXLOG_SM : Nat := 22
-/-- small map: XMAP (2.8125 GiB) (A12D-FA1: was 3019898880) [A12D-FA1] -/
+/-- small map: XMAP (2.8125 GiB) -/
 def W_XMAP_SM : Nat := 2885681152
-/-- small map: XMAP largest (2^24 slots = 128 MiB; limit 2^23 X-records) (A12D-FA1: was 24) [A12D-FA1] -/
+/-- small map: XMAP largest (2^24 slots = 128 MiB; limit 2^23 X-records) -/
 def C_XMAP_MAXLOG_SM : Nat := 25
 def W_XREC_SM : Nat := 8589934592
-/-- small map: X-record indices (2^23 records of 32 B = 256 MiB; index 0 = none) (A12D-FA1: was 8388608) [A12D-FA1] -/
+/-- small map: X-record indices (2^23 records of 32 B = 256 MiB; index 0 = none) -/
 def C_XREC_SM : Nat := 16777216
-/-- small map: LOCAL memo T15 (2.9375 GiB, the X-records' rev-1 small place): at most 2^C_LOCAL_MAXLOG sets of 32 B = 128 MiB, up to W_TLAM_SM (A12D-FA1: was 3154116608) [A12D-FA1] -/
+/-- small map: LOCAL memo T15 (2.9375 GiB, the X-records' rev-1 small place): at most 2^C_LOCAL_MAXLOG sets of 32 B = 128 MiB, up to W_TLAM_SM -/
 def W_LOCAL_SM : Nat := 3154116608
-/-- small map: LBV (6.3125 GiB): C_LBV_BYTES, up to W_ARENA_SM (A12D-FA1: was 6777995264) [A12D-FA1] -/
+/-- small map: LBV (6.3125 GiB): C_LBV_BYTES, up to W_ARENA_SM -/
 def W_LBV_SM : Nat := 9126805504
-/-- LBV bytes (2^22 slots of 16 B = 64 MiB; LBV_IDX_SHIFT 38 gives 26 bits of offset): cap_zero_side empties LBV at every flush [JOIN] -/
+/-- LBV bytes (2^22 slots of 16 B = 64 MiB; LBV_IDX_SHIFT 38 gives 26 bits of offset): cap_zero_side empties LBV at every flush -/
 def C_LBV_BYTES : Nat := 67108864
-/-- small map: T_LAM (3.0625 GiB) (A12D-FA1: was 3288334336) [A12D-FA1] -/
+/-- small map: T_LAM (3.0625 GiB) -/
 def W_TLAM_SM : Nat := 3221225472
-/-- small map: T_PI (3.3125 GiB) (A12D-FA1: was 3556769792) [A12D-FA1] -/
+/-- small map: T_PI (3.3125 GiB) -/
 def W_TPI_SM : Nat := 3489660928
-/-- small map: T_GEN (3.5625 GiB) (A12D-FA1: was 3825205248) [A12D-FA1] -/
+/-- small map: T_GEN (3.5625 GiB) -/
 def W_TGEN_SM : Nat := 3758096384
-/-- small map: T_APP (4.0625 GiB) (A12D-FA1: was 4362076160) [A12D-FA1] -/
+/-- small map: T_APP (4.0625 GiB) -/
 def W_TAPP_SM : Nat := 4294967296
-/-- small map: T_APP largest (2^29 slots of 4 B = 2 GiB) (A12D-FA1: was 29) [A12D-FA1] -/
-def C_TAPP_MAXLOG_SM : Nat := 30
-/-- small map: T_LAM largest (2^26 slots of 4 B) (A12D-FA1: was 26) [A12D-FA1] -/
+/-- small map: T_APP largest (2^29 slots of 4 B = 2 GiB) -/
+def C_TAPP_MAXLOG_SM : Nat := 29
+/-- small map: T_LAM largest (2^26 slots of 4 B) -/
 def C_TLAM_MAXLOG_SM : Nat := 26
-/-- small map: T_PI largest (2^26 slots of 4 B) (A12D-FA1: was 26) [A12D-FA1] -/
+/-- small map: T_PI largest (2^26 slots of 4 B) -/
 def C_TPI_MAXLOG_SM : Nat := 26
-/-- small map: T_GEN largest (2^26 slots of 8 B) (A12D-FA1: was 26) [A12D-FA1] -/
+/-- small map: T_GEN largest (2^26 slots of 8 B) -/
 def C_TGEN_MAXLOG_SM : Nat := 26
 def W_ARENA_SM : Nat := 10267656192
 /-- small map: entries per id map (2^27; the three maps lie at the arena's top end during the parse) -/
@@ -334,57 +334,58 @@ def C_LOCAL_MINLOG : Nat := 12
 def C_LOCAL_MAXLOG : Nat := 21
 def S_LBV_BASE : Nat := 1488
 def W_LBV : Nat := 10619977728
-/-- T2M: address of slot 0 (8-byte slots handle32 | value32 << 32; 0 = empty; a used slot's handle is != 0). ENTRY (entry_layout): W' + W_T2M (full map) or W' + W_T2M_SM (small map) [VARIANT l2a-c1] -/
+/-- T2M: address of slot 0 (8-byte slots handle32 | value32 << 32; 0 = empty; a used slot's handle is != 0). ENTRY (entry_layout): W' + W_T2M (full map) or W' + W_T2M_SM (small map) -/
 def S_T2M_BASE : Nat := 1496
-/-- T2M: (capacity - 1) * 8 (probe step XM_SLOT_BYTES, wrap by this). ENTRY (entry_layout): (cap - 1) << EL_LG_GEN; full map cap = clamp(pow2_ceil(S_IN_LEN >> C_T2M_DIVLOG), 2^C_T2M_MINLOG, 2^C_T2M_MAXLOG), small map cap = 2^C_T2M_SM_LOG [VARIANT l2a-c1] -/
+/-- T2M: (capacity - 1) * 8 (probe step XM_SLOT_BYTES, wrap by this). ENTRY (entry_layout): (cap - 1) << EL_LG_GEN; full map cap = clamp(pow2_ceil(S_IN_LEN >> C_T2M_DIVLOG), 2^C_T2M_MINLOG, 2^C_T2M_MAXLOG), small map cap = 2^C_T2M_SM_LOG -/
 def S_T2M_MASK : Nat := 1504
-/-- T2M: 61 - log2(capacity): start offset = ((h * HC_BIN) >> shift) & XM_SLOT_ALIGN (as XMAP; its low byte is read). ENTRY (entry_layout): EL_SH_GEN - log2 cap [VARIANT l2a-c1] -/
+/-- T2M: 61 - log2(capacity): start offset = ((h * HC_BIN) >> shift) & XM_SLOT_ALIGN (as XMAP; its low byte is read). ENTRY (entry_layout): EL_SH_GEN - log2 cap -/
 def S_T2M_SHIFT : Nat := 1512
-/-- T2M occupied slots (kr_wcore_put adds 1 per new key; cap_zero_side := 0 at a flush). ENTRY: 0 (left at 0) [VARIANT l2a-c1] -/
+/-- T2M occupied slots (kr_wcore_put adds 1 per new key; cap_zero_side := 0 at a flush). ENTRY: 0 (left at 0) -/
 def S_T2M_COUNT : Nat := 1520
-/-- T2M slots allowed: cap - cap/4 (load bound 3/4, as D6; <= cap - 1, so an empty slot exists); at it a NEW key is not put (a memo: forget, never NO_CLAIM; an existing key is still overwritten). ENTRY (entry_layout): cap - (cap >> EL_LOAD_SHIFT) [VARIANT l2a-c1] -/
+/-- T2M slots allowed: cap - cap/4 (load bound 3/4, as D6; <= cap - 1, so an empty slot exists); at it a NEW key is not put (a memo: forget, never NO_CLAIM; an existing key is still overwritten). ENTRY (entry_layout): cap - (cap >> EL_LOAD_SHIFT) -/
 def S_T2M_LIMIT : Nat := 1528
-/-- full map: T2M at 112 GiB, at most 2^C_T2M_MAXLOG x 8 bytes = 8 GiB (to 120 GiB), in the free 16 GiB between XMAP's end (W_XMAP + 2^C_XMAP_MAXLOG x 8 = 112 GiB) and W_ARENA (128 GiB); below W_END [VARIANT l2a-c1] -/
+/-- full map: T2M at 112 GiB, at most 2^C_T2M_MAXLOG x 8 bytes = 8 GiB (to 120 GiB), in the free 16 GiB between XMAP's end (W_XMAP + 2^C_XMAP_MAXLOG x 8 = 112 GiB) and W_ARENA (128 GiB); below W_END -/
 def W_T2M : Nat := 120259084288
-/-- full map: T2M in_len / 128 slots [VARIANT l2a-c1] -/
+/-- full map: T2M in_len / 128 slots -/
 def C_T2M_DIVLOG : Nat := 7
 def C_T2M_MINLOG : Nat := 26
-/-- full map: T2M largest (2^30 slots x 8 B = 8 GiB = the room up to 120 GiB; C_T2M_DIVLOG + this = 37 <= 47, entry_layout's clamp fact) [VARIANT l2a-c1] -/
+/-- full map: T2M largest (2^30 slots x 8 B = 8 GiB = the room up to 120 GiB; C_T2M_DIVLOG + this = 37 <= 47, entry_layout's clamp fact) -/
 def C_T2M_MAXLOG : Nat := 30
-/-- small map: T2M at 6.375 GiB = W_LBV_SM + C_LBV_BYTES (the arena's place before l2a-c1): 2^C_T2M_SM_LOG slots x 8 B; the node arena follows it at W_T2M_SM + (XM_SLOT_BYTES << C_T2M_SM_LOG), computed by entry_layout (A12D-FA1: was 6845104128) [A12D-FA1] -/
 def W_T2M_SM : Nat := 9193914368
 def C_T2M_SM_LOG : Nat := 27
-/-- T1M: address of slot 0 (8-byte slots handle32 | value32 << 32, as T2M): T1 of E_APP nodes [DIAGNOSTIC l2a-c1-t1m-diag] -/
+/-- T1M: address of slot 0 (8-byte slots handle32 | value32 << 32, as T2M): T1 of E_APP nodes -/
 def S_T1M_BASE : Nat := 1536
-/-- T1M: (capacity - 1) * 8 [DIAGNOSTIC l2a-c1-t1m-diag] -/
+/-- T1M: (capacity - 1) * 8 -/
 def S_T1M_MASK : Nat := 1544
-/-- T1M: 61 - log2(capacity) [DIAGNOSTIC l2a-c1-t1m-diag] -/
+/-- T1M: 61 - log2(capacity) -/
 def S_T1M_SHIFT : Nat := 1552
-/-- T1M occupied slots (kr_type_put adds 1 per new key; cap_zero_side := 0 at a flush) [DIAGNOSTIC l2a-c1-t1m-diag] -/
+/-- T1M occupied slots (kr_type_put adds 1 per new key; cap_zero_side := 0 at a flush) -/
 def S_T1M_COUNT : Nat := 1560
-/-- T1M slots allowed: cap - cap/4; at it a NEW key is not put (forget) [DIAGNOSTIC l2a-c1-t1m-diag] -/
+/-- T1M slots allowed: cap - cap/4; at it a NEW key is not put (forget) -/
 def S_T1M_LIMIT : Nat := 1568
-/-- full map: T1M at 120 GiB, at most 2^C_T2M_MAXLOG x 8 bytes = 8 GiB (to W_ARENA = 128 GiB); sized as T2M [DIAGNOSTIC l2a-c1-t1m-diag] -/
+/-- full map: T1M at 120 GiB, at most 2^C_T2M_MAXLOG x 8 bytes = 8 GiB (to W_ARENA = 128 GiB); sized as T2M -/
 def W_T1M : Nat := 128849018880
-/-- small map: T1M 2^25 slots at W_T2M_SM (the lower half of T2M rev 2 room) (A12D-FA1: was 25) [A12D-FA1] -/
+/-- small map: T1M 2^25 slots at W_T2M_SM (the lower half of T2M rev 2 room) -/
 def C_T1M_SM_LOG : Nat := 26
-/-- small map, DIAGNOSTIC: T2M itself 2^25 slots at W_T2M_SM2 (the upper half); the arena offset still uses C_T2M_SM_LOG [A12D-FA1] -/
+/-- small map, DIAGNOSTIC: T2M itself 2^25 slots at W_T2M_SM2 (the upper half); the arena offset still uses C_T2M_SM_LOG -/
 def C_T2M_SM_SZLOG : Nat := 25
-/-- small map, DIAGNOSTIC: T2M at W_T2M_SM + 2^25 x 8 (A12D-FA1: was 7113539584) [A12D-FA1] -/
+/-- small map, DIAGNOSTIC: T2M at W_T2M_SM + 2^25 x 8 -/
 def W_T2M_SM2 : Nat := 9730785280
-/-- A12: E_APP / E_LAM / E_PI (12 bytes): the first child (f / binder type) at byte 4 [A12] -/
 def OFF_B1 : Nat := 4
-/-- A12: bytes -> arena units (4 bytes) in entry_layout [A12] -/
 def EL_UNIT_SHIFT : Nat := 2
-/-- T_APP: capacity - 1: wrap mask of a slot INDEX (st_mk_app only). ENTRY (entry_layout): S_TAPP_MASK >> EL_LG_HOT [X7] -/
+/-- T_APP: capacity - 1: wrap mask of a slot INDEX (st_mk_app only). ENTRY (entry_layout): S_TAPP_MASK >> EL_LG_HOT -/
 def S_TAPP_MASKI : Nat := 2304
 def S_TAPP_SHIFTI : Nat := 2312
-/-- T_APP: the home range of a probe (a qword): slot index = high half of (key*C) * S_TAPP_CAP (st_mk_app's step m; the same index in inst_rev_m, inst_lparams and cap_rehash); a probe walks the whole ring of cap slots from there. ENTRY (entry_layout): S_TAPP_LIMIT = 13/16 cap on both maps [X7] -/
+/-- T_APP: the home range of a probe (a qword): slot index = high half of (key*C) * S_TAPP_CAP (st_mk_app's step m; the same index in inst_rev_m, inst_lparams and cap_rehash); a probe walks the whole ring of cap slots from there. ENTRY (entry_layout): S_TAPP_LIMIT = 13/16 cap on both maps -/
 def S_TAPP_CAP : Nat := 2320
-/-- the constant HEIGHT_FIELD (a dword) for st_mk_app's saturating height (cmoval from memory, step h; 12-byte form by l4-b). ENTRY (entry_layout): HEIGHT_FIELD [X7] -/
+/-- the constant HEIGHT_FIELD (a dword) for st_mk_app's saturating height. ENTRY (entry_layout): HEIGHT_FIELD -/
 def S_HSAT : Nat := 2360
 def S_IM_MASK : Nat := 3592
 def S_IM_MASK2 : Nat := 3600
+/-- The number of the first table's places less 1 (S_IM_MASK >> 5). -/
+def S_IM_IDX : Nat := 3616
+/-- The number of the second table's places less 1 (S_IM_MASK2 >> 6). -/
+def S_IM_IDX2 : Nat := 3624
 def S_IM_BASE2 : Nat := 3608
 def W_LX : Nat := 301989888
 def S_LX_BASE : Nat := 3632

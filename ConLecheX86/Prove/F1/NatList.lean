@@ -12,6 +12,8 @@ import ConLecheX86.Prove.F1.PsNat
 import ConLecheX86.Prove.F1.KeyLemmas
 import ConLecheX86.Prove.F1.NatListLemmas
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)

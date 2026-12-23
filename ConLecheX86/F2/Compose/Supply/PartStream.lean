@@ -6,6 +6,8 @@ import ConLecheX86.F2.Compose.FrPost.FrontModel
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.PartStream
 
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Store

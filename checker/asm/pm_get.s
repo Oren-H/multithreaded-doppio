@@ -18,6 +18,7 @@ pm_get:
     cmpb %cl, 9(%rax)
     jne pm_get__way1
     movzbl 8(%rax), %eax
+    addl $1, %eax
     retq
 pm_get__way1:
     cmpq %rdx, 16(%rax)
@@ -25,6 +26,7 @@ pm_get__way1:
     cmpb %cl, 25(%rax)
     jne pm_get__miss
     movzbl 24(%rax), %eax
+    addl $1, %eax
     retq
 pm_get__miss:
     xorl %eax, %eax

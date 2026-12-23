@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.View
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.F2.Prove.Kept.PmGetL
@@ -15,11 +17,11 @@ structure Args where
   a : Nat
   b : Nat
 
-/-- The value words of the ways that hold a key: a value byte `1` or `2`, a tower byte below 4, bytes 2 and 3 zero
+/-- The value words of the ways that hold a key: a value byte `0` or `1`, a tower byte below 4, bytes 2 and 3 zero
 (`PairRel.vals`). -/
 def ValsOK (p : PairImg) : Prop :=
   ∀ o, o < 2 * p.n → p.word (2 * o) ≠ 0#64 →
-    (X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 1 ∨ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 2) ∧
+    (X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 0 ∨ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 1) ∧
       X86WP.Heap.fld (p.word (2 * o + 1)).toNat 8 8 ≤ 3 ∧ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 16 16 = 0
 
 /-- The answer of a call. -/

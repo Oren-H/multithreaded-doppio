@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.F11.StreamPreModel
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -18,6 +19,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -329,7 +332,7 @@ theorem stream_pre_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.
     (fun | .entry => p_entry T hk nd nc na nr nu hX hA hC hU hnd hSorry x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_rec_ty_check k)
+theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_rec_ty_check k)
     (nd nc na nr nu : Nat)
     (hX : (closedK T nc).Meets 0 (Kraken.Labels.label! "ib_stream_closed"))
     (hA : (allLPK T na).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))

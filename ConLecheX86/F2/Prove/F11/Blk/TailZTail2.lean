@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F11.Blk.TailZRun2
 import ConLecheX86.F2.Prove.F11.Blk.TailZCg2
 import ConLecheX86.Prove.F11.Leaf.FieldSortsModel
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Prove.Env.Halves (length_halves)
 open ConLecheX86.Prove.Env.Halves renaming halves → halvesE

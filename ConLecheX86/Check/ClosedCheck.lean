@@ -2,6 +2,8 @@ module
 
 public import ConLecheStatement.Text
 
+open Kraken.X64
+
 /-!
 # Deciding the closed-text clause of a large text
 

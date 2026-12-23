@@ -7,6 +7,8 @@ import ConLecheX86.F2.Model2.Copy3
 import ConLecheX86.F2.Prove.F1.Lines
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.FrPost.Grows
 
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse

@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.IotaRecBase
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.IotaBCallees
@@ -35,6 +36,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.F7.IotaRecC
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -292,8 +295,7 @@ theorem ls_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   simp only [Node.fits, decide_eq_true_eq] at hfit
   exact ⟨by rw [htop]; omega, by rw [htop, hlen]; exact hle, hfit, hb, h1, h2⟩
 
-/-- The count unit of a level list node (unit `h + 2`, the low half of the count word; region A's
-`ls_count_unit`). -/
+/-- The count unit of a level list node. -/
 theorem ls_count_unit {us : List (BitVec 32)} {h n : Nat} (hc : u64At us (h + 2) = BitVec.ofNat 64 n)
     (hn : n < 2 ^ 32) : (BitVec.setWidth 64 (us.getD (h + 2) 0#32)).toNat = n := by
   have e1 : (us.getD (h + 2) 0#32).toNat = ConLecheX86.Prove.Store.fld (u64At us (h + 2)) 0 32 :=
@@ -457,7 +459,7 @@ theorem RC_eq (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) :
 /-- What every inner cut of region C keeps of CC: the frame and image facts (`InPre`), region B's words and
 facts, the comparand levels in their buffer (`lb` at slot 18, `n` at 19, `r12`), `lsView us`. -/
 def CPre (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) : Prop :=
-  InPre W K n x t g s ∧ FrB x.a x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ x.lim.toNat ≤ g.sp.toNat ∧
+  InPre W K n x t g s ∧ FrF x.a x.x.img x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ x.lim.toNat ≤ g.sp.toNat ∧
     slot g.fr 18 = g.lb ∧ (slot g.fr 19).toNat = nlev g ∧ g.lvs.length = nlev g ∧ hs g.lvs = g.cmpLvls ∧
     (∀ v ∈ g.cmpLvls, (g.σc.store.viewL? v).isSome) ∧ g.σc.store.viewLs? x.a.us = some g.usL ∧
     g.usL.length = x.a.cv.lps.length ∧ g.lb.toNat + ConLecheX86.Prove.F7.IotaRec.rnd16 g.lvs.length = g.mb.toNat ∧
@@ -515,7 +517,7 @@ inductive CutC (V : KView) where
 
 /-- `XD` without its memory. -/
 def XDp (g : IRG (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (s : MachineData) : Prop :=
-  InPre W K n x t g s ∧ FrB x.a x.x.env g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp.toNat ≤ g.mb.toNat ∧
+  InPre W K n x t g s ∧ FrB x.a g ∧ MB x.a x.x.env t g ∧ MB2 g ∧ MN g ∧ g.sp.toNat ≤ g.mb.toNat ∧
     x.lim.toNat ≤ g.sp.toNat ∧ theRun W K n x x.σ = RD W x g g.σc
 
 /-- `XN` without its memory. -/
@@ -668,24 +670,31 @@ theorem slot_set_eq {fr : List (BitVec 64)} {i : Nat} {v : BitVec 64} (h : i < f
 variable [XHost]
 
 /-- `FrE` after a store into a slot that is not one of its own. -/
-theorem FrE.set {a : IRA} {img : StoreImg2} {en : EnvImg} {fr : List (BitVec 64)} (h : FrE a img en fr) {i : Nat}
-    (hi : 8 ≤ i) (hi' : i < 24) (v : BitVec 64) : FrE a img en (fr.set i v) := by
-  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h24, ⟨q, h25, hq⟩, h26⟩ := h
+theorem FrE.set {a : IRA} {fr : List (BitVec 64)} (h : FrE a fr) {i : Nat}
+    (hi : 8 ≤ i) (hi' : i < 24) (v : BitVec 64) : FrE a (fr.set i v) := by
+  obtain ⟨h0, h1, h2, h3, h5, h6, h7, h24⟩ := h
   have e : ∀ j, (j < 8 ∨ 24 ≤ j) → slot (fr.set i v) j = slot fr j := fun j hj => slot_set_ne (by omega)
   exact ⟨by rw [e 0 (by omega)]; exact h0, by rw [e 1 (by omega)]; exact h1, by rw [e 2 (by omega)]; exact h2,
-    by rw [e 3 (by omega)]; exact h3, by rw [e 4 (by omega)]; exact h4, by rw [e 5 (by omega)]; exact h5,
-    by rw [e 6 (by omega)]; exact h6, by rw [e 7 (by omega)]; exact h7, by rw [e 24 (by omega)]; exact h24,
-    ⟨q, by rw [e 25 (by omega)]; exact h25, hq⟩, by rw [e 26 (by omega)]; exact h26⟩
+    by rw [e 3 (by omega)]; exact h3, by rw [e 5 (by omega)]; exact h5, by rw [e 6 (by omega)]; exact h6,
+    by rw [e 7 (by omega)]; exact h7, by rw [e 24 (by omega)]; exact h24⟩
 
 /-- `FrB` after a store into a slot above its own. -/
-theorem FrB.set {V : KView} {a : IRA} {en : EnvImg} {g : IRG V} (h : FrB a en g) {i : Nat} (hi : 17 < i)
-    (v : BitVec 64) : FrB a en { g with fr := g.fr.set i v } := by
-  obtain ⟨h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h
-  have e : ∀ j, j < 18 → slot (g.fr.set i v) j = slot g.fr j := fun j hj => slot_set_ne (by omega)
+theorem FrB.set {V : KView} {a : IRA} {g : IRG V} (h : FrB a g) {i : Nat} (hi : 16 < i)
+    (v : BitVec 64) : FrB a { g with fr := g.fr.set i v } := by
+  obtain ⟨h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := h
+  have e : ∀ j, j < 17 → slot (g.fr.set i v) j = slot g.fr j := fun j hj => slot_set_ne (by omega)
   exact ⟨by rw [e 8 (by omega)]; exact h8, by rw [e 9 (by omega)]; exact h9, by rw [e 10 (by omega)]; exact h10,
     by rw [e 11 (by omega)]; exact h11, by rw [e 12 (by omega)]; exact h12, by rw [e 13 (by omega)]; exact h13,
-    by rw [e 14 (by omega)]; exact h14, by rw [e 15 (by omega)]; exact h15, by rw [e 16 (by omega)]; exact h16,
-    by rw [e 17 (by omega)]; exact h17⟩
+    by rw [e 14 (by omega)]; exact h14, by rw [e 15 (by omega)]; exact h15, by rw [e 16 (by omega)]; exact h16⟩
+
+/-- `FrF` after a store into a slot between its own. -/
+theorem FrF.set {V : KView} {a : IRA} {img : StoreImg2} {en : EnvImg} {g : IRG V} (h : FrF a img en g) {i : Nat}
+    (hi : 17 < i) (hi' : i < 25) (v : BitVec 64) : FrF a img en { g with fr := g.fr.set i v } := by
+  obtain ⟨hb, h17, ⟨q, h25, hq⟩, h26⟩ := h
+  have e : ∀ j, j ≠ i → slot (g.fr.set i v) j = slot g.fr j := fun j hj => slot_set_ne (by omega)
+  exact ⟨FrB.set hb (by omega) v, by show slot (g.fr.set i v) 17 = _; rw [e 17 (by omega)]; exact h17,
+    ⟨q, by show slot (g.fr.set i v) 25 = _; rw [e 25 (by omega)]; exact h25, hq⟩,
+    by show (slot (g.fr.set i v) 26).toNat = _; rw [e 26 (by omega)]; exact h26⟩
 
 end FrameSet
 
@@ -696,11 +705,11 @@ section CC
 variable [XHost]
 
 set_option maxRecDepth 100000 in
-theorem ccOff_eq : ccOff = 188 := by rfl
+theorem ccOff_eq : ccOff = 190 := by rfl
 
-/-- `b14c` sits at `k + 188` of the code at `k`. -/
-theorem infix_cc {k : Nat} (hk : XInfixAt code k) : XInfixAt b14c (k + 188) := by
-  have hk1 : XInfixAt (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ ConLecheX86.Prove.F7.IotaRec.b4 ++ ConLecheX86.Prove.F7.IotaRec.b5 ++ ConLecheX86.Prove.F7.IotaRec.b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ ConLecheX86.Prove.F7.IotaRec.b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
+/-- `b14c` sits at `k + 190` of the code at `k`. -/
+theorem infix_cc {k : Nat} (hk : XInfixAt code k) : XInfixAt b14c (k + 190) := by
+  have hk1 : XInfixAt (b0 ++ b1 ++ ConLecheX86.Prove.F7.IotaRec.b2 ++ ConLecheX86.Prove.F7.IotaRec.b3 ++ b4 ++ b5 ++ b6 ++ ConLecheX86.Prove.F7.IotaRec.b7 ++ b8 ++ ConLecheX86.Prove.F7.IotaRec.b9 ++ ConLecheX86.Prove.F7.IotaRec.b10 ++ ConLecheX86.Prove.F7.IotaRec.b11 ++ ConLecheX86.Prove.F7.IotaRec.b12 ++ b13 ++ ConLecheX86.Prove.F7.IotaRec.b14 ++
       b14c) k := by
     unfold code at hk
     exact infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (hk))))))))))))))))))))
@@ -720,7 +729,7 @@ theorem r_cc_try {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLeche
   obtain ⟨hT, hbp, hsp, h14, h15, hdf, hkept, hal, hlo, hsf, hrep, hgeo, hext, hφ, hext_pk, hfr, hfe, hra⟩ := hin
   have hk' := infix_cc hk
   obtain ⟨hcrec, hrule, hfind, hkm, hmvs, hhsm, hlive, happ, hvH1, hargs, hext1, hmbf⟩ := id hmb
-  obtain ⟨hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hs17⟩ := id hfrb
+  obtain ⟨⟨hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16⟩, hs17, -, -⟩ := id hfrb
   simp only [slot] at hs8 hs9 hs10 hs11 hs12 hs13 hs14 hs15 hs16 hs17
   have hvH : g.σc.store.viewE? g.H = some (.const g.cj g.usj) := hext1.viewE? hvH1
   obtain ⟨hw1, hHw, hH32, hus32, hcj32, uL, huL⟩ := const_facts hrep.1 hvH
@@ -751,7 +760,7 @@ theorem r_cc_try {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs (ConLeche
     simp only [hcnt]
     xcut (.leq { g with fr := g.fr.set 23 (BitVec.ofNat 64 uL.length) } 0 uL)
     · refine ⟨⟨⟨hT, hbp, hsp, h14, h15, hdf, hkept, hal, hlo, hsf, hrep, hgeo, hext, hφ, hext_pk, ?_,
-        FrE.set hfe (by omega) (by omega) _, hra⟩, FrB.set hfrb (by omega) _, hmb, hmb2, hmn, hlim, ?_, ?_, hlvs, hhs, hlv,
+        FrE.set hfe (by omega) (by omega) _, hra⟩, FrF.set hfrb (by omega) (by omega) _, hmb, hmb2, hmn, hlim, ?_, ?_, hlvs, hhs, hlv,
         hus, husl, hlb, h12⟩, hsplb, rfl, ?_, ?_, huL, Nat.zero_le _, Nat.zero_le _, ?_⟩
       · show (g.fr.set 23 _).length = 27
         rw [List.length_set]; exact hfr
@@ -963,7 +972,7 @@ theorem deq_plain_exit (n : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withE
   · refine ⟨⟨⟨hT, by rw [← hbp']; exact congrArg _ hbp, by rw [← hsp']; exact congrArg _ hsp, h14.trans h14',
       h15.trans h15', hdf, hkept, hal, hlo, hsf, hrep, hgeo, hext, hφ, hext_pk, by simp only [List.length_set]; exact hfr,
       FrE.set (FrE.set hfe (by omega) (by omega) _) (by omega) (by omega) _, hra⟩,
-      FrB.set (FrB.set hfrb (by omega) _) (by omega) _, hmb, hmb2, hmn, hlim,
+      FrF.set (FrF.set hfrb (by omega) (by omega) _) (by omega) (by omega) _, hmb, hmb2, hmn, hlim,
       by rw [slot_set_ne (by omega), slot_set_ne (by omega)]; exact h18,
       by rw [slot_set_ne (by omega), slot_set_ne (by omega)]; exact h19, hlvs, hhs, hlv, hus, husl, hlb,
       by rw [show ({ st with dmem := m } : MachineData).regs.r12 = s.regs.r12 from h12]; exact h12'⟩,
@@ -1318,11 +1327,11 @@ theorem r_leqend {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hmbf := hmb.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨hlimA, hwA, hgA⟩ := area_split hra' hrep.2.2.1.1 (hacc.2.2.1 : EnvAcc g.xc.env)
   obtain ⟨-, -, -, -, hfa⟩ := hmb.2.1
-  have h17 : g.fr.getD 17 0#64 = ConLecheX86.Prove.F7.IotaRec.fireAddr x.a.base (fld (g.aws.getD (g.rw + 1) 0) 32 32) := hfrb.2.2.2.2.2.2.2.2.2
+  have h17 : g.fr.getD 17 0#64 = ConLecheX86.Prove.F7.IotaRec.fireAddr x.a.base (fld (g.aws.getD (g.rw + 1) 0) 32 32) := hfrb.2.1
   have hfz := fire_zero (base := x.a.base) hfa hgA hlimA
   have hs3 : g.fr.getD 3 0#64 = x.a.buf := hfe.2.2.2.1
-  have hs6 : (g.fr.getD 6 0#64).toNat = x.a.mI := hfe.2.2.2.2.2.2.1
-  have hs13 : (g.fr.getD 13 0#64).toNat = g.cnP := hfrb.2.2.2.2.2.1
+  have hs6 : (g.fr.getD 6 0#64).toNat = x.a.mI := hfe.2.2.2.2.2.1
+  have hs13 : (g.fr.getD 13 0#64).toNat = g.cnP := hfrb.1.2.2.2.2.2.1
   have hmI : x.a.mI + 1 ≤ x.a.vs.length := hregs.2.2.2.2.2.2.2.2.1
   have hvs32 : x.a.vs.length < 2 ^ 32 := hregs.2.2.2.2.2.2.1.2.2.1
   simp only [InMem, Frame, ConLecheX86.Prove.F7.IotaRec.Buf, BufCells]
@@ -1459,7 +1468,7 @@ theorem r_leqend {k : Nat} (hk : XInfixAt code k) (n : Nat)
         refine ⟨⟨⟨hT, hbp, rfl, h14, h15, hdf, hkept, by rw [hspN]; omega, hloS, by rw [hspN]; omega, hrep, hgeo, hext,
           hφ, hext_pk, by simp only [List.length_set]; exact hfr,
           FrE.set (FrE.set hfe (by omega) (by omega) _) (by omega) (by omega) _, hra⟩,
-          FrB.set (FrB.set hfrb (by omega) _) (by omega) _, hmb, hmb2, hmn, by rw [hspN]; omega,
+          FrF.set (FrF.set hfrb (by omega) (by omega) _) (by omega) (by omega) _, hmb, hmb2, hmn, by rw [hspN]; omega,
           by rw [slot_set_ne (by omega), slot_set_ne (by omega)]; exact h18,
           by rw [slot_set_ne (by omega), slot_set_ne (by omega)]; exact h19, hlvs, hhs, hlv, hus, husl, hlb, h12⟩,
           hfire, ?_, ?_, ?_, hcur, rfl, Nat.zero_le _, hpo, hpl, fun v hv => by simp [hs] at hv, ?_⟩

@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.FrPost.FrSideTJEAt
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost RdOK)
@@ -51,9 +53,9 @@ def withKeep [XHost] {code ro : Program} {M : CallArgs → TopModel} {E : ∀ a,
 
 /-- **The host of a checked call, its witnesses with the host eliminated**: `HostOf.out` with `h` the
 instance's own host. -/
-theorem hostWit [inst : XHost] [hh : HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata] :
-    ∃ w : Nat × Nat × CallArgs × MachineData, Code ConLecheX86.Text.Version9.rodata w.2.1 ∧
-      inst = ConLecheX86.Engine.xhostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata w.1 w.2.1 w.2.2.1
+theorem hostWit [inst : XHost] [hh : HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] :
+    ∃ w : Nat × Nat × CallArgs × MachineData, Code ConLecheX86.Text.Version14.rodata w.2.1 ∧
+      inst = ConLecheX86.Engine.xhostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata w.1 w.2.1 w.2.2.1
         w.2.2.2 := by
   obtain ⟨h, k0, k1, a, t, _hc, hr, e⟩ := hh.out
   subst e

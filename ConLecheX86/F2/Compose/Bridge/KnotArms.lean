@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.Compose.Bridge.KnotArms
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.EnvKView
@@ -13,6 +14,8 @@ import ConLecheX86.F2.Compose.Views
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -284,10 +287,10 @@ theorem lift {α β α' : Type} (WL : WholeLaws L2) (hV : KnotView O) (hO : Oute
 /-! ## 4. `infer` -/
 
 /-- The knot's model of `infer` (the slot `rsi` picks, here the `infer` slot), at the knot of the arms' core
-`CW L2 = knotCoreF2 L2 (m3BodiesU5F2 L2)`: `theKnot L2 (m3BodiesU5F2 L2)`, the Views' `V.Knot`. -/
+`CW L2 = knotCoreF2 L2 (knotBodiesF2 L2)`: `theKnot L2 (knotBodiesF2 L2)`, the Views' `V.Knot`. -/
 noncomputable def inferM (L2 : Lim2) (x : ConLecheX86.Prove.F7.HFD) (fe : EnvV) (e : Bool) : RM Handle :=
-  if x.f then (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) fe ConLecheX86.Prove.F7.fuelTop e).inferIO x.d x.i
-  else (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) fe ConLecheX86.Prove.F7.fuelTop e).infer x.d x.i
+  if x.f then (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) fe ConLecheX86.Prove.F7.fuelTop e).inferIO x.d x.i
+  else (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) fe ConLecheX86.Prove.F7.fuelTop e).infer x.d x.i
 
 end
 

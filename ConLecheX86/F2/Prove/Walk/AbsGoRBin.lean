@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.HotLemmas2
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -417,14 +419,14 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     have hjb : b < ls.img.us.length := by have := kid_facts2 hls.img kb'; omega
     obtain ⟨vb, hvb⟩ := view_of_isSome kb'
     have hrsi : (s.regs.rbp.toBitVec + 1#64).toNat = cOf t + 1 := by
-      have h0 : cOf t < 65535 := hc0
+      have h0 : cOf t < 2147483647 := hc0
       rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
     as_aux_lemma =>
       xrun hk
       ·
         xend
         exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
-      · have hc1 := rbin_c1 hbp hc0 ‹_›
+      · have hc1 := absLim_succ hbp hc0 ‹_›
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg]; exact unit_val (by rw [hbx]; exact hfo.2) hb32
         rw [← hrb] at hjb
@@ -524,14 +526,14 @@ theorem r_binT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
     have hjb : b < ls.img.us.length := by have := kid_facts2 hls.img kb'; omega
     obtain ⟨vb, hvb⟩ := view_of_isSome kb'
     have hrsi : (s.regs.rbp.toBitVec + 1#64).toNat = cOf t + 1 := by
-      have h0 : cOf t < 65535 := hc0
+      have h0 : cOf t < 2147483647 := hc0
       rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
     as_aux_lemma =>
       xrun hk
       ·
         xend
         exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by xaf)
-      · have hc1 := rbin_c1 hbp hc0 ‹_›
+      · have hc1 := absLim_succ hbp hc0 ‹_›
         generalize hg : BitVec.setWidth 64 (ls.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = rb
         have hrb : rb.toNat = b := by rw [← hg]; exact unit_val (by rw [hbx]; exact hfo.2) hb32
         rw [← hrb] at hjb

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.FlushAll
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.HpadsClosed
 
 open X86WP (XHost)

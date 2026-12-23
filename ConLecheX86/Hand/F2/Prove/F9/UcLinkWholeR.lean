@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.UcLinkWhole
 import ConLecheX86.F2.Prove.F9.F9ResolveM
 import ConLecheX86.F2.Prove.F9.CrHrunR
@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.F9.CrBin
 import ConLecheX86.F2.Prove.F9.CrNames
 import ConLecheX86.F2.Prove.Env.EnvFindX
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost XInfixAt)
@@ -82,7 +84,7 @@ theorem cv_resolve_meets_viewMR (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (T 
     {L2 : ConLecheX86.Model.Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW)
     (hk : X86WP.XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
-    (hkc : X86WP.XInfixAt ConLecheX86.Text.Version9.fn.consts_resolve kc)
+    (hkc : X86WP.XInfixAt ConLecheX86.Text.Version14.fn.consts_resolve kc)
     (hke : X86WP.XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hL : (ConLecheX86.F2.Prove.F7.LitC.litOkX 2).Meets 16 (Kraken.Labels.label! "lit_ok"))

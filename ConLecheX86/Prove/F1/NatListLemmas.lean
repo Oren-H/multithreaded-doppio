@@ -1,6 +1,8 @@
 import ConLeche.Verify.Scan.Proof.JsonParseCorrect
 import ConLecheX86.Prove.F1.Line
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F1.NatList
 
 open ConLecheX86.Prove.F1

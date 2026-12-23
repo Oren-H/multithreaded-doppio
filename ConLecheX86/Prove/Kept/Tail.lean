@@ -4,6 +4,8 @@ import X86WP.Compose
 import X86WP.Core
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open Std Std.ExtHashMap
 open Kraken.X64.SysV (Call Ret SavedRegs)
 open Kraken.X64.Stack (EntryAligned RetCell)

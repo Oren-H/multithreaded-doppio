@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.F11.StreamForm
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 
 namespace ConLecheX86.Prove.F11.Drv

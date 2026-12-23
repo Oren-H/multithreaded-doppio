@@ -40,6 +40,8 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -66,7 +68,6 @@ def gFc (a : IArgs T GA) (g : G T) : G T :=
 
 variable [XHost]
 
-/-- **The laws the regions `mc` and `cc` need of the placeholders** (each field: which instruction needs it). -/
 structure Laws (P : Ph T) (a : IArgs T GA) : Prop where
   /-- r_mc [74-76] (back to `mc`): a round of the minor count changes only the counter. -/
   made_mc_step : ∀ g : G T, P.made .mc a g ⊢ P.made .mc a { g with j := g.j + 1 }

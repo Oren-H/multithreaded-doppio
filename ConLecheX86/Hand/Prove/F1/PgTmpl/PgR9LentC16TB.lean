@@ -1,6 +1,6 @@
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgR9C16B
 import ConLecheX86.F2.Prove.F1.PaNatVal
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.ApplyB
 import ConLecheX86.F2.Prove.F1.ApplyBI
@@ -45,6 +45,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

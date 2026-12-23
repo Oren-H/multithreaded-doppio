@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F7.EnvKView
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

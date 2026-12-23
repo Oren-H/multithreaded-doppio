@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.G4T.MinorSlot
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.G4T.MinorSlot
 
 open X86WP X86WP.Mech

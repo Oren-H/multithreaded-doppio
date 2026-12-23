@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F7.Infer.BindModel
+import ConLecheX86.F2.Prove.F7.Infer.WantSig
 import X86WP.Loop.Tactic
 import X86WP.Heap.Narrow
 import ConLecheX86.F2.Prove.Env.Base
@@ -23,6 +24,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Roots.ViewE2
 import ConLecheX86.F2.Store.WordsAt2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -338,7 +341,7 @@ theorem armTag_lt (pi : Bool) : armTag pi < 256 := by cases pi <;> decide
 def cOf (nm : Nat) : Nat := (8 * nm + 63) / 16 * 16
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (P : Handle) (pw : BitVec 64)
 
 /-! ## The cut table -/
 
@@ -349,8 +352,6 @@ inductive Cut (V : KView) where
   | count (u fv0 : Handle) (σc : RState) (xc : KImg V) (φc : Nat) (w0 : BitVec 64) (cnt tc : Nat)
   /-- `infer_body__bcounted`: as `count`, at the count `nm` where the text stops -/
   | counted (u fv0 : Handle) (σc : RState) (xc : KImg V) (φc : Nat) (w0 : BitVec 64) (nm tc : Nat)
-  /-- `infer_body__bloop`: binder `p` of `nm` at node `tp`; `fvs`, `ss` the fvars and the `stk` entries made so
-  far (text order), `gf`, `gs` the words of the two arrays not written yet, `w24`, `w16` the scratch cells -/
   | loop (σc : RState) (xc : KImg V) (φc : Nat) (nm p tp : Nat) (fvs ss : List Handle)
       (gf gs : List (BitVec 32)) (w24 w16 : BitVec 64)
   /-- `infer_body__bleaf`: the telescope stopped at `tp` after `nm` binders -/
@@ -361,8 +362,14 @@ inductive Cut (V : KView) where
   /-- `infer_body__pout` (∀): as `lout` -/
   | pout (σc : RState) (xc : KImg V) (φc nm J cur : Nat) (fvs ss : List Handle)
       (w24 w16 : BitVec 64)
-  /-- `infer_body__bdone`: the answer `v` -/
-  | done (σc : RState) (xc : KImg V) (φc nm v : Nat) (fw sw : List (BitVec 32)) (w24 w16 : BitVec 64)
+  /-- `infer_body__lclose` (λ): the body's type `bt` is to be closed over the `nm` binders -/
+  | lclose (σc : RState) (xc : KImg V) (φc nm bt : Nat) (fvs ss : List Handle) (w24 w16 : BitVec 64)
+  /-- `infer_body__lwl` (λ with a wanted type): `j` of its arrows walked, the node `p` next -/
+  | want (σc : RState) (xc : KImg V) (φc nm bt p j : Nat) (fvs ss : List Handle) (w24 w16 : BitVec 64)
+  /-- `infer_body__lwbuild` (λ with a wanted type): the arrow's body `p` is to be built and compared with `bt` -/
+  | wbuild (σc : RState) (xc : KImg V) (φc nm bt p : Nat) (fvs ss : List Handle)
+  /-- `infer_body__bdone`: the answer `v`, its flag `fl` -/
+  | done (σc : RState) (xc : KImg V) (φc nm v : Nat) (fl : Bool) (fw sw : List (BitVec 32)) (w24 w16 : BitVec 64)
 
 /-- The saved part of the frame. -/
 def SFrame (ra : Int64) (t : MachineData) : SepProp :=
@@ -373,10 +380,12 @@ def SFrame (ra : Int64) (t : MachineData) : SepProp :=
 
 omit [XHost] in
 /-- The arm's 56 bytes of locals with the saved registers are the frame. -/
-theorem bframe_of_locals {ra : Int64} {t : MachineData} {b w0 x z : BitVec 64}
+theorem bframe_of_locals {ra : Int64} {t : MachineData} {b w0 x z w : BitVec 64}
     (hb : b = t.regs.rsp.toBitVec - 88#64) :
-    (SFrame ra t ∗ (b ↦₆₄ w0) ∗ ((b + 8#64) ↦₆₄ x) ∗ ((b + 16#64) ↦₆₄ z) ∗ memRegion (b + 24#64) 32) ⊢
+    (SFrame ra t ∗ (b ↦₆₄ w0) ∗ ((b + 8#64) ↦₆₄ x) ∗ ((b + 16#64) ↦₆₄ z) ∗ ((b + 24#64) ↦₆₄ w) ∗
+      memRegion (b + 32#64) 24) ⊢
       BFrame ra t := by
+  have h0 := cell_region (b + 24#64) (b + 32#64) w 24 (by rw [BitVec.add_assoc]; rfl) (by decide)
   have h1 := cell_region (b + 16#64) (b + 24#64) z 32 (by rw [BitVec.add_assoc]; rfl) (by decide)
   have h2 := cell_region (b + 8#64) (b + 16#64) x (8 + 32) (by rw [BitVec.add_assoc]; rfl) (by decide)
   have h3 := cell_region b (b + 8#64) w0 (8 + (8 + 32)) rfl (by decide)
@@ -384,8 +393,18 @@ theorem bframe_of_locals {ra : Int64} {t : MachineData} {b w0 x z : BitVec 64}
   rw [← hb]
   refine sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
     (sepConj_mono_right ?_))))
+  refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right h0))) ?_
   exact SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right h1))
     (SepProp.entails_trans (sepConj_mono_right h2) h3)
+
+/-- **The memory at `infer_body__binders`**: `ArmMem` with the wanted type's cell `pw` at `24(%rsp)` (an arrow's is any
+word). -/
+def EntMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
+    SepProp :=
+  (SFrame ra t ∗ memRegion (t.regs.rsp.toBitVec - 88#64) 24 ∗ ((t.regs.rsp.toBitVec - 88#64 + 24#64) ↦₆₄ pw) ∗
+      memRegion (t.regs.rsp.toBitVec - 88#64 + 32#64) 24) ∗
+    ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗
+      memRegion y.lo ((t.regs.rsp.toBitVec - 88#64).toNat - y.lo.toNat)) ∗ R)
 
 /-- What every cut after the entry keeps: the entry's facts and the arm's node. -/
 def Base (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (pi : Bool) (ty b : Handle)
@@ -403,8 +422,8 @@ def CPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t 
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 88#64 ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧
     s.regs.rbx.toBitVec.toNat = y.a.i ∧ s.regs.rax.toBitVec.toNat = cnt ∧ s.regs.rcx.toBitVec.toNat = tc ∧
     s.regs.rdx.toBitVec.toNat = armTag pi ∧
-    bodyM K n y.a y.fe y.e y.σ =
-      teleH pi (K y.fe n y.e) y.a.d peelFuel b 1 [fv0].toArray [if pi then u else ty] σc ∧
+    armM L K pi P n y.a y.fe y.e y.σ =
+      teleWH pi (K y.fe n y.e) y.a.d P peelFuel b 1 [fv0].toArray [if pi then u else ty] σc ∧
     LiveE σc.store fv0 ∧ FvOK σc.store [fv0] ∧ SOK pi σc.store (if pi then u else ty) ∧ u < 2 ^ 32 ∧
     1 ≤ cnt ∧ cnt ≤ peelFuel + 1 ∧ Walk σc.store pi b (cnt - 1) tc ∧ LiveE σc.store tc
 
@@ -413,7 +432,7 @@ def CMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp)
     (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc : Nat) (r w0 : BitVec 64) (u fv0 : Handle) : SepProp :=
   X86WP.Heap.pointsToWords32 y.B xc.img.us ∗ BRest (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B xc ∗ KnotWords y.S y.lim φc y.e ∗
     memRegion y.lo (r.toNat - y.lo.toNat) ∗ (r ↦₆₄ w0) ∗ ((r + 8#64) ↦₆₄ BitVec.ofNat 64 u) ∗
-    ((r + 16#64) ↦₆₄ BitVec.ofNat 64 fv0) ∗ memRegion (r + 24#64) 32 ∗ SFrame ra t ∗ R
+    ((r + 16#64) ↦₆₄ BitVec.ofNat 64 fv0) ∗ ((r + 24#64) ↦₆₄ pw) ∗ memRegion (r + 32#64) 24 ∗ SFrame ra t ∗ R
 
 /-- The memory at `infer_body__bloop` (`r = rsp`, `q = rbp`). -/
 def LMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -423,7 +442,7 @@ def LMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp)
     memRegion y.lo (r.toNat - y.lo.toNat) ∗
     (r ↦₆₄ BitVec.ofNat 64 (cOf nm)) ∗ ((r + 8#64) ↦₆₄ BitVec.ofNat 64 nm) ∗
     ((r + 16#64) ↦₆₄ BitVec.ofNat 64 (armTag pi)) ∗ ((r + 24#64) ↦₆₄ w24) ∗ ((r + 32#64) ↦₆₄ w16) ∗
-    memRegion (r + 40#64) 8 ∗
+    ((r + 40#64) ↦₆₄ pw) ∗
     X86WP.Heap.pointsToWords32 q (fvs.map (BitVec.ofNat 32)) ∗
     X86WP.Heap.pointsToWords32 (q + BitVec.ofNat 64 (4 * p)) gf ∗
     X86WP.Heap.pointsToWords32 (q + BitVec.ofNat 64 (4 * nm)) (ss.map (BitVec.ofNat 32)) ∗
@@ -441,8 +460,8 @@ def LPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t 
     (gf gs : List (BitVec 32)) (s : MachineData) : Prop :=
   BufRegs W y t nm s ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧
     s.regs.rbx.toBitVec.toNat = tp ∧ s.regs.r13.toBitVec.toNat = p ∧
-    bodyM K n y.a y.fe y.e y.σ =
-      teleH pi (K y.fe n y.e) y.a.d (peelFuel - (p - 1)) tp p fvs.toArray ss.reverse σc ∧
+    armM L K pi P n y.a y.fe y.e y.σ =
+      teleWH pi (K y.fe n y.e) y.a.d P (peelFuel - (p - 1)) tp p fvs.toArray ss.reverse σc ∧
     fvs.length = p ∧ ss.length = p ∧ gf.length = nm - p ∧ gs.length = nm - p ∧
     (∀ v ∈ fvs, LiveE σc.store v) ∧ FvOK σc.store fvs ∧ (∀ v ∈ ss, SOK pi σc.store v) ∧
     PeelEnd σc.store pi nm tp (nm - p) ∧ 1 ≤ p ∧ p ≤ nm ∧ nm ≤ peelFuel + 1
@@ -453,7 +472,7 @@ def LfPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t
     (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm tp : Nat) (fvs ss : List Handle) (s : MachineData) : Prop :=
   BufRegs W y t nm s ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧
     s.regs.rbx.toBitVec.toNat = tp ∧ s.regs.r13.toBitVec.toNat = nm ∧
-    bodyM K n y.a y.fe y.e y.σ = leafH pi (K y.fe n y.e) y.a.d tp nm fvs.toArray ss.reverse σc ∧
+    armM L K pi P n y.a y.fe y.e y.σ = leafWH pi (K y.fe n y.e) y.a.d P tp nm fvs.toArray ss.reverse σc ∧
     fvs.length = nm ∧ ss.length = nm ∧ (∀ v ∈ fvs, LiveE σc.store v) ∧ FvOK σc.store fvs ∧
     (∀ v ∈ ss, SOK pi σc.store v) ∧ LiveE σc.store tp ∧ 1 ≤ nm ∧ nm ≤ peelFuel + 1
 
@@ -464,18 +483,29 @@ def OPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t 
     (s : MachineData) : Prop :=
   BufRegs W y t nm s ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧
     s.regs.rbx.toBitVec.toNat = cur ∧ s.regs.r13.toBitVec.toNat = J ∧
-    bodyM K n y.a y.fe y.e y.σ =
-      (if pi then pisTail (ss.take J).reverse cur
+    armM L K pi P n y.a y.fe y.e y.σ =
+      flagF (if pi then pisTail (ss.take J).reverse cur
         else inferLamsOutSHF2 y.a.d fvs.toArray (ss.take J).reverse (J - 1) cur) σc ∧
     ss.length = nm ∧ fvs.length = nm ∧ (∀ v ∈ ss, SOK pi σc.store v) ∧ SOK pi σc.store cur ∧ J ≤ nm ∧
     1 ≤ nm ∧ nm ≤ peelFuel + 1 ∧ FvOK σc.store fvs
 
+def WCore (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (pi : Bool) (ty b : Handle)
+    (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm bt : Nat) (fvs ss : List Handle)
+    (s : MachineData) : Prop :=
+  BufRegs W y t nm s ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧ s.regs.r13.toBitVec.toNat = nm ∧
+    fvs.length = nm ∧ ss.length = nm ∧ (∀ v ∈ fvs, LiveE σc.store v) ∧ FvOK σc.store fvs ∧
+    (∀ v ∈ ss, SOK pi σc.store v) ∧ LiveE σc.store bt ∧ 1 ≤ nm ∧ nm ≤ peelFuel + 1 ∧ pi = false
+
+/-- The wanted type of the walk: a live handle, in the cell `pw`. -/
+def WantOK (st : Store) : Prop := P ≠ 0 ∧ LiveE st P ∧ pw.toNat = P
+
 /-- The registers at `infer_body__bdone`: the answer `v` in `rbx`, the model's run answered it. -/
 def DPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (pi : Bool) (ty b : Handle)
-    (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm v : Nat) (fw sw : List (BitVec 32)) (s : MachineData) :
-    Prop :=
-  BufRegs W y t nm s ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧ s.regs.rbx.toBitVec.toNat = v ∧
-    bodyM K n y.a y.fe y.e y.σ = .ok (v, σc) ∧ LiveE σc.store v ∧ fw.length = nm ∧ sw.length = nm ∧
+    (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm v : Nat) (fl : Bool) (fw sw : List (BitVec 32))
+    (s : MachineData) : Prop :=
+  BufRegs W y t nm s ∧ Base W n y t pi ty b s ∧ StOK W y σc xc φc ∧
+    s.regs.rbx.toBitVec.toNat = v + fl.toNat * 2 ^ 32 ∧
+    armM L K pi P n y.a y.fe y.e y.σ = .ok ((v, fl), σc) ∧ LiveE σc.store v ∧ fw.length = nm ∧ sw.length = nm ∧
     1 ≤ nm ∧ nm ≤ peelFuel + 1
 
 def BMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -485,7 +515,7 @@ def BMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp)
     memRegion y.lo (r.toNat - y.lo.toNat) ∗
     (r ↦₆₄ BitVec.ofNat 64 (cOf nm)) ∗ ((r + 8#64) ↦₆₄ BitVec.ofNat 64 nm) ∗
     ((r + 16#64) ↦₆₄ BitVec.ofNat 64 (armTag pi)) ∗ ((r + 24#64) ↦₆₄ w24) ∗ ((r + 32#64) ↦₆₄ w16) ∗
-    memRegion (r + 40#64) 8 ∗
+    ((r + 40#64) ↦₆₄ pw) ∗
     X86WP.Heap.pointsToWords32 q fw ∗ X86WP.Heap.pointsToWords32 (q + BitVec.ofNat 64 (4 * nm)) sw ∗
     memRegion (q + BitVec.ofNat 64 (8 * nm)) (cOf nm - 48 - 8 * nm) ∗ BFrame ra t ∗ R
 
@@ -499,42 +529,70 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .leaf .. => "infer_body__bleaf"
     | .lout .. => "infer_body__lout"
     | .pout .. => "infer_body__pout"
+    | .lclose .. => "infer_body__lclose"
+    | .want .. => "infer_body__lwl"
+    | .wbuild .. => "infer_body__lwbuild"
     | .done .. => "infer_body__bdone"
   pre
     | .entry => fun s => ArmPre W n y t (mkB pi ty b) s ∧ y.a.f = false
-    | .count u fv0 σc xc φc _ cnt tc => CPre W K n y t pi ty b u fv0 σc xc φc cnt tc
+    | .count u fv0 σc xc φc _ cnt tc => CPre L W K P n y t pi ty b u fv0 σc xc φc cnt tc
     | .counted u fv0 σc xc φc _ nm tc => fun s =>
-        CPre W K n y t pi ty b u fv0 σc xc φc nm tc s ∧ Stop σc.store pi nm tc
-    | .loop σc xc φc nm p tp fvs ss gf gs _ _ => LPre W K n y t pi ty b σc xc φc nm p tp fvs ss gf gs
-    | .leaf σc xc φc nm tp fvs ss _ _ => LfPre W K n y t pi ty b σc xc φc nm tp fvs ss
-    | .lout σc xc φc nm J cur fvs ss _ _ => fun s => OPre W K n y t pi ty b σc xc φc nm J cur fvs ss s ∧ pi = false
-    | .pout σc xc φc nm J cur fvs ss _ _ => fun s => OPre W K n y t pi ty b σc xc φc nm J cur fvs ss s ∧ pi = true
-    | .done σc xc φc nm v fw sw _ _ => DPre W K n y t pi ty b σc xc φc nm v fw sw
+        CPre L W K P n y t pi ty b u fv0 σc xc φc nm tc s ∧ Stop σc.store pi nm tc
+    | .loop σc xc φc nm p tp fvs ss gf gs _ _ => LPre L W K P n y t pi ty b σc xc φc nm p tp fvs ss gf gs
+    | .leaf σc xc φc nm tp fvs ss _ _ => LfPre L W K P n y t pi ty b σc xc φc nm tp fvs ss
+    | .lout σc xc φc nm J cur fvs ss _ _ => fun s => OPre L W K P n y t pi ty b σc xc φc nm J cur fvs ss s ∧ pi = false
+    | .pout σc xc φc nm J cur fvs ss _ _ => fun s => OPre L W K P n y t pi ty b σc xc φc nm J cur fvs ss s ∧ pi = true
+    | .lclose σc xc φc nm bt fvs ss _ _ => fun s => WCore W n y t pi ty b σc xc φc nm bt fvs ss s ∧
+        s.regs.rax.toBitVec.toNat = bt ∧
+        armM L K pi P n y.a y.fe y.e y.σ = lamCloseWHF2 y.a.d nm fvs.toArray ss.reverse bt σc
+    | .want σc xc φc nm bt p j fvs ss _ _ => fun s => WCore W n y t pi ty b σc xc φc nm bt fvs ss s ∧
+        s.regs.rax.toBitVec.toNat = bt ∧ s.regs.rdi.toBitVec.toNat = p ∧ s.regs.rdx.toBitVec.toNat = j ∧
+        s.regs.rcx.toBitVec = s.regs.rbp.toBitVec + BitVec.ofNat 64 (4 * nm) ∧ j < nm ∧ LiveE σc.store p ∧
+        WantOK P pw σc.store ∧
+        armM L K pi P n y.a y.fe y.e y.σ =
+          walkRest (K y.fe n y.e) y.a.d P nm fvs.toArray ss.reverse bt p (ss.drop j) σc
+    | .wbuild σc xc φc nm bt p fvs ss => fun s => WCore W n y t pi ty b σc xc φc nm bt fvs ss s ∧
+        LiveE σc.store p ∧ WantOK P pw σc.store ∧
+        armM L K pi P n y.a y.fe y.e y.σ =
+          lamWantHF2 (K y.fe n y.e) y.a.d P nm fvs.toArray ss.reverse bt p σc
+    | .done σc xc φc nm v fl fw sw _ _ => DPre L W K P n y t pi ty b σc xc φc nm v fl fw sw
   mem
-    | .entry => fun _ => SepProp.Satisfies (ArmMem W y R ra t)
+    | .entry => fun _ => SepProp.Satisfies (EntMem W pw y R ra t)
     | .count u fv0 _ xc φc w0 _ _ => fun s =>
-        SepProp.Satisfies (CMem W y R ra t xc φc s.regs.rsp.toBitVec w0 u fv0)
+        SepProp.Satisfies (CMem W pw y R ra t xc φc s.regs.rsp.toBitVec w0 u fv0)
     | .counted u fv0 _ xc φc w0 _ _ => fun s =>
-        SepProp.Satisfies (CMem W y R ra t xc φc s.regs.rsp.toBitVec w0 u fv0)
+        SepProp.Satisfies (CMem W pw y R ra t xc φc s.regs.rsp.toBitVec w0 u fv0)
     | .loop _ xc φc nm p _ fvs ss gf gs w24 w16 => fun s =>
-        SepProp.Satisfies (LMem W y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm p fvs ss gf gs w24 w16)
+        SepProp.Satisfies (LMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm p fvs ss gf gs w24 w16)
     | .leaf _ xc φc nm _ fvs ss w24 w16 => fun s =>
-        SepProp.Satisfies (BMem W y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
           (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
     | .lout _ xc φc nm _ _ fvs ss w24 w16 => fun s =>
-        SepProp.Satisfies (BMem W y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
           (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
     | .pout _ xc φc nm _ _ fvs ss w24 w16 => fun s =>
-        SepProp.Satisfies (BMem W y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
           (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
-    | .done _ xc φc nm _ fw sw w24 w16 => fun s =>
-        SepProp.Satisfies (BMem W y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm fw sw w24 w16)
+    | .lclose _ xc φc nm _ fvs ss w24 w16 => fun s =>
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+          (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
+    | .want _ xc φc nm _ _ _ fvs ss w24 w16 => fun s =>
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+          (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16)
+    | .wbuild _ xc φc nm bt p fvs ss => fun s =>
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+          (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) (BitVec.ofNat 64 bt) (BitVec.ofNat 64 p))
+    | .done _ xc φc nm _ _ fw sw w24 w16 => fun s =>
+        SepProp.Satisfies (BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm fw sw w24 w16)
   meas
     | .entry => fun _ => 2 ^ 40
     | .count _ _ _ _ _ _ cnt _ => fun _ => 2 ^ 39 + (2 ^ 30 - cnt)
     | .counted .. => fun _ => 2 ^ 38
     | .loop _ _ _ _ p .. => fun _ => 2 ^ 37 + (2 ^ 30 - p)
     | .leaf .. => fun _ => 2 ^ 36
+    | .want _ _ _ _ _ _ j .. => fun _ => 2 ^ 35 + 3 * 2 ^ 32 + (2 ^ 30 - j)
+    | .wbuild .. => fun _ => 2 ^ 35 + 2 * 2 ^ 32
+    | .lclose .. => fun _ => 2 ^ 35 + 2 ^ 32
     | .lout _ _ _ _ J .. => fun _ => 2 ^ 35 + J
     | .pout _ _ _ _ J .. => fun _ => 2 ^ 35 + J
     | .done .. => fun _ => 0

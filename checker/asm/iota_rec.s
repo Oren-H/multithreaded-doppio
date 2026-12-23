@@ -15,7 +15,6 @@ iota_rec:
     movq %rsi, 8(%rbp)
     movq %rdx, 16(%rbp)
     movq %rcx, 24(%rbp)
-    movq %r8, 32(%rbp)
     movq %r9, 40(%rbp)
     movl 24(%rdi), %eax
     movq %rax, 48(%rbp)
@@ -25,11 +24,6 @@ iota_rec:
     testl $256, 0(%rdi)
     setne %al
     movq %rax, 192(%rbp)
-    movl 12(%rdi), %eax
-    leaq 4(%rsi,%rax,8), %rax
-    movq %rax, 200(%rbp)
-    movl 8(%r15,%rdx,4), %eax
-    movq %rax, 208(%rbp)
     movl 16(%rdi), %eax
     movq 48(%rbp), %rcx
     addq $1, %rcx
@@ -96,14 +90,13 @@ iota_rec__room1:
     callq spine_fill
     movq 96(%rbp), %rsi
     movl 12(%rsi), %eax
-    xorl %ecx, %ecx
+    xorl %r10d, %r10d
     testl %eax, %eax
     je iota_rec__fire0
-    movq 8(%rbp), %rcx
-    leaq (%rcx,%rax,8), %rcx
+    movq 8(%rbp), %r10
+    leaq (%r10,%rax,8), %r10
 iota_rec__fire0:
-    movq %rcx, 136(%rbp)
-    testq %rcx, %rcx
+    testq %r10, %r10
     jne iota_rec__nlev
     movq 72(%rbp), %rax
     movl 12(%rax), %eax
@@ -111,7 +104,7 @@ iota_rec__fire0:
     movl (%rcx,%rax,8), %r12d
     jmp iota_rec__nocert
 iota_rec__nlev:
-    movl 4(%rcx), %r12d
+    movl 4(%r10), %r12d
 iota_rec__nocert:
     cmpq $0, 192(%rbp)
     jne iota_rec__ok
@@ -129,6 +122,15 @@ iota_rec__nocert:
     cmpq %r12, %rcx
     je iota_rec__ok
 iota_rec__case3:
+    movq %r10, 136(%rbp)
+    movq (%rbp), %rax
+    movl 12(%rax), %eax
+    movq 8(%rbp), %rcx
+    leaq 4(%rcx,%rax,8), %rax
+    movq %rax, 200(%rbp)
+    movq 16(%rbp), %rax
+    movl 8(%r15,%rax,4), %eax
+    movq %rax, 208(%rbp)
     movq %r12, 152(%rbp)
     leaq 15(,%r12,4), %rcx
     andq $-16, %rcx
@@ -350,26 +352,28 @@ iota_rec__room4:
     subq %rcx, %rsp
     xorl %ebx, %ebx
     movq 24(%rbp), %rsi
-iota_rec__va:
     cmpq %r12, %rbx
     je iota_rec__vm
+iota_rec__va:
     movl (%rsi,%rbx,4), %eax
     movl %eax, (%rsp,%rbx,4)
     addq $1, %rbx
-    jmp iota_rec__va
+    cmpq %r12, %rbx
+    jne iota_rec__va
 iota_rec__vm:
     movq 120(%rbp), %rsi
     movq 104(%rbp), %rax
     leaq (%rsi,%rax,4), %rsi
     leaq (%rsp,%r12,4), %rdi
     xorl %ebx, %ebx
-iota_rec__vb:
     cmpq %r13, %rbx
     je iota_rec__go
+iota_rec__vb:
     movl (%rsi,%rbx,4), %eax
     movl %eax, (%rdi,%rbx,4)
     addq $1, %rbx
-    jmp iota_rec__vb
+    cmpq %r13, %rbx
+    jne iota_rec__vb
 iota_rec__go:
     movl 184(%rbp), %edi
     leaq (%r12,%r13), %rdx

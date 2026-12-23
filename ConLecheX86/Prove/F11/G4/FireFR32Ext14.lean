@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.G4.RecsIC32283
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7

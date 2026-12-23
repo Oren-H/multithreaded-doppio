@@ -44,6 +44,8 @@ import ConLecheX86.Prove.F7.IotaRecA
 import ConLecheX86.Prove.F7.IotaRecA2
 import ConLecheX86.Prove.F7.IotaRecCDeq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -59,9 +61,9 @@ section Meets
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
-/-- **`iota_rec` meets `iotaRecC`** at rank `n` (the pinned G7E-2 text), the unguarded callees at stack need
+/-- **`iota_rec` meets `iotaRecC`** at rank `n` on the blocks `code`, whatever text they are read from, the unguarded callees at stack need
 `nd`. -/
-theorem iota_rec_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_rec k) (n : Nat) (nd : Nat)
+theorem iota_rec_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat) (nd : Nat)
     (hnd : nd ≤ 65536)
     (hct : (F2.Prove.F5c.constTyAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_ty_at"))
     (hdl : (ConLecheX86.F2.Prove.F7.IotaB.defeqListK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "defeq_list"))
@@ -80,7 +82,7 @@ theorem iota_rec_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_rec 
     (hsl : F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
     (hml : (mkLParamRK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_lparam")) :
     (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec") := by
-  have hk' : XInfixAt code k := code_eq_text ▸ hk
+  have hk' : XInfixAt code k := hk
   refine iota_rec_meets_of_cuts W K hk n nd hnd hirr hrba ?_
     (fun x R ra t _ hD _ g => IotaRecB.r_nocert W K n x R ra t hk' hf hD g)
     (fun x R ra t _ _ _ g => IotaRecB.r_case3 W K n x R ra t hk' g)

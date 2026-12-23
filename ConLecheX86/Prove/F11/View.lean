@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Heap.Store
 import X86WP.Mech.Contract
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit

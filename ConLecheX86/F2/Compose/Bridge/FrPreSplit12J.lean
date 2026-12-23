@@ -51,6 +51,8 @@ import ConLecheX86.F2.Compose.Bridge.FrPreSplit4M
 import ConLecheX86.Hand.KeptTblEntry
 import ConLecheX86.Pilot.WordArrays
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Model.Layout ConLecheX86.F2.Prove.Store
@@ -105,6 +107,7 @@ def rest5AJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) := (rest4AJ M inl)
 def capOffs6 : List Nat :=
   [S_SCR_BASE, S_SCR_MARK, S_TAPP_MARKR, S_TLAM_MARKR, S_TPI_MARKR, S_TGEN_MARK, S_FLUSH_N, S_PROMO_TOP,
     S_PROMO_LIMIT, S_SMALL, S_ARENA_END, S_ENV_SCAN, S_INST_MASK, S_INST_BASE, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK2,
+    ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX2, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX,
     ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2, ConLecheX86.Hand.Prove.F0.LxLayout.S_LX_BASE, W_INST,
     ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL]
 
@@ -139,6 +142,7 @@ def capWordsJ (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64)
     (S_INST_BASE, (tblEntry M W inl).base), (S_ENV_SCAN, (capGJ M W inl L).envScan),
     (S_SMALL, (capGJ M W inl L).small), (S_ARENA_END, (capGJ M W inl L).arenaEnd),
     (ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK, (tblEntry M W inl).mask), (ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK2, (tblEntry M W inl).mask2),
+    (ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX2, (tblEntry M W inl).mask2 >>> 6), (ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX, (tblEntry M W inl).mask >>> 5),
     (ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2, (tblEntry M W inl).base2),
     (ConLecheX86.Hand.Prove.F0.LxLayout.S_LX_BASE,
       ConLecheX86.Prove.F0.Layout.at' W ConLecheX86.Hand.Prove.F0.LxLayout.W_LX),
@@ -184,13 +188,13 @@ theorem capJ6 (M : LMap) (W : BitVec 64) (inl L : Nat) :
     ((ConLecheX86.Prove.F0.Layout.at' W M.inst +
         BitVec.ofNat 64 (8 * (2 ^ lgInstM M inl + 2 ^ lgInstM M inl))) ↦ₛ List.replicate d 0)))
   unfold CapLay ConLecheX86.F2.Compose.OuterCap.capWords ConLecheX86.Hand.Kept.TblHead.tblHead
-    ConLecheX86.F2.Prove.Kept.MemoTable.tblCells ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells
+    ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells
     ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.Hand.Kept.FrLx.entryExtra
     ConLecheX86.Hand.Kept.FrPwm.entryExtra
   simp only [capWordsJ, cellsAt, sepConj_emp, tblEntry,
     S_SCR_BASE, S_SCR_MARK, S_TAPP_MARKR, S_TLAM_MARKR, S_TPI_MARKR, S_TGEN_MARK, S_FLUSH_N, S_PROMO_TOP,
     S_PROMO_LIMIT, S_SMALL, S_ARENA_END, S_ENV_SCAN, S_INST_MASK, S_INST_BASE, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_SLOT, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_MASK2,
-    ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2,
+    ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX2, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_IDX, ConLecheX86.Hand.Prove.F0.MemoLayout.S_IM_BASE2,
     ConLecheX86.Hand.Prove.F0.LxLayout.S_LX_BASE, ConLecheX86.Hand.Prove.F0.LxLayout.W_LX,
     ConLecheX86.Hand.Kept.FrLx.lxBase, ConLecheX86.Hand.Kept.FrLx.WIN_BASE, ConLecheX86.Hand.Lx.oLxBase,
     ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_BASE, ConLecheX86.Hand.Prove.F0.PwmLayout.S_PWM_COUNT, ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS,

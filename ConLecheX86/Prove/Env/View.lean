@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.M4a.Env
 import ConLecheX86.M4b.Ovl
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

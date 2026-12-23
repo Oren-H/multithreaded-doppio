@@ -135,14 +135,14 @@ theorem walk_desc_app {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ : Wal
       (fun _ hin => mkApp_spec hi₂.wf hf'₂ ha' hin) hrun)
 
 theorem walk_desc_lam {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ : WalkMono Q)
-    {enter : Handle → Nat → WS → Option (Handle × WS)} {t b : Handle} {T B : Expr} {c : Nat}
+    {enter enterB : Handle → Nat → WS → Option (Handle × WS)} {t b : Handle} {T B : Expr} {c : Nat}
     {s : WS} {r : Handle} {s' : WS}
-    (hT : WalkStepOK S Q enter t) (hB : WalkStepOK S Q enter b) (hi : HWalkInv S Q s)
+    (hT : WalkStepOK S Q enter t) (hB : WalkStepOK S Q enterB b) (hi : HWalkInv S Q s)
     (ht : s.st.decodeE t = some T) (hb : s.st.decodeE b = some B)
     (hrun : (match enter t c s with
         | none => none
         | some (t', s) =>
-        match enter b (c + 1) s with
+        match enterB b (c + 1) s with
         | none => none
         | some (b', s) => s.intern (.lam t' b')) = some (r, s')) :
     WalkRes S Q s (.lam (S T c) (S B (c + 1))) r s' := by
@@ -160,14 +160,14 @@ theorem walk_desc_lam {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ : Wal
       (fun _ hin => mkLam_spec hi₂.wf ht'₂ hb' hin) hrun)
 
 theorem walk_desc_forallE {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ : WalkMono Q)
-    {enter : Handle → Nat → WS → Option (Handle × WS)} {t b : Handle} {T B : Expr} {c : Nat}
+    {enter enterB : Handle → Nat → WS → Option (Handle × WS)} {t b : Handle} {T B : Expr} {c : Nat}
     {s : WS} {r : Handle} {s' : WS}
-    (hT : WalkStepOK S Q enter t) (hB : WalkStepOK S Q enter b) (hi : HWalkInv S Q s)
+    (hT : WalkStepOK S Q enter t) (hB : WalkStepOK S Q enterB b) (hi : HWalkInv S Q s)
     (ht : s.st.decodeE t = some T) (hb : s.st.decodeE b = some B)
     (hrun : (match enter t c s with
         | none => none
         | some (t', s) =>
-        match enter b (c + 1) s with
+        match enterB b (c + 1) s with
         | none => none
         | some (b', s) => s.intern (.forallE t' b')) = some (r, s')) :
     WalkRes S Q s (.forallE (S T c) (S B (c + 1))) r s' := by
@@ -185,9 +185,9 @@ theorem walk_desc_forallE {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ :
       (fun _ hin => mkForallE_spec hi₂.wf ht'₂ hb' hin) hrun)
 
 theorem walk_desc_letE {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ : WalkMono Q)
-    {enter : Handle → Nat → WS → Option (Handle × WS)} {t x b : Handle} {T X B : Expr} {c : Nat}
+    {enter enterB : Handle → Nat → WS → Option (Handle × WS)} {t x b : Handle} {T X B : Expr} {c : Nat}
     {s : WS} {r : Handle} {s' : WS}
-    (hT : WalkStepOK S Q enter t) (hX : WalkStepOK S Q enter x) (hB : WalkStepOK S Q enter b)
+    (hT : WalkStepOK S Q enter t) (hX : WalkStepOK S Q enter x) (hB : WalkStepOK S Q enterB b)
     (hi : HWalkInv S Q s)
     (ht : s.st.decodeE t = some T) (hx : s.st.decodeE x = some X) (hb : s.st.decodeE b = some B)
     (hrun : (match enter t c s with
@@ -196,7 +196,7 @@ theorem walk_desc_letE {S : Expr → Nat → Expr} {Q : Store → Prop} (hQ : Wa
         match enter x c s with
         | none => none
         | some (x', s) =>
-        match enter b (c + 1) s with
+        match enterB b (c + 1) s with
         | none => none
         | some (b', s) => s.intern (.letE t' x' b')) = some (r, s')) :
     WalkRes S Q s (.letE (S T c) (S X c) (S B (c + 1))) r s' := by

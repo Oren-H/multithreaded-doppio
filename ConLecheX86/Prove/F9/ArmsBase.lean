@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.ArmsIface
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

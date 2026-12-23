@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F9.UcBridge
 import ConLecheX86.Prove.View.HFacts
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F9.Uc
 
 /-- The memo image with another generation and another area. -/

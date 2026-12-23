@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.Store.FixMakers
 import ConLecheX86.Prove.Store.GenMakers
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Compose.Bridge

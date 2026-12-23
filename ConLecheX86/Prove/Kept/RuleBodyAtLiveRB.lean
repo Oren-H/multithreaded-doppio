@@ -1,6 +1,8 @@
 import ConLecheX86.M3k.Model
 import ConLecheX86.Prove.F7.Knot
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Prove.F7 (LiveE)
 

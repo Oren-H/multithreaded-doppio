@@ -6,7 +6,9 @@ import X86WP.Heap.Store
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open Kraken.X64.Parser
@@ -119,7 +121,7 @@ lit_ok__no:
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
 
 /-- The blocks above are the text of `lit_ok`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.lit_ok := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lit_ok := by rfl
 
 /-- The bit of `S_LIT_RES` that a mask tests. -/
 def bitOf (mask : Nat) : Nat := if mask = 4 then 2 else mask - 1
@@ -857,7 +859,7 @@ theorem litOk_meets_code {k : Nat} (hk : XInfixAt code k) (μ : Nat)
     .entry rfl rfl hmem
 
 /-- **`lit_ok`, the pinned text**, placed anywhere, meets `litOkX` at every mask from `env_find`'s contract. -/
-theorem lit_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lit_ok k) (μ : Nat)
+theorem lit_ok_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_ok k) (μ : Nat)
     (hfind : ConLecheX86.F2.Prove.Env.envFindX.Meets 0 (Kraken.Labels.label! "env_find")) :
     (litOkX μ).Meets 16 (Kraken.Labels.label! "lit_ok") :=
   litOk_meets_code (code_eq_text ▸ hk) μ hfind
@@ -883,7 +885,7 @@ theorem litOkC_of_X {d : Nat} {e : Int64} (h : ∀ μ, (litOkX μ).Meets d e) : 
   fun c => h c.mask c.x
 
 /-- **`lit_ok`, the pinned text**, meets `litOkC`. -/
-theorem lit_ok_meetsC {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lit_ok k)
+theorem lit_ok_meetsC {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_ok k)
     (hfind : ConLecheX86.F2.Prove.Env.envFindX.Meets 0 (Kraken.Labels.label! "env_find")) :
     litOkC.Meets 16 (Kraken.Labels.label! "lit_ok") :=
   litOkC_of_X fun μ => lit_ok_meets hk μ hfind

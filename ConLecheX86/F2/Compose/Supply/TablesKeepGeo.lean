@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Prove.F10.TabsGeo
 import ConLecheX86.F2.Prove.Store.StoreTables
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Supply.TablesKeepGeo

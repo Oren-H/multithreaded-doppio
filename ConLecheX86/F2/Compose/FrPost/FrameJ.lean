@@ -19,6 +19,8 @@ import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.FrPost.FrameJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Model.Layout
@@ -34,7 +36,7 @@ open_if_ns ConLecheX86.Compose.FrPost.FrameJ
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.FrPost
 
 def frAreasJ (M : LMap) : List (Nat × Nat) :=
-  [(ConLecheX86.F2.Model.Layout.W_OVL, 16 * ConLecheX86.F2.Model.Layout.C_OVL), (ConLecheX86.F2.Model.Layout.W_OVLMAP, 8 * 2 ^ ConLecheX86.F2.Model.Layout.C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
+  [(2490368, 147456), (ConLecheX86.F2.Model.Layout.W_OVL, 16 * ConLecheX86.F2.Model.Layout.C_OVL), (ConLecheX86.F2.Model.Layout.W_OVLMAP, 8 * 2 ^ ConLecheX86.F2.Model.Layout.C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
    (ConLecheX86.F2.Model.Layout.W_OVLREC, ConLecheX86.F2.Model.Layout.C_OVLREC), (ConLecheX86.F2.Model.Layout.W_PN, ConLecheX86.F2.Model.Layout.C_PN), (276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (M.limb, M.cLimb), (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog),
    (M.walk, ConLecheX86.F2.Model.Layout.C_WALK_KINDS * ConLecheX86.F2.Model.Layout.C_WALK_BYTES), (M.lmemo, 32 * 2 ^ ConLecheX86.F2.Model.Layout.C_LOCAL_MAXLOG),

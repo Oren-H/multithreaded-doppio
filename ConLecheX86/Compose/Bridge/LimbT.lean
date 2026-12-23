@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F1.PaNatVal
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.MkBVar
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

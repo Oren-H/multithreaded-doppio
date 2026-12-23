@@ -11,13 +11,7 @@ import AsmRead
 import ConLecheX86Text.F9A2
 import ConLecheX86Text.G6b1
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -27,6 +21,7 @@ import ConLecheX86.Prove.Kept.CtGet
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.RuleGet
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Store.GenFixProof
@@ -92,6 +87,7 @@ import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
+import Kraken.X64.Parser
 import ConLecheX86.Prove.F7.G7aEtaSpec
 import ConLecheX86.Prove.F7.PropPwLsubSpec
 import ConLecheX86Text.Lvl1
@@ -133,7 +129,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.ResetIds
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
@@ -317,6 +312,9 @@ import ConLecheX86.Isa.LinkTop
 import ConLecheX86.Compose.Bridge.KeptGet
 import ConLecheX86.Compose.Bridge.KeptPut
 import ConLecheX86.Prove.Kept.XGet
+import ConLecheX86.Prove.Kept.PmGet
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -333,7 +331,7 @@ variable [XHost] {V : KView}
 
 /-! ## The model side -/
 
-/-- **`pm_get`'s answer is 0, 1 or 2.** A way that holds the key holds a value byte of 1 or 2
+/-- **`pm_get`'s answer is 0, 1 or 2.** A way that holds the key holds a value byte of 0 or 1
 (`PairRel.vals`); a set with neither way holding it answers 0. -/
 theorem pair_get_le_two {s : RState} {p : PairImg} (hr : PairRel s p) {a b : Nat} (ha1 : 1 ≤ a)
     (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (e : Bool) : p.get e a b ≤ 2 := by
@@ -355,7 +353,7 @@ theorem pair_get_le_two {s : RState} {p : PairImg} (hr : PairRel s p) {a b : Nat
     · rename_i hc
       have hw0 : p.word (2 * j) ≠ 0#64 := by rw [hc.1]; exact hkey
       have hv := (hr.vals j hj hw0).1
-      have : v = X86WP.Heap.fld (p.word (2 * j + 1)).toNat 0 8 := by
+      have : v = X86WP.Heap.fld (p.word (2 * j + 1)).toNat 0 8 + 1 := by
         injection hw with hv'; omega
       omega
     · exact absurd hw (by simp)

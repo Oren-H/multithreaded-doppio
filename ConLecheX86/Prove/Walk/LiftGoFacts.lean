@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Walk.LiftGoCuts
 import ConLecheX86.M3a.InstRevLink
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
@@ -35,7 +37,7 @@ theorem node_words {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : 
 theorem tag_byte (w : BitVec 64) : (BitVec.setWidth 8 w).toNat = fld w 0 8 := by
   simp only [BitVec.toNat_setWidth, fld, Nat.pow_zero, Nat.div_one]
 
-/-- The text's range read is the header's `lbr` (D10: bits 16..31). -/
+/-- The text's range read is the header's `lbr`. -/
 theorem range_half {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Handle} {v : NodeE}
     (hv : st.viewE? h = some v) : fld (img.ws.getD h 0) 16 16 = st.lbr h := by
   obtain ⟨⟨res, hh⟩, -⟩ := node_words hok hv

@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Values.PartFrAcc
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Prove.F10.BiInit.Defs
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

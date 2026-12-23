@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F9.ClCheckCapAcceptT
 import ConLecheX86.M6.PinsLinkNode
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws IfaceWholeLawsR)
@@ -100,6 +102,11 @@ structure TiledW4 (σ : St L2) (g : DG O) : Prop where
   promotion the promotion top is the promoted store's top: `TopEdgeZ2.edgeZAt`) -/
   pt_edge : ConLecheX86.Model.Store.EdgeZAt σ.rs.store g.w.img.us (C.pt g.o)
   pt_pads : ConLecheX86.Model.Store.PadsBelow σ.rs.store g.w.img.us (C.pt g.o)
+  /-- `TiledW.pt_room`: three more units behind a node of three units that ends below the promotion top lie below the
+  scratch base (after the promotion from the promoted image's `behind`, whose arena is the zone long) -/
+  pt_room : ConLecheX86.Prove.Store.RoomAt σ.rs.store (C.pt g.o) (C.sb g.o)
+  /-- `TiledW.sb_room`: the scratch base lies at least two units below the arena's end -/
+  sb_room : C.sb g.o + 2 ≤ C.ae g.o
 
 omit [XHost] in
 /-- **Every record offset of an `EnvRep` lies below ENV's top** (`crec`'s `o + 6 ≤ et`). -/

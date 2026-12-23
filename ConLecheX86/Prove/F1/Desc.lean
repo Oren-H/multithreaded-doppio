@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PiDesc
 import X86WP.Heap.Narrow
 import ConLecheX86.Pilot.WordArrays
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 
 namespace ConLecheX86.Prove.F1.Desc

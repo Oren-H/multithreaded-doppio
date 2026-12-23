@@ -29,6 +29,8 @@ import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Hand.Kept.ImView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Prove.Kept

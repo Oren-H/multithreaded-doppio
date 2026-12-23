@@ -18,6 +18,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.ProjModel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
@@ -64,9 +66,10 @@ theorem inferProjH_ok {k : KnotH} {fe : EnvV} {d : Nat} {sn : Handle} {i : Nat} 
   refine (F7.RM.bind_ok hg).trans ?_
   exact (F7.RM.bind_ok hb).trans hr
 
-theorem bodyM_proj (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool) (σ : RState)
+theorem bodyM_proj (L : Lim2) (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : HFD) (fe : EnvV) (e : Bool) (σ : RState)
     {sn : Handle} {i : Nat} {pe : Handle} (hv : σ.store.viewE? x.i = some (.proj sn i pe)) :
-    bodyM K n x fe e σ = inferProjHF2 (if x.f then (K fe n e).ioView else K fe n e) fe x.d sn i pe σ := by
+    bodyM L K n x fe e σ = inferProjHF2 (if x.f then (K fe n e).ioView else K fe n e) fe x.d sn i pe σ := by
+  rw [bodyM_other hv (by simp [tagOf])]
   obtain ⟨xi, xf, xd⟩ := x
   cases xf
   · show inferBodySHF2 (K fe n e) fe xd xi σ = _

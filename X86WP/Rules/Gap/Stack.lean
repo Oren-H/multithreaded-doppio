@@ -7,6 +7,8 @@ public import X86WP.Heap.Vec
 public meta import X86WP.Attr
 public import X86WP.Attr
 
+open Kraken.X64
+
 @[expose] public section
 
 open X86WP.Heap

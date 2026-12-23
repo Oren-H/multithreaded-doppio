@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.View.Laws.KeptStepL
 import ConLecheX86.F2.Prove.F11.Iota.LvlEqConst
 import ConLecheX86.Hand.F2.Compose.TierF11R
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 (fuelTop)

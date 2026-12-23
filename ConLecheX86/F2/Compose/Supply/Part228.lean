@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F11.G0.Contracts
@@ -9,6 +9,8 @@ import ConLecheX86.F2.Compose.Bridge.MakerLeaf
 import ConLecheX86.F2.Prove.F5c.LiftIlpXPlain
 import ConLecheX86Text.F2
 import ConLecheX86.Hand.F2.Compose.TierF11R
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -28,7 +30,7 @@ theorem found_types_of_withEnv [XHost] (W : ConLecheX86.F2.Prove.F7.KView) {fe :
 
 theorem ib_family_key_checks_field [XHost] (T : ConLecheX86.F2.Prove.F11.TierI)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_family_key_checks k) (c : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_family_key_checks k) (c : Nat)
     (hTy : ∀ fe st img e, T.V.envOK fe st img e → ∀ n ci, fe.findV st n = some ci →
       (st.decodeE ci.cv.type).isSome)
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))

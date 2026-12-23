@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.M4b.StreamRecs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 
 namespace ConLecheX86.Prove.F11

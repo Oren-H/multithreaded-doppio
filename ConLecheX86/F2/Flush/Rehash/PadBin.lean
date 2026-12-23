@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Inv2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashEdisp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -43,56 +45,19 @@ theorem r_pad {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   · exact hm
   · exact next_lt_pad
 
-set_option maxHeartbeats 4000000 in
-/-- **The 12-byte dispatch**: size 3 units, then the node's hot arm; nothing written. -/
-theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
-    (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
-    (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.bin img g h v) := by
-  xenter hk
-  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, hsm⟩ := hpre
-  obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
-  have hargsF := hargs
-  have haccF := hacc
-  obtain ⟨hok, -⟩ := hargs
-  have htag : (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat = tagOf v :=
-    tag32' hnrc (ConLecheX86.Prove.F10.B3.rd_tagOf_lt v)
-  obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
-  have hsm' : entv.node.small = true := by rw [hnodev]; exact hsm
-  have hinv3 := ScanInv2.widen_small hinv hok.1.wf2 hentv hsm'
-  xrun hk
-  ·
-    rename_i hu
-    have h6 : tagOf v = 6 := by
-      rw [← htag, hu]
-      decide
-    xcut (Cut2.lam img g h v)
-    · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv3, hv, hlt, ⟨hnra, hnrc⟩, (by first | rfl | decide | simp), h6⟩
-    · exact hm
-    · exact room_lt (by omega)
-  ·
-    rename_i hu1 hu
-    have h7 : tagOf v = 7 := by
-      rw [← htag, hu]
-      decide
-    xcut (Cut2.pi img g h v)
-    · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv3, hv, hlt, ⟨hnra, hnrc⟩, (by first | rfl | decide | simp), h7⟩
-    · exact hm
-    · exact room_lt (by omega)
-  ·
-    rename_i n6 n7
-    have h5 : tagOf v = 5 := by
-      have hne6 := tag_ne_of htag n6 (by omega)
-      have hne7 := tag_ne_of htag n7 (by omega)
-      rcases tag_of_small hsm with h | h | h
-      · exact h
-      · exact absurd h hne6
-      · exact absurd h hne7
-    xcut (Cut2.app img g h v)
-    · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv3, hv, hlt, ⟨hnra, hnrc⟩, (by first | rfl | decide | simp), h5⟩
-    · exact hm
-    · exact room_lt (by omega)
+/-- The younger child of a 12-byte node, from the two units that the text reads. -/
+theorem place_of_fields {us : List (BitVec 32)} {h : Nat} {v : Node} (hsm : v.small = true) (hf : FieldsOK2 us h v) :
+    ∃ a b : Nat, v.kids = [a, b] ∧ placeApp v = max a b + 3 ∧ us.getD (h + 1) 0 = BitVec.ofNat 32 a ∧
+      us.getD (h + 2) 0 = BitVec.ofNat 32 b := by
+  cases v with
+  | e e =>
+    cases e <;> first
+      | exact ⟨_, _, rfl, rfl, hf.1, hf.2⟩
+      | (simp [Node.small] at hsm)
+  | l l => simp [Node.small] at hsm
+  | ls us => simp [Node.small] at hsm
+  | n n => simp [Node.small] at hsm
+  | s y => simp [Node.small] at hsm
+  | bs y => simp [Node.small] at hsm
 
 end ConLecheX86.F2.Flush.Rehash

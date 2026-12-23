@@ -3,6 +3,9 @@ import ConLecheX86.F2.Prove.Store.GenVar2
 import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -201,13 +204,8 @@ theorem units_of_big {v : Node} (h : v.small = false) : v.units = 2 * v.words :=
 /-! ## Images that agree with the old image below the top -/
 
 omit [XHost] in
-theorem HotOK.padTop2 {k : Node → Option (BitVec 64)} {st : Store} {t : HotImg} (ht : HotOK k st t) (v : Node) :
-    HotOK k (st.padTop2 v) t :=
-  ⟨ht.lg_pos, ht.lg_le, ht.len, ht.count, ht.limit, ht.limit_lt, ht.sound, ht.complete⟩
-
-omit [XHost] in
 /-- T_GEN's facts read the store's nodes only. -/
-theorem GenOK.padTop2 {st : Store} {g : GenImg} (hg : GenOK st g) (v : Node) : GenOK (st.padTop2 v) g :=
+theorem GenOKx.padTop2 {st : Store} {g : GenImg} (hg : GenOKx st g) (v : Node) : GenOKx (st.padTop2 v) g :=
   ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
     hg.nowrap⟩
 
@@ -251,14 +249,16 @@ theorem PayloadOK2.of_agree {st : Store} {us us' : List (BitVec 32)} (hwf : st.W
 
 theorem StoreImgOK2.pad {st : Store} {img : StoreImg2} (v : Node) (hok : StoreImgOK2 st img)
     (L : List (BitVec 32)) (hlen : L.length = img.us.length) (hag : ∀ j, j < img.top → L.getD j 0 = img.us.getD j 0)
-    (hc : placeU st.top v ≤ st.cap) :
+    (hc : placeU st.top v ≤ st.cap)
+    (hpad : img.top < placeU img.top v → L.getD img.top 0 = 0 ∧ img.top + 3 ≤ img.us.length) :
     StoreImgOK2 (st.padTop2 v) { img with us := L, top := placeU img.top v } := by
   have htop := hok.top
   have h2 := hok.wf2.top_two
   refine ⟨hok.wf2.padTop2 v hc, ⟨?_, ?_, ?_, ?_, fun h ent hent =>
     ArenaOK2.fvr_old (st := st) hok.wf hok.arena (fun m hm => hag m (by rw [htop]; exact hm)) hent⟩,
-    ?_, hok.limit, HotOK.padTop2 hok.tapp v,
-    HotOK.padTop2 hok.tlam v, HotOK.padTop2 hok.tpi v⟩
+    ?_, hok.limit, hok.tapp.congr (fun _ => rfl),
+    hok.tlam.congr (fun _ => rfl), hok.tpi.congr (fun _ => rfl),
+    BehindOK.raise hok.wf2 hok.behind (fun _ => rfl) (Nat.le_of_eq hlen.symm) (fun j hj => hag j (by rw [htop]; exact hj)) (fun hp => ?_)⟩
   · show L.length = st.cap
     rw [hlen]; exact hok.arena.len
   · show L.getD 0 0 = 0
@@ -275,6 +275,10 @@ theorem StoreImgOK2.pad {st : Store} {img : StoreImg2} (v : Node) (hok : StoreIm
     rw [e]; exact hh
   · show placeU img.top v = placeU st.top v
     rw [htop]
+  · obtain ⟨h1, h3⟩ := hpad (by rw [htop]; exact hp)
+    rw [← htop]
+    refine ⟨h1, by show img.top + 3 ≤ L.length; rw [hlen]; exact h3, fun _ hl => ?_⟩
+    exact absurd (place_le_succ st.top v) (Nat.not_le.mpr (by rw [htop] at hl; exact hl))
 
 theorem grow2_of_cand {img img' : StoreImg2} {L : List (BitVec 32)} {p : Nat} (hlen : L.length = img.us.length)
     (hag : ∀ j, j < img.top → L.getD j 0 = img.us.getD j 0) (htp : img.top ≤ p)

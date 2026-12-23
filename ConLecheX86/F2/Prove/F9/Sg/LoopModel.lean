@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.Sg.Reads
 import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.DivModPinSubst
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins ConLecheX86.Link ConLecheX86.Model.StrGate
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin (CoreLaws scaList)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPinModel

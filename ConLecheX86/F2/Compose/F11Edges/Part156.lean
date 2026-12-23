@@ -237,6 +237,8 @@ import ConLecheX86.Compose.Bridge.B11Gen
 import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.MkBVar
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.Part156
 open_if_ns ConLecheX86.Compose.F11Edges.Part156
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.F11Edges

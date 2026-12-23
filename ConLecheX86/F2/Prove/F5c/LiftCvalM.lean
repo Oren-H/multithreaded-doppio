@@ -166,6 +166,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
@@ -188,8 +190,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c ConLecheX86.Prove.F5c.Lift
 
 variable [XHost]
 
-/-! ## GAP 1 as a form, at the map -/
-
 def withLitM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {α : Type}
     (c : Contract (KArgs (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) α)) :
     Contract (KArgs (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) α) :=
@@ -211,12 +211,12 @@ theorem keptMore_stepM (M : LMap) {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.Vie
       σ'.store.strRes = σ.store.strRes)
     (hR : ConLecheX86.Prove.View.RBase σ'.store fe) (hwf : σ.store.WF)
     (hmm : kp'.mem = kp.mem := by first | rfl | assumption)
-    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) :
+    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hhm : σ'.hm = σ.hm := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.View.WholeM.KeptMore M fe kp' σ' :=
   ConLecheX86.F2.Prove.View.WholeM.keptMore_ofOld (ConLecheX86.F2.Model.Layout.C_LIMB / 8)
     (keptMore_step (kp := ConLecheX86.F2.Prove.View.WholeM.withLsp kp (ConLecheX86.F2.Model.Layout.C_LIMB / 8))
       (kp' := ConLecheX86.F2.Prove.View.WholeM.withLsp kp' (ConLecheX86.F2.Model.Layout.C_LIMB / 8))
-      (ConLecheX86.F2.Prove.View.WholeM.keptMore_toOld hk) hm hx hwb ⟨rfl, hlimb.2.1, hlimb.2.2⟩ hls hrb hmx h89 hlr hfl hR hwf (hmm := hmm) hloc)
+      (ConLecheX86.F2.Prove.View.WholeM.keptMore_toOld hk) hm hx hwb ⟨rfl, hlimb.2.1, hlimb.2.2⟩ hls hrb hmx h89 hlr hfl hR hwf (hmm := hmm) hloc hhm)
     (by rw [hlimb.1]; exact hk.limbLen)
 
 /-! ## The memory at the map -/

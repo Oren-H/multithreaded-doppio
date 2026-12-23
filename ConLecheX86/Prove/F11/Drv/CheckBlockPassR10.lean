@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.Drv.PassFreezeMs
 import ConLecheX86.Prove.F11.G4.P4BlockModel
 import ConLecheX86.Prove.F11.G4.CbcOutFill
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

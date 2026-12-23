@@ -10,6 +10,8 @@ import ConLecheX86.Prove.F9.DeclStepNames
 import ConLecheX86.Prove.F9.DeclStepNamesGate
 import ConLecheX86.Prove.F9.BoolsLow
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.Link.Kept (DecKept RenAt mapM_ren)

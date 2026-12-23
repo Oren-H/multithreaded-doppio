@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F5c.Contracts
 import ConLecheX86.F2.Prove.Store.MakersVC
@@ -21,6 +21,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import X86WP.Loop.Tactic
 import X86WP.Heap.Words
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -186,7 +188,7 @@ lvl_subst_go__mkimax:
 def code : Program := b0 ++ bw1 ++ bw2 ++ bw3 ++ bwn ++ bw4 ++ b1 ++ b2 ++ b3 ++ b5 ++ b4 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10
 
 /-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.lvl_subst := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lvl_subst := by rfl
 
 /-! ## The contract of `lvl_subst_go` -/
 
@@ -2880,7 +2882,7 @@ theorem lvlSubst_meets_code {k : Nat} (hk : XInfixAt code k) (V : Tables2)
     | .look => r_wlook hk V y R ra t
     | .full => r_wrap hk V (goC_meets_code hk V hmks hmkm hmki) y R ra t)
 
-theorem lvl_subst_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_subst k) (V : Tables2)
+theorem lvl_subst_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_subst k) (V : Tables2)
     (hmks : (mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
     (hmkm : (mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
     (hmki : (mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax")) :

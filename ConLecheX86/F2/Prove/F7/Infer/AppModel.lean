@@ -20,6 +20,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.U5
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 
@@ -33,17 +35,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer Con
 section
 
 variable (k : KnotH) (fe : EnvV) (d : Nat)
-
-/-- The full grade's app clause, from the head's type: the spine walk with the domain match. -/
-theorem body_app {e : Handle} {f a hd : Handle} {args : List Handle} {σ σ₁ : RState} {tf : Handle}
-    (hv : σ.store.viewE? e = some (.app f a)) (hh : Red.appFnS σ.store e = some hd)
-    (ha : Red.appArgsAccS σ.store e [] = some args) (hinf : k.infer d hd σ = .ok (tf, σ₁)) :
-    inferBodySHF2 k fe d e σ = inferSpineDHF2 k fe d tf #[] args σ₁ := by
-  delta inferBodySHF2
-  rw [RM.bind_ok (viewE_ok.2 ⟨hv, rfl⟩)]
-  simp only
-  delta getAppFnH getAppArgsH Red.appFn Red.appArgs
-  rw [RM.bind_ok (Red.readS_ok.2 ⟨hh, rfl⟩), RM.bind_ok (Red.readS_ok.2 ⟨ha, rfl⟩), RM.bind_ok hinf]
 
 /-- The io grade's app clause, from the head's io type. -/
 theorem bodyIO_app {e : Handle} {f a hd : Handle} {args : List Handle} {σ σ₁ : RState} {tf : Handle}
@@ -90,48 +81,6 @@ variable (k : KnotH) (fe : EnvV) (d : Nat)
 /-- The match reads the state: its run returns `domMatchSl` of the store and the state unchanged. -/
 theorem domMatchH_ok (e : Handle) (vs : Array Handle) (t : Handle) (σ : RState) :
     domMatchH e vs t σ = .ok (domMatchSl σ.store e vs t, σ) := rfl
-
-theorem spineD_nil (ty : Handle) (acc : Array Handle) (σ : RState) :
-    inferSpineDHF2 k fe d ty acc [] σ = instListRevHF2 ty acc 0 σ := by
-  rw [inferSpineDHF2.eq_1]
-
-/-- A `∀` type whose domain MATCHES the argument's type: the next argument, nothing else run. -/
-theorem spineD_pi_hit {ty dom body a ta : Handle} {acc : Array Handle} {rest : List Handle}
-    {σ σ₁ : RState} (hv : σ.store.viewE? ty = some (.forallE dom body))
-    (h1 : k.infer d a σ = .ok (ta, σ₁)) (hm : domMatchSl σ₁.store dom acc ta = true) :
-    inferSpineDHF2 k fe d ty acc (a :: rest) σ = inferSpineDHF2 k fe d body (acc.push a) rest σ₁ := by
-  rw [inferSpineDHF2.eq_2, RM.bind_ok (viewE_ok.2 ⟨hv, rfl⟩)]
-  simp only
-  rw [RM.bind_ok h1, RM.bind_ok (domMatchH_ok dom acc ta σ₁), hm]
-  rfl
-
-theorem spineD_pi_miss {ty dom body a ta dom' : Handle} {acc : Array Handle} {rest : List Handle}
-    {σ σ₁ σ₂ σ₃ : RState} (hv : σ.store.viewE? ty = some (.forallE dom body))
-    (h1 : k.infer d a σ = .ok (ta, σ₁)) (hm : domMatchSl σ₁.store dom acc ta = false)
-    (h2 : instListRevHF2 dom acc 0 σ₁ = .ok (dom', σ₂)) (h3 : defeqArgH k fe d a ta dom' σ₂ = .ok (true, σ₃)) :
-    inferSpineDHF2 k fe d ty acc (a :: rest) σ = inferSpineDHF2 k fe d body (acc.push a) rest σ₃ := by
-  rw [inferSpineDHF2.eq_2, RM.bind_ok (viewE_ok.2 ⟨hv, rfl⟩)]
-  simp only
-  rw [RM.bind_ok h1, RM.bind_ok (domMatchH_ok dom acc ta σ₁), hm]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [RM.bind_ok h2, RM.bind_ok h3]
-  rfl
-
-theorem spineD_npi {ty a ty' w dom body ta : Handle} {v : NodeE} {acc : Array Handle} {rest : List Handle}
-    {σ σ₁ σ₂ σ₃ σ₄ : RState} (hv : σ.store.viewE? ty = some v) (hnp : tagOf (.e v) ≠ 7)
-    (h1 : instListRevHF2 ty acc 0 σ = .ok (ty', σ₁)) (h2 : k.whnf d ty' σ₁ = .ok (w, σ₂))
-    (hw : σ₂.store.viewE? w = some (.forallE dom body)) (h3 : k.infer d a σ₂ = .ok (ta, σ₃))
-    (h4 : defeqArgH k fe d a ta dom σ₃ = .ok (true, σ₄)) :
-    inferSpineDHF2 k fe d ty acc (a :: rest) σ = inferSpineDHF2 k fe d body #[a] rest σ₄ := by
-  rw [inferSpineDHF2.eq_2, RM.bind_ok (viewE_ok.2 ⟨hv, rfl⟩)]
-  cases v
-  case forallE => exact absurd rfl hnp
-  all_goals
-    simp only
-    rw [RM.bind_ok h1, RM.bind_ok h2, RM.bind_ok (viewE_ok.2 ⟨hw, rfl⟩)]
-    simp only
-    rw [RM.bind_ok h3, RM.bind_ok h4]
-    rfl
 
 end
 

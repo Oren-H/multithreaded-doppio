@@ -61,6 +61,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.G2.Ctors
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open_if_ns ConLecheX86.Prove.F7
@@ -100,8 +102,7 @@ section P0C
 
 variable (T : TierI)
 
-/-- **The u32 chunks are readable** at an `EntOK` argument (DgenSpec v4's `xacc`: `ROAcc32 R32`; `gl_ent` gives
-`ROAcc R`). -/
+/-- **The u32 chunks are readable** at an `EntOK` argument. -/
 theorem gl_ent_acc32 {nd : Nat} {made : K → IArgs T GA → G T → SepProp} {a : IArgs T GA}
     (h : EntOK T (P0 T nd made) a) : ROAcc32 a.a.R32 := by
   obtain ⟨_, _, hacc⟩ := h

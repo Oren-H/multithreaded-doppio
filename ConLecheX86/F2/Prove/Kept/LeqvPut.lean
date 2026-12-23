@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.Kept.LeqvPut

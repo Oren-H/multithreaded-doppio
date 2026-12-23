@@ -3,6 +3,8 @@ import ConLecheX86Text.IbFlags1
 import AsmRead
 import ConLecheX86Text.Checker2
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Iota.FlagsAt
 
 set_option maxRecDepth 1000000 in

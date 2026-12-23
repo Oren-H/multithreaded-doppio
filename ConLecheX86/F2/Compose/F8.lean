@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Kept.ResWalkMeets
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.FieldsF8
@@ -20,13 +20,15 @@ import ConLecheX86.F2.Compose.Placed3.Part2
 import ConLecheX86.F2.Compose.Placed3.Part3
 import ConLecheX86.F2.Compose.Placed3.Part4
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F8
 
 open Kraken.X64.Parser X86WP X86WP.Mech
 
 variable [XHost]
 
-theorem f8_res_walk {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.res_walk k) :
+theorem f8_res_walk {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.res_walk k) :
     ConLecheX86.F2.Prove.Kept.Fresh.resWalkC.Meets 0 (Kraken.Labels.label! "res_walk") :=
   ConLecheX86.F2.Prove.Kept.Fresh.res_walk_meets hk (2 ^ 64)
 
@@ -75,18 +77,18 @@ theorem f8_kr_type_get {code ro : Program} [HostOf code ro]
 
 /-- `kr_fresh`'s field, at `res_walk`'s placement. -/
 theorem f8_kr_fresh {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.kr_fresh k) :
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code) {k : Nat}
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh k) :
     ConLecheX86.F2.Prove.Kept.Fresh.freshC.Meets 16 (Kraken.Labels.label! "kr_fresh") := by
   obtain ⟨_, hg⟩ := HostOf.placed (ro := ro) hrw
   exact ConLecheX86.F2.Prove.Kept.Fresh.kr_fresh_meets_f2 hk (f8_res_walk hg)
 
 /-- `kr_x_put`'s field, at `res_walk`'s, `kr_fresh`'s and `lm_put`'s placements. -/
 theorem f8_kr_x_put {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code)
-    (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code)
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code)
+    (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code)
     (hlp : ConLecheX86.Text.F2.fn.lm_put <:+: code) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.kr_x_put k) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_x_put k) :
     ConLecheX86.F2.Prove.Kept.XPut.xPutC.Meets 48 (Kraken.Labels.label! "kr_x_put") := by
   obtain ⟨_, hg⟩ := HostOf.placed (ro := ro) hkf
   exact ConLecheX86.F2.Prove.Kept.XPut.kr_x_put_meets_f2 hk (f8_kr_fresh (ro := ro) hrw hg)
@@ -94,9 +96,9 @@ theorem f8_kr_x_put {code ro : Program} [HostOf code ro]
 
 /-- `kr_type_put`'s field (the joined contract), at four placements. -/
 theorem f8_kr_type_put {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code)
-    (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code)
-    (hxp : ConLecheX86.Text.Version9.fn.kr_x_put <:+: code)
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code)
+    (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code)
+    (hxp : ConLecheX86.Text.Version14.fn.kr_x_put <:+: code)
     (hlp : ConLecheX86.Text.F2.fn.lm_put <:+: code) {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_type_put k) :
     ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 48 (Kraken.Labels.label! "kr_type_put") := by
@@ -107,9 +109,9 @@ theorem f8_kr_type_put {code ro : Program} [HostOf code ro]
 
 /-- `pm_put`'s field, at `res_walk`'s and `kr_fresh`'s placements. -/
 theorem f8_pm_put {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code)
-    (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pm_put k) :
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code)
+    (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code) {k : Nat}
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pm_put k) :
     ConLecheX86.F2.Prove.Kept.PmPut.pmPutC.Meets 48 (Kraken.Labels.label! "pm_put") := by
   obtain ⟨_, hg⟩ := HostOf.placed (ro := ro) hkf
   exact ConLecheX86.F2.Prove.Kept.PmPut.pm_put_meets_f2 hk (f8_kr_fresh (ro := ro) hrw hg)
@@ -117,8 +119,8 @@ theorem f8_pm_put {code ro : Program} [HostOf code ro]
 
 /-- `kr_ctty_put`'s field, at `res_walk`'s and `kr_fresh`'s placements. -/
 theorem f8_kr_ctty_put {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code)
-    (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code) {k : Nat}
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code)
+    (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code) {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_ctty_put k) :
     (ConLecheX86.F2.Prove.Kept.CtPut.ctPutC 0).Meets 48 (Kraken.Labels.label! "kr_ctty_put") := by
   obtain ⟨_, hg⟩ := HostOf.placed (ro := ro) hkf
@@ -126,8 +128,8 @@ theorem f8_kr_ctty_put {code ro : Program} [HostOf code ro]
 
 /-- `kr_ctval_put`'s field, at `res_walk`'s and `kr_fresh`'s placements. -/
 theorem f8_kr_ctval_put {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code)
-    (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code) {k : Nat}
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code)
+    (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code) {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_put k) :
     (ConLecheX86.F2.Prove.Kept.CtPut.ctPutC 4).Meets 48 (Kraken.Labels.label! "kr_ctval_put") := by
   obtain ⟨_, hg⟩ := HostOf.placed (ro := ro) hkf
@@ -144,11 +146,11 @@ theorem f8_kr_wcore_get {code ro : Program} [HostOf code ro]
 
 /-- `kr_wcore_put`'s field, at four placements. -/
 theorem f8_kr_wcore_put {code ro : Program} [HostOf code ro]
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code)
-    (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code)
-    (hxp : ConLecheX86.Text.Version9.fn.kr_x_put <:+: code)
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code)
+    (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code)
+    (hxp : ConLecheX86.Text.Version14.fn.kr_x_put <:+: code)
     (hlp : ConLecheX86.Text.F2.fn.lm_put <:+: code) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.kr_wcore_put k) :
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_wcore_put k) :
     ConLecheX86.F2.Prove.Kept.WcorePut.wcorePutC.Meets 48 (Kraken.Labels.label! "kr_wcore_put") := by
   obtain ⟨_, hf⟩ := HostOf.placed (ro := ro) hkf
   obtain ⟨_, hx⟩ := HostOf.placed (ro := ro) hxp
@@ -159,8 +161,8 @@ end Build
 
 omit [XHost] in
 theorem allF8_in {code ro : Program} (V : ConLecheX86.F2.Compose.Views)
-    (hrw : ConLecheX86.Text.Version9.fn.res_walk <:+: code) (hkf : ConLecheX86.Text.Version9.fn.kr_fresh <:+: code)
-    (hxg : ConLecheX86.Text.F2.fn.kr_x_get <:+: code) (hxp : ConLecheX86.Text.Version9.fn.kr_x_put <:+: code)
+    (hrw : ConLecheX86.Text.Version14.fn.res_walk <:+: code) (hkf : ConLecheX86.Text.Version14.fn.kr_fresh <:+: code)
+    (hxg : ConLecheX86.Text.F2.fn.kr_x_get <:+: code) (hxp : ConLecheX86.Text.Version14.fn.kr_x_put <:+: code)
     (hlg : ConLecheX86.Text.F2.fn.lm_get <:+: code)
     (hlp : ConLecheX86.Text.F2.fn.lm_put <:+: code) :
     ConLecheX86.F2.Compose.AllF8 code ro V where
@@ -187,32 +189,32 @@ theorem allF8_in {code ro : Program} (V : ConLecheX86.F2.Compose.Views)
   walk_wrap := fun hk => ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hk
 
 omit [XHost] in
-theorem res_walk_in3 : ConLecheX86.Text.Version9.fn.res_walk <:+: ConLecheX86.Text.Version9.code :=
+theorem res_walk_in3 : ConLecheX86.Text.Version14.fn.res_walk <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_res_walk
 
 omit [XHost] in
-theorem kr_fresh_in3 : ConLecheX86.Text.Version9.fn.kr_fresh <:+: ConLecheX86.Text.Version9.code :=
+theorem kr_fresh_in3 : ConLecheX86.Text.Version14.fn.kr_fresh <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_kr_fresh
 
 omit [XHost] in
-theorem kr_x_get_in3 : ConLecheX86.Text.F2.fn.kr_x_get <:+: ConLecheX86.Text.Version9.code :=
+theorem kr_x_get_in3 : ConLecheX86.Text.F2.fn.kr_x_get <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_kr_x_get
 
 omit [XHost] in
-theorem kr_x_put_in3 : ConLecheX86.Text.Version9.fn.kr_x_put <:+: ConLecheX86.Text.Version9.code :=
+theorem kr_x_put_in3 : ConLecheX86.Text.Version14.fn.kr_x_put <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_kr_x_put
 
 omit [XHost] in
-theorem lm_get_in3 : ConLecheX86.Text.F2.fn.lm_get <:+: ConLecheX86.Text.Version9.code :=
+theorem lm_get_in3 : ConLecheX86.Text.F2.fn.lm_get <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_lm_get
 
 omit [XHost] in
-theorem lm_put_in3 : ConLecheX86.Text.F2.fn.lm_put <:+: ConLecheX86.Text.Version9.code :=
+theorem lm_put_in3 : ConLecheX86.Text.F2.fn.lm_put <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_lm_put
 
 omit [XHost] in
 theorem allF8_of3 {ro : Program} (V : ConLecheX86.F2.Compose.Views) :
-    ConLecheX86.F2.Compose.AllF8 ConLecheX86.Text.Version9.code ro V :=
+    ConLecheX86.F2.Compose.AllF8 ConLecheX86.Text.Version14.code ro V :=
   allF8_in V res_walk_in3 kr_fresh_in3 kr_x_get_in3 kr_x_put_in3 lm_get_in3 lm_put_in3
 
 end ConLecheX86.F2.Compose.F8

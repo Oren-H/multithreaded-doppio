@@ -4,6 +4,8 @@ import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
 
+open Kraken.X64
+
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.F2.Model.Layout (W_END W_OVL W_OVLREC C_OVLREC W_SMALL_MIN)
 open ConLecheX86.Prove.Env (EnvImg COVL)

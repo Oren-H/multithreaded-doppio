@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Kept.XPutFind
 import ConLecheX86.Prove.Kept.XPutC
 import ConLecheX86.Prove.Kept.Tail
@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVarModel2
 import ConLecheX86.F2.Prove.F5.HasLooseBVarLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Kept.CtPut
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -519,7 +521,7 @@ theorem wcorePut_meets_code {k : Nat} (hk : XInfixAt code k)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩
     hmem
 
-theorem kr_wcore_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.kr_wcore_put k)
+theorem kr_wcore_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_wcore_put k)
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hx : XPut.xPutC.Meets 48 (Kraken.Labels.label! "kr_x_put"))
     (hl : LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put")) :

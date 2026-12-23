@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.XGetL
 import ConLecheX86.F2.Prove.Kept.SidePut
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Prove.Kept (SX)
 

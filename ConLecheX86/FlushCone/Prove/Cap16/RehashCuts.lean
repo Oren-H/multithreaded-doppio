@@ -10,6 +10,8 @@ import ConLecheX86.FlushCone.Prove.Cap16.PartRehash
 import ConLecheX86.Prove.Cap16.ZeroSide.Words
 import ConLecheX86.Prove.Store.GenVarLemmas
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 

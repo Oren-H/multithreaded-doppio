@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Prove.F9.FlushInstTheMAt0
 import ConLecheX86.F2.Prove.F9.FlushInstTheM
@@ -5,6 +6,8 @@ import ConLecheX86.F2.Prove.F9.AcceptTAtAt
 import ConLecheX86.Hand.Own.OwnF2
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
@@ -52,8 +55,8 @@ theorem theFlushCM_keepAtF (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2) :
 theorem acceptTAt_theFlushCMAt (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2)
     (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap)
     (h2 : cap ≤ 2 ^ 32) (hW : M.arenaWords ≤ 2 ^ 32)
-    (hinitS : ∀ n st, (knotCoreF2 L2 (m3BodiesU5F2 L2)).store (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (m3BodiesU5F2 L2)) KOKL (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
+    (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M n st) = st)
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
     ConLecheX86.Hand.Own.OwnF2.AcceptTAtAtOwn M (theOuterCM F11 Front M Lw) L
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M) (theFlushCMAt M F11 Front Lw L DFA) :=
   ConLecheX86.Hand.Own.OwnF2.acceptTAtAt_own_of hrd h1 h2 hW hinitS hinit

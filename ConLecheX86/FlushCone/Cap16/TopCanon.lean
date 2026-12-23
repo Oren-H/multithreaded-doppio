@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteGo
 import ConLecheX86.M1.LinkHC
 import ConLecheX86.M1.LinkInternAux
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link
 
 set_option linter.unusedVariables false

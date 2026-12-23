@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrSideTJEAt
 import ConLecheX86.F2.Compose.Supply.TwinModelAt
@@ -68,7 +68,7 @@ import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Prove.F10.FrMainRET
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.G0.Contracts2
@@ -102,7 +102,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -140,7 +139,7 @@ import ConLecheX86.Compose.FrPost.FrMainBlockJ5MT
 import ConLecheX86.Compose.Values.PartsTM
 import ConLecheX86.Compose.FrPost.FrSideTJ5MImc
 import ConLecheX86.Prove.F10.ResetIds
-import ConLecheX86.Prove.F10.TwinC
+import ConLecheX86.Prove.F10.PartTwinC
 import X86WP.Mech.Conseq
 import ConLecheX86.Compose.Supply.PartHpostT
 import ConLecheX86.Prove.F9.ClCheckJoinAssemble
@@ -188,6 +187,8 @@ import ConLecheX86.F2.Compose.FrPost.HqMM
 import ConLecheX86.F2.Compose.FrPost.HalfMT
 import ConLecheX86.F2.Compose.ValuePrelude
 import ConLecheX86.F2.Prove.F1.PgViewC
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.FrPost.HpostTAt
 open_if_ns ConLecheX86.Compose.FrPost.HpostTAt
@@ -257,12 +258,12 @@ theorem hq_at (h64 : System.Platform.numBits = 64) {code ro : Program} {k0 k1 : 
 theorem hpostT_at (h64 : System.Platform.numBits = 64) {k0 k1 : Nat} {D : Nat}
     (E : ∀ a : CallArgs, (MMi a).I.G → Prop)
     (p1 : ∀ {L2 : ConLecheX86.Model.Lim2}, ConLecheX86.F2.Compose.FrPost.HqJ5.FrontPureMS (L2 := L2))
-    (p2 : ConLecheX86.F2.Compose.FrPost.HqJ5.AccWJS ConLecheX86.Text.Version9.code
-      ConLecheX86.Text.Version9.rodata k0 k1)
-    (p3 : ConLecheX86.F2.Compose.FrPost.HqJ5.LoJS ConLecheX86.Text.Version9.code
-      ConLecheX86.Text.Version9.rodata k0 k1)
-    (p4 : ConLecheX86.F2.Compose.FrPost.HqJ5.ObJS ConLecheX86.Text.Version9.code
-      ConLecheX86.Text.Version9.rodata k0 k1)
+    (p2 : ConLecheX86.F2.Compose.FrPost.HqJ5.AccWJS ConLecheX86.Text.Version14.code
+      ConLecheX86.Text.Version14.rodata k0 k1)
+    (p3 : ConLecheX86.F2.Compose.FrPost.HqJ5.LoJS ConLecheX86.Text.Version14.code
+      ConLecheX86.Text.Version14.rodata k0 k1)
+    (p4 : ConLecheX86.F2.Compose.FrPost.HqJ5.ObJS ConLecheX86.Text.Version14.code
+      ConLecheX86.Text.Version14.rodata k0 k1)
     (p6 : ConLecheX86.F2.Compose.FrPost.HqJ5.HdbJS)
     (p7 : ConLecheX86.F2.Compose.FrPost.HqJ5.Hord32JS)
     (p8 : ConLecheX86.F2.Compose.FrPost.HqJ5.Hlen32JS)
@@ -278,11 +279,11 @@ theorem hpostT_at (h64 : System.Platform.numBits = 64) {k0 k1 : Nat} {D : Nat}
         (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At
           (F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M) a g) (qOf a g))
     (hE : ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) prelude3 (xgJ5 a) g (Wof a)
         (F2.Prove.F9.ClCheck.ELM.B a) → E a (qOf a g).g0)
     (hcells : ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) prelude3 (xgJ5 a) g (Wof a)
         (F2.Prove.F9.ClCheck.ELM.B a) →
       postCellsJ prelude3 (xgJ5 a) g (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) ∗ FrFJ5 a ⊢
@@ -296,7 +297,7 @@ theorem hpostT_at (h64 : System.Platform.numBits = 64) {k0 k1 : Nat} {D : Nat}
       e.regs.rsp.toBitVec = F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
       ElOK a → BootOK a → SliceOk a.inp a.b.size →
       a.pb.size < 2 ^ 64 → SliceOk a.work a.wlen → a.b.size < 2 ^ 64 → a.pb.size < 2 ^ 64 →
-      GrantAcc ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a →
+      GrantAcc ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a →
       (withArea (frMainCT (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a))
         (lineFc (mapOf a).cStrbuf) (fun _ _ => true) hoistV prelude3 hiKeep16) (D + 16)).res
           (xgJ5 a, F2.Prove.F9.ClCheck.ELM.lo a) e e' →

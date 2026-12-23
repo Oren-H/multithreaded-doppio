@@ -6,6 +6,8 @@ import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -292,7 +294,9 @@ theorem r_limbs {k : Nat} (hk : XInfixAt code k)
     · exact hal
     · delta GenVar.genVarC StoreCells2 HotCellsApp2 HotCells LitCell MachineData.noMem; try dsimp only
       xsep hm'
-    · refine ⟨StoreImgOK2.pad _ hok _ hlenL hag hc, GenOK.padTop2 hg _,
+    · refine ⟨StoreImgOK2.pad _ hok _ hlenL hag hc (fun hp => by
+          have hp' : x.img.top < pl x := hp
+          exact ⟨bnUs_pad x.img.us hd x.ls hp' htl x.ls.length, by omega⟩), GenOKx.padTop2 hg _,
         PayloadOK2.padTop2 (PayloadOK2.of_agree hok.wf2 hp (fun j hj => hag j (by rw [hok.top]; exact hj))) _,
         trivial, decide_eq_true hbig, ?_, ?_, ?_, cand_bn (by omega) hk2 hl hhd, ?_, rfl⟩
       · show decide (limbs (limbVal x.ls) < 2 ^ 32) = true

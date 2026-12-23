@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Env

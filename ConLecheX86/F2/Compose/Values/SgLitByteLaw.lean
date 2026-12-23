@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Values.SgLitByte
 import ConLecheX86.F2.Prove.F9.Sg.ByteLitFound
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole (Outer IfaceWholeLawsR)

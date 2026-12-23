@@ -3,6 +3,8 @@ import ConLecheX86.M6.BiSlots
 import ConLecheX86.Prove.F9.PinView
 import ConLecheX86.M4a.NamesLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.F9.Pin
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ByteOpCertify

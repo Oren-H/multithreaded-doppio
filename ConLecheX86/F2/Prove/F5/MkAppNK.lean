@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.MkAppN2
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
@@ -30,6 +30,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -306,7 +308,7 @@ theorem mkAppNKV_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat} (hro
     exact pure_intro ⟨hrun, ⟨rfl, hlive⟩, hkrep, hgeom, hext, Nat.le_refl _,
       ConLecheX86.F2.Prove.F7.KPadsKept.of_old hrep.1.top hstep.1.old⟩
 
-theorem mkAppNK_of_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.mk_app_n k) {W : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat}
+theorem mkAppNK_of_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k) {W : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat}
     (keep : TablesKeep2 W.T) (hmk : MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app"))
     (hroom : dg + 32 ≤ nm) (hdg : dg + 32 < 2 ^ 64) :
     (mkAppNK W nm).Meets 0 (Kraken.Labels.label! "mk_app_n") := by

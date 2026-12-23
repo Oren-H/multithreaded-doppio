@@ -5,6 +5,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.Env.GateKeep
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg CRecOK KindAt crecSize kindOf c5Of u32At tableWords listWords AgreeBelow)
 

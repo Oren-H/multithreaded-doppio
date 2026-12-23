@@ -1,6 +1,9 @@
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.Store.GenLemmas
+import ConLecheX86.F2.Store.GenBehind
+
+open Kraken.X64
 
 open ConLecheX86.Model
 
@@ -16,7 +19,7 @@ theorem tag_of_live2 {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle}
 
 /-- A HIT: the slot's hash, the node's tag, word 1 and (when key) word 3 are
 `v`'s, so the slot holds `v`. -/
-theorem GenOK.hit_fix2 {t : GenImg} {us : List (BitVec 32)} (hg : GenOK st t) (hwf : st.WF) (har : ArenaOK2 st us)
+theorem GenOKx.hit_fix2 {t : GenImg} {us : List (BitVec 32)} (hg : GenOKx st t) (hwf : st.WF) (har : ArenaOK2 st us)
     (hp : PayloadOK2 st us) {v : Node} (hfx : genFixed v = true) (hb : FixBounds v) {i : Nat} (hi : i < t.n)
     (hs : t.slot i ≠ 0#64) (hh : (t.slot i).toNat % 2 ^ 32 = hash32 v)
     (htag : fld (hdrAt us (t.hdl i)) 0 8 = tagOf v) (hw1 : u64At us (t.hdl i + 2) = genW1 v)
@@ -48,7 +51,7 @@ theorem GenOK.hit_fix2 {t : GenImg} {us : List (BitVec 32)} (hg : GenOK st t) (h
 
 /-- A NEXT: one of the four compares failed, so the slot does not hold
 `v`. -/
-theorem GenOK.next_fix2 {t : GenImg} {us : List (BitVec 32)} (hg : GenOK st t) (hwf : st.WF)
+theorem GenOKx.next_fix2 {t : GenImg} {us : List (BitVec 32)} (hg : GenOKx st t) (hwf : st.WF)
     (har : ArenaOK2 st us) (hp : PayloadOK2 st us) {v : Node} (hfx : genFixed v = true) {i : Nat} (hi : i < t.n)
     (hs : t.slot i ≠ 0#64)
     (hne : (t.slot i).toNat % 2 ^ 32 ≠ hash32 v ∨ fld (hdrAt us (t.hdl i)) 0 8 ≠ tagOf v ∨

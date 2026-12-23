@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockDeclKeepPremFree
 import ConLecheX86.F2.Prove.F11.Drv.IndGlueFresh202
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

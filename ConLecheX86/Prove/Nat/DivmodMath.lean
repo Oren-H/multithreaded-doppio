@@ -5,6 +5,8 @@ import ConLecheX86.Pilot.NatAdd
 import ConLecheX86.Isa.Carry
 import ConLecheX86.Isa.Flags
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Nat
 
 open ConLecheX86.Limbs
@@ -149,13 +151,23 @@ theorem div_two_pow_succ (A t : Nat) : A / 2 ^ t = 2 * (A / 2 ^ (t + 1)) + (A.te
 theorem mod_two_pow_succ (A t : Nat) : A % 2 ^ (t + 1) = A % 2 ^ t + (A.testBit t).toNat * 2 ^ t := by
   rw [Nat.mod_pow_succ, Nat.toNat_testBit, Nat.mul_comm (2 ^ t)]
 
-theorem qv_top (A B n : Nat) (h : A < 2 ^ n) : qv A B n = A := by
-  unfold qv
-  rw [Nat.div_eq_of_lt h, Nat.zero_div, Nat.zero_mul, Nat.zero_add, Nat.mod_eq_of_lt h]
-
-theorem rv_top (A B n : Nat) (h : A < 2 ^ n) : rv A B n = 0 := by
-  unfold rv
-  rw [Nat.div_eq_of_lt h, Nat.zero_mod]
+/-- At `T = 64 m` with fewer than `|b|` words of `a` above them: the quotient bits above `T` are 0 and the remainder is
+those words. -/
+theorem qv_rv_start (a b : List (BitVec 64)) (m : Nat) (hcb : Canonical b) (hm : (a.drop m).length < b.length) :
+    qv (natOfWords a) (natOfWords b) (64 * m) = natOfWords (a.take m) ∧
+      rv (natOfWords a) (natOfWords b) (64 * m) = natOfWords (a.drop m) := by
+  have h := natOfWords_take_drop a m
+  have ht : natOfWords (a.take m) < 2 ^ (64 * m) :=
+    Nat.lt_of_lt_of_le (natOfWords_lt _)
+      (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left 64 (by rw [List.length_take]; omega)))
+  have hd : natOfWords a / 2 ^ (64 * m) = natOfWords (a.drop m) := by
+    rw [h, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt ht, Nat.zero_add]
+  have hr : natOfWords a % 2 ^ (64 * m) = natOfWords (a.take m) := by
+    rw [h, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht]
+  have hB := natOfWords_lt_of_length_lt (a.drop m) b hcb hm
+  unfold qv rv
+  rw [hd, hr, Nat.div_eq_of_lt hB, Nat.mod_eq_of_lt hB, Nat.zero_mul, Nat.zero_add]
+  exact ⟨rfl, rfl⟩
 
 theorem qv_zero (A B : Nat) : qv A B 0 = A / B := by
   simp [qv, Nat.mod_one]

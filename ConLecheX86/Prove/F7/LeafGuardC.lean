@@ -7,6 +7,8 @@ import X86WP.Mech.Contract
 import Kraken.X64.Parser
 import ConLecheX86Text.G7b1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit

@@ -5,6 +5,8 @@ import ConLecheX86.F2.Compose.FrPost.EnvFitEntry
 import ConLecheX86.F2.Compose.Supply.TwinModelAt
 import ConLecheX86.F2.Store.FrontPads2
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)

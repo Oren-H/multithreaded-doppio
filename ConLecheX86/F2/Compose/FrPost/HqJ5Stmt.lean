@@ -91,7 +91,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -135,6 +134,8 @@ import ConLecheX86.Compose.FrPost.FrontGrows
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs SliceOk)
@@ -220,12 +221,12 @@ def FrontPureMS : Prop :=
       RdOK ob (4 * (ord.map (BitVec.ofNat 32)).length)
 
 /-- **2. `AccW` over the call's map from the call** (`Assemble.accW_of_call`). -/
-def AccWJS (code ro : _root_.Program) (k0 k1 : Nat) : Prop :=
+def AccWJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : Prop :=
   ∀ a, FrCallJ code ro k0 k1 a →
     ConLecheX86.Prove.F9.IfaceWholeM.AccW (F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap (Wof a)
       (F2.Prove.F9.ClCheck.ELM.B a)
 
-def LoJS (code ro : _root_.Program) (k0 k1 : Nat) : Prop :=
+def LoJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : Prop :=
   ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
     (a : CallArgs) (x : XA T c H) (g : XO T c H),
     FrCallJ code ro k0 k1 a → XgJS a x → PF a x g →
@@ -234,7 +235,7 @@ def LoJS (code ro : _root_.Program) (k0 k1 : Nat) : Prop :=
 
 /-- **4. ORDER's read access over the call's map** (`Assemble.ob_top`): ORDER is `4 * cDecl` bytes at the map's
 `order` inside the work region, and the order has at most DECL's capacity of entries. -/
-def ObJS (code ro : _root_.Program) (k0 k1 : Nat) : Prop :=
+def ObJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : Prop :=
   ∀ {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep.HoistSpec}
     (a : CallArgs) (x : XA T c H) (g : XO T c H),
     FrCallJ code ro k0 k1 a → XgJS a x → PF a x g →

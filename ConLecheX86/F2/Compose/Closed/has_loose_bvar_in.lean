@@ -74,6 +74,8 @@ import ConLecheX86.F2.Prove.Walk.LiftGoC
 import ConLecheX86.F2.Prove.Walk.LiftModel
 import ConLecheX86.F2.Prove.Walk.Wrap
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Mech
 open ConLecheX86.Prove.Store (Tables2)
 open_if_ns ConLecheX86.Prove.F5

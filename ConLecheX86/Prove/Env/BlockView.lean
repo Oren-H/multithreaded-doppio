@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Env.BlockFold
 import ConLecheX86.Prove.Store.Acc
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Prove.Env.LitRes (litWord litSlots hsl isLit litByte natB strB dcl)

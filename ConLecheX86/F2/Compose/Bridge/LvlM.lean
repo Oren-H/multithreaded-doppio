@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.Prove.Lvl.LvlC (ocode)

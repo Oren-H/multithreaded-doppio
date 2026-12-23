@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.View.LimbViewM
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.F2.Prove.F0.LayoutMap
 open ConLecheX86.F2.Model.Layout (C_LIMB C_LIMB_SM)
 open X86WP X86WP.Heap X86WP.Mech SepProp

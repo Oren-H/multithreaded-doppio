@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Prove.F9.ClPartsELM
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.Prove.F0.LayoutJoinM
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -117,7 +119,7 @@ open ConLecheX86.F2.Model.Layout (S_STACK_TOP S_ARENA_B)
 def elx (a : CallArgs) : Args2 := ⟨⟨Wof a, a.b.size, Lof a, fun _ => 0#64⟩, 0#32⟩
 
 /-- The text meets the contract, from the named obligation. -/
-theorem el (hEL : EntryLayoutJoinMeets) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.entry_layout k) :
+theorem el (hEL : EntryLayoutJoinMeets) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.entry_layout k) :
     entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout") :=
   hEL hk
 

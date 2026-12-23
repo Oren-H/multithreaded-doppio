@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.LpsNodupRO
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.LpsNodup

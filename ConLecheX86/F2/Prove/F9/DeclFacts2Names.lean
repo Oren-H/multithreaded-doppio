@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.FlushInstWF
 import ConLecheX86.F2.Copies.DKXF11
 import ConLecheX86.F2.Flush.Below.HkU5
@@ -6,12 +7,14 @@ import ConLecheX86.Hand.F2.Model2.CopyR
 import ConLecheX86.Hand.F2.Prove.F9.DeclStepNamesRF2
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 
 namespace ConLecheX86.F2.Prove.F9.FlushInst
 
 theorem gateQuotOK_U5 (L2 : Lim2) : ConLecheX86.Prove.Cap16.Names.GateQuotOK
-    (theColdF2 (knotCoreF2 L2 (m3BodiesU5F2 L2)) (thePinArmsF2 (knotCoreF2 L2 (m3BodiesU5F2 L2)))) :=
+    (theColdF2 (knotCoreF2 L2 (knotBodiesF2 L2)) (thePinArmsF2 (knotCoreF2 L2 (knotBodiesF2 L2)))) :=
   ConLecheX86.Prove.Cap16.Names.gateQuotOK_theColdF2 rfl fun pins pst p inl V s s' hwf h =>
     ((ConLecheX86.Prove.F11.BelowKeep.NatPinsX.cext_strCertPinHF2
       (ConLecheX86.F2.Prove.F11.BelowKeep.NatPinsX.coreExt_knotCore_m3

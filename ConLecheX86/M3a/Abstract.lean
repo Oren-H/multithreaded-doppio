@@ -8,6 +8,12 @@ namespace ConLecheX86.Model
 
 open ConLeche
 
+/-- The cursor's bound in the abstraction walks. The cursor is compared with no field of a node (what is replaced is a
+free variable, which can stand below any number of binders), so it need not stay in the range field: the only number made
+from it is the index of a new `bvar`, and `Store.intern` refuses an index that no node holds. The bound keeps the cursor
+in the half of the memo's key that holds it. -/
+def absLim : Nat := 2147483647
+
 /-- The fvar cutoff on the header: a node with no fvar (`hasFV = false`) has nothing to abstract.
 CHOICE: con-leche cuts on the fvar RANGE (`e.fvarB ≤ d`); the header holds only the has-fvar bit
 (R0 rev 1), so the model cuts on `fvarB = 0`, a weaker cut; a node with fvars all below `d` is
@@ -44,9 +50,8 @@ termination_by (c, 1)
 
 /-- The walk of `abstract1` on a node past the cutoff (`abstract1P d e k` onto handles): `fvar d`
 becomes `bvar k`, `k` bumped under a binder.
-CHOICE (as InstRev): a binder body is entered at `k + 1` only if `k + 1 < satLbr`, else the walk gives
-up; the abstraction itself does not need the bound (no header compare on `k`), it keeps the cursor
-in the same narrow field as the other walks. The new node is always interned (no "unchanged" test). -/
+A binder body is entered at `k + 1` only if `k + 1 < absLim`, else the walk gives up; it gives up too where the
+index of the new variable fits no node. The new node is always interned (no "unchanged" test). -/
 def abs1Go (useMemo : MemoPolicy) (d : Nat) (h : Handle) (k : Nat) (s : WS) :
     Option (Handle × WS) :=
   match s.st.viewE? h with
@@ -65,7 +70,7 @@ def abs1Go (useMemo : MemoPolicy) (d : Nat) (h : Handle) (k : Nat) (s : WS) :
         | some (a', s) => s.intern (.app f' a')
     else none else none
   | some (.lam ty b) =>
-    if ht : ty < h then if hb : b < h then if k + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if k + 1 < absLim then
       withMemo useMemo h k s fun s =>
         match abs1Enter useMemo d ty k s with
         | none => none
@@ -75,7 +80,7 @@ def abs1Go (useMemo : MemoPolicy) (d : Nat) (h : Handle) (k : Nat) (s : WS) :
         | some (b', s) => s.intern (.lam ty' b')
     else none else none else none
   | some (.forallE ty b) =>
-    if ht : ty < h then if hb : b < h then if k + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if k + 1 < absLim then
       withMemo useMemo h k s fun s =>
         match abs1Enter useMemo d ty k s with
         | none => none
@@ -85,7 +90,7 @@ def abs1Go (useMemo : MemoPolicy) (d : Nat) (h : Handle) (k : Nat) (s : WS) :
         | some (b', s) => s.intern (.forallE ty' b')
     else none else none else none
   | some (.letE ty x b) =>
-    if ht : ty < h then if hx : x < h then if hb : b < h then if k + 1 < satLbr then
+    if ht : ty < h then if hx : x < h then if hb : b < h then if k + 1 < absLim then
       withMemo useMemo h k s fun s =>
         match abs1Enter useMemo d ty k s with
         | none => none
@@ -110,12 +115,12 @@ end
 
 /-- **`Expr.abstract1` on handles** (con-leche `abstract1C e d k`): the cutoff, the cursor bound, then
 the walk under a fresh memo; the store after the walk.
-CHOICE: a cursor `k ≥ satLbr` gives up at the entry (InstRev's entry rule), after the cutoff, so a
-closed term is still returned as it is at any cursor. -/
+A cursor `k ≥ absLim` gives up at the entry, after the cutoff, so a closed term is still returned as it is at any
+cursor. -/
 def abs1W (useMemo : MemoPolicy) (st : Store) (e : Handle) (d : Nat) (k : Nat := 0) :
     Option (Handle × Store) :=
   if absCut st d e then some (e, st)
-  else if k < satLbr then
+  else if k < absLim then
     match abs1Go useMemo d e k { st := st } with
     | some (r, w) => some (r, w.st)
     | none => none
@@ -133,8 +138,8 @@ termination_by (x, 1)
 
 /-- The walk of `abstractRange` on a node past the cutoff (`abstractRangeP d k e c` onto handles):
 `fvar idx` with `d ≤ idx < d + k` becomes `bvar (c + (d + k - 1 - idx))`, `c` bumped under a binder.
-CHOICE (as InstRev): a binder body is entered at `c + 1` only if `c + 1 < satLbr`, else give up;
-no "unchanged" test (always intern); the memo is keyed by (handle, c) as con-leche's `MemoXP`. -/
+A binder body is entered at `c + 1` only if `c + 1 < absLim`, else give up; no "unchanged" test (always intern); the
+memo is keyed by (handle, c) as con-leche's `MemoXP`. -/
 def absRangeGo (useMemo : MemoPolicy) (d k : Nat) (h : Handle) (c : Nat) (s : WS) :
     Option (Handle × WS) :=
   match s.st.viewE? h with
@@ -154,7 +159,7 @@ def absRangeGo (useMemo : MemoPolicy) (d k : Nat) (h : Handle) (c : Nat) (s : WS
         | some (a', s) => s.intern (.app f' a')
     else none else none
   | some (.lam ty b) =>
-    if ht : ty < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if c + 1 < absLim then
       withMemo useMemo h c s fun s =>
         match absRangeEnter useMemo d k ty c s with
         | none => none
@@ -164,7 +169,7 @@ def absRangeGo (useMemo : MemoPolicy) (d k : Nat) (h : Handle) (c : Nat) (s : WS
         | some (b', s) => s.intern (.lam ty' b')
     else none else none else none
   | some (.forallE ty b) =>
-    if ht : ty < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then if c + 1 < absLim then
       withMemo useMemo h c s fun s =>
         match absRangeEnter useMemo d k ty c s with
         | none => none
@@ -174,7 +179,7 @@ def absRangeGo (useMemo : MemoPolicy) (d k : Nat) (h : Handle) (c : Nat) (s : WS
         | some (b', s) => s.intern (.forallE ty' b')
     else none else none else none
   | some (.letE ty x b) =>
-    if ht : ty < h then if hx : x < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hx : x < h then if hb : b < h then if c + 1 < absLim then
       withMemo useMemo h c s fun s =>
         match absRangeEnter useMemo d k ty c s with
         | none => none
@@ -199,12 +204,12 @@ end
 
 /-- **`Expr.abstractRange` on handles** (con-leche `abstractRangeC e d k c`): `k = 0` is the identity
 (no walk), the cutoff, the cursor bound, then the walk under a fresh memo.
-CHOICE: as `abs1W`, a cursor `c ≥ satLbr` gives up at the entry, after the two identity tests. -/
+As `abs1W`, a cursor `c ≥ absLim` gives up at the entry, after the two identity tests. -/
 def absRangeW (useMemo : MemoPolicy) (st : Store) (e : Handle) (d k : Nat) (c : Nat := 0) :
     Option (Handle × Store) :=
   if k = 0 then some (e, st)
   else if absCut st d e then some (e, st)
-  else if c < satLbr then
+  else if c < absLim then
     match absRangeGo useMemo d k e c { st := st } with
     | some (r, w) => some (r, w.st)
     | none => none

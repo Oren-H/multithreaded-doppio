@@ -1,6 +1,11 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Copies.BelowKeepH2
+import ConLecheX86.F2.Prove.Head.KnotKeepsKm
+import ConLecheX86.Prove.F11.BelowKeep.One
 import ConLecheX86.Hand.F2.Compose.BelowTop.HCBR
 import ConLecheX86.Hand.Prove.F11.CcvAtKeepR2
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -12,12 +17,11 @@ namespace ConLecheX86.F2.Compose.BelowTop.DeclStep
 
 theorem keepsExtTop_T0 [XHost] (L2 : Lim2) :
     ConLecheX86.Prove.F11.BelowKeep.TierLaw.KeepsExtTopF2 (T0R L2) :=
-  ConLecheX86.Prove.F11.BelowKeep.TierLaw.keepsExtTop_of_knotHF2 L2 (B := m3BodiesU5F2 L2) (fun _ _ _ => rfl)
-    (fun fe => ConLecheX86.F2.Prove.F11.KeepU5.bodiesKeepX_m3BodiesU5_ofF2 L2 fe
-      (ConLecheX86.F2.Prove.F11.KeepU5.kExtKeep_defeqU5F2 L2 fe))
+  ConLecheX86.Prove.F11.BelowKeep.TierLaw.keepsExtTop_of_knotHF2 L2 (B := knotBodiesF2 L2) (fun _ _ _ => rfl)
+    (fun fe => bodiesKeepX_of (ConLecheX86.F2.Prove.Head.bodiesKeepX_Km L2 fe))
     (fun fe cv a b c σ v σ' h =>
       ConLecheX86.Prove.F11.BelowKeep.TierLaw.ccvAt_extTop_knotCoreF2R L2 (ConLecheX86.F2.Compose.Tier.theColdM3 L2)
-        (fun fe => ConLecheX86.F2.Prove.F11.KeepU5.knotKeepsX_m3U5F2 L2 fe knotFuel false) fe cv a b c σ v σ' h)
+        (fun fe => knotKeepsX_iff.2 (ConLecheX86.F2.Prove.Head.knotKeepsX_Km L2 fe knotFuel false)) fe cv a b c σ v σ' h)
 
 theorem leaves_T0 [XHost] : ∀ L2 : Lim2, ConLecheX86.F2.Compose.BelowTop.Leaves (T0R L2) := fun L2 =>
   have hT := keepsExtTop_T0 L2

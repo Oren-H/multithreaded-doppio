@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.RecsCv202
 import ConLecheX86.Prove.F11.DgenLiveQ
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 

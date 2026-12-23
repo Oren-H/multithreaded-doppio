@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.StreamKCheck
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.StreamKCheck
 
 open Kraken.X64.Parser

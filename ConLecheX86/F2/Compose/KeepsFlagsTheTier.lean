@@ -1,8 +1,11 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Copies.DKXF11
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Prove.F11.EnvKeepRead
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.Prove.F11.CcvAtKeepR2
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -12,12 +15,12 @@ open ConLecheX86.Model
 namespace ConLecheX86.F2.Compose.KeepsFlagsTheTier
 
 abbrev BodiesKeepM3F2 : Prop :=
-  ∀ (L : Lim2) (fe : EnvV), ConLecheX86.Prove.F11.EnvKeepRead.Knot.BodiesKeep (m3BodiesU5F2 L fe)
+  ∀ (L : Lim2) (fe : EnvV), ConLecheX86.Prove.F11.EnvKeepRead.Knot.BodiesKeep (knotBodiesF2 L fe)
 
 variable [XHost]
 
 theorem bodiesKeep_m3 (bodiesKeep_m3Bodies : BodiesKeepM3F2) (L2 : Lim2) (fe : EnvV) :
-    ConLecheX86.Prove.F11.EnvKeepRead.Knot.BodiesKeep (m3BodiesU5F2 L2 fe) :=
+    ConLecheX86.Prove.F11.EnvKeepRead.Knot.BodiesKeep (knotBodiesF2 L2 fe) :=
   bodiesKeep_m3Bodies L2 fe
 
 theorem keepsFlags_theTier (bodiesKeep_m3Bodies : BodiesKeepM3F2) {L2 : Lim2}

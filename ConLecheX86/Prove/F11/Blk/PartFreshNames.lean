@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F1.ApplyLN
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Blk.PartFreshNames
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

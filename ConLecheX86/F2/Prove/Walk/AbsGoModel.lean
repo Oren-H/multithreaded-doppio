@@ -5,6 +5,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.M1.LinkInternAux
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk.AbsGo
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk ConLecheX86.Prove.Walk.AbsGo
 
@@ -47,21 +49,21 @@ theorem awr_app_run {d k : Nat} {st st1 st2 : Store} {h f a f' a' : Handle} {c :
   simp only [hv, dif_pos hf, dif_pos ha, h1, h2, Store.mkApp2]
 
 theorem awr_lam_run {d k : Nat} {st st1 st2 : Store} {h ty b ty' b' : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < absLim)
     (h1 : awrE d k ty c st = some (ty', st1)) (h2 : awrE d k b (c + 1) st1 = some (b', st2)) :
     awr d k h c st = st2.mkLam2 ty' b' := by
   rw [awr]
   simp only [hv, dif_pos ht, dif_pos hb, if_pos hc1, h1, h2, Store.mkLam2]
 
 theorem awr_forallE_run {d k : Nat} {st st1 st2 : Store} {h ty b ty' b' : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < absLim)
     (h1 : awrE d k ty c st = some (ty', st1)) (h2 : awrE d k b (c + 1) st1 = some (b', st2)) :
     awr d k h c st = st2.mkForallE2 ty' b' := by
   rw [awr]
   simp only [hv, dif_pos ht, dif_pos hb, if_pos hc1, h1, h2, Store.mkForallE2]
 
 theorem awr_letE_run {d k : Nat} {st st1 st2 st3 : Store} {h ty x b ty' x' b' : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hc1 : c + 1 < absLim)
     (h1 : awrE d k ty c st = some (ty', st1)) (h2 : awrE d k x c st1 = some (x', st2))
     (h3 : awrE d k b (c + 1) st2 = some (b', st3)) :
     awr d k h c st = st3.mkLetE2 ty' x' b' := by
@@ -86,19 +88,19 @@ theorem awr_app_same {d k : Nat} {st st1 st2 : Store} {h f a : Handle} {c : Nat}
   rw [awr_app_run hv hf ha h1 h2]; exact internE2_self hv hwf hx
 
 theorem awr_lam_same {d k : Nat} {st st1 st2 : Store} {h ty b : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < absLim)
     (h1 : awrE d k ty c st = some (ty, st1)) (h2 : awrE d k b (c + 1) st1 = some (b, st2)) (hwf : st2.WF)
     (hx : Ext st st2) : awr d k h c st = some (h, st2) := by
   rw [awr_lam_run hv ht hb hc1 h1 h2]; exact internE2_self hv hwf hx
 
 theorem awr_forallE_same {d k : Nat} {st st1 st2 : Store} {h ty b : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < absLim)
     (h1 : awrE d k ty c st = some (ty, st1)) (h2 : awrE d k b (c + 1) st1 = some (b, st2)) (hwf : st2.WF)
     (hx : Ext st st2) : awr d k h c st = some (h, st2) := by
   rw [awr_forallE_run hv ht hb hc1 h1 h2]; exact internE2_self hv hwf hx
 
 theorem awr_letE_same {d k : Nat} {st st1 st2 st3 : Store} {h ty x b : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx' : x < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx' : x < h) (hb : b < h) (hc1 : c + 1 < absLim)
     (h1 : awrE d k ty c st = some (ty, st1)) (h2 : awrE d k x c st1 = some (x, st2))
     (h3 : awrE d k b (c + 1) st2 = some (b, st3)) (hwf : st3.WF) (hx : Ext st st3) :
     awr d k h c st = some (h, st3) := by

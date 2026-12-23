@@ -4,6 +4,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Store.GenMakers2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -36,7 +38,7 @@ structure CandOK (st : Store) (us : List (BitVec 32)) (c : Nat) (v : Node) : Pro
 /-- The contract of `st_gen_var`, second form. -/
 def genVarC : Contract GenFix.Args where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g
-  args x t := StoreImgOK2 x.st x.img ∧ GenOK x.st x.g ∧ PayloadOK2 x.st x.img.us ∧
+  args x t := StoreImgOK2 x.st x.img ∧ GenOKx x.st x.g ∧ PayloadOK2 x.st x.img.us ∧
     x.st.KidsOK x.v ∧ genVar x.v = true ∧ x.v.fits = true ∧
     x.img.top + x.v.units ≤ x.img.limit ∧ x.img.top % 2 = 0 ∧ CandOK x.st x.img.us x.img.top x.v ∧
     t.regs.rdi.toBitVec.toNat = x.v.words - genOff x.v ∧ t.regs.rsi.toBitVec.toNat = genOff x.v

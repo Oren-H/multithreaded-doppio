@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
@@ -28,13 +30,5 @@ theorem lamPre_length_ie (sI : List UInt8) (bi : BinderInfoRec) :
   simp only [lamPre, List.length_append, List.length_singleton]
   rw [show kLam0.length = 6 from rfl, show kLam1.length = 22 from rfl]
   omega
-
-/-- A load at `m` bytes into the lend part `L.drop o0`, equal to the word of the bytes `c`: the window there. -/
-theorem win_cmp_ie {L : List (BitVec 8)} {o0 m n : Nat} {w : Width} {c : List UInt8} {v : w.type}
-    (hl : o0 + m + n ≤ L.length) (hn : n = w.bytes) (hc : c.length = n)
-    (h : wordOfBytes w ((List.drop m (List.drop o0 L)).take n) = v) (hv : wordOfBytes w (c.map UInt8.toBitVec) = v) :
-    Win (bytesU L) (o0 + m) c := by
-  rw [List.drop_drop] at h
-  exact win_cmp' hl (by omega) hn hc h hv
 
 end ConLecheX86.Prove.F1.PsLines

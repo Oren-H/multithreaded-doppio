@@ -1,7 +1,9 @@
 module
 
 public import ConLecheX86.Check.StatementTwoStep
-public import ConLecheX86.Isa.StepOutside
+public import ConLecheX86.Isa.FirstReturnV2
+
+open Kraken.X64
 
 @[expose] public section
 
@@ -16,22 +18,6 @@ section Placed
 variable [Host]
 
 /-! ## 1. The first-return form from the "eventually" form, at the same `P` -/
-
-theorem foldStep_at_outside {code ro : Program} {k0 k1 : Nat} {a : CallArgs} {t : MachineData}
-    {s : MachineState} (hout : ¬ InText code k0 s.pc) {post : MachineState → Prop}
-    (h : foldStep code ro k0 k1 a t s post) : post s :=
-  step1P_at_outside hout h
-
-theorem firstReach_of_eventually_fold {code ro : Program} {k0 k1 : Nat} {a : CallArgs} {t : MachineData}
-    {ra : Int64} {P : MachineState → Prop} (hP : ∀ s, P s → BackAt ra t s) (hout : ReturnOutside code k0 ra)
-    {s : MachineState} (h : Eventually (foldStep code ro k0 k1 a t) P s) :
-    FirstReach (foldStep code ro k0 k1 a t) (BackAt ra t) P s := by
-  induction h with
-  | done s hp => exact .done s (hP s hp) hp
-  | step s mid hstep _ ih =>
-    by_cases hpc : s.pc = ra
-    · exact ih s (foldStep_at_outside (hpc ▸ hout) hstep)
-    · exact .step s mid (fun hb => hpc hb.1) hstep ih
 
 /-- A parsed return is back at the return address. -/
 theorem returnedParse_backAt {P : CallArgs → List (BitVec 8) → Prop} {code ro : Program} {k0 k1 : Nat}

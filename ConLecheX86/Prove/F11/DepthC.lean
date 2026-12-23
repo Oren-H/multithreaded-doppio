@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.View
 import ConLecheX86.Prove.F11.WalkPure
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
 

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierLawSm
 import ConLecheX86.F2.Prove.F9.FlushInstCapM
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.Ht
 
 open X86WP (XHost)

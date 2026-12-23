@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Iota.FlagsAt
 import ConLecheX86.Prove.F11.Iota.FlagsAtText
 import ConLecheX86.Prove.F11.Iota.FlagsAtForms
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.F11

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.UcSpec
 import ConLecheX86.Prove.F9.LpModel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F9.Lp
 
 namespace ConLecheX86.Prove.F9.Uc

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F1.ApplyLN
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 

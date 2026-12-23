@@ -35,6 +35,8 @@ import ConLecheX86.F2.Roots.Prove.PinsC16.DumpLemmas
 import ConLecheX86.F2.Roots.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Prove.PinsC16.InternC2Facts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -166,7 +168,7 @@ post's facts lifted to the whole image `⟨img', g', w.bv⟩`. -/
 theorem whole_of_gen {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {g' : GenImg} {anonH lzH : Handle}
     {e : Env} {B S : BitVec 64} {v : Node} {h : Handle} (hok : StoreOK st w anonH lzH) (henv : StoreEnvOK st w e)
     (hacc : WholeAcc2 B S w) (hbv : ∀ i, v ≠ .e (.bvar i)) (hn : ∀ p, v ≠ .n p)
-    (hi : st.internC2 v = some (h, st')) (hok' : StoreImgOK2 st' img') (hg' : GenOK st' g')
+    (hi : st.internC2 v = some (h, st')) (hok' : StoreImgOK2 st' img') (hg' : GenOKx st' g')
     (hp' : PayloadOK2 st' img'.us) (hgr : Grow2 w.img img') (hb : g'.base = w.g.base) (hlg : g'.lg = w.g.lg) :
     StoreOK st' ⟨img', g', w.bv⟩ anonH lzH ∧ StoreEnvOK st' ⟨img', g', w.bv⟩ e ∧ WGrow2 w ⟨img', g', w.bv⟩ ∧
       WholeAcc2 B S ⟨img', g', w.bv⟩ := by

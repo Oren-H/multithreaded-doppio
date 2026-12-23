@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.ModelGrow
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Kept ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.LinkF8.KeptSide

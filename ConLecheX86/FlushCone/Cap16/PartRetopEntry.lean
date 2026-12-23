@@ -1,6 +1,8 @@
 import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.Prove.F11.BelowKeep.Base
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Cap16.RetopEntry
 
 open ConLecheX86.Model (Store Handle)

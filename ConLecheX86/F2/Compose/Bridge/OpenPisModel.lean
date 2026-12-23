@@ -34,6 +34,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Bridge.DropVars
 import ConLecheX86.Compose.Bridge.OpenPisModel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11

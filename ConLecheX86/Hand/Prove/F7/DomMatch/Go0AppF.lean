@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F7.DomMatch.Go0
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
@@ -18,7 +20,7 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
     (n : Nat) (x : GoA) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts0 n x R ra t).Region ((goBelow n).Outcome 0 x R ra t) .app_f := by
   xenter hk
-  obtain ⟨hAt, hd0, ⟨hg, hc0⟩, f, a, g, b, hv0, hvt0, hgm⟩ := hpre
+  obtain ⟨hAt, hd0, hc0, f, a, g, b, hv0, hvt0, hgm⟩ := hpre
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde0, hdt0, hd, hcs⟩, hn, hrB, hrS, hrA, hsa,
     hstk, hmod, hp10, hp11⟩ := hAt
   obtain ⟨-, hfl0, -, hu0, -⟩ := live_facts2 hok hv0
@@ -118,13 +120,13 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
             first
               | (xcut .app
                  · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0,
-                     ⟨hg, by rw [hd0]; exact hnc⟩, f', a', g', b', hv, hvt⟩
+                     by rw [hd0]; exact hnc, f', a', g', b', hv, hvt⟩
                  · exact hmem_at hm
                  · omega)
               | (xrun hk
                  xcut .app
                  · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0,
-                     ⟨hg, by rw [hd0]; exact hnc⟩, f', a', g', b', hv, hvt⟩
+                     by rw [hd0]; exact hnc, f', a', g', b', hv, hvt⟩
                  · exact hmem_at hm
                  · omega))
          | (

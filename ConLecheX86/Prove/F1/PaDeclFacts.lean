@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.LpsFacts
 import ConLecheX86.Prove.F1.PaPush
 import ConLecheX86.Prove.F1.Line
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Decl
 open ConLeche.Frontend

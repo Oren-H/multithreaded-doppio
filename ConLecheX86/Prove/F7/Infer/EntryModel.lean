@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.M3b.Infer
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLeche
 
 namespace ConLecheX86.Prove.F7.Infer.Entry

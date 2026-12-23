@@ -3,6 +3,8 @@ module
 public import Leap.Start.Args
 public import Leap.Start.Calls
 
+open Kraken.X64
+
 /-!
 # The whole run, from the kernel's entry
 

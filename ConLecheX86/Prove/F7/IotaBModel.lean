@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.IotaB
 import ConLecheX86.Prove.Walk.InstRevStable
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F7.IotaB.Mdl

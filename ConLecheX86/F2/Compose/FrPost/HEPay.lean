@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.FrPost.HpostTAtE
 import ConLecheX86.F2.Compose.FrPost.HpostTAtQ
 import ConLecheX86.F2.Prove.F9.ClEnvGeomM
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)

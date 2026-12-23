@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.F11.DabsSpec
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -40,8 +42,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     (t : MachineData) :
     (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hdit, hsit, hsaved, hdf, hkept, hal, hargs, hacc⟩ := hpre
-  obtain ⟨hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩ := id hargs
+  obtain ⟨hsp, hdit, hsit, h10, h11, hsaved, hdf, hkept, hal, hargs, hacc⟩ := hpre
+  obtain ⟨hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   have hwf := himg.wf2
@@ -108,7 +110,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
        have hfc := fv_clear har hent
        rw [sw_hdr] at hfc
        have hnf : x.st.hasFV x.e = false := hfc.mp hfv
-       refine go_ret x.b x.mws ?_ ?_ ?_ ?_ ⟨hbok, ?_, ?_, hml, hst, hdead, hmemo, KeepAbove.refl _ _ _⟩ ?_
+       refine go_ret x.b x.mws ?_ ?_ ?_ ?_ (by xn h10) (by xn h11) ⟨hbok, ?_, ?_, hml, hst, hdead, hmemo, KeepAbove.refl _ _ _⟩ ?_
        · xnormt; rw [hsp]
        · xn hdf
        · exact ⟨by xn hbx, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
@@ -156,49 +158,52 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
       rw [sw_hdr] at hfc
       have h1 := (not_congr hfc).mp (beq_eq_false_iff_ne.mp hfv)
       simpa using h1
-    have hrcx := rcx_eq0 x.wbase s.regs.rdi.toBitVec hrdiB
+    have hrcx : (11400714819323198485#64 * s.regs.rdi.toBitVec) >>> 44 &&& 18446744073709551600#64 = slotO x := by
+      rw [ConLecheX86.Prove.F11.slot_off, hrdiB]
     simp only [hrcx]
     have hj := slotJ_lt x.e
     have hJ16 := slotJ16 x.e
+    have hr10 : s.regs.r10.toBitVec = x.wbase := hr10
+    have hr11 : BitVec.setWidth 32 s.regs.r11.toBitVec = x.gen := hr11
+    have hA : s.regs.r10.toBitVec + slotO x + 12582912#64 = x.wbase + BitVec.ofNat 64 (16 * slotJ x.e) := by
+      rw [hr10]; exact slotA_off x
     have hAw : WrOK (x.wbase + BitVec.ofNat 64 (16 * slotJ x.e)) 16 :=
       hW.within (by rw [off_eq' _ (by simp only [aWords, kWords] at hJ16; omega)]; omega)
-    rw [← slotA_off x] at hAw
+    rw [← hA] at hAw
     have hAr := RdOK.of_wr hAw
-    have hAr8 : RdOK (x.wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e)) + 12582920#64) 4 :=
+    have hAr8 : RdOK (s.regs.r10.toBitVec + slotO x + 12582920#64) 4 :=
       RdOK.within hAr (by
-        rw [show x.wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e)) + 12582920#64 -
-          (x.wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e)) + 12582912#64) = 8#64 by bv_omega]; decide)
-    rw [slot_cells_at x.wbase (x.wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e))) x.mws (slotJ x.e)
-      (slotA_off x) (by omega)]
-    generalize hJ : 16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e) = J at hAw hAr hAr8 ⊢
-    generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr hAr8 ⊢
+        rw [show s.regs.r10.toBitVec + slotO x + 12582920#64 - (s.regs.r10.toBitVec + slotO x + 12582912#64) =
+          8#64 by bv_omega]; decide)
+    rw [slot_cells_at x.wbase (s.regs.r10.toBitVec + slotO x) x.mws (slotJ x.e) hA (by omega)]
     have hstatic : Static0 N x t :=
-      ⟨⟨by rw [← hdit]; exact hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩,
+      ⟨⟨by rw [← hdit]; exact hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim,
+          by rw [← h10]; exact hr10, by rw [← h11]; exact hr11⟩,
         ⟨by rw [← h15]; exact hB, by rw [← h14]; exact h56, by rw [← h14]; exact h532, by rw [← h14]; exact h928,
           hW, by rw [← hbp]; exact hWs, by rw [← hsp]; exact hSA⟩,
         by rw [← hsp]; exact hal, hfvT⟩
-    have hAe : A = slotA x := by rw [← hA, ← hJ]
+    generalize hJ : slotO x = J at hAr hAr8 hA ⊢
     xrun hk
     rotate_left 2
     ·
       rename_i hkey hgen
       xend
       have hdone : Done x.m x.b (Lf x.st x.e) :=
-        memo_hit_done hmemo (slotOf_lt _) (hkey.trans hrdiB) (by omega) hgen
-      refine go_ret x.b x.mws ?_ ?_ ?_ ?_ ⟨hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, hdone, hml, hst, hdead, hmemo,
+        memo_hit_done hmemo (slotOf_lt _) (hkey.trans hrdiB) (by omega) (hgen.trans hr11)
+      refine go_ret x.b x.mws ?_ ?_ ?_ ?_ (by xn h10) (by xn h11) ⟨hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, hdone, hml, hst, hdead, hmemo,
         KeepAbove.refl _ _ _⟩ ?_
       · xnormt; rw [hsp]
       · xn hdf
       · exact ⟨by xn hbx, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
       · exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩
-      · rw [← hA, ← hJ, ← slot_cells_at x.wbase _ x.mws (slotJ x.e) (slotA_off x) (by omega)] at hm
+      · rw [← slot_cells_at x.wbase _ x.mws (slotJ x.e) hA (by omega)] at hm
         simp only [GoMem, WalkCells]
         rw [← h14, ← h15, ← hsp]
         xsep hm
     all_goals
       xcut Cut2.enter
-      · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hsit, hdf, hkept, hstatic, hdi, rfl, hAe, rfl⟩
-      · rw [← hA, ← hJ, ← slot_cells_at x.wbase _ x.mws (slotJ x.e) (slotA_off x) (by omega)] at hm
+      · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hsit, hdf, hkept, hstatic, hdi, rfl, hJ.symm, h10, h11⟩
+      · rw [← slot_cells_at x.wbase _ x.mws (slotJ x.e) hA (by omega)] at hm
         simp only [GoMem, WalkCells]
         rw [← h14, ← h15, ← hsp]
         xsep hm

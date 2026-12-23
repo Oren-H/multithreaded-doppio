@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.Bodies
 import ConLecheX86.Compose.TierF11
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.Prove.F7

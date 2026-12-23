@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.Bridge.KeptDefs
 import ConLecheX86.Prove.F5.ReadC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 

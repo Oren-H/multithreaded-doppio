@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F1.PsStr
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Pins.ReadSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store
 

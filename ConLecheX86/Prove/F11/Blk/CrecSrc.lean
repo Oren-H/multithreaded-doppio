@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.StreamRO
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.Prove.Env.Halves
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.F11

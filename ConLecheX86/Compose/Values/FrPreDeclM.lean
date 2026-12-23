@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F9.ClPartsELM
 import ConLecheX86.Compose.Values.FrPreDecl
 import ConLecheX86.M1.Layout
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model.Layout (W_SMALL_MIN)
 open ConLecheX86.Prove.F0.Layout (at' nb words64_zero)

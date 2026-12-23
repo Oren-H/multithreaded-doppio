@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import X86WP.Core
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.Kept.RangeCodeF3
@@ -32,16 +34,20 @@ inst_rev_range_m__go:
   je inst_rev_range_m__ima
   movq -16(%rsi), %rax⸩
 
-/-- `inst_rev_range_m__ima:` (16 instructions). -/
+/-- `inst_rev_range_m__ima:` (20 instructions). -/
 def q2 : Program := ⸨prog|
 inst_rev_range_m__ima:
   imulq $1821285621, %r10, %r9
   addq %r11, %r9
   imulq $1821285621, %r9, %r9
   addq %rax, %r9
+  movl %r9d, %r8d
   imulq $-1640531535, %r9, %r9
-  shrq $32, %r9
-  andq 3592(%r14), %r9
+  shrq $37, %r9
+  andq 3616(%r14), %r9
+  cmpb %r8b, 278921216(%r14,%r9)
+  jne inst_rev_range_m__imtag
+  shlq $5, %r9
   addq 920(%r14), %r9
   cmpq %r10, (%r9)
   jne inst_rev_range_m__imobs
@@ -51,6 +57,13 @@ inst_rev_range_m__ima:
   jne inst_rev_range_m__imobs
   movq 24(%r9), %rax
   retq⸩
+
+/-- `inst_rev_range_m__imtag:` (3 instructions). -/
+def q3t : Program := ⸨prog|
+inst_rev_range_m__imtag:
+  movb %r8b, 278921216(%r14,%r9)
+  shlq $5, %r9
+  addq 920(%r14), %r9⸩
 
 /-- `inst_rev_range_m__imobs:` (3 instructions). -/
 def q3 : Program := ⸨prog|
@@ -115,7 +128,7 @@ inst_rev_range_m__mmret:
 def q9 : Program := ⸨prog|
 inst_rev_range_m__kb:
   cmpq $11, %r8
-  ja inst_rev_range_m__base
+  ja inst_rev_range_m__kl
   leaq (%rdx,%rcx,8), %r10
   shlq $32, %r10
   orq %rdi, %r10
@@ -126,7 +139,7 @@ inst_rev_range_m__kb:
   je inst_rev_range_m__kba
   movq -24(%rsi), %r8⸩
 
-/-- `inst_rev_range_m__kba:` (22 instructions). -/
+/-- `inst_rev_range_m__kba:` (27 instructions). -/
 def q10 : Program := ⸨prog|
 inst_rev_range_m__kba:
   imulq $1821285621, %r10, %r9
@@ -135,9 +148,14 @@ inst_rev_range_m__kba:
   addq %rax, %r9
   imulq $1821285621, %r9, %r9
   addq %r8, %r9
+  movl %r9d, %edi
   imulq $-1640531535, %r9, %r9
-  shrq $32, %r9
-  andq 3600(%r14), %r9
+  shrq $38, %r9
+  andq 3624(%r14), %r9
+  cmpb %dil, 279445504(%r14,%r9)
+  jne inst_rev_range_m__kbtag
+  movl %r10d, %edi
+  shlq $6, %r9
   addq 3608(%r14), %r9
   cmpq %r10, (%r9)
   jne inst_rev_range_m__kbobs
@@ -169,6 +187,14 @@ def q13 : Program := ⸨prog|
 inst_rev_range_m__kchit:
   movq 32(%r9), %rax
   retq⸩
+
+/-- `inst_rev_range_m__kbtag:` (4 instructions). -/
+def q14t : Program := ⸨prog|
+inst_rev_range_m__kbtag:
+  movb %dil, 279445504(%r14,%r9)
+  movl %r10d, %edi
+  shlq $6, %r9
+  addq 3608(%r14), %r9⸩
 
 /-- `inst_rev_range_m__kbobs:` (6 instructions). -/
 def q14 : Program := ⸨prog|
@@ -276,6 +302,67 @@ inst_rev_range_m__kcm6:
   movq %r8, 56(%r9)
   jmp inst_rev_range_m__kcrun⸩
 
+/-- `inst_rev_range_m__kl:` (29 instructions). -/
+def q26l : Program := ⸨prog|
+inst_rev_range_m__kl:
+  cmpq $31, %r8
+  ja inst_rev_range_m__base
+  testq %rcx, %rcx
+  jne inst_rev_range_m__base
+  movq %rdx, %r10
+  shlq $32, %r10
+  orq %rdi, %r10
+  movq %rdx, %r11
+  negq %r11
+  movq (%rsi,%r11,4), %rax
+  imulq $1821285621, %r10, %r9
+  addq -8(%rsi), %r9
+  imulq $1821285621, %r9, %r9
+  addq -16(%rsi), %r9
+  imulq $1821285621, %r9, %r9
+  addq -24(%rsi), %r9
+  imulq $1821285621, %r9, %r9
+  addq %rax, %r9
+  imulq $-1640531535, %r9, %r9
+  shrq $54, %r9
+  leaq (%r9,%r9,8), %r9
+  shlq $4, %r9
+  leaq 2490368(%r14,%r9), %r9
+  shrq %r8
+  movq %r8, %r11
+  negq %r11
+  cmpq %r10, (%r9)
+  jne inst_rev_range_m__klobs
+  cmpq %rax, 16(%r9)
+  jne inst_rev_range_m__klobs⸩
+
+/-- `inst_rev_range_m__klcmp:` (7 instructions). -/
+def q26m : Program := ⸨prog|
+inst_rev_range_m__klcmp:
+  movq (%rsi,%r11,8), %rax
+  cmpq %rax, 144(%r9,%r11,8)
+  jne inst_rev_range_m__klput
+  addq $1, %r11
+  jne inst_rev_range_m__klcmp
+  movq 8(%r9), %rax
+  retq⸩
+
+/-- `inst_rev_range_m__klobs:` (2 instructions). -/
+def q26o : Program := ⸨prog|
+inst_rev_range_m__klobs:
+  movq %r10, (%r9)
+  movq %rax, 16(%r9)⸩
+
+/-- `inst_rev_range_m__klput:` (6 instructions). -/
+def q26p : Program := ⸨prog|
+inst_rev_range_m__klput:
+  movq (%rsi,%r11,8), %rax
+  movq %rax, 144(%r9,%r11,8)
+  addq $1, %r11
+  jne inst_rev_range_m__klput
+  leaq -16(%r9), %r9
+  jmp inst_rev_range_m__imrun⸩
+
 /-- `inst_rev_range_m__base:` (11 instructions). -/
 def q27 : Program := ⸨prog|
 inst_rev_range_m__base:
@@ -348,6 +435,6 @@ inst_rev_range_m__lo:
   jmp cl_exhausted⸩
 
 /-- The blocks of `inst_rev_range_m`. -/
-def code_inst_rev_range_m : Program := q0 ++ q1 ++ q2 ++ q3 ++ q4 ++ q5 ++ q6 ++ q7 ++ q8 ++ q9 ++ q10 ++ q11 ++ q12 ++ q13 ++ q14 ++ q15 ++ q16 ++ q17 ++ q18 ++ q19 ++ q20 ++ q21 ++ q22 ++ q23 ++ q24 ++ q25 ++ q26 ++ q27 ++ q27k ++ q28 ++ q29 ++ q30 ++ q31 ++ q32 ++ q33
+def code_inst_rev_range_m : Program := q0 ++ q1 ++ q2 ++ q3t ++ q3 ++ q4 ++ q5 ++ q6 ++ q7 ++ q8 ++ q9 ++ q10 ++ q11 ++ q12 ++ q13 ++ q14t ++ q14 ++ q15 ++ q16 ++ q17 ++ q18 ++ q19 ++ q20 ++ q21 ++ q22 ++ q23 ++ q24 ++ q25 ++ q26 ++ q26l ++ q26m ++ q26o ++ q26p ++ q27 ++ q27k ++ q28 ++ q29 ++ q30 ++ q31 ++ q32 ++ q33
 
 end ConLecheX86.F2.Prove.Kept.RangeCodeF3

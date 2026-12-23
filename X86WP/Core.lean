@@ -1,10 +1,13 @@
 module
 
-public import Kraken.X64.WP.Basic
+public import Kraken.X64.OmniSemantics
+public import ConLecheStatement.KrakenWP.Host
 public import Kraken.X64.Sep
 public import Kraken.X64.Stack
 public import Kraken.X64.SysV
 public import X86WP.Policy
+
+open Kraken.X64
 
 @[expose] public section
 

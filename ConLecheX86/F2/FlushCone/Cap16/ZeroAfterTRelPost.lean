@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterTRel
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -77,7 +79,7 @@ theorem hnew_of_post
     (hp : M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
     ConLecheX86.F2.Flush.Promote.CacheZero2 w.st2 w.img2.us (RV.pt S B w.s w.g) := by
   obtain ⟨-, -, -, -, -, hPP, -⟩ := hp
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hcz0⟩ := hPP
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hcz0, -⟩ := hPP
   exact hcz0
 
 theorem hTRel_of_post

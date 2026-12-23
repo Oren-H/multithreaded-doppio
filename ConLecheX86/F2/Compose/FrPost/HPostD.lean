@@ -15,6 +15,8 @@ import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.F2.Compose.Values.PartFrSideM
 import ConLecheX86.F2.Prove.F9.ClPartsELM
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.FrPost.HPostD
 
 open ConLecheX86.Check (CallArgs)

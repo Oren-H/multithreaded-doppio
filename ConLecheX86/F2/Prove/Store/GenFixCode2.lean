@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.GenFix0Code2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -100,7 +102,7 @@ st_gen_fix__done:
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
 
 /-- The text's `st_gen_fix.s` is `st_gen_fix`'s seven blocks above followed by `st_gen_fix0`'s. -/
-theorem code_eq_text : code ++ ConLecheX86.F2.Prove.Store.GenFix0.code = ConLecheX86.Text.Version9.fn.st_gen_fix := by
+theorem code_eq_text : code ++ ConLecheX86.F2.Prove.Store.GenFix0.code = ConLecheX86.Text.Version14.fn.st_gen_fix := by
   rfl
 
 end ConLecheX86.F2.Prove.Store.GenFix

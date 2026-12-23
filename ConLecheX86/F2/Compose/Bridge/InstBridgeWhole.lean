@@ -34,6 +34,8 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
@@ -91,19 +93,7 @@ def InstKeptLitBasis : Prop :=
 omit [XHost] in
 /-- T_GEN reads only `node?`, which the install keeps. -/
 theorem genOK_instAll {st : Store} {E : EnvT} {wk : Wk} {cs : List CInfoH} {t : GenImg}
-    (h : GenOK st t) : GenOK (ConLecheX86.Prove.Env.Block.instAll wk cs (st, E)).1 t where
-  lg_pos := h.lg_pos
-  lg_le := h.lg_le
-  len := h.len
-  count := h.count
-  limit := h.limit
-  limit_lt := h.limit_lt
-  sound := fun i hi hne => by
-    simp only [ConLecheX86.Prove.Env.Block.instAll_node?]; exact h.sound i hi hne
-  complete := fun hdl v hn hg => by
-    rw [ConLecheX86.Prove.Env.Block.instAll_node?] at hn; exact h.complete hdl v hn hg
-  lg_ge3 := h.lg_ge3
-  al8 := h.al8
-  nowrap := h.nowrap
+    (h : GenOKx st t) : GenOKx (ConLecheX86.Prove.Env.Block.instAll wk cs (st, E)).1 t :=
+  h.congr (fun g => ConLecheX86.Prove.Env.Block.instAll_node? ..)
 
 end ConLecheX86.F2.Compose.Bridge.InstBridgeWhole

@@ -42,6 +42,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.WhnfCore
 import ConLecheX86.Prove.F11.BelowKeep.Drv.ClassRecsRulesDeclKeep
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.BelowKeep.DKA
 

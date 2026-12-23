@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.GenView2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F10.BiInit

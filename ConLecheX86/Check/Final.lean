@@ -1,5 +1,7 @@
 import ConLecheX86.Isa.LinkV2
 
+open Kraken.X64
+
 namespace ConLecheX86.Check.Final
 
 open ConLecheX86.Check X86WP

@@ -2,6 +2,8 @@ import Kraken.X64.Parser
 import X86WP.Core
 import AsmRead
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F11.Leaf.StructDomsCode

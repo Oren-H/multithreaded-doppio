@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.Walk.Inst1N
 import ConLecheX86.Compose.Bridge.Room
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Link
 
@@ -26,25 +28,25 @@ theorem cells_after {S : BitVec 64} {a b : TblImg} : tblCells S (memAfter a b) =
   tblCells_instFrom S a b
 
 /-- A call that keeps the tables' place keeps the cells it does not take. -/
-theorem rest_after' {S : BitVec 64} {a b : TblImg} (hs : TblSame a b) : memRest S (memAfter a b) = memRest S a :=
-  tblRest_instFrom S hs
+theorem rest_after' {S : BitVec 64} {a b : TblImg} (hs : TblKeep a b) : memRest S (memAfter a b) = memRest S a :=
+  tblRest_instFrom S hs.1
 
-theorem rest_after {S : BitVec 64} {g b : TblImg} {k : KeptW} (hs : TblSame g b) (hg : k.mem = g) :
+theorem rest_after {S : BitVec 64} {g b : TblImg} {k : KeptW} (hs : TblKeep g b) (hg : k.mem = g) :
     memRest S (memAfter k.mem b) = memRest S k.mem := by
   subst hg
   exact rest_after' hs
 
 /-- What the kept image's geometry asks of the field after the call. -/
-theorem same_after' {a b : TblImg} (hs : TblSame a b) : MemSame a (memAfter a b) := MemSame.instFrom hs
+theorem same_after' {a b : TblImg} (hs : TblKeep a b) : MemSame a (memAfter a b) := MemSame.instFrom hs.1
 
-theorem same_after {g b : TblImg} {k : KeptW} (hs : TblSame g b) (hg : k.mem = g) :
+theorem same_after {g b : TblImg} {k : KeptW} (hs : TblKeep g b) (hg : k.mem = g) :
     MemSame k.mem (memAfter k.mem b) := by
   subst hg
   exact same_after' hs
 
 /-- The place of the call is the kept image's own. -/
-theorem TblSame.at_kept {g : TblImg} {k : KeptW} (hg : k.mem = g) : TblSame g k.mem := by
-  rw [← hg]; exact TblSame.refl _
+theorem TblSame.at_kept {g : TblImg} {k : KeptW} (hg : k.mem = g) : TblKeep g k.mem := by
+  rw [← hg]; exact TblKeep.refl _
 
 /-! ## The kept image after the call and the frame lemmas -/
 
@@ -100,15 +102,18 @@ theorem keptRestW_i1TM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 
 variable [XHost]
 
 /-- The tables' clause, out of the kept field's. -/
-theorem ok_of {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) : TblOK σ.store m := h.1
+theorem ok_of {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) : TblOK σ.store m := h.1.1
 
-/-- The kept field's clause after the call: the two tables' clause at the state, and the other tenants'. -/
-theorem more_after {fe : EnvV} {σ : RState} {a b : TblImg} (h : KeptTblOK fe σ a) (hb : TblOK σ.store b) :
-    KeptTblOK fe σ (memAfter a b) := ⟨hb, h.2⟩
+/-- The kept field's clause after the call: the tables' clause at the state, the other tenants', and `inst_lr`'s entries, which the
+call keeps. -/
+theorem more_after {fe : EnvV} {σ : RState} {g a b : TblImg} (h : KeptTblOK fe σ a) (hb : TblOK σ.store b)
+    (hs : TblKeep g b) (hg : a = g) : KeptTblOK fe σ (memAfter a b) := by
+  subst hg
+  exact ⟨⟨hb, h.1.2.keep hs.2⟩, h.2⟩
 
 /-- The two tables' access facts, out of the kept tables' over the map (the field's, their last conjunct). -/
 theorem keptAccWM_mem {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {S B : BitVec 64} {k : KeptW}
-    (h : ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B k) : TblAcc k.mem :=
+    (h : ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B k) : TblAcc S k.mem :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 end ConLecheX86.F2.Compose.Bridge.KeptTblB

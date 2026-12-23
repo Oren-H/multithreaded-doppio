@@ -159,14 +159,15 @@ theorem KOK.putConstVal {s : RState} (h : KOK P env fe s) {k v : Handle} {n : Na
     {us : List Level} {cv : ConstantVal} {val : Expr} {hint : ReducibilityHint}
     (hk : s.store.decodeE k = some (.const n us))
     (hci : env.find? n = some (.defnInfo cv val hint))
-    (hv : s.store.decodeE v = some (val.instantiateLevelParams cv.levelParams us)) :
+    (hv : s.store.decodeE v = some (val.instantiateLevelParams cv.levelParams us))
+    (hl : us.length = cv.levelParams.length) :
     KOK P env fe (if s.store.resBit k = true then { s with constVal := s.constVal.put k v } else s) := by
   split
   · rename_i hb
     exact { h with
       constVal := fun k' i' hki => by
         rcases Memo.get?_put hki with ⟨rfl, rfl⟩ | hold
-        · exact ⟨n, us, cv, val, hint, hk, h.res_of_bit hb hk, hci, hv⟩
+        · exact ⟨n, us, cv, val, hint, hk, h.res_of_bit hb hk, hci, hv, hl⟩
         · exact h.constVal k' i' hold }
   · exact h
 
@@ -197,6 +198,7 @@ theorem KOK.putConstValF {s s' : RState} (h : KOK P env fe s) {k v : Handle} {n 
     (hk : s.store.decodeE k = some (.const n us))
     (hci : env.find? n = some (.defnInfo cv val hint))
     (hv : s.store.decodeE v = some (val.instantiateLevelParams cv.levelParams us))
+    (hl : us.length = cv.levelParams.length)
     (hr : putConstValF fe k v s = .ok ((), s')) :
     KOK P env fe s' ∧ s'.store = { s.store with res := s'.store.res } ∧ s.store.Ext s'.store := by
   rw [putConstValF_run] at hr
@@ -207,7 +209,7 @@ theorem KOK.putConstValF {s s' : RState} (h : KOK P env fe s) {k v : Handle} {n 
     simp only [Except.ok.injEq, Prod.mk.injEq, true_and] at hr
     subst hr
     obtain ⟨h₁, -, hst, hx, -⟩ := h.freshFor hk hf
-    refine ⟨h₁.putConstVal (decodeE_ext hx hk) hci (decodeE_ext hx hv), ?_, ?_⟩
+    refine ⟨h₁.putConstVal (decodeE_ext hx hk) hci (decodeE_ext hx hv) hl, ?_, ?_⟩
     · split <;> exact hst
     · split <;> exact hx
 
@@ -257,9 +259,10 @@ theorem KOKL.putConstVal {s : RState} (h : KOKL P env fe s) {k v : Handle} {n : 
     {us : List Level} {cv : ConstantVal} {val : Expr} {hint : ReducibilityHint}
     (hk : s.store.decodeE k = some (.const n us))
     (hci : env.find? n = some (.defnInfo cv val hint))
-    (hv : s.store.decodeE v = some (val.instantiateLevelParams cv.levelParams us)) :
+    (hv : s.store.decodeE v = some (val.instantiateLevelParams cv.levelParams us))
+    (hl : us.length = cv.levelParams.length) :
     KOKL P env fe (if s.store.resBit k = true then { s with constVal := s.constVal.put k v } else s) :=
-  h.frame (h.toKOK.putConstVal hk hci hv) (by split <;> rfl) (by split <;> rfl)
+  h.frame (h.toKOK.putConstVal hk hci hv hl) (by split <;> rfl) (by split <;> rfl)
     (by split <;> exact Store.Ext.refl _) (by split <;> rfl)
 
 theorem KOKL.putRuleBody {s : RState} (h : KOKL P env fe s) {c j ls v : Handle} {nc nj : Name}
@@ -345,17 +348,23 @@ theorem constTyAtFH_step {compute : Handle → RM Handle} (hc : ConstTySpec P en
         · split <;> exact hx₁.trans hx₂
         · split <;> exact decodeE_ext hx₂ hv
 
-/-- **The definition-value cache with the refresh at its put meets the same contract.** -/
-theorem constValAtFH_step {compute : Handle → RM Handle} (hc : ConstValSpec P env fe compute) :
-    ConstValSpec P env fe (constValAtFH fe compute) := by
-  intro s₀ k n us hs hk
+/-- **The definition-value cache with the refresh at its put meets the same contract** at a key with its definition's
+number of levels: the invariant keeps that number with every value, and `compute` does not test it. -/
+theorem constValAtFH_step {compute : Handle → RM Handle} (hc : ConstValSpec P env fe compute)
+    (s₀ : RState) (k : Handle) (n : Name) (us : List Level) (hs : KOKL P env fe s₀)
+    (hk : s₀.store.decodeE k = some (.const n us))
+    (hlen : ∀ cv val hint, env.find? n = some (.defnInfo cv val hint) → us.length = cv.levelParams.length) :
+    ⦃fun s => s = s₀⦄ constValAtFH fe compute k
+    ⦃fun r s' => KOKL P env fe s' ∧ s₀.store.Ext s'.store ∧ ∃ cv val hint,
+      env.find? n = some (.defnInfo cv val hint) ∧
+      s'.store.decodeE r = some (val.instantiateLevelParams cv.levelParams us); ⊤⦄ := by
   refine triple_iff_run.mpr fun r s' hr => ?_
   rw [constValAtFH_run] at hr
   cases hl : s₀.constVal.get? k with
   | some r₀ =>
     simp only [hl, Except.ok.injEq, Prod.mk.injEq] at hr
     obtain ⟨rfl, rfl⟩ := hr
-    obtain ⟨n', us', cv, val, hint, hk', -, hf, hi⟩ := hs.constVal k r₀ hl
+    obtain ⟨n', us', cv, val, hint, hk', -, hf, hi, -⟩ := hs.constVal k r₀ hl
     rw [hk] at hk'
     simp only [Option.some.injEq, Expr.const.injEq] at hk'
     obtain ⟨rfl, rfl⟩ := hk'
@@ -376,8 +385,8 @@ theorem constValAtFH_step {compute : Handle → RM Handle} (hc : ConstValSpec P 
         simp only [Except.ok.injEq, Prod.mk.injEq] at hr
         obtain ⟨rfl, rfl⟩ := hr
         obtain ⟨hs₂, -, -, hx₂, -⟩ := hs₁.freshFor hk₁ hfr
-        refine ⟨hs₂.putConstVal (decodeE_ext hx₂ hk₁) hf (decodeE_ext hx₂ hv), ?_, cv, val, hint,
-          hf, ?_⟩
+        refine ⟨hs₂.putConstVal (decodeE_ext hx₂ hk₁) hf (decodeE_ext hx₂ hv) (hlen cv val hint hf), ?_, cv, val,
+          hint, hf, ?_⟩
         · split <;> exact hx₁.trans hx₂
         · split <;> exact decodeE_ext hx₂ hv
 
@@ -455,8 +464,8 @@ open ConLeche ConLecheX86.Model
 variable {P env : Env} {fe : EnvV}
 
 /-- The empty tables answer nothing (the unary probes). -/
-theorem RState.getU_emptyTables {st : Store} {mn nS nX nP nL : Nat} (e : Bool) (sl : Slot) (k : Handle) :
-    RState.getU { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL } e sl k
+theorem RState.getU_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (e : Bool) (sl : Slot) (k : Handle) :
+    RState.getU { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } e sl k
       = none := by
   cases e <;> cases sl <;> simp [RState.getU, Memo.get?_empty]
 
@@ -465,8 +474,8 @@ theorem RState.getB_of_pair_empty (s : RState) (e : Bool) (k : Handle × Handle)
     s.getB e k = none := by
   unfold RState.getB; rw [h, Std.HashMap.getElem?_empty]
 
-theorem RState.getB_emptyTables {st : Store} {mn nS nX nP nL : Nat} (e : Bool) (k : Handle × Handle) :
-    RState.getB { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL } e k
+theorem RState.getB_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (e : Bool) (k : Handle × Handle) :
+    RState.getB { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } e k
       = none :=
   RState.getB_of_pair_empty _ e k rfl
 
@@ -483,8 +492,8 @@ theorem RState.ruleBody_of_ruleC_empty (s : RState) (k : Handle × Handle × Han
   RState.ruleCell_empty s.ruleC k (ruleSlot s.sideLog k) h
 
 /-- The empty T10 answers nothing (through the general form, as `getB_emptyTables`). -/
-theorem RState.ruleBody_emptyTables {st : Store} {mn nS nX nP nL : Nat} (k : Handle × Handle × Handle) :
-    (RState.ruleBody { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL }).get? k
+theorem RState.ruleBody_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (k : Handle × Handle × Handle) :
+    (RState.ruleBody { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm }).get? k
       = none :=
   RState.ruleBody_of_ruleC_empty _ k rfl
 
@@ -500,17 +509,19 @@ theorem RState.eqv_of_leqvC_empty (s : RState) (k : Handle × Handle) (h : s.leq
   RState.leqvCell_empty s.leqvC k (leqvSlot s.sideLog k) h
 
 /-- The empty T12 answers nothing (through the general form, as `getB_emptyTables`). -/
-theorem RState.eqv_emptyTables {st : Store} {mn nS nX nP nL : Nat} (k : Handle × Handle) :
-    (RState.eqv { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL }).get? k
+theorem RState.eqv_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (k : Handle × Handle) :
+    (RState.eqv { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm }).get? k
       = none :=
   RState.eqv_of_leqvC_empty _ k rfl
 
 /-- **The knot's invariant at the start** (every table empty, at any sizes): what the store and the
 environment view must meet. Covers `{ store := st }` (the sizes' defaults) and `RState.init st inLen`
 (`KOK.initLen`). -/
-theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) :
-    KOK P env fe { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL } where
+theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
+    KOK P env fe { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } where
+  tabP := hT
+  tabC := hT'
   wf := hwf
   base := hbase
   view := hview
@@ -532,15 +543,16 @@ theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} (hwf : st.WF) (hbase : EnvO
 /-- **The knot's invariant at the checker's entry state** `RState.init st inLen` (the sizes from the
 input length). -/
 theorem KOK.initLen {st : Store} {inLen : Nat} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) : KOK P env fe (RState.init st inLen) :=
-  KOK.init hwf hbase hview hres
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
+    KOK P env fe (RState.init st inLen) :=
+  KOK.init hwf hbase hview hres hT hT'
 
 /-- **`KOKL` at the entry state**: `KOK.init`, and `LOK` holds
 vacuously, T15 (`loc`) being empty there. -/
-theorem KOKL.init {st : Store} {mn nS nX nP nL : Nat} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) :
-    KOKL P env fe { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL } where
-  toKOK := KOK.init hwf hbase hview hres
+theorem KOKL.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hwf : st.WF) (hbase : EnvOK st fe.base P)
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
+    KOKL P env fe { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } where
+  toKOK := KOK.init hwf hbase hview hres hT hT'
   lok :=
     { view := hview
       way0 := fun i w h => by simp at h
@@ -551,7 +563,8 @@ theorem KOKL.init {st : Store} {mn nS nX nP nL : Nat} (hwf : st.WF) (hbase : Env
 
 /-- `KOKL.init` at `RState.init`. -/
 theorem KOKL.initLen {st : Store} {inLen : Nat} (hwf : st.WF) (hbase : EnvOK st fe.base P)
-    (hview : EnvOKV st fe env) (hres : st.ResOK P) : KOKL P env fe (RState.init st inLen) :=
-  KOKL.init hwf hbase hview hres
+    (hview : EnvOKV st fe env) (hres : st.ResOK P) (hT : HeadEnv P) (hT' : ViewEnv P env) :
+    KOKL P env fe (RState.init st inLen) :=
+  KOKL.init hwf hbase hview hres hT hT'
 
 end ConLecheX86.Link

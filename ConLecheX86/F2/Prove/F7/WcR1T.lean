@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.WcR1Aux
 import ConLecheX86.F2.Prove.F7.WhnfMeets2
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -17,7 +19,7 @@ open_if_ns ConLecheX86.Prove.F7.WhnfCore.R1Aux
 
 open_if_ns ConLecheX86.F2.Prove.F7
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 theorem r_finish {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n : Nat)
     (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
@@ -89,7 +91,7 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
   obtain ⟨-, -, -, -, hp32⟩ := Whnf.live_facts hrep.1 (hpl p (List.mem_cons_self ..))
   have hS : y.S = s.regs.r14.toBitVec := by rw [hs14, h14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [hs15, h15]
-  have hpkN := pk_toNat (P := p :: P') hP120
+  have hpkN := ConLecheX86.Prove.F7.WhnfCore.R1Aux.pk_toNat (P := p :: P') hP120
   have hd : y.lo.toNat + (120 + 16 * (p :: P').length) ≤ t.regs.rsp.toBitVec.toNat := by
     unfold cStackSlack at hlo; omega
   obtain ⟨hsr, hsw⟩ : StackAt (120 + 16 * (p :: P').length) t.regs.rsp.toBitVec := harea.guard hd
@@ -138,7 +140,7 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
     have hφ1' : φ1 ≤ φ := hφ1
     have hlen : (p :: P').length = P'.length + 1 := rfl
     have hpk' : pk t P' = s.regs.rsp.toBitVec + 16#64 := by rw [hsp, pk_cons]; bv_omega
-    have hpkN' := pk_toNat (t := t) (P := P') (by have := hP120; simp only [List.length_cons] at this; omega)
+    have hpkN' := ConLecheX86.Prove.F7.WhnfCore.R1Aux.pk_toNat (t := t) (P := P') (by have := hP120; simp only [List.length_cons] at this; omega)
     have hlos : y.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; unfold cStackSlack at hlo; omega
     have hs16 : s.regs.rsp.toBitVec.toNat + 16 < 2 ^ 64 := by
       have := harea.2.1; rw [hspN]; simp only [List.length_cons]; omega

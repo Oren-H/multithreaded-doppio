@@ -4,6 +4,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -183,7 +185,7 @@ namespace Miss
 /-! ## The model at the header block -/
 
 theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
-    (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp : PayloadOK2 x.st x.img.us)
+    (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) (hp : PayloadOK2 x.st x.img.us)
     (hdec : ∀ h ∈ x.hs, (x.st.decodeL h.toNat).isSome) (hn32 : x.hs.length < 2 ^ 32)
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.limit)
     (hL : LoopWs x.img.us x.img.top (pl x) x.hs x.hs.length L)
@@ -194,7 +196,7 @@ theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
     ∃ st', x.st.internLsC2 (x.hs.map (·.toNat)) = some (pl x, st') ∧
       StoreImgOK2 st' (varImg2 (withWs x.img ((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1)
         (w.extractLsb' 32 32)) (pl x)) x.v (BitVec.ofNat 32 (hash32 x.v))) ∧
-      GenOK st' (x.g.put (slotAt x d) (slotWord x.v (pl x))) ∧
+      GenOKx st' (x.g.put (slotAt x d) (slotWord x.v (pl x))) ∧
       PayloadOK2 st' (varImg2 (withWs x.img ((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1)
         (w.extractLsb' 32 32)) (pl x)) x.v (BitVec.ofNat 32 (hash32 x.v))).us ∧
       Grow2 x.img (varImg2 (withWs x.img ((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1)
@@ -217,8 +219,13 @@ theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
     rw [← hok.top, ← hok.limit]; omega
   have hokc : StoreImgOK2 (stP x)
       (withWs x.img ((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1) (w.extractLsb' 32 32)) (pl x)) :=
-    GenChunkMk.StoreImgOK2.pad _ hok _ hlc holdc hc
-  have hgc : GenOK (stP x) x.g := GenChunkMk.GenOK.padTop2 hg _
+    GenChunkMk.StoreImgOK2.pad _ hok _ hlc holdc hc (fun hp => by
+      have hp' : x.img.top < pl x := hp
+      refine ⟨?_, by omega⟩
+      show ((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1) (w.extractLsb' 32 32)).getD x.img.top 0#32 = 0#32
+      rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
+      exact hL.pad hp')
+  have hgc : GenOKx (stP x) x.g := GenChunkMk.GenOKx.padTop2 hg _
   have hpc : PayloadOK2 (stP x) ((L.set (pl x) (w.extractLsb' 0 32)).set (pl x + 1) (w.extractLsb' 32 32)) :=
     GenChunkMk.PayloadOK2.padTop2
       (GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => holdc j (by rw [hok.top]; exact hj))) _
@@ -233,7 +240,7 @@ theorem miss_model {x : Args} {L : List (BitVec 32)} {d : Nat} {w : BitVec 64}
       (pl x) x.v := cand_ok hL hp1 (lpOf x.st x.hs) hw rfl
   have hwfc : (stP x).WF := hokc.wf
   have habs : ∀ h, (stP x).node? h ≠ some x.v :=
-    hgc.absent hwfc (ConLecheX86.Prove.Store.GenVar.var_inGen rfl) hz (fun e he => (hprev e he).2)
+    hgc.absent hwfc (ConLecheX86.Prove.Store.GenVar.var_inGen rfl) rfl hz (fun e he => (hprev e he).2)
   have htopP : (stP x).top = pl x := hokc.top.symm
   have hun : x.v.units = 2 * (2 + (x.hs.length + 1) / 2) := by
     show 2 * (2 + ((x.hs.map (·.toNat)).length + 1) / 2) = _

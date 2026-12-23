@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PaLMax
 import ConLecheX86.F2.Prove.F1.ApplySteps
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
@@ -16,6 +16,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
@@ -24,7 +26,7 @@ open ConLecheX86.F2.Prove.F1.Apply
 namespace ConLecheX86.F2.Prove.F1.PaLMax
 open_if_ns ConLecheX86.Prove.F1.PaLMax
 
-theorem code_eq_text : ConLecheX86.Prove.F1.PaLMax.code = ConLecheX86.Text.Version9.fn.pa_lmax := by rfl
+theorem code_eq_text : ConLecheX86.Prove.F1.PaLMax.code = ConLecheX86.Text.Version14.fn.pa_lmax := by rfl
 
 variable [XHost]
 

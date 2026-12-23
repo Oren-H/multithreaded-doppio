@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F5c.Contracts
+import ConLecheX86.F2.Prove.F5c.KeepC
 import ConLecheX86.F2.Prove.F5c.ILPCode
 import ConLecheX86.F2.Prove.F5c.ILPGoFacts
 import ConLecheX86.F2.Store.Tag2
@@ -7,6 +8,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F5c.ILPTopFacts
 import ConLecheX86.Prove.F5c.ILPTop
 import ConLecheX86.Prove.Walk.Wrap
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -21,6 +24,39 @@ open ConLecheX86.F2.Prove.F5c (LPArgs LPMem LPPre LPAcc ilpC ilpGoC)
 namespace ConLecheX86.F2.Prove.F5c.ILPTop
 
 variable [XHost]
+
+/-- `ilpGoKC` with the kept clause asked only when `p` holds. -/
+def ilpGoPC (V : Tables2) (p : Prop) : Contract (LPArgs V) :=
+  { ilpGoC V with
+    post := fun x t s => ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
+      ⌜instLPGoTF2 x.L.ksL x.L.vsL t.regs.rdi.toBitVec.toNat { st := x.st, tab := lpTabOf x.gen x.ws } =
+          some (s.regs.rax.toBitVec.toNat, { st := st', tab := lpTabOf x.gen ws' }) ∧
+        StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
+        ws'.length = aWords ∧ StampsLe x.gen ws' ∧ LPTabDec st' (lpTabOf x.gen ws') ∧
+        (p → LiveFrom 0 x.gen x.ws x.gen ws')⌝ ∗
+      LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' x.gen ws' }
+
+/-- `ilpKC` with the kept clause asked only when `p` holds. -/
+def ilpPC (V : Tables2) (p : Prop) : Contract (LPArgs V) :=
+  { ilpC V with
+    post := fun x t s => ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32,
+      ∃∗ ws' : List (BitVec 64),
+      ⌜instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (s.regs.rax.toBitVec.toNat, st') ∧
+        StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
+        ws'.length = aWords ∧ StampsLe gen' ws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws')⌝ ∗
+      LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws' }
+
+theorem ilpGoPC_true (V : Tables2) : ilpGoPC V True = ilpGoKC V := by
+  simp only [ilpGoPC, ilpGoKC, true_imp_iff]
+
+theorem ilpGoPC_false (V : Tables2) : ilpGoPC V False = ilpGoC V := by
+  simp only [ilpGoPC, ilpGoC, false_imp_iff, and_true]
+
+theorem ilpPC_true (V : Tables2) : ilpPC V True = ilpKC V := by
+  simp only [ilpPC, ilpKC, true_imp_iff]
+
+theorem ilpPC_false (V : Tables2) : ilpPC V False = ilpC V := by
+  simp only [ilpPC, ilpC, false_imp_iff, and_true]
 
 /-- The entry's facts, at every cut. -/
 def TFacts (V : Tables2) (x : LPArgs V) (t : MachineData) : Prop :=
@@ -59,7 +95,7 @@ def cuts (V : Tables2) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineDat
         s.regs.rbp = t.regs.rsi ∧ s.regs.r12 = t.regs.rdx ∧ s.regs.rcx = t.regs.rcx ∧ s.regs.r13 = t.regs.r13 ∧
         s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧ TFacts V x t ∧
         x.st.hasLP t.regs.rcx.toBitVec.toNat = true ∧ ws.length = aWords ∧
-        MemoOK (fun _ _ => False) kILP g ws ∧ StampsLe g ws ∧
+        MemoOK (fun _ _ => False) kILP g ws ∧ StampsLe g ws ∧ LiveFrom 0 x.gen x.ws g ws ∧
         ∃ j, j < x.n ∧ ¬ IdPair x.st x.L.ksL x.L.vsL j
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -82,16 +118,16 @@ theorem lpMem_eq {V : Tables2} (x : LPArgs V) (B S r : BitVec 64) (img : StoreIm
       WalkCells S g x.wbase ws ∗ StackCells x.lo r) := rfl
 
 /-- The return of `inst_lparams`. -/
-theorem top_ret {V : Tables2} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem top_ret {V : Tables2} {p : Prop} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32) (ws' : List (BitVec 64))
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws')
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws'))
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws' ∗ R)) :
-    (ilpC V).Outcome 0 x R ra t ⟨st, ra⟩ := by
+    (ilpPC V p).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by omega)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
@@ -213,8 +249,8 @@ theorem tCells_eq {V : Tables2} (x : LPArgs V) (t : MachineData) (g : BitVec 32)
     TCells x t g ws = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
       x.L.cells ∗ LimitCell t.regs.r14.toBitVec x.lim ∗ WalkCells t.regs.r14.toBitVec g x.wbase ws) := rfl
 
-theorem goC_pre (V : Tables2) (x : LPArgs V) (t : MachineData) :
-    (ilpGoC V).pre x t = LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi
+theorem goC_pre (V : Tables2) (p : Prop) (x : LPArgs V) (t : MachineData) :
+    (ilpGoPC V p).pre x t = LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi
       x.gen x.ws := rfl
 
 omit [XHost] in
@@ -298,9 +334,9 @@ theorem zext32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
   simp only [BitVec.toNat_setWidth]; omega
 
 set_option maxHeartbeats 4000000 in
-theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
+theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ILPCode.code k)
     (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V x R ra t).Region ((ilpC V).Outcome 0 x R ra t) .entry := by
+    (cuts V x R ra t).Region ((ilpPC V p).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hst, hF⟩ := hpre
   subst hst
@@ -331,7 +367,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
       have h2 := hlp; rw [h1] at h2; simpa using h2
     xend
     refine top_ret x.st x.img x.vi x.gen x.ws rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-      ⟨?_, hok, hvok, hvacc, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl⟩ ?_
+      ⟨?_, hok, hvok, hvacc, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, fun _ => LiveFrom.refl _ _ _⟩ ?_
     · rw [wt_cut hl]
       show some (s.regs.rcx.toBitVec.toNat, x.st) =
         some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat, x.st)

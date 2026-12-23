@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -22,6 +24,37 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk.GoM
 
 /-! ## The three stores of the put are `wPut` -/
 
+theorem halves_eq {a b : BitVec 64} (hl : a.setWidth 32 = b.setWidth 32)
+    (hh : (a >>> 32).setWidth 32 = (b >>> 32).setWidth 32) : a = b := by
+  apply BitVec.eq_of_toNat_eq
+  have h1 := congrArg BitVec.toNat hl
+  have h2 := congrArg BitVec.toNat hh
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at h1 h2
+  have ha := a.isLt
+  have hb := b.isLt
+  omega
+
+theorem extract_hi (x : BitVec 64) : x.extractLsb' 32 32 = (x >>> 32).setWidth 32 := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight]
+
+theorem extract_lo (x : BitVec 64) : x.extractLsb' 0 32 = x.setWidth 32 := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, Nat.shiftRight_zero]
+
+theorem putW0_append (x : BitVec 64) (g : BitVec 32) : putW x 0 .W32 g = x.extractLsb' 32 32 ++ g :=
+  halves_eq (by rw [lo_putW0, lo32_hi_append]) (by rw [hi_putW0, hi32_hi_append, extract_hi])
+
+theorem putW4_append (x : BitVec 64) (r : BitVec 32) : putW x 4 .W32 r = r ++ x.extractLsb' 0 32 :=
+  halves_eq (by rw [lo_putW4, lo32_hi_append, extract_lo]) (by rw [hi_putW4, hi32_hi_append])
+
+/-- The key store, then the two half stores of the slot's second word, give `wPut`. -/
+theorem wPut_sets (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen res : BitVec 32) :
+    let ws1 := ws.set (2 * j) key
+    let ws2 := ws1.set (2 * j + 1) ((ws1.getD (2 * j + 1) 0#64).extractLsb' 32 32 ++ gen)
+    ws2.set (2 * j + 1) (res ++ (ws2.getD (2 * j + 1) 0#64).extractLsb' 0 32) = wPut ws j key gen res := by
+  simp only [wPut, putW0_append, putW4_append]
+
 variable [XHost]
 
 /-- The stage after the put of the visit's result. -/
@@ -32,14 +65,14 @@ def St.put {V : Tables2} (x : GoMArgs V) (t : MachineData) (c : St V) (res : Bit
 theorem StOK.put {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData} {S : BitVec 64} {c : St V}
     (hc : StOK x S c) (hargs : (goMC V dm true dd).args x t) {r : Nat} (hrun : Run x t r c.st) {res : BitVec 32}
     (hres : res.toNat = r) : StOK x S (St.put x t c res) := by
-  obtain ⟨hok, -, hAD, hkn, hk16, -, -, hdi32, hdec, hsi1, hcut, -, -, -, -, -, -, -⟩ := hargs
+  obtain ⟨hok, -, hAD, hkn, hk16, -, -, hdi32, hdec, hsi1, hcut, -, -, -, -, -, -, -, -, hrest⟩ := hargs
   have hd16 : t.regs.rbp.toBitVec.toNat < 2 ^ 16 := by
     have : satLbr = 0xFFFF := rfl
     omega
   refine ⟨hc.ok, hc.vok, hc.vacc, hc.grow, by rw [St.put, length_wPut]; exact hc.wlen, ?_,
     stamps_put_slot hc.stamps hc.wlen _ _, hc.ext, hc.args⟩
-  exact memoInv_put (args_size x ▸ Nat.le_refl _) hc.memo hc.wlen hdi32 hd16 (hk16 rfl) hkn hsi1 hcut hok.wf hAD
-    hdec hres hrun hc.ok.wf hc.ext
+  exact memoInv_put (args_size x ▸ Nat.le_refl _) hc.memo hc.wlen hdi32 hd16 (hk16 rfl) hkn (Nat.le_of_lt hsi1) hcut hok.wf hAD
+    hdec (fun h => (hrest.2 h).1) hres hrun hc.ok.wf hc.ext
 
 /-- The result of a run is a 32-bit handle. -/
 theorem run_lt32 {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData} {S : BitVec 64} {c : St V}
@@ -59,7 +92,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
   xenter hk
   obtain ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩ := hpre
   obtain ⟨hsa, -, hwW, -⟩ := id hacc
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hwl, hwb, -, -, -, hlim, hrsp, hr13x⟩ := id hargs
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hwl, hwb, -, -, -, hlim, hrsp, hr13x, -⟩ := id hargs
   simp only at hsa hwW hrsp
   have hlo13 : BitVec.setWidth 32 s.regs.r13.toBitVec = x.gen := by
     rw [h13, show t.regs.r13.toBitVec = BitVec.setWidth 64 x.gen from hr13x rfl]

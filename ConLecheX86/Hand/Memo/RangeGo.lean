@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Memo.RangeLem1
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -14,10 +16,10 @@ variable [XHost]
 attribute [local xside] MemRd.of_words32_w64
 
 set_option maxHeartbeats 4000000 in
-theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {k : Nat}
+theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : List (BitVec 32)} {k : Nat}
     (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_m k) (x : Args (imT V G)) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd x R ra t).Region ((rangeC (imT V G) dm dd).Outcome dd x R ra t) .go := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeT (imT V G) dm dd lows).Outcome dd x R ra t) .go := by
   xenter hk
   obtain ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcx'⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,

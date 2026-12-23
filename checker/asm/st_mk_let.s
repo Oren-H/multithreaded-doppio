@@ -6,6 +6,40 @@ st_mk_let:
     movq %rsi, %r8
     shlq $32, %r8
     orq %rdi, %r8
+    movl %edi, %ecx
+    cmpl %esi, %ecx
+    cmovbl %esi, %ecx
+    cmpl %edx, %ecx
+    cmovbl %edx, %ecx
+    movzbl 0(%r15,%rcx,4), %eax
+    cmpl $8, %eax
+    je st_mk_let__b8
+    subl $5, %eax
+    cmpl $2, %eax
+    ja st_mk_let__tab
+    addq $3, %rcx
+    testl $1, %ecx
+    je st_mk_let__chk
+    cmpq 72(%r14), %rcx
+    je st_mk_let__new
+    cmpl $0, (%r15,%rcx,4)
+    jne st_mk_let__tab
+    addq $1, %rcx
+    jmp st_mk_let__chk
+st_mk_let__b8:
+    addq $8, %rcx
+st_mk_let__chk:
+    cmpq 72(%r14), %rcx
+    jae st_mk_let__new
+    cmpb $8, 0(%r15,%rcx,4)
+    jne st_mk_let__tab
+    cmpq %r8, 8(%r15,%rcx,4)
+    jne st_mk_let__tab
+    cmpq %rdx, 24(%r15,%rcx,4)
+    jne st_mk_let__tab
+    movl %ecx, %eax
+    retq
+st_mk_let__tab:
     movabsq $11400714819323198485, %r11
     movq %rdx, %rax
     imulq %r11, %rax
@@ -40,6 +74,27 @@ st_mk_let__next:
     jmp st_mk_let__probe
 st_mk_let__miss:
     leaq (%r9,%rax), %r9
+    movq 344(%r14), %rax
+    cmpq 352(%r14), %rax
+    jae cl_exhausted
+    movq 72(%r14), %rcx
+    leaq 8(%rcx), %r11
+    addq $1, %r11
+    andq $-2, %r11
+    cmpq 80(%r14), %r11
+    ja cl_exhausted
+    movl $0, (%r15,%rcx,4)
+    addq $1, %rcx
+    andq $-2, %rcx
+    addq $1, %rax
+    movq %rax, 344(%r14)
+    movq %r11, 72(%r14)
+    movq %rcx, %rax
+    shlq $32, %rax
+    orq %r10, %rax
+    movq %rax, (%r9)
+    movq %rcx, %r9
+st_mk_let__node:
     movl 0(%r15,%rdi,4), %edi
     movl 0(%r15,%rsi,4), %esi
     movl %edi, %r11d
@@ -76,31 +131,33 @@ st_mk_let__miss:
     cmoval %eax, %edi
     orl %edi, %r11d
     orl $8, %r11d
-    movq 344(%r14), %rax
-    cmpq 352(%r14), %rax
-    jae cl_exhausted
-    movq 72(%r14), %rcx
-    leaq 8(%rcx), %rsi
-    addq $1, %rsi
-    andq $-2, %rsi
-    cmpq 80(%r14), %rsi
-    ja cl_exhausted
-    movl $0, (%r15,%rcx,4)
-    addq $1, %rcx
-    andq $-2, %rcx
-    addq $1, %rax
-    movq %rax, 344(%r14)
-    movq %rsi, 72(%r14)
-    movq %rcx, %rdi
-    shlq $32, %rdi
-    orq %r10, %rdi
-    movq %rdi, (%r9)
     shlq $32, %r10
     orq %r10, %r11
-    movq %r11, 0(%r15,%rcx,4)
-    movq %r8, 8(%r15,%rcx,4)
-    movq $0, 16(%r15,%rcx,4)
-    movq %rdx, 24(%r15,%rcx,4)
-    movl %ecx, %eax
+    movq %r11, 0(%r15,%r9,4)
+    movq %r8, 8(%r15,%r9,4)
+    movq $0, 16(%r15,%r9,4)
+    movq %rdx, 24(%r15,%r9,4)
+    movl %r9d, %eax
     retq
+st_mk_let__new:
+    movabsq $11400714819323198485, %r11
+    movq %rdx, %rax
+    imulq %r11, %rax
+    xorq %r8, %rax
+    xorq $8, %rax
+    imulq %r11, %rax
+    movq %rax, %r10
+    shrq $32, %r10
+    andl $2147483647, %r10d
+    movq 72(%r14), %r9
+    leaq 8(%r9), %r11
+    addq $1, %r11
+    andq $-2, %r11
+    cmpq 80(%r14), %r11
+    ja cl_exhausted
+    movl $0, (%r15,%r9,4)
+    addq $1, %r9
+    andq $-2, %r9
+    movq %r11, 72(%r14)
+    jmp st_mk_let__node
 .size st_mk_let, .-st_mk_let

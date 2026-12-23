@@ -4,6 +4,8 @@ import X86WP.Heap.LendContract
 import X86WP.Heap.FieldBytes
 import ConLecheX86.Pilot.WordArrays
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store

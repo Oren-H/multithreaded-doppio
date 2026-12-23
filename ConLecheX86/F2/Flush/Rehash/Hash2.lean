@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.Rehash.Var2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashWord
 import ConLecheX86.FlushCone.Prove.Cap16.RehashCuts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16
@@ -101,7 +103,7 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     (img : StoreImg2) (g : GenImg) (h sz q e j : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.vhash img g h sz q e j v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hunits, hlt,
+  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hunits, hlt,
     ⟨hrax, hrdx, hr11, hr10, hrsi, hends, hvar, hoff, hlo, heven, hhi, hsmall⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
@@ -146,7 +148,7 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     rw [hrdx, hword, hrax, hr10', hpart_succ v hjk]
     xcut (Cut2.vhash img g h sz q e (j + 2) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hunits, hlt,
+        hinv, ⟨hv, hnl⟩, hunits, hlt,
         { rax := ?_, rdx := ?_, r11 := hr11, r10 := hr10, rsi := hrsi, ends := hends, isVar := hvar,
           off := hoff, lo := by omega, even := by omega, hi := hj2, small := hsmall }⟩
       · rw [show (j + 2 - (q + 2)) / 2 = (j - (q + 2)) / 2 + 1 from by omega]
@@ -201,7 +203,7 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
           ⟨fun n hc => (by rw [hnodev, hvn] at hc; cases hc), fun l hc => (by rw [hnodev, hvn] at hc; cases hc)⟩
     xcut (Cut2.gen img g h sz v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinvg, hv, hunits, hlt, { rax := rfl, rdx := ?_, rsi := hrsi, inGen := inGen_of_var hvar }⟩
+        hinvg, ⟨hv, hnl⟩, hunits, hlt, { rax := rfl, rdx := ?_, rsi := hrsi, inGen := inGen_of_var hvar }⟩
       have hlt32 := hash32_lt v
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
     · first

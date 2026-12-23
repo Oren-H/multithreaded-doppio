@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Bridge.B11Makers
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Compose.Bridge.FreshT
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.View
 

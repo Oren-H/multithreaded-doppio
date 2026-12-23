@@ -30,6 +30,8 @@ import ConLecheX86.Prove.F10.FrMainC
 import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.F2.Prove.F1.Lines
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Builtin
 open ConLecheX86.Model.Parse

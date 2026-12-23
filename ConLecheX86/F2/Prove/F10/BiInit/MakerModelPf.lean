@@ -3,6 +3,9 @@ import ConLecheX86.F2.Roots.Prove.F10.BiInit.MakerModelPf
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Prove.Store.GenKeep
 import ConLecheX86.F2.Store.WordsAt2
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.Store
@@ -112,7 +115,8 @@ theorem stoimg_set2_pf {st : Store} {img : StoreImg2} {h : Handle} {j : Nat} (w 
       bomega
     · bomega
   refine ⟨hwf2, ⟨?_, ?_, ?_, ?_, fun g eg hg => fvr_frame hwf2.toWF hoff hg (hok.arena.fvr g eg hg)⟩,
-    hok.top, hok.limit, hok.tapp, hok.tlam, hok.tpi⟩
+    hok.top, hok.limit, hok.tapp, hok.tlam, hok.tpi, hok.behind.write_in hwf2 (List.length_set ..)
+      ⟨h, enth, henth, by bomega, by bomega⟩ (fun m hm => getD_set_ne2 (Ne.symm hm))⟩
   · show (img.us.set j w).length = st.cap
     rw [List.length_set]; exact hok.arena.len
   · show (img.us.set j w).getD 0 0 = 0

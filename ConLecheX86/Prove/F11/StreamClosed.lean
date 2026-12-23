@@ -8,6 +8,8 @@ import X86WP.Loop.Tactic
 import X86WP.Mech.CallRoom
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLeche
 
 set_option linter.unusedVariables false

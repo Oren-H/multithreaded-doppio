@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.Prove.Kept.FreshMeets
 import ConLecheX86.Prove.Kept.FreshLemmas
@@ -7,6 +7,9 @@ import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86Text.F2
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -26,7 +29,7 @@ kr_fresh__phase:
 
 def kfCode : Program := kfB0 ++ kfPhase
 
-theorem kfCode_eq_f2 : kfCode = ConLecheX86.Text.Version9.fn.kr_fresh := by rfl
+theorem kfCode_eq_f2 : kfCode = ConLecheX86.Text.Version14.fn.kr_fresh := by rfl
 
 variable [XHost]
 
@@ -79,9 +82,11 @@ private theorem wf2_res {st : Store} (hwf : st.WF2) (r : HSet) : ({ st with res 
 
 omit [XHost] in
 theorem StoreImgOK2_res {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (vis : HSet)
-    (us' : List (BitVec 32)) (har : ArenaOK2 { st with res := vis } us') :
+    (us' : List (BitVec 32)) (har : ArenaOK2 { st with res := vis } us') (hfw : FreshW st img.us us') :
     StoreImgOK2 { st with res := vis } { img with us := us' } :=
-  ⟨wf2_res hok.wf2 vis, har, hok.top, hok.limit, hot_res hok.tapp vis, hot_res hok.tlam vis, hot_res hok.tpi vis⟩
+  ⟨wf2_res hok.wf2 vis, har, hok.top, hok.limit, hok.tapp.congr (fun _ => rfl), hok.tlam.congr (fun _ => rfl), hok.tpi.congr (fun _ => rfl),
+    hok.behind.nodes_only (fun _ => rfl) rfl hfw.1 (fun j _ hj => (hfw.2 j).resolve_right (fun h => by
+      rw [hj] at h; cases h.1))⟩
 
 omit [XHost] in
 private theorem freshW_refl (st : Store) (us : List (BitVec 32)) : FreshW st us us :=
@@ -181,7 +186,7 @@ theorem kf_entry {k : Nat} (hk : XInfixAt kfCode k) (hc : resWalkC.Meets 0 (Krak
       xend
       refine kf_ret (st' := { x.st with res := vis1 }) (img' := { x.img with us := us1 })
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨freshStore_bound hv0 hres', StoreImgOK2_res hok vis1 us1 har1', ⟨rfl, hfw1'⟩, ?_⟩ ?_
+        ⟨freshStore_bound hv0 hres', StoreImgOK2_res hok vis1 us1 har1' hfw1', ⟨rfl, hfw1'⟩, ?_⟩ ?_
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec ^^^ 1#32)).toNat = _
         rw [hrax', hroot]; cases b1 <;> rfl
       · rw [hsp, h14, h15] at hm
@@ -210,7 +215,7 @@ theorem fresh_meets_code {k : Nat} (hk : XInfixAt kfCode k)
   exact (kcuts x R ra t).runs_label (fun | .entry => kf_entry hk hc x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩ hmem
 
-theorem kr_fresh_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.kr_fresh k)
+theorem kr_fresh_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh k)
     (hc : resWalkC.Meets 0 (Kraken.Labels.label! "res_walk")) :
     freshC.Meets 16 (Kraken.Labels.label! "kr_fresh") :=
   fresh_meets_code (kfCode_eq_f2 ▸ hk) hc

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Kept.ResWalkDefs
 import ConLecheX86.Prove.View.RBitsDef
 import ConLecheX86.Prove.Kept.LocRelSteps
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 open ConLecheX86.Prove.Kept.Fresh (NameOK)
@@ -110,8 +112,6 @@ structure KeptKRel [XHost] (V : KView) where
     WrOK (xi k).mbase (8 * (xi k).slots.length) ∧ WrOK (xi k).rbase (8 * (xi k).recs.length) ∧
       WrOK (pi k).base (8 * (pi k).ws.length) ∧ WrOK (li k).base (8 * (li k).ws.length)
   rbase : ∀ {fe img k σ}, V.keptOK fe img k σ → ConLecheX86.Prove.View.RBase σ.store fe
-  /-- after a put: a `KRel` and a `LocRel` of the new state at the same geometry, with the liveness and the new
-  store's `RBase`, is `keptOK` again (a put that does not write T15 passes `li k`) -/
   back : ∀ {fe img img' k σ σ'} {t : XImg} {p : PairImg} {l : LImg}, V.keptOK fe img k σ → StoreImgOK σ.store img →
     PutStep σ σ' img img' → KRel σ' img'.ws t p → LocRel σ' l → MemoLive σ' → LocLive σ' →
     ConLecheX86.Prove.View.RBase σ'.store fe →

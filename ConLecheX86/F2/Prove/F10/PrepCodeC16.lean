@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F10.PrepareC16

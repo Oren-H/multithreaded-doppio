@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Memo.RangeT2Helpers
 import ConLecheX86.Hand.Memo.RangeKba
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -14,11 +16,6 @@ open ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
 theorem geom_end1 {m : TblImg} (hg : TblGeom m) : m.base.toNat + 8 * m.ws.length ≤ 2 ^ 64 := by
   obtain ⟨-, -, -, -, -, -, -, h, -, -⟩ := hg
   omega
-
-/-- A masked offset of the first table is a slot inside it. -/
-theorem slot_of_eq {m : TblImg} (hg : TblGeom m) {h Y : BitVec 64} (e : (h &&& m.mask) = Y) :
-    Y.toNat % 32 = 0 ∧ Y.toNat + 32 ≤ 8 * m.ws.length := by
-  subst e; exact hg.slot h
 
 variable [XHost]
 
@@ -55,7 +52,7 @@ theorem hit1_res {V : Tables2} {G : TblImg} (x : Args (imT V G)) (t : MachineDat
 
 set_option maxHeartbeats 4000000 in
 theorem r_ima : r_ima_stmt := by
-  intro V G dm dd k hk x R ra t
+  intro V G dm dd k lows hk x R ra t
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcx'⟩, hk4, hkey⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -70,33 +67,55 @@ theorem r_ima : r_ima_stmt := by
   have hgeo := htok.geom
   have hgend := geom_end1 hgeo
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
-  simp only [MemF, tblCells, tbl1Cells, tbl2Cells]
+  simp only [MemF, tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
-  xgen_and x.vi.snd.mask as Y with hYe
-  obtain ⟨hY32, hYlen⟩ := slot_of_eq hgeo hYe
-  clear hYe
-  have hY8 : (Y + 8#64).toNat = Y.toNat + 8 := toNat_add_c (by omega)
-  have hY16 : (Y + 16#64).toNat = Y.toNat + 16 := toNat_add_c (by omega)
-  have hY24 : (Y + 24#64).toNat = Y.toNat + 24 := toNat_add_c (by omega)
-  have hr0 : RdOK (x.vi.snd.base + Y) 8 := RdOK.of_wr (slot_wr0 htacc' (by omega))
-  have hr8 : RdOK (x.vi.snd.base + Y + 8#64) 8 := RdOK.of_wr (slot_wr htacc' 8 (by omega))
-  have hr16 : RdOK (x.vi.snd.base + Y + 16#64) 8 := RdOK.of_wr (slot_wr htacc' 16 (by omega))
-  have hr24 : RdOK (x.vi.snd.base + Y + 24#64) 8 := RdOK.of_wr (slot_wr htacc' 24 (by omega))
-  xstep 7
+  xgen_and (x.vi.snd.mask >>> 5) as J with hJe
+  obtain ⟨hJ, hY32, hYlen⟩ : J.toNat < 524288 ∧ (J <<< 5).toNat % 32 = 0 ∧ (J <<< 5).toNat + 32 ≤ 8 * x.vi.snd.ws.length := by
+    rw [← hJe]; exact TagByte.idx1 hgeo htacc.2.2.2.2.2 _
+  clear hJe
+  have heb : s.regs.r14.toBitVec + J + 278921216#64 = s.regs.r14.toBitVec + 278921216#64 + BitVec.ofNat 64 J.toNat := by
+    rw [BitVec.ofNat_toNat, BitVec.setWidth_eq, BitVec.add_assoc, BitVec.add_comm J, ← BitVec.add_assoc]
+  have hwT : WrOK (s.regs.r14.toBitVec + J + 278921216#64) 1 := by
+    rw [heb]
+    have := htacc.2.2.2.1
+    rw [← h14] at this
+    exact this.sub _ 1 (by omega)
+  have hrT := RdOK.of_wr hwT
+  have hY8 : (J <<< 5 + 8#64).toNat = (J <<< 5).toNat + 8 := toNat_add_c (by omega)
+  have hY16 : (J <<< 5 + 16#64).toNat = (J <<< 5).toNat + 16 := toNat_add_c (by omega)
+  have hY24 : (J <<< 5 + 24#64).toNat = (J <<< 5).toNat + 24 := toNat_add_c (by omega)
+  have hr0 : RdOK (x.vi.snd.base + J <<< 5) 8 := RdOK.of_wr (slot_wr0 htacc' (by omega))
+  have hr8 : RdOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := RdOK.of_wr (slot_wr htacc' 8 (by omega))
+  have hr16 : RdOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := RdOK.of_wr (slot_wr htacc' 16 (by omega))
+  have hr24 : RdOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := RdOK.of_wr (slot_wr htacc' 24 (by omega))
+  refine TagByte.wpS_byte (F := ?fb) hJ (by decide) heb ?hb ?_
+  case hb => xent
+  intro tb
+  xstep 11
   ·
-    xcutp (.miss1 Y)
+    xrun hk
+    xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
-    · simp only [tblCells, tbl1Cells, tbl2Cells]
+    · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
-    xcutp (.miss1 Y)
+    xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
-    · simp only [tblCells, tbl1Cells, tbl2Cells]
+    · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
-    xcutp (.miss1 Y)
+    xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
-    · simp only [tblCells, tbl1Cells, tbl2Cells]
+    · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      xsep hm
+  ·
+    xcutp (.miss1 (J <<< 5))
+    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
+    · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i hh0 hh1 hh2
@@ -105,6 +124,8 @@ theorem r_ima : r_ima_stmt := by
     rw [rd_word _ (by omega) (show 16 = 8 * 2 from rfl)] at hh2
     rw [← hh0, ← hh1, ← hh2] at hkey
     have hres := hit1_res x t htok hok.wf hrdi hcx' hY32 hkey
+    refine TagByte.wpS_front (A := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) (F := ?ff) ?hf ?_
+    case hf => xent
     refine X86WP.wpS_ret (ra := ra.toBitVec) ?_ ?_ ?_
     · xnormt
       exact MemRd.of_pts64 (entails_refl _)
@@ -112,8 +133,8 @@ theorem r_ima : r_ima_stmt := by
       exact hrR
     xnormt
     refine X86WP.Loop.exit_end (fun m hm => ?_)
-    refine rng_ret x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ ?_ ?_ Kept.intro
-      ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, hsl⟩ ?_
+    refine rng_retT x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ ?_ ?_ Kept.intro
+      ⟨?_, hok, hvok, hvacc, Grow2.refl _, hlen, TabOut.same _ _ _ _⟩ ?_
     · xnormt
       rw [hsp]
     · xnormt
@@ -126,7 +147,8 @@ theorem r_ima : r_ima_stmt := by
       exact hres
     · xnormt
       rw [← hsp, ← h14, ← h15, cells_vi]
-      simp only [tblCells, tbl1Cells, tbl2Cells]
+      have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
+      simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3.T2

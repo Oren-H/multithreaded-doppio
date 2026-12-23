@@ -3,7 +3,10 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.Prove.F7.WcR4Aux
 
+open Kraken.X64
+
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore
 
@@ -14,7 +17,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 /-! ## The model -/
 
 section
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
   {cur : Handle}
 
 /-- One binder more. -/
@@ -68,7 +71,7 @@ end
 /-! ## The not-stuck spine (`r_ns`) -/
 
 section
-variable (L : Lim2) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool) (m : Nat) (P : List Handle)
+variable (L : WcL) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool) (m : Nat) (P : List Handle)
   (cur : Handle)
 
 /-- The not-stuck arm after the lookup: the spine, the head's `whnfCore`, `whnfAppH` from 0, the loop. -/
@@ -81,12 +84,12 @@ noncomputable def nsBody (h : Handle) : RM Handle := do
 end
 
 section
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
   {cur : Handle}
 
 theorem ns_loop {f a h : Handle} {hv : NodeE} {σ : RState} (hv1 : σ.store.viewE? cur = some (.app f a))
     (ha : Red.appFnS σ.store cur = some h) (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = false) :
-    whnfCoreLoopPF2 L fe e k d c (m + 1) P cur σ =
+    whnfCoreLoopWF2 L.lim L.C fe e k d c (m + 1) P cur σ =
       ((if !c then probeU fe e .whnfCore cur else pure none) >>= fun o => match o with
         | some r => finH L fe e c P r
         | none => nsBody L fe e k d c m P cur h) σ :=
@@ -199,7 +202,7 @@ theorem com_next {n f : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W
 end
 
 section
-variable (L : Lim2) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool) (m : Nat) (P : List Handle)
+variable (L : WcL) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool) (m : Nat) (P : List Handle)
   (cur : Handle)
 
 /-- The not-stuck arm after the spine is read: the head's `whnfCore`, `whnfAppH` from 0, the loop. -/
@@ -211,7 +214,7 @@ noncomputable def ncRest (h : Handle) (args : Array Handle) : RM Handle := do
 end
 
 section
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
   {cur : Handle}
 
 theorem nsBody_args {h : Handle} {args : Array Handle} {σ : RState} (ha : Red.appArgsArr cur σ = .ok (args, σ)) :

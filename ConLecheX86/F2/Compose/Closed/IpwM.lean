@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.StepC3
 import ConLecheX86.F2.Compose.Bridge.DeclHDM
 import ConLecheX86.F2.Compose.Bridge.FreshT
@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -21,20 +23,20 @@ open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.
 namespace ConLecheX86.F2.Compose.Closed.IpwM
 
 variable [XHost]
-  [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+  [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
 
 theorem ib_inst_pis_with_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb)
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nd : Nat) (h32 : 32 ≤ nd)
     (h292d : ∀ i0 st0 {dm ka kl kp kb kle kpr kw k : Nat},
-      XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app ka →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kl →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kp →
+      XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app ka →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kl →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kp →
       XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let kle →
-      XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kpr →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle →
+      XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw →
       dm < 2 ^ 32 → ∀ (g : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) (dd : Nat),
       (ConLecheX86.F2.Prove.Walk.Inst1M.inst1C (ConLecheX86.F2.Prove.Kept.MemoTable.imT
@@ -62,7 +64,7 @@ theorem ib_inst_pis_with_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : 
   obtain ⟨_, hkj⟩ := ConLecheX86.F2.Compose.Closed.StepC3.p_st_mk_proj
   obtain ⟨_, hkw⟩ := ConLecheX86.F2.Compose.Closed.StepC3.p_walk_wrap
   obtain ⟨_, hkm⟩ := ConLecheX86.F2.Compose.Closed.StepC3.p_inst_rev_m
-  obtain ⟨_, hk⟩ := (ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, hk⟩ := (ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     (ConLecheX86.F2.Compose.CutTieC3.F11Crest1_ib_inst_pis_with_c3 ▸
       ConLecheX86.F2.Compose.Placed3.inf3_ib_inst_pis_with) :
     ConLecheX86.Compose.Supply.Part227.PlacedH ConLecheX86.Text.F2.fn.ib_inst_pis_with)

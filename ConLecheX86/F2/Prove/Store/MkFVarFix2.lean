@@ -1,5 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkFixLemmas2
+import ConLecheX86.F2.Prove.Store.MakerTailAny
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -7,7 +10,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Store.GenMk
 open_if_ns ConLecheX86.Prove.Store.GenMk ConLecheX86.Prove.Store ConLecheX86.Prove ConLecheX86.Prove.Store.GenFix
-open ConLecheX86.F2.Prove.Store.GenFix0 (slotAt0 ArgsOK ProbeRegs FixRegs0 genFix0C fix_exh fix_ret hdl_zero_iff
+open ConLecheX86.F2.Prove.Store.GenFix0 (slotAt0 ArgsOK ProbeRegs FixRegs0 genFix0RC fix_exh fix_ret hdl_zero_iff
   ofNat_succ64 w0_lo w0_hi)
 
 set_option linter.unusedSectionVars false
@@ -122,7 +125,7 @@ st_mk_fvar__mdone:
 def fvCode : Program := fv0 ++ fv1 ++ fv2 ++ fv3 ++ fv4 ++ fv5 ++ fv6 ++ fv7
 
 omit [XHost] in
-theorem fvCode_eq_text : fvCode = ConLecheX86.Text.Version9.fn.st_mk_fvar := by rfl
+theorem fvCode_eq_text : fvCode = ConLecheX86.Text.Version14.fn.st_mk_fvar := by rfl
 
 /-- The cuts of `st_mk_fvar`: its entry, then the find's probe, chk and tag (as `st_gen_fix0`'s), the miss (the header
 is built) and the miss words (`st_gen_fix0`'s miss, on its registers). -/
@@ -140,7 +143,7 @@ def FvRegs (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkFVar.Args) (s : M
 /-- `st_gen_fix0`'s probe facts (`GenFix0.ProbeRegs`) with `FvRegs` in place of its registers. -/
 def FvProbe (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkFVar.Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-  ArgsOK x ∧ FvRegs x y s ∧ genFix0C.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
+  ArgsOK x ∧ FvRegs x y s ∧ genFix0RC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
   s.regs.rcx.toBitVec = x.g.base ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.v) ∧
   s.regs.rax.toBitVec.toNat = 8 * (slotAt0 x d) ∧ d < x.g.n ∧
   ∀ e, e < d → x.g.slot ((slotAt0 x e)) ≠ 0#64 ∧ x.st.node? (x.g.hdl ((slotAt0 x e))) ≠ some x.v
@@ -174,12 +177,11 @@ def fvCuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkFVar.Args) (R : S
     | .mmiss _ => fun _ => 0
 
 theorem fv_out {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {y : MkFVar.Args} (hxy : x = fvX y) {R : SepProp} {ra : Int64} {t : MachineData}
-    {r : MachineState} (h : genFix0C.Outcome 0 x R ra t r) : MkFVar.mkFVarC.Outcome 0 y R ra t r := by
+    {r : MachineState} (h : genFix0RC.Outcome 0 x R ra t r) : MkFVar.mkFVarC.Outcome 0 y R ra t r := by
   subst hxy
-  exact fix0_out (fun u => by
-      simp only [ConLecheX86.F2.Prove.Store.GenFix.genFixC, MkFVar.mkFVarC, sepConj_emp, MachineData.noMem]
-      exact entails_refl _)
-    (fun _ => trivial) (fun _ _ h => h) h
+  exact find_out (cf := genFix0RC) (xf := fvX y) (fun _ _ h => h) (fun _ => by
+      show GenMadeRPost2 _ _ _ _ _ _ _ ⊢ GenMadePost2 _ _ _ _ _ _ _
+      exact GenMadeRPost2.weaken) (fun _ => trivial) (fun _ _ h => h) h
 
 set_option maxHeartbeats 4000000 in
 /-- `st_mk_fvar`: `idx >= 2^32` gives up; otherwise word 1, the hash and the home slot. -/
@@ -492,7 +494,7 @@ theorem fv_tag {k : Nat} (hk : XInfixAt fvCode k) (x : ConLecheX86.F2.Prove.Stor
         (fun hk => by rw [hk3f] at hk; cases hk)
       xend
       refine fv_out hxy <| fix_ret x.st x.img x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_⟩ ?_
+        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_, AppKeep.refl _⟩ ?_
       · rw [hval]; exact intern2_hit hok.wf hv
       · intro w _ hle
         rw [hval] at hle
@@ -553,7 +555,7 @@ theorem fv_mmiss {k : Nat} (hk : XInfixAt fvCode k) (x : ConLecheX86.F2.Prove.St
       unfold placeU; rw [hsm]; rfl
     have hpl : placeU x.img.top x.v = x.img.top + x.img.top % 2 := by
       unfold placeU; rw [hsm]; rfl
-    have habs := hg.absent hok.wf hin hz (fun e he => (hprev e he).2)
+    have habs := hg.absent hok.wf hin (notLet_of_key3 hr9) hz (fun e he => (hprev e he).2)
     have hroom' : placeU x.st.top x.v + x.v.units ≤ x.st.cap := by
       rw [hplS]; have := hok.top; have := hok.limit; omega
     have hlim : x.g.count < x.g.limit := by
@@ -565,7 +567,7 @@ theorem fv_mmiss {k : Nat} (hk : XInfixAt fvCode k) (x : ConLecheX86.F2.Prove.St
       (HdrOK.or_high hdi hhdr (hash32 x.v) (hash32_lt _)) (FvrW.or_high hdi hfv (hash32 x.v) (hash32_lt _))
       (NatBitOK.or_high hdi hnb (hash32 x.v) (hash32_lt _))
       hd hz (fun e he => (hprev e he).1) hlim
-    have hg'' : GenOK st' (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2))) := by
+    have hg'' : GenOKx st' (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2))) := by
       rw [hok.top, ← hplS]; exact hg'
     have hrx : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat =
         x.img.top + x.img.top % 2 := by
@@ -615,7 +617,7 @@ theorem fv_mmiss {k : Nat} (hk : XInfixAt fvCode k) (x : ConLecheX86.F2.Prove.St
         (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2)))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad⟩ ?_
+        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad, ⟨rfl, rfl⟩⟩ ?_
       show m ⊨ _
       rw [hT, hPl, hi, hr10, slot_or h32, ofNat_shl32, hrsi, h9, hc1, hsp, h14, h15, hrcx] at hm
       simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]
@@ -639,7 +641,7 @@ theorem fv_mmiss {k : Nat} (hk : XInfixAt fvCode k) (x : ConLecheX86.F2.Prove.St
         (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2)))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad⟩ ?_
+        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad, ⟨rfl, rfl⟩⟩ ?_
       show m ⊨ _
       rw [hT, hPl, hi, hr10, slot_or h32, ofNat_shl32, hrsi, h9, hc1, hsp, h14, h15, hrcx] at hm
       simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]

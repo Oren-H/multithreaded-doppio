@@ -1,9 +1,12 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.ProjPair
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -19,15 +22,13 @@ open_if_ns ConLecheX86.Prove.F7.Arm
 open ConLecheX86.F2.Prove.F7.QuickDefeq
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 
-/-! ## `defeq_proj_pair`: the code -/
+/-! ## `defeq_proj_pair`: the code (the text's blocks, in order) -/
 
 namespace Pair
 
 /-- `defeq_proj_pair:` (23 instructions). -/
 def b0 : Program := ⸨prog|
 defeq_proj_pair:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
   movzbl 0(%r15,%rdi,4), %eax
   cmpl $11, %eax
   jne defeq_proj_pair__false
@@ -40,6 +41,8 @@ defeq_proj_pair:
   movq 24(%r15,%rdi,4), %r9
   cmpq 24(%r15,%rsi,4), %r9
   jne defeq_proj_pair__false
+  cmpq 56(%r14), %rsp
+  jb cl_exhausted
   movq %rdx, %r8
   movl 12(%r15,%rsi,4), %ecx
   movl 12(%r15,%rdi,4), %edx
@@ -57,8 +60,6 @@ defeq_proj_pair__false:
   retq⸩
 
 def code : Program := b0 ++ b1
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.defeq_proj_pair := by rfl
 
 theorem units_proj (s i e : Nat) : (Node.e (.proj s i e)).units = 8 := rfl
 
@@ -85,15 +86,15 @@ end Pair
 
 section PairProof
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : Loop.UnfoldM)
 
 namespace Pair
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
-    (hc : (projC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj"))
+    (hc : (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj"))
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V K n x R ra t).Region ((pairC V K n).Outcome 0 x R ra t) .entry := by
+    (cuts V K UW n x R ra t).Region ((Loop.pairUC V K UW n).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hargs, hacc, hal⟩ := hpre
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hla, hlb⟩, hrep, hφn, hφt, hlo, hneed⟩ := hargs
@@ -152,11 +153,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   xrun hk
   all_goals (try simp only [htA', htB'] at *)
   ·
-    xend
-    rw [← sepConj_assoc] at hm
-    exact rmC_end ConLecheX86.Prove.Exit.GiveUp.exhausted h14' h15' hdf hkept hm
-  ·
-    rename_i hg hs hta htb
+    rename_i hs hta htb
     rw [tag_eq_iff _ _ (by decide : 11 < 32)] at hta htb
     obtain ⟨s₁, i₁, e₁, rfl⟩ := proj_of_tag hta
     obtain ⟨s₂, i₂, e₂, rfl⟩ := proj_of_tag htb
@@ -185,6 +182,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
       rename_i hi
       rw [hdi, hsi, hua6, hub6, ofNat64_eq_iff hi₁ hi₂] at hi
       subst hi
+      xstep 1
+      xstep 1
+      ·
+        xend
+        rw [← sepConj_assoc] at hm
+        exact rmC_end ConLecheX86.Prove.Exit.GiveUp.exhausted h14' h15' hdf hkept hm
+      have hg : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
       have hg' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
         rw [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
       xstep 6
@@ -217,12 +221,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
       · intro ra' a' s' hgu hm'
         exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb hm'))))
   ·
-    rename_i hg hta
+    rename_i hta
     rw [beq_eq_false_iff_ne, ne_eq, tag_eq_iff _ _ (by decide : 11 < 32)] at hta
     xend
     exact rmC_ret_same false hrsp' hdf hsaved hkept (dpp_na hva hvb hta) rfl hrep (hmem' m hm)
   ·
-    rename_i hg hta htb
+    rename_i hta htb
     rw [beq_eq_false_iff_ne, ne_eq, tag_eq_iff _ _ (by decide : 11 < 32)] at htb
     xend
     exact rmC_ret_same false hrsp' hdf hsaved hkept (dpp_nb hva hvb htb) rfl hrep (hmem' m hm)
@@ -240,20 +244,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     exact rmC_ret_same false hrsp' hdf hsaved hkept (dpp_ne hva hvb (fun h => hs h.1)) rfl hrep (hmem' m hm)
 
 theorem defeq_proj_pair_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat}
-    (hc : (projC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj")) :
-    (pairC V K n).Meets 0 (Kraken.Labels.label! "defeq_proj_pair") := by
+    (hc : (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj")) :
+    (Loop.pairUC V K UW n).Meets 0 (Kraken.Labels.label! "defeq_proj_pair") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk hc x R ra t) .entry rfl
+  exact (cuts V K UW n x R ra t).runs_label (fun | .entry => r_entry V K UW hk hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
 end Pair
-
-theorem defeq_proj_pair_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.defeq_proj_pair k) {n : Nat}
-    (hc : (projC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj")) :
-    (pairC V K n).Meets 0 (Kraken.Labels.label! "defeq_proj_pair") :=
-  Pair.defeq_proj_pair_meets_code V K (Pair.code_eq_text ▸ hk) hc
 
 end PairProof
 

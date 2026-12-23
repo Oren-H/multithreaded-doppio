@@ -4,6 +4,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Prove.F9.PinsC.SubstAllDefs
 import ConLecheX86.F2.Prove.F9.PinsC.QRepStep
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.SCA

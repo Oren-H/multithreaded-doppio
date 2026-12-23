@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.NestN.NctxForms
 import ConLecheX86.Prove.F11.ExtKeep.NestAnchRead
 import ConLecheX86.Prove.F11.ExtKeep.ClassLiveRun
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

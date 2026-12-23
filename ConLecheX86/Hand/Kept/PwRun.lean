@@ -3,6 +3,8 @@ import ConLecheX86.M3k.Model
 import ConLecheX86.M4a.Env
 import ConLecheX86.F2.Prove.F7.G7aSpec
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 
 namespace ConLecheX86.Hand.Kept.PwRun

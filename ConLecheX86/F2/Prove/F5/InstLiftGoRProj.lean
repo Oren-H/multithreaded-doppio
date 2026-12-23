@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F5.InstLiftGoRProj
 import ConLecheX86.F2.Prove.F5.InstLiftGoStep
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -71,7 +73,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   case hdf => exact hdf
   case hargs =>
     simp only [instLiftGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨hiok, hvok, by rw [hed]; omega, by rw [hed]; exact hde, by rw [hsi]; exact hc,
+    refine ⟨hiok, hvok, by rw [hed]; omega, by rw [hed]; exact hde, by rw [hsi]; exact Or.inl hc,
       by rw [hed, hsi]; exact hcute, htop, hcs, hwl, hnw, hmo, hsl, hlim48, ?_⟩
     intro hl
     have : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; bv_omega

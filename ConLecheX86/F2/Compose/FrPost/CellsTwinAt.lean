@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.FrPost.GhostAt
 import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)

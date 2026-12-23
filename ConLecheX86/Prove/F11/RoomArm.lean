@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.RoomFrame
 import ConLecheX86.Prove.F11.RoomTile
 
+open Kraken.X64
+
 namespace X86WP.Heap
 
 open SepProp Lend

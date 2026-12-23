@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.ClCheckCap
 import ConLecheX86.Prove.Cap.TiersSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open Std.ExtHashMap (sep_mono)

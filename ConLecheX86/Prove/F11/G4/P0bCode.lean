@@ -2,6 +2,8 @@ import ConLecheX86Text.F11Gen1
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP
 

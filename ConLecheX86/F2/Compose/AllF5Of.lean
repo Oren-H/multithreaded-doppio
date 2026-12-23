@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.FieldsF5
 import ConLecheX86.F2.Prove.F5c.CalleesC
 import ConLecheX86.F2.Compose.Fill.PartF5
@@ -107,6 +107,8 @@ import ConLecheX86.F2.Prove.Walk.LiftGoFacts
 import ConLecheX86.F2.Prove.Walk.LiftModel
 import ConLecheX86.F2.Prove.Walk.Wrap
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.Store (Tables2)
@@ -119,9 +121,9 @@ namespace ConLecheX86.F2.Compose
 open_if_ns ConLecheX86.Compose
 
 theorem allF5_of (code ro : Program) (V : ConLecheX86.F2.Compose.Views)
-    (hmk : ConLecheX86.Text.Version9.fn.st_mk_app <:+: code)
+    (hmk : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
     (h_ilp : ∀ [XHost] {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version9.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (hres : ConLecheX86.F2.Prove.F5c.CtAt.Facts.ILPRes) :
@@ -140,11 +142,11 @@ theorem allF5_of (code ro : Program) (V : ConLecheX86.F2.Compose.Views)
 
 theorem allF5_of_c3 (ro : Program) (V : ConLecheX86.F2.Compose.Views)
     (h_ilp : ∀ [XHost] {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version9.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (hres : ConLecheX86.F2.Prove.F5c.CtAt.Facts.ILPRes) :
-    ConLecheX86.F2.Compose.AllF5 ConLecheX86.Text.Version9.code ro V :=
+    ConLecheX86.F2.Compose.AllF5 ConLecheX86.Text.Version14.code ro V :=
   allF5_of _ ro V ConLecheX86.F2.Compose.Values.Inf3.inf3_st_mk_app_ir3 h_ilp hres
 
 end ConLecheX86.F2.Compose

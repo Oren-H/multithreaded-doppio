@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PaRlist
 import ConLecheX86.Prove.F1.Blocks
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse
 open ConLecheX86.Prove.F1.Apply
 

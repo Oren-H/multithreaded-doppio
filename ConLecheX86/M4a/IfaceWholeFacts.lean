@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.IfaceWhole
 import ConLecheX86.M4a.BasisExt
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Prove.F9.IfaceWhole
 

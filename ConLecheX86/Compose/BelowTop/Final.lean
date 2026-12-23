@@ -2,6 +2,8 @@ import ConLecheX86.Compose.BelowTop.HCB
 import ConLecheX86.Compose.BelowTop.TailX
 import ConLecheX86.Prove.F11.BelowKeep.Drv.StreamRecCheckDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

@@ -2,6 +2,8 @@ import X86WP.Heap.Laws
 import ConLecheX86.Hand.Own.Weak
 import ConLecheX86.Hand.Own.PinConst
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Hand.Own.PinCells

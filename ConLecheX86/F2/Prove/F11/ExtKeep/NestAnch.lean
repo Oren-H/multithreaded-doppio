@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F11.DgenSpec
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false

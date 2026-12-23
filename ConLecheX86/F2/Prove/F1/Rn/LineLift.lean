@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F1.Rn.ParseC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLeche.Frontend
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -56,7 +58,7 @@ theorem _root_.ConLecheX86.Prove.F1.Rn.Reworded.okc {cap : Nat} {p : PState} {wi
 theorem _root_.ConLecheX86.Prove.F1.Rn.Reworded.keepC {wi wi' : LImg} (h : Reworded wi wi') : LKeepCB wi wi' := by
   obtain ⟨h1, -, -, -, -⟩ := h
   rw [h1]
-  exact ⟨⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl⟩, rfl, rfl, rfl⟩
+  exact ⟨⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl⟩
 
 variable [XHost]
 

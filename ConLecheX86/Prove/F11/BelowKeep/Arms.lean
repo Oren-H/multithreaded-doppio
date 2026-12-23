@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Bodies
 import ConLecheX86.Prove.F11.BelowKeep.Levels
 import ConLecheX86.Compose.TierF11
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

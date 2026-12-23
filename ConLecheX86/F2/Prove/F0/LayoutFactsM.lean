@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
 import ConLecheX86.F2.Prove.F0.LayoutFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' at'_toNat sub8_toNat)
@@ -113,7 +115,7 @@ theorem tapp0_ok (keyOf : Node → Option (BitVec 64)) (cap : Nat) (base : BitVe
 theorem empty_okM (M : LMap) (hT : M.toLMap.TabLogs) (hc : 2 ≤ M.arenaLimit ∧ M.arenaLimit ≤ 2 ^ 32)
     (W : BitVec 64) (inl : Nat) (hW : W.toNat + M.endB ≤ 2 ^ 64) (hal : W.toNat % 8 = 0)
     (hg : M.tgen % 8 = 0 ∧ M.tgen + 8 * 2 ^ M.tgenMaxLog ≤ M.endB) :
-    StoreImgOK2 (Store.empty2 M.arenaLimit) (img0M M W inl) ∧ GenOK (Store.empty2 M.arenaLimit) (gen0M M W inl) ∧
+    StoreImgOK2 (Store.empty2 M.arenaLimit) (img0M M W inl) ∧ GenOKx (Store.empty2 M.arenaLimit) (gen0M M W inl) ∧
       PayloadOK2 (Store.empty2 M.arenaLimit) (img0M M W inl).us ∧
         BvarOK (Store.empty2 M.arenaLimit) (ConLecheX86.Prove.F0.Layout.bv0 W) := by
   have hA := ConLecheX86.Prove.F0.LayoutM.lgAppM_range M.toLMap hT.app.1 inl
@@ -137,7 +139,9 @@ theorem empty_okM (M : LMap) (hT : M.toLMap.TabLogs) (hc : 2 ≤ M.arenaLimit �
   have hgal : (at' W M.tgen).toNat % 8 = 0 := by rw [hgb]; omega
   have hgw : (at' W M.tgen).toNat + 8 * 2 ^ lgGenM M.toLMap inl ≤ 2 ^ 64 := by rw [hgb]; omega
   refine ⟨⟨ConLecheX86.Link.empty2_WF2 hc.1 hc.2, ⟨?_, ?_, ?_, ?_,
-    fun h ent he => by rw [ConLecheX86.F2.Prove.F0.Layout.nodes_empty] at he; cases he⟩, rfl, rfl, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+    fun h ent he => by rw [ConLecheX86.F2.Prove.F0.Layout.nodes_empty] at he; cases he⟩, rfl, rfl, ?_, ?_, ?_,
+    ⟨fun _ _ hv _ _ => absurd hv (by rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty]; exact nofun),
+      fun _ _ hv _ _ => absurd hv (by rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty]; exact nofun)⟩⟩, ?_, ?_, ?_⟩
   · show (List.replicate M.arenaLimit (0 : BitVec 32)).length = M.arenaLimit
     exact List.length_replicate
   · show (List.replicate M.arenaLimit (0 : BitVec 32)).getD 0 0 = 0
@@ -149,9 +153,12 @@ theorem empty_okM (M : LMap) (hT : M.toLMap.TabLogs) (hc : 2 ≤ M.arenaLimit �
   · intro h ent he
     rw [ConLecheX86.F2.Prove.F0.Layout.nodes_empty] at he
     cases he
-  · exact tapp0_ok _ _ _ _ (by omega) (by omega)
-  · exact ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyLam _ _ _ (by omega) (by omega)
-  · exact ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyPi _ _ _ (by omega) (by omega)
+  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
+      (tapp0_ok _ _ _ _ (by omega) (by omega))
+  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
+      (ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyLam _ _ _ (by omega) (by omega))
+  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
+      (ConLecheX86.F2.Prove.F0.Layout.hot0_ok keyPi _ _ _ (by omega) (by omega))
   · exact ConLecheX86.F2.Prove.F0.Layout.genE_ok _ _ _ (by omega) (by omega) (by omega) hgal hgw
   · refine ⟨fun h v hv _ => ?_, fun h v hv _ => ?_, fun h n hv _ => ?_, fun h v hv => ?_⟩ <;>
       (rw [ConLecheX86.F2.Prove.F0.Layout.node?_empty] at hv; cases hv)

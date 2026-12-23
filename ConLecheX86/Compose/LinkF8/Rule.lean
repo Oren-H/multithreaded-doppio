@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 
 namespace ConLecheX86.Compose.LinkF8

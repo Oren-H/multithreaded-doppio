@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Mech.CallRoom
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 

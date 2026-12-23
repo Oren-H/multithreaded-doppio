@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
@@ -20,6 +20,8 @@ import ConLecheX86.F2.Prove.PinsC16.Compose.OuterPins
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Compose.ValuePrelude
 import ConLecheX86.F2.Compose.ValueFamilyM
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
@@ -48,6 +50,9 @@ abbrev HcellsAtF2 : Prop :=
     (σTopJ5At (L2 := (mapOf a).lim2 a.b.size) (iniAt a) a g).pins = ConLecheX86.Model.Pins.pinsOfBuf a.pb →
     (g.wi : ConLecheX86.Prove.F1.PgView.LImg).lit = 0#64 →
     (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbuf.length = (mapOf a).cStrbuf →
+    ((g.wi : ConLecheX86.Prove.F1.PgView.LImg).xB = ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk ∧
+      (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xlim =
+        ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk)) →
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (OFM (L2 := (mapOf a).lim2 a.b.size) (mapOf a) (Lof a))
       (mapOf a) (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
       (σTopJ5At (L2 := (mapOf a).lim2 a.b.size) (iniAt a) a g)
@@ -95,7 +100,7 @@ abbrev HpurePinF2 : Prop :=
 
 abbrev HpaccPinHtF2 : Prop :=
   ∀ [XHost] {L2 : ConLecheX86.Model.Lim2} {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [HostOf code ConLecheX86.Text.Version9.rodata] (_hok : ElOK a) (g : OutJ a),
+    [HostOf code ConLecheX86.Text.Version14.rodata] (_hok : ElOK a) (g : OutJ a),
     FrCallJ code ro k0 k1 a →
     postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →

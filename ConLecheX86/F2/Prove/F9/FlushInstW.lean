@@ -5,6 +5,7 @@ import ConLecheX86.F2.Flush.TiledS2Flush
 import ConLecheX86.F2.Store.TiledEnd2
 import ConLecheX86.F2.Store.PackedEdge2
 import ConLecheX86.F2.Store.PadsBelow2
+import ConLecheX86.F2.Store.BehindKeep
 import ConLecheX86.F2.Prove.F9.DeclStepInl
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Gen.OpenIf
@@ -68,6 +69,8 @@ import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.Prove.F9.FlushInstW
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Store
@@ -294,6 +297,13 @@ structure TiledW (σ : St L2) (g : DG O) : Prop where
   pins_low : PinsLow g.w.hs (C.pt g.o)
   pt_edge : ConLecheX86.Model.Store.EdgeZAt σ.rs.store g.w.img.us (C.pt g.o)
   pt_pads : ConLecheX86.Model.Store.PadsBelow σ.rs.store g.w.img.us (C.pt g.o)
+  /-- **behind every node of three units that ends below the promotion top three more units lie below the scratch
+  base**: the promotion's look-ups behind the younger child stay in the zone. Set at the first entry by the zone's
+  size, at the promotion's end by the promoted image's `behind`, kept by a step that keeps the nodes below the top -/
+  pt_room : ConLecheX86.Prove.Store.RoomAt σ.rs.store (C.pt g.o) (C.sb g.o)
+  /-- **the scratch base lies at least two units below the arena's end** (true by the map's numbers at the first entry;
+  both words are never written again): the units behind a node that ends at the promotion top are units of the arena -/
+  sb_room : C.sb g.o + 2 ≤ C.ae g.o
 
 /-- **The scan mark is `eb + 8 * scanW`**: `ScanCell`'s address form, from `TiledW.es_dvd`. -/
 theorem TiledW.es_eq {σ : St L2} {g : DG O} (h : TiledW C σ g) :
@@ -339,10 +349,10 @@ theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : Gr
   have het : g.w.env.et ≤ g'.w.env.et := hg.2.2.2.2.2.1
   have hlen : g'.w.env.ews.length = g.w.env.ews.length := hg.2.2.2.2.1.2.1
   have hss : scanW C g' = scanW C g := by unfold scanW; rw [hE, heb]
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22⟩ :=
-    hT
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22,
+    h23, h24⟩ := hT
   obtain ⟨k1, k2, k3⟩ := hkb h14
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, k1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, k1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hp]
     exact ConLecheX86.Model.Store.TiledS2.of_ext hg.1
       (fun h ent he hn => Nat.le_of_not_lt (fun hlt => by rw [k2 h hlt, hn] at he; cases he))
@@ -416,6 +426,13 @@ theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : Gr
     · rcases Nat.lt_or_ge h σ.rs.store.top with hlt | hge
       · left; rw [← k2 h hlt]; exact he
       · right; exact hge
+  ·
+    rw [hp, hs]
+    refine h23.of_below (fun h hh => ?_)
+    show (σ'.rs.store.nodes[h]?).map _ = (σ.rs.store.nodes[h]?).map _
+    rw [k2 h (Nat.lt_of_lt_of_le hh (Nat.le_trans h3 h13))]
+  ·
+    rw [hs, hA]; exact h24
 
 omit [X86WP.XHost] in
 /-- A node handle below the old top: its node and its liveness are kept. -/

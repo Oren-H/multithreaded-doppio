@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.DmCertCheckModel
 import ConLecheX86.F2.Prove.F9.PinsC.QStepAll
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.C16.DmCertCheck

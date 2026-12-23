@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.PiObjPure
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)
 open ConLeche ConLeche.Frontend

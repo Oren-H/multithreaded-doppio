@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F7.Knot
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.View (natWk byteWk strWk)
 

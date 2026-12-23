@@ -6,6 +6,8 @@ import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86Text.F8BMemo1
 import ConLecheX86.Prove.Kept.Ret
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)

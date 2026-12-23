@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F9.FlushInstW
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
@@ -171,6 +173,8 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
   have hlit : LitResOK (W.store s) (D.lr S B s g) := by
     rw [hlr, hst s]; exact lit_of_inv M F11 Front Lw L s g hI
   have hP1 : 1 ≤ RV.pt S B s g := by omega
+  have hroom : ConLecheX86.Prove.Store.RoomAt (W.store s) (RV.pt S B s g) (D.pl S B s g) := by
+    rw [hst s, hpt, hpl, hplsb]; exact hT'.pt_room
   have hPsb : RV.pt S B s g ≤ (W.scr S B s g).toNat := by rw [hpt, hsb]; exact hps
   have hsb32 : (W.scr S B s g).toNat ≤ 2 ^ 32 := by rw [hsb]; exact hsb2
   have hsbcap : (W.scr S B s g).toNat ≤ (W.store s).cap := by rw [hsb, hst s]; exact hcap
@@ -262,10 +266,11 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
     ConLecheX86.F2.Prove.Cap16.PartPromoArgs.payload_uncut hok.2.2 hcut.high hpay, hlit⟩
   · exact ⟨hrep, hn0, hsp.1, hspt.1, hsp.2, hspt.2, E.gate.thm_word, E.gate.name_low, henvfits,
       E.gate.env_word0, hscan_at, E.gate.tails_in, E.gate.fire_at, hfire, hbelow, hbelow_tab⟩
-  · refine ⟨ConLecheX86.F2.Prove.Cap16.PartPromoArgs.zone_imgok hwf htl hP2 z_zone hplcap htab har, hlit,
+  · refine ⟨ConLecheX86.F2.Prove.Cap16.PartPromoArgs.zone_imgok hwf htl hP2 z_zone hplcap htab har
+      (hok.1.top ▸ hle) hok.1.behind hcut.low hroom, hlit,
       packed_cut htl hcut.low, ?_, ?_⟩
     · exact ⟨⟨⟨ConLecheX86.Prove.Cap16.PartPromoArgs.zone_bvarOK hbv hPsb E.z_empty,
-        ConLecheX86.Prove.Cap16.PartPromoArgs.zone_gen htab.tgen,
+        GenOKx.congr htab.tgen (fun _ => rfl),
         ConLecheX86.F2.Prove.Cap16.PartPromoArgs.zone_payload hns z_zone hpay⟩,
         ConLecheX86.Prove.Cap16.PartPromoArgs.zone_declLive⟩,
         ConLecheX86.F2.Prove.Cap16.PartPromoArgs.zone_declWord hcrep⟩

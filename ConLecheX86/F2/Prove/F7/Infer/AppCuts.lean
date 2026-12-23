@@ -20,8 +20,12 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.Infer.AppModel
+import ConLecheX86.F2.Prove.F7.Infer.AppWantModel
+import ConLecheX86.F2.Prove.F7.Infer.T1InlineK
 import ConLecheX86.Hand.Prove.F7.DomMatch.Sig
 import ConLecheX86.Hand.Prove.F7.InferNioMC
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -56,11 +60,17 @@ inductive Cut [XHost] (W : KView)
   | sm (g : G W) (ta : Handle)
   | sn (g : G W) (ta : Handle)
   | np (g : G W) (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (d : Nat)
+  /-- `infer_body__ni_miss`: T1 has no kept type of the argument -/
+  | nm (g : G W) (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp)
+  /-- `infer_body__ni_call`: `infer_nio_m` is to be called: the argument is not in the lambda's case -/
+  | nc (g : G W) (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp)
+  /-- `infer_body__ni_lam`: the argument is a lambda without a kept type -/
+  | nl (g : G W) (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp)
   | ng (g : G W) (ta : Handle)
 
 section
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
 
 /-- The buffer's cells as handles: every cell is below `2 ^ 32`, and every cell from the index `w` on (the cells
 the loop reads) is a live handle. A cell below `w` (the pad cell of an odd `k`) is never read. -/
@@ -155,6 +165,63 @@ def free24 (a : BitVec 64) : SepProp := memRegion a 8
 
 abbrev pend (g : G W) (i : Nat) : Array Handle := (accOf g.args g.w i).toArray
 
+/-- The full grade's spine walk of `infer_body`'s model (`inferBodyWHF2`): the lambda's case with the lasting kept type,
+the put of the kept tables and the body with a wanted type. -/
+noncomputable abbrev spW (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) :
+    Handle → Array Handle → List Handle → RM Handle :=
+  inferSpineWHF2 (!y.e) (keptTypeH y.e) (putUMF2 L y.fe y.e .infer)
+    (fun d W a => inferLamWHF2 (K y.fe n y.e) d W a) (K y.fe n y.e) y.fe y.a.d
+
+/-- The argument `a` at the domain `dom` is not in the lambda's case. -/
+abbrev NotLamCase (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (dom a : Handle) (σ : RState) : Prop :=
+  caseH (!y.e) (keptTypeH y.e) dom a σ = .ok (false, σ)
+
+section SpW
+variable {L W K} {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD}
+
+theorem spW_nil (ty : Handle) (acc : Array Handle) (σ : RState) :
+    spW L W K n y ty acc [] σ = instListRevHF2 ty acc 0 σ := spineW_nil _ _ _ _ _ _ _ ty acc σ
+
+theorem spW_pi_hit {ty dom body a ta : Handle} {acc : Array Handle} {rest : List Handle} {σ σ₁ : RState}
+    (hv : σ.store.viewE? ty = some (.forallE dom body)) (hc : NotLamCase W y dom a σ)
+    (h1 : (K y.fe n y.e).infer y.a.d a σ = .ok (ta, σ₁)) (hm : domMatchSl σ₁.store dom acc ta = true) :
+    spW L W K n y ty acc (a :: rest) σ = spW L W K n y body (acc.push a) rest σ₁ :=
+  spineW_pi_hit _ _ _ _ _ _ _ hv hc h1 hm
+
+theorem spW_npi {ty a ty' w dom body ta : Handle} {v : NodeE} {acc : Array Handle} {rest : List Handle}
+    {σ σ₁ σ₂ σ₃ σ₄ : RState} (hv : σ.store.viewE? ty = some v) (hnp : tagOf (.e v) ≠ 7)
+    (h1 : instListRevHF2 ty acc 0 σ = .ok (ty', σ₁)) (h2 : (K y.fe n y.e).whnf y.a.d ty' σ₁ = .ok (w, σ₂))
+    (hw : σ₂.store.viewE? w = some (.forallE dom body)) (h3 : (K y.fe n y.e).infer y.a.d a σ₂ = .ok (ta, σ₃))
+    (h4 : defeqArgH (K y.fe n y.e) y.fe y.a.d a ta dom σ₃ = .ok (true, σ₄)) :
+    spW L W K n y ty acc (a :: rest) σ = spW L W K n y body #[a] rest σ₄ :=
+  spineW_npi _ _ _ _ _ _ _ hv hnp h1 h2 hw h3 h4
+
+theorem spW_lam_same {ty dom body a dom' : Handle} {acc : Array Handle} {rest : List Handle} {σ σ₁ σ₂ σ₃ : RState}
+    (hv : σ.store.viewE? ty = some (.forallE dom body)) (hc : caseH (!y.e) (keptTypeH y.e) dom a σ = .ok (true, σ))
+    (h1 : instListRevHF2 dom acc 0 σ = .ok (dom', σ₁))
+    (h2 : inferLamWHF2 (K y.fe n y.e) y.a.d dom' a σ₁ = .ok ((dom', false), σ₂))
+    (h3 : putUMF2 L y.fe y.e .infer a dom' σ₂ = .ok ((), σ₃)) :
+    spW L W K n y ty acc (a :: rest) σ = spW L W K n y body (acc.push a) rest σ₃ :=
+  spineW_lam_same _ _ _ _ _ _ _ hv hc h1 h2 h3
+
+theorem spW_lam_acc {ty dom body a dom' : Handle} {acc : Array Handle} {rest : List Handle} {σ σ₁ σ₂ : RState}
+    (hv : σ.store.viewE? ty = some (.forallE dom body)) (hc : caseH (!y.e) (keptTypeH y.e) dom a σ = .ok (true, σ))
+    (h1 : instListRevHF2 dom acc 0 σ = .ok (dom', σ₁))
+    (h2 : inferLamWHF2 (K y.fe n y.e) y.a.d dom' a σ₁ = .ok ((dom', true), σ₂)) :
+    spW L W K n y ty acc (a :: rest) σ = spW L W K n y body (acc.push a) rest σ₂ :=
+  spineW_lam_acc _ _ _ _ _ _ _ hv hc h1 h2
+
+theorem spW_lam_other {ty dom body a dom' ta : Handle} {b : Bool} {acc : Array Handle} {rest : List Handle}
+    {σ σ₁ σ₂ σ₃ σ₄ : RState} (hv : σ.store.viewE? ty = some (.forallE dom body))
+    (hc : caseH (!y.e) (keptTypeH y.e) dom a σ = .ok (true, σ)) (h1 : instListRevHF2 dom acc 0 σ = .ok (dom', σ₁))
+    (h2 : inferLamWHF2 (K y.fe n y.e) y.a.d dom' a σ₁ = .ok ((ta, b), σ₂)) (hne : ta ≠ dom')
+    (h3 : putUMF2 L y.fe y.e .infer a ta σ₂ = .ok ((), σ₃))
+    (h4 : defeqArgH (K y.fe n y.e) y.fe y.a.d a ta dom' σ₃ = .ok (true, σ₄)) :
+    spW L W K n y ty acc (a :: rest) σ = spW L W K n y body (acc.push a) rest σ₄ :=
+  spineW_lam_other _ _ _ _ _ _ _ hv hc h1 h2 hne h3 h4
+
+end SpW
+
 /-- The facts at `sm`: the loop's registers, and the argument `args[i]` inferred from the model state `σ₀` of the
 loop head to the ghost's state with type `ta`. Nothing is known of the domain match. -/
 def MatchPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (g : G W) (ta : Handle)
@@ -163,8 +230,9 @@ def MatchPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD)
     ConLecheX86.Prove.F7.LiveE g.σ.store ta ∧
     ∃ dom body : Handle, ∃ σ₀ : RState, σ₀.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body) ∧
       g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body) ∧
-      bodyM K n y.a y.fe y.e y.σ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d q.regs.rbx.toBitVec.toNat
+      bodyM L K n y.a y.fe y.e y.σ = spW L W K n y q.regs.rbx.toBitVec.toNat
         (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) σ₀ ∧
+      NotLamCase W y dom (g.args.getD q.regs.r13.toBitVec.toNat 0) σ₀ ∧
       (K y.fe n y.e).infer y.a.d (g.args.getD q.regs.r13.toBitVec.toNat 0) σ₀ = .ok (ta, g.σ)
 
 /-- At `sm`, a domain that is a bound variable has no match: the loop reaches `sm` from its bound-variable arm only
@@ -180,7 +248,7 @@ def NextPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) 
     (q : MachineData) : Prop :=
   LoopRegs W n y t g q ∧ y.a.f = false ∧ q.regs.r13.toBitVec.toNat < g.args.length ∧
     ∃ dom body : Handle, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body) ∧
-      bodyM K n y.a y.fe y.e y.σ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d body
+      bodyM L K n y.a y.fe y.e y.σ = spW L W K n y body
         (pend W g (q.regs.r13.toBitVec.toNat + 1)) (g.args.drop (q.regs.r13.toBitVec.toNat + 1)) g.σ
 
 /-- The facts at `np` after `d` probes of T1M: the step's facts at the ghost `g` (the state before the argument's
@@ -190,7 +258,7 @@ return slot. -/
 def NioPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (g : G W)
     (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (d : Nat) (q : MachineData) : Prop :=
   LoopRegs W n y t g q ∧ y.a.f = false ∧
-    bodyM K n y.a y.fe y.e y.σ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d q.regs.rbx.toBitVec.toNat
+    bodyM L K n y.a y.fe y.e y.σ = spW L W K n y q.regs.rbx.toBitVec.toNat
       (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ ∧
     q.regs.r13.toBitVec.toNat < g.args.length ∧
     (∃ dom body : Handle, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body)) ∧
@@ -208,7 +276,23 @@ def NioPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (
       (ConLecheX86.F2.Prove.Kept.SX a.t1).find (g.args.getD q.regs.r13.toBitVec.toNat 0) ∧
     (∀ e, e < d → (ConLecheX86.F2.Prove.Kept.SX a.t1).slot
       ((ConLecheX86.F2.Prove.Kept.SX a.t1).walk
-        ((ConLecheX86.F2.Prove.Kept.SX a.t1).home (g.args.getD q.regs.r13.toBitVec.toNat 0)) e) ≠ 0#64)
+        ((ConLecheX86.F2.Prove.Kept.SX a.t1).home (g.args.getD q.regs.r13.toBitVec.toNat 0)) e) ≠ 0#64) ∧
+    ConLecheX86.F2.Prove.F7.Infer.Entry.KeptRead a (g.args.getD q.regs.r13.toBitVec.toNat 0) g.σ
+
+/-- The facts at `nm`, `nc` and `nl`: T1's plain read of the argument is `0` (`g` the state before the argument's
+inference, `S_FUEL` stepped from `g.φ`), the `∀` at `rbx`, the argument in `rdi`. -/
+def MissPreN (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (g : G W)
+    (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (q : MachineData) : Prop :=
+  LoopRegs W n y t g q ∧ y.a.f = false ∧
+    bodyM L K n y.a y.fe y.e y.σ = spW L W K n y q.regs.rbx.toBitVec.toNat
+      (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ ∧
+    q.regs.r13.toBitVec.toNat < g.args.length ∧ 1 ≤ g.φ ∧ y.e = false ∧
+    q.regs.rdi.toBitVec.toNat = g.args.getD q.regs.r13.toBitVec.toNat 0 ∧
+    ConLecheX86.Hand.Prove.F7.InferNioM.T1At (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeT
+      (kargs W y g.x g.σ g.φ (⟨g.args.getD q.regs.r13.toBitVec.toNat 0, false, y.a.d⟩ : HFD))
+      (q.regs.rsp.toBitVec - 8#64) a Fr ∧
+    ConLecheX86.F2.Prove.Kept.TypeGet.plain a = 0 ∧
+    keptTypeH false (g.args.getD q.regs.r13.toBitVec.toNat 0) g.σ = .ok (none, g.σ)
 
 def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE) :
     Cuts (Cut W) where
@@ -223,35 +307,46 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .sm _ _ => "infer_body__ni_sm"
     | .sn _ _ => "infer_body__snext"
     | .np .. => "infer_body__ni_probe"
+    | .nm .. => "infer_body__ni_miss"
+    | .nc .. => "infer_body__ni_call"
+    | .nl .. => "infer_body__ni_lam"
     | .ng _ _ => "infer_body__ni_got"
   pre
     | .app => fun q => ArmPre W n y t v q
     | .sl g => fun q => LoopRegs W n y t g q ∧ y.a.f = false ∧
-        bodyM K n y.a y.fe y.e y.σ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d q.regs.rbx.toBitVec.toNat
+        bodyM L K n y.a y.fe y.e y.σ = spW L W K n y q.regs.rbx.toBitVec.toNat
           (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ
     | .st g => fun q => (LoopRegs W n y t g q ∧ y.a.f = false ∧
-        bodyM K n y.a y.fe y.e y.σ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d q.regs.rbx.toBitVec.toNat
+        bodyM L K n y.a y.fe y.e y.σ = spW L W K n y q.regs.rbx.toBitVec.toNat
           (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ) ∧
         q.regs.r13.toBitVec.toNat < g.args.length
     | .sw g => fun q => LoopRegs W n y t g q ∧ y.a.f = false ∧
-        bodyM K n y.a y.fe y.e y.σ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d q.regs.rbx.toBitVec.toNat
+        bodyM L K n y.a y.fe y.e y.σ = spW L W K n y q.regs.rbx.toBitVec.toNat
           (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ ∧
         q.regs.r13.toBitVec.toNat < g.args.length ∧
         ∃ v, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some v ∧ tagOf (.e v) ≠ 7
     | .sio g => fun q => LoopRegs W n y t g q ∧ y.a.f = true ∧
-        bodyM K n y.a y.fe y.e y.σ = inferSpineIOHF2 (K y.fe n y.e) y.a.d q.regs.rbx.toBitVec.toNat
+        bodyM L K n y.a y.fe y.e y.σ = inferSpineIOHF2 (K y.fe n y.e) y.a.d q.regs.rbx.toBitVec.toNat
           (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ
     | .siow g => fun q => LoopRegs W n y t g q ∧ y.a.f = true ∧
-        bodyM K n y.a y.fe y.e y.σ = inferSpineIOHF2 (K y.fe n y.e) y.a.d q.regs.rbx.toBitVec.toNat
+        bodyM L K n y.a y.fe y.e y.σ = inferSpineIOHF2 (K y.fe n y.e) y.a.d q.regs.rbx.toBitVec.toNat
           (pend W g q.regs.r13.toBitVec.toNat) (g.args.drop q.regs.r13.toBitVec.toNat) g.σ ∧
         q.regs.r13.toBitVec.toNat < g.args.length ∧
         ∃ v, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some v ∧ tagOf (.e v) ≠ 7
     | .send g => fun q => LoopRegs W n y t g q ∧ q.regs.r13.toBitVec.toNat = g.args.length ∧
-        bodyM K n y.a y.fe y.e y.σ = instListRevHF2 q.regs.rbx.toBitVec.toNat (pend W g q.regs.r13.toBitVec.toNat) 0 g.σ
-    | .sm g ta => fun q => MatchPre W K n y t g ta q ∧ BvarMiss W g ta q
-    | .sn g _ => fun q => NextPre W K n y t g q
-    | .np g a Fr d => fun q => NioPre W K probeT n y t g a Fr d q
-    | .ng g ta => fun q => MatchPre W K n y t g ta q ∧ q.regs.rax.toBitVec.toNat = ta
+        bodyM L K n y.a y.fe y.e y.σ = instListRevHF2 q.regs.rbx.toBitVec.toNat (pend W g q.regs.r13.toBitVec.toNat) 0 g.σ
+    | .sm g ta => fun q => MatchPre L W K n y t g ta q ∧ BvarMiss W g ta q
+    | .sn g _ => fun q => NextPre L W K n y t g q
+    | .np g a Fr d => fun q => NioPre L W K probeT n y t g a Fr d q
+    | .nm g a Fr => fun q => MissPreN L W K probeT n y t g a Fr q ∧
+        ∃ dom body : Handle, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body)
+    | .nc g a Fr => fun q => MissPreN L W K probeT n y t g a Fr q ∧ q.regs.rdx.toBitVec.toNat = y.a.d ∧
+        ∃ dom body : Handle, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body) ∧
+          NotLamCase W y dom (g.args.getD q.regs.r13.toBitVec.toNat 0) g.σ
+    | .nl g a Fr => fun q => MissPreN L W K probeT n y t g a Fr q ∧ q.regs.rdx.toBitVec.toNat = y.a.d ∧
+        (∃ dom body : Handle, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body)) ∧
+        ∃ ty b : Handle, g.σ.store.viewE? (g.args.getD q.regs.r13.toBitVec.toNat 0) = some (.lam ty b)
+    | .ng g ta => fun q => MatchPre L W K n y t g ta q ∧ q.regs.rax.toBitVec.toNat = ta
   mem
     | .app => fun _ => SepProp.Satisfies (ArmMem W y R ra t)
     | .sl g => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
@@ -263,6 +358,9 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .sm g ta => fun q => SepProp.Satisfies (LoopMemT W y R ra t g ta q)
     | .sn g _ => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
     | .np g a Fr _ => fun q => SepProp.Satisfies (LoopMemN W y R ra t g a Fr q)
+    | .nm g a Fr => fun q => SepProp.Satisfies (LoopMemN W y R ra t g a Fr q)
+    | .nc g a Fr => fun q => SepProp.Satisfies (LoopMemN W y R ra t g a Fr q)
+    | .nl g a Fr => fun q => SepProp.Satisfies (LoopMemN W y R ra t g a Fr q)
     | .ng g _ => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
   meas
     | .app => fun _ => 2 ^ 72
@@ -274,8 +372,11 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .send _ => fun _ => 0
     | .sm g _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 1)
     | .sn g _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat))
-    | .np g a _ d => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2) + 1 +
+    | .np g a _ d => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2) + 4 +
         ((ConLecheX86.F2.Prove.Kept.SX a.t1).n - d)
+    | .nm g _ _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2) + 3
+    | .nl g _ _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2) + 2
+    | .nc g _ _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2) + 1
     | .ng g _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2)
 
 end

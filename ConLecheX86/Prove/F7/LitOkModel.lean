@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.SlcLink
 import ConLecheX86.Prove.F7.LitFlags
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLeche ConLecheX86.Model.Store ConLecheX86.Link
 

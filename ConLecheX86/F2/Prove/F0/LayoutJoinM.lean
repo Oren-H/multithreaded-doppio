@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.LayoutCapM
 import ConLecheX86.Prove.F0.LayoutJoinM
 import ConLecheX86Text.F2
@@ -6,6 +6,8 @@ import ConLecheX86.Hand.Prove.F0.MemoLayout
 import ConLecheX86.Hand.Prove.F0.LxLayout
 import ConLecheX86.Hand.Prove.F0.BindIdx
 import ConLecheX86.Hand.Prove.F0.PwmWords
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout
@@ -52,13 +54,15 @@ def f2Offs : List Nat :=
   [S_TAPP_MASKI, S_TAPP_SHIFTI, S_TAPP_CAP, S_T2M_BASE, S_T2M_MASK, S_T2M_SHIFT, S_T2M_LIMIT,
    S_T1M_BASE, S_T1M_MASK, S_T1M_SHIFT, S_T1M_LIMIT]
 
-/-! ## 3. The instantiation memo's three words -/
+/-! ## 3. The instantiation memo's five words -/
 
-/-- The instantiation memo tables' three words at the INST table's log `lgInstM M inl` (`half = 2 ^ lgInstM M inl
+/-- The instantiation memo tables' five words at the INST table's log `lgInstM M inl` (`half = 2 ^ lgInstM M inl
 * 8`, one table's bytes): the first table's mask `half - 32` (32-byte slots), the second table's mask `half - 64`
-(64-byte slots), and the second table's base, `half` past the INST area's base `W' + M.inst`. -/
+(64-byte slots), the numbers of the two tables' places less 1 (the masks
+shifted down by a slot's size), and the second table's base, `half` past the INST area's base `W' + M.inst`. -/
 def imWordsM (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
   [(S_IM_MASK, nb (2 ^ lgInstM M inl * 8 - 32)), (S_IM_MASK2, nb (2 ^ lgInstM M inl * 8 - 64)),
+   (S_IM_IDX2, nb (2 ^ lgInstM M inl * 8 - 64) >>> 6), (S_IM_IDX, nb (2 ^ lgInstM M inl * 8 - 32) >>> 5),
    (S_IM_BASE2, at' W M.inst + nb (2 ^ lgInstM M inl * 8))]
 
 /-! ## 3b. The arena limit's second word -/
@@ -116,7 +120,7 @@ def entryLayoutJoinC [XHost] : Contract Args2 where
 
 /-- **The row's real obligation**: the text's `entry_layout` meets the contract. -/
 def EntryLayoutJoinMeets [XHost] : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.entry_layout k →
+  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.entry_layout k →
     entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout")
 
 /-! ## 7. Facts about the words -/

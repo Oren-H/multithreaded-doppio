@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -25,6 +25,8 @@ import ConLecheX86.F2.Compose.BridgeF4ListK
 import ConLecheX86.F2.Compose.Closed.F1184
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -36,7 +38,7 @@ namespace ConLecheX86.F2.Compose.Supply.NfsEC
 /-! ## The theorems -/
 
 theorem nfs_supply_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) (n : Nat), 336 ≤ n →
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) (n : Nat), 336 ≤ n →
       (ConLecheX86.F2.Prove.F11.lvlEqListK T 96).Meets 0 (Kraken.Labels.label! "lvl_equiv_list") →
       (ConLecheX86.F2.Prove.F7.mkFVarK T.V 0).Meets 0 (Kraken.Labels.label! "st_mk_fvar") →
       (ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tpdEC T 192).Meets 0

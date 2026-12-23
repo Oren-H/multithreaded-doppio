@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F0.LayoutCapM
 import ConLecheX86.Prove.F0.LayoutSpecM
 import ConLecheX86.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at')

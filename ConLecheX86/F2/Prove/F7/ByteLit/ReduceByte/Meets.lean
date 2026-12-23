@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.ByteLit.ReduceByte.Entry
 import ConLecheX86.F2.Prove.F7.ByteLit.ReduceByte.One
 import ConLecheX86.F2.Prove.F7.ByteLit.ReduceByte.Get
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store

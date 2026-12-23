@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.Blk.IndRuleCtorSrc
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.ClassLive259
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Blk.IndInstPremises (ViewEntry)

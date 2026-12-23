@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsWholeRows
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoLeaf2Two
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -31,8 +33,8 @@ theorem capPromote_whole_leaf2 (V : Tables2) (Ls : Nat → LoopCuts V) {k kg kk 
     (h1 : XInfixAt Code.code_cap_promote_list k1) (h2 : XInfixAt Code.code_cap_promote_proj k2)
     (h3 : XInfixAt Code.code_cap_promote_rules k3)
     (hP : PayloadLaw V) (hmk : Makers V) (hrows : Rows V Ls) (hwalk : Walkers V)
-    (hind : RegionC V .ind) (hrec : RegionC V .recr) :
+    (hind : RegionC V .ind) (hrec : RegionC V .recr) (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
     Callees V ∧ FromGen V :=
-  capPromote_whole_rows V Ls hk hkg hkk h1 h2 h3 hP hmk (leaf2_built V Ls hkg hmk) hrows hwalk hind hrec
+  capPromote_whole_rows V Ls hk hkg hkk h1 h2 h3 hP hmk (leaf2_built V Ls hkg hmk) hrows hwalk hind hrec hVA
 
 end ConLecheX86.F2.Prove.Cap16.Top.Meets110

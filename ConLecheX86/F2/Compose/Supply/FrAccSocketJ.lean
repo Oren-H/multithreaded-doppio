@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Supply.FrAccGhostC16
 import ConLecheX86.F2.Compose.Supply.FrontTAccM
@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F9.FrPreLokM
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.Prove.F1.PgViewC
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -45,9 +47,9 @@ theorem argsAcc_front_of_whole [XHost] {a : CallArgs} {e : MachineData}
   exact ConLecheX86.F2.Compose.Supply.FrontTAccM.limb_wr_full hb hel hw
 
 theorem hacc_xgJ [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀ : MachineData}
-    (hro : Code ConLecheX86.Text.Version9.rodata k1)
-    (hdata : ∀ d ∈ ConLecheX86.Text.Version9.rodata, isInstrDir d = false)
-    [inst : XHost] (hX : inst = xhostOf code ConLecheX86.Text.Version9.rodata k0 k1 a₀ t₀)
+    (hro : Code ConLecheX86.Text.Version14.rodata k1)
+    (hdata : ∀ d ∈ ConLecheX86.Text.Version14.rodata, isInstrDir d = false)
+    [inst : XHost] (hX : inst = xhostOf code ConLecheX86.Text.Version14.rodata k0 k1 a₀ t₀)
     {code' ro' : Program} {k0' k1' : Nat}
     (htab : ConLecheX86.Prove.F1.PgTables.TabAcc)
     (hdesc : ConLecheX86.Prove.F1.Desc.DescAcc)

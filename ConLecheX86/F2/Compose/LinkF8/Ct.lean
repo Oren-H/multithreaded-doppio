@@ -5,6 +5,8 @@ import ConLecheX86.M3k.Fresh
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Compose.LinkF8.Ct
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Kept (ctyRead cvalRead)
 open ConLecheX86.Prove.Kept (dec32 dec32_some IsE IsE_def)

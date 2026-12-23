@@ -5,6 +5,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsWalkers
 import ConLecheX86.FlushCone.Cap16.TopRecRegion
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -30,9 +32,10 @@ theorem capPromote_whole_648 (V : Tables2) (Ls : Nat → LoopCuts V) {k kg kk k1
     (h1 : XInfixAt Code.code_cap_promote_list k1) (h2 : XInfixAt Code.code_cap_promote_proj k2)
     (h3 : XInfixAt Code.code_cap_promote_rules k3)
     {kf kfi : Nat} (hkf : XInfixAt Code.code_cap_promote_field kf) (hkfi : XInfixAt Code.code_cap_promote_fire kfi)
-    (hP : PayloadLaw V) (hmk : Makers V) (hrows : Rows V Ls) :
+    (hP : PayloadLaw V) (hmk : Makers V) (hrows : Rows V Ls)
+    (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
     Callees V ∧ FromGen V :=
   capPromote_whole_ind V Ls hk (Code648Tie.go_table ▸ hkg) (Code648Tie.kid_code ▸ hkk)
-    h1 h2 h3 hP hmk hrows (walkers_built V hkf h1 hkfi h3 h2) (rec_regionC V)
+    h1 h2 h3 hP hmk hrows (walkers_built V hkf h1 hkfi h3 h2) (rec_regionC V) hVA
 
 end ConLecheX86.F2.Prove.Cap16.Top.Meets110

@@ -5,6 +5,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.View
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -47,6 +49,7 @@ structure EnvRep (st : Store) (V : EnvV) (img : StoreImg2) (e : ConLecheX86.Prov
   of the three area facts, read by `law_ovlRead`, where it was the
   explicit hypothesis `hob` until this field. Its discharge is where `eb_geom`'s and `rb_geom`'s is. -/
   ob_geom : 0 < e.ob.toNat ∧ e.ob.toNat + 8 * e.ows.length < 2 ^ 64
+  rb_eb : (e.rb - e.eb).toNat % 8 = 0
   ows_len : e.ows.length = 2 * ConLecheX86.Prove.Env.COVL
   mws_len : e.mws.length = ConLecheX86.Prove.Env.SLOTS
   rws_len : e.rws.length = ConLecheX86.Prove.Env.RECW

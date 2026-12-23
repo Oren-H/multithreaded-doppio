@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.Kept.CtGet
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Prove.F5c.LiftFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F7
@@ -47,26 +49,5 @@ theorem cvHit_model [XHost] {W : KView} (hW : CvT9 W) (y : KArgs W ConLecheX86.P
     rw [hget, ConLecheX86.Prove.Kept.dec32_def]; simp [h0]
   exact ⟨ConLecheX86.Prove.F5c.Lift.Facts.constValAtFH_hit hget', hlive _ hget', hrep, KGeom.refl _,
     Store.Ext.refl _, KPadsKept.of_eq _ _ _⟩
-
-/-- **The hit**: at a nonzero word, the model's run of `const_val_at` answers the word and keeps the state, and
-the call's post facts hold with the image, the state and the fuel unchanged. -/
-theorem cvHit_post [XHost] {W : KView} (hW : CvT9 W) (y : KArgs W ConLecheX86.Prove.F5c.CK)
-    (hrep : KRep W y.fe y.x y.σ) {n us : Handle} (hv : y.σ.store.viewE? y.a.k = some (.const n us))
-    (h0 : ConLecheX86.F2.Prove.Kept.cvalRead y.x.img.us y.a.k ≠ 0) {t : MachineData}
-    (hrax : t.regs.rax.toBitVec.toNat = ConLecheX86.F2.Prove.Kept.cvalRead y.x.img.us y.a.k) :
-    constValAtFH y.fe (M3c.constValMissHF2 y.fe) y.a.k y.σ =
-        .ok (ConLecheX86.F2.Prove.Kept.cvalRead y.x.img.us y.a.k, y.σ) ∧
-      ConLecheX86.Prove.F7.resH (ConLecheX86.F2.Prove.Kept.cvalRead y.x.img.us y.a.k) y.σ t ∧
-      KRep W y.fe y.x y.σ ∧ KGeom W y.x y.x ∧ y.σ.store.Ext y.σ.store ∧
-      KPadsKept y.σ.store y.σ.store y.x.img y.x.img := by
-  obtain ⟨hm, hl, hr, hg, he, hp⟩ := cvHit_model hW y hrep hv h0
-  exact ⟨hm, ⟨hrax, hl⟩, hr, hg, he, hp⟩
-
-/-- A state that kept the callee-saved registers and has `df` clear is its own `afterCall`. -/
-theorem afterCall_hit {s t : MachineData} (hbx : t.regs.rbx = s.regs.rbx) (hsp : t.regs.rsp = s.regs.rsp)
-    (hbp : t.regs.rbp = s.regs.rbp) (h12 : t.regs.r12 = s.regs.r12) (h13 : t.regs.r13 = s.regs.r13)
-    (h14 : t.regs.r14 = s.regs.r14) (h15 : t.regs.r15 = s.regs.r15) (hdf : t.df = false) :
-    afterCall s t = t := by
-  rcases t with ⟨⟨⟩⟩ <;> simp_all [afterCall]
 
 end ConLecheX86.Hand.Prove.F7.CvHit

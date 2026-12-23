@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Prove.View.Laws.PutLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Compose.Bridge.Kept (PutWords StorePut)
@@ -234,7 +236,7 @@ theorem put_envRep {fe : EnvV} {st st' : Store} {img img' : StoreImg2} {e : ConL
   have hpw := hp.2.2
   refine
     { et_pos := hr.et_pos, et_le := hr.et_le, ews_cap := hr.ews_cap, rt_le := hr.rt_le,
-      eb_geom := hr.eb_geom, rb_geom := hr.rb_geom, ob_geom := hr.ob_geom,
+      eb_geom := hr.eb_geom, rb_geom := hr.rb_geom, ob_geom := hr.ob_geom, rb_eb := hr.rb_eb,
       ows_len := hr.ows_len, mws_len := hr.mws_len, rws_len := hr.rws_len,
       off_len := hr.off_len, off_pos := hr.off_pos, off_mono := hr.off_mono, crec := hr.crec,
       word := ?_, decl_name := ?_, own_decl := ?_, name := ?_, tile := hr.tile, own := ?_,
@@ -272,7 +274,7 @@ theorem law_t_put_of_natBit {st st' : Store} {img img' : StoreImg2} {tv : StoreT
     (hp : StorePut st st' img img')
     (hnat : ∀ (g : Handle) (v : Node), st.node? g = some v → NatBitOK (hdrAt img'.us g) v) :
     wT.ok st' img' tv :=
-  ⟨put_bvarOK h.1 hp.1, put_genOK h.2.1 hp.1, put_payload h.2.2 hok hp hnat⟩
+  ⟨put_bvarOK h.1 hp.1, GenOKx.congr h.2.1 (fun g => by rw [hp.1]; rfl), put_payload h.2.2 hok hp hnat⟩
 
 /-- **`t_put`, the field of `PutLaws`**: the store's other tables are kept by a kept put. -/
 theorem law_t_put {st st' : Store} {img img' : StoreImg2} {tv : StoreTImg}

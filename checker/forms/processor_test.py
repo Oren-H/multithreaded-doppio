@@ -64,10 +64,10 @@ def imm(rng: random.Random, bits: int) -> int:
 
 
 def undefined_flags(mn: str, kinds: str = "") -> list:
-    if mn[:3] in ("shl", "shr") and "," not in kinds:
+    if mn[:3] in ("shl", "shr", "sar") and "," not in kinds:
         return ["af"]                                  # a shift by one: the overflow flag is defined
     for root, flags in (("and", ["af"]), ("or", ["af"]), ("xor", ["af"]), ("test", ["af"]),
-                        ("shl", ["of", "af"]), ("shr", ["of", "af"]),
+                        ("shl", ["of", "af"]), ("shr", ["of", "af"]), ("sar", ["of", "af"]),
                         ("imul", ["sf", "zf", "af", "pf"]), ("mul", ["sf", "zf", "af", "pf"]),
                         ("div", ["cf", "pf", "af", "zf", "sf", "of"]),
                         ("bsr", ["cf", "of", "sf", "af", "pf"])):
@@ -142,7 +142,7 @@ def operand(c: Case, mn: str, kind: str) -> str:
     if kind == "imm64":
         return f"${val64(rng):#x}"
     if kind == "imm":
-        if mn[:3] in ("shl", "shr"):
+        if mn[:3] in ("shl", "shr", "sar"):
             return f"${rng.randint(0, width_of(mn) - 1)}"
         return f"${imm(rng, min(width_of(mn), 32))}"
     raise ValueError(kind)
@@ -199,7 +199,7 @@ def make_case(mn: str, kinds: str, rng: random.Random) -> str:
     elif ks and ks[0] == "cl":
         c.free = [r for r in c.free if r != "rcx"]
         c.load("rcx", rng.randint(0, 63) if rng.random() < 0.6 else val64(rng))
-        body = [f"{mn} %cl, {c.fresh_reg(64)}"]
+        body = [f"{mn} %cl, {operand(c, mn, ks[1])}"]
     elif mn in ("movzbl", "movzwl"):
         sb = 8 if mn == "movzbl" else 16
         src = c.mem() if ks[0].startswith("m") else c.fresh_reg(sb)

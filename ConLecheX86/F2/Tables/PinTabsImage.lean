@@ -1,5 +1,8 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Tables.FrAccImage
 import ConLecheX86.Compose.FrPost.PinsAccEntry
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
@@ -10,7 +13,7 @@ open ConLecheX86.Compose.FrPost (pinTabRuns RunsInImage)
 
 namespace ConLecheX86.F2.Tables.PinTabsImage
 
-open ConLecheX86.Text.Version9 (rodata)
+open ConLecheX86.Text.Version14 (rodata)
 
 theorem lab_pn_dump_lits : rodata[3985]? = some (.label "pn_dump__lits") := by decide +kernel
 theorem lab_pn_op_hoff : rodata[4448]? = some (.label "pn_op__hoff") := by decide +kernel

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F5c.ILPGoCuts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
@@ -20,6 +22,8 @@ structure Arms (V : Tables2) (dm : Nat) : Prop where
     (cuts V N x R ra t).Region ((goCb V N).Outcome 0 x R ra t) (.appF f a ls)
   appA : ∀ (N : Nat) (_ : Hyps V dm N) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (f : Nat) (a : Nat) (f' : Nat) (s1 : ILPS) (ls : LS V),
     (cuts V N x R ra t).Region ((goCb V N).Outcome 0 x R ra t) (.appA f a f' s1 ls)
+  appT : ∀ (N : Nat) (_ : Hyps V dm N) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (f : Nat) (a : Nat) (f' : Nat) (a' : Nat) (s1 : ILPS) (ls : LS V),
+    (cuts V N x R ra t).Region ((goCb V N).Outcome 0 x R ra t) (.appT f a f' a' s1 ls)
   const : ∀ (N : Nat) (_ : Hyps V dm N) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (n : Nat) (vs : Nat) (w0 : BitVec 64) (w1 : BitVec 64) (w2 : BitVec 64) (w3 : BitVec 64),
     (cuts V N x R ra t).Region ((goCb V N).Outcome 0 x R ra t) (.const n vs w0 w1 w2 w3)
   constLoop : ∀ (N : Nat) (_ : Hyps V dm N) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (n : Nat) (vs : Nat) (hs : List Handle) (need : Nat) (i : Nat) (cells : List (BitVec 32)) (ls : LS V),
@@ -53,7 +57,7 @@ structure Arms (V : Tables2) (dm : Nat) : Prop where
   out : ∀ (N : Nat) (_ : Hyps V dm N) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (r : Nat) (ls : LS V),
     (cuts V N x R ra t).Region ((goCb V N).Outcome 0 x R ra t) (.out r ls)
 
-/-- **The walk at every bound**, when its 21 regions hold. -/
+/-- **The walk at every bound**, when its 22 regions hold. -/
 theorem goCb_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V dm) :
     ∀ N, (goCb V N).Meets 0 (Kraken.Labels.label! "inst_lparams_go") := by
   intro N
@@ -69,6 +73,7 @@ theorem goCb_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V 
       | .app f a => A.app N H x R ra t f a
       | .appF f a ls => A.appF N H x R ra t f a ls
       | .appA f a f' s1 ls => A.appA N H x R ra t f a f' s1 ls
+      | .appT f a f' a' s1 ls => A.appT N H x R ra t f a f' a' s1 ls
       | .const n vs w0 w1 w2 w3 => A.const N H x R ra t n vs w0 w1 w2 w3
       | .constLoop n vs hs need i cells ls => A.constLoop N H x R ra t n vs hs need i cells ls
       | .constMk n vs vs' ls w2 w3 => A.constMk N H x R ra t n vs vs' ls w2 w3
@@ -87,11 +92,16 @@ theorem goCb_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V 
       | .out r ls => A.out N H x R ra t r ls) .entry rfl
       ⟨rfl, hdf, hargs, hacc, hal⟩ hmem
 
-/-- **`inst_lparams_go` meets `ilpGoC V`**, when the walk's 21 regions hold. -/
-theorem ilpGo_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V dm) :
-    (ilpGoC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go") := by
+/-- **`inst_lparams_go` meets `ilpGoKC V`** (the live slots of kind 0 kept), when the walk's 22 regions hold. -/
+theorem ilpGo_meets_ofK {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V dm) :
+    (ilpGoKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go") := by
   intro x R ra t hcall hargs hacc hstk
   exact goCb_meets_of A cal (t.regs.rsp.toBitVec.toNat + 1) x R ra t hcall
     ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; omega⟩ hacc hstk
+
+/-- **`inst_lparams_go` meets `ilpGoC V`**, when the walk's 22 regions hold. -/
+theorem ilpGo_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V dm) :
+    (ilpGoC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go") :=
+  ilpGoKC_meets (ilpGo_meets_ofK A cal)
 
 end ConLecheX86.F2.Prove.F5c.ILPGo

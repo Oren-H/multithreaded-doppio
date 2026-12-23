@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.PinsC.Bridge
 import ConLecheX86.Prove.F9.PinsC.NatOpGuardIface
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins
 open ConLecheX86.Prove.Store (Tables)
 

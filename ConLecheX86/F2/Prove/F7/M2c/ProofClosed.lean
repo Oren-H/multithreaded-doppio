@@ -1,5 +1,8 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.M2c.ProofFull
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -14,7 +17,7 @@ open_if_ns ConLecheX86.F2.Prove.F7
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- **`major_to_ctor` meets `majorToCtorC`**, given only its callees' contracts. -/
-theorem major_to_ctor_meets_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.major_to_ctor k) (n : Nat)
+theorem major_to_ctor_meets_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.major_to_ctor k) (n : Nat)
     (nc nl dm : Nat) (hnc : nc ≤ 65536) (hnl : nl ≤ 65536) (hdm : dm ≤ 65536)
     (hcv : (ctorViewK W nc).Meets 0 (Kraken.Labels.label! "ctor_view"))
     (hf : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))

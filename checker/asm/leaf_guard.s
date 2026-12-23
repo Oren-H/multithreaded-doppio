@@ -28,6 +28,8 @@ leaf_guard__room:
     addl $1, 532(%r14)
     jb leaf_guard__wrap1
 leaf_guard__run1:
+    movq 928(%r14), %r10
+    movl 532(%r14), %r11d
     movl %ebp, %edi
     movq %rsp, %rbp
     callq leaf_go
@@ -35,6 +37,8 @@ leaf_guard__run1:
     addl $1, 532(%r14)
     jb leaf_guard__wrap2
 leaf_guard__run2:
+    movq 928(%r14), %r10
+    movl 532(%r14), %r11d
     movl %ebx, %edi
     movq %rsp, %rbp
     callq leaf_go
@@ -64,28 +68,25 @@ leaf_go:
     imulq %rdi, %rcx
     shrq $44, %rcx
     andq $-16, %rcx
-    addq 928(%r14), %rcx
-    movl 532(%r14), %edx
-    cmpq %rdi, 12582912(%rcx)
+    cmpq %rdi, 12582912(%r10,%rcx)
     jne leaf_go__enter
-    cmpl %edx, 12582920(%rcx)
+    cmpl %r11d, 12582920(%r10,%rcx)
     je leaf_go__ret
 leaf_go__enter:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
-    movq %rdi, 12582912(%rcx)
-    movl %edx, 12582920(%rcx)
-    movl $1, 12582924(%rcx)
+    movq %rdi, 12582912(%r10,%rcx)
+    movl %r11d, 12582920(%r10,%rcx)
     pushq %rbx
     movq %rdi, %rbx
     cmpb $5, %al
     je leaf_go__two
+    cmpb $2, %al
+    je leaf_go__fvar
     cmpb $6, %al
     je leaf_go__two
     cmpb $7, %al
     je leaf_go__two
-    cmpb $2, %al
-    je leaf_go__fvar
     cmpb $8, %al
     je leaf_go__let
     cmpb $11, %al
@@ -103,24 +104,25 @@ leaf_go__let:
     movl 12(%r15,%rbx,4), %edi
     callq leaf_go
     movl 24(%r15,%rbx,4), %edi
-    callq leaf_go
-    jmp leaf_go__out
+    popq %rbx
+    jmp leaf_go
 leaf_go__proj:
     movl 12(%r15,%rbx,4), %edi
-    callq leaf_go
-    jmp leaf_go__out
+    popq %rbx
+    jmp leaf_go
 leaf_go__fvar:
     movq 4096(%rbp), %r8
     cmpq $0, 4104(%rbp)
     jne leaf_go__mark
     xorl %ecx, %ecx
-leaf_go__scan0:
     cmpq %r8, %rcx
     je leaf_go__append
+leaf_go__scan0:
     cmpl %ebx, (%rbp,%rcx,4)
     je leaf_go__type
     addq $1, %rcx
-    jmp leaf_go__scan0
+    cmpq %r8, %rcx
+    jne leaf_go__scan0
 leaf_go__append:
     cmpq $1024, %r8
     je cl_exhausted
@@ -131,13 +133,15 @@ leaf_go__append:
 leaf_go__mark:
     movq 4112(%rbp), %rcx
     movq %rcx, %r9
-leaf_go__scan1:
     cmpq %r8, %rcx
     je leaf_go__type
+leaf_go__scan1:
     cmpl %ebx, (%rbp,%rcx,4)
     je leaf_go__hit
     addq $1, %rcx
-    jmp leaf_go__scan1
+    cmpq %r8, %rcx
+    jne leaf_go__scan1
+    jmp leaf_go__type
 leaf_go__hit:
     movl (%rbp,%r9,4), %edx
     movl %edx, (%rbp,%rcx,4)
@@ -146,7 +150,8 @@ leaf_go__hit:
     movq %r9, 4112(%rbp)
 leaf_go__type:
     movl 12(%r15,%rbx,4), %edi
-    callq leaf_go
+    popq %rbx
+    jmp leaf_go
 leaf_go__out:
     popq %rbx
 leaf_go__ret:

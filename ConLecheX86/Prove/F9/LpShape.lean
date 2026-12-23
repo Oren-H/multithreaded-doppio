@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.LpFacts
 import ConLecheX86.Prove.F9.LpModel
 import ConLecheX86.Prove.F10.B3Read
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 
 namespace ConLecheX86.Prove.F9.Lp

@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
 import ConLecheX86.Prove.F10.FrMainTwinC16
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model.Layout (W_STACK_LO W_STACK_HI_SM)
 open ConLecheX86.Check (Code CallArgs SliceOk bytesOf textImage)

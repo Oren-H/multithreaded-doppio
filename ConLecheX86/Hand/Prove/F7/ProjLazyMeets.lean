@@ -8,6 +8,8 @@ import ConLecheX86.Hand.Prove.F7.ProjLazyTail
 import ConLecheX86.Hand.Prove.F7.ProjLazyBuf
 import ConLecheX86.Hand.Prove.F7.ProjLazyWalk1
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -40,6 +42,8 @@ theorem proj_lazy_meets_code {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) {n
       (fun fe e h v => putUMF2 L fe e .whnf h v) np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
       (Kraken.Labels.label! "const_val_at"))
+    (hCI : (ConLecheX86.Hand.Prove.F7.ConstInst.constInstAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
+      (Kraken.Labels.label! "const_inst_at"))
     (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W)
     (hRP : (ConLecheX86.F2.Prove.F7.WhnfCore.rpC W K nr f).Meets 0 (Kraken.Labels.label! "reduce_proj"))
     (hSF : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))
@@ -56,15 +60,20 @@ theorem proj_lazy_meets_code {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) {n
       | .app x1 φ1 => r_app W K L hk npl f x R ra t hSL hRn x1 φ1
       | .k1 x1 φ1 h c us => r_k1 W K L hk npl f x R ra t hRn x1 φ1 h c us
       | .dfn x1 φ1 h c us na => r_dfn W K L hk npl f x R ra t hEF x1 φ1 h c us na
-      | .dfk x1 h c us na φc ci => r_dfk W K L hk npl f x R ra t hCV hW x1 h c us na φc ci
-      | .peel g na j tt => r_peel W K L hk npl f x R ra t g na j tt
-      | .peel_l g na j tt => r_peel_l W K L hk npl f x R ra t g na j tt
-      | .body g na b => r_body W K L hk npl f x R ra t hnr hRP hSL g na b
-      | .khead g na b f' kh => r_khead W K L hk npl f x R ra t hRn g na b f' kh
-      | .kok g na b f' => r_kok W K L hk npl f x R ra t hns hXS g na b f'
+      | .dfk x1 h c us na φc ci => r_dfk W K L hk npl f x R ra t hW x1 h c us na φc ci
+      | .peel g hh na j tt => r_peel W K L hk npl f x R ra t g hh na j tt
+      | .peel_l g hh na j tt => r_peel_l W K L hk npl f x R ra t g hh na j tt
+      | .body g hh na b => r_body W K L hk npl f x R ra t hnr hRP hSL g hh na b
+      | .khead g hh na b f' kh => r_khead W K L hk npl f x R ra t hRn g hh na b f' kh
+      | .kok g hh na b f' => r_kok W K L hk npl f x R ra t hns hXS hW g hh na b f'
+      | .lvf g hh na b f' => r_lvf W K L hk npl f x R ra t hCI g hh na b f'
+      | .whole g hh na b f' => r_whole W K L hk npl f x R ra t hCV g hh na b f'
+      | .peel2 g na b f' j tt => r_peel2 W K L hk npl f x R ra t g na b f' j tt
+      | .lvk g na b f' a => r_lvk W K L hk npl f x R ra t g na b f' a
       | .buf g na b f' a => r_buf W K L hk npl f x R ra t hSF g na b f' a
       | .walk g na b f' a args => r_walk W K L hk npl f x R ra t hnrr hIR hnp hP hnr hRP g na b f' a args
-      | .closed g f' => r_closed W K L hk npl f x R ra t g f'
+      | .closed g hh f' => r_closed W K L hk npl f x R ra t hCI hW g hh f'
+      | .clk g f' => r_clk W K L hk npl f x R ra t g f'
       | .none_ g => r_none W K L hk npl f x R ra t g
       | .ret g v => r_ret W K L hk npl f x R ra t g v)
     .entry rfl

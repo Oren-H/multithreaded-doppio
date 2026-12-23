@@ -95,11 +95,7 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockOvl
 import ConLecheX86.M4b.BlockTail
 import ConLecheX86.M4b.Ovl
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -207,7 +203,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
 import ConLecheX86.Prove.F10.BiInit.StepMk
@@ -397,12 +392,7 @@ import ConLecheX86.Prove.F5c.ILPGoApp
 import ConLecheX86.Prove.F5c.ILPGoLet
 import ConLecheX86.Prove.F5c.ILPGoConst
 import ConLecheX86.Prove.F5c.ILPGoOut
-import ConLecheX86.Prove.F5.MkAppNC
-import ConLecheX86.Prove.View.RBitsIntern
-import ConLecheX86.Prove.F7.WhnfCoreBase
-import ConLecheX86.Compose.Bridge.Room
-import X86WP.Heap.LendContract
-import ConLecheX86.M3a.RedLink
+import ConLecheX86.Prove.F5.MkAppNKUnfold
 import ConLecheX86.Prove.F7.M2c.CtorView
 import ConLecheX86.Prove.F7.InstSpine
 import ConLecheX86.Prove.F7.IotaCertsFull
@@ -450,6 +440,8 @@ import ConLecheX86.Compose.Bridge.RfvK
 import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Compose.Bridge.MakerK
 import ConLecheX86.Compose.Bridge.KnotArmsPc
+
+open Kraken.X64
 
 section TwinsM
 open X86WP X86WP.Heap X86WP.Mech SepProp

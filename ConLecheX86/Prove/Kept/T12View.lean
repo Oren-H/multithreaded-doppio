@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.PutView
 import X86WP.Heap.Field
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Prove.Kept

@@ -1,6 +1,8 @@
 import X86WP.Mech.Conseq
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open Kraken.Stack (Owned Reserve)

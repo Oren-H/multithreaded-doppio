@@ -4,6 +4,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -140,7 +142,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
     have hdd_t : t.regs.rsp.toBitVec.toNat + 48 + mk ≤ dd + x.lim.toNat := by rw [← hsp]; exact hdd'
     have hr13_t : t.regs.r13.toBitVec.toNat = x.d + x.k * 2 ^ 32 := by rw [← h13']; exact h13
     have hh32_t : t.regs.rdi.toBitVec.toNat < 2 ^ 32 := by rw [← hdi]; exact hh32
-    have hc_t : t.regs.rsi.toBitVec.toNat < satLbr := by rw [← hsi]; exact hc0
+    have hc_t : t.regs.rsi.toBitVec.toNat < absLim := by rw [← hsi]; exact hc0
     have hhd_t : (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome := by rw [← hdi]; exact hhd
     have hcut_t : fvCut x.st t.regs.rdi.toBitVec.toNat = false := by rw [← hdi]; exact hcut
     have hacc_t : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img := by rw [← h14, ← h15]; exact hacc

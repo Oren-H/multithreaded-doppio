@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteTopTable
 import ConLecheX86.FlushCone.Cap16.TopCanon
 import ConLecheX86.Prove.Env.Step
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

@@ -1,8 +1,11 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Some lemmas follow Batteries (https://github.com/leanprover-community/batteries, commit b4b25a3).
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.Prove.F11.LeafForm
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F11.G4Callees
+
+open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 

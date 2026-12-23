@@ -10,6 +10,8 @@ import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F1.IdMaps
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 

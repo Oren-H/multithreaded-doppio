@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.Env.View
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc EnvGeom)
@@ -168,7 +170,8 @@ def PostPure (S : BitVec 64) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : Store
     StoreImgOK2 st2 img' ∧
     (∀ j, j < x.P → img'.us.getD j 0 = x.img.us.getD j 0) ∧
     (∀ n, n < x.P → st2.declOf n = x.st.declOf n) ∧
-    CacheZero2 st2 img'.us x.P
+    CacheZero2 st2 img'.us x.P ∧
+    ((st2.top < x.pl → img'.us.getD st2.top 0 = 0) ∧ (st2.top + 1 < x.pl → img'.us.getD (st2.top + 1) 0 = 0))
 
 /-- **The cells of `capPromoteC`'s post** without the stack, at `S` and `B`; the last group is the entry image's
 words past the zone, which the zero step owns next. -/

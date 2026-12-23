@@ -1,6 +1,8 @@
 import ConLecheX86.M5.Renum
 import ConLecheX86.Prove.Store.WordsAt
 
+open Kraken.X64
+
 open ConLecheX86.Model.Renum
 
 namespace ConLecheX86.Prove.F1.Rn

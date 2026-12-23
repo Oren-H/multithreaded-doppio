@@ -3,6 +3,8 @@ import X86WP.Heap.Words
 import X86WP.Heap.Store
 import ConLecheX86.Hand.Lx.Image
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model
 open ConLecheX86.Prove.F5c (u32Of)

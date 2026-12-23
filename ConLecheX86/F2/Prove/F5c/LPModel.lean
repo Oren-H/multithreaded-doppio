@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.Link2WF2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Roots.R02Intern
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F5c
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Walk

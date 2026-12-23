@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.InstallForms
 import ConLecheX86.Prove.Env.GateKeep
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Env.Block
 

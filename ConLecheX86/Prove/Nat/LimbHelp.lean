@@ -11,6 +11,8 @@ import ConLecheX86.Prove.Nat.F3bSpecs
 import ConLecheX86.Prove.Nat.Limbs
 import ConLecheX86.Prove.F0.GiveUp
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open X86WP (XHost XInfixAt)
 

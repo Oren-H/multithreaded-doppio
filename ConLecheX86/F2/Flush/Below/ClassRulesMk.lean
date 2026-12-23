@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Drv.ClassRecsRulesDeclKeep
 import ConLecheX86.F2.Flush.Below.IndRouteMk
 import ConLecheX86.F2.Models.AliasCtor
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false
@@ -17,9 +19,6 @@ variable (T : TierI)
 
 local macro_rules | `(tactic| dkY_known) => `(tactic| apply IndRouteMk.dkr_paramLevelsMk)
 
-/-- **`classRulesOkMk` keeps the words** (record
-`BelowKeep.Drv.ClassRecsRulesDeclKeep.dkx_classRulesOk` at the site form): one generated rule per constructor of
-the class. -/
 theorem dkx_classRulesOkMk (hT : KeepsExtTop T)
     (hALPD : ∀ (ps : List Handle) (e : Handle), DKX (@allLevelParamsDefined RState T.I ps e))
     (hCRF : ∀ (fe : EnvV) (e : Handle), DKX (@constsResolveFFast RState T.I fe e))

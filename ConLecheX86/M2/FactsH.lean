@@ -203,8 +203,8 @@ theorem Facts.of_factsOkH {E₀ E₀' : Env} {st' : Store} {E E' : EnvT} {wk : W
     (hL : (E'.consts.toList.drop E.consts.size).mapM st'.decCI = some L)
     (hQ : (E'.tables.toList.drop E.tables.size).mapM st'.decPT = some Q)
     (hf : factsOkH st' E E' wk = true) (hRL : ∀ c ∈ L, ConstResT E₀' c)
-    (hRQ : ∀ t ∈ Q, ∀ b ∈ t.bodies, ResT E₀' b) : Facts E₀' :=
+    (hRQ : ∀ t ∈ Q, ∀ b ∈ t.bodies, ResT E₀' b) (hT : HeadEnv E₀') : Facts E₀' :=
   have h := factsOkH_sound hok hwk hL hQ hf
-  hF.of_push hwf hpush hfind h.1 h.2.1 h.2.2.1 h.2.2.2 hRL hRQ
+  hF.of_push hwf hpush hfind h.1 h.2.1 h.2.2.1 hT hRL hRQ
 
 end ConLecheX86.Link.Kept

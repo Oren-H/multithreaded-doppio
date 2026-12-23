@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Drv.BlockFlagsDeclKeep
 import ConLecheX86.Prove.F11.BelowKeep.Drv.PrefixBindersDeclKeepClose
 import ConLecheX86.M4b.StreamRecs
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

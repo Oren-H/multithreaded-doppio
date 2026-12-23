@@ -1,11 +1,13 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F1.PaApp
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.PaBVar
 import ConLecheX86.F2.Prove.F1.PaLIMax
 import ConLecheX86.F2.Prove.F1.PaConst
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -146,7 +148,7 @@ theorem paApp_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : T
   exact (cuts V dg x R ra t).runs_label (fun | .entry => r_entryT hk V hV dg hdg hmk x hx R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_app_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_app k) (V : Tables2)
+theorem pa_app_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_app k) (V : Tables2)
     (hV : TablesKeep2 V) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app")) :
     (paAppCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_app") :=
@@ -402,7 +404,7 @@ theorem paLIMax_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg :
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_limax_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_limax k) (V : Tables2)
+theorem pa_limax_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_limax k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkLIMaxVC V).Meets dg (Kraken.Labels.label! "st_mk_limax")) :
     (paLIMaxCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_limax") :=
   paLIMax_meets_codeT (code_eq_text ▸ hk) V hdg hmk
@@ -807,7 +809,7 @@ theorem paConst_meets_codeT {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F1.PaCons
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc', hstk⟩ hmem
 
-theorem pa_const_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_const k) (V : Tables2)
+theorem pa_const_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_const k) (V : Tables2)
     (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us) {dg : Nat} (hdg : dg + 32 < 2 ^ 64)
     (hll : ∀ hs, (ConLecheX86.F2.Prove.Store.mkLListVC V hs).Meets dg (Kraken.Labels.label! "st_mk_llist"))
     (hmc : (ConLecheX86.F2.Prove.Store.mkConstVC V).Meets dg (Kraken.Labels.label! "st_mk_const")) :

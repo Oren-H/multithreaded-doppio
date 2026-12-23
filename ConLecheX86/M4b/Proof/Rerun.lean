@@ -1,4 +1,4 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
 
 public import ConLecheX86.M4b.Install
@@ -397,18 +397,18 @@ theorem withMemo_replay {useMemo : MemoPolicy} {h : Handle} {c : Nat} {s s' : WS
 /-- The replay of `instListGo` at the prefix `k` and the handle `h`. -/
 def LGoReplayAt (useMemo : MemoPolicy) (As : Array Expr) (args : Array Handle) (k : Nat)
     (h : Handle) : Prop :=
-  ∀ (d : Nat) (s : WS) (E : Expr) (r : Handle) (s' : WS) (T : Store), d < satLbr →
-    lbrCut s.st h d = false → RevInv As args (As.toList.take k) s → s.st.decodeE h = some E →
+  ∀ (d : Nat) (s : WS) (E : Expr) (r : Handle) (s' : WS) (T : Store),
+    RevInv As args (As.toList.take k) s → s.st.decodeE h = some E →
     instListGo useMemo args k h d s = some (r, s') → Ext s'.st T → T.WF →
     instListGo useMemo args k h d ⟨T, s.memo⟩ = some (r, ⟨T, s'.memo⟩)
 
 theorem lenter_replay {useMemo : MemoPolicy} {As : Array Expr} {args : Array Handle} {k : Nat}
     (hka : k ≤ args.size) {c : Handle} (hgo : LGoReplayAt useMemo As args k c) {d : Nat} {s : WS}
-    {C : Expr} {r : Handle} {s' : WS} {T : Store} (hdl : d < satLbr)
+    {C : Expr} {r : Handle} {s' : WS} {T : Store}
     (hi : RevInv As args (As.toList.take k) s) (hc : s.st.decodeE c = some C)
     (hrun : instListEnter useMemo args k c d s = some (r, s')) (hx : Ext s'.st T) (hT : T.WF) :
     instListEnter useMemo args k c d ⟨T, s.memo⟩ = some (r, ⟨T, s'.memo⟩) := by
-  have hpost := lenter_spec (instListGo_spec k hka c) hdl hi hc hrun
+  have hpost := lenter_spec (instListGo_spec k hka c) hi hc hrun
   have hxs : Ext s.st T := hpost.2.1.ext.trans hx
   rw [instListEnter] at hrun ⊢
   simp only []
@@ -419,7 +419,24 @@ theorem lenter_replay {useMemo : MemoPolicy} {As : Array Expr} {args : Array Han
     cases hrun; rfl
   · rename_i hcut
     rw [if_neg hcut]
-    exact hgo d s C r s' T hdl (by simpa using hcut) hi hc hrun hx hT
+    exact hgo d s C r s' T hi hc hrun hx hT
+
+/-- The replay of a binder's body: through `enter` below the saturation, as it is from there on. -/
+theorem lbody_replay {useMemo : MemoPolicy} {As : Array Expr} {args : Array Handle} {k : Nat}
+    (hka : k ≤ args.size) {c : Handle} (hgo : LGoReplayAt useMemo As args k c) {d : Nat} {s : WS}
+    {C : Expr} {r : Handle} {s' : WS} {T : Store}
+    (hi : RevInv As args (As.toList.take k) s) (hc : s.st.decodeE c = some C)
+    (hrun : (if d < satLbr then instListEnter useMemo args k c (d + 1) s else some (c, s)) = some (r, s'))
+    (hx : Ext s'.st T) (hT : T.WF) :
+    (if d < satLbr then instListEnter useMemo args k c (d + 1) ⟨T, s.memo⟩ else some (c, ⟨T, s.memo⟩)) =
+      some (r, ⟨T, s'.memo⟩) := by
+  split at hrun
+  · rename_i hdl
+    rw [if_pos hdl]
+    exact lenter_replay hka hgo hi hc hrun hx hT
+  · rename_i hdl
+    rw [if_neg hdl]
+    cases hrun; rfl
 
 /-- **`instListGo` replays**: from a well-formed extension of its final store, with the same memo at
 the start, the walk answers the same; the store is left as it was and the memo ends as the first
@@ -433,8 +450,8 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
   intro hka h
   induction h using Nat.strongRecOn with
   | _ h ihh =>
-  intro d s E r s' T hdl hcut hi hd hrun hxT hT
-  have hspec := instListGo_spec k hka h d s E r s' hdl hcut hi hd hrun
+  intro d s E r s' T hi hd hrun hxT hT
+  have hspec := instListGo_spec k hka h d s E r s' hi hd hrun
   have hxs : Ext s.st T := hspec.2.1.ext.trans hxT
   have hpres : (s.st.nodes[h]?).isSome = true := isSome_nodes_of_decodeE (by rw [hd]; rfl)
   have hUT : useMemo T h = useMemo s.st h := hU _ _ h hxs hpres
@@ -444,6 +461,10 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
     have hv := decodeE_bvar_inv hd
     rw [hxs.viewE? hv]
     simp only [hv] at hrun ⊢
+    by_cases hb : i < d
+    · rw [if_pos hb] at hrun ⊢
+      cases hrun; rfl
+    rw [if_neg hb] at hrun ⊢
     by_cases hj : i - d < k
     · have hlt : i - d < args.size := by omega
       rw [dif_pos hj, dif_pos hlt] at hrun ⊢
@@ -455,13 +476,12 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
         cases hrun; rfl
       · rename_i hc
         rw [if_neg hc]
-        simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, Bool.not_eq_true] at hc
         split at hrun
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          have hrep := ihk (i - d) hj (by omega) args[i - d] d { s with memo := {} } _ _ _ T hdl
-            hc.2 ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁ hxT hT
+          have hrep := ihk (i - d) hj (by omega) args[i - d] d { s with memo := {} } _ _ _ T
+            ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁ hxT hT
           simp only [] at hrep ⊢
           rw [hrep]
     · rw [dif_neg hj] at hrun ⊢
@@ -508,17 +528,17 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
     split at hdesc
     · cases hdesc
     rename_i f' s₁ hr₁
-    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka f) hdl hi hf hr₁
+    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka f) hi hf hr₁
     split at hdesc
     · cases hdesc
     rename_i a' s₂ hr₂
-    obtain ⟨hi₂, hx₂, -⟩ := lenter_spec (instListGo_spec k hka a) hdl hi₁ (decodeE_ext hx₁.ext ha) hr₂
+    obtain ⟨hi₂, hx₂, -⟩ := lenter_spec (instListGo_spec k hka a) hi₁ (decodeE_ext hx₁.ext ha) hr₂
     have hx₂T : Ext s₂.st T := (WS.intern_ext' hi₂.wf hdesc).trans hx₀T
     have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
     try simp only []
-    rw [lenter_replay hka (ihh f hfl) hdl hi hf hr₁ hx₁T hT]
+    rw [lenter_replay hka (ihh f hfl) hi hf hr₁ hx₁T hT]
     try simp only []
-    rw [lenter_replay hka (ihh a hal) hdl hi₁ (decodeE_ext hx₁.ext ha) hr₂ hx₂T hT]
+    rw [lenter_replay hka (ihh a hal) hi₁ (decodeE_ext hx₁.ext ha) hr₂ hx₂T hT]
     try simp only []
     rw [WS.intern_memo hdesc]
     exact WS.intern_replay s₂.memo hi₂.wf hdesc hx₀T hT
@@ -526,95 +546,83 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_lam_inv hd
     rw [hxs.viewE? hv]
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun ⊢
-    split at hrun
-    · rename_i hdl'
-      rw [if_pos hdl']
-      refine withMemo_replay hUT ?_ hrun hxT
-      intro r₀ s₀ hdesc hx₀T
-      split at hdesc
-      · cases hdesc
-      rename_i ty' s₁ hr₁
-      obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka ty) hdl hi ht hr₁
-      split at hdesc
-      · cases hdesc
-      rename_i b' s₂ hr₂
-      obtain ⟨hi₂, hx₂, -⟩ := lenter_spec (instListGo_spec k hka b) hdl' hi₁
-        (decodeE_ext hx₁.ext hb) hr₂
-      have hx₂T : Ext s₂.st T := (WS.intern_ext' hi₂.wf hdesc).trans hx₀T
-      have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
-      try simp only []
-      rw [lenter_replay hka (ihh ty htl) hdl hi ht hr₁ hx₁T hT]
-      try simp only []
-      rw [lenter_replay hka (ihh b hbl) hdl' hi₁ (decodeE_ext hx₁.ext hb) hr₂ hx₂T hT]
-      try simp only []
-      rw [WS.intern_memo hdesc]
-      exact WS.intern_replay s₂.memo hi₂.wf hdesc hx₀T hT
-    · cases hrun
+    refine withMemo_replay hUT ?_ hrun hxT
+    intro r₀ s₀ hdesc hx₀T
+    split at hdesc
+    · cases hdesc
+    rename_i ty' s₁ hr₁
+    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka ty) hi ht hr₁
+    split at hdesc
+    · cases hdesc
+    rename_i b' s₂ hr₂
+    obtain ⟨hi₂, hx₂, -⟩ := lbody_spec (instListGo_spec k hka b) hi₁
+      (decodeE_ext hx₁.ext hb) hr₂
+    have hx₂T : Ext s₂.st T := (WS.intern_ext' hi₂.wf hdesc).trans hx₀T
+    have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
+    try simp only []
+    rw [lenter_replay hka (ihh ty htl) hi ht hr₁ hx₁T hT]
+    try simp only []
+    rw [lbody_replay hka (ihh b hbl) hi₁ (decodeE_ext hx₁.ext hb) hr₂ hx₂T hT]
+    try simp only []
+    rw [WS.intern_memo hdesc]
+    exact WS.intern_replay s₂.memo hi₂.wf hdesc hx₀T hT
   | forallE TY B =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_forallE_inv hd
     rw [hxs.viewE? hv]
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun ⊢
-    split at hrun
-    · rename_i hdl'
-      rw [if_pos hdl']
-      refine withMemo_replay hUT ?_ hrun hxT
-      intro r₀ s₀ hdesc hx₀T
-      split at hdesc
-      · cases hdesc
-      rename_i ty' s₁ hr₁
-      obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka ty) hdl hi ht hr₁
-      split at hdesc
-      · cases hdesc
-      rename_i b' s₂ hr₂
-      obtain ⟨hi₂, hx₂, -⟩ := lenter_spec (instListGo_spec k hka b) hdl' hi₁
-        (decodeE_ext hx₁.ext hb) hr₂
-      have hx₂T : Ext s₂.st T := (WS.intern_ext' hi₂.wf hdesc).trans hx₀T
-      have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
-      try simp only []
-      rw [lenter_replay hka (ihh ty htl) hdl hi ht hr₁ hx₁T hT]
-      try simp only []
-      rw [lenter_replay hka (ihh b hbl) hdl' hi₁ (decodeE_ext hx₁.ext hb) hr₂ hx₂T hT]
-      try simp only []
-      rw [WS.intern_memo hdesc]
-      exact WS.intern_replay s₂.memo hi₂.wf hdesc hx₀T hT
-    · cases hrun
+    refine withMemo_replay hUT ?_ hrun hxT
+    intro r₀ s₀ hdesc hx₀T
+    split at hdesc
+    · cases hdesc
+    rename_i ty' s₁ hr₁
+    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka ty) hi ht hr₁
+    split at hdesc
+    · cases hdesc
+    rename_i b' s₂ hr₂
+    obtain ⟨hi₂, hx₂, -⟩ := lbody_spec (instListGo_spec k hka b) hi₁
+      (decodeE_ext hx₁.ext hb) hr₂
+    have hx₂T : Ext s₂.st T := (WS.intern_ext' hi₂.wf hdesc).trans hx₀T
+    have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
+    try simp only []
+    rw [lenter_replay hka (ihh ty htl) hi ht hr₁ hx₁T hT]
+    try simp only []
+    rw [lbody_replay hka (ihh b hbl) hi₁ (decodeE_ext hx₁.ext hb) hr₂ hx₂T hT]
+    try simp only []
+    rw [WS.intern_memo hdesc]
+    exact WS.intern_replay s₂.memo hi₂.wf hdesc hx₀T hT
   | letE TY X B =>
     obtain ⟨ty, x, b, hv, htl, hxl, hbl, ht, hxd, hb⟩ := decodeE_letE_inv hd
     rw [hxs.viewE? hv]
     simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl] at hrun ⊢
-    split at hrun
-    · rename_i hdl'
-      rw [if_pos hdl']
-      refine withMemo_replay hUT ?_ hrun hxT
-      intro r₀ s₀ hdesc hx₀T
-      split at hdesc
-      · cases hdesc
-      rename_i ty' s₁ hr₁
-      obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka ty) hdl hi ht hr₁
-      split at hdesc
-      · cases hdesc
-      rename_i x' s₂ hr₂
-      obtain ⟨hi₂, hx₂, -⟩ := lenter_spec (instListGo_spec k hka x) hdl hi₁
-        (decodeE_ext hx₁.ext hxd) hr₂
-      split at hdesc
-      · cases hdesc
-      rename_i b' s₃ hr₃
-      have hx₁₂ := Kept.Grows.trans hx₁ hx₂
-      obtain ⟨hi₃, hx₃, -⟩ := lenter_spec (instListGo_spec k hka b) hdl' hi₂
-        (decodeE_ext hx₁₂.ext hb) hr₃
-      have hx₃T : Ext s₃.st T := (WS.intern_ext' hi₃.wf hdesc).trans hx₀T
-      have hx₂T : Ext s₂.st T := hx₃.ext.trans hx₃T
-      have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
-      try simp only []
-      rw [lenter_replay hka (ihh ty htl) hdl hi ht hr₁ hx₁T hT]
-      try simp only []
-      rw [lenter_replay hka (ihh x hxl) hdl hi₁ (decodeE_ext hx₁.ext hxd) hr₂ hx₂T hT]
-      try simp only []
-      rw [lenter_replay hka (ihh b hbl) hdl' hi₂ (decodeE_ext hx₁₂.ext hb) hr₃ hx₃T hT]
-      try simp only []
-      rw [WS.intern_memo hdesc]
-      exact WS.intern_replay s₃.memo hi₃.wf hdesc hx₀T hT
-    · cases hrun
+    refine withMemo_replay hUT ?_ hrun hxT
+    intro r₀ s₀ hdesc hx₀T
+    split at hdesc
+    · cases hdesc
+    rename_i ty' s₁ hr₁
+    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka ty) hi ht hr₁
+    split at hdesc
+    · cases hdesc
+    rename_i x' s₂ hr₂
+    obtain ⟨hi₂, hx₂, -⟩ := lenter_spec (instListGo_spec k hka x) hi₁
+      (decodeE_ext hx₁.ext hxd) hr₂
+    split at hdesc
+    · cases hdesc
+    rename_i b' s₃ hr₃
+    have hx₁₂ := Kept.Grows.trans hx₁ hx₂
+    obtain ⟨hi₃, hx₃, -⟩ := lbody_spec (instListGo_spec k hka b) hi₂
+      (decodeE_ext hx₁₂.ext hb) hr₃
+    have hx₃T : Ext s₃.st T := (WS.intern_ext' hi₃.wf hdesc).trans hx₀T
+    have hx₂T : Ext s₂.st T := hx₃.ext.trans hx₃T
+    have hx₁T : Ext s₁.st T := hx₂.ext.trans hx₂T
+    try simp only []
+    rw [lenter_replay hka (ihh ty htl) hi ht hr₁ hx₁T hT]
+    try simp only []
+    rw [lenter_replay hka (ihh x hxl) hi₁ (decodeE_ext hx₁.ext hxd) hr₂ hx₂T hT]
+    try simp only []
+    rw [lbody_replay hka (ihh b hbl) hi₂ (decodeE_ext hx₁₂.ext hb) hr₃ hx₃T hT]
+    try simp only []
+    rw [WS.intern_memo hdesc]
+    exact WS.intern_replay s₃.memo hi₃.wf hdesc hx₀T hT
   | proj N i X =>
     obtain ⟨nh, eh, hv, -, hel, hn', he⟩ := decodeE_proj_inv hd
     rw [hxs.viewE? hv]
@@ -624,10 +632,10 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
     split at hdesc
     · cases hdesc
     rename_i e' s₁ hr₁
-    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka eh) hdl hi he hr₁
+    obtain ⟨hi₁, hx₁, -⟩ := lenter_spec (instListGo_spec k hka eh) hi he hr₁
     have hx₁T : Ext s₁.st T := (WS.intern_ext' hi₁.wf hdesc).trans hx₀T
     try simp only []
-    rw [lenter_replay hka (ihh eh hel) hdl hi he hr₁ hx₁T hT]
+    rw [lenter_replay hka (ihh eh hel) hi he hr₁ hx₁T hT]
     try simp only []
     rw [WS.intern_memo hdesc]
     exact WS.intern_replay s₁.memo hi₁.wf hdesc hx₀T hT
@@ -659,11 +667,11 @@ theorem instListW_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {st st
         · rename_i r₀ w hq
           cases hrun
           have hxs : Ext st T :=
-            (instListGo_spec args.size (Nat.le_refl _) e d { st := st } E _ _ hdl (by simpa using hcut)
+            (instListGo_spec args.size (Nat.le_refl _) e d { st := st } E _ _
               ⟨hwf, ha, MemoOK.empty _ _⟩ hE hq).2.1.ext.trans hx
           rw [lbrCut_ext hxs hE d, if_neg hcut, if_pos hdl]
-          have := instListGo_replay hU args.size (Nat.le_refl _) e d { st := st } E _ _ T hdl
-            (by simpa using hcut) ⟨hwf, ha, MemoOK.empty _ _⟩ hE hq hx hT
+          have := instListGo_replay hU args.size (Nat.le_refl _) e d { st := st } E _ _ T
+            ⟨hwf, ha, MemoOK.empty _ _⟩ hE hq hx hT
           simp only [] at this
           rw [this]
         · cases hrun

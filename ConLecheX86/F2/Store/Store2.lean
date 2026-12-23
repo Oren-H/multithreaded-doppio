@@ -32,11 +32,18 @@ theorem Node.words_le_units (v : Node) : v.words ≤ v.units := by
     | _ => simp_all [Node.small]
   · omega
 
+/-- A node that is not 12 bytes takes an even number of units. -/
+theorem Node.units_even {v : Node} (h : v.small = false) : v.units % 2 = 0 := by
+  unfold Node.units; rw [h]; simp
+
 /-- Where the text places a new node at arena top `top`: a 12-byte node at `top`, any other at the first even unit
 at or above `top` (`(top + 1) & -2`). -/
 def placeU (top : Nat) (v : Node) : Nat := if v.small then top else top + top % 2
 
 theorem top_le_place (top : Nat) (v : Node) : top ≤ placeU top v := by
+  unfold placeU; split <;> omega
+
+theorem place_le_succ (top : Nat) (v : Node) : placeU top v ≤ top + 1 := by
   unfold placeU; split <;> omega
 
 theorem place_even {top : Nat} {v : Node} (h : v.small = false) : placeU top v % 2 = 0 := by

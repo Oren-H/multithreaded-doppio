@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.FlushCone.Cap16.PromoteTopEntry
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

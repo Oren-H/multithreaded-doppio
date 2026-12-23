@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.DK
 import ConLecheX86.F2.Flush.Below.IndRouteMk
 import ConLecheX86.F2.Models.AliasRec
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

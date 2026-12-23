@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Store.BvarView
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.Prove.F11.ExtKeep.Base
 
+open Kraken.X64
+
 section census_hand_0
 
 set_option autoImplicit false
@@ -19,12 +21,12 @@ namespace ConLecheX86.F2Hand
 local macro "hom" : tactic => `(tactic| ((try simp only [Handle] at *); omega))
 
 /-- Image of `BelowKeep.addNode_extTop`: the node is placed at `placeU st.top v ≥ st.top`, the new top is
-`placeU st.top v + v.units` with `units > 0`. -/
-theorem addNode_extTop2 (st : Store) (v : Node) : ExtTop st (ConLecheX86.Link.addNode2 st v) := by
+`placeU st.top v + v.units` with `units > 0`. `hv`: the index does not have it. -/
+theorem addNode_extTop2 (st : Store) (v : Node) (hv : st.index[v]? = none) : ExtTop st (ConLecheX86.Link.addNode2 st v) := by
   intro ht
   have hup := Node.units_pos v
   have hpl := top_le_place st.top v
-  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_⟩, ⟨fun g ent he => ?_, ?_, rfl⟩, fun g hg => ?_⟩
+  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨fun g ent he => ?_, ?_, rfl⟩, fun g hg => ?_⟩
   · rw [ConLecheX86.Link.addNode2_nodes] at he
     show g < placeU st.top v + v.units
     split at he
@@ -37,7 +39,7 @@ theorem addNode_extTop2 (st : Store) (v : Node) : ExtTop st (ConLecheX86.Link.ad
       obtain rfl := Option.some.inj hg
       subst hvw
       simp
-    · have hn := ht.2 w g hg
+    · have hn := ht.2.1 w g hg
       have hlt : g < st.top := by
         unfold Store.node? at hn
         cases he : st.nodes[g]? with
@@ -45,6 +47,19 @@ theorem addNode_extTop2 (st : Store) (v : Node) : ExtTop st (ConLecheX86.Link.ad
         | some ent => exact ht.1 g ent he
       have hne : placeU st.top v ≠ g := by hom
       rw [ite_eq_right hne]; exact hn
+  · rw [ConLecheX86.Link.addNode2_node?] at hg
+    rw [ConLecheX86.Link.addNode2_index]
+    split at hg
+    · rename_i hg'
+      rw [ite_eq_left (Option.some.inj hg), hg']
+    · have hi := ht.2.2.index w g hg
+      have hne : v ≠ w := by rintro rfl; rw [hv] at hi; cases hi
+      rw [ite_eq_right hne]; exact hi
+  · rw [ConLecheX86.Link.addNode2_nodes] at he
+    show g + ent.node.words ≤ placeU st.top v + v.units
+    split at he
+    · rename_i hg; cases he; rw [← hg]; exact Nat.add_le_add_left (Node.words_le_units v) _
+    · exact Nat.le_trans (ht.2.2.span g ent he) (Nat.le_trans hpl (Nat.le_add_right _ _))
   · have hne : placeU st.top v ≠ g := by have := ht.1 g ent he; hom
     rw [ConLecheX86.Link.addNode2_nodes, ite_eq_right hne, he]
   · show st.top ≤ placeU st.top v + v.units
@@ -214,13 +229,14 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 
 local macro "homEK" : tactic => `(tactic| ((try simp only [Handle] at *); omega))
 
-/-- Image of `ExtKeep.addNode_extTop`: the proof of `addNode_extTop2` (BelowKeep) without its `KeepBelow` part. -/
-theorem addNode_extTopEK2 : ∀ (st : ConLecheX86.Model.Store) (v : ConLecheX86.Model.Node),
+/-- Image of `ExtKeep.addNode_extTop`: `addNode_extTop2` (BelowKeep) with the index's other half and the nodes' ends. -/
+theorem addNode_extTopEK2 : ∀ (st : ConLecheX86.Model.Store) (v : ConLecheX86.Model.Node), st.index[v]? = none →
     ConLecheX86.Prove.F11.ExtKeep.ExtTop st (ConLecheX86.Link.addNode2 st v) := by
-  intro st v ht
+  intro st v hv ht
   have hup := Node.units_pos v
+  have hwu := Node.words_le_units v
   have hpl := top_le_place st.top v
-  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_⟩, ⟨fun g ent he => ?_, ?_, rfl⟩⟩
+  refine ⟨⟨fun g ent he => ?_, fun w g hg => ?_, ⟨fun w g hg => ?_, fun g ent he => ?_⟩⟩, ⟨⟨fun g ent he => ?_, ?_, rfl⟩, fun g hg => ?_⟩⟩
   · rw [ConLecheX86.Link.addNode2_nodes] at he
     show g < placeU st.top v + v.units
     split at he
@@ -233,7 +249,7 @@ theorem addNode_extTopEK2 : ∀ (st : ConLecheX86.Model.Store) (v : ConLecheX86.
       obtain rfl := Option.some.inj hg
       subst hvw
       simp
-    · have hn := ht.2 w g hg
+    · have hn := ht.2.1 w g hg
       have hlt : g < st.top := by
         unfold Store.node? at hn
         cases he : st.nodes[g]? with
@@ -241,10 +257,25 @@ theorem addNode_extTopEK2 : ∀ (st : ConLecheX86.Model.Store) (v : ConLecheX86.
         | some ent => exact ht.1 g ent he
       have hne : placeU st.top v ≠ g := by homEK
       rw [ite_eq_right hne]; exact hn
+  · rw [ConLecheX86.Link.addNode2_node?] at hg
+    rw [ConLecheX86.Link.addNode2_index]
+    split at hg
+    · rename_i hg'
+      rw [ite_eq_left (Option.some.inj hg), hg']
+    · have hi := ht.2.2.index w g hg
+      have hne : v ≠ w := by rintro rfl; rw [hv] at hi; cases hi
+      rw [ite_eq_right hne]; exact hi
+  · rw [ConLecheX86.Link.addNode2_nodes] at he
+    show g + ent.node.words ≤ placeU st.top v + v.units
+    split at he
+    · rename_i hg; cases he; rw [← hg]; homEK
+    · have := ht.2.2.span g ent he; homEK
   · have hne : placeU st.top v ≠ g := by have := ht.1 g ent he; homEK
     rw [ConLecheX86.Link.addNode2_nodes, ite_eq_right hne, he]
   · show st.top ≤ placeU st.top v + v.units
     homEK
+  · have hne : placeU st.top v ≠ g := by homEK
+    rw [ConLecheX86.Link.addNode2_nodes, ite_eq_right hne]
 
 end ExtKeepHand
 

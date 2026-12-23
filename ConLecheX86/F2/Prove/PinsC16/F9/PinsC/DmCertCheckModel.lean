@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.F9.PinsC.ReducePinModel
 import ConLecheX86.F2.Prove.F9.PinsC.DmGuardsIface
 import ConLecheX86.F2.Prove.F9.PinsC.Bridge
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env
@@ -32,10 +34,10 @@ def MkQ (T : Tables2) : Prop :=
 rest, stands for the new state; the change is a store step. -/
 def MkFQ [XHost] (T : Tables2) : Prop :=
   ∀ x : QX T, QRep x → ∃ (g : GenImg) (Rt : SepProp),
-    T.cells x.S x.tv = (GenCells x.S g ∗ Rt) ∧ GenOK x.st g ∧ PayloadOK2 x.st x.img.us ∧
+    T.cells x.S x.tv = (GenCells x.S g ∗ Rt) ∧ GenOKx x.st g ∧ PayloadOK2 x.st x.img.us ∧
     (T.acc x.S x.tv → GenAcc g) ∧
     ∀ (i ty h : Nat) (st' : Store) (img' : StoreImg2) (g' : GenImg),
-      x.st.mkFVar2 i ty = some (h, st') → StoreImgOK2 st' img' → GenOK st' g' → PayloadOK2 st' img'.us →
+      x.st.mkFVar2 i ty = some (h, st') → StoreImgOK2 st' img' → GenOKx st' g' → PayloadOK2 st' img'.us →
       Grow2 x.img img' → g'.base = g.base → g'.lg = g.lg → Fresh02 x.img img' h 2 →
       Pad02 x.img img' h →
       ∃ tv' : T.Img, T.cells x.S tv' = (GenCells x.S g' ∗ Rt) ∧

@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.F11.G4T.FSpec
 import ConLecheX86.F2.Prove.F11.DgenMajors
 import ConLecheX86.Prove.F11.Drv.ClassReadRoom
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind

@@ -5,6 +5,8 @@ public import Leap.Statement.Call
 public import Leap.Bytes.Section
 public import Leap.Bytes.Decode
 
+open Kraken.X64
+
 /-!
 # A program laid out over the bytes of a section
 
@@ -62,6 +64,7 @@ other, and for a jump or call that is not to a relative target. -/
 def numOperation {w : Width} : Operation w → Option (Operation w)
   | .mov d s => some (.mov (numRM p d) (numOperand p s))
   | .movzx d s => some (.movzx (numRM p d) (numRM p s))
+  | .movsx d s => some (.movsx (numRM p d) (numRM p s))
   | .push s => some (.push (numOperand p s))
   | .pop d => some (.pop (numRM p d))
   | .setcc cc d => some (.setcc cc (numRM p d))
@@ -85,6 +88,7 @@ def numOperation {w : Width} : Operation w → Option (Operation w)
   | .imul d s t => some (.imul (d.map (numRM p)) (numRM p s) (numOperand p t))
   | .shl d c => some (.shl (numRM p d) (numCount p c))
   | .shr d c => some (.shr (numRM p d) (numCount p c))
+  | .sar d c => some (.sar (numRM p d) (numCount p c))
   | .bswap r => some (.bswap r)
   | .bsr d s => some (.bsr d (numRM p s))
   | .xchg d s => some (.xchg (numRM p d) s)
@@ -113,6 +117,7 @@ end Resolve
 * A label: the label's address is the address of `o`; it takes no byte.
 * An instruction: `decode` reads an instruction of `n` bytes at `o` (from the 15 bytes there: no instruction is
   longer), and it is `resolve` of the instruction at the addresses of `o` and `o + n`; it takes `n` bytes.
+* A filling directive (`isFill`): never.
 * A data directive: the section holds at `o` the bytes that `dirImage` gives the directive there; it takes them. -/
 def step [Labels] (s : Section) (o : Nat) : Directive → Option Nat
   | .label l => if label? l = some (s.at o) then some o else none
@@ -120,6 +125,9 @@ def step [Labels] (s : Section) (o : Nat) : Directive → Option Nat
     match decode (s.bytes o 15) with
     | some (d, n) => if resolve ⟨s.at o, s.at (o + n)⟩ i = some d then some (o + n) else none
     | none => none
+  | .align _ _ => none
+  | .nop _ => none
+  | .nops _ => none
   | d =>
     let image := dirImage d (s.at o)
     if (s.bytes o image.length).map (BitVec.ofNat 8) = image then some (o + image.length) else none
@@ -156,6 +164,23 @@ theorem Holds.append {L : Labels} {s : Section} {o o' o'' : Nat} {ds es : Progra
   unfold Holds at *
   rw [walk_append, h₁]
   exact h₂
+
+/-- A filling directive of Kraken's: `.align`, `.nop`, `.nops`. How many bytes the first two take is the layout's choice
+and the bytes are no part of the directive, so `step` takes none of them. -/
+def isFill : Directive → Bool
+  | .align _ _ => true
+  | .nop _ => true
+  | .nops _ => true
+  | _ => false
+
+/-- A directive that the section holds is no filling directive. -/
+theorem step_isFill [Labels] {s : Section} {o o' : Nat} {d : Directive} (h : step s o d = some o') :
+    isFill d = false := by
+  cases d with
+  | align _ _ => exact nomatch h
+  | nop _ => exact nomatch h
+  | nops _ => exact nomatch h
+  | _ => rfl
 
 /-! ## The two kinds of parts -/
 

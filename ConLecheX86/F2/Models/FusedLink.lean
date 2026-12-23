@@ -43,19 +43,19 @@ theorem fused_betaPeelW_cont {d : Nat} :
       cases h
       exact ⟨_, rfl⟩
 
-/-- **The beta step on `v a1 .. ak`, v a λ**: the cheap `whnfCore` of the unfolded application answers
+/-- **The beta step on `v a1 .. ak`, v a λ**: `whnfCore` of the unfolded application, cheap or not, answers
 what it answers on the peel's continuation (con-leche `whnfCore_of_stepW_cont`). -/
-theorem fused_whnfCore_lam {d : Nat} {T B A0 E' W : Expr} {RS : List Expr}
+theorem fused_whnfCore_lam {c : Bool} {d : Nat} {T B A0 E' W : Expr} {RS : List Expr}
     (hp : betaPeelW .verified (pureFns .verified eager env) env d B [A0] RS = .ok (.cont E'))
-    (hW : whnfCore .verified eager env d E' true = .ok W) :
-    whnfCore .verified eager env d (Expr.mkAppN (.lam T B) (A0 :: RS)) true = .ok W := by
+    (hW : whnfCore .verified eager env d E' c = .ok W) :
+    whnfCore .verified eager env d (Expr.mkAppN (.lam T B) (A0 :: RS)) c = .ok W := by
   obtain ⟨F, A, hFA⟩ := fused_mkAppN_cons (.lam T B) A0 RS
   refine whnfCore_of_stepW_cont ?_ hW
   have hfn : (Expr.app F A).getAppFn = .lam T B := by
     rw [← hFA, Expr.getAppFn_mkAppN]; rfl
   have hargs : (Expr.app F A).getAppArgs = A0 :: RS := by
     rw [← hFA, Expr.getAppArgs_mkAppN]; rfl
-  have hv : whnfCore .verified eager env d (Expr.app F A).getAppFn true = .ok (.lam T B) := by
+  have hv : whnfCore .verified eager env d (Expr.app F A).getAppFn c = .ok (.lam T B) := by
     rw [hfn]; exact whnfCore_lam d T B
   rw [hFA, stepW_app hv, hargs, whnfAppW_lam]
   exact hp
@@ -63,25 +63,25 @@ theorem fused_whnfCore_lam {d : Nat} {T B A0 E' W : Expr} {RS : List Expr}
 /-! ## The handle side -/
 
 /-- **The term the fused unfold reduces** (`fusedTermH`): it decodes to a term `E'`, well scoped, whose
-cheap `whnfCore` answer is that of the unfolded application `mkAppN V As`. -/
+`whnfCore` answer, cheap or not, is that of the unfolded application `mkAppN V As`. -/
 theorem fusedTermH_runs {d : Nat} {s₀ : RState} {v : H} {V : Expr} {args : List H} {As : List Expr}
     (hs : KOKL P env fe s₀) (hv : s₀.store.decodeE v = some V)
     (ha : s₀.store.decodeList args = some As) (hw : Expr.WScoped d (Expr.mkAppN V As)) :
     Runs P env fe s₀ (fusedTermH v args) (fun st r => ∃ E', st.decodeE r = some E' ∧
-      Expr.WScoped d E' ∧ ∀ W, (R eager env).whnfCore true d E' = .ok W →
-        (R eager env).whnfCore true d (Expr.mkAppN V As) = .ok W) := by
+      Expr.WScoped d E' ∧ ∀ c W, (R eager env).whnfCore c d E' = .ok W →
+        (R eager env).whnfCore c d (Expr.mkAppN V As) = .ok W) := by
   unfold fusedTermH
   cases args with
   | nil =>
     simp only [Store.decodeList, List.mapM_nil, pure, Option.some.injEq] at ha; subst ha
-    exact Runs.pure' hs ⟨V, hv, hw, fun W h => h⟩
+    exact Runs.pure' hs ⟨V, hv, hw, fun _ W h => h⟩
   | cons a0 rest =>
     obtain ⟨X, hX⟩ := rd_view_some hv
     refine rd_bind_view hX ?_
     have hnl : Runs P env fe s₀ (Red.mkAppN v (a0 :: rest)) (fun st r => ∃ E', st.decodeE r = some E' ∧
-        Expr.WScoped d E' ∧ ∀ W, (R eager env).whnfCore true d E' = .ok W →
-          (R eager env).whnfCore true d (Expr.mkAppN V As) = .ok W) :=
-      (rd_mkAppN _ hs hv ha).mono fun _ _ _ hr => ⟨_, hr, hw, fun _ h => h⟩
+        Expr.WScoped d E' ∧ ∀ c W, (R eager env).whnfCore c d E' = .ok W →
+          (R eager env).whnfCore c d (Expr.mkAppN V As) = .ok W) :=
+      (rd_mkAppN _ hs hv ha).mono fun _ _ _ hr => ⟨_, hr, hw, fun _ _ h => h⟩
     have sX := rd_shape hX hv
     cases X with
     | lam t b =>
@@ -115,7 +115,7 @@ theorem fusedTermH_runs {d : Nat} {s₀ : RState} {v : H} {V : Expr} {args : Lis
       | done h => exact absurd hrel id
       | cont h =>
         obtain ⟨hE', hwE'⟩ := hrel
-        exact Runs.pure' hs₁ ⟨E', hE', hwE', fun W hW => fused_whnfCore_lam hR0 hW⟩
+        exact Runs.pure' hs₁ ⟨E', hE', hwE', fun _ W hW => fused_whnfCore_lam hR0 hW⟩
     | _ => exact hnl
 
 theorem unfoldWhnfCH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {e : H}
@@ -150,7 +150,8 @@ theorem unfoldWhnfCH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d
           have hcvr : Runs P env fe s₀ (constValAtFH fe (constValMissH fe) hd) (fun st r => ∃ cv val hint,
               env.find? N = some (.defnInfo cv val hint) ∧
                 st.decodeE r = some (val.instantiateLevelParams cv.levelParams US)) :=
-            triple_iff_run.mp (constValAtFH_step rd_constValMiss s₀ hd N US hs hhd)
+            triple_iff_run.mp (constValAtFH_step rd_constValMiss s₀ hd N US hs hhd fun _ _ _ hf' => by
+              rw [hfind] at hf'; cases hf'; exact hlen.trans hl.symm)
           refine Runs.bind hcvr fun w s₁ _ hs₁ x₁ hw₁ => ?_
           obtain ⟨cv', val', hint', hf', hw'⟩ := hw₁
           rw [hfind] at hf'; cases hf'
@@ -167,7 +168,7 @@ theorem unfoldWhnfCH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d
           refine Runs.bind (triple_iff_run.mp (hk.whnfCore true s₂ d a E' hs₂ hE' hwE'))
             fun r s₃ _ hs₃ _ hr₃ => ?_
           obtain ⟨W, hW, hwW, hop⟩ := hr₃
-          exact Runs.pure' hs₃ ⟨_, W, hu', himp W hop, hW, hwW⟩
+          exact Runs.pure' hs₃ ⟨_, W, hu', himp true W hop, hW, hwW⟩
         · simp only [hlen, ↓reduceIte]
           exact Runs.pure' hs (by
             simp only [FusedSim]; unfold unfoldDefinition; rw [hGv]; simp [hfind, hl, hlen])
@@ -177,6 +178,146 @@ theorem unfoldWhnfCH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d
   | _ =>
     simp only at sG; rd_dest sG
     exact Runs.pure' hs (by simp only [FusedSim]; unfold unfoldDefinition; rw [hGv])
+
+/-- What the fused unfolding answers: `none` exactly where con-leche's `unfoldDefinition` answers `none`; otherwise a
+handle of a term whose `whnfCore`, cheap or not, is that of the unfolded term. -/
+def FusedTerm (eager : Bool) (env : Env) (d : Nat) (E : Expr) (st : Store) : Option H → Prop
+  | none => unfoldDefinition env E = none
+  | some a => ∃ E₂ E', unfoldDefinition env E = some E₂ ∧ st.decodeE a = some E' ∧ Expr.WScoped d E' ∧
+      ∀ c W, (R eager env).whnfCore c d E' = .ok W → (R eager env).whnfCore c d E₂ = .ok W
+
+/-- **The fused unfolding** (`whnf_core_ua`'s first half): the proof of `unfoldWhnfCH_spec` up to the term. -/
+theorem unfoldFusedH_spec (eager : Bool) (henv : EnvWF env) {d : Nat} {e : H}
+    {E : Expr} (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) (hw : Expr.WScoped d E) :
+    Step P env fe s₀ (unfoldFusedH fe e) (fun o st => FusedTerm eager env d E st o) := by
+  apply step_of_runs; unfold unfoldFusedH
+  refine rd_bind_appFn he fun hd hhd => ?_
+  obtain ⟨X, hX⟩ := rd_view_some hhd
+  refine rd_bind_view hX ?_
+  generalize hGv : E.getAppFn = G at hhd
+  have sG := rd_shape hX hhd
+  cases X with
+  | const n us =>
+    obtain ⟨N, US, hN, hUS, rfl⟩ := sG
+    refine rd_bind_findC hs hN fun o ho => ?_
+    cases o with
+    | none =>
+      simp only at ho
+      exact Runs.pure' hs (by simp only [FusedTerm]; unfold unfoldDefinition; rw [hGv]; simp [ho])
+    | some c =>
+      obtain ⟨ci, hci, hfind⟩ := ho
+      have hdc := rd_decCI hci
+      cases c with
+      | defnInfo v x hint =>
+        obtain ⟨cv, val, hcv, hx, rfl⟩ := hdc
+        refine Runs.bind_read (fun _ _ h => (lsLen_ok.mp h).2) fun m hm => ?_
+        obtain ⟨rfl, -⟩ := rd_lsLen_eq hUS hm
+        have hl := rd_mapM_length (rd_decCV hcv).2.1
+        by_cases hlen : US.length = v.lps.length
+        · simp only [hlen, ↓reduceIte]
+          unfold constValH
+          have hcvr : Runs P env fe s₀ (constValAtFH fe (constValMissH fe) hd) (fun st r => ∃ cv val hint,
+              env.find? N = some (.defnInfo cv val hint) ∧
+                st.decodeE r = some (val.instantiateLevelParams cv.levelParams US)) :=
+            triple_iff_run.mp (constValAtFH_step rd_constValMiss s₀ hd N US hs hhd fun _ _ _ hf' => by
+              rw [hfind] at hf'; cases hf'; exact hlen.trans hl.symm)
+          refine Runs.bind hcvr fun w s₁ _ hs₁ x₁ hw₁ => ?_
+          obtain ⟨cv', val', hint', hf', hw'⟩ := hw₁
+          rw [hfind] at hf'; cases hf'
+          refine Runs.bind_read (fun _ _ h => (rd_readS_ok.mp h).2) fun args hargs => ?_
+          obtain ⟨l, hl', hdl⟩ := rd_appArgsAccS (decodeE_ext x₁ he) (acc := []) (As := []) rfl
+          have := (rd_readS_ok.mp hargs).1; rw [hl'] at this; cases this
+          have hu' : unfoldDefinition env E = some (Expr.mkAppN (val.instantiateLevelParams
+              cv.levelParams US) (E.getAppArgs ++ [])) := by
+            unfold unfoldDefinition; rw [hGv]; simp [hfind, hlen, hl]
+          have hwE₂ := unfoldDefinition_WScoped henv hu' hw
+          refine Runs.bind (fusedTermH_runs (eager := eager) hs₁ hw' hdl hwE₂)
+            fun a s₂ _ hs₂ _ ha₂ => ?_
+          obtain ⟨E', hE', hwE', himp⟩ := ha₂
+          exact Runs.pure' hs₂ ⟨_, E', hu', hE', hwE', himp⟩
+        · simp only [hlen, ↓reduceIte]
+          exact Runs.pure' hs (by
+            simp only [FusedTerm]; unfold unfoldDefinition; rw [hGv]; simp [hfind, hl, hlen])
+      | _ =>
+        simp only at hdc; rd_dest hdc
+        exact Runs.pure' hs (by simp only [FusedTerm]; unfold unfoldDefinition; rw [hGv]; simp [hfind])
+  | _ =>
+    simp only at sG; rd_dest sG
+    exact Runs.pure' hs (by simp only [FusedTerm]; unfold unfoldDefinition; rw [hGv])
+
+/-- con-leche's `whnf` loop answers on `E₂` what it answers on a term with the same full `whnfCore` answers. -/
+theorem whnfLoop_of_core {r : CoreFns} {d n : Nat} {E' E₂ v : Expr}
+    (h : ∀ W, r.whnfCore false d E' = .ok W → r.whnfCore false d E₂ = .ok W)
+    (hl : whnfLoop r env d n E' = .ok v) : whnfLoop r env d n E₂ = .ok v := by
+  cases n with
+  | zero => simp only [whnfLoop] at hl; cases hl
+  | succ n =>
+    cases hc : r.whnfCore false d E' with
+    | error x => simp only [whnfLoop, whnfStep, hc, bind, Except.bind] at hl; cases hl
+    | ok W => rw [WhnfL.wl_step (h W hc)]; rw [WhnfL.wl_step hc] at hl; exact hl
+
+/-- The loop at every fuel, from every state (`whnfLoopH_spec_all`, the unfolding fused). -/
+theorem whnfLoopFH_spec_all (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} (n : Nat) :
+    ∀ {s₀ : RState} {e : H} {E : Expr}, KOKL P env fe s₀ → s₀.store.decodeE e = some E →
+    Expr.WScoped d E →
+    Step P env fe s₀ (whnfLoopFH k fe d n e) (fun r st => SimE (fun d' x => whnfLoop (R eager env) env d' n x) d E st r) := by
+  induction n with
+  | zero =>
+    intro s₀ e E hs he hw
+    exact step_of_runs Runs.throw'
+  | succ n ih =>
+    intro s₀ e E hs he hw
+    apply step_of_runs
+    simp only [whnfLoopFH]
+    refine Runs.bind (triple_iff_run.mp (hk.whnfCore false s₀ d e E hs he hw))
+      fun e₁ s₁ _ hs₁ hx₁ ⟨E₁, hE₁, hwE₁, hwc⟩ => ?_
+    have hwc' : (R eager env).whnfCore false d E = .ok E₁ := hwc
+    refine Runs.bind (runs_of_step (reduceNatH_spec hk hs₁ hE₁ hwE₁))
+      fun o s₂ _ hs₂ hx₂ ⟨o', hrn, hos⟩ => ?_
+    cases o with
+    | some e₂ =>
+      obtain ⟨V₂, hV₂, rfl, hwV₂⟩ := hos
+      refine Runs.bind (runs_of_step (isLitH_spec hs₂ hV₂)) fun b s₃ _ hs₃ hx₃ hb => ?_
+      subst hb
+      cases hl : V₂.isLit with
+      | true =>
+        simp only [ite_true]
+        refine Runs.pure' hs₃ ⟨V₂, decodeE_ext hx₃ hV₂, hwV₂, ?_⟩
+        show whnfLoop (R eager env) env d (n + 1) E = _
+        rw [WhnfL.wl_step hwc', hrn]; simp only [bind, Except.bind, hl, ite_true]; rfl
+      | false =>
+        simp only [Bool.false_eq_true, ite_false]
+        refine (runs_of_step (ih hs₃ (decodeE_ext hx₃ hV₂) hwV₂)).mono
+          fun st r _ ⟨v, hv, hwv, hl2⟩ => ⟨v, hv, hwv, ?_⟩
+        show whnfLoop (R eager env) env d (n + 1) E = _
+        rw [WhnfL.wl_step hwc', hrn]; simp only [bind, Except.bind, hl, Bool.false_eq_true, ite_false]; exact hl2
+    | none =>
+      cases hos
+      refine Runs.bind (runs_of_step (unfoldFusedH_spec eager henv hs₂ (decodeE_ext hx₂ hE₁) hwE₁))
+        fun o₂ s₃ _ hs₃ hx₃ hou => ?_
+      cases o₂ with
+      | some e₂ =>
+        obtain ⟨V₂, E', hu, hE', hwE', himp⟩ := hou
+        refine (runs_of_step (ih hs₃ hE' hwE')).mono
+          fun st r _ ⟨v, hv, hwv, hl2⟩ => ⟨v, hv, hwv, ?_⟩
+        show whnfLoop (R eager env) env d (n + 1) E = _
+        rw [WhnfL.wl_step hwc', hrn]; simp only [bind, Except.bind, hu]
+        exact whnfLoop_of_core (himp false) hl2
+      | none =>
+        refine Runs.pure' hs₃ ⟨E₁, decodeE_ext (hx₂.trans hx₃) hE₁, hwE₁, ?_⟩
+        show whnfLoop (R eager env) env d (n + 1) E = _
+        rw [WhnfL.wl_step hwc', hrn]
+        simp only [bind, Except.bind, show unfoldDefinition env E₁ = none from hou]; rfl
+
+/-- **The body of `whnf` with the fused unfolding meets the body's triple** (`whnfBodyH_spec`'s statement). -/
+theorem whnfBodyFH_spec (henv : EnvWF env) :
+    ∀ eager k, KnotSpec P env fe eager k →
+      BodySpec P env fe (whnfBodyFH fe eager k) (whnf .verified eager env) := by
+  intro eager k hk s₀ d i e hs hd hw
+  have h := whnfLoopFH_spec_all hk henv whnfLoopFuel hs hd hw
+  refine triple_iff_run.mpr fun r s' hr => ?_
+  obtain ⟨h1, h2, v, hv, hwv, hl⟩ := step_iff_run.mp h r s' hr
+  exact ⟨h1, h2, v, hv, hwv, by rw [whnf_unfold]; exact hl⟩
 
 theorem lazyDeltaStepFH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H}
     {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A)

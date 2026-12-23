@@ -3,6 +3,8 @@ import ConLecheX86.M1.LinkHC
 import ConLecheX86.M5.LinkEntries
 import ConLecheX86.M5.PrepLink
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Prep
 open ConLecheX86.Model.Builtin hiding namesH

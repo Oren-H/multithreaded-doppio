@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.TopBHF
 import ConLecheX86.F2.Compose.Supply.AF2Top
 import ConLecheX86.Hand.Own.Top
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Compose (HostOf)
 open ConLecheX86.F2.Compose.ValueM (MapAt)

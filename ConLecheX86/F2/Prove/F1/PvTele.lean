@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store

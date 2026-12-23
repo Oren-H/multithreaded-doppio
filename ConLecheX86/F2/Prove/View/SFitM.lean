@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open X86WP (XHost)
 
 namespace ConLecheX86.F2.Prove.ViewM

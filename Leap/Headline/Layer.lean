@@ -7,6 +7,8 @@ public import Leap.Binary.ProcessRun
 public import Leap.Start.Step
 public import Leap.Start.Text
 
+open Kraken.X64
+
 /-!
 # What the bytes of a program file have to be: the facts that are generated for each binary
 

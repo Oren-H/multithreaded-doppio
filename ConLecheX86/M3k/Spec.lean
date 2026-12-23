@@ -1,7 +1,9 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M3k.Model
+public import ConLecheX86.M4a.HeadEnv
 public import ConLeche.Kernel.TypeChecker
 public import ConLeche.Verify.Shift
 public import Std.WP
@@ -63,7 +65,8 @@ structure KOK (P env : Env) (fe : EnvV) (s : RState) : Prop where
   constVal : ∀ k i, s.constVal.get? k = some i → ∃ n us cv v hint,
     s.store.decodeE k = some (.const n us) ∧ ResT P (.const n us) ∧
     env.find? n = some (.defnInfo cv v hint) ∧
-    s.store.decodeE i = some (v.instantiateLevelParams cv.levelParams us)
+    s.store.decodeE i = some (v.instantiateLevelParams cv.levelParams us) ∧
+    us.length = cv.levelParams.length
   ruleBody : ∀ c j ls i, s.ruleBody.get? (c, j, ls) = some i →
     ∃ nc nj us cv mI rP isK rules rl,
     s.store.decodeN c = some nc ∧ s.store.decodeN j = some nj ∧ s.store.decodeLs ls = some us ∧
@@ -79,6 +82,25 @@ structure KOK (P env : Env) (fe : EnvV) (s : RState) : Prop where
   inst : ∀ k vs d r, s.inst.get? (k, vs, d) = some r → ∃ e es,
     s.store.decodeE k = some e ∧ s.store.decodeList vs = some es ∧
     s.store.decodeE r = some (Expr.instantiateList e es d)
+  /-- what con-leche's own checks say of the prefix's names and projection tables -/
+  tabP : HeadEnv P
+  /-- what is kept of it at the environment the knot computes at -/
+  tabC : ViewEnv P env
+
+/-- **A kept value stands at a constant with its definition's number of levels**: the value is kept only after the
+test of that number. -/
+theorem KOK.constVal_len {P env : Env} {fe : EnvV} {s : RState} (h : KOK P env fe s) {k i : Handle} {n : Name}
+    {us : List Level} {cv : ConstantVal} {v : Expr} {hint : ReducibilityHint} (hk : s.constVal.get? k = some i)
+    (hd : s.store.decodeE k = some (.const n us)) (hf : env.find? n = some (.defnInfo cv v hint)) :
+    us.length = cv.levelParams.length := by
+  obtain ⟨n', us', cv', v', hint', hd', -, hf', -, hl⟩ := h.constVal k i hk
+  rw [hd] at hd'
+  simp only [Option.some.injEq, Expr.const.injEq] at hd'
+  obtain ⟨rfl, rfl⟩ := hd'
+  rw [hf] at hf'
+  simp only [Option.some.injEq, ConstantInfo.defnInfo.injEq] at hf'
+  obtain ⟨rfl, -, -⟩ := hf'
+  exact hl
 
 @[expose] def UEntryOKV (env : Env) (op : Nat → Expr → CheckM Expr) (st : Store)
     (k v : Handle) : Prop :=
@@ -274,6 +296,22 @@ pure entry point answers at `e`. -/
     ⦃fun s => s = s₀⦄ body d i j
     ⦃fun x s' => KOKL P env fe s' ∧ s₀.store.Ext s'.store ∧ SimV op d a b x; ⊤⦄
 
+/-- **The answer of an inference with a wanted type** `p` (decoding to `ep`): the pure type `T` of `e` exists; flag `false`: the
+handle decodes to `T`; flag `true`: the handle is `p`, and `T` is definitionally equal to `ep`. -/
+@[expose] def SimW (opI : Nat → Expr → CheckM Expr) (opV : Nat → Expr → Expr → CheckM Bool) (d : Nat) (e ep : Expr)
+    (p : Handle) (st : Store) (r : Handle × Bool) : Prop :=
+  ∃ T, Expr.WScoped d T ∧ opI d e = .ok T ∧ (r.2 = false → st.decodeE r.1 = some T) ∧
+    (r.2 = true → r.1 = p ∧ opV d T ep = .ok true)
+
+/-- **An inference body with a wanted type refines `opI`**, up to `opV` where the flag is set. -/
+@[expose] def BodySpecW (P env : Env) (fe : EnvV) (body : Nat → Handle → Handle → RM (Handle × Bool))
+    (opI : Nat → Expr → CheckM Expr) (opV : Nat → Expr → Expr → CheckM Bool) : Prop :=
+  ∀ (s₀ : RState) (d : Nat) (i p : Handle) (e ep : Expr),
+    KOKL P env fe s₀ → s₀.store.decodeE i = some e → s₀.store.decodeE p = some ep →
+    Expr.WScoped d e → Expr.WScoped d ep →
+    ⦃fun s => s = s₀⦄ body d i p
+    ⦃fun r s' => KOKL P env fe s' ∧ s₀.store.Ext s'.store ∧ SimW opI opV d e ep p s'.store r; ⊤⦄
+
 structure KnotSpec (P env : Env) (fe : EnvV) (eager : Bool) (k : KnotH) : Prop where
   whnfCore : ∀ c, BodySpec P env fe (k.whnfCore c) (fun d e => whnfCore .verified eager env d e c)
   whnf : BodySpec P env fe k.whnf (whnf .verified eager env)
@@ -294,6 +332,8 @@ structure BodiesOK (P env : Env) (fe : EnvV) (B : Bodies) : Prop where
     BodySpec P env fe (B.inferIO eager k) (inferTypeIO .verified eager env)
   defeq : ∀ eager k, KnotSpec P env fe eager k →
     BodySpecV P env fe (B.defeq eager k) (isDefEqCore .verified eager env)
+  inferW : ∀ eager k, KnotSpec P env fe eager k →
+    BodySpecW P env fe (B.inferW eager k) (inferTypeCore .verified eager env) (isDefEqCore .verified eager env)
 
 /-! ## A triple from a fixed state is a statement about its successful runs -/
 
@@ -313,5 +353,29 @@ theorem triple_iff_run {β : Type} {s₀ : RState} {c : RM β} {Q : β → RStat
     | ok r => obtain ⟨v, s'⟩ := r; exact h v s' hc
     | error e =>
       rw [Lean.Order.pushExcept_error, Lean.Order.top_apply, Lean.Order.top_prop_eq]; trivial
+
+/-- The default of `Bodies.inferW` meets its triple where `infer` does. -/
+theorem BodySpecW.of_infer {P env : Env} {fe : EnvV} {body : Nat → Handle → RM Handle} {opI : Nat → Expr → CheckM Expr}
+    {opV : Nat → Expr → Expr → CheckM Bool} (h : BodySpec P env fe body opI) :
+    BodySpecW P env fe (fun d i _ => do let r ← body d i; pure (r, false)) opI opV := by
+  intro s₀ d i p e ep hs hi _ hw _
+  rw [triple_iff_run]
+  intro v s' hr
+  replace hr : (do let r ← body d i; pure (r, false) : RM (Handle × Bool)) s₀ = .ok (v, s') := hr
+  cases hb : body d i s₀ with
+  | error x =>
+    have : (do let r ← body d i; pure (r, false) : RM (Handle × Bool)) s₀ = .error x := by
+      show (body d i s₀ >>= _) = _
+      rw [hb]; rfl
+    rw [this] at hr; cases hr
+  | ok q =>
+    obtain ⟨r, s1⟩ := q
+    have : (do let r ← body d i; pure (r, false) : RM (Handle × Bool)) s₀ = .ok ((r, false), s1) := by
+      show (body d i s₀ >>= _) = _
+      rw [hb]; rfl
+    rw [this] at hr
+    cases hr
+    obtain ⟨hk, hx, T, hT, hwT, hop⟩ := triple_iff_run.mp (h s₀ d i e hs hi hw) _ _ hb
+    exact ⟨hk, hx, T, hwT, hop, fun _ => hT, fun h => Bool.noConfusion h⟩
 
 end ConLecheX86.Link

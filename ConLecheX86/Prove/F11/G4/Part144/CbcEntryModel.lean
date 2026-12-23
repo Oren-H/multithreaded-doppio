@@ -1,6 +1,8 @@
 import ConLecheX86.M4b.Proof.ClassRead
 import ConLecheX86.Prove.F11.Tier
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 
@@ -303,7 +305,8 @@ end Generic
       view := fun hk => False.elim hk
       res := fun hk => False.elim hk
       grow := fun hk _ _ => False.elim hk
-      kept := fun hk _ _ _ _ => False.elim hk }
+      kept := fun hk _ _ _ _ => False.elim hk
+      recs := fun hk => False.elim hk }
 
 /-- A handle that decodes as an expression is a live node. -/
 theorem live_of_decode_w90 {st : Store} {h : Handle} {x : Expr} (hd : st.decodeE h = some x) : LiveE st h := by

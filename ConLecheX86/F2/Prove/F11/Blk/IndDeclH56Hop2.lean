@@ -63,6 +63,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -85,7 +87,6 @@ def ghost6 (T : TierI) (z : IArgs T Iota.BR) (a6 : IpA) (x'' : KImg T.V) (σ'' :
   { S := z.S, B := z.B, fe := z.fe, x := x'', σ := σ'', φ := φ'', lo := z.lo, lim := z.lim,
     rb := z.rb, rt := rt'', rl := z.rl, a := a6 }
 
-/-- **HOP 2 OF `h56`**: `tail456`'s last conjunct, word for word. -/
 theorem hop2_of (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
     (hI : I = indCtxK K I.checkConstantVal false)
     (hN : ∀ S B x, SepProp.NoRO (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))

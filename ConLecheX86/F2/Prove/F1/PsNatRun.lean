@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PsNatB1Run
+
+open Kraken.X64
 
 open X86WP
 open Kraken.X64.Parser
@@ -11,7 +13,7 @@ namespace ConLecheX86.F2.Prove.F1.PsNat
 
 variable [XHost]
 
-theorem ps_nat_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ps_nat k) :
+theorem ps_nat_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ps_nat k) :
     psNatC.Meets 0 (Kraken.Labels.label! "ps_nat") :=
   ConLecheX86.Prove.F1.PsNatB1.ps_nat_meets (k := k) hk
 

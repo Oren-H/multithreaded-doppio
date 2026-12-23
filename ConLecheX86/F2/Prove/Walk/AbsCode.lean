@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -25,7 +27,7 @@ abs_range:
   orq %rdx, %r8
   shrq $32, %r8
   jne cl_exhausted
-  cmpq $65535, %rcx
+  cmpq $2147483647, %rcx
   jae cl_exhausted
   addl $1, 532(%r14)
   jb abs_range__wrap⸩
@@ -225,7 +227,7 @@ def b14 : Program := ⸨prog|
 abs_go__bin_t:
   movl %edi, %r12d
   leaq 1(%rbp), %rsi
-  cmpq $65535, %rsi
+  cmpq $2147483647, %rsi
   jae cl_exhausted
   movl 8(%r15,%rbx,4), %edi
   testl $256, 0(%r15,%rdi,4)
@@ -289,7 +291,7 @@ abs_go__let_v:
   shlq $32, %rdi
   orq %rdi, %r12
   leaq 1(%rbp), %rsi
-  cmpq $65535, %rsi
+  cmpq $2147483647, %rsi
   jae cl_exhausted
   movl 24(%r15,%rbx,4), %edi
   testl $256, 0(%r15,%rdi,4)
@@ -486,7 +488,7 @@ def hb14 : Program := ⸨prog|
 abs_goh__bin_t:
   movl %edi, %r12d
   leaq 1(%rbp), %rsi
-  cmpq $65535, %rsi
+  cmpq $2147483647, %rsi
   jae cl_exhausted
   movl 8(%r15,%rbx,4), %edi
   testl $2048, 0(%r15,%rdi,4)
@@ -550,7 +552,7 @@ abs_goh__let_v:
   shlq $32, %rdi
   orq %rdi, %r12
   leaq 1(%rbp), %rsi
-  cmpq $65535, %rsi
+  cmpq $2147483647, %rsi
   jae cl_exhausted
   movl 24(%r15,%rbx,4), %edi
   testl $2048, 0(%r15,%rdi,4)
@@ -596,6 +598,6 @@ abs_goh__proj:
 def code : Program := b0 ++ b1 ++ b2 ++ bHi ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ bAppMk ++ b9 ++ bOut2 ++ bSame ++ bOut5 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ bBinMk ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ bLetMk ++ b21 ++ hb5 ++ hb6 ++ hb7 ++ hb8 ++ hbAppMk ++ hb9 ++ hbOut2 ++ hbSame ++ hbOut5 ++ hb10 ++ hb11 ++ hb12 ++ hb13 ++ hb14 ++ hb15 ++ hbBinMk ++ hb16 ++ hb17 ++ hb18 ++ hb19 ++ hb20 ++ hbLetMk ++ hb21
 
 /-- The blocks are the reader's reading of `abs_range.s` in the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.abs_range := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.abs_range := by rfl
 
 end ConLecheX86.F2.Prove.Walk.AbsCode

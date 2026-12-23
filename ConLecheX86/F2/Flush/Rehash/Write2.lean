@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Entry2
 import ConLecheX86.F2.Store.FvrFacts2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16

@@ -41,7 +41,7 @@ def ruleKey (ty : Expr) : MetaM Name := do
     let i := d.getAppArgs[2]!
     match i.getAppFn.constName? with
     | some n =>
-      if n == `Instr.regular || n == `Instr.avx then
+      if n == `Kraken.X64.Instr.regular || n == `Kraken.X64.Instr.avx then
         let op := i.getAppArgs[2]!
         match op.getAppFn.constName? with
         | some o => return o

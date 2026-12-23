@@ -3,6 +3,8 @@ import X86WP.Heap.Store
 import X86WP.Heap.Narrow
 import ConLecheX86.Prove.Env.Halves
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.F2.Flush.Rehash

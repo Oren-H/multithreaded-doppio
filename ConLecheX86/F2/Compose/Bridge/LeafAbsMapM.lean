@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.LeafAbsA
 import ConLecheX86.F2.Compose.Supply.Abs
 import ConLecheX86.F2.Compose.Bridge.Reindex
@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Tactic.XentU2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -173,14 +175,14 @@ theorem leafAbsRangeK_of_absRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
 
 theorem leafAbsRangeK_checker2M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range") :=
   leafAbsRangeK_of_absRangeCM M L T hV
@@ -190,28 +192,28 @@ theorem leafAbsRangeK_checker2M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L 
 
 theorem leafAbsRangeK_f5b1M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range") :=
   leafAbsRangeK_checker2M M L T hV hk nd hnd hap hla hpi hbv hle hpr hwr
 
 theorem g4AbsRangeK_checker2M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (nd : Nat) (hnd : 16 ≤ nd)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     (ConLecheX86.F2.Prove.F11.G4.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range") :=
   ConLecheX86.F2.Compose.Bridge.Reindex.g4AbsRangeK_of_leaf

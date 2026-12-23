@@ -1,7 +1,10 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.TierF11
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Compose.TierF11
 import ConLecheX86.Prove.View.WholeM
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model (Lim2)
@@ -47,10 +50,10 @@ theorem kcellsM_noRO (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
 noncomputable def theTierM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) : ConLecheX86.F2.Prove.F11.TierI where
   V := ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
-  K := ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)
-  I := ConLecheX86.Model.Arms.indCtx (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+  K := ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)
+  I := ConLecheX86.Model.Arms.indCtx (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
     (ConLecheX86.F2.Compose.Tier.theColdM3 L2)
-  I_eq := (ConLecheX86.F2.Prove.F11.indCtxK_model L2 (ConLecheX86.Model.m3BodiesU5F2 L2)
+  I_eq := (ConLecheX86.F2.Prove.F11.indCtxK_model L2 (ConLecheX86.Model.knotBodiesF2 L2)
     (ConLecheX86.F2.Compose.Tier.theColdM3 L2)).symm
   cells_noRO := kcellsM_noRO M L
 

@@ -14,6 +14,8 @@ import ConLecheX86.Compose.Bridge.FrPreHcellsM
 import ConLecheX86.Compose.Values.FrPreDeclM
 import ConLecheX86.M1.Layout
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Model.Prep ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl

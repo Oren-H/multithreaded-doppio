@@ -3,6 +3,8 @@ module
 public import X86WP.Heap.Window
 public import X86WP.Attr
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap
@@ -147,12 +149,9 @@ private theorem low_of_window {a : BitVec 64} {u : Width} {v : u.type} {w : Widt
 
 /-! ## A 64-bit word from narrower owned pieces (the method of `X86WP.Heap.Words`) -/
 
-/-! ## From ARM's ProofLib (w-g01) -/
-
 theorem SepProp.Entails.antisymm {P Q : SepProp} (h1 : P ⊢ Q) (h2 : Q ⊢ P) : P = Q :=
   SepProp.ext (funext fun h => propext ⟨h1 h, h2 h⟩)
 
-/-- ARM's name. -/
 theorem Entails.antisymm {P Q : SepProp} (h1 : P ⊢ Q) (h2 : Q ⊢ P) : P = Q :=
   SepProp.Entails.antisymm h1 h2
 

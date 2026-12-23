@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.RfvC
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Rfv.HoleM
 
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Link

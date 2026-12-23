@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Gen.OpenIf
 import X86WP.Heap.Narrow
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -314,7 +316,7 @@ theorem r_appF {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
   obtain ⟨hw1, hw2, hlen3, hh32'⟩ := absApp_word1 hiok hls.grow hv
   have hrsp48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
   have hf32 := (kid_facts2 hiok hka.1).2.2
-  have hc32 : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [satLbr] at hc0; omega
+  have hc32 : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [absLim] at hc0; omega
   have hlo := key_lo64 hh32 hc32
   have hhi := key_hi_toNat hh32 hc32
   have hrdi := absApp_hi (us := ls.img.us) (rfl : t.regs.rdi.toBitVec.toNat = hOf t) hw2 ha32.2.2

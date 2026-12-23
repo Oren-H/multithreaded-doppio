@@ -1,10 +1,13 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.F7.Infer.WantSig
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Infer.BodyRet
 import ConLecheX86.F2.Roots.R02Dispatch
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import X86WP.Heap.Narrow
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -42,7 +45,7 @@ theorem dsp_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R
 
 section Disp
 
-variable [XHost] (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- The one cut of the dispatch: `infer_body`'s entry. -/
 inductive DCut | entry
@@ -52,7 +55,7 @@ def dcuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R
   lab | .entry => "infer_body"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (bodyC W K n).args y s ∧ (bodyC W K n).acc y s
+        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (bodyC L W K n).args y s ∧ (bodyC L W K n).acc y s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗
@@ -81,11 +84,20 @@ theorem dsp_mem {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : S
 /-- **A jump to an arm's label** is an exit of the region that reaches `infer_body`'s outcome (by the arm's
 `ArmGoal`). -/
 theorem dsp_to_arm {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : SepProp} {ra : Int64} {t : MachineData}
-    {lab : String} {v : NodeE} (harm : ArmGoal W K lab n y R ra t v) {s' : MachineData} {M : DataMem → Prop}
+    {lab : String} {v : NodeE} (harm : ArmGoal L W K lab n y R ra t v) {s' : MachineData} {M : DataMem → Prop}
     (hpre : ArmPre W n y t v s') (hm : ∀ m, M m → m ⊨ ArmMem W y R ra t) :
-    ExitS (fun a s' => Runs a s' ((dcuts W K n y R ra t).Tgt ((bodyC W K n).Outcome 0 y R ra t) 0))
+    ExitS (fun a s' => Runs a s' ((dcuts L W K n y R ra t).Tgt ((bodyC L W K n).Outcome 0 y R ra t) 0))
       (Kraken.Labels.label! lab) s' M :=
   exit_runs fun m hmm => Runs.mono (harm s' hpre m (hm m hmm)) (fun _ h => Or.inl h)
+
+/-- The jump to `infer_body__lam`, whose arm also reads `rsi` (its upper half: the wanted type). -/
+theorem dsp_to_lam {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : SepProp} {ra : Int64}
+    {t : MachineData} {ty b : Handle} (harm : LamGoalB L W K n y R ra t ty b) {s' : MachineData} {M : DataMem → Prop}
+    (hpre : ArmPre W n y t (.lam ty b) s') (hsi : s'.regs.rsi.toBitVec.toNat = y.a.f.toNat)
+    (hm : ∀ m, M m → m ⊨ ArmMem W y R ra t) :
+    ExitS (fun a s' => Runs a s' ((dcuts L W K n y R ra t).Tgt ((bodyC L W K n).Outcome 0 y R ra t) 0))
+      (Kraken.Labels.label! "infer_body__lam") s' M :=
+  exit_runs fun m hmm => Runs.mono (harm s' hpre hsi m (hm m hmm)) (fun _ h => Or.inl h)
 
 set_option hygiene false in
 /-- The dispatch to the arm of one node kind: the tag read (`movzbl`), the compare chain (the other kinds' branches
@@ -97,7 +109,7 @@ local macro "dsp_arm " h:term : tactic => `(tactic| (
   xrun hk stops ["infer_body__app", "infer_body__const", "infer_body__sort", "infer_body__fvar",
     "infer_body__pi", "infer_body__lam", "infer_body__let", "infer_body__proj", "infer_body__natlit",
     "infer_body__strlit"]
-  exact dsp_to_arm W K $h
+  exact dsp_to_arm L W K $h
     ⟨hsp88, hdf, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hbx,
       hdx, h13, rfl, hentry, hvv, hrep, hacc⟩
     (fun m hm => dsp_mem W hsp hsaved h14 h15 h88' hm)))
@@ -106,18 +118,18 @@ set_option maxHeartbeats 4000000 in
 /-- **The region of `infer_body`'s entry**: the guard (a give-up), the frame, the dispatch on the tag to the arms
 (`ArmGoal` each), `bvar` to `cl_decline` (a give-up). -/
 theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
-    (hsort : ∀ y R ra t u, ArmGoal W K "infer_body__sort" n y R ra t (.sort u))
-    (hfvar : ∀ y R ra t i ty, ArmGoal W K "infer_body__fvar" n y R ra t (.fvar i ty))
-    (hconst : ∀ y R ra t c us, ArmGoal W K "infer_body__const" n y R ra t (.const c us))
-    (hnat : ∀ y R ra t m, ArmGoal W K "infer_body__natlit" n y R ra t (.natLit m))
-    (hstr : ∀ y R ra t s, ArmGoal W K "infer_body__strlit" n y R ra t (.strLit s))
-    (hlet : ∀ y R ra t ty v b, ArmGoal W K "infer_body__let" n y R ra t (.letE ty v b))
-    (hpi : ∀ y R ra t ty b, ArmGoal W K "infer_body__pi" n y R ra t (.forallE ty b))
-    (hlam : ∀ y R ra t ty b, ArmGoal W K "infer_body__lam" n y R ra t (.lam ty b))
-    (happ : ∀ y R ra t f a, ArmGoal W K "infer_body__app" n y R ra t (.app f a))
-    (hproj : ∀ y R ra t sn i pe, ArmGoal W K "infer_body__proj" n y R ra t (.proj sn i pe))
+    (hsort : ∀ y R ra t u, ArmGoal L W K "infer_body__sort" n y R ra t (.sort u))
+    (hfvar : ∀ y R ra t i ty, ArmGoal L W K "infer_body__fvar" n y R ra t (.fvar i ty))
+    (hconst : ∀ y R ra t c us, ArmGoal L W K "infer_body__const" n y R ra t (.const c us))
+    (hnat : ∀ y R ra t m, ArmGoal L W K "infer_body__natlit" n y R ra t (.natLit m))
+    (hstr : ∀ y R ra t s, ArmGoal L W K "infer_body__strlit" n y R ra t (.strLit s))
+    (hlet : ∀ y R ra t ty v b, ArmGoal L W K "infer_body__let" n y R ra t (.letE ty v b))
+    (hpi : ∀ y R ra t ty b, ArmGoal L W K "infer_body__pi" n y R ra t (.forallE ty b))
+    (hlam : ∀ y R ra t ty b, LamGoalB L W K n y R ra t ty b)
+    (happ : ∀ y R ra t f a, ArmGoal L W K "infer_body__app" n y R ra t (.app f a))
+    (hproj : ∀ y R ra t sn i pe, ArmGoal L W K "infer_body__proj" n y R ra t (.proj sn i pe))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (dcuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) .entry := by
+    (dcuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hdx, hlive⟩, hrep, hφn, hφt, hlo, -⟩,
     ⟨hacc, -, harea⟩⟩ := hpre
@@ -165,7 +177,16 @@ theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
   case sort u => dsp_arm (hsort y R ra t u)
   case const c us => dsp_arm (hconst y R ra t c us)
   case app f a => dsp_arm (happ y R ra t f a)
-  case lam ty b => dsp_arm (hlam y R ra t ty b)
+  case lam ty b =>
+    simp only [tagOf] at htag
+    xstep 1
+    rw [hidx, htag]
+    xrun hk stops ["infer_body__app", "infer_body__const", "infer_body__sort", "infer_body__fvar",
+    "infer_body__pi", "infer_body__lam", "infer_body__let", "infer_body__proj", "infer_body__natlit",
+    "infer_body__strlit"]
+    exact dsp_to_lam L W K (hlam y R ra t ty b)
+      ⟨hsp88, hdf, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hbx, hdx, h13, rfl, hentry, hvv, hrep, hacc⟩ hsi
+      (fun m hm => dsp_mem W hsp hsaved h14 h15 h88' hm)
   case forallE ty b => dsp_arm (hpi y R ra t ty b)
   case letE ty v b => dsp_arm (hlet y R ra t ty v b)
   case natLit v => dsp_arm (hnat y R ra t v)
@@ -179,20 +200,20 @@ end Disp
 /-- **`infer_body` meets its contract** on every host that holds its code, at every
 placement `k`, for every view `W` and knot `K`, when each arm meets its interface at its label and the epilogue meets `RetGoal` (`hret`: used by the arms, not by the dispatch; it is proved as
 `body_ret`). -/
-theorem body_meets_of_arms [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (W : ConLecheX86.F2.Prove.F7.KView)
+theorem body_meets_of_arms [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (L : Lim2) (W : ConLecheX86.F2.Prove.F7.KView)
     (K : EnvV → Nat → Bool → KnotH) (n : Nat)
-    (_hret : ∀ y R ra t, RetGoal W K n y R ra t)
-    (hsort : ∀ y R ra t u, ArmGoal W K "infer_body__sort" n y R ra t (.sort u))
-    (hfvar : ∀ y R ra t i ty, ArmGoal W K "infer_body__fvar" n y R ra t (.fvar i ty))
-    (hconst : ∀ y R ra t c us, ArmGoal W K "infer_body__const" n y R ra t (.const c us))
-    (hnat : ∀ y R ra t m, ArmGoal W K "infer_body__natlit" n y R ra t (.natLit m))
-    (hstr : ∀ y R ra t s, ArmGoal W K "infer_body__strlit" n y R ra t (.strLit s))
-    (hlet : ∀ y R ra t ty v b, ArmGoal W K "infer_body__let" n y R ra t (.letE ty v b))
-    (hpi : ∀ y R ra t ty b, ArmGoal W K "infer_body__pi" n y R ra t (.forallE ty b))
-    (hlam : ∀ y R ra t ty b, ArmGoal W K "infer_body__lam" n y R ra t (.lam ty b))
-    (happ : ∀ y R ra t f a, ArmGoal W K "infer_body__app" n y R ra t (.app f a))
-    (hproj : ∀ y R ra t sn i pe, ArmGoal W K "infer_body__proj" n y R ra t (.proj sn i pe)) :
-    (bodyC W K n).Meets 0 (Kraken.Labels.label! "infer_body") := by
+    (_hret : ∀ y R ra t, RetGoal L W K n y R ra t)
+    (hsort : ∀ y R ra t u, ArmGoal L W K "infer_body__sort" n y R ra t (.sort u))
+    (hfvar : ∀ y R ra t i ty, ArmGoal L W K "infer_body__fvar" n y R ra t (.fvar i ty))
+    (hconst : ∀ y R ra t c us, ArmGoal L W K "infer_body__const" n y R ra t (.const c us))
+    (hnat : ∀ y R ra t m, ArmGoal L W K "infer_body__natlit" n y R ra t (.natLit m))
+    (hstr : ∀ y R ra t s, ArmGoal L W K "infer_body__strlit" n y R ra t (.strLit s))
+    (hlet : ∀ y R ra t ty v b, ArmGoal L W K "infer_body__let" n y R ra t (.letE ty v b))
+    (hpi : ∀ y R ra t ty b, ArmGoal L W K "infer_body__pi" n y R ra t (.forallE ty b))
+    (hlam : ∀ y R ra t ty b, LamGoalB L W K n y R ra t ty b)
+    (happ : ∀ y R ra t f a, ArmGoal L W K "infer_body__app" n y R ra t (.app f a))
+    (hproj : ∀ y R ra t sn i pe, ArmGoal L W K "infer_body__proj" n y R ra t (.proj sn i pe)) :
+    (bodyC L W K n).Meets 0 (Kraken.Labels.label! "infer_body") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
@@ -200,8 +221,8 @@ theorem body_meets_of_arms [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
   have hm2 : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗
       KnotWords x.S x.lim x.φ x.e ∗ emp ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R) := hmem
   rw [emp_sepConj] at hm2
-  exact (dcuts W K n x R ra t).runs_label
-    (fun | .entry => disp_region W K hk n hsort hfvar hconst hnat hstr hlet hpi hlam happ hproj x R ra t) .entry rfl
+  exact (dcuts L W K n x R ra t).runs_label
+    (fun | .entry => disp_region L W K hk n hsort hfvar hconst hnat hstr hlet hpi hlam happ hproj x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hm2
 
 end ConLecheX86.F2.Prove.F7.Infer.Body

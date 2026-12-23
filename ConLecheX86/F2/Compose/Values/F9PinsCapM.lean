@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.ValueViewsM
 import ConLecheX86.F2.Compose.Values.ArmsGeoM
 
+open Kraken.X64
+
 open ConLecheX86.Model (Lim2)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (DG)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)

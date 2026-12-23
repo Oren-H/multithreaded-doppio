@@ -21,6 +21,8 @@ import ConLecheX86.Prove.F0.LayoutCapM
 import ConLecheX86.Prove.F10.HoistSpec
 import ConLecheX86.M1.Layout
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (at' nb cellsAt zeroAreas zeroOffs cellsAt_append cellsAt_perm zeroAreas_append
@@ -44,7 +46,7 @@ open ConLecheX86.Compose.Bridge.FrPreSplit (inT T3 T6 takenZ taken2Z bootA fitB 
 namespace ConLecheX86.Compose.Bridge.FrPreSplitM
 
 def loA (M : LMap) : List (Nat × Nat) :=
-  [(W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 147456), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (W_STACK_LO, M.stackHi - 8 - W_STACK_LO)]
 
 theorem loA_full : loA full = FrPreSplit.loA := rfl
@@ -67,7 +69,7 @@ theorem hiA_full (inl : Nat) : hiA full inl = (FrPreSplit.hiA inl).map xfix := b
 
 def allAreas (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) :=
   [(S_BIH, S_BIH, 4 * C_BIH),
-   (W_BVAR, W_BVAR, 4 * 65536), (W_OVL, W_OVL, 16 * C_OVL), (W_OVLMAP, W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
+   (2490368, 2490368, 147456), (W_BVAR, W_BVAR, 4 * 65536), (W_OVL, W_OVL, 16 * C_OVL), (W_OVLMAP, W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
    (W_OVLREC, W_OVLREC, C_OVLREC), (W_PN, W_PN, C_PN),(276824064, 276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (W_STACK_LO, W_STACK_LO, M.stackHi - 8 - W_STACK_LO),
    (W_XSTK, M.xstk, M.cXstk), (W_LIMB, M.limb, M.cLimb),
    (W_RULET, M.rulet, 16 * 2 ^ M.sideMaxLog), (W_LEQV, M.leqv, 16 * 2 ^ M.sideMaxLog),
@@ -117,7 +119,7 @@ theorem allAreas_full (inl : Nat) : allAreas full inl = tag ((FrPreSplit.allArea
 /-- Hole's first run of the SMALL map in address order: the low areas, the buffers, the side tables, WALK, XSTK,
 DECL, BLOCK, ORDER, ENV, IB (which ends at `W_STACK_LO`), then the stack range without the call slot. -/
 def loAS (M : LMap) : List (Nat × Nat) :=
-  [(W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256),
+  [(2490368, 147456), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256),
    (M.tail, M.cPbuf), (M.indbuf, M.cPbuf), (M.rulebuf, M.cPbuf), (M.listbuf, M.cPbuf), (M.strbuf, M.cStrbuf),
    (M.ord, M.cOrd), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog),
    (M.inst, 16 * 2 ^ M.sideMaxLog), (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.xstk, M.cXstk),
@@ -200,16 +202,16 @@ theorem fitH {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : Fits M.stackHi (hi
     simp only [hiAt, hn, ↓reduceIte]; exact fitHS L inl hL
 
 def smallIdx : List Nat :=
-  [0, 1, 2, 3, 4, 5, 6, 19, 20, 21, 22, 23, 24, 7, 11, 12, 13, 14, 9, 16, 17, 18, 37, 25, 8, 10, 15, 30, 33, 34, 35, 32, 29, 31, 26, 27, 28, 36]
+  [0, 1, 2, 3, 4, 5, 6, 7, 20, 21, 22, 23, 24, 25, 8, 12, 13, 14, 15, 10, 17, 18, 19, 38, 26, 9, 11, 16, 31, 34, 35, 36, 33, 30, 32, 27, 28, 29, 37]
 
 set_option maxRecDepth 100000 in
-theorem smallIdx_perm : smallIdx.Perm (List.range 38) := by decide
+theorem smallIdx_perm : smallIdx.Perm (List.range 39) := by decide
 
 def atIdx (M : LMap) (inl i : Nat) : Nat × Nat := (loA M ++ hiA M inl).getD i (0, 0)
 
 theorem perm_small (M : LMap) (inl : Nat) : (loAS M ++ hiAS M inl).Perm (loA M ++ hiA M inl) := by
   have e1 : loAS M ++ hiAS M inl = smallIdx.map (atIdx M inl) := rfl
-  have e2 : (List.range 38).map (atIdx M inl) = loA M ++ hiA M inl := rfl
+  have e2 : (List.range 39).map (atIdx M inl) = loA M ++ hiA M inl := rfl
   have h := List.Perm.map (atIdx M inl) smallIdx_perm
   rw [e2] at h
   rw [e1]

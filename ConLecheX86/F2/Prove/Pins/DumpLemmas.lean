@@ -11,6 +11,8 @@ import ConLecheX86Text.Pins1b
 import ConLecheX86.Prove.Store.BvarView
 import ConLecheX86.Prove.Store.AccGrow
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Pins.Dump

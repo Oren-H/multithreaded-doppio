@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.Words32RO
 import X86WP.Heap.Lend
 import ConLecheX86.Prove.F1.DeclView
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F9.Pin

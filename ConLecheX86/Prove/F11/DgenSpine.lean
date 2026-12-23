@@ -1,5 +1,8 @@
+-- Follows con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE) in part.
 import ConLecheX86.Prove.F11.DgenSize
 import ConLecheX86.M4b.Proof.ClassRead
+
+open Kraken.X64
 
 namespace ConLecheX86.Prove.F11.Dgen
 

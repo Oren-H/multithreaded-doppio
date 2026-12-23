@@ -1,6 +1,8 @@
 import ConLecheX86.M4a.NatPins
 import ConLecheX86.Prove.F11.BelowKeep.Base
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche

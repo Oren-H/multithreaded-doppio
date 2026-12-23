@@ -4,11 +4,13 @@ import AsmRead
 import Kraken.X64.Parser
 import X86WP.Policy
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F11.EnvKeepRead
 
-namespace ConLecheX86.Compose.Kd
+namespace ConLecheX86.Compose.PartKd
 
 open ConLecheX86.Prove.F9.Arms
 
@@ -52,4 +54,4 @@ theorem kdE_of_pinC {C : CoreI} {m : WM C.CS Pins.PinSt} (h : KdC C m)
     exact ⟨h _ _ _ he, rfl⟩
   · cases hm
 
-end ConLecheX86.Compose.Kd
+end ConLecheX86.Compose.PartKd

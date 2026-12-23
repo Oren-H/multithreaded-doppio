@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.Env.Contracts
 import ConLecheX86.Prove.Env.Base
 import ConLecheX86.Prove.F9.PinView
@@ -5,6 +6,8 @@ import ConLecheX86.Prove.F9.DeclIface
 import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.M4a.PinnedLink
 import ConLecheX86.M4a.NamesLink
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)

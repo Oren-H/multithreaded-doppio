@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Walk.GoPBase
 import X86WP.Loop.Tactic
 import X86WP.Mech.CallRoom
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Walk
@@ -38,11 +40,15 @@ structure MidOK {V : Tables2} (x : GoMArgs V) (S : BitVec 64) (y : Mid V) : Prop
   vacc : V.acc S y.vi
   grow : Grow2 x.img y.img
   wl : y.ws.length = aWords
-  mi : x.mi = true → MemoInv x.args x.vs.length y.st y.gen y.ws
+  mi : x.mi = true → MemoInv x.q x.args x.vs.length y.st y.gen y.ws
   sl : StampsLe y.gen y.ws
   ext : Ext x.st y.st
   ad : ArgsDec y.st x.args x.As
   c48 : y.c48 = x.c48
+  /-- the arguments at the entry -/
+  ad0 : ArgsDec x.st x.args x.As
+  /-- no argument is entered, so no generation is opened and the memo is as it was -/
+  still : Shut x.st x.args → y.gen = x.gen ∧ y.ws = x.ws
 
 /-- The walk's cells at a state between children. -/
 def MidCells {V : Tables2} (B S : BitVec 64) (x : GoMArgs V) (y : Mid V) : SepProp :=
@@ -51,7 +57,7 @@ def MidCells {V : Tables2} (B S : BitVec 64) (x : GoMArgs V) (y : Mid V) : SepPr
 /-- The ghost of a child's walk (the same arguments, the current state, the child's value). -/
 def child {V : Tables2} (x : GoMArgs V) (y : Mid V) (E : Expr) : GoMArgs V :=
   { st := y.st, img := y.img, vi := y.vi, As := x.As, vs := x.vs, top := x.top, k := x.k, E := E, ws := y.ws,
-    wbase := x.wbase, gen := y.gen, lim := x.lim, mi := x.mi, c48 := y.c48 }
+    wbase := x.wbase, gen := y.gen, lim := x.lim, mi := x.mi, c48 := y.c48, q := x.q }
 
 /-- A child's run in the model: `enter` from the store `st` to `st'`, the answer `r`. -/
 abbrev Run {V : Tables2} (x : GoMArgs V) (c dc : Nat) (st st' : Store) (r : Nat) : Prop :=
@@ -64,9 +70,11 @@ inductive Cut (V : Tables2)
   | app_g (f a : Nat)
   | app_gc (f a : Nat)
   | app_e (f a w : Nat)
+  | app_et (f a w : Nat)
   | app_fw (f a : Nat) (y : Mid V)
   | app_av (f a f' : Nat) (y : Mid V)
   | app_a (f a f' : Nat) (y : Mid V)
+  | app_t (f a f' w : Nat) (y : Mid V)
   | bvar
   | lower (i : Nat)
   | re_p (i : Nat)
@@ -170,8 +178,10 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
   lab
     | .entry => "inst_rev_go_p" | .app_g .. => "inst_rev_go_p__app_g" | .app_gc .. => "inst_rev_go_p__app_gc"
     | .app_e .. => "inst_rev_go_p__app_e"
+    | .app_et .. => "inst_rev_go_p__etab"
     | .app_fw .. => "inst_rev_go_p__app_fw" | .app_av .. => "inst_rev_go_p__app_av"
     | .app_a .. => "inst_rev_go_p__app_a"
+    | .app_t .. => "inst_rev_go_p__ntab"
     | .bvar => "inst_rev_go_p__bvar" | .lower _ => "inst_rev_go_p__lower" | .re_p _ => "inst_rev_go_p__re_p"
     | .wrap _ => "inst_rev_go_p__wrap" | .re_m .. => "inst_rev_go_p__re_m" | .bin _ => "inst_rev_go_p__bin"
     | .bin_tv .. => "inst_rev_go_p__bin_tv" | .bin_t .. => "inst_rev_go_p__bin_t"
@@ -188,6 +198,9 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
     | .app_e f a w => fun s => HeadRegs t s ∧ x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧
         s.regs.rsi.toBitVec.toNat = f ∧ s.regs.rax.toBitVec.toNat = w ∧ w < 2 ^ 32 ∧
         Run x f (dep t) x.st x.st f ∧ Run x a (dep t) x.st x.st w
+    | .app_et f a w => fun s => HeadRegs t s ∧ x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧
+        s.regs.r9.toBitVec = pack f w ∧ x.st.node? (max f w + 3) ≠ some (.e (.app f w)) ∧ w < 2 ^ 32 ∧
+        Run x f (dep t) x.st x.st f ∧ Run x a (dep t) x.st x.st w
     | .app_fw f a y => fun s => AppRegs t s ∧ s.regs.rbx = t.regs.rdi ∧ Past x t ∧
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
         Run x f (dep t) x.st y.st s.regs.rax.toBitVec.toNat ∧ s.regs.rax.toBitVec.toNat < 2 ^ 32
@@ -199,13 +212,18 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
         x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
         (∃ st1, Run x f (dep t) x.st st1 f' ∧ Run x a (dep t) st1 y.st s.regs.rax.toBitVec.toNat) ∧
         f' < 2 ^ 32 ∧ s.regs.rax.toBitVec.toNat < 2 ^ 32 ∧ (y.st.decodeE f').isSome
+    | .app_t f a f' w y => fun s => AppRegs t s ∧ s.regs.r9.toBitVec = pack f' w ∧
+        y.st.node? (max f' w + 3) ≠ some (.e (.app f' w)) ∧ Past x t ∧
+        x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.app f a) ∧ MidOK x t.regs.r14.toBitVec y ∧
+        (∃ st1, Run x f (dep t) x.st st1 f' ∧ Run x a (dep t) st1 y.st w) ∧
+        f' < 2 ^ 32 ∧ w < 2 ^ 32 ∧ (y.st.decodeE f').isSome
     | .bvar => fun s => EntryRegs t s ∧ ∃ i, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.bvar i)
     | .lower i => fun s => EntryRegs t s ∧ x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.bvar i) ∧
         ¬ (i - dep t < x.k)
     | .re_p i => fun s => ReRegs t s ∧ Past x t ∧ ReFacts x t i s.regs.rdi.toBitVec.toNat
     | .wrap i => fun s => ReRegs t s ∧ Past x t ∧ ReFacts x t i s.regs.rdi.toBitVec.toNat
     | .re_m i g ws => fun s => ReRegs t s ∧ Past x t ∧ ReFacts x t i s.regs.rdi.toBitVec.toNat ∧
-        ws.length = aWords ∧ MemoInv x.args x.vs.length x.st g ws ∧ StampsLe g ws
+        ws.length = aWords ∧ MemoInv x.q x.args x.vs.length x.st g ws ∧ StampsLe g ws
     | .bin lam => fun s => EntryRegs t s ∧
         ∃ ty b, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (binNode lam ty b)
     | .bin_tv lam ty b => fun s => FrameRegs t s ∧ Past x t ∧
@@ -260,9 +278,11 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
     | .app_g .. => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .app_gc .. => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .app_e .. => fun s => Satisfies (EntryMem V dm dd x R ra t s)
+    | .app_et .. => fun s => Satisfies (EntryMem V dm dd x R ra t s)
     | .app_fw _ _ y => fun s => Satisfies (AppMem dd x R ra t s y)
     | .app_av _ _ _ y => fun s => Satisfies (AppMem dd x R ra t s y)
     | .app_a _ _ _ y => fun s => Satisfies (AppMem dd x R ra t s y)
+    | .app_t _ _ _ _ y => fun s => Satisfies (AppMem dd x R ra t s y)
     | .bin_tv .. => fun s => Satisfies (FrameMem dd x R ra t s (Mid.of x))
     | .bin_bv _ _ _ _ y => fun s => Satisfies (FrameMem dd x R ra t s y)
     | .proj_xv .. => fun s => Satisfies (FrameMem dd x R ra t s (Mid.of x))
@@ -277,8 +297,8 @@ def cuts (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) 
     | .re_m i g ws => fun s => Satisfies (ReMem dd x R ra s (i - dep t) (dep t) g ws)
   meas
     | .entry => fun _ => 21
-    | .app_g .. => fun _ => 20 | .app_gc .. => fun _ => 19 | .app_e .. => fun _ => 17 | .app_fw .. => fun _ => 18
-    | .app_av .. => fun _ => 17 | .app_a .. => fun _ => 16
+    | .app_g .. => fun _ => 20 | .app_gc .. => fun _ => 19 | .app_e .. => fun _ => 17 | .app_et .. => fun _ => 16 | .app_fw .. => fun _ => 18
+    | .app_av .. => fun _ => 17 | .app_a .. => fun _ => 16 | .app_t .. => fun _ => 15
     | .bvar => fun _ => 19 | .lower _ => fun _ => 18 | .re_p _ => fun _ => 18 | .wrap _ => fun _ => 18
     | .re_m .. => fun _ => 17
     | .bin _ => fun _ => 19 | .bin_tv .. => fun _ => 18 | .bin_t .. => fun _ => 17 | .bin_bv .. => fun _ => 16
@@ -298,8 +318,8 @@ theorem goMC_post (V : Tables2) (dm : Nat) (memo : Bool) (dd : Nat) (x : GoMArgs
     ⌜instRevGoF2 memoNever x.args x.vs.length x.k t.regs.rdi.toBitVec.toNat t.regs.rbp.toBitVec.toNat
         { st := x.st } = some (s.regs.rax.toBitVec.toNat, { st := st' }) ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ (x.mi = true → MemoInv x.args x.vs.length st' gen' ws') ∧ StampsLe gen' ws' ∧
-      c' = x.c48 ∧ (memo = true → gen' = x.gen)⌝ ∗
+      ws'.length = aWords ∧ (x.mi = true → MemoInv x.q x.args x.vs.length st' gen' ws') ∧ StampsLe gen' ws' ∧
+      c' = x.c48 ∧ (memo = true → gen' = x.gen) ∧ (memo = false → Shut x.st x.args → gen' = x.gen ∧ ws' = x.ws)⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
       WalkCellsM t.regs.r14.toBitVec x.toGoArgs gen' ws' c')) := rfl
 
@@ -351,7 +371,7 @@ theorem ret_out {V : Tables2} {dm dd : Nat} (hdd : dd < 2 ^ 64) {x : GoMArgs V} 
   exact Entails.sepExists_right y.st (Entails.sepExists_right y.img (Entails.sepExists_right y.vi
     (Entails.sepExists_right y.gen (Entails.sepExists_right y.ws (Entails.sepExists_right y.c48
       (SepProp.pure_intro ⟨hrun, hy.ok, hy.vok, hy.vacc, hy.grow, hy.wl, hy.mi, hy.sl, hy.c48,
-        fun h => absurd h (by decide)⟩))))))
+        fun h => absurd h (by decide), fun _ => hy.still⟩))))))
 
 /-! ## The facts of the ghost that the walk does not change; a child's call -/
 
@@ -360,17 +380,18 @@ structure XOK {V : Tables2} (dm : Nat) (x : GoMArgs V) : Prop where
   top : 4 * x.vs.length ≤ x.top.toNat
   wb : x.wbase.toNat + 8 * aWords ≤ 2 ^ 64
   lim : 48 + dm ≤ x.lim.toNat
+  q : x.q = Rest.none
 
-theorem XOK.of_args {V : Tables2} {dm : Nat} {memo : Bool} {dd : Nat} {x : GoMArgs V} {t : MachineData}
-    (h : (goMC V dm memo dd).args x t) : XOK dm x := by
-  obtain ⟨-, -, -, hkn, -, -, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, -⟩ := h
-  exact ⟨hkn, htop, hwb, hlim⟩
+theorem XOK.of_args {V : Tables2} {dm : Nat} {dd : Nat} {x : GoMArgs V} {t : MachineData}
+    (h : (goMC V dm false dd).args x t) : XOK dm x := by
+  obtain ⟨-, -, -, hkn, -, -, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, -, hr⟩ := h
+  exact ⟨hkn, htop, hwb, hlim, hr.1 rfl⟩
 
 theorem MidOK.init {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData}
     (h : (goMC V dm false dd).args x t) (ha : (goMC V dm false dd).acc x t) :
     MidOK x t.regs.r14.toBitVec (Mid.of x) := by
   obtain ⟨hok, hvok, hAD, -, -, -, -, -, -, -, -, hwl, -, -, hmi, hsl, -, -, -⟩ := h
-  exact ⟨hok, hvok, ha.2.1, Grow2.refl _, hwl, hmi, hsl, Ext.refl _, hAD, rfl⟩
+  exact ⟨hok, hvok, ha.2.1, Grow2.refl _, hwl, hmi, hsl, Ext.refl _, hAD, rfl, hAD, fun _ => ⟨rfl, rfl⟩⟩
 
 theorem child_args {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} (hx : XOK dm x) {S : BitVec 64} {y : Mid V}
     (hy : MidOK x S y) {Ec : Expr} {u : MachineData}
@@ -382,7 +403,7 @@ theorem child_args {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} (hx : XOK dm x) 
   dsimp only [goMC, child]
   exact ⟨hy.ok, hy.vok, hy.ad, hx.kn, fun h => absurd h (by decide), fun h => absurd h (by decide), hx.top, hdi,
     hdec, hbp, hcut, hy.wl, hx.wb, fun h => absurd h (by decide), hy.mi, hy.sl, hx.lim, hst,
-    fun h => absurd h (by decide)⟩
+    fun h => absurd h (by decide), RestOK.of_none hx.q _ _ _ _⟩
 
 /-- The access facts of a child's walk. -/
 theorem child_acc {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} {y : Mid V} {u : MachineData} {Ec : Expr}
@@ -400,14 +421,18 @@ theorem child_post {V : Tables2} {x : GoMArgs V} (hkn : x.k ≤ x.vs.length) {S 
     {ws' : List (BitVec 64)} {c' : BitVec 64} {r : Nat} {P : Prop}
     (hφ : instRevGoF2 memoNever x.args x.vs.length x.k c d { st := y.st } = some (r, { st := st' }) ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc S vi' ∧ Grow2 y.img img' ∧ ws'.length = aWords ∧
-      (x.mi = true → MemoInv x.args x.vs.length st' gen' ws') ∧ StampsLe gen' ws' ∧
-      c' = y.c48 ∧ P) :
+      (x.mi = true → MemoInv x.q x.args x.vs.length st' gen' ws') ∧ StampsLe gen' ws' ∧
+      c' = y.c48 ∧ P ∧ (True → Shut y.st x.args → gen' = y.gen ∧ ws' = y.ws)) :
     MidOK x S ⟨st', img', vi', gen', ws', c'⟩ ∧ Run x c d y.st st' r ∧ r < 2 ^ 32 ∧ (st'.decodeE r).isSome ∧
       Ext y.st st' := by
-  obtain ⟨hrun, hok, hvok, hva, hgr, hwl, hmi, hsl, hc, -⟩ := hφ
+  obtain ⟨hrun, hok, hvok, hva, hgr, hwl, hmi, hsl, hc, -, hst⟩ := hφ
   obtain ⟨hwf, hx, had, hd⟩ := run_spec (by rw [args_size]; exact Nat.le_refl _) hkn hdl hcut hy.ok.wf hy.ad hdec hrun
   have hc' : c' = x.c48 := hc.trans hy.c48
-  refine ⟨⟨hok, hvok, hva, Grow2.trans hy.grow hgr, hwl, hmi, hsl, hy.ext.trans hx, had, hc'⟩, ?_,
+  have hst' : Shut x.st x.args → gen' = x.gen ∧ ws' = x.ws := fun h =>
+    have h1 := hst trivial (h.grow hy.ad0 hy.ext)
+    have h2 := hy.still h
+    ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
+  refine ⟨⟨hok, hvok, hva, Grow2.trans hy.grow hgr, hwl, hmi, hsl, hy.ext.trans hx, had, hc', hy.ad0, hst'⟩, ?_,
     handle_lt32 hwf hd, by rw [hd]; rfl, hx⟩
   show instRevEnterF2 memoNever x.args x.vs.length x.k c d { st := y.st } = some (r, { st := st' })
   rw [enter_go hcut]; exact hrun
@@ -419,11 +444,11 @@ theorem child_cut {V : Tables2} {x : GoMArgs V} {c d : Nat} {st : Store} (hcut :
 /-- A maker's step on the state between children: the store and image move, the rest stays. -/
 theorem MidOK.step {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {y : Mid V} (hy : MidOK x S y)
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} (hok' : StoreImgOK2 st' img') (hvok : V.ok st' img' vi')
-    (hva : V.acc S vi') (hgr : Grow2 y.img img') (hwf' : st'.WF) (hxt : Ext y.st st') :
+    (hva : V.acc S vi') (hgr : Grow2 y.img img') (_hwf' : st'.WF) (hxt : Ext y.st st') :
     MidOK x S ⟨st', img', vi', y.gen, y.ws, y.c48⟩ :=
   ⟨hok', hvok, hva, Grow2.trans hy.grow hgr, hy.wl,
-    fun h => memo_ext (by rw [args_size]; exact Nat.le_refl _) hy.ok.wf hwf' hy.ad hxt (hy.mi h), hy.sl,
-    hy.ext.trans hxt, ArgsDec.ext hy.ad hxt, hy.c48⟩
+    fun h => memo_ext (by rw [args_size]; exact Nat.le_refl _) hy.ok.wf2 hok'.wf2 hy.ad hxt (hy.mi h), hy.sl,
+    hy.ext.trans hxt, ArgsDec.ext hy.ad hxt, hy.c48, hy.ad0, hy.still⟩
 
 /-- **A return through a compound frame** (`popq %r12; popq %rbp; popq %rbx; retq`): the three pushed words and
 the room below them give back the entry's room. -/

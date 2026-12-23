@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.GenHit2
 import ConLecheX86.F2.Prove.F7.SlcLink
 import ConLecheX86.Prove.View.HFacts
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Builtin ConLecheX86.Link
 open ConLecheX86.Prove.F9.Pin (PinsOK gH)
 

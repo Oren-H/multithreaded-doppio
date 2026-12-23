@@ -1,4 +1,5 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M4b.Proof.SumInstall
@@ -1413,7 +1414,7 @@ theorem consBlockInds_run_x {p₁ : Ind.BlockShape} {p₁P : ConLeche.BlockShape
       EnvRel.push_bi' hok.wf h hci hfr0
     obtain ⟨q2, e2, h2, ⟨ovs, hovs, hlen⟩, hk2⟩ := consBlockInds_run_x isRec rest restP (i + 1) _ _ qb.ok
       ((hI (σ := σ)).kept (V' := fe.push (CInfoH.indInfo cv caps)) (q1.kok Pf env fe hk) h.ext hpush.ext rfl
-        (by rw [e1]; exact hpush.ienv))
+        (by rw [e1]; exact hpush.ienv) (((hI (σ := σ)).recs hk).cons (fun _ _ _ _ _ e => nomatch e)))
       (by rw [eb, e1]; exact hp) (by rw [eb, e1]; exact hrest)
       (by rw [eb, e1]; exact hpush)
       (fun c hc => hfr c (List.mem_cons_of_mem _ hc)) z2

@@ -36,6 +36,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Nest.Holes
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 set_option linter.unusedSimpArgs false
 
 open Kraken.X64.Parser

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86.Prove.F11.Nest.Contracts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind

@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoEntry
 import ConLecheX86.M3a.InstRevLink
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store

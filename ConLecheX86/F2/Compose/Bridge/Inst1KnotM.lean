@@ -1,9 +1,12 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Walk.GoMeets
 import ConLecheX86.F2.Prove.Walk.Inst1Text
 import ConLecheX86.F2.Compose.Bridge.Inst1Knot
 import ConLecheX86.F2.Compose.Bridge.KeptTblB
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
@@ -129,7 +132,9 @@ theorem fixIM_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
       omega
   ·
-    refine ⟨⟨?_, ⟨?_, ConLecheX86.F2.Compose.Bridge.KeptTblB.keptAccWM_mem hka'⟩, ?_⟩, harea⟩
+    refine ⟨⟨?_, ⟨?_, by
+      show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
+      rw [h14]; exact ConLecheX86.F2.Compose.Bridge.KeptTblB.keptAccWM_mem hka'⟩, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
       rw [h14, h15]; exact hsa
     · show storeT2.acc t.noMem.regs.r14.toBitVec y.x.tv
@@ -165,7 +170,7 @@ theorem fixIM_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     refine entails_trans ?_ (pure_intro ⟨model_ok I hIs hIset hrun',
       ⟨rfl, ConLecheX86.Compose.Bridge.L38.live_of_dec hdec'⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
-        ⟨{ hk1a with walkLen := hlen', stamps := hsl' }, { hk1b with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1b.mem htok' }⟩⟩,
+        ⟨{ hk1a with walkLen := hlen', stamps := hsl' }, { hk1b with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1b.mem htok' hts' hg0 }⟩⟩,
       ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl,
           rfl, rfl, rfl, rfl, ConLecheX86.F2.Compose.Bridge.KeptTblB.same_after hts' hg0⟩⟩,
@@ -229,7 +234,7 @@ theorem inst1C_of_calleesM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Co
     (hcal : ∀ st0 i0, ConLecheX86.F2.Prove.Walk.CalleesM
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) st0)
       dm)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k) :
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k) :
     (withSFit (ConLecheX86.F2.Prove.F11.Dread.inst1C T nd)).Meets 0 (Kraken.Labels.label! "inst1_m") :=
   inst1C_of_nativeM M L T hTV hD hnd hdm fun st0 vi0 g dd =>
     let ⟨_, _, hkm, hkp⟩ := ConLecheX86.F2.Prove.Walk.go_infix hk

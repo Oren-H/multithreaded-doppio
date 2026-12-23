@@ -15,6 +15,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.WordsAt2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -139,7 +141,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     xent
   · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
     rw [hsp]; exact proj_al hal
-  · refine kid_args hargs hc0 (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+  · refine kid_args hargs hc0 (hc0.noLP hargs (v := .proj sn i e) (hdi ▸ hv) rfl hde hde) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
     · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat < 2 ^ 32
       rw [hev]; exact he32
     · show x.st.decodeE (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat = some ee

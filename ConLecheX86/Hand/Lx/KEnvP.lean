@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.KEnv
 import ConLecheX86.Hand.Lx.EnvFindP
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store

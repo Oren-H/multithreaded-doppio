@@ -16,6 +16,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.F7
@@ -46,8 +48,7 @@ theorem major_is_proof_meets_code {k : Nat} (hk : XInfixAt MajorIsProof.code k) 
          | .fast φc => r_fast W K hk n np hnp hpw hK hIP x R ra t φc) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`major_is_proof` meets its contract.** The code the reader reads from the pinned text of `major_is_proof`
-(G7A-1), placed anywhere in any host program, meets `majorIsProofC W K n` whenever `env_find`, `prop_pw` and
+/-- **`major_is_proof` meets its contract.** The code the reader reads from the pinned text of `major_is_proof`, placed anywhere in any host program, meets `majorIsProofC W K n` whenever `env_find`, `prop_pw` and
 `is_prop_type` meet theirs and the knot's entries meet theirs at rank `n`: for every model state the bytes stand
 for (`KRep`), every live major `m` in `rdi`, the recursor's CREC in `rsi` with its list base in `rdx` and depth
 `d` in `rcx`, the call returns `rax` = the value of `majorIsProofH fe eager (K fe n eager) d rules m` with the

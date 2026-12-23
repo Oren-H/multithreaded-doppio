@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.FrParseCutsC16
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Model.Parse
 open ConLecheX86.Prove.F1.Lines ConLecheX86.Prove.F1.PsView ConLecheX86.Prove.F1.FrViewC16

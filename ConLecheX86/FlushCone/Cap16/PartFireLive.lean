@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PartEnvFacts
 import ConLecheX86.Prove.Env.Laid
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvRep kindOf u32At ListAt FireAt RuleAt KindAt CRecOK crecSize)
 

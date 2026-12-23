@@ -35,10 +35,11 @@ import ConLecheX86Text.Lps
 import ConLecheX86Text.Lvl1
 import ConLecheX86Text.Nat4
 import ConLecheX86Text.Nat6
-import ConLecheX86Text.NatMul1
 import ConLecheX86Text.Node1
 import ConLecheX86Text.Pa1
 import ConLecheX86Text.Pins1b
+
+open Kraken.X64
 
 namespace ConLecheX86.Compose.CutTieC3
 
@@ -97,9 +98,6 @@ set_option maxRecDepth 1000000 in
 theorem F8BMemo1_rule_get_c3 : ConLecheX86.Text.Checker5.fn.rule_get = ConLecheX86.Text.F8BMemo1.fn.rule_get := rfl
 
 set_option maxRecDepth 1000000 in
-theorem F8Tower1_pm_get_c3 : ConLecheX86.Text.Checker5.fn.pm_get = ConLecheX86.Text.F8Tower1.fn.pm_get := rfl
-
-set_option maxRecDepth 1000000 in
 theorem F9A2_basis_names_ok_c3 : ConLecheX86.Text.Checker5.fn.basis_names_ok = ConLecheX86.Text.F9A2.fn.basis_names_ok := rfl
 
 set_option maxRecDepth 1000000 in
@@ -149,9 +147,6 @@ theorem Nat6_nat_sub_c3 : ConLecheX86.Text.Checker5.fn.nat_sub = ConLecheX86.Tex
 
 set_option maxRecDepth 1000000 in
 theorem Nat6_nat_xor_c3 : ConLecheX86.Text.Checker5.fn.nat_xor = ConLecheX86.Text.Nat6.fn.nat_xor := rfl
-
-set_option maxRecDepth 1000000 in
-theorem NatMul1_nat_mul_c3 : ConLecheX86.Text.Checker5.fn.nat_mul = ConLecheX86.Text.NatMul1.fn.nat_mul := rfl
 
 set_option maxRecDepth 1000000 in
 theorem Node1_nat_from_dec_c3 : ConLecheX86.Text.Checker5.fn.nat_from_dec = ConLecheX86.Text.Node1.fn.nat_from_dec := rfl

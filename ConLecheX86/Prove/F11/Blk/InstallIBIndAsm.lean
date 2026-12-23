@@ -15,6 +15,8 @@ import X86WP.Mech.Conseq
 import ConLecheX86.Prove.F11.Blk.BandHmemC
 import ConLecheX86.Prove.F11.Blk.InstallIBBumpCaps
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

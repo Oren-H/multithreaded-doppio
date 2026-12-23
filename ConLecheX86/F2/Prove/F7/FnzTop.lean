@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.FnzWalk
 import ConLecheX86.F2.Prove.F7.FnzArms
 import ConLecheX86.F2.Prove.Env.Base
@@ -19,6 +20,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -69,7 +72,7 @@ theorem former_never_zero_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Pro
 any host program, meets `formerNeverZeroC W K n` (the knot form `rmCX` at `KView.withEnv W`, rank `n`, over any view `W`
 and any knot `K`). -/
 theorem former_never_zero_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.former_never_zero k) (n nd : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.former_never_zero k) (n nd : Nat)
     (hnd : nd ≤ 65536) (hK : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hfsl : (formerSortLoopC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "former_sort_loop"))
     (hilp : (instLPK W nd).Meets 0 (Kraken.Labels.label! "inst_lparams"))

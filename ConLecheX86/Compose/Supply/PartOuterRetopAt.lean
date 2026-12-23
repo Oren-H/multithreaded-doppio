@@ -7,6 +7,8 @@ import ConLecheX86.Compose.Supply.InitAtEntry
 import ConLecheX86.Compose.ValueFamilyM
 import ConLecheX86.Prove.F9.FlushInstTheM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)

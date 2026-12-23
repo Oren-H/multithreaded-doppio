@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.Iota.ParamsOkIForm
 import ConLecheX86.F2.Prove.F11.Iota.ParamsOkITop
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Mech ConLecheX86.Check
 open X86WP (XHost XInfixAt)
 

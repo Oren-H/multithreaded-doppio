@@ -1,6 +1,8 @@
 import ConLecheX86.Isa.LinkV2
 import ConLecheX86.Isa.DirImageLit169
 
+open Kraken.X64
+
 namespace ConLecheX86.Engine.RoImage
 
 open ConLecheX86.Check

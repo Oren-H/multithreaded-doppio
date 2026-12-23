@@ -3,6 +3,8 @@ module
 public import Leap.Headline.Proof
 public import ConLecheX86.Check.TwoStepStatement
 
+open Kraken.X64
+
 /-!
 # The theorem about a program file, from the statement about its checker's two calls
 

@@ -31,6 +31,8 @@ import ConLecheX86.F2.Prove.F11.G4.P2Spec
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.Prove.Store.GenLemmas
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

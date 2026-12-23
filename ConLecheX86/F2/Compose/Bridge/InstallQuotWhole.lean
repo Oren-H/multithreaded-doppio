@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.Bridge.InstallQuotWhole
 import ConLecheX86.F2.M4a.PinnedLink
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

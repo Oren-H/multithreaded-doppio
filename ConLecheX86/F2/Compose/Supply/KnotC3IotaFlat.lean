@@ -1,8 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Compose.Placed3.GenVarLs
 import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.F2.Compose.Knot.PlugIR
-import ConLecheX86.F2.Compose.Supply.KnotC3Wc
+import ConLecheX86.F2.Compose.Supply.KnotC3Maps
 import ConLecheX86.F2.Compose.Supply.StepWalk
 import ConLecheX86.F2.Compose.FieldsF8
 import ConLecheX86.F2.Compose.Views
@@ -82,6 +82,8 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+
+open Kraken.X64
 
 section L57xSec
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -165,7 +167,7 @@ theorem keptMore_rulePutS {M : LMap} {fv : EnvV} {k k' : KeptW} {σ : RState} (h
             lit := by rw [hlr]; exact h.lit, res := h.res, lrHi := by rw [hlr]; exact h.lrHi,
             llive := h.llive, mem := by
               rw [hmm]
-              exact ⟨h.mem.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp h.mem.2 (fun _ _ hu => hu)⟩ }
+              exact ⟨h.mem.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp h.mem.2 (fun _ _ hu => hu) rfl⟩ }
   · rename_i hd
     rw [if_neg hd] at hrb
     exact { live := h.live, wfit := by rw [hwb]; exact h.wfit, lsBack := h.lsBack, liveT89 := h.liveT89,
@@ -483,10 +485,10 @@ variable [XHost]
 
 open ConLecheX86.Compose (HostOf)
 
-abbrev RO : Program := ConLecheX86.Text.Version9.rodata
+abbrev RO : Program := ConLecheX86.Text.Version14.rodata
 
 /-- **`iota_rec`'s seven rank-free callees at every map and views, at the need 65536**, with no hypothesis. -/
-theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
     ∃ nd, nd ≤ 65536 ∧
       ConLecheX86.F2.Compose.Knot.PlugIR.IotaFlat (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd := by
@@ -525,6 +527,7 @@ theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code C
   have hgf0 := ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_meets_f2 p_gf
   have m_app := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_ap
   have m_swk := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_swk_meets_f2 p_ap
+  have m_new := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_new_meets_f2 p_ap
   have m_lam := ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets p_la
   have m_pi := ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets p_pi
   have m_sort := ConLecheX86.F2.Prove.Store.GenMk.st_mk_sort_meets_f2 p_so hgf0
@@ -543,7 +546,7 @@ theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code C
       put := ConLecheX86.F2.Prove.Kept.rule_put_meets_f2 p_rp
       find := ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef
       ilp := ConLecheX86.F2.Prove.F5c.ILPGo.inst_lparams_meets (dm := 0) p_ilp
-        (ConLecheX86.F2.Compose.Supply.KnotC3Lvl.Rba.f5cCallees_fdw_of (genPartG vi0) (wTg_keep vi0) st0 m_app m_swk m_lam m_pi m_sort m_const m_fvar m_let
+        (ConLecheX86.F2.Compose.Supply.KnotC3Lvl.Rba.f5cCallees_fdw_of (genPartG vi0) (wTg_keep vi0) st0 m_app m_swk m_new m_lam m_pi m_sort m_const m_fvar m_let
           m_proj m_llist m_wrap (lvlSubstC_fdw (genPartG vi0) st0 p_su m_ls m_lm m_li)
           (fun {_} G {_} h {_} hs => ConLecheX86.F2.Compose.Bridge.B11.mkLListVC_of_native G h hs)
           (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)) }
@@ -587,7 +590,7 @@ theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code C
       (ConLecheX86.F2.Prove.Store.MkLParam.st_mk_lparam_meets_full p_lp p_gf) 65536
 
 /-- The theorem's type at every map (the task's statement, checked by the elaborator). -/
-theorem iotaFlat_c3_all [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata] :
+theorem iotaFlat_c3_all [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
       ∃ nd, nd ≤ 65536 ∧
         ConLecheX86.F2.Compose.Knot.PlugIR.IotaFlat (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd :=

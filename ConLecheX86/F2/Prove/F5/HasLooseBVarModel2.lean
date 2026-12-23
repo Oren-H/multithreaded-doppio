@@ -2,6 +2,8 @@ import ConLecheX86.M3b.ProjGuard
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M1.LinkBase
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F5.HLB

@@ -1,9 +1,12 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Nat.BigOps1
 import ConLecheX86.F2.Prove.Nat.BigOps2
 import ConLecheX86.F2.Prove.Nat.BigOps3
 import ConLecheX86.F2.Prove.Nat.BigPow
 import ConLecheX86.F2.Prove.Nat.BigBits
 import ConLecheX86.F2.Prove.Nat.BigEntry
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -79,7 +82,7 @@ model's result of `op` on `n1` and `n2` (a made natural literal, the two bool wo
 itself, the store unchanged), con-leche refusing neither the operation nor the result; or it stops at one of the
 three give-ups (`cl_reject`, `cl_decline`, `cl_exhausted`) with the caller's frame kept. Stack room `dg + 48`
 whenever every function it calls meets its contract with room `dg`. -/
-theorem nat_big_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.nat_big k) (dg : Nat)
+theorem nat_big_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.nat_big k) (dg : Nat)
     (hdg : dg + 48 < 2 ^ 64)
     (hview : ConLecheX86.F2.Prove.Nat.View.viewC.Meets dg (Kraken.Labels.label! "nat_view"))
     (hadd : ConLecheX86.Pilot.natAddC.Meets dg (Kraken.Labels.label! "pilot_nat_add"))

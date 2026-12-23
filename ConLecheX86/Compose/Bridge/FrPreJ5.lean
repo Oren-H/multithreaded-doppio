@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.Bridge.FrPreJ
 import ConLecheX86.Compose.Bridge.FrPreSplit12J
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout
 open ConLecheX86.Check (CallArgs SliceOk bytesOf textImage)

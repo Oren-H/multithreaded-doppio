@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Cap16.ZeroSide.DefsJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.Cap16.ZeroSide
 

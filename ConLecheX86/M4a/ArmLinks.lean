@@ -5,6 +5,8 @@ public import ConLecheX86.M4a.PinnedLink
 public import ConLecheX86.M3k.Install
 public import ConLecheX86.M4a.ConstRes
 public import ConLecheX86.M2.KindRun
+public import ConLecheX86.M2.KindHead
+import ConLecheX86.M2.FactsH
 
 @[expose] public section
 
@@ -61,14 +63,16 @@ theorem installH_finish (hC : CoreSpec C KOK) {σ σ' : DS C} {c4 : C.CS} {P : E
   have hres4 := hC.res hk4
   obtain ⟨hm, hR, hok', hv', hL, hQ⟩ :=
     installH_store_spec' hwf4 hbase4 hwk4 hres4 hci hfresh
-  have hkok := hC.install (V' := EnvV.ofT (σ.env.pushConst (C.store c4) c).2 σ.wk) hk4 rfl
-    (Kept.envExt_of_kind hB.facts.storedT hpure) hm hR hok' hv'
   rw [hC.store_with] at hf ⊢
+  have hH : HeadEnv (push1 P ci) := Kept.kind_headEnv hB.facts.tables hB.envWF (Kept.natTrioB_of hB.facts.stored.natTrio) hpure
+    (Kept.factsOkH_sound hok' hv'.wk hL hQ hf).1
+  have hkok := hC.install (V' := EnvV.ofT (σ.env.pushConst (C.store c4) c).2 σ.wk) hk4 rfl
+    (Kept.envExt_of_kind hB.facts.storedT hpure) hm hR hok' hv' hH
   have hwfP' : EnvWF (push1 P ci) := Kept.kind_envWF hB.envWF hpure
   have hpush : push1 P ci = P.pushDelta [ci] [] := by simp [push1, Env.pushDelta]
   have hfacts : Kept.Facts (push1 P ci) :=
     Kept.Facts.of_factsOkH hB.facts hwfP' hpush (fun _ _ hx => push1_find hfresh hx) hok' hv'.wk
-      hL hQ hf (fun c hc => by rw [List.mem_singleton.mp hc]; exact hrt hwfP') (fun _ ht => nomatch ht)
+      hL hQ hf (fun c hc => by rw [List.mem_singleton.mp hc]; exact hrt hwfP') (fun _ ht => nomatch ht) hH
   refine ⟨push1 P ci, ⟨hkok, ?_, hfacts, hwfP', ?_⟩, rfl, rfl, hx4.trans (Kept.meta_ext hm).1, hpure⟩
   · rw [hC.store_with]
     exact hok'.decode

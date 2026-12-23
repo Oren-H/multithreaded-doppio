@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Lp.Used2
 import ConLecheX86.Hand.Lp.Walk
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Lp
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link

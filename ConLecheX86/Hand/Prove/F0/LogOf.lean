@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F0.LayoutFacts
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Prove.F0.LogOf
 
 open ConLecheX86.Prove.F0.Layout (logOf logOf_range)

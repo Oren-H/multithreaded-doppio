@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.Compose.Bridge.KnotArmsDefeq
 import ConLecheX86.Compose.Bridge.CcvArmsA
 import ConLecheX86.Prove.F10.B3Read
@@ -12,6 +13,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -63,7 +66,7 @@ theorem liftAt (WL : WholeLaws L2) (hO : ConLecheX86.F2.Compose.Bridge.KnotArms.
 
 /-- **`F7.defeqC` at ANY knot view is the knot form with the model `defeqM`**. -/
 theorem defeqC_eq_at (KVm : ConLecheX86.F2.Prove.F7.KView) :
-    ConLecheX86.F2.Prove.F7.defeqC KVm (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+    ConLecheX86.F2.Prove.F7.defeqC KVm (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))
         ConLecheX86.Prove.F7.fuelTop =
       ConLecheX86.F2.Prove.F7.rmC KVm
         { regs := ConLecheX86.Prove.F7.HHD.regs, res := ConLecheX86.Prove.F7.resB, need := 0 }
@@ -111,14 +114,14 @@ Leap text, which follows it) then compares the arms' form of step 3 with the kno
 lazy unfolding runs down the knot's tower without end. -/
 theorem defeq_hmodel_knot (σ : St L2) (a : Handle × Handle) (v : Bool) (σ1 : RState)
     (hrun : ConLecheX86.F2.Compose.Bridge.KnotArmsDefeq.defeqM L2 (defeqK a) (fvW σ) false σ.rs = .ok (v, σ1)) :
-    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) (fvW σ)
+    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) (fvW σ)
       ConLecheX86.Prove.F7.fuelTop false).defeq 0 a.1 a.2 σ.rs = .ok (v, σ1) := by
   simpa only [ConLecheX86.F2.Compose.Bridge.KnotArmsDefeq.defeqM, defeqK] using hrun
 
 omit [XHost] in
 /-- `defeq_hmodel`, step 2 of 4: the knot's `defeq` is the arms' core `CW L2`'s, named by `coreDefeq`. -/
 theorem defeq_hmodel_core (σ : St L2) (a : Handle × Handle) (v : Bool) (σ1 : RState)
-    (h1 : (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) (fvW σ)
+    (h1 : (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) (fvW σ)
       ConLecheX86.Prove.F7.fuelTop false).defeq 0 a.1 a.2 σ.rs = .ok (v, σ1)) :
     coreDefeq (CW L2) (fvW σ) 0 a.1 a.2 σ.core = .ok (v, σ1) := h1
 
@@ -162,7 +165,7 @@ theorem defeq_hres (KVm : ConLecheX86.F2.Prove.F7.KView) : ∀ (σ : St L2) (v :
 /-- **`defeq`, from the knot form to the arms' form at `armsWhole M O L`, GIVEN THE LIFT AT THE MAP.** -/
 theorem defeq_bridge_of_lift (KVm : ConLecheX86.F2.Prove.F7.KView) (hlift : LiftAt M O L KVm l)
     (h : (ConLecheX86.F2.Prove.F7.defeqC KVm
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))
       ConLecheX86.Prove.F7.fuelTop).Meets 0 l) :
     (defeqCR (armsWhole M O L)).Meets 0 l := by
   rw [defeqC_eq_at (L2 := L2) KVm] at h
@@ -175,7 +178,7 @@ theorem defeq_bridge_of_lift (KVm : ConLecheX86.F2.Prove.F7.KView) (hlift : Lift
 outer areas' keep: `defeq_bridge_of_lift` at the map's own knot view, the lift discharged by `liftM`. -/
 theorem defeq_bridge_at (WL : WholeLaws L2) (hO : ConLecheX86.F2.Compose.Bridge.KnotArms.OuterKeepCore O)
     (h : (ConLecheX86.F2.Prove.F7.defeqC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M WL)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))
       ConLecheX86.Prove.F7.fuelTop).Meets 0 l) :
     (defeqCR (armsWhole M O L)).Meets 0 l :=
   defeq_bridge_of_lift M O L (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M WL) (liftAt M O L WL hO) h

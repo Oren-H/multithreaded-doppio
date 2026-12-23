@@ -11,8 +11,8 @@ public import Leap.Bytes.Binary.Rows5
 /-!
 # The binary as one file, and its sections
 
-`Leap.binary` holds the 4779160 bytes of `checker/bin/leap`,
-sha256 `18f8a0cae7351e74e5b6744ef0838cc3a66738dc7f16bde618618b8f7e639059`
+`Leap.binary` holds the 4825144 bytes of `checker/bin/leap`,
+sha256 `d59751742680a103be11f3cf18caf96f8db45ac655ac9820aaff255b9615757d`
 (the theorem `Leap.binary_sha256` says so). The four sections are the four loaded segments of its program headers.
 
 Written by `checker/maker/bytes_layer.py`; not to be edited.
@@ -24,7 +24,7 @@ namespace Leap
 
 /-- **The checker's binary**: every byte of the file. -/
 def binary : File where
-  size := 4779160
+  size := 4825144
   rows := [
     Bytes.Binary.row0, Bytes.Binary.row1, Bytes.Binary.row2, Bytes.Binary.row3, Bytes.Binary.row4,
     Bytes.Binary.row5, Bytes.Binary.row6, Bytes.Binary.row7, Bytes.Binary.row8, Bytes.Binary.row9,
@@ -40,7 +40,7 @@ def binary : File where
     Bytes.Binary.row55, Bytes.Binary.row56, Bytes.Binary.row57, Bytes.Binary.row58, Bytes.Binary.row59,
     Bytes.Binary.row60, Bytes.Binary.row61, Bytes.Binary.row62, Bytes.Binary.row63, Bytes.Binary.row64,
     Bytes.Binary.row65, Bytes.Binary.row66, Bytes.Binary.row67, Bytes.Binary.row68, Bytes.Binary.row69,
-    Bytes.Binary.row70, Bytes.Binary.row71, Bytes.Binary.row72]
+    Bytes.Binary.row70, Bytes.Binary.row71, Bytes.Binary.row72, Bytes.Binary.row73]
 
 namespace Bytes.Binary
 
@@ -56,14 +56,14 @@ def startRodataSegment : Segment := ⟨1, 4, 0x2000, 0x402000, 493, 493⟩
 /-- The section `.rodata`. -/
 def startRodata : Section := startRodataSegment.section binary
 
-/-- The segment of the section `.hand.text`: 145114 bytes at the address `0x20000000`, from the offset `0x3000` of the file. -/
-def textSegment : Segment := ⟨1, 5, 0x3000, 0x20000000, 145114, 145114⟩
+/-- The segment of the section `.hand.text`: 168270 bytes at the address `0x20000000`, from the offset `0x3000` of the file. -/
+def textSegment : Segment := ⟨1, 5, 0x3000, 0x20000000, 168270, 168270⟩
 
 /-- The section `.hand.text`. -/
 def text : Section := textSegment.section binary
 
-/-- The segment of the section `.hand.rodata`: 4442672 bytes at the address `0x30000000`, from the offset `0x27000` of the file. -/
-def rodataSegment : Segment := ⟨1, 4, 0x27000, 0x30000000, 4442672, 4442672⟩
+/-- The segment of the section `.hand.rodata`: 4442672 bytes at the address `0x30000000`, from the offset `0x2d000` of the file. -/
+def rodataSegment : Segment := ⟨1, 4, 0x2d000, 0x30000000, 4442672, 4442672⟩
 
 /-- The section `.hand.rodata`. -/
 def rodata : Section := rodataSegment.section binary

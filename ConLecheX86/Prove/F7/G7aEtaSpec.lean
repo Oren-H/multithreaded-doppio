@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F7.KArm
 import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.M3c.Defeq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store

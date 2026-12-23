@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.InternC2
 import ConLecheX86.F2.Flush.TiledS2Flush
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Model.Store

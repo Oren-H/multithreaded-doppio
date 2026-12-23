@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.Blk.Install
 import ConLecheX86.Prove.F11.Blk.InstallOvl
 import ConLecheX86.Prove.F11.RoomArm
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Blk
 
 open X86WP X86WP.Heap SepProp

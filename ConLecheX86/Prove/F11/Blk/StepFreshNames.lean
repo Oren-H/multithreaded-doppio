@@ -2,6 +2,8 @@ import ConLecheX86.M4b.Install
 import ConLecheX86.Prove.F11.Drv.CheckBlockTailR2L
 import ConLecheX86.Prove.F11.Drv.IndGlueFresh202
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

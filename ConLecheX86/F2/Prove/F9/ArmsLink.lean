@@ -21,6 +21,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model.Arms
 
@@ -40,11 +42,12 @@ structure CcvOut : Prop where
   infer : (inferCR A).Meets 0 (Kraken.Labels.label! "infer")
   ensureSort : (ensureSortCR A).Meets 0 (Kraken.Labels.label! "ensure_sort")
 
-/-- `value_check`'s five outside callees. -/
+/-- `value_check`'s six outside callees. -/
 structure VcOut : Prop where
   allLP : (allLPCR A).Meets 0 (Kraken.Labels.label! "all_lparams_defined")
   resolve : (resolveCR A).Meets 0 (Kraken.Labels.label! "cv_resolve")
   infer : (inferCR A).Meets 0 (Kraken.Labels.label! "infer")
+  inferW : (inferWCR A).Meets 0 (Kraken.Labels.label! "infer_body")
   defeq : (defeqCR A).Meets 0 (Kraken.Labels.label! "defeq")
   hlb : (hlbCR A).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")
 
@@ -73,7 +76,7 @@ theorem ccv_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.check_constant_va
 /-- `value_check`, from its outside callees. -/
 theorem vc_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k) (hfv : AtDeclR A) (h : VcOut A) :
     (vcCR A).Meets 0 (Kraken.Labels.label! "value_check") :=
-  ValueCheck.value_check_meets_f2 A hk hfv h.allLP h.resolve h.infer h.defeq h.hlb
+  ValueCheck.value_check_meets_f2 A hk hfv h.allLP h.resolve h.infer h.inferW h.defeq h.hlb
 
 /-- `prop_check`, from its outside callees. -/
 theorem pc_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k) (hfv : AtDeclR A) (h : PcOut A) :

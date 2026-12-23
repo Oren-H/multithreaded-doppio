@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.SketchA
 import ConLecheX86.F2.Entries.InvariantH
 import X86WP.Mech.Conseq
+
+open Kraken.X64
 
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
@@ -12,8 +14,8 @@ open ConLecheX86.F2.Prove.F9.ClCheckCap (PartsCE)
 
 namespace ConLecheX86.F2.Compose.B
 
-abbrev C : Program := ConLecheX86.Text.Version9.code
-abbrev R : Program := ConLecheX86.Text.Version9.rodata
+abbrev C : Program := ConLecheX86.Text.Version14.code
+abbrev R : Program := ConLecheX86.Text.Version14.rodata
 
 /-- **The file of the two entries (`cl_parse`, `cl_fold`) is placed at every host of a checked call.** -/
 theorem tail_placed [XHost] [HostOf C R] : ∃ k, XInfixAt ConLecheX86.F2.Entries.tail k := by

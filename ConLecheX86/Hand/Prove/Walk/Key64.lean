@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.Store.MkApp2C
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Hand.Prove.Walk.Key64

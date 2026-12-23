@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.InstLiftGoC
 import ConLecheX86.F2.Prove.F5.InstLiftCode
 import ConLecheX86.F2.Prove.Walk.LiftGoFacts
@@ -21,6 +21,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
@@ -454,7 +456,7 @@ theorem r_begun {V : Tables2} {m dd : Nat}
   case hdf => exact hdf
   case hargs =>
     simp only [instLiftGoC, gArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨hok, hvok, by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, by rw [hcx]; exact hcx',
+    refine ⟨hok, hvok, by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, by rw [hcx]; exact Or.inl hcx',
       by rw [hdi, hcx]; exact hL, ⟨htop, hk32⟩, hcs, hwl, hwb, hmi, ⟨hsg, hg1, Nat.le_refl _⟩, hlim48, ?_⟩
     intro hl
     rw [hr'] at hl ⊢
@@ -515,7 +517,7 @@ theorem instLift_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.Ins
       ⟨rfl, hdf, hargs, hacc, hstk, hrS, hal, hdd⟩ hmem
   · exact Contract.Meets.of_large hdd _
 
-theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.inst_lift k) {V : Tables2} {m dd : Nat}
+theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_lift k) {V : Tables2} {m dd : Nat}
     (hgo : (instLiftGoC V m dd).Meets dd (Kraken.Labels.label! "inst_lift_go"))
     (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (instLiftC V m dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") :=

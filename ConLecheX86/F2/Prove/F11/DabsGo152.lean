@@ -30,6 +30,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Prove.Store.MakerC
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 1600000

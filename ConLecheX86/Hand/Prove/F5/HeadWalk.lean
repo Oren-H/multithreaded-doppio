@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F5.Spine2
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -257,6 +259,10 @@ theorem walk_runs {L : String} {k : Nat} (hk : XInfixAt (walkBlk L) k) (x : SpAr
     Runs (Kraken.Labels.label! L) s (wPost L k x F t0) :=
   (wCuts L x F t0).runs_label (fun | .loop cur => w_loop hk x F t0 cur) (.loop cur) rfl
     ⟨hK, hdx, hfn, hcur, hbd, hok, hacc⟩ hm
+
+omit [XHost] in
+theorem keptD_refl (s : MachineData) (m : DataMem) : KeptD s { s with dmem := m } :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, Kept.intro⟩
 
 /-- The state after the walk: the registers of `s` but `rdx`, the flags and the memory of the walk's end state
 `s'`. -/

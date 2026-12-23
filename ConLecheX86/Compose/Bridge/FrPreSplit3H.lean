@@ -3,6 +3,8 @@ import ConLecheX86.M1.Layout
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Prove.Store.WordsAt
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (words32_zero words64_zero)

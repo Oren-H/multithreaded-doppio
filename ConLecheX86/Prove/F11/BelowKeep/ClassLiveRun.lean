@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.BelowKeep.NestAnchRead
 import ConLecheX86.Prove.F11.ClassLive259
 import ConLecheX86.Prove.F11.SlotLive259
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

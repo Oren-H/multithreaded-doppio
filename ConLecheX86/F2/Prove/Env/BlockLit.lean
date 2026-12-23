@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.BlockLit
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.F2.Prove.Env

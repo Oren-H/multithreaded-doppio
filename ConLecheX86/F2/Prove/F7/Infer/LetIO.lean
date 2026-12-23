@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F7.Infer.Frame
+import ConLecheX86.F2.Prove.F7.Infer.WantSig
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.WordsSub
 import ConLecheX86.M3b.Runs
@@ -27,6 +28,9 @@ import ConLecheX86.F2.Roots.R5Intern
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Prove.F7.Infer.LetNestCuts
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -97,27 +101,9 @@ end Facts
 section Model
 variable {k : KnotH} {fe : EnvV} {d : Nat} {i : Handle}
 
-theorem bodyM_false {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} (hf : x.f = false) :
-    bodyM K n x fe e = inferBodySHF2 (K fe n e) fe x.d x.i := by
-  show (if x.f = true then inferBodyIOHF2 (K fe n e) fe x.d x.i else inferBodySHF2 (K fe n e) fe x.d x.i) = _
-  rw [hf]; rfl
-
-theorem bodyM_true {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} (hf : x.f = true) :
-    bodyM K n x fe e = inferBodyIOHF2 (K fe n e) fe x.d x.i := by
-  show (if x.f = true then inferBodyIOHF2 (K fe n e) fe x.d x.i else inferBodySHF2 (K fe n e) fe x.d x.i) = _
-  rw [hf]; rfl
-
-theorem let0_model {ty v b : Handle} {σ0 σ1 σ2 σ3 σ4 : RState} {tty w u tv : Handle}
-    (hv : σ0.store.viewE? i = some (.letE ty v b)) (h1 : k.infer d ty σ0 = .ok (tty, σ1))
-    (h2 : k.whnf d tty σ1 = .ok (w, σ2)) (h2v : σ2.store.viewE? w = some (.sort u))
-    (h3 : k.infer d v σ2 = .ok (tv, σ3)) (h4 : k.defeq d tv ty σ3 = .ok (true, σ4)) :
-    ∀ r σ', (inst1HF2 b v >>= fun ob => k.infer d ob) σ4 = .ok (r, σ') → inferBodySHF2 k fe d i σ0 = .ok (r, σ') := by
-  intro r σ' h
-  delta inferBodySHF2
-  rw [F7.RM.bind_ok (ConLecheX86.Link.viewE_ok.2 ⟨hv, rfl⟩)]
-  dsimp only
-  rw [F7.RM.bind_ok h1, F7.RM.bind_ok (ConLecheX86.Prove.F7.Infer.Body.LetIO.ensureSort_run h2 h2v), F7.RM.bind_ok h3, F7.RM.bind_ok h4]
-  exact h
+theorem bodyM_true {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool}
+    (hf : x.f = true) : bodyM L K n x fe e = inferBodyIOHF2 (K fe n e) fe x.d x.i := by
+  simp only [bodyM, hf, ↓reduceIte]
 
 /-- **The `let` clause at io 1**: `inst1 b v`, then `inferIO`. -/
 theorem let1_model {ty v b : Handle} {σ0 : RState} (hv : σ0.store.viewE? i = some (.letE ty v b)) :
@@ -247,7 +233,7 @@ def abs1H_eq : Prop := ∀ (e : Handle) (d : Nat) (σ σ' : RState) (r : Handle)
 /-! ## The stack facts every call of an arm needs -/
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- The state at `infer_body__let_io` (ghost: the model state `σ`, the image `x`, the fuel `φ` there): the
 registers of an arm, the image standing for `σ`, and the model's run of the body from `y.σ`: whatever the rest
@@ -261,9 +247,16 @@ abbrev LioPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD
     y.σ.store.viewE? y.a.i = some (.letE ty v b) ∧ KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x σ ∧
     KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x ∧ y.σ.store.Ext σ.store ∧ φ ≤ y.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ.store y.x.img x.img ∧ KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∧
     (∀ r σ', (inst1HF2 b v >>= fun ob => if y.a.f then (K y.fe n y.e).inferIO y.a.d ob
-        else (K y.fe n y.e).infer y.a.d ob) σ = .ok (r, σ') → bodyM K n y.a y.fe y.e y.σ = .ok (r, σ'))
+        else (K y.fe n y.e).infer y.a.d ob) σ = .ok (r, σ') → bodyM L K n y.a y.fe y.e y.σ = .ok (r, σ'))
 
 inductive LCut (V : KView) | arm | lio (σ : RState) (x : KImg V) (φ : Nat)
+
+/-- **What the nest proves**: from `infer_body__lets`, in the state the outermost let's checks leave, every run reaches `infer_body`'s
+outcome. -/
+def LetsGoal (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
+    (ty v b : Handle) : Prop :=
+  ∀ σ x φ s, LetNest.LetsPre L W K n y t ty v b σ x φ s → ∀ m, m ⊨ RetMem W y R ra t x φ →
+    Runs (Kraken.Labels.label! "infer_body__lets") { s with dmem := m } ((bodyC L W K n).Outcome 0 y R ra t)
 
 /-- The `let` arm's cuts: its label, and `infer_body__let_io` (reached from both io values). -/
 def letCuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -273,7 +266,7 @@ def letCuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) 
     | .lio .. => "infer_body__let_io"
   pre
     | .arm => fun s => ArmPre W n y t (.letE ty v b) s
-    | .lio σ x φ => fun s => LioPre W K n y t ty v b σ x φ s
+    | .lio σ x φ => fun s => LioPre L W K n y t ty v b σ x φ s
   mem
     | .arm => fun _ => SepProp.Satisfies (ArmMem W y R ra t)
     | .lio _ x φ => fun _ => SepProp.Satisfies (RetMem W y R ra t x φ)
@@ -286,8 +279,8 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) {ni : Nat} (hni : ni + 512 ≤ cStackSlack)
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty v b : Handle)
-    (hret : RetGoal W K n y R ra t) (σ : RState) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) :
-    (letCuts W K n y R ra t ty v b).Region ((bodyC W K n).Outcome 0 y R ra t) (.lio σ x φ) := by
+    (hret : RetGoal L W K n y R ra t) (σ : RState) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) :
+    (letCuts L W K n y R ra t ty v b).Region ((bodyC L W K n).Outcome 0 y R ra t) (.lio σ x φ) := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hent, hview, hrep, hgeo, hext, hφ, hext_pk, hacc, hcont⟩ := hpre
   have hent' := hent
@@ -382,8 +375,9 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
 
 theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
-    (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty v b : Handle) :
-    (letCuts W K n y R ra t ty v b).Region ((bodyC W K n).Outcome 0 y R ra t) .arm := by
+    (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty v b : Handle)
+    (hlets : LetsGoal L W K n y R ra t ty v b) :
+    (letCuts L W K n y R ra t ty v b).Region ((bodyC L W K n).Outcome 0 y R ra t) .arm := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hent, hview, hrep, hacc⟩ := hpre
   have hent' := hent
@@ -557,28 +551,58 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
             replace hgeo4 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x3 x4 := hgeo4
             replace hext4 : σ3.store.Ext σ4.store := hext4
             replace hφ4 : φ4 ≤ φ3 := hφ4
+            have hG4 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x4 := hG3.trans hgeo4
+            have hX4 : y.σ.store.Ext σ4.store := hX3.trans hext4
+            have hX4_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk)
+            have hBw4 : WrOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
+            have hv4 := hX4.viewE? hview
+            obtain ⟨-, hi4x, hlen4⟩ := view_spanW hrep4.1 hv4 8 rfl
+            have hfu4 := let_units (view_fields hrep4.1 hv4) (by omega) (by omega) (by omega)
+            have hlb4 : LiveE σ4.store b := hlb.ext hX4
+            obtain ⟨-, hb3, -, hbl4, hb32⟩ := live_facts hrep4.1 hlb4
+            have hcx4 : (BitVec.setWidth 64 (x4.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat = b :=
+              uval hbx rfl hfu4.2.2
+            obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.1 hlb4
             simp only [KAt]
             rw [KCells_at hBs]
-            xrun hk stops ["infer_body__ret", "infer_body__binders"]
+            xrun hk stops ["infer_body__ret", "infer_body__binders", "infer_body__lets"]
             case ht =>
               xend
               exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 rfl hkept (ConLecheX86.Prove.F7.Infer.Body.LetIO.end_any hm (by xent))
-            rename_i hb4
-            have hbt := resB_true hres4 hb4
-            subst hbt
-            xcut (LCut.lio σ4 x4 φ4)
-            case pre =>
-              exact ⟨hsp, rfl, hkept, h14, h15, hbx, h12, by rw [hf]; exact h13, hent, hview, hrep4, hG3.trans hgeo4,
-                hX3.trans hext4, Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1)), (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX3 hext4 hX3_pk hext4_pk), hacc,
-                fun r σ' h => by
-                  rw [bodyM_false hf]
-                  rw [hf] at h
-                  exact let0_model hview hm1 hm2 hsv hm3 hm4 r σ' h⟩
-            case mem =>
-              refine SepProp.Satisfies.mono ?_ hm
-              delta RetMem
-              rw [KCells_at hBs, hsp]
-              xent
+            ·
+              rename_i hb4 htag
+              have hbt := resB_true hres4 hb4
+              subst hbt
+              rw [hcx4] at htag
+              obtain ⟨ty', v', b', rfl⟩ := LetNest.tag8 hrep4.1.arena hvb htag
+              refine exit_runs (fun m2 hm2' => runs_trans (hlets σ4 x4 φ4 _ ?_ m2 ?_) (fun st hst => Runs.done (Or.inl hst)))
+              · refine ⟨hsp, ⟨rfl, hkept, h14, h15, h12, hent, hf, hview, hacc⟩, ⟨hrep4, hG4, hX4,
+                  Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1)), hX4_pk⟩, hbx, hcx4, ?_⟩
+                rw [bodyM_let hf hview, LetNest.let_run hm1 hm2 hsv hm3 hm4 hvb]
+                rw [if_pos (show tagOf (.e (.letE ty' v' b')) = 8 from rfl)]
+              · refine SepProp.Satisfies.mono ?_ hm2'
+                delta RetMem
+                rw [KCells_at hBs, hsp]
+                xent
+            ·
+              rename_i hb4 htag
+              have hbt := resB_true hres4 hb4
+              subst hbt
+              rw [hcx4] at htag
+              have hn8 := LetNest.ntag8 hrep4.1.arena hvb htag
+              xcut (LCut.lio σ4 x4 φ4)
+              case pre =>
+                exact ⟨hsp, rfl, hkept, h14, h15, hbx, h12, by rw [hf]; exact h13, hent, hview, hrep4, hG4,
+                  hX4, Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1)), hX4_pk, hacc,
+                  fun r σ' h => by
+                    rw [bodyM_let hf hview, LetNest.let_run hm1 hm2 hsv hm3 hm4 hvb, if_neg hn8]
+                    rw [hf] at h
+                    exact h⟩
+              case mem =>
+                refine SepProp.Satisfies.mono ?_ hm
+                delta RetMem
+                rw [KCells_at hBs, hsp]
+                xent
   · rw [hf] at h13
     xrun hk stops ["infer_body__ret", "infer_body__binders"]
     case ht =>
@@ -604,12 +628,12 @@ theorem let_goal {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) {ni : Nat} (hni : ni + 512 ≤ cStackSlack)
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hret : RetGoal W K n y R ra t) :
-    ∀ ty v b, ArmGoal W K "infer_body__let" n y R ra t (.letE ty v b) := by
+    (hret : RetGoal L W K n y R ra t) (hlets : ∀ ty v b, LetsGoal L W K n y R ra t ty v b) :
+    ∀ ty v b, ArmGoal L W K "infer_body__let" n y R ra t (.letE ty v b) := by
   intro ty v b s hpre m hm
-  exact (letCuts W K n y R ra t ty v b).runs_label
-    (fun | .arm => r_let W K hk n hKM y R ra t ty v b
-         | .lio σ x φ => r_lio W K hk n hKM hni hI1 y R ra t ty v b hret σ x φ) .arm rfl hpre hm
+  exact (letCuts L W K n y R ra t ty v b).runs_label
+    (fun | .arm => r_let L W K hk n hKM y R ra t ty v b (hlets ty v b)
+         | .lio σ x φ => r_lio L W K hk n hKM hni hI1 y R ra t ty v b hret σ x φ) .arm rfl hpre hm
 
 /-- The one cut of the `pi` and `lam` arms: their label. -/
 def armCuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -632,8 +656,8 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (hLI : (mkLIMaxK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nl).Meets 0 (Kraken.Labels.label! "st_mk_limax"))
     (hMS : (mkSortK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ns).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
-    (hret : RetGoal W K n y R ra t) (hf : y.a.f = true) :
-    (armCuts W n y R ra t (.forallE ty b) "infer_body__pi_io").Region ((bodyC W K n).Outcome 0 y R ra t) () := by
+    (hret : RetGoal L W K n y R ra t) (hf : y.a.f = true) :
+    (armCuts W n y R ra t (.forallE ty b) "infer_body__pi_io").Region ((bodyC L W K n).Outcome 0 y R ra t) () := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hent, hview, hrep, hacc⟩ := hpre
   have hent' := hent
@@ -979,11 +1003,10 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
 
 /-- **`infer_body__pi`**: io 0 jumps to `infer_body__binders` (`hbind`), io 1 to `infer_body__pi_io` (`hpio`). -/
 theorem r_pi {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
-    (hbind : ∀ y R ra t v, y.a.f = false → (∃ ty b, v = .forallE ty b ∨ v = .lam ty b) →
-      ArmGoal W K "infer_body__binders" n y R ra t v)
+    (hbind : ∀ y R ra t ty b, y.a.f = false → ArmGoal L W K "infer_body__binders" n y R ra t (.forallE ty b))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
-    (hpio : y.a.f = true → ArmGoal W K "infer_body__pi_io" n y R ra t (.forallE ty b)) :
-    (armCuts W n y R ra t (.forallE ty b) "infer_body__pi").Region ((bodyC W K n).Outcome 0 y R ra t) () := by
+    (hpio : y.a.f = true → ArmGoal L W K "infer_body__pi_io" n y R ra t (.forallE ty b)) :
+    (armCuts W n y R ra t (.forallE ty b) "infer_body__pi").Region ((bodyC L W K n).Outcome 0 y R ra t) () := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hent, hview, hrep, hacc⟩ := hpre
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hent.2.1
@@ -991,7 +1014,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   · rw [hf] at h13
     xrun hk stops ["infer_body__ret", "infer_body__binders", "infer_body__pi_io"]
     case ht => exact absurd ‹_› (fun h => ConLecheX86.Prove.F7.Infer.Body.LetIO.low32_ne0 h13 h)
-    refine exit_runs (fun m1 hm1 => runs_trans (hbind y R ra t (.forallE ty b) hf ⟨ty, b, Or.inl rfl⟩ _ ?_ m1 ?_)
+    refine exit_runs (fun m1 hm1 => runs_trans (hbind y R ra t ty b hf _ ?_ m1 ?_)
       (fun st hst => Runs.done (Or.inl hst)))
     · exact ⟨hsp, hdf, hkept, h14, h15, hbx, h12, by rw [hf]; exact h13, hax, hent, hview, hrep, hacc⟩
     · exact hm1
@@ -1017,24 +1040,23 @@ variable {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
 include hk hKM hnf hni hnl hns hFV hI1 hLI hMS
 
 theorem pio_arm (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
-    (hret : RetGoal W K n y R ra t) (hf : y.a.f = true) :
-    ArmGoal W K "infer_body__pi_io" n y R ra t (.forallE ty b) := by
+    (hret : RetGoal L W K n y R ra t) (hf : y.a.f = true) :
+    ArmGoal L W K "infer_body__pi_io" n y R ra t (.forallE ty b) := by
   intro s hpre m hm
   exact (armCuts W n y R ra t (.forallE ty b) "infer_body__pi_io").runs_label
-    (fun _ => r_pio W K hk n hKM hnf hni hnl hns hFV hI1 hLI hMS y R ra t ty b hret hf) () rfl hpre hm
+    (fun _ => r_pio L W K hk n hKM hnf hni hnl hns hFV hI1 hLI hMS y R ra t ty b hret hf) () rfl hpre hm
 
 /-- **The `pi` arm** (`infer_body__pi`, both io values): io 0 through `infer_body__binders` (`hbind`), io 1
 through `infer_body__pi_io`. -/
 theorem pi_goal
-    (hbind : ∀ y R ra t v, y.a.f = false → (∃ ty b, v = .forallE ty b ∨ v = .lam ty b) →
-      ArmGoal W K "infer_body__binders" n y R ra t v)
+    (hbind : ∀ y R ra t ty b, y.a.f = false → ArmGoal L W K "infer_body__binders" n y R ra t (.forallE ty b))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hret : RetGoal W K n y R ra t) :
-    ∀ ty b, ArmGoal W K "infer_body__pi" n y R ra t (.forallE ty b) := by
+    (hret : RetGoal L W K n y R ra t) :
+    ∀ ty b, ArmGoal L W K "infer_body__pi" n y R ra t (.forallE ty b) := by
   intro ty b s hpre m hm
   exact (armCuts W n y R ra t (.forallE ty b) "infer_body__pi").runs_label
-    (fun _ => r_pi W K hk n hbind y R ra t ty b
-      (fun hf => pio_arm W K hk n hKM hnf hni hnl hns hFV hI1 hLI hMS y R ra t ty b hret hf)) () rfl hpre hm
+    (fun _ => r_pi L W K hk n hbind y R ra t ty b
+      (fun hf => pio_arm L W K hk n hKM hnf hni hnl hns hFV hI1 hLI hMS y R ra t ty b hret hf)) () rfl hpre hm
 
 end PiGoals
 
@@ -1051,8 +1073,8 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
     (hMA : ∀ (x : HD) (σ σ' : RState) (r : Handle), MA x y.fe y.e σ = .ok (r, σ') →
       abstract1HF2 x.i x.d 0 σ = .ok (r, σ'))
-    (hret : RetGoal W K n y R ra t) (hf : y.a.f = true) :
-    (armCuts W n y R ra t (.lam ty b) "infer_body__lam_io").Region ((bodyC W K n).Outcome 0 y R ra t) () := by
+    (hret : RetGoal L W K n y R ra t) (hf : y.a.f = true) :
+    (armCuts W n y R ra t (.lam ty b) "infer_body__lam_io").Region ((bodyC L W K n).Outcome 0 y R ra t) () := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hent, hview, hrep, hacc⟩ := hpre
   have hent' := hent
@@ -1268,32 +1290,23 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     rw [KCells_at hBs, hsp]
     xent
 
-/-- **`infer_body__lam`**: io 0 jumps to `infer_body__binders` (`hbind`), io 1 to `infer_body__lam_io` (`hlio`). -/
+/-- **`infer_body__lam` at io 1** jumps to `infer_body__lam_io` (`hlio`). At io 0 the arm is `LamGoal`. -/
 theorem r_lam {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
-    (hbind : ∀ y R ra t v, y.a.f = false → (∃ ty b, v = .forallE ty b ∨ v = .lam ty b) →
-      ArmGoal W K "infer_body__binders" n y R ra t v)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (ty b : Handle)
-    (hlio : y.a.f = true → ArmGoal W K "infer_body__lam_io" n y R ra t (.lam ty b)) :
-    (armCuts W n y R ra t (.lam ty b) "infer_body__lam").Region ((bodyC W K n).Outcome 0 y R ra t) () := by
+    (hf : y.a.f = true)
+    (hlio : ArmGoal L W K "infer_body__lam_io" n y R ra t (.lam ty b)) :
+    (armCuts W n y R ra t (.lam ty b) "infer_body__lam").Region ((bodyC L W K n).Outcome 0 y R ra t) () := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hent, hview, hrep, hacc⟩ := hpre
-  cases hf : y.a.f
-  · rw [hf] at h13
-    xrun hk stops ["infer_body__ret", "infer_body__binders", "infer_body__lam_io"]
-    case ht => exact absurd ‹_› (fun h => ConLecheX86.Prove.F7.Infer.Body.LetIO.low32_ne0 h13 h)
-    refine exit_runs (fun m1 hm1 => runs_trans (hbind y R ra t (.lam ty b) hf ⟨ty, b, Or.inr rfl⟩ _ ?_ m1 ?_)
-      (fun st hst => Runs.done (Or.inl hst)))
+  rw [hf] at h13
+  xrun hk stops ["infer_body__ret", "infer_body__binders", "infer_body__lam_io"]
+  case ht =>
+    refine exit_runs (fun m1 hm1 => runs_trans (hlio _ ?_ m1 ?_) (fun st hst => Runs.done (Or.inl hst)))
     · exact ⟨hsp, hdf, hkept, h14, h15, hbx, h12, by rw [hf]; exact h13, hax, hent, hview, hrep, hacc⟩
     · exact hm1
-  · rw [hf] at h13
-    xrun hk stops ["infer_body__ret", "infer_body__binders", "infer_body__lam_io"]
-    case ht =>
-      refine exit_runs (fun m1 hm1 => runs_trans (hlio hf _ ?_ m1 ?_) (fun st hst => Runs.done (Or.inl hst)))
-      · exact ⟨hsp, hdf, hkept, h14, h15, hbx, h12, by rw [hf]; exact h13, hax, hent, hview, hrep, hacc⟩
-      · exact hm1
-    all_goals first
-      | (rename_i hz; exact absurd hz (fun h => ConLecheX86.Prove.F7.Infer.Body.LetIO.low32_one h13 h))
-      | (rename_i hz _; exact absurd hz (fun h => ConLecheX86.Prove.F7.Infer.Body.LetIO.low32_one h13 h))
+  all_goals
+    have hz : BitVec.setWidth 32 s.regs.r13.toBitVec = 0#32 := by assumption
+    exact absurd hz (fun h => ConLecheX86.Prove.F7.Infer.Body.LetIO.low32_one h13 h)
 
 section LamGoals
 variable {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
@@ -1317,11 +1330,11 @@ theorem lam_io_goal_abs1I {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k)
     (hI1 : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hAB : (abs1I (ConLecheX86.F2.Prove.F7.KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "abs1"))
     (hMP : (mkPiK (ConLecheX86.F2.Prove.F7.KView.withEnv W) np).Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-    (hret : ∀ y R ra t, RetGoal W K n y R ra t) :
-    ∀ y R ra t ty b, y.a.f = true → ArmGoal W K "infer_body__lam_io" n y R ra t (.lam ty b) := by
+    (hret : ∀ y R ra t, RetGoal L W K n y R ra t) :
+    ∀ y R ra t ty b, y.a.f = true → ArmGoal L W K "infer_body__lam_io" n y R ra t (.lam ty b) := by
   intro y R ra t ty b hf s hpre m hm
   exact (armCuts W n y R ra t (.lam ty b) "infer_body__lam_io").runs_label
-    (fun _ => r_lamio W K hk n hKM hnf hni hna hnp hFV hI1 (fun x _ _ => abstract1HF2 x.i x.d) hAB
+    (fun _ => r_lamio L W K hk n hKM hnf hni hna hnp hFV hI1 (fun x _ _ => abstract1HF2 x.i x.d) hAB
       hMP y R ra t ty b (fun _ _ _ _ h => h) (hret y R ra t) hf) () rfl hpre hm
 
 end

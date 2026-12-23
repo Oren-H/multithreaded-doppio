@@ -2,6 +2,8 @@ module
 
 public import ConLecheX86.Hand.Own.Weak
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Hand.Own.PinConst

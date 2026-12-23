@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F1.PaIndBuildFactsSum
 import ConLecheX86.Prove.F1.PaIndBuildFactsL
 import ConLecheX86.Prove.F1.PaIndBuildTyF
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store

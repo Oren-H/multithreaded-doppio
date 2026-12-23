@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.WTg
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost)
 

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Fix2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashVar
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
 open ConLecheX86.Prove.Cap16
@@ -50,7 +52,7 @@ theorem r_var {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
     (img : StoreImg2) (g : GenImg) (h sz q e : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.var img g h sz q e v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hunits, hlt, ⟨hrdx, hrsi, hvar, hends, hoff, hiq, hsmall⟩⟩ := hpre
+  obtain ⟨hregs, hinv, ⟨hv, hnl⟩, hunits, hlt, ⟨hrdx, hrsi, hvar, hends, hoff, hiq, hsmall⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -101,8 +103,7 @@ theorem r_var {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   xrun hk
   rw [hrdx, hseed]
   xcut (Cut2.vhash img g h sz q e (q + 2) v)
-  · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
-      hv, hunits, hlt,
+  · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
       { rax := ?_, rdx := ?_, r11 := ?_, r10 := ?_, rsi := hrsi, ends := hends, isVar := hvar,
         off := hoff, lo := Nat.le_refl _, even := ?_, hi := by omega, small := hsmall }⟩
     · rw [Nat.sub_self]

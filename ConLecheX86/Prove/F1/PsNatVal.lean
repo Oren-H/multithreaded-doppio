@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.Swar
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.Swar
 

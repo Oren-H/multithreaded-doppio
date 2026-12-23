@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.StreamPreModel
 import ConLecheX86.F2.Prove.F11.StreamRecTyCode
 import ConLecheX86.F2.Prove.F11.G4Callees
@@ -20,6 +21,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -955,7 +958,7 @@ theorem rec_ty_meets_code {k : Nat} (hk : XInfixAt code k) (np ne no nd : Nat)
 the stack the callees need below the frame (`hnd`): the call returns with M4b's `recTyCheck mode fe lps n s g` run
 from the state the bytes stand for (the room's bytes from the entry's top to the new top given back as `memRegion`),
 or ends at a give-up. -/
-theorem ib_rec_ty_check_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_rec_ty_check k)
+theorem ib_rec_ty_check_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_rec_ty_check k)
     (np ne no nd : Nat)
     (hP : (streamPreIC T np).Meets 0 (Kraken.Labels.label! "ib_stream_pre"))
     (hI : (inferC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "infer"))

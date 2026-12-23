@@ -122,6 +122,56 @@ theorem lbr_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.dec
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound]
     exact h1
 
+/-- **Every variable of a stored term has an index of at most `satLbr`** (`Node.fits`: below `2 ^ 16`), so the
+loose-bvar bound of a stored term is at most `satLbr + 1`. -/
+theorem decodeE_bvarBound_le {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.decodeE h = some e) :
+    e.bvarBound ≤ satLbr + 1 := by
+  induction e generalizing h with
+  | bvar i =>
+    have hv := decodeE_bvar_inv hd
+    have hn := node?_of_viewE hv
+    simp only [Store.node?, Option.map_eq_some_iff] at hn
+    obtain ⟨ent, he, hq⟩ := hn
+    have hf := hwf.fits h ent he
+    rw [hq] at hf
+    simp only [Node.fits, decide_eq_true_eq] at hf
+    simp only [Expr.bvarBound, satLbr]
+    omega
+  | fvar idx ety _ => simp only [Expr.bvarBound, Nat.zero_le]
+  | sort u => simp only [Expr.bvarBound, Nat.zero_le]
+  | const n us => simp only [Expr.bvarBound, Nat.zero_le]
+  | app ef ea ihf iha =>
+    obtain ⟨f, a, -, -, -, hf, ha⟩ := decodeE_app_inv hd
+    have h1 := ihf hf
+    have h2 := iha ha
+    simp only [Expr.bvarBound]
+    omega
+  | lam et eb iht ihb =>
+    obtain ⟨t, b, -, -, -, ht, hb⟩ := decodeE_lam_inv hd
+    have h1 := iht ht
+    have h2 := ihb hb
+    simp only [Expr.bvarBound]
+    omega
+  | forallE et eb iht ihb =>
+    obtain ⟨t, b, -, -, -, ht, hb⟩ := decodeE_forallE_inv hd
+    have h1 := iht ht
+    have h2 := ihb hb
+    simp only [Expr.bvarBound]
+    omega
+  | letE et ev eb iht ihv ihb =>
+    obtain ⟨t, v, b, -, -, -, -, ht, hv', hb⟩ := decodeE_letE_inv hd
+    have h1 := iht ht
+    have h2 := ihv hv'
+    have h3 := ihb hb
+    simp only [Expr.bvarBound]
+    omega
+  | lit l => simp only [Expr.bvarBound, Nat.zero_le]
+  | proj n i ee ih =>
+    obtain ⟨nh, eh, -, -, -, -, he⟩ := decodeE_proj_inv hd
+    have h1 := ih he
+    simp only [Expr.bvarBound]
+    exact h1
+
 theorem hasFV_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.decodeE h = some e) :
     st.hasFV h = e.hasFvar := by
   induction e generalizing h with

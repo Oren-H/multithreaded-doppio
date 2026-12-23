@@ -7,9 +7,9 @@ and compares the exit status and the words of its answer with what they must be.
 function further down. The last line says "planted: n of n as required"; the exit status is 0 only then. Nothing is
 removed. It starts from a con-leche that is built already; the build from nothing is not among the cases.
 
-Five tests of check.sh are second lines behind others and no case reaches them alone: that the export holds the theorem,
-that leanexport did not complain, that Lean and the export name the same axioms, that con-leche's folder is at the
-commit (Lake puts it there), and that the source file Lake answers with fits the module's name.
+Four tests of check.sh are second lines behind others and no case reaches them alone: that leanexport did not complain,
+that Lean and the export name the same axioms, that con-leche's folder is at the commit (Lake puts it there), and that
+the source file Lake answers with fits the module's name.
 
 What no case can show: code that runs during the build could write any file, the ones of this check too. The check
 finds mistakes; it does not make a repository honest that was made to deceive (VERIFY.md).
@@ -93,12 +93,30 @@ LEAN = {
     "krak/Kr": "def Kr.One (n : Nat) : Prop := n = n\n",
     "Cases/KThm": "import Kr\ntheorem KThm.sound : Kr.One 0x{sha} := rfl\n",
     "Cases/Alone": "def Alone.About (digest : Nat) : Prop := digest = digest\n",
+    # an additional theorem: its statement needs a file more than the main one; right, and wrong in one way each
+    "Cases/AlsoDef": "import Def\ndef AlsoDef.Fine (n : Nat) : Prop := n = n\n",
+    "Cases/Also": "import Cases.AlsoDef\ntheorem Also.sound : Def.About 0x{sha} ∧ AlsoDef.Fine 3 := ⟨rfl, rfl⟩\n",
+    "Cases/AlsoHole": "import Def\nset_option warn.sorry false in\ntheorem AlsoHole.sound : Def.About 0x{sha} ∧ False := sorry\n",
+    "Cases/AlsoAxiom": "import Def\naxiom AlsoAxiom.cheat : False\ntheorem AlsoAxiom.sound : Def.About 0x{sha} ∧ False := ⟨rfl, AlsoAxiom.cheat⟩\n",
+    "Cases/AlsoNum": "import Def\ntheorem AlsoNum.sound : Def.About 5 ∧ Def.Five 5 := ⟨rfl, rfl⟩\ninstance : OfNat Nat 0x{sha} := ⟨5⟩\n",
+    "Cases/AlsoDefn": "import Cases.AlsoDef\ndef AlsoDefn.sound : Def.About 0x{sha} ∧ AlsoDef.Fine 3 := ⟨rfl, rfl⟩\n",
+    "Cases/AlsoEq": "import Cases.AlsoDef\ntheorem AlsoEq.sound : Def.About 0x{sha} ∧ 3 = 3 := ⟨rfl, rfl⟩\n",
+    # the definition that a reader reads, and another one of the same name behind the theorem: false, and "proved"
+    "Cases/BadRead": "import Def\ndef Bad.Is (n : Nat) : Prop := n = 5\n",
+    "Cases/BadUsed": "import Def\ndef Bad.Is (_ : Nat) : Prop := True\n",
+    "Cases/AlsoBad": "import Cases.BadUsed\ntheorem AlsoBad.sound : Def.About 0x{sha} ∧ Bad.Is 4 := ⟨rfl, trivial⟩\n",
+    "Cases/MainBad": "import Cases.BadUsed\ntheorem MainBad.sound : Bad.Is 0x{sha} := trivial\n",
+    "Cases/AlsoSkip": "import Lean\nimport Def\nopen Lean\nset_option debug.skipKernelTC true in\nrun_elab addDecl (.thmDecl {\n"
+                      "  name := `AlsoSkip.sound, levelParams := [], type := mkApp2 (mkConst ``And) (mkApp (mkConst ``Def.About) (mkRawNatLit 0x{sha})) (mkConst ``False),\n"
+                      "  value := mkConst ``True.intro })\n",
 }
 SAYS = {"says-1": "echo 'verdict 1'; exit 1", "says-2": "echo 'verdict 2'; exit 2", "says-nothing": "exit 0",
         "says-kill": "kill -9 $$", "says-killparent": "kill -9 $PPID; sleep 1; echo 'verdict 0'",
         "says-sleep": "echo $$ > out/sleeper.pid; exec sleep 600"}
+MODULES = ("statement-imports", "statement-data", "also-module", "also-imports")
 COMP = "6 comparison: con-leche does not find"
 DATA = lambda m: {"statement-imports": f"Def Cases.{m}", "statement-data": f"Cases.{m}"}
+ALSO = lambda m, statement, imports="Def", reads=None: {"also-theorem": m + ".sound", "also-module": "Cases." + m if m != "Good" else m, "also-statement": statement, "also-imports": imports, "also-reads": reads}
 # name: (module, theorem, statement, binary, expected status, words of the answer, changes of the settings or the call)
 CASES = {
     "good": ("Good", "Good.sound", G, "leap", 0, ["CHECKED: Good.sound"], {}),
@@ -159,6 +177,8 @@ CASES = {
     "kraken-other": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "leap", 1, ["the files of krak together do not have the sha256"],
                      {"statement-imports": "Kr Def", "kraken": "krak " + "0" * 64}),
     "kraken-unnamed": ("Cases.KThm", "KThm.sound", "Kr.One 0x{sha256}", "leap", 1, ["it is read with the module Kr,"], {"statement-imports": "Kr Def"}),
+    "key-unknown": ("Good", "Good.sound", G, "leap", 2, ["has a line for Also-theorem, which this script does not know"], {"extra": "Also-theorem Good.classical"}),
+    "other-lean-runs": ("Good", "Good.sound", G, "leap", 1, ["2 build: the Lean that runs is 'Lean (version 4.38.0-rc1,"], {"path": "other-lean"}),
     "key-twice": ("Good", "Good.sound", G, "leap", 2, ["gives statement more than once"], {"extra": "statement Def.About 0x{sha256} ∧ True"}),
     "comment-in-it": ("Good", "Good.sound", "Def.About 5 /- {sha256} -/", "leap", 2, ["holds a comment"], {}),
     "other-lean": ("Good", "Good.sound", G, "leap", 1, ["lean-toolchain does not name"], {"lean": "leanprover/lean4:v4.36.0"}),
@@ -166,6 +186,33 @@ CASES = {
     "git-dir-set": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"env": {"GIT_DIR": "/none", "GIT_WORK_TREE": "/none"}}),
     "read-too-much": ("Good", "Good.sound", G, "leap", 1, ["names Cases.Hidden, which the statement does not see"], {"statement-reads": "Def Cases.Hidden"}),
     "import-alone": ("Good", "Good.sound", G, "leap", 0, ["CHECKED"], {"statement-imports": "Def Cases.Alone", "statement-reads": "Def Cases.Alone"}),
+    "also": ("Good", "Good.sound", G, "leap", 0, ["the additional theorem Also.sound : Def.About 0x", "over the same definitions (both theorems)",
+             "CHECKED: Good.sound, and the additional theorem Also.sound (built"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-no-file-more": ("Good", "Good.sound", G, "leap", 0, ["axioms Classical.choice Quot.sound propext"],
+                          {**ALSO("Good", G + " ∧ ∀ p : Prop, p ∨ ¬p"), "also-module": "Good", "also-theorem": "Good.classical"}),
+    "also-main-wrong": ("Good", "Good.sound", G + " ∧ True", "leap", 1, ["Good.sound is not a theorem with the statement"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-other-statement": ("Good", "Good.sound", G, "leap", 1, ["Also.sound is not a theorem with the statement"], ALSO("Also", G + " ∧ AlsoDef.Fine 4", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-hole": ("Good", "Good.sound", G, "leap", 1, ["AlsoHole.sound rests on the axiom sorryAx"], ALSO("AlsoHole", G + " ∧ False")),
+    "also-axiom": ("Good", "Good.sound", G, "leap", 1, ["AlsoAxiom.sound rests on the axiom AlsoAxiom.cheat"], ALSO("AlsoAxiom", G + " ∧ False")),
+    "also-numeral": ("Good", "Good.sound", G, "leap", 1, [COMP], ALSO("AlsoNum", G + " ∧ " + F)),
+    "also-no-kernel": ("Good", "Good.sound", G, "leap", 1, ["5 con-leche REJECTS", "7 leap REJECTS"], ALSO("AlsoSkip", G + " ∧ False")),
+    "also-unnamed": ("Good", "Good.sound", G, "leap", 1, ["the additional statement is read with the module Cases.AlsoDef"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef")),
+    "also-read-too-much": ("Good", "Good.sound", G, "leap", 1, ["also-reads of also-read-too-much.conf names Cases.Hidden, which"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef Cases.Hidden")),
+    "also-read-twice": ("Good", "Good.sound", G, "leap", 1, ["Def stands in also-reads and in another list"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef Def")),
+    "also-main-sees-it": ("Good", "Good.sound", G, "leap", 1, ["it is read with the module Cases.AlsoDef, which"],
+                          {**ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef"), "statement-imports": "Def Cases.AlsoDef"}),
+    "also-data-seen": ("Good", "Good.sound", G, "leap", 1, ["a file of statement-reads or also-reads sees Cases.Capture"],
+                       {**ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Cases.CThm2 Cases.AlsoDef", "Cases.CThm2 Cases.AlsoDef"), "statement-imports": "Def Cases.Capture", "statement-data": "Cases.Capture"}),
+    "also-decoy": ("Good", "Good.sound", G, "leap", 1, ["the module Decoy is the file other/Decoy.lean"], ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Decoy", "Decoy")),
+    "also-a-definition": ("Good", "Good.sound", G, "leap", 1, ["4 export: the export does not hold the theorem Good.sound, or not AlsoDefn.sound"], ALSO("AlsoDefn", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-by-computation": ("Good", "Good.sound", G, "leap", 1, [COMP, "AlsoEq.sound is not justified by the solution"], ALSO("AlsoEq", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-other-definition": ("Good", "Good.sound", G, "leap", 1, [COMP], ALSO("AlsoBad", G + " ∧ Bad.Is 4", "Def Cases.BadRead", "Cases.BadRead")),
+    "other-definition": ("Cases.MainBad", "MainBad.sound", "Bad.Is 0x{sha256}", "leap", 1, [COMP], {"statement-imports": "Def Cases.BadRead", "statement-reads": "Def Cases.BadRead"}),
+    "also-half": ("Good", "Good.sound", G, "leap", 2, ["lacks one for also-module"], {**ALSO("Also", G + " ∧ AlsoDef.Fine 3"), "also-module": None}),
+    "also-no-name": ("Good", "Good.sound", G, "leap", 2, ["lacks one for also-theorem"], {**ALSO("Also", G + " ∧ AlsoDef.Fine 3"), "also-theorem": None}),
+    "also-other-file": ("Good", "Good.sound", G, "leap", 2, ["does not hold Def.About, which the main statement gives the sha256 of"], ALSO("Also", "AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef")),
+    "also-same": ("Good", "Good.sound", G, "leap", 2, ["names Good.sound twice"], {**ALSO("Good", G)}),
+    "also-comment": ("Good", "Good.sound", G, "leap", 2, ["holds a comment"], ALSO("Also", G + " -- ∧ AlsoDef.Fine 3")),
     "no-kernel": ("Cases.Skip", "Skip.sound", F, "leap", 1, ["5 con-leche REJECTS", "7 leap REJECTS", "8 the Lean kernel REJECTS"], {"arg": "--lean-kernel"}),
     "swapped-in-build": ("Cases.Swap", "Swap.sound", G, "leap-swap", 1, ["7 leap: checker/bin/leap-swap <export> --work-gib 14: 'verdict 0'",
                          "on the disk is not the file of step 1"], {}),
@@ -188,7 +235,7 @@ def main():
     ap.add_argument("--packages", required=True)
     a = ap.parse_args()
     top = os.path.abspath(a.folder)
-    for d in ("/checker/bin", "/Cases", "/other", "/krak", "/out", "/.lake/packages", "/on-path"):
+    for d in ("/checker/bin", "/Cases", "/other", "/krak", "/out", "/.lake/packages", "/on-path", "/other-lean"):
         os.makedirs(top + d)
     write = lambda name, text: open(os.path.join(top, name), "w", encoding="utf-8").write(text)
 
@@ -201,6 +248,11 @@ def main():
     for name, data in list(programs.items()) + [("../../leapx", leap), ("../../on-path/leapx", programs["says-1"])]:
         open(f"{top}/checker/bin/{name}", "wb").write(data)
         os.chmod(f"{top}/checker/bin/{name}", 0o755)
+
+    # a lake that runs another Lean than the one of lean-toolchain (as on a machine without elan)
+    write("other-lean/lake", '#!/bin/bash\n[ "$*" != "env lean --version" ] || { echo "Lean (version 4.38.0-rc1, x86_64-unknown-linux-gnu, Release)"; exit 0; }\n'
+                             f'exec "{shutil.which("lake")}" "$@"\n')
+    os.chmod(top + "/other-lean/lake", 0o755)
 
     # the project; a theorem of its own for each program whose digest a right theorem must name
     for name, text in LEAN.items():
@@ -254,7 +306,7 @@ def main():
         out = f"{top}-out {name}{change['out']}" if "out" in change else f"{top}/out/{name}"
         e = {**env, **change.get("env", {}), **(more or {})}
         if change.get("path"):
-            e["PATH"] = f"{top}/on-path:" + e["PATH"]
+            e["PATH"] = f"{top}/{'on-path' if change['path'] is True else change['path']}:" + e["PATH"]
         call = ["bash", os.path.basename(top) + "/check.sh"] if change.get("parent") else ["./check.sh"]
         extra = [change["arg"]] if "arg" in change else []
         p = subprocess.run([*call, *args, *extra, f"--config={top}/{name}.conf", "--out=" + out], env=e, text=True,
@@ -264,7 +316,9 @@ def main():
     # ---- one after the other: what must be made first, and what changes the project for the others
     good = []
     # what several cases share is built before, so that no two of them build it at the same moment
-    subprocess.run(["lake", "build", "Cases.Stale", "Decoy", "Kr", "Cases.HDef", "Cases.CThm2", "Cases.Hyphen"], cwd=top, env=env, **quiet)
+    uses = [{m for m in f"{module} {' '.join(str(change.get(k) or '') for k in MODULES)}".split()} for module, _, _, _, _, _, change in CASES.values()]
+    shared = sorted(m for m in set().union(*uses) - {"Good"} if sum(m in u for u in uses) > 1)
+    subprocess.run(["lake", "build", "Cases.Stale", "Cases.CThm2", *shared], cwd=top, env=env, **quiet)
     write("Cases/Stale.lean", "this file does not parse any more\n")
     good.append(run("good", "--incremental"))
     CASES["not-fresh"] = ("Good", "Good.sound", G, "leap", 2, ["run this in a fresh clone"], {})
@@ -337,10 +391,11 @@ def main():
             ("con-leche-aborts-both", "kill -ABRT $$", 3, ["exit 134", COMP, "NOT CONFIRMED"]),
             ("con-leche-none", "exit 0", 1, ["it accepted  declarations"]),
             ("con-leche-unjustified", 'case "$*" in *--compare*) exit 0 ;; esac; exec "$0.real" "$@"', 1, [COMP]),
+            ("also-one-of-two", 'case "$*" in *--compare*) echo "con-leche: theorem Good.sound justified by the solution"; exit 0 ;; esac; exec "$0.real" "$@"', 1, [COMP]),
             ("con-leche-killed", 'case "$*" in *--compare*) kill -9 $$ ;; esac; exec "$0.real" "$@"', 3, [COMP, "NOT CONFIRMED"])):
         open(exe, "w").write("#!/bin/bash\n" + body + "\n")
         os.chmod(exe, 0o755)
-        CASES[name] = ("Good", "Good.sound", G, "leap", want, words, {})
+        CASES[name] = ("Good", "Good.sound", G, "leap", want, words, ALSO("Also", G + " ∧ AlsoDef.Fine 3", "Def Cases.AlsoDef", "Cases.AlsoDef") if name[:4] == "also" else {})
         good.append(run(name, "--incremental"))
     os.rename(exe, exe + ".fake")
     os.rename(exe + ".real", exe)
@@ -363,8 +418,25 @@ def main():
     CASES["third-package-lakefile"] = ("Good", "Good.sound", G, "leap", 1, ["by another file than its lakefile.toml", "build.toml"], {})
     good.append(run("third-package-lakefile", "--incremental"))
     write("lake-manifest.json", manifest)
-    # its folder: a file more, then a file changed
+    os.rename(top + "/krak/build.toml", top + "/build.toml")
+    # the lakefile names another commit than the manifest
+    write("lakefile.toml", lakefile.replace(rev, "0" * 40))
+    CASES["lakefile-other"] = ("Good", "Good.sound", G, "leap", 1, ["the lakefile and lake-manifest.json name different packages"], {})
+    good.append(run("lakefile-other", "--incremental"))
+    write("lakefile.toml", lakefile)
+    # Kraken's folder: a link to a folder in it, then a file that cannot be read; sha256sum takes neither
+    for name, make in (("kraken-link", lambda p: os.symlink("../other", p)), ("kraken-unreadable", lambda p: os.close(os.open(p, os.O_CREAT, 0)))):
+        make(f"{top}/krak/{name}")
+        CASES[name] = (*CASES["kraken-held"][:4], 1, [f"krak/{name} is no plain file that can be read"], CASES["kraken-held"][6])
+        good.append(run(name, "--incremental"))
+        os.rename(f"{top}/krak/{name}", f"{top}/{name}")
+    # con-leche's folder: a file more, which the reader's own git settings may hide; then a file changed
     open(top + "/.lake/packages/con-leche/More.lean", "w").write("-- one file more\n")
+    write("ignored", "More.lean\n")
+    for name, setting in (("con-leche-more-unshown", "[status]\nshowUntrackedFiles = no\n"), ("con-leche-more-ignored", f"[core]\nexcludesFile = {top}/ignored\n")):
+        write(name + ".gitconfig", setting)
+        CASES[name] = ("Good", "Good.sound", G, "leap", 1, ["con-leche has changed or added files"], {"env": {"GIT_CONFIG_GLOBAL": f"{top}/{name}.gitconfig"}})
+        good.append(run(name, "--incremental"))
     CASES["con-leche-more"] = ("Good", "Good.sound", G, "leap", 1, ["con-leche has changed or added files"], {})
     good.append(run("con-leche-more", "--incremental"))
     open(top + "/.lake/packages/con-leche/Main.lean", "a").write("\n")

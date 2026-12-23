@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.LinkF8.Ct
 import ConLecheX86.Prove.Kept.ModelGrow
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 
 namespace ConLecheX86.Compose.LinkF8

@@ -13,6 +13,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Nat.NatNode
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env

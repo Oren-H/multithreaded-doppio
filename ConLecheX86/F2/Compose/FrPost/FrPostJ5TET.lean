@@ -94,7 +94,7 @@ import ConLecheX86.F2.Prove.F10.PrepCC16
 import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.G0.Contracts2
@@ -128,7 +128,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -161,6 +160,8 @@ import ConLecheX86.Prove.F10.FrMainTwinC16
 import ConLecheX86.F2.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.F2.Compose.FrPost.HalfMT
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs SliceOk)

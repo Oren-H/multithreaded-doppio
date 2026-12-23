@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Leaf.StructDoms
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech

@@ -42,6 +42,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.WhnfCore
 import ConLecheX86.Prove.F11.BelowKeep.Drv.ClassRecsRulesDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false

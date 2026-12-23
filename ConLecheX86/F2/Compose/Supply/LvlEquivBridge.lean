@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.KnotArmsPcM
 import ConLecheX86.F2.Compose.Bridge.LvlEquivK
@@ -11,6 +11,8 @@ import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)
@@ -22,7 +24,7 @@ open ConLecheX86.F2.Compose.Closed.HkindIMc (RO)
 namespace ConLecheX86.F2.Compose.Supply.LvlEquivBridge
 
 theorem lvlEquiv_bridge_at_map :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code RO], ∀ (P : MapAt) (n : Nat),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code RO], ∀ (P : MapAt) (n : Nat),
       (∀ vi0 : ConLecheX86.Prove.Store.StoreTImg,
         (ConLecheX86.F2.Prove.Lvl.EquivN.equivNC (ConLecheX86.Hand.Prove.Lvl.LlqT.llqT (ConLecheX86.F2.Compose.Bridge.wTg vi0))).Meets 0
           (Kraken.Labels.label! "lvl_equiv")) →

@@ -1,6 +1,8 @@
 import Lean
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Gen.HideBV
 
 @[irreducible] def HidK (p : Prop) : Prop := p

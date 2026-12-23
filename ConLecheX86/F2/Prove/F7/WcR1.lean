@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.WcR1EAux
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F7.WcSlow
 import ConLecheX86.Hand.Prove.F7.WcEproj
 import ConLecheX86.Prove.F7.WcR4Aux
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -18,7 +20,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 
 open_if_ns ConLecheX86.F2.Prove.F7
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 omit [XHost] in
 /-- The entry's measure bounds the measure of a cut up to three steps past a frame entry, at the fuel `φ - 2`. -/

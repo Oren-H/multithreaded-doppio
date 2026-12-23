@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F1.PgLineC16TB
 import ConLecheX86.F2.Prove.F1.PgLineReadC16TB
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -21,10 +23,10 @@ open ConLecheX86.F2.Prove.F1.PgLineC16BTmpl ConLecheX86.F2.Prove.F1.PgLineC16BTm
 open ConLecheX86.Hand.Prove.F1.PgTmplCode (tail_of_code)
 
 set_option maxRecDepth 8192 in
-theorem code_eq_text : ConLecheX86.Text.Version9.fn.pg_line = ConLecheX86.Hand.Prove.F1.PgTmplCode.code := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version14.fn.pg_line = ConLecheX86.Hand.Prove.F1.PgTmplCode.code := by rfl
 
 theorem pg_line_meets' {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pg_line k) (room : Room) {dc : Nat} (hdc : dc + 88 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pg_line k) (room : Room) {dc : Nat} (hdc : dc + 88 < 2 ^ 64)
     (hws : SkipWs.skipWsC.Meets dc (Kraken.Labels.label! "ps_skip_ws"))
     (hnat : PsNat.psNatC.Meets dc (Kraken.Labels.label! "ps_nat"))
     (hstr : PsStrC16.psStrC.Meets dc (Kraken.Labels.label! "ps_str"))
@@ -60,7 +62,7 @@ theorem pg_line_meets' {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost] {k 
     hlsucc hlmax hlimax hlparam hbvar hsort hlet hproj hnatval hstrval hbyteval hdecl hpind hroom
 
 theorem pg_line_reads {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.pg_line k) (room : Room) {dc : Nat} (hdc : dc + 88 < 2 ^ 64)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.pg_line k) (room : Room) {dc : Nat} (hdc : dc + 88 < 2 ^ 64)
     (hws : SkipWs.skipWsC.Meets dc (Kraken.Labels.label! "ps_skip_ws"))
     (hnat : PsNat.psNatC.Meets dc (Kraken.Labels.label! "ps_nat"))
     (hstr : PsStrC16.psStrC.Meets dc (Kraken.Labels.label! "ps_str"))

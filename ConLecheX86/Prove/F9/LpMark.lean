@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F9.LpShape
 import ConLecheX86.Prove.F9.LpCall
 import ConLecheX86.Prove.F9.LpOut
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp ConLecheX86.Prove.Walk
 

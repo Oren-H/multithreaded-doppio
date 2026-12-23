@@ -3,6 +3,8 @@ import Kraken.X64.Parser
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.PinsC.NatOpGuardCode
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.NatOpGuard

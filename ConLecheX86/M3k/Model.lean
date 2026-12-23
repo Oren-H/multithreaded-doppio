@@ -1,4 +1,5 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M3k.Iface
@@ -205,6 +206,17 @@ structure LbvSlot where
   r : Bool
 deriving DecidableEq, Repr
 
+/-- **What the head machine reads of the state block besides the kept tables**: `counts`, the words of the table that
+says how often a constant's value was entered as the file has it, and `room`, the free bytes of the explicit stack. No
+answer depends on either: they choose the way a head is computed. -/
+structure HmSt where
+  counts : List (BitVec 64) := []
+  room : Nat := 0
+deriving Inhabited
+
+/-- The state's words of the head machine at the checker's entry: a table of 8,192 zero words, and `room` free bytes. -/
+def HmSt.entry (room : Nat) : HmSt := { counts := List.replicate 8192 0#64, room := room }
+
 structure RState where
   store : Store
   /-- T1: plain infer (node word 2, low half) -/
@@ -248,16 +260,19 @@ structure RState where
   (= `2 ^ 29`) so that `simp`'s normal form of a literal state is the literal itself; a new record needs
   its top (count + 1) below it -/
   xRecLim : Nat := 536870912
+  /-- the head machine's words of the state block (`HmSt`): the counts' table and the explicit stack's free bytes -/
+  hm : HmSt := {}
 
 /-- The model's monad. -/
 abbrev RM := StateT RState (Except Stop)
 
 namespace RState
 
-/-- The state at the checker's entry: the store, empty tables, the sizes from the input length. -/
+/-- The state at the checker's entry: the store, empty tables, the sizes from the input length, the head machine's words
+(zero counts, an explicit stack of the full map's 2 GiB). -/
 def init (st : Store) (inLen : Nat) : RState :=
   { store := st, sideLog := sideLogOf inLen, xLog := xLogOf inLen, pairLog := pairLogOf inLen,
-    localLog := localLogOf inLen }
+    localLog := localLogOf inLen, hm := HmSt.entry 2147483648 }
 
 def getU (s : RState) : Bool → Slot → Handle → Option Handle
   | false, .whnfCore, k => s.t2.get? k
@@ -824,6 +839,12 @@ structure Bodies where
   infer : Bool → KnotH → Nat → Handle → RM Handle
   inferIO : Bool → KnotH → Nat → Handle → RM Handle
   defeq : Bool → KnotH → Nat → Handle → Handle → RM Bool
+  /-- `infer` of a term (first handle) with a wanted type (second handle), a handle and a flag: `false`, the handle is the term's
+  type; `true`, it is the wanted type and the term's type is definitionally equal to it. Outside the knot: no slot of `KnotH`,
+  no memo. Default: `infer`, flag `false`. -/
+  inferW : Bool → KnotH → Nat → Handle → Handle → RM (Handle × Bool) := fun eager k d h _ => do
+    let r ← infer eager k d h
+    pure (r, false)
 
 def knotH (fe : EnvV) (B : Bodies) : Nat → Bool → KnotH
   | 0, _ => KnotH.exhausted

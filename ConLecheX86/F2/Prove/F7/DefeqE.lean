@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqEntry
 import X86WP.Loop.Tactic
 import X86WP.Heap.Store
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -177,13 +179,7 @@ theorem defeq_e_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defe
     (fun | .entry => r_entry V K hk hKE n hd x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`defeq_e` meets `defeqEC V K n`.** The code the reader reads from the pinned text G7E-2 (`defeq.s`), placed
-anywhere in any host program, meets the knot's eager defeq contract at rank `n`, whenever
-`defeq` meets its contract at rank `n`: for every model state the bytes stand for, every pair of live expression
-handles in `rdi`, `rsi` and depth in `rdx`, in either tower, the call returns `rax` = the value of the slot
-`(K fe n e).defeqE d a b`, with the new state's image in memory and the tower word as at the call, or ends at a
-give-up (the stack guard, `S_FUEL` exhausted, or `defeq`'s). -/
-theorem defeq_e_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq k)
+theorem defeq_e_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq k)
     (hKE : ∀ fe n e d a b, (K fe n e).defeqE d a b = (K fe n true).defeq d a b)
     (n : Nat) (hd : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) :
     (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e") := by

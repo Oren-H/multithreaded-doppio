@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Kept.PutView
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Kept
 
 /-- Changing a predicate at one point `j < n` from false to true adds one to its count over `range n`. -/

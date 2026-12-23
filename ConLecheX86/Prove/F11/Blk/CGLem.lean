@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.CGFacts
 import ConLecheX86.Prove.Store.WordsSub
 
+open Kraken.X64
+
 /-! # `ib_ctor_groups`: word-list, stack and bit helpers for pass 2 and the entry -/
 
 open Kraken.X64.Parser

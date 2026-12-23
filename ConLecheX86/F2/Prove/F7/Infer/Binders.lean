@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -61,13 +63,13 @@ theorem tag_cmp4 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h 
     omega
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (P : Handle) (pw : BitVec 64)
 
 theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) {nfv : Nat} (hnfv : nfv + 512 ≤ cStackSlack)
     (hfv : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nfv).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t) .entry := by
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t) .entry := by
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hent, hview, hrep, hacc⟩, hf⟩ := hpre
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent
@@ -75,8 +77,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
   refine bwpS_ent (P' := X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec y.x.img.us ∗ (BRest (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗
     KnotWords y.S y.lim y.φ y.e ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗
-    memRegion s.regs.rsp.toBitVec 56 ∗ (SFrame ra t ∗ R))) ?_ ?_
-  · simp only [ArmMem, BFrame, SFrame, bKCells_eq]
+    memRegion s.regs.rsp.toBitVec 24 ∗ ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ pw) ∗
+    memRegion (s.regs.rsp.toBitVec + 32#64) 24 ∗ (SFrame ra t ∗ R))) ?_ ?_
+  · simp only [EntMem, SFrame, bKCells_eq]
     rw [hsp, hBs]
     xent
   have hBw : WrOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
@@ -231,8 +234,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
           · show (BitVec.setWidth 64 (x3.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = b
             rw [hbx]; exact unit_val hw13.2 hb32
           · rw [hax, tag_mkB]
-          · rw [bodyM_false hf]
-            exact open_run hview hm1 hm2 hu hm3
+          · exact armW_open hf hview hm1 hm2 hu hm3
           · intro v hv
             rw [List.mem_singleton] at hv
             rw [hv]; exact ⟨_, _, hfvv⟩
@@ -246,7 +248,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
 theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
     (u fv0 : Handle) (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc : Nat) (w0 : BitVec 64) (cnt tc : Nat) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t)
       (.count u fv0 σc xc φc w0 cnt tc) := by
   xenter hk
   obtain ⟨hsp, ⟨hdf, hkept, h14, h15, h12, hent, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, hax, hcx, hdx,
@@ -257,7 +259,7 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   have hBw : WrOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBs ▸ (hacc.of_geom hG).1.2.1
   simp only [CMem, KnotWords]
   rw [← hBs]
-  have hC : CPre W K n y t pi ty b u fv0 σc xc φc cnt tc s :=
+  have hC : CPre L W K P n y t pi ty b u fv0 σc xc φc cnt tc s :=
     ⟨hsp, ⟨hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩, hf, hd32, hview,
       hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, hax, hcx, hdx, hmod, hfv0, hfvok, hsok, hu32, hc1, hcF, hwalk, htc⟩
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 htc
@@ -312,10 +314,11 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     · omega
 
 attribute [local irreducible] cOf in
+set_option maxHeartbeats 1600000 in
 theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
     (u fv0 : Handle) (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc : Nat) (w0 : BitVec 64) (nm tc : Nat) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t)
       (.counted u fv0 σc xc φc w0 nm tc) := by
   xenter hk
   obtain ⟨⟨hsp, ⟨hdf, hkept, h14, h15, h12, hent, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, hax, hcx, hdx,
@@ -368,7 +371,7 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
   have hbbN : (s.regs.rsp.toBitVec - BitVec.ofNat 64 (cOf nm)).toNat = s.regs.rsp.toBitVec.toNat - cOf nm := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   refine bwpS_frame (F := ?fr1) (bframe_of_locals (ra := ra) (t := t) (w0 := w0) (x := BitVec.ofNat 64 u)
-    (z := BitVec.ofNat 64 fv0) hsp) ?he1 ?_
+    (z := BitVec.ofNat 64 fv0) (w := pw) hsp) ?he1 ?_
   case he1 => xent
   refine bwpS_frame (F := ?fr2) (region_take (lo := y.lo) (r := s.regs.rsp.toBitVec) hcb) ?he2 ?_
   case he2 => xent
@@ -386,6 +389,7 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
     omega
   generalize hq : s.regs.rsp.toBitVec - BitVec.ofNat 64 (cOf nm) = bb at hbbN hbr hbw ⊢
   xstep 4
+  xstep 1
   xstep 1
   xstep 1
   xstep 1
@@ -423,8 +427,8 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
       omega
     · show (BitVec.setWidth 64 (xc.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = b
       rw [hbx]; exact unit_val hw1.2 hb32
-    · show bodyM K n y.a y.fe y.e y.σ =
-        teleH pi (K y.fe n y.e) y.a.d (peelFuel - (1 - 1)) b 1 [fv0].toArray [if pi then u else ty].reverse σc
+    · show armM L K pi P n y.a y.fe y.e y.σ =
+        teleWH pi (K y.fe n y.e) y.a.d P (peelFuel - (1 - 1)) b 1 [fv0].toArray [if pi then u else ty].reverse σc
       rw [Nat.sub_self, Nat.sub_zero, List.reverse_singleton]
       exact hmod
     · exact hgf
@@ -440,56 +444,12 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
     rw [← hBs, ← hSs]
     xsep hm
 
-theorem binders_goal {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
-    (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) {nfv : Nat} (hnfv : nfv + 512 ≤ cStackSlack)
-    (hfv : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nfv).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
-    (hloop : ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool)
-      (ty b : Handle) (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm p tp : Nat) (fvs ss : List Handle)
-      (gf gs : List (BitVec 32)) (w24 w16 : BitVec 64),
-      (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
-        (.loop σc xc φc nm p tp fvs ss gf gs w24 w16))
-    (hleaf : ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool)
-      (ty b : Handle) (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm tp : Nat) (fvs ss : List Handle)
-      (w24 w16 : BitVec 64),
-      (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
-        (.leaf σc xc φc nm tp fvs ss w24 w16))
-    (hlout : ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool)
-      (ty b : Handle) (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm J cur : Nat) (fvs ss : List Handle)
-      (w24 w16 : BitVec 64),
-      (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
-        (.lout σc xc φc nm J cur fvs ss w24 w16))
-    (hpout : ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool)
-      (ty b : Handle) (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm J cur : Nat) (fvs ss : List Handle)
-      (w24 w16 : BitVec 64),
-      (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
-        (.pout σc xc φc nm J cur fvs ss w24 w16))
-    (hdone : ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool)
-      (ty b : Handle), RetGoal W K n y R ra t →
-      ∀ (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm v : Nat) (fw sw : List (BitVec 32))
-        (w24 w16 : BitVec 64),
-      (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
-        (.done σc xc φc nm v fw sw w24 w16))
-    (hret : ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData),
-      RetGoal W K n y R ra t) :
-    ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE),
-      y.a.f = false → (∃ ty b, v = .forallE ty b ∨ v = .lam ty b) →
-        ArmGoal W K "infer_body__binders" n y R ra t v := by
-  intro y R ra t v hf hv s hpre m hm
-  obtain ⟨pi, ty, b, rfl⟩ := mkB_of_arm hv
-  have hall : ∀ i, (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t) i := by
-    intro i
-    cases i with
-    | entry => exact r_entry W K hk n hKM hnfv hfv y R ra t pi ty b
-    | count u fv0 σc xc φc w0 cnt tc => exact r_count W K hk n y R ra t pi ty b u fv0 σc xc φc w0 cnt tc
-    | counted u fv0 σc xc φc w0 nm tc => exact r_counted W K hk n y R ra t pi ty b u fv0 σc xc φc w0 nm tc
-    | loop σc xc φc nm p tp fvs ss gf gs w24 w16 =>
-      exact hloop y R ra t pi ty b σc xc φc nm p tp fvs ss gf gs w24 w16
-    | leaf σc xc φc nm tp fvs ss w24 w16 => exact hleaf y R ra t pi ty b σc xc φc nm tp fvs ss w24 w16
-    | lout σc xc φc nm J cur fvs ss w24 w16 => exact hlout y R ra t pi ty b σc xc φc nm J cur fvs ss w24 w16
-    | pout σc xc φc nm J cur fvs ss w24 w16 => exact hpout y R ra t pi ty b σc xc φc nm J cur fvs ss w24 w16
-    | done σc xc φc nm v fw sw w24 w16 =>
-      exact hdone y R ra t pi ty b (hret y R ra t) σc xc φc nm v fw sw w24 w16
-  exact (cuts W K n y R ra t pi ty b).runs_label hall .entry rfl (s := { s with dmem := m }) ⟨hpre, hf⟩ hm
+/-- **What the binder arm proves**: from `infer_body__binders` with the wanted type's cell `pw`, in the state the dispatch
+leaves for the arm's node, every run reaches the arm's outcome. -/
+def BindGoal (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
+    (t : MachineData) (pi : Bool) (ty b : Handle) : Prop :=
+  ∀ s, ArmPre W n y t (mkB pi ty b) s → ∀ m, m ⊨ EntMem W pw y R ra t →
+    Runs (Kraken.Labels.label! "infer_body__binders") { s with dmem := m } ((armC L W K pi P n).Outcome 0 y R ra t)
 
 end
 

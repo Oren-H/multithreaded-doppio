@@ -7,6 +7,8 @@ import ConLecheX86.F2.Model2.Spine
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 
@@ -71,50 +73,65 @@ theorem slot_off (key : BitVec 64) :
 
 /-- **A hit is the visit's value**: a live slot (stamp = the generation) whose key is the visit's gives
 `StableAt` of the visit with the slot's result. -/
-theorem memo_hit_stable {args : Array Handle} {n : Nat} {st : Store} {gen : BitVec 32} {ws : List (BitVec 64)}
-    (hm : MemoInv args n st gen ws) {e d k : Nat} (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (hk : KOK n k)
+theorem memo_hit_stable {q : Rest} {args : Array Handle} {n : Nat} {st : Store} {gen : BitVec 32} {ws : List (BitVec 64)}
+    (hm : MemoInv q args n st gen ws) {e d k : Nat} {E : Expr} (hdE : st.decodeE e = some E)
+    (hq : q.on = true → E.hasLevelParam = false) (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (hk : KOK n k)
     (hkey : wKey ws (slotOf (mkKey e d k)) = mkKey e d k) (hgen : wGen ws (slotOf (mkKey e d k)) = gen) :
     StableAt args n k e d st (wRes ws (slotOf (mkKey e d k))).toNat := by
   have h0 : kslot 0 (slotOf (mkKey e d k)) = slotOf (mkKey e d k) := by show 0 * kSlots + _ = _; omega
   have hp := memo_hit hm (slotOf_lt (mkKey e d k)) (k := 0) (key := mkKey e d k) (by rw [h0]; exact hkey)
     (by rw [h0]; exact hgen)
   rw [h0] at hp
-  exact (hp e d k rfl he hd hk).2.2.2.2
+  obtain ⟨E', hE', h⟩ := hp e d k rfl he hd hk
+  obtain rfl : E' = E := Option.some.inj (hE'.symm.trans hdE)
+  rw [Rest.other_of hq, ite_eq_right Bool.false_ne_true] at h
+  exact h.2.2.2
 
 /-! ## Carrying the memo to a larger store, and the put -/
 
 /-- A live slot keeps its meaning when the store grows. -/
-theorem revSlot_ext {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
-    (hwf : st.WF) (ha : ArgsDec st args As) (hwf' : st'.WF) (hx : Ext st st') {key : BitVec 64} {res : BitVec 32}
-    (h : RevSlot args n st key res) : RevSlot args n st' key res := by
+theorem revSlot_ext {q : Rest} {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
+    (hwf : st.WF2) (ha : ArgsDec st args As) (hwf' : st'.WF2) (hx : Ext st st') {key : BitVec 64} {res : BitVec 32}
+    (h : RevSlot q args n st key res) : RevSlot q args n st' key res := by
   intro e d k hk he hd hk16
-  obtain ⟨⟨E, hE⟩, hdl, hcut, hkn, hs⟩ := h e d k hk he hd hk16
-  exact ⟨⟨E, decodeE_ext hx hE⟩, hdl, by rw [lbrCut_ext hx hE]; exact hcut, hkn,
-    ConLecheX86.F2.Prove.Walk.StableAt.ext hn hkn hdl hcut hwf ha hE hs hwf' hx⟩
+  obtain ⟨E, hE, hs⟩ := h e d k hk he hd hk16
+  refine ⟨E, decodeE_ext hx hE, ?_⟩
+  split at hs
+  · rename_i ho
+    rw [ite_eq_left ho]
+    exact q.ext hs ⟨E, hE⟩ hwf hwf' hx
+  · rename_i ho
+    rw [ite_eq_right ho]
+    obtain ⟨hdl, hcut, hkn, hs⟩ := hs
+    exact ⟨hdl, by rw [lbrCut_ext hx hE]; exact hcut, hkn,
+      ConLecheX86.F2.Prove.Walk.StableAt.ext hn hkn hwf.toWF ha hE hs hwf'.toWF hx⟩
 
 /-- **The memo invariant at a larger store.** -/
-theorem memoInv_ext {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
-    {gen : BitVec 32} {ws : List (BitVec 64)} (hm : MemoInv args n st gen ws) (hwf : st.WF)
-    (ha : ArgsDec st args As) (hwf' : st'.WF) (hx : Ext st st') : MemoInv args n st' gen ws :=
+theorem memoInv_ext {q : Rest} {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
+    {gen : BitVec 32} {ws : List (BitVec 64)} (hm : MemoInv q args n st gen ws) (hwf : st.WF2)
+    (ha : ArgsDec st args As) (hwf' : st'.WF2) (hx : Ext st st') : MemoInv q args n st' gen ws :=
   MemoOK.mono hm fun _ _ h => revSlot_ext hn hwf ha hwf' hx h
 
 /-- **The put of a finished visit keeps the memo invariant** at the final store `st'`: the visit `(e, d, k)` ran
-from `st0` (where it was past the cutoff) to `st'` with the result `r` (its low 32 bits written). -/
-theorem memoInv_put {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) {st0 st' : Store}
-    {gen : BitVec 32} {ws : List (BitVec 64)} (hm : MemoInv args n st' gen ws) (hlen : ws.length = aWords)
-    {e d k : Nat} (he : e < 2 ^ 32) (hd16 : d < 2 ^ 16) (hk16 : KOK n k) (hkn : k ≤ n) (hdl : d < satLbr)
+from `st0` (where it was past the cutoff) to `st'` with the result `r` (its low 32 bits written); its node has no level
+names when the memo is shared. -/
+theorem memoInv_put {q : Rest} {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ args.size) {st0 st' : Store}
+    {gen : BitVec 32} {ws : List (BitVec 64)} (hm : MemoInv q args n st' gen ws) (hlen : ws.length = aWords)
+    {e d k : Nat} (he : e < 2 ^ 32) (hd16 : d < 2 ^ 16) (hk16 : KOK n k) (hkn : k ≤ n) (hdl : d ≤ satLbr)
     (hcut : lbrCut st0 e d = false) (hwf0 : st0.WF) (ha0 : ArgsDec st0 args As) {E : Expr}
-    (hdE : st0.decodeE e = some E) {r : Nat} {res : BitVec 32} (hres : res.toNat = r)
+    (hdE : st0.decodeE e = some E) (hq : q.on = true → E.hasLevelParam = false) {r : Nat} {res : BitVec 32} (hres : res.toNat = r)
     (hrun : instRevGoF2 memoNever args n k e d { st := st0 } = some (r, { st := st' })) (hwf' : st'.WF)
     (hx : Ext st0 st') :
-    MemoInv args n st' gen (wPut ws (slotOf (mkKey e d k)) (mkKey e d k) gen res) := by
+    MemoInv q args n st' gen (wPut ws (slotOf (mkKey e d k)) (mkKey e d k) gen res) := by
   have h0 : kslot 0 (slotOf (mkKey e d k)) = slotOf (mkKey e d k) := by show 0 * kSlots + _ = _; omega
-  have hp : RevSlot args n st' (mkKey e d k) res := by
+  have hp : RevSlot q args n st' (mkKey e d k) res := by
     intro e' d' k' hk' he' hd' hk''
     obtain ⟨rfl, rfl, rfl⟩ := mkKey_inj he hd16 hk16 he' hd' hk'' hk'
-    refine ⟨⟨E, decodeE_ext hx hdE⟩, hdl, by rw [lbrCut_ext hx hdE]; exact hcut, hkn, ?_⟩
+    refine ⟨E, decodeE_ext hx hdE, ?_⟩
+    rw [Rest.other_of hq, ite_eq_right Bool.false_ne_true]
+    refine ⟨hdl, by rw [lbrCut_ext hx hdE]; exact hcut, hkn, ?_⟩
     rw [hres]
-    exact ConLecheX86.F2.Prove.Walk.StableAt.of_run hn hkn hdl hcut hwf0 ha0 hdE hrun hwf'
+    exact ConLecheX86.F2.Prove.Walk.StableAt.of_run hn hkn hwf0 ha0 hdE hrun hwf'
   have := memo_put hm hlen (by decide) (slotOf_lt (mkKey e d k)) hp
   rw [h0] at this
   exact this

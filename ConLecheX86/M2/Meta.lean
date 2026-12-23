@@ -38,13 +38,17 @@ phase environment `env'` extending the prefix; `KOK.kept` at `P' = P` (the prefi
 `EnvExtT P env`). -/
 theorem KOK.phase {P env env' : Env} {V V' : EnvV} {s : RState} (h : KOK P env V s)
     (h₁ : EnvExtT P env) (h₂ : EnvExtT P env') (hbase : V'.base = V.base)
-    (hv : EnvOKV s.store V' env') : KOK P env' V' s :=
-  KOK.kept h (envExt_refl h₁.facts) h₁ h₂ (hbase ▸ h.base) hv
+    (hv : EnvOKV s.store V' env') (hr : RecFree env') : KOK P env' V' s :=
+  have hb : EnvOK s.store V'.base P := hbase ▸ h.base
+  KOK.kept h (envExt_refl h₁.facts) h₁ h₂ hb hv h.tabP ⟨h.tabP.tab.mono (view_tables hb hv) h₂.find, h₂.find, hr⟩
 
 theorem KOK.keptStore {P P' env env' : Env} {fe fe' : EnvV} {s : RState} {st' : Store}
     (h : KOK P env fe s) (hP : EnvExtT P P') (h₁ : EnvExtT P env) (h₂ : EnvExtT P env')
     (hx : Store.Ext s.store st') (hwf' : st'.WF) (hR : Store.ResOK P' st')
-    (hb : EnvOK st' fe'.base P') (hv : EnvOKV st' fe' env') : KOK P' env' fe' { s with store := st' } where
+    (hb : EnvOK st' fe'.base P') (hv : EnvOKV st' fe' env') (hT : HeadEnv P') (hT' : ViewEnv P' env') :
+    KOK P' env' fe' { s with store := st' } where
+  tabP := hT
+  tabC := hT'
   wf := hwf'
   base := hb
   view := hv
@@ -57,11 +61,11 @@ theorem KOK.keptStore {P P' env env' : Env} {fe fe' : EnvV} {s : RState} {st' : 
       simp only [ResT, resolves] at hres; exact hres
     exact ⟨n, us, ci, decodeE_ext hx hd, res_ext hP hres, find_ext h₁ h₂ hn hf, decodeE_ext hx hi⟩
   constVal k i hk := by
-    obtain ⟨n, us, cv, v, hint, hd, hres, hf, hi⟩ := h.constVal k i hk
+    obtain ⟨n, us, cv, v, hint, hd, hres, hf, hi, hl⟩ := h.constVal k i hk
     have hn : (P.find? n).isSome = true := by
       simp only [ResT, resolves] at hres; exact hres
     exact ⟨n, us, cv, v, hint, decodeE_ext hx hd, res_ext hP hres, find_ext h₁ h₂ hn hf,
-      decodeE_ext hx hi⟩
+      decodeE_ext hx hi, hl⟩
   ruleBody c j ls i hk := by
     obtain ⟨nc, nj, us, cv, mI, rP, isK, rules, rl, hc, hj, hls, hPc, hf, hrl, hi⟩ :=
       h.ruleBody c j ls i hk
@@ -86,15 +90,15 @@ theorem KOK.keptStore {P P' env env' : Env} {fe fe' : EnvV} {s : RState} {st' : 
 theorem KOK.install {P P' : Env} {fe fe' : EnvV}
     {s : RState} {st' : Store} (h : KOK P P fe s) (he : EnvExtT P P')
     (hm : st' = { s.store with decl := st'.decl, natRes := st'.natRes, strRes := st'.strRes })
-    (hR : Store.ResOK P st') (hb : EnvOK st' fe'.base P') (hv : EnvOKV st' fe' P') :
+    (hR : Store.ResOK P st') (hb : EnvOK st' fe'.base P') (hv : EnvOKV st' fe' P') (hT : HeadEnv P') :
     KOK P' P' fe' { s with store := st' } :=
-  KOK.keptStore h he (envExt_refl he.facts) he (meta_ext hm).1 (meta_WF h.wf hm) (ResOK.ext hR he) hb hv
+  KOK.keptStore h he (envExt_refl he.facts) he (meta_ext hm).1 (meta_WF h.wf hm) (ResOK.ext hR he) hb hv hT hT.view
 
 theorem KOK.installMeta {P P' : Env} {fe fe' : EnvV}
     {s : RState} {st' : Store} (h : KOK P P fe s) (he : EnvExtT P P')
     (hm : s.store.MetaOnly st') (hR : Store.ResOK P st') (hb : EnvOK st' fe'.base P')
-    (hv : EnvOKV st' fe' P') : KOK P' P' fe' { s with store := st' } :=
-  KOK.install h he hm hR hb hv
+    (hv : EnvOKV st' fe' P') (hT : HeadEnv P') : KOK P' P' fe' { s with store := st' } :=
+  KOK.install h he hm hR hb hv hT
 
 /-- **A declaration record keeps its decode as the store grows.** -/
 theorem decD_ext {st st' : Store} (hx : Store.Ext st st') {x : DeclH} {d : Declaration}

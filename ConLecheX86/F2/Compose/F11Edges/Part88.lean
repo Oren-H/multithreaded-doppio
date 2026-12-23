@@ -228,11 +228,7 @@ import ConLecheX86.Prove.Store.MkLListLemmas
 import ConLecheX86.Prove.Store.BinLemmas
 import ConLecheX86.Prove.F10.Mk0
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -252,6 +248,8 @@ import ConLecheX86.Prove.F11.G4.Calls
 import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.F5.HasLooseBVarModel
 import ConLecheX86.Prove.F7.Knot
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.F11Edges.Part88
 open_if_ns ConLecheX86.Compose.F11Edges.Part88

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.Infer.Code
 import ConLecheX86.F2.Prove.Kept.PutT1M
 
+open Kraken.X64
+
 open X86WP
 
 namespace ConLecheX86.F2.Prove.F7.InferE

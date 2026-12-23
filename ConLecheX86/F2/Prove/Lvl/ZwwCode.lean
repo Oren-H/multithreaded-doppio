@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.Zww
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -210,9 +212,9 @@ def hasCode : Program := h0 ++ h1 ++ h2 ++ h3 ++ h4 ++ h5
 def code : Program := zwwCode ++ (allCode ++ (goCode ++ hasCode))
 
 /-- The blocks are the text's. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.lvl_zero_where_zero := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.lvl_zero_where_zero := by rfl
 
-theorem code_at {k : Nat} [XHost] (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_zero_where_zero k) :
+theorem code_at {k : Nat} [XHost] (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_zero_where_zero k) :
     XInfixAt (zwwCode ++ (allCode ++ (goCode ++ hasCode))) k := by
   have h : XInfixAt code k := code_eq_text ▸ hk
   exact h

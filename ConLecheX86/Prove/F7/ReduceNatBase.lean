@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F7.RecEtaTele
 import ConLecheX86.M1.LinkIntern
 import ConLecheX86Text.G7c1
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Cached
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.F7

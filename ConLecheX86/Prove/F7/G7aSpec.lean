@@ -10,6 +10,8 @@ import ConLecheX86.M3c.Defeq
 import ConLecheX86.M3c.DefeqRead
 import ConLecheX86.M3c.PropPW
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env

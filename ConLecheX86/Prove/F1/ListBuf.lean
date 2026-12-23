@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Heap.Pick
 import X86WP.Heap.Region
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.Store
 

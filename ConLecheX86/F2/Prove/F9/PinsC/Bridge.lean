@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.PinsC.Bridge
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store

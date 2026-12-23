@@ -12,6 +12,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.View.WholeNoRO
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.Env

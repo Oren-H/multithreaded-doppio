@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Drv.BlockDeclKeepShared
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

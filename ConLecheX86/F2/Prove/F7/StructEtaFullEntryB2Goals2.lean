@@ -22,6 +22,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.Env
@@ -33,8 +35,7 @@ namespace ConLecheX86.F2.Prove.F7.StructEtaFull
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7.StructEtaFull
 
 set_option linter.unusedVariables false in
-/-- The goal of piece 2 of `r_entry_pf` after 1 single steps of its symbolic run (source line
-466), with every hypothesis of that point bound in order. -/
+/-- The goal of piece 2 of `r_entry_pf` after 1 single steps of its symbolic run, with every hypothesis of that point bound in order. -/
 def r_entry_X2_1 : Prop :=
   ∀ (w121_hcut :
       r_entry_G3),

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Gen.OpenIf
@@ -34,6 +34,8 @@ import ConLecheX86.F2.Prove.F11.Nest.InstTypeK
 import ConLecheX86.F2.Prove.F11.Nest.Code.IbNestInstType
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Model2.Copy3
 import ConLecheX86.Prove.F11.BelowKeep.DK
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

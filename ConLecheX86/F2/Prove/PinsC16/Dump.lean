@@ -37,6 +37,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.PinsC16.Dump
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store
@@ -290,8 +292,6 @@ theorem step_sarr {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
       rw [hrax, ConLecheX86.Prove.PinsC16.Dump.off_add2]
 
 set_option maxHeartbeats 8000000 in
-/-- **The toolchain**: its bytes in the slot (`pn_str`'s), `st_intern_str`, the handle into word 0 of the
-record. -/
 theorem step_intern {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {G dI : Nat} {x : DumpArgs} {R : SepProp} {ra : Int64} {t s : MachineData} {r : BitVec 64}
     {rws : List (BitVec 64)} {w : WholeImg2} {g : DumpG} {st : Store}

@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Model.ResolveMark
 import ConLecheX86.Hand.F2.Compose.TierF11R
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

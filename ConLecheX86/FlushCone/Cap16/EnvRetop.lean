@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.FlushZero
 import ConLecheX86.Prove.F9.ClCheckCapRetopGaps
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.Prove.Env (EnvImg)

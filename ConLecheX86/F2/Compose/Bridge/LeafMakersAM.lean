@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.LeafMakersA
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open ConLecheX86.F2.Compose.Bridge.LeafMakersA (intern_atC2 liveLs_of_internC2)

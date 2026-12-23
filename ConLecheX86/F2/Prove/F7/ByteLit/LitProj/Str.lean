@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F7.ByteLit.LitProj.Core
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser

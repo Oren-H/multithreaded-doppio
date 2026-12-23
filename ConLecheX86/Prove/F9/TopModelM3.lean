@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.ClTop
 import ConLecheX86.M4a.Real
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F9.Top
 
 open ConLecheX86.Check

@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.F9.Lp
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.PinListPass2Lt
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

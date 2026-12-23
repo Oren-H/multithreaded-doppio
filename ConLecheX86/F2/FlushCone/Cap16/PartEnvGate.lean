@@ -20,6 +20,8 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg CRecOK crecSize kindOf u32At installImg AgreeBelow)

@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.PosM
 import ConLecheX86.F2.Compose.Supply.CbPsPortsMDis
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -19,7 +21,7 @@ theorem pos_c3M
     {Lb : Nat}
     (hM : M.Is Lb)
     (V : ConLecheX86.F2.Compose.Views) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
       (ConLecheX86.F2.Prove.F11.NestN.nestOccKR (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 48).Meets 0
         (Kraken.Labels.label! "ib_nest_occ") →
       (ConLecheX86.F2.Prove.F11.NestN.instLPK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 32).Meets 0

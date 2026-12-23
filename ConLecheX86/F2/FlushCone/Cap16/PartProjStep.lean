@@ -3,6 +3,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelpCZ
 import ConLecheX86.FlushCone.Cap16.PartProjStep
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

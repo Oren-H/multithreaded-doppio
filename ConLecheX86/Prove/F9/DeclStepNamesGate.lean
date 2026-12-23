@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.DeclStepNames
 import ConLecheX86.Prove.F11.BelowKeep.NatPins.Tier
 import ConLecheX86.Prove.F11.BelowKeep.NatPins.Gates
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model
 open ConLecheX86.Prove.F11.BelowKeep ConLecheX86.Prove.F11.BelowKeep.NatPinsX
 

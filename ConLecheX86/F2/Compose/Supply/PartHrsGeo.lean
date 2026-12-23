@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Supply.ResetTwin
 import ConLecheX86.F2.Compose.Supply.FrontMakers
 import ConLecheX86.F2.Prove.F10.TabsGeo
 
+open Kraken.X64
+
 open ConLecheX86.F2.Prove.F10.FrMain (frV)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs BiMakers0)
 open ConLecheX86.F2.Prove.F10.FrMainC16.Keep (tabsWithOk geoP)

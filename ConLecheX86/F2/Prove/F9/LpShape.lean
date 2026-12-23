@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F10.B3Read
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F9.Lp (andA LpKind allA stepA LpSpec PsOK names lpKind LpP kid1 kid2 kid3 rest2 K1 K2
   isOne isLet kidE_sort kidE_app kidE_lam kidE_forallE kidE_letE kidE_fvar kidE_const kidE_proj kidL_succ kidL_max

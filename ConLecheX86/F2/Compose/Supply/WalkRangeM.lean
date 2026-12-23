@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.StepWalk
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Compose.Bridge.FreshT
@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Compose.Bridge.RangeKnotWM
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -18,14 +20,14 @@ variable [XHost]
 
 theorem instRevRange_field_noSlackM (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     {ka kl kp kb ke kj kw : Nat}
-    (hka : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app ka)
-    (hkl : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kp)
+    (hka : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app ka)
+    (hkl : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kp)
     (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hke : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let ke)
-    (hkj : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kj)
+    (hke : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let ke)
+    (hkj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kj)
     (hkw : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw)
-    {k : Nat} (nd : Nat) (hk : XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k) (hnd : 32 ≤ nd) :
+    {k : Nat} (nd : Nat) (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k) (hnd : 32 ≤ nd) :
     (ConLecheX86.F2.Prove.F7.instRevRangeK
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) nd).Meets 0
       (Kraken.Labels.label! "inst_rev_range_m") :=
@@ -36,14 +38,14 @@ theorem instRevRange_field_noSlackM (M : LMap) (V : ConLecheX86.F2.Compose.Views
 /-- `instRevRange_field_noSlackM` with the unused bound `nd + 512 ≤ cStackSlack` kept. -/
 theorem instRevRange_fieldM (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     {ka kl kp kb ke kj kw : Nat}
-    (hka : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app ka)
-    (hkl : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kp)
+    (hka : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app ka)
+    (hkl : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kp)
     (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hke : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let ke)
-    (hkj : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kj)
+    (hke : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let ke)
+    (hkj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kj)
     (hkw : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw)
-    {k : Nat} (nd : Nat) (hk : XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k) (hnd : 32 ≤ nd)
+    {k : Nat} (nd : Nat) (hk : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k) (hnd : 32 ≤ nd)
     (_hnd' : nd + 512 ≤ ConLecheX86.Prove.F7.cStackSlack) :
     (ConLecheX86.F2.Prove.F7.instRevRangeK
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) nd).Meets 0

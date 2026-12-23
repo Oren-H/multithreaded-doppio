@@ -8,6 +8,8 @@ import X86WP.Mech.Conseq
 import Kraken.X64.Parser
 import ConLecheX86.M3a.InstRevLink
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -52,18 +54,22 @@ def slotAddr {V : Tables2} (x : GoArgs V) (t : MachineData) : BitVec 64 :=
 
 /-- The registers at a cut below the frame (`n` bytes pushed): the stack pointer, the callee-saved registers the
 walk never writes (`r13 r14 r15`), DF, `Kept`, the entry's facts (stack bound, the visit, the access facts, the
-range), and the entry's args and access facts whole. -/
-def Frame {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) (n : Nat) (s : MachineData) : Prop :=
+range), and the entry's args and access facts whole; `P` is what is known of the depth. -/
+def FrameAt {V : Tables2} (P : Prop) (m dd : Nat) (x : GoArgs V) (t : MachineData) (n : Nat) (s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 n ∧
   s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
   t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
   t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat ∧ 48 + m ≤ x.lim.toNat ∧
-  hOf t < 2 ^ 32 ∧ cOf t < satLbr ∧ (x.st.decodeE (hOf t)).isSome ∧ lbrCut x.st (hOf t) (cOf t) = false ∧
+  hOf t < 2 ^ 32 ∧ P ∧ (x.st.decodeE (hOf t)).isSome ∧ lbrCut x.st (hOf t) (cOf t) = false ∧
   StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ WrOK x.wbase (8 * aWords) ∧
   x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StackOK dd t ∧ StoreImgOK2 x.st x.img ∧ dd < 2 ^ 64 ∧
   (4 * x.cs.length ≤ x.top.toNat ∧ x.cs.length < 2 ^ 32) ∧ (∀ c ∈ x.cs, (x.st.decodeE c.toNat).isSome) ∧
   RdOK (x.top - BitVec.ofNat 64 (4 * x.cs.length)) (4 * x.cs.length) ∧
   (instLiftGoC V m dd).args x t ∧ (instLiftGoC V m dd).acc x t
+
+/-- `FrameAt` past the variables' arm: the depth is below `satLbr`. -/
+def Frame {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) (n : Nat) (s : MachineData) : Prop :=
+  FrameAt (cOf t < satLbr) m dd x t n s
 
 /-- The words a compound arm pushed, below the return cell: key, slot address, the caller's rbx rbp r12. -/
 def Pushed5 {V : Tables2} (x : GoArgs V) (t : MachineData) : SepProp :=
@@ -124,6 +130,11 @@ def Top0 {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) (s : Machin
   Frame m dd x t 0 s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
     s.regs.rbx = t.regs.rbx ∧ s.regs.rbp = t.regs.rbp ∧ s.regs.r12 = t.regs.r12
 
+/-- The registers at the variables' arm: `Top0` at every depth of `DepthOK`. -/
+def TopV {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) (s : MachineData) : Prop :=
+  FrameAt (cOf t ≤ satLbr) m dd x t 0 s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧
+    s.regs.rbx = t.regs.rbx ∧ s.regs.rbp = t.regs.rbp ∧ s.regs.r12 = t.regs.r12
+
 def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts (Cut V) where
   lab
@@ -136,7 +147,7 @@ def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t
   pre
     | .entry => fun s => s = t ∧ t.df = false ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
         (instLiftGoC V m dd).args x t ∧ (instLiftGoC V m dd).acc x t ∧ StackOK dd t ∧ dd < 2 ^ 64
-    | .bvar => fun s => Top0 m dd x t s ∧ ∃ j, x.st.viewE? (hOf t) = some (.bvar j)
+    | .bvar => fun s => TopV m dd x t s ∧ ∃ j, x.st.viewE? (hOf t) = some (.bvar j)
     | .miss => fun s => Top0 m dd x t s ∧ s.regs.rdx.toBitVec = keyOf t ∧
         s.regs.rcx.toBitVec = slotAddr x t ∧
         s.regs.rax.toBitVec.setWidth 8 = (hdrAt x.img.us (hOf t)).setWidth 8 ∧
@@ -161,7 +172,7 @@ def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t
         LS.OK x t.regs.r14.toBitVec ls
     | .binB ty b ty' st1 ls => fun s => Arm m dd x t s ∧
         (x.st.viewE? (hOf t) = some (.lam ty b) ∨ x.st.viewE? (hOf t) = some (.forallE ty b)) ∧
-        cOf t + 1 < satLbr ∧
+        cOf t < satLbr ∧
         ilwE x.vs ty (cOf t) x.st = some (ty', st1) ∧ s.regs.r12.toBitVec.toNat = ty' ∧
         ilwE x.vs b (cOf t + 1) st1 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
@@ -176,7 +187,7 @@ def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t
         ilwE x.vs v (cOf t) st1 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
     | .letB ty v b ty' v' st1 st2 ls => fun s => Arm m dd x t s ∧ x.st.viewE? (hOf t) = some (.letE ty v b) ∧
-        cOf t + 1 < satLbr ∧
+        cOf t < satLbr ∧
         ilwE x.vs ty (cOf t) x.st = some (ty', st1) ∧ ilwE x.vs v (cOf t) st1 = some (v', st2) ∧
         s.regs.r12.toBitVec.toNat = ty' + v' * 2 ^ 32 ∧
         ilwE x.vs b (cOf t + 1) st2 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
@@ -204,6 +215,32 @@ def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t
     | .out .. => fun _ => 1
 
 /-! ## Facts the regions share -/
+
+/-- A child with an exact range is cut at every depth from `satLbr` on. -/
+theorem edge_cut {st : Store} {b c : Nat} (hc : satLbr ≤ c) (hb : st.lbr b < satLbr) : lbrCut st b c = true := by
+  simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq]
+  omega
+
+/-- A child whose range is not known is never cut. -/
+theorem edge_go {st : Store} {b c : Nat} (hb : st.lbr b = satLbr) : lbrCut st b c = false := by
+  simp only [lbrCut, hb, Nat.lt_irrefl, decide_false, Bool.false_and]
+
+/-- The test `cmpl $65535, %eax` on a range as the text loads it: not equal, so the range is exact. -/
+theorem edge_ne {w : BitVec 16} {l : Nat} (hw : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = l)
+    (h : (BitVec.setWidth 32 w == 65535#32) = false) : l < satLbr := by
+  have h1 := w.isLt
+  have h2 : (BitVec.setWidth 32 w).toNat ≠ 65535 := fun e => by
+    have : BitVec.setWidth 32 w = 65535#32 := BitVec.eq_of_toNat_eq (by rw [e]; rfl)
+    rw [this] at h; exact absurd h (by decide)
+  simp only [BitVec.toNat_setWidth] at hw h2
+  unfold satLbr
+  omega
+
+/-- The same test: equal, so the range is not known. -/
+theorem edge_eq {w : BitVec 16} {l : Nat} (hw : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = l)
+    (h : BitVec.setWidth 32 w = 65535#32) : l = satLbr := by
+  rw [h] at hw
+  rw [← hw]; rfl
 
 /-- The contract's pre, unfolded. -/
 theorem goC_pre (V : Tables2) (m dd : Nat) (x : GoArgs V) (t : MachineData) :

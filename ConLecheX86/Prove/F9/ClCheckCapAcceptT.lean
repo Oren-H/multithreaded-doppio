@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Prove.F9.FoldFLink
 import ConLecheX86.Prove.F9.RetopLink
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer IfaceWholeLaws)

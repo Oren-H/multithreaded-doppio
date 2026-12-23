@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Lx.Contracts
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model
 
 namespace ConLecheX86.Hand.Lx

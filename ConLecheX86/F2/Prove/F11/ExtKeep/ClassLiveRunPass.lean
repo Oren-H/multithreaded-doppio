@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F11.SlotLive259
 import ConLecheX86.F2.Prove.F11.G4.Part144.CbcEntryModel
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

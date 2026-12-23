@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F1.Swar
 import ConLecheX86.Prove.F1.PsNatVal
 import ConLecheX86.Isa.Bits
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 

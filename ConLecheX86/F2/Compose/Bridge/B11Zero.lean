@@ -5,6 +5,8 @@ import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Prove.F10.Mk0
 import ConLecheX86.F2.Prove.F10.ResetIds
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Compose.Bridge.B11 (meets_any)

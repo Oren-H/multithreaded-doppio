@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.FlushInstComp
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteWalk
 import ConLecheX86.F2.FlushCone.Cap16.FlushZero
@@ -13,6 +13,8 @@ import ConLecheX86.F2.FlushCone.Cap16.BvarAccCM
 import ConLecheX86.FlushCone.Cap16.PartBvarSweep
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.F2.Prove.F9.FlushIfaceR
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLecheX86.Model
@@ -74,7 +76,7 @@ noncomputable def partsCM (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M
 
 /-! ## 3. The four contracts -/
 
-theorem calleesCM {ro : _root_.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+theorem calleesCM {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) (bvarViewCM M F11 Front Lw L))
     (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
     (hpl : ConLecheX86.F2.Prove.Cap16.Part119.PromoLaws (theFlushCM M F11 Front Lw L DF)
@@ -96,7 +98,7 @@ theorem calleesCM {ro : _root_.Program} [ConLecheX86.Compose.HostOf ConLecheX86.
 
 /-! ## 4. The row's result -/
 
-theorem capFlush_meets_cm {ro : _root_.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+theorem capFlush_meets_cm {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) (bvarViewCM M F11 Front Lw L))
     (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
     (hpl : ConLecheX86.F2.Prove.Cap16.Part119.PromoLaws (theFlushCM M F11 Front Lw L DF)

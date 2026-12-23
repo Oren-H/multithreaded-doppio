@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import AsmRead
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F10.BiInit

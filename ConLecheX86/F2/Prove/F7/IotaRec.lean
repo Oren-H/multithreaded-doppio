@@ -30,6 +30,8 @@ import ConLecheX86.Prove.F7.IotaRecD
 import ConLecheX86.Prove.F7.IotaRecB
 import ConLecheX86.Prove.F7.IotaRecC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -49,7 +51,7 @@ variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 (the entry state `Entry .. t t` to CB and none, the form of `IotaRecA.regionA`), region B (CB to CC, CD, none) and region C (CC to CD and none) hold in the base's form,
 and the code at `rule_body_at` and `inst_rev_range_m` meets their contracts, then `iota_rec` meets `iotaRecC W K n`
 (region D is `IotaRecD.runs_ok` and `IotaRecD.runs_none`). -/
-theorem iota_rec_meets_of_regions {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_rec k) (n : Nat)
+theorem iota_rec_meets_of_regions {k : Nat} (hk : XInfixAt code k) (n : Nat)
     (nd : Nat) (hnd : nd ≤ 65536)
     (hirr : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
     (hrba : (ruleBodyAtK W nd).Meets 0 (Kraken.Labels.label! "rule_body_at"))
@@ -67,7 +69,7 @@ theorem iota_rec_meets_of_regions {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.f
       (∀ g s, XN W K n x R ra t g s → Runs (Kraken.Labels.label! "iota_rec__none") s (Post W K n x R ra t)) →
       ∀ g s, XC W K n x R ra t g s → Runs (ccAddr k) s (Post W K n x R ra t)) :
     (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec") := by
-  have hk' : XInfixAt code k := code_eq_text ▸ hk
+  have hk' : XInfixAt code k := hk
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
@@ -82,7 +84,7 @@ theorem iota_rec_meets_of_regions {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.f
 /-- **`iota_rec` meets `iotaRecC` from region A and the cut regions of B and C.** As
 `iota_rec_meets_of_regions`, with region B given by the five regions of `cutsB` (each given the runs from CC, CD
 and none) and region C by the four inner regions of `cutsC`. -/
-theorem iota_rec_meets_of_cuts {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.iota_rec k) (n : Nat)
+theorem iota_rec_meets_of_cuts {k : Nat} (hk : XInfixAt code k) (n : Nat)
     (nd : Nat) (hnd : nd ≤ 65536)
     (hirr : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
     (hrba : (ruleBodyAtK W nd).Meets 0 (Kraken.Labels.label! "rule_body_at"))
@@ -126,7 +128,7 @@ theorem iota_rec_meets_of_cuts {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.i
     (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec") :=
   iota_rec_meets_of_regions W K hk n nd hnd hirr hrba hA
     (IotaRecBFin.hB_of_regions W K n hnocert hcase3 hlp hcp hsub)
-    (IotaRecCFin.hC_of_regions W K (code_eq_text ▸ hk) n hleq hleqend hpin hdeq)
+    (IotaRecCFin.hC_of_regions W K hk n hleq hleqend hpin hdeq)
 
 end Compose
 

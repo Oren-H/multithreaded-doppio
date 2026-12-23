@@ -3,6 +3,8 @@ import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.M3a.InstRevLink
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
@@ -19,7 +21,7 @@ theorem key_or {rdi rsi : BitVec 64} (h1 : rdi.toNat < 2 ^ 32) (h2 : rsi.toNat <
   key_regs rfl rfl h1 h2
 
 /-- The keys of two visits in range are equal only for the same visit. -/
-theorem absKey_inj {e c e' c' : Nat} (he : e < 2 ^ 32) (hc : c < 2 ^ 16) (he' : e' < 2 ^ 32) (hc' : c' < 2 ^ 16)
+theorem absKey_inj {e c e' c' : Nat} (he : e < 2 ^ 32) (hc : c < 2 ^ 31) (he' : e' < 2 ^ 32) (hc' : c' < 2 ^ 31)
     (h : absKey e c = absKey e' c') : e = e' ∧ c = c' := by
   have := congrArg BitVec.toNat h
   simp only [absKey, BitVec.toNat_ofNat] at this

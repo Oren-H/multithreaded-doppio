@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.Compose.Bridge.MakerK
 import ConLecheX86.Compose.Bridge.KnotArmsPc
 import ConLecheX86.Prove.View.WholeM
@@ -15,6 +16,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -92,7 +95,7 @@ theorem infer_hres (KVm : ConLecheX86.F2.Prove.F7.KView) : ∀ (σ : St L2) (v :
   fun σ v σ1 x' s hrep' hq => infer_res_at M O L KVm σ v σ1 x' s hrep' hq
 
 theorem inferC_eq_at (KVm : ConLecheX86.F2.Prove.F7.KView) :
-    ConLecheX86.F2.Prove.F7.inferC KVm (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+    ConLecheX86.F2.Prove.F7.inferC KVm (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))
         ConLecheX86.Prove.F7.fuelTop =
       ConLecheX86.F2.Prove.F7.rmC KVm
         { regs := ConLecheX86.Prove.F7.HFD.regs, res := ConLecheX86.Prove.F7.resH, need := 0 }
@@ -116,7 +119,7 @@ against the stated type before it. -/
 theorem infer_hmodel_knot (σ : St L2) (a v : Handle) (σ1 : RState)
     (hrun : ConLecheX86.F2.Compose.Bridge.KnotArms.inferM L2 (ConLecheX86.Compose.Bridge.KnotArms.inferK a) (fvW σ)
       false σ.rs = .ok (v, σ1)) :
-    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) (fvW σ)
+    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) (fvW σ)
       ConLecheX86.Prove.F7.fuelTop false).infer 0 a σ.rs = .ok (v, σ1) := by
   simpa only [ConLecheX86.F2.Compose.Bridge.KnotArms.inferM, ConLecheX86.Compose.Bridge.KnotArms.inferK,
     Bool.false_eq_true, ↓reduceIte] using hrun
@@ -125,7 +128,7 @@ omit [XHost] in
 /-- `infer_hmodel`, step 2 of 4: the knot's `infer` is the arms' core `CW L2`'s, named by `coreInfer`
 (`fuelTop` and `knotFuel` agree by definition). -/
 theorem infer_hmodel_core (σ : St L2) (a v : Handle) (σ1 : RState)
-    (h1 : (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) (fvW σ)
+    (h1 : (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) (fvW σ)
       ConLecheX86.Prove.F7.fuelTop false).infer 0 a σ.rs = .ok (v, σ1)) :
     ConLecheX86.Compose.Bridge.KnotArms.coreInfer (CW L2) (fvW σ) 0 a σ.core = .ok (v, σ1) := h1
 
@@ -170,7 +173,7 @@ theorem infer_hmodel : ∀ (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG 
 lift taken as `LiftAt`. -/
 theorem infer_bridge_of_lift (KVm : ConLecheX86.F2.Prove.F7.KView)
     (hlift : ConLecheX86.F2.Compose.Bridge.KnotArmsDefeqM.LiftAt M O L KVm l)
-    (h : (ConLecheX86.F2.Prove.F7.inferC KVm (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+    (h : (ConLecheX86.F2.Prove.F7.inferC KVm (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))
       ConLecheX86.Prove.F7.fuelTop).Meets 0 l) :
     (ConLecheX86.F2.Prove.F9.Arms.inferCR (armsWhole M O L)).Meets 0 l := by
   rw [inferC_eq_at (L2 := L2) KVm] at h
@@ -182,7 +185,7 @@ theorem infer_bridge_of_lift (KVm : ConLecheX86.F2.Prove.F7.KView)
 
 theorem infer_bridge_at (WL : WholeLaws L2) (hO : OuterKeepCore O)
     (h : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M WL)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0 l) :
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0 l) :
     (ConLecheX86.F2.Prove.F9.Arms.inferCR (armsWhole M O L)).Meets 0 l :=
   infer_bridge_of_lift M O L (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M WL)
     (ConLecheX86.F2.Compose.Bridge.KnotArmsDefeqM.liftAt M O L WL hO) h

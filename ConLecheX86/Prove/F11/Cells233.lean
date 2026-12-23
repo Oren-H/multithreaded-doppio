@@ -1,6 +1,8 @@
 import X86WP.Heap.Store
 import X86WP.Heap.Bridge
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.Cells233

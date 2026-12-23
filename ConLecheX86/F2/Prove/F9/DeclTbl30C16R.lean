@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.DeclTbl30C16
 import ConLecheX86.F2.Cap16.DrvFoldFR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclAcc)

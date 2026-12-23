@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Env.Contracts
 import ConLecheX86.Prove.F5c.ConstAtC
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
@@ -116,8 +118,6 @@ def mkAppNK (V : KView) (nd : Nat) : Contract (KArgs V AppNA) :=
 
 variable (W : KView)
 
-/-- **What is to be proved**: at every placement of the code, for callee needs
-`nd ≤ 65536` and every `nu ≥ 128`, `unfold_def` meets `udC (KView.withEnv W) nu` whenever its callees meet theirs. -/
 def Statement : Prop :=
   ∀ {k : Nat}, XInfixAt code k → ∀ (nd nu : Nat), nd ≤ 65536 → 128 ≤ nu →
     ConLecheX86.Prove.F5.Spine.spineLenC.Meets 0 (Kraken.Labels.label! "spine_len") →

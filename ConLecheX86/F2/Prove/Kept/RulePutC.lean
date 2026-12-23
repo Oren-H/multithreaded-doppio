@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.RuleGet
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLecheX86.Prove.Kept (DImg DCells DOK keyW ruleHash)

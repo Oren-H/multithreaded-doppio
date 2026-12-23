@@ -1,10 +1,13 @@
 import ConLecheX86.F2.Prove.F7.LeafGoProof
+import ConLecheX86.F2.Prove.F7.LeafGoCall
 import ConLecheX86.F2.Prove.F11.WalkArena
 import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -63,9 +66,9 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepP
     (t : MachineData) (i ty : Nat) :
     (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) (.fvar i ty) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv⟩ := hpre
+  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv⟩ := hpre
   obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩ := id hargs
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   dsimp only [MachineData.noMem] at hWs hSA
   have hWs' : WrOK s.regs.rbp.toBitVec 4120 := by rw [hbp]; exact hWs
@@ -74,20 +77,55 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepP
   obtain ⟨hFl, hc1024, hfc, hnd, hf0⟩ := id hbok
   xrun hk
   ·
-    rename_i hmode _
+    rename_i hmode _ hc
     have hm0 := mode_false hmode
-    xcut (Cut2.scan0 i ty 0)
-    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv, hm0, trivial, ofNat_toNat_small hc1024,
-        Nat.zero_le _, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
+    have hc0 : x.b.c = 0 := by
+      have h := congrArg BitVec.toNat hc
+      rw [ofNat_toNat_small hc1024] at h
+      simpa using h.symm
+    xcut (Cut2.app i ty)
+    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, ofNat_toNat_small hc1024,
+        fun k hk => absurd hk (by rw [hc0]; exact Nat.not_lt_zero k)⟩
     · simp only [ArmMem, GoMem, BlkCells]
       rw [← hbp]
       xsep hm
   ·
-    rename_i hmode
+    rename_i hmode _ hc
+    have hm0 := mode_false hmode
+    have hc0 : 0 < x.b.c := by
+      have h := ne_of_beq64 hc
+      rw [ofNat_toNat_small hc1024] at h
+      simp only [BitVec.toNat_ofNat] at h
+      omega
+    xcut (Cut2.scan0 i ty 0)
+    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, trivial, ofNat_toNat_small hc1024,
+        hc0, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
+    · simp only [ArmMem, GoMem, BlkCells]
+      rw [← hbp]
+      xsep hm
+  ·
+    rename_i hmode hc
     have hm1 := mode_true hmode
+    have hfc' : x.b.found = x.b.c := by
+      have h := congrArg BitVec.toNat hc
+      rwa [ofNat_toNat_small hc1024, ofNat_toNat_small (by omega)] at h
+    xcut (Cut2.type i ty x.b)
+    · refine ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, ?_⟩
+      rw [hm1]
+      exact step1_none (hm1 ▸ hbok) (fun k h1 h2 => absurd h2 (by omega))
+    · simp only [ArmMem, GoMem, BlkCells]
+      rw [← hbp]
+      xsep hm
+  ·
+    rename_i hmode hc
+    have hm1 := mode_true hmode
+    have hfc' : x.b.found < x.b.c := by
+      have h := ne_of_beq64 hc
+      rw [ofNat_toNat_small hc1024, ofNat_toNat_small (by omega)] at h
+      omega
     xcut (Cut2.scan1 i ty x.b.found)
-    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv, hm1, ofNat_toNat_small (by omega),
-        ofNat_toNat_small hc1024, ofNat_toNat_small (by omega), Nat.le_refl _, hfc,
+    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm1, ofNat_toNat_small (by omega),
+        ofNat_toNat_small hc1024, ofNat_toNat_small (by omega), Nat.le_refl _, hfc',
         fun k h1 h2 => absurd h2 (by omega)⟩
     · simp only [ArmMem, GoMem, BlkCells]
       rw [← hbp]
@@ -98,9 +136,9 @@ theorem r_scan0 {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     (t : MachineData) (i ty j : Nat) :
     (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) (.scan0 i ty j) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv, hm0, hrcx, hr8, hjc, hne⟩ := hpre
+  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hrcx, hr8, hjc, hne⟩ := hpre
   obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩ := id hargs
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   dsimp only [MachineData.noMem] at hWs hSA
   have hWs' : WrOK s.regs.rbp.toBitVec 4120 := by rw [hbp]; exact hWs
@@ -117,49 +155,74 @@ theorem r_scan0 {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
   have he32 : x.e < 2 ^ 32 := by simp only [Handle] at *; omega
   simp only [ArmMem, GoMem, BlkCells]
   rw [← hbp]
+  have hjlt : j < x.b.c := hjc
+  have h4 : (s.regs.rcx.toBitVec * 4#64).toNat = 4 * j := by
+    rw [BitVec.toNat_mul, hrcx]; simp only [BitVec.toNat_ofNat]; omega
+  have h4' : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = j := by omega
   xrun hk
   ·
-    rename_i hneq
-    have hjlt : j < x.b.c := by
-      have h1 : s.regs.rcx.toBitVec.toNat ≠ s.regs.r8.toBitVec.toNat := fun h =>
-        absurd (BitVec.eq_of_toNat_eq h) (by simpa using hneq)
-      omega
-    have h4 : (s.regs.rcx.toBitVec * 4#64).toNat = 4 * j := by
-      rw [BitVec.toNat_mul, hrcx]; simp only [BitVec.toNat_ofNat]; omega
-    have h4' : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = j := by omega
-    xrun hk
-    ·
-      rename_i hhit
-      rw [h4'] at hhit
-      have hF : (x.b.F.getD j 0#32).toNat = x.e := by rw [hhit]; exact w32_toNat hbx he32
-      xcut (Cut2.type i ty x.b)
-      · refine ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv, hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, ?_⟩
-        rw [hm0]; exact step0_found (by rw [← hm0]; exact hbok) hjlt hF
-      · simp only [ArmMem, GoMem, BlkCells]
-        rw [← hbp]
-        xsep hm
-      · omega
-    ·
-      rename_i hmiss
-      rw [h4'] at hmiss
-      have hF : (x.b.F.getD j 0#32).toNat ≠ x.e := by
-        have := ne_of_beq32 hmiss; rwa [w32_toNat hbx he32] at this
-      xcut (Cut2.scan0 i ty (j + 1))
-      · refine ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv, hm0, ?_, hr8, by omega,
-          scan_more hne hF⟩
-        show (s.regs.rcx.toBitVec + 1#64).toNat = j + 1
-        rw [add1_eq hrcx (by omega), BitVec.toNat_ofNat]; omega
-      · simp only [ArmMem, GoMem, BlkCells]
-        rw [← hbp]
-        xsep hm
-      · omega
+    rename_i hhit
+    rw [h4'] at hhit
+    have hF : (x.b.F.getD j 0#32).toNat = x.e := by rw [hhit]; exact w32_toNat hbx he32
+    xcut (Cut2.type i ty x.b)
+    · refine ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, ?_⟩
+      rw [hm0]; exact step0_found (by rw [← hm0]; exact hbok) hjlt hF
+    · simp only [ArmMem, GoMem, BlkCells]
+      rw [← hbp]
+      xsep hm
+    · omega
+  ·
+    rename_i hmiss hend
+    rw [h4'] at hmiss
+    have hF : (x.b.F.getD j 0#32).toNat ≠ x.e := by
+      have := ne_of_beq32 hmiss; rwa [w32_toNat hbx he32] at this
+    have hj1 : (s.regs.rcx.toBitVec + 1#64).toNat = j + 1 := by
+      rw [add1_eq hrcx (by omega), BitVec.toNat_ofNat]; omega
+    have hne' := ne_of_beq64 hend
+    rw [hj1, hr8] at hne'
+    xcut (Cut2.scan0 i ty (j + 1))
+    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hj1, hr8, by omega, scan_more hne hF⟩
+    · simp only [ArmMem, GoMem, BlkCells]
+      rw [← hbp]
+      xsep hm
+    · omega
+  ·
+    rename_i hmiss hend
+    rw [h4'] at hmiss
+    have hF : (x.b.F.getD j 0#32).toNat ≠ x.e := by
+      have := ne_of_beq32 hmiss; rwa [w32_toNat hbx he32] at this
+    have hj1 : (s.regs.rcx.toBitVec + 1#64).toNat = j + 1 := by
+      rw [add1_eq hrcx (by omega), BitVec.toNat_ofNat]; omega
+    have hjc' : j + 1 = x.b.c := by rw [← hj1, hend, hr8]
+    xcut (Cut2.app i ty)
+    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hr8, by rw [← hjc']; exact scan_more hne hF⟩
+    · simp only [ArmMem, GoMem, BlkCells]
+      rw [← hbp]
+      xsep hm
+    · omega
+
+theorem r_append {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64)
+    (t : MachineData) (i ty : Nat) :
+    (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) (.app i ty) := by
+  xenter hk
+  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hr8, hne⟩ := hpre
+  obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
+  obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
+  dsimp only [MachineData.noMem] at hWs hSA
+  have hWs' : WrOK s.regs.rbp.toBitVec 4120 := by rw [hbp]; exact hWs
+  obtain ⟨hFl, hc1024, hfc, hnd, hf0⟩ := id hbok
+  obtain ⟨he32, -⟩ := e_bounds himg hdec
+  simp only [ArmMem, GoMem, BlkCells]
+  rw [← hbp]
+  xrun hk
   ·
     xend
     exact go_end GiveUp.exhausted (by xn h14) (by xn h15) (by xn hdf)
       ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩
       (any_absorb (any_absorb (any_absorb (any_frame hm))))
   ·
-    rename_i hjc' hne1024
+    rename_i hne1024
     have hc' : x.b.c < 1024 := by
       have h1 := ne_of_beq64 hne1024
       simp only [BitVec.toNat_ofNat] at h1
@@ -167,12 +230,10 @@ theorem r_scan0 {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     have h4 : (s.regs.r8.toBitVec * 4#64).toNat = 4 * x.b.c := by
       rw [BitVec.toNat_mul, hr8]; simp only [BitVec.toNat_ofNat]; omega
     have h4' : (s.regs.r8.toBitVec * 4#64).toNat / 4 = x.b.c := by omega
-    have hjc_eq : j = x.b.c := by rw [← hrcx, ← hr8, hjc']
-    subst hjc_eq
     xrun hk
     obtain ⟨hok', hg', hd'⟩ := step0_append (by rw [← hm0]; exact hbok) he32 hne hc'
     xcut (Cut2.type i ty { F := x.b.F.set x.b.c (BitVec.ofNat 32 x.e), c := x.b.c + 1, found := x.b.found })
-    · refine ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hfv, ?_, ?_, ?_⟩
+    · refine ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, ?_, ?_, ?_⟩
       · rw [hm0]; exact hok'
       · rw [hm0]; exact hg'
       · rw [hm0]; exact hd'
@@ -180,6 +241,5 @@ theorem r_scan0 {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
       rw [← hbp]
       rw [h4', w32_eq hbx he32, add1_eq hr8 hc'] at hm
       xsep hm
-    · omega
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof

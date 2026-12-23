@@ -7,7 +7,7 @@ import ConLecheX86.Prove.F1.NatList
 import ConLecheX86.Prove.F1.SkipWs
 import X86WP.Heap.LendContract
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16TB
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -715,7 +717,7 @@ theorem r_pair' {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTmplCode.ta
             (NatList.put g.wi.c.LA.W g.wi.c.LA.n [a, b]) })
       · refine ⟨⟨⟨hsp, hal, h14, h15, rfl, hkept, hlineat, hrL, hstk, hdc⟩,
           ⟨pok_pair_r3 hli.1 rfl hWl, pacc_pair_r3 hli.2.1 hWl, ?_, ?_, lt_of_nolf_r3 hlineat hnnl', hnnl',
-            LKeepCB.transC hli.2.2.2.2.2.2 ⟨⟨rfl, rfl, by show f.toNat ≤ g.wi.c.fuel.toNat; dsimp only at hf; omega⟩, rfl, rfl⟩⟩, ?_, h12⟩,
+            LKeepCB.transC hli.2.2.2.2.2.2 ⟨⟨rfl, rfl, by show f.toNat ≤ g.wi.c.fuel.toNat; dsimp only at hf; omega⟩, rfl, rfl, rfl, rfl⟩⟩, ?_, h12⟩,
           hlm (.arr ([a, b].map NatList.numJ)) (cv + n) (by omega) hnL' hnnl' hpv', ?_⟩
         · show decodeLineMembers (g.kvs ++ [(keySpell r, .arr ([a, b].map NatList.numJ))]) none .absent =
             .ok (g.idx, pairPl (keyCode r) a b)

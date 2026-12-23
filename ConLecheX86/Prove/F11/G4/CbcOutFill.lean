@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.G4.P4BlockSpec
 import ConLecheX86.Prove.F11.DreadSlotsRoom
 import ConLecheX86.Prove.F11.RoomTile
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

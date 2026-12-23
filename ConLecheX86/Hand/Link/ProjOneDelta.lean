@@ -3,6 +3,7 @@ module
 public import ConLeche.Verify.BetaSpine
 import ConLeche.Verify.InferLemmas
 import ConLeche.Verify.InstList
+import ConLeche.Verify.InstLevels
 
 @[expose] public section
 
@@ -222,6 +223,36 @@ theorem reduceProjCore_map {sn : Name} {i : Nat} {K : Name} {us : List Level} {b
         rfl
       · rw [ite_eq_right hcert] at hrp; cases hrp
     · rw [ite_eq_right hC] at hrp; cases hrp
+
+/-- **`reduceProjCore` on a constant spine commutes with putting levels in**: the tests read the head's name, the number of its levels
+and the argument count only, and the field is one argument. -/
+theorem reduceProjCore_instLP {sn : Name} {i : Nat} {b : Expr} {K : Name} {us' : List Level} {bs : List Expr} {m : Expr}
+    (ks : List Name) (us : List Level) (hb : b = Expr.mkAppN (.const K us') bs)
+    (hrp : reduceProjCore mode E sn i b = some m) :
+    reduceProjCore mode E sn i (b.instantiateLevelParams ks us) = some (m.instantiateLevelParams ks us) := by
+  subst hb
+  have hfn : ∀ (vs : List Level) (xs : List Expr), (Expr.mkAppN (.const K vs) xs).getAppFn = .const K vs := fun vs xs => by
+    rw [Expr.getAppFn_mkAppN]; rfl
+  have hargs : ∀ (vs : List Level) (xs : List Expr), (Expr.mkAppN (.const K vs) xs).getAppArgs = xs := fun vs xs => by
+    rw [Expr.getAppArgs_mkAppN]; rfl
+  have hr := reduceProjCore_map (·.instantiateLevelParams ks us) hrp
+  rw [reduceProjCore_head (hfn _ _), hargs] at hr
+  rw [ConLeche.instantiateLevelParams_mkAppN, Expr.instantiateLevelParams, reduceProjCore_head (hfn _ _), hargs]
+  simp only [List.length_map] at hr ⊢
+  exact hr
+
+/-- `peelLams` commutes with putting levels in. -/
+theorem peelLams_instLP (ks : List Name) (us : List Level) : ∀ {n : Nat} {t b : Expr}, peelLams n t = some b →
+    peelLams n (t.instantiateLevelParams ks us) = some (b.instantiateLevelParams ks us)
+  | 0, t, b, h => by
+    simp only [peelLams, Option.some.injEq] at h ⊢; rw [h]
+  | n + 1, t, b, h => by
+    cases t with
+    | lam ty body =>
+      simp only [peelLams] at h
+      rw [Expr.instantiateLevelParams]
+      simpa only [peelLams] using peelLams_instLP ks us h
+    | _ => simp [peelLams] at h
 
 /-- **One delta step of `whnfLoop`**: where the `whnfCore` of `Y` is `X`, `reduceNat` declines on `X` and
 `unfoldDefinition` answers `Y'`, the loop continues at `Y'` with one step less (a chain of deltas is an induction over

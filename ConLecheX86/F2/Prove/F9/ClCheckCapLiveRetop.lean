@@ -72,6 +72,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open_if_ns ConLecheX86.F2.Model
 open X86WP (XHost)

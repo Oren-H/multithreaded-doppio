@@ -3,6 +3,8 @@ module
 public import Leap.Headline.Process
 public import Leap.Start.OsFacts
 
+open Kraken.X64
+
 /-!
 # Every step has an outcome
 
@@ -25,6 +27,7 @@ theorem all_has_outcome {post : MachineState → Prop} : ∀ {e : Effects}, e.Al
   | .unaligned_sp .., h => h.elim
   | .nonmem_load .., h => h.elim
   | .nonmem_store .., h => h.elim
+  | .nonmem_rmw .., h => h.elim
   | @Kraken.Effects.undefined _ _ i _, h => all_has_outcome (h (i.from_hash 0))
   | .require_read_access _ cont, h => all_has_outcome (e := cont ()) h
   | .require_write_access _ cont, h => all_has_outcome (e := cont ()) h

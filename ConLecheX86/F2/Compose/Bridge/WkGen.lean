@@ -30,6 +30,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Roots.Prove.View.RBitsIntern
 import ConLecheX86.F2.Prove.Store.BvarView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
@@ -44,7 +46,7 @@ structure TGen (V : KView) where
   gen : V.T.Img → GenImg
   fr : BitVec 64 → V.T.Img → SepProp
   cells : ∀ S i, V.T.cells S i ⊢ GenCells S (gen i) ∗ fr S i
-  ok : ∀ {st img i}, V.T.ok st img i → GenOK st (gen i)
+  ok : ∀ {st img i}, V.T.ok st img i → GenOKx st (gen i)
   acc : ∀ {S i}, V.T.acc S i → GenAcc (gen i)
   /-- The image with T_GEN replaced. -/
   upd : V.T.Img → GenImg → V.T.Img
@@ -52,7 +54,7 @@ structure TGen (V : KView) where
   made : ∀ {st st' : Store} {img img' : StoreImg2} {i : V.T.Img} {v : Node} {h : Handle} {g' : GenImg},
     V.T.ok st img i → StoreImgOK2 st img → inGen v = true → v.chunk2 = false → st.internC2 v = some (h, st') →
     StoreImgOK2 st' img' →
-    GenOK st' g' → PayloadOK2 st' img'.us → Grow2 img img' →
+    GenOKx st' g' → PayloadOK2 st' img'.us → Grow2 img img' →
     (ConLecheX86.Model.Store.PadsOK2 st img.us → ConLecheX86.Model.Store.PadsOK2 st' img'.us) → V.T.ok st' img' (upd i g')
   upd_acc : ∀ {S i g}, V.T.acc S i → g.base = (gen i).base → g.lg = (gen i).lg → V.T.acc S (upd i g)
   upd_geom : ∀ {i g}, g.base = (gen i).base → g.lg = (gen i).lg → V.tGeom i (upd i g)
@@ -126,7 +128,7 @@ theorem wk_acc_gen (B S : BitVec 64) (wi : WkImg T.V) (h : (Wk T fe σ0 x0 φ0 l
 theorem wk_made (B S lo : BitVec 64) (st st' : Store) (wi : WkImg T.V) (v : Node) (h : Handle) (img' : StoreImg2)
     (g' : GenImg) (hok : (Wk T fe σ0 x0 φ0 lim nw).ok st wi) (hwa : (Wk T fe σ0 x0 φ0 lim nw).acc B S wi)
     (hlok : (Wk T fe σ0 x0 φ0 lim nw).lok wi lo) (hint : st.internC2 v = some (h, st'))
-    (hso : StoreImgOK2 st' img') (hgo : GenOK st' g') (hpo : PayloadOK2 st' img'.us) (hgr : Grow2 wi.x.img img')
+    (hso : StoreImgOK2 st' img') (hgo : GenOKx st' g') (hpo : PayloadOK2 st' img'.us) (hgr : Grow2 wi.x.img img')
     (hgb : g'.base = (G.gen wi.x.tv).base) (hgl : g'.lg = (G.gen wi.x.tv).lg)
     (hv : inGen v = true) (hfix : v.chunk2 = false) (hk : st.KidsOK v)
     (hf : ∀ w ∈ ConLecheX86.Prove.F7.cacheWords v, Fresh02 wi.x.img img' h w)

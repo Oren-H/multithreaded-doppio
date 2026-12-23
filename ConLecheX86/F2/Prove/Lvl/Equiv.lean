@@ -1,5 +1,5 @@
 import ConLecheX86Text.F2
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Lvl.EquivModel
 import ConLecheX86.F2.Prove.Lvl.EquivRun
 import ConLecheX86.Prove.Lvl.LvlLemmas
@@ -22,6 +22,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -103,7 +105,7 @@ lvl_equiv__same:
 
 def eqvCode : Program := e0 ++ e1 ++ e2 ++ e3
 
-theorem eqv_code_eq_text : eqvCode = ConLecheX86.Text.Version9.fn.lvl_equiv := by rfl
+theorem eqv_code_eq_text : eqvCode = ConLecheX86.Text.Version14.fn.lvl_equiv := by rfl
 
 /-! ## Stack and frame -/
 

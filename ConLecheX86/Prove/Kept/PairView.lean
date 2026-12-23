@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.PutView
 import X86WP.Heap.Field
 
+open Kraken.X64
+
 open X86WP.Heap
 open ConLecheX86.Prove.Store (HC)
 
@@ -40,7 +42,7 @@ theorem word_put (p : PairImg) (e : Bool) (a b : Nat) (r : Bool) (i : Nat) (hl :
 theorem val_tower (e r : Bool) : fld (val e r).toNat 8 8 = e.toNat := by
   cases e <;> cases r <;> decide
 
-theorem val_byte (e r : Bool) : fld (val e r).toNat 0 8 = r.toNat + 1 := by
+theorem val_byte (e r : Bool) : fld (val e r).toNat 0 8 = r.toNat := by
   cases e <;> cases r <;> decide
 
 theorem word_putP (p : PairImg) (e : Bool) (a b : Nat) (r : Bool) (g i : Nat)
@@ -65,7 +67,7 @@ theorem word_putP (p : PairImg) (e : Bool) (a b : Nat) (r : Bool) (g i : Nat)
   simp [h0, h1, h2, h3, Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3]
 
 theorem valP_toNat (e r : Bool) {g : Nat} (hg : g < 2 ^ 32) :
-    (valP e r g).toNat = r.toNat + 1 + 256 * (2 + e.toNat) + 2 ^ 32 * g := by
+    (valP e r g).toNat = r.toNat + 256 * (2 + e.toNat) + 2 ^ 32 * g := by
   have h1 := Bool.toNat_le e
   have h2 := Bool.toNat_le r
   rw [valP, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
@@ -75,7 +77,7 @@ theorem valP_tower (e r : Bool) {g : Nat} (hg : g < 2 ^ 32) : fld (valP e r g).t
   have h2 := Bool.toNat_le r
   rw [valP_toNat e r hg, fld_def]; omega
 
-theorem valP_byte (e r : Bool) {g : Nat} (hg : g < 2 ^ 32) : fld (valP e r g).toNat 0 8 = r.toNat + 1 := by
+theorem valP_byte (e r : Bool) {g : Nat} (hg : g < 2 ^ 32) : fld (valP e r g).toNat 0 8 = r.toNat := by
   have h1 := Bool.toNat_le e
   have h2 := Bool.toNat_le r
   rw [valP_toNat e r hg, fld_def]; omega

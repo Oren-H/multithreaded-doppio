@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F11.Drv.BlockDeclKeepShared
 import ConLecheX86.Prove.F11.Drv.TargetMajorDeclKeep
 import ConLecheX86.Prove.F11.Drv.PositivityDeclKeep
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.DeclKeepA (DK)
 open scoped ConLecheX86.Prove.F11.DeclKeepA

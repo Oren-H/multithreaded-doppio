@@ -25,6 +25,8 @@ import ConLecheX86.M4a.PinnedLink
 import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F9.PinListRl
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.F9.Exh (exh)
 

@@ -3,6 +3,8 @@ import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.Compose.Bridge.CcvHlb278
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 
+open Kraken.X64
+
 set_option autoImplicit false
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

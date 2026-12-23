@@ -18,6 +18,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Walk.LiftGoFacts
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -595,7 +597,7 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     have hhit := hitM_some (x := x) hjd hkey hgen
     xend
     refine go_ret x.st x.img x.vi x.ws rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-      ⟨?_, hok, hvok, hvacc, StoreStep.refl _ _, hlen, hsl, hmemo⟩ ?_
+      ⟨?_, hok, hvok, hvacc, StoreStep.refl _ _, hlen, hsl, hmemo, LiveFrom.refl _ _ _⟩ ?_
     · rw [toNat_setWidth32]; exact go_hit hhit
     · rw [lpMem_eq, slot_cells x.wbase A0 x.ws _ hA hj]; exact hm
 
@@ -794,7 +796,7 @@ theorem r_miss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
         exact absurd rfl m6 | exact absurd rfl m2 | exact absurd rfl m8 | exact absurd rfl m11
     xend
     refine go_ret x.st x.img x.vi x.ws ?_ ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ⟨?_, ?_, ?_, ?_⟩
-      ⟨?hres, hok, hvok, hvacc, StoreStep.refl _ _, hlen, hsl, htab⟩ ?hm
+      ⟨?hres, hok, hvok, hvacc, StoreStep.refl _ _, hlen, hsl, htab, LiveFrom.refl _ _ _⟩ ?hm
     case hm => exact SepProp.Satisfies.mono (memA_ret hr56 hB hS14 h56) hm
     case hres =>
       try xnormt

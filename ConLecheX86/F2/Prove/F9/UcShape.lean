@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F9.Lp (andA kidE_fvar kidE_app kidE_lam kidE_forallE kidE_letE kidE_proj)
 

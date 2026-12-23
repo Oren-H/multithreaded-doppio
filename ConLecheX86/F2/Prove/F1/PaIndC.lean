@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PaIndC
 import ConLecheX86.F2.Prove.F1.PvRecs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
   ConLecheX86.Prove.F1.Decl

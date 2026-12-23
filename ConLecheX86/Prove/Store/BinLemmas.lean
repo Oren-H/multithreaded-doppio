@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Store.Bits
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store
@@ -106,80 +108,6 @@ theorem bin_index_none (bk : Bin) (hwf : st.WF) {x y : Nat}
 /-! ## One hot table: hit, miss, put -/
 
 variable {t : HotImg} {ws : List (BitVec 64)}
-
-theorem HotOK.put_bin (bk : Bin) (hwf : st.WF) (ht : HotOK bk.key st t) {x y : Nat}
-    {st' : Store} (hst' : st'.nodes = st.nodes.insert st.top ⟨.e (bk.node x y), hdrOf st (.e (bk.node x y))⟩)
-    (htop : st.top < 2 ^ 32)
-    {d0 : Nat} (hd0 : d0 < t.n) (hz : t.slot (t.walk (t.home (pack x y)) d0) = 0)
-    (hnz : ∀ e, e < d0 → t.slot (t.walk (t.home (pack x y)) e) ≠ 0) (hlim : t.count < t.limit) :
-    HotOK bk.key st' (t.put (t.walk (t.home (pack x y)) d0) st.top) := by
-  obtain ⟨j, hj⟩ : ∃ j, j = t.walk (t.home (pack x y)) d0 := ⟨_, rfl⟩
-  rw [← hj] at hz ⊢
-  have hjn : j < t.n := by rw [hj]; exact HotImg.walk_lt _ _ _
-  have hlen := ht.len
-  have hjl : j < t.slots.length := by rw [hlen]; exact hjn
-  have htop1 := hwf.top_pos
-  have hself : (t.put j st.top).slot j = st.top := t.put_slot_self hjl htop
-  have hnode' : ∀ h, st'.node? h = if h = st.top then some (.e (bk.node x y)) else st.node? h := by
-    intro h
-    unfold Store.node?
-    rw [nodes_insert hst']
-    split <;> rfl
-  have hkeep : ∀ m, t.slot m ≠ 0 → (t.put j st.top).slot m ≠ 0 := by
-    intro m hm
-    by_cases hmj : m = j
-    · subst hmj; rw [hself]; omega
-    · rw [t.put_slot_ne hmj]; exact hm
-  refine ⟨ht.lg_pos, ht.lg_le, ?_, ?_, ?_, ht.limit_lt, ?_, ?_⟩
-  · show (t.slots.set j _).length = t.n
-    rw [List.length_set]; exact hlen
-  · show t.count + 1 = ((List.range t.n).filter (fun i => (t.put j st.top).slot i != 0)).length
-    rw [ht.count]
-    symm
-    apply filter_range_update (j := j)
-    · simp [hz]
-    · simp only [hself, bne_iff_ne, ne_eq]; omega
-    · intro i hij
-      rw [t.put_slot_ne hij]
-    · exact hjn
-  · show t.count + 1 ≤ t.limit
-    omega
-  · intro i hi hs
-    by_cases hij : i = j
-    · subst hij
-      rw [hself]
-      refine ⟨.e (bk.node x y), ?_, by rw [bk.key_node]; rfl⟩
-      rw [hnode', ite_eq_left rfl]
-    · rw [t.put_slot_ne hij] at hs ⊢
-      obtain ⟨v, hv, hk⟩ := ht.sound i hi hs
-      refine ⟨v, ?_, hk⟩
-      obtain ⟨ent, hent, -⟩ := node?_eq_some hv
-      rw [hnode', ite_eq_right (Nat.ne_of_lt (lt_top_of_nodes hwf hent))]
-      exact hv
-  · intro h v k hv hk
-    rw [hnode'] at hv
-    rw [HotImg.put_walk, HotImg.put_home]
-    by_cases hh : h = st.top
-    · rw [ite_eq_left hh] at hv
-      obtain rfl := Option.some.inj hv
-      have hk' : pack x y = k := by rw [bk.key_node] at hk; exact Option.some.inj hk
-      subst hk'
-      refine ⟨d0, hd0, ?_, ?_⟩
-      · rw [← hj, hself, hh]
-      · intro e he
-        exact hkeep _ (hnz e he)
-    · rw [ite_eq_right hh] at hv
-      obtain ⟨d, hd, hsl, hpre⟩ := ht.complete h v k hv hk
-      have hb := handle_bounds hwf hv
-      simp only [Handle] at hb hsl
-      have hne : t.walk (t.home k) d ≠ j := by
-        intro e
-        rw [e, hz] at hsl
-        omega
-      refine ⟨d, hd, ?_, ?_⟩
-      · rw [t.put_slot_ne hne]; exact hsl
-      · intro e he
-        exact hkeep _ (hpre e he)
 
 /-! ## The whole image after the miss path -/
 

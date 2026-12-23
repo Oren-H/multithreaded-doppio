@@ -72,6 +72,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.Prove.F9.ClCheckCapOuterRetop
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Store

@@ -9,6 +9,8 @@ import ConLecheX86.Hand.Prove.F7.WcFill
 import ConLecheX86.Hand.Prove.F7.WcNsHit
 import ConLecheX86.Hand.Prove.F7.WcKw
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -18,6 +20,7 @@ open ConLeche
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
@@ -129,7 +132,7 @@ theorem same_h : SameH := by
 
 /-- The non-λ spine's run when the model's rebuild gives `cur` back with the state unchanged: the finish with
 `cur` (the key is not pushed: the answer is `cur`). -/
-theorem nlRest_same {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat}
+theorem nlRest_same {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat}
     {P : List Handle} {cur h : Handle} {args : Array Handle} {σ : RState}
     (hw : whnfAppHF2 fe e k d h args 0 σ = .ok (.done cur, σ)) :
     nlRest L fe e k d c m P cur h args σ = finH L fe e c (pushKey (!c && !(cur == cur)) cur P) cur σ := by
@@ -174,7 +177,7 @@ theorem appArgs_some {st : Store} : ∀ (h : Nat) (acc : List Handle) (n k : Nat
         · rw [if_neg hlt] at hk; cases hk
       | _ => exact ⟨_, rfl⟩
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- Where `c11f` sits in `code`, with `c12` (`whnf_core__peel0`) and `c13` (`whnf_core__peel`) after it: the
 fill loop of `whnf_core__ns_call` falls through into `peel0`, and `peel0` into the cut `peel`. -/

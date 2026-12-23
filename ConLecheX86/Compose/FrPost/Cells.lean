@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Compose.OuterF11
 import ConLecheX86.Compose.OuterPins
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at' words64_zero at'_add)

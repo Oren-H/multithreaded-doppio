@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.View.InitKeptOK
 import ConLecheX86.F2.Prove.View.InitWholeM
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Prove.F0
 

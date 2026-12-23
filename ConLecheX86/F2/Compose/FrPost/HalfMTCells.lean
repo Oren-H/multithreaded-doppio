@@ -3,10 +3,13 @@ import ConLecheX86.F2.Compose.FrPost.CellsMEntry
 import ConLecheX86.F2.Compose.FrPost.PinsCellsC16M
 import ConLecheX86.F2.Compose.FrPost.HalfMKept
 import ConLecheX86.F2.Compose.FrPost.HalfMT
+import ConLecheX86.Hand.Kept.TblHead
 import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Prove.F10.FrMainCC16
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
@@ -40,6 +43,8 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
     (hpst : σ.pst = pnInit a.pb) (hpins : σ.pins = pinsOfBuf a.pb)
     (hlit : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).lit = 0#64)
     (hsb : (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbuf.length = M.cStrbuf)
+    (hxB : mi.fr.xs.top = (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xB)
+    (hxl : mi.fr.xs.lim = (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xlim)
     (cg : ConLecheX86.Compose.OuterCap.CapG)
     (hpure : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (OFM (L2 := L2) M L) M
       (ConLecheX86.Prove.F9.ClCheck.Wof a) B σ
@@ -52,7 +57,7 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
     (hcap : ConLecheX86.F2.Compose.OuterCap.CapPureM M L σ cg) :
     ConLecheX86.F2.Compose.FrPost.PostJ.postCellsJ preB x g (ConLecheX86.Prove.F9.ClCheck.Wof a) B ∗
       ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) l li ∗
-      ConLecheX86.F2.Prove.Kept.MemoTable.tblAll (ConLecheX86.Prove.F9.ClCheck.Wof a) mi ∗
+      ConLecheX86.Hand.Kept.TblHead.tblNS (ConLecheX86.Prove.F9.ClCheck.Wof a) mi ∗
       ConLecheX86.F2.Compose.OuterCap.capWords (ConLecheX86.Prove.F9.ClCheck.Wof a) cg ∗
       FrF5K M a ⊢
       (((ConLecheX86.Prove.F1.Decl.DeclCells (ConLecheX86.Prove.F9.ClCheck.Wof a)
@@ -69,7 +74,7 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
     rw [FrF5K, hS]
   rw [hF]
   simp only [ConLecheX86.F2.Compose.FrPost.PostJ.postCellsJ0]
-  generalize hwi : (g.wi : ConLecheX86.Prove.F1.PgView.LImg) = wi at hlit hsb hpure hpacc ⊢
+  generalize hwi : (g.wi : ConLecheX86.Prove.F1.PgView.LImg) = wi at hlit hsb hxB hxl hpure hpacc ⊢
   rw [show (ConLecheX86.F2.Prove.F1.PgView.lineFc M.cStrbuf).cells S wi =
       (ConLecheX86.Prove.F1.PgView.LCells S wi ∗ ((S + 2176#64) ↦₆₄ BitVec.ofNat 64 M.cStrbuf)) from rfl]
   rw [vw_entry hM S B σ a.b.size st g.img g.vi.1 g.vi.2 g.hs wi a.pins l li mi cg hpure,
@@ -78,6 +83,8 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
   have hE := ConLecheX86.F2.Compose.FrPost.CellsM.env_entry_cells hM S
   have hK := kept_entry_cells hM S B a.b.size (ConLecheX86.Prove.F10.BiInit.boolW g.hs 67)
     (ConLecheX86.Prove.F10.BiInit.boolW g.hs 68) g.vi.2 l hgen li mi
+  rw [ConLecheX86.Hand.Kept.TblHead.tblAll_eq_stk, ConLecheX86.Hand.Kept.FrXs.stkCells, hxB, hxl,
+    show memRegion wi.xB (wi.xlim.toNat - wi.xB.toNat) = memRegion wi.xB wi.xcap from rfl] at hK
   have hI := ConLecheX86.F2.Compose.FrPost.CellsM.ib_entry_cells (L2 := L2) hM S B σ hW hal
   have hP := ConLecheX86.F2.Compose.FrPost.C16M.pins_entry_cells hM S B a.pins wi.sbase wi.sbuf a.pb σ
     hpst hpins hW hp hlen hsb hinl hpacc
@@ -111,7 +118,6 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
       ConLecheX86.Prove.F1.Obj.AreaCells S 784 792 wi.c.IA ∗
       ConLecheX86.Prove.F1.Obj.AreaCells S 808 816 wi.c.RA ∗
       ((S + 752#64) ↦₆₄ wi.c.LA.b) ∗ ((S + 776#64) ↦₆₄ wi.c.IA.b) ∗ ((S + 800#64) ↦₆₄ wi.c.RA.b) ∗
-      ((S + 680#64) ↦₆₄ wi.xB) ∗ ((S + 688#64) ↦₆₄ wi.xlim) ∗ memRegion wi.xB wi.xcap ∗
       ((S + 824#64) ↦₆₄ wi.ob) ∗ ((S + 832#64) ↦₆₄ (wi.ob + BitVec.ofNat 64 (8 * wi.ow.length))) ∗
       (wi.ob ↦₆₄* wi.ow) ∗ anyHeap)
     (sepConj_mono hE (sepConj_mono hK (sepConj_mono hI (sepConj_mono hP (entails_refl

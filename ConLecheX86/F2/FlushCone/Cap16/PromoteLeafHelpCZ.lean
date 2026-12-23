@@ -3,6 +3,8 @@ import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Cap16.GoLeafArms
@@ -10,8 +12,6 @@ namespace ConLecheX86.F2.Prove.Cap16.GoLeafArms
 open ConLecheX86.Prove.Cap16 (KeepsBelow)
 open ConLecheX86.F2.Flush.Promote (CacheZero2)
 
-/-- An expression that is not 12 bytes spans six units at least (`Node.units` is `2 * Node.words` there; the
-record footprint `Node.words` is named only because `Node.units` is defined by it). -/
 theorem cz_units_e (e : NodeE) (hs : (Node.e e).small = false) : 6 ≤ (Node.e e).units := by
   have hw : 3 ≤ (Node.e e).words := by
     cases e with

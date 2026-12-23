@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.InstLiftC
 import ConLecheX86.F2.Prove.F5.InstLiftModel
 import ConLecheX86.F2.Prove.Walk.LiftGoC
@@ -10,6 +10,8 @@ import ConLecheX86.Prove.F5.InstLiftK
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F5.InstLiftGoMeets
 import ConLecheX86.Prove.View.RBitsIntern
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

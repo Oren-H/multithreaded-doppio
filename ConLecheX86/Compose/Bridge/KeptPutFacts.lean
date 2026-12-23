@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.ModelRel
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 

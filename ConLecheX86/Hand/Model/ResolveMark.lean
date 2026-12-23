@@ -62,7 +62,8 @@ def checkConstantValAtR (V : EnvV) (cv : CValH) (allowOp allowReduce allowSorry 
 def checkConstantValMR (cv : CValH) (allowOp allowReduce allowSorry : Bool) : AM C Unit := fun σ =>
   liftC C (checkConstantValAtR C K (view σ) cv allowOp allowReduce allowSorry) σ
 
-/-- **The value checks, marking**: `Arms.valueM` with `resolveAtR`. -/
+/-- **The value checks, marking**: `Arms.valueM` with `resolveAtR` and `inferVal` (a lambda's type is inferred with the declared
+type known). -/
 def valueMR (cv : CValH) (value : Handle) : AM C Unit := fun σ =>
   let st := C.store σ.core
   let V := EnvV.ofT σ.env σ.wk
@@ -79,9 +80,9 @@ def valueMR (cv : CValH) (value : Handle) : AM C Unit := fun σ =>
   | .error e => .error e
   | .ok ((), c1) =>
   let σ1 := { σ with core := c1 }
-  match C.infer V 0 value σ1.core with
+  match C.inferVal V 0 value cv.type σ1.core with
   | .error e => .error e
-  | .ok (vt, c2) =>
+  | .ok ((vt, _), c2) =>
   match C.defeq V 0 vt cv.type c2 with
   | .error e => .error e
   | .ok (false, _) => .error .reject

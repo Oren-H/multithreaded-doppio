@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.LitKnot
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
@@ -123,7 +125,6 @@ theorem litOkK_of_litOkCM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.
 /-! ## What the whole view over the map supplies to the bridges -/
 
 omit [XHost] in
-/-- **B28's `hbasis` at the map**: `KeptMore M`'s `lit` field. -/
 theorem litBasisWk_of_keptOKWM (M : LMap) {L2 : Lim2} :
     ∀ (fe : EnvV) (img : StoreImg2) (k : ConLecheX86.F2.Prove.View.KeptW) (σ : RState),
       ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ →

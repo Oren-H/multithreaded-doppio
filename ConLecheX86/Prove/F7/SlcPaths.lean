@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F7.SlcBytes
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F7.Slc
 
 /-! ## Nat bit fields -/

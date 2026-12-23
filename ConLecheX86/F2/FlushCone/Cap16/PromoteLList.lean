@@ -26,6 +26,8 @@ import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Model2.RepairC2Back
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.Cap16.LList120

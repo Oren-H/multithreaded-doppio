@@ -7,6 +7,8 @@ import ConLecheX86.M3b.Runs
 import ConLecheX86.Prove.F11.Tmaj
 import ConLecheX86Text.F11G4_1
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7

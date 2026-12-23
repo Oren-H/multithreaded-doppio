@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.BvarView
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Store

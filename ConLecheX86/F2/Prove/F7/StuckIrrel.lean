@@ -12,6 +12,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -371,7 +373,7 @@ theorem stuckIrrel_meets_code {k : Nat} (hk : XInfixAt StuckIrrel.code k) (n : N
 omit [XHost] in
 theorem code_eq_text_rec : StuckIrrel.code = ConLecheX86.Text.F2.fn.stuck_irrel := by rfl
 
-/-- **`stuck_irrel` meets its contract.** The code the reader reads from the pinned text of `stuck_irrel` (G7E-1),
+/-- **`stuck_irrel` meets its contract.** The code the reader reads from the pinned text of `stuck_irrel`,
 placed anywhere in any host program, meets `armC V K stuckIrrelH n` whenever the code at `rec_eta_cert`, `struct_eta_cert`, `struct_unit_cert` and
 `proof_irrel` meets theirs at the same rank: for every model state the bytes stand for (`KRep`) and every pair of
 live expression handles `a`, `b` in `rdi`, `rsi` and depth `d` in `rdx`, the call returns `rax` = the value of

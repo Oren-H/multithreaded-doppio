@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 open X86WP (XHost)

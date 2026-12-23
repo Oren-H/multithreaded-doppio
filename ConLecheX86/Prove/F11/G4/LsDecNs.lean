@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.StreamForm
 import ConLecheX86.M4b.BlockShape
 import ConLecheX86.M4a.Env
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.G4.LsDecNs
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7

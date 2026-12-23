@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Below.HkU5
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.KeepsFlagsTier
@@ -28,17 +30,30 @@ theorem ccv_declF2R (L : Lim2) {mkB : EnvV → Bodies} (Kc : ColdI (knotCoreF2 L
   exact DeclFlags.trans' (resolveAtR_declRF2 L hres)
     (DeclFlags.trans' ((hk fe).infer 0 cv.type c1 c3 ty hinf) (kDeclKeep_ensureSortK (hk fe) 0 ty c3 σ' ty2 hens))
 
+/-- `inferVal` keeps the declaration numbers where the knot and the body with a wanted type do. -/
+theorem inferVal_declF2 (L : Lim2) {mkB : EnvV → Bodies}
+    (hk : ∀ fe : EnvV, Knot.KnotKeeps (knotHF2 L fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      ConLecheX86.Prove.F11.EnvKeepRead.Knot.KDeclKeep ((mkB fe).inferW false (knotHF2 L fe (mkB fe) knotFuel false) d i p))
+    {fe : EnvV} {d : Nat} {h p : Handle} {q : Handle × Bool} {s s' : RState}
+    (hr : (knotCoreF2 L mkB).inferVal fe d h p s = .ok (q, s')) : DeclFlags s.store s'.store := by
+  rcases CoreI.inferVal_run hr with ⟨-, h1⟩ | ⟨-, h1, -⟩
+  · exact hW fe d h p s s' q h1
+  · exact (hk fe).infer d h s s' q.1 h1
+
 theorem valueM_declF2R (L : Lim2) {mkB : EnvV → Bodies} (Kc : ColdI (knotCoreF2 L mkB))
     (hk : ∀ fe : EnvV, Knot.KnotKeeps (knotHF2 L fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      ConLecheX86.Prove.F11.EnvKeepRead.Knot.KDeclKeep ((mkB fe).inferW false (knotHF2 L fe (mkB fe) knotFuel false) d i p))
     (cv : CValH) (value : Handle) (σ σ' : DS (knotCoreF2 L mkB)) (u : Unit)
     (h : Arms.valueMR (knotCoreF2 L mkB) Kc cv value σ = .ok (u, σ')) :
     DeclFlags ((knotCoreF2 L mkB).store σ.core) ((knotCoreF2 L mkB).store σ'.core) ∧ σ'.env = σ.env := by
   simp only [Arms.valueMR] at h
   repeat' split at h
   all_goals try cases h
-  rename_i _x2 c1 hres _x1 vt c2 hinf _x0 c3 hdq
+  rename_i _x2 c1 hres _x1 vt b c2 hinf _x0 c3 hdq
   exact ⟨DeclFlags.trans' (resolveAtR_declRF2 L hres)
-    (DeclFlags.trans' ((hk (EnvV.ofT σ.env σ.wk)).infer 0 value c1 c2 vt hinf)
+    (DeclFlags.trans' (inferVal_declF2 L hk hW hinf)
       ((hk (EnvV.ofT σ.env σ.wk)).defeq 0 vt cv.type c2 c3 true hdq)), rfl⟩
 
 end ConLecheX86.Compose.Values.StepKeepsDecl

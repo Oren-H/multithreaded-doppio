@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Prove.F11.Iota.TopNameHit
 import ConLecheX86.F2.Prove.View.Whole
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F11.Iota

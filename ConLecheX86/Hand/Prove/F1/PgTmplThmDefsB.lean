@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F1.PgTmplIeDefsB
 import ConLecheX86.F2.Prove.F1.PgViewCB
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
@@ -61,7 +63,7 @@ theorem zimg_thm_th {x : RArgs V cap pre} {t : MachineData} {wi : LImg} {lr : Li
     {f : BitVec 64} {W' : List (BitVec 64)} {n : Nat} (h : ZImg V cap pre x t (wiZ wi)) (hl : lr.length = 12)
     (hW : W'.length = (wiZ wi).c.LA.W.length) (hn : n ≤ W'.length) (hf : f.toNat ≤ (wiZ wi).c.fuel.toNat) :
     ZImg V cap pre x t (thmImg_th wi lr f W' n) :=
-  ⟨pok_thm_th h.1 hl hW hn, pacc_thm_th h.2.1 hW, LKeepCB.transC h.2.2 ⟨⟨rfl, rfl, hf⟩, rfl, rfl⟩⟩
+  ⟨pok_thm_th h.1 hl hW hn, pacc_thm_th h.2.1 hW, LKeepCB.transC h.2.2 ⟨⟨rfl, rfl, hf⟩, rfl, rfl, rfl, rfl⟩⟩
 
 omit [XHost] in
 /-- LISTBUF's words with `as` then `ps` put at 0 keep their number. -/

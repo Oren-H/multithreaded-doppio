@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.View.RBits
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open ConLecheX86.Link ConLecheX86.Link.Kept
 

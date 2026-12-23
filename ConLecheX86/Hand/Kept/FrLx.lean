@@ -7,6 +7,8 @@ import ConLecheX86.M3k.Model
 import ConLecheX86.M4a.Env
 import ConLecheX86.Prove.F0.LayoutSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.F2.Prove.Kept.MemoTable (FlushKeep)

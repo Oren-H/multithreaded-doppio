@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2Entry
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -9,7 +11,7 @@ open ConLecheX86.Prove.F7 (cStackSlack LimitCell)
 open ConLecheX86.F2.Prove.F7 (StoreStep2)
 open ConLecheX86.Prove.F5c (LPLists ULoc u32Of StackCells StackFit WalkCells kILP)
 open ConLecheX86.F2.Prove.F5c (LPArgs LPMem LPPre LPAcc ilpC ilpGoC)
-open ConLecheX86.F2.Prove.F5c.ILPTop (IdPair lpMem_eq zext32)
+open ConLecheX86.F2.Prove.F5c.ILPTop (IdPair lpMem_eq zext32 ilpPC)
 open ConLecheX86.Hand.Lx (LXArgs ilpXC ilpGXC LxOK LxCells LxPairs LxAcc oOvlN oLxBase keyW lxWordsN poolBase
   tblWs poolWs PoolCells TblCells)
 
@@ -18,10 +20,10 @@ namespace ConLecheX86.Hand.Prove.F5c.ILPXTop2
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem r_npfull {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
-    (hilp : (ilpC V).Meets 0 (Kraken.Labels.label! "inst_lparams"))
+theorem r_npfull {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+    (hilp : (ilpPC V p).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) .npfull := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) .npfull := by
   xenter hk
   obtain ⟨hrsp, hrdi, hrsi, hrdx, hrcx, hrbp, hr12, hr13, hr14, hr15, hdfs, hF, hl, hov0, hne⟩ := hpre
   obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov⟩,
@@ -69,11 +71,11 @@ theorem r_npfull {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     exact Runs.done (Or.inl (top_exhX hg (h14'.trans hr14) (h15'.trans hr15) hdf' Kept.intro hm'))
   case hret =>
     intro s' _
-    simp only [ilpC]
+    simp only [ilpPC]
     refine ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun st' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun img' =>
       ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun vi' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun gen' =>
       ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun ws' => ConLecheX86.Prove.F5c.ILPTop.wpS_pure1 fun hφ => ?_
-    obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl'⟩ := hφ
+    obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlv'⟩ := hφ
     simp only [callEntry, Reg64s.get64, Reg64s.set64, hrcx] at hrun
     have hr24 : RdOK (s.regs.rsp.toBitVec + 24#64) 8 := hsr.within (by rw [ht]; bv_omega)
     have hgr : ConLecheX86.Hand.Lx.Grown x.st st' :=
@@ -83,7 +85,7 @@ theorem r_npfull {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xend
     refine top_retX st' img' vi' gen' ws' x.lxws ?_ (by first | rfl | exact hdfs)
       ⟨rfl, rfl, rfl, hr13, hr14, hr15⟩ Kept.intro
-      ⟨hrun, hok', hvok', by rw [← hr14]; exact hvacc', hstep, hlen', hsl', hlx.grow hgr⟩ ?_
+      ⟨hrun, hok', hvok', by rw [← hr14]; exact hvacc', hstep, hlen', hsl', hlx.grow hgr, hlv'⟩ ?_
     · rw [ht]; bv_omega
     · have hst2 : x.lo.toNat + 16 ≤ (s.regs.rsp.toBitVec + 24#64).toNat := by rw [← ht]; omega
       rw [ht, ← hr14, ← hr15, lpMem_eq, lxCells_eq, ConLecheX86.Hand.Lx.lxCells_split _ hlx.1, stack2 hst2, e16, e8]

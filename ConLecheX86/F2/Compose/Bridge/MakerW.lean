@@ -16,6 +16,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F11.G0
@@ -41,7 +43,7 @@ structure GenLaws (W : SView) where
   acc : ∀ B S wi, W.acc B S wi → StoreAcc2 B S (img wi) ∧ GenAcc (gen wi)
   made : ∀ (B S lo : BitVec 64) (st st' : Store) (wi : W.Img) (v : Node) (h : Handle) (img' : StoreImg2)
     (g' : GenImg), W.ok st wi → W.acc B S wi → W.lok wi lo → st.internC2 v = some (h, st') →
-    StoreImgOK2 st' img' → GenOK st' g' → PayloadOK2 st' img'.us → Grow2 (img wi) img' →
+    StoreImgOK2 st' img' → GenOKx st' g' → PayloadOK2 st' img'.us → Grow2 (img wi) img' →
     g'.base = (gen wi).base → g'.lg = (gen wi).lg → inGen v = true → v.chunk2 = false → st.KidsOK v →
     (∀ w ∈ ConLecheX86.Prove.F7.cacheWords v, Fresh02 (img wi) img' h w) →
     (ConLecheX86.Model.Store.PadsOK2 st (img wi).us → ConLecheX86.Model.Store.PadsOK2 st' img'.us) →

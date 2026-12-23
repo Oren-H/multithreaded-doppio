@@ -1,6 +1,10 @@
+-- Holds text of Kraken (https://github.com/AeneasVerif/kraken; MIT License, Copyright (c) 2026 AeneasVerif: LICENSES/Kraken-LICENSE), changed.
 module
 
-public import Kraken.X64.WP.Basic
+public import Kraken.X64.OmniSemantics
+public import ConLecheStatement.KrakenWP.Host
+
+open Kraken.X64
 
 @[expose] public section
 
@@ -34,6 +38,7 @@ def _root_.Kraken.Effects.AllC (post : MachineState → Prop) : Effects → Prop
   | .unaligned_sp .. => False
   | .nonmem_load .. => False
   | .nonmem_store .. => False
+  | .nonmem_rmw .. => False
   | @Kraken.Effects.undefined _ α _ cont => ∀ v : α, (cont v).AllC post
   | .require_read_access r cont => SpanIn XHost.rd r ∧ (cont ()).AllC post
   | .require_write_access r cont => SpanIn XHost.wr r ∧ (cont ()).AllC post
@@ -91,10 +96,10 @@ theorem _root_.Kraken.Effects.AllC_require_write {addr : BitVec 64} {n : Nat} (h
   spans_of_bytes (P := fun e => e.AllC post) hn h (fun _ _ hr hk => ⟨hr, hk⟩) hk
 
 omit [XHost] in
-theorem _root_.Width.bytes_lt (w : Width) : w.bytes < 2 ^ 64 := by cases w <;> decide
+theorem _root_.Kraken.X64.Width.bytes_lt (w : Width) : w.bytes < 2 ^ 64 := by cases w <;> decide
 
 omit [XHost] in
-theorem _root_.AvxWidth.bytes_lt (w : AvxWidth) : w.bytes < 2 ^ 64 := by cases w <;> decide
+theorem _root_.Kraken.X64.AvxWidth.bytes_lt (w : AvxWidth) : w.bytes < 2 ^ 64 := by cases w <;> decide
 
 /-! ## Region facts: a cell inside a checked region -/
 
@@ -195,7 +200,7 @@ theorem XInfixAt.cons {d : Directive} {p : Program} {k : Nat} (h : XInfixAt (d :
   ⟨XInfixAt.append_left (a := [d]) (b := p) h, XInfixAt.append_right (a := [d]) (b := p) h⟩
 
 /-- The meaning of an instruction after its execute check (the body of Kraken's `Instr.interp`). -/
-def _root_.Instr.body [Labels] (i : Instr) (s : MachineData) (p : Std.Rco Int64)
+def _root_.Kraken.X64.Instr.body [Labels] (i : Instr) (s : MachineData) (p : Std.Rco Int64)
     (next : MachineData → Effects) (jmp : Int64 → MachineData → Effects) : Effects :=
   match i with
   | .regular addr_sz op_sz op =>
@@ -203,22 +208,25 @@ def _root_.Instr.body [Labels] (i : Instr) (s : MachineData) (p : Std.Rco Int64)
   | .avx addr_sz op_sz op =>
       AvxOperation.interp (w := op_sz) (address_size := .mk addr_sz) op p s next
 
-theorem _root_.Instr.interp_eq_body [Labels] (i : Instr) (s : MachineData) (p : Std.Rco Int64)
+theorem _root_.Kraken.X64.Instr.interp_eq_body [Labels] (i : Instr) (s : MachineData) (p : Std.Rco Int64)
     (next : MachineData → Effects) (jmp : Int64 → MachineData → Effects) :
     i.interp s p next jmp = require_exec_access p (fun _ => i.body s p next jmp) := by
   cases i <;> rfl
 
 /-- A directive's meaning after the execute check of an instruction. -/
-def _root_.Directive.body [Labels] (d : Directive) (s : MachineData) (p : Std.Rco Int64)
+def _root_.Kraken.X64.Directive.body [Labels] (d : Directive) (s : MachineData) (p : Std.Rco Int64)
     (next : MachineData → Effects) (jmp : Int64 → MachineData → Effects) : Effects :=
   match d with
   | .instr i => i.body s p next jmp
   | .label _ => next s
   | .byteArray bs => Directive.interp (.byteArray bs) s p next jmp
   | .word n v => Directive.interp (.word n v) s p next jmp
+  | .align a v => .require_exec_access p fun _ => Directive.interp (.align a v) s p next jmp
+  | .nop n => Directive.interp (.nop n) s p next jmp
+  | .nops n => Directive.interp (.nops n) s p next jmp
 
 /-- A directive whose instruction (if any) may execute at `p` steps as its body. -/
-theorem _root_.Directive.AllC_interp_of_body [Labels] {d : Directive} {s : MachineData} {p : Std.Rco Int64}
+theorem _root_.Kraken.X64.Directive.AllC_interp_of_body [Labels] {d : Directive} {s : MachineData} {p : Std.Rco Int64}
     {next : MachineData → Effects} {jmp : Int64 → MachineData → Effects} {post : MachineState → Prop}
     (hx : ∀ i, d = .instr i → XHost.ex p) (h : (d.body s p next jmp).AllC post) :
     (d.interp s p next jmp).AllC post := by
@@ -230,12 +238,20 @@ theorem _root_.Directive.AllC_interp_of_body [Labels] {d : Directive} {s : Machi
   | label => exact h
   | byteArray => exact h
   | word => exact h
+  | align => exact h.2
+  | nop => exact h
+  | nops => exact h
 
 /-! ## The checked step and the WP of a fragment -/
 
-/-- **The checked step**. -/
+/-- The address `a` begins an executable span. -/
+def PcExec (a : Int64) : Prop := ∃ b, XHost.ex ⟨a, b⟩
+
+/-- **The checked step**, made at an executable address only: Kraken's own
+step asks for an executable span at an instruction, and goes over a directive without one (`.align 0`, to which a layout
+may give any size) unasked. -/
 def step1C (e : Executable) (s : MachineState) (post : @Post MachineState) : Prop :=
-  (Executable.step e s .done).AllC post
+  PcExec s.pc ∧ (Executable.step e s .done).AllC post
 
 /-- The WP of a fragment in a checked run: Kraken's `Program.wp` over `step1C`, at every placement whose
 instructions are executable. -/
@@ -269,7 +285,7 @@ theorem Program.wpC_cons {d : Directive} {p : Program} {Q : MachineData → Prop
 
 /-- One directive of the host, interpreted with its access requests checked, is a checked step. -/
 theorem XHost.eventually_of_interp {k : Nat} {d : Directive} (hd : Host.prog[k]? = some d)
-    {post : @Post MachineState} {s : MachineData}
+    {post : @Post MachineState} {s : MachineData} (hx : 0 < Host.layout.size k → PcExec (Host.addrOf k))
     (h : (d.interp s ⟨Host.addrOf k, Host.addrOf (k + 1)⟩
       (fun s' => .done ⟨s', Host.addrOf (k + 1)⟩) (fun a s' => .done ⟨s', a⟩)).AllC post) :
     Eventually (step1C Host.exe) post ⟨s, Host.addrOf k⟩ := by
@@ -282,13 +298,46 @@ theorem XHost.eventually_of_interp {k : Nat} {d : Directive} (hd : Host.prog[k]?
     apply Eventually.done
     simpa [hsucc, hsize, inert_of_size_zero hd hsize, Kraken.Effects.AllC] using h
   | _ + 1 =>
-    refine .step _ post ?_ fun _ => .done _
-    unfold step1C Executable.step
+    refine .step _ post ⟨hx (by omega), ?_⟩ fun _ => .done _
+    unfold Executable.step
     dsimp only
     rw [Directives.interp_directivesAtAddress_of_zeroSizePrefix
       (Kraken.Program.directivesAtAddress_addrOf Host.prog hd (by grind only))]
     simp only [Directives.interp, hsucc, hsize] at h ⊢
     exact h
+
+/-- A directive of positive size whose body steps with its access requests checked begins an executable span. -/
+theorem XHost.pcExec_of_body {k : Nat} {d : Directive} (hd : Host.prog[k]? = some d)
+    (hx : ∀ i, d = .instr i → XHost.ex ⟨Host.addrOf k, Host.addrOf (k + 1)⟩) {post : @Post MachineState}
+    {s : MachineData}
+    (h : (d.body s ⟨Host.addrOf k, Host.addrOf (k + 1)⟩
+      (fun s' => .done ⟨s', Host.addrOf (k + 1)⟩) (fun a s' => .done ⟨s', a⟩)).AllC post)
+    (hz : 0 < Host.layout.size k) : PcExec (Host.addrOf k) := by
+  unfold Kraken.Layout.size at hz
+  rw [hd] at hz
+  cases d with
+  | instr i => exact ⟨_, hx i rfl⟩
+  | label _ => exact absurd hz (Nat.lt_irrefl 0)
+  | byteArray bs =>
+    simp only [Directive.body, Directive.interp] at h
+    split at h
+    · rename_i he
+      exact absurd (show bs.size = 0 by simpa [ByteArray.isEmpty] using he) (Nat.ne_of_gt hz)
+    · exact h.elim
+  | word n _ =>
+    simp only [Directive.body, Directive.interp] at h
+    split at h
+    · rename_i he
+      exact absurd (show n = 0 by simpa using he) (Nat.ne_of_gt hz)
+    · exact h.elim
+  | align _ _ => exact ⟨_, h.1⟩
+  | nop _ => exact ⟨_, h.1⟩
+  | nops n =>
+    simp only [Directive.body, Directive.interp] at h
+    split at h
+    · rename_i he
+      exact absurd (show n = 0 by simpa using he) (Nat.ne_of_gt hz)
+    · exact ⟨_, h.1⟩
 
 /-- One directive of a placed fragment, through its body: the execute check comes from the placement. -/
 theorem XHost.eventually_of_body {k : Nat} {d : Directive} {p : Program} (hdp : XInfixAt (d :: p) k)
@@ -296,10 +345,12 @@ theorem XHost.eventually_of_body {k : Nat} {d : Directive} {p : Program} (hdp : 
     (h : (d.body s ⟨Host.addrOf k, Host.addrOf (k + 1)⟩
       (fun s' => .done ⟨s', Host.addrOf (k + 1)⟩) (fun a s' => .done ⟨s', a⟩)).AllC post) :
     Eventually (step1C Host.exe) post ⟨s, Host.addrOf k⟩ := by
-  refine XHost.eventually_of_interp hdp.1.cons.1 (Directive.AllC_interp_of_body ?_ h)
-  intro i hi
-  have := hdp.2 0 i (by simp [hi])
-  simpa using this
+  have hi : ∀ i, d = .instr i → XHost.ex ⟨Host.addrOf k, Host.addrOf (k + 1)⟩ := by
+    intro i hi
+    have := hdp.2 0 i (by simp [hi])
+    simpa using this
+  exact XHost.eventually_of_interp hdp.1.cons.1 (XHost.pcExec_of_body hdp.1.cons.1 hi h)
+    (Directive.AllC_interp_of_body hi h)
 
 end X86WP
 

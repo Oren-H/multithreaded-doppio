@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
@@ -28,6 +28,8 @@ import ConLecheX86.F2.Prove.F9.PinEqe2
 import ConLecheX86.F2.Prove.F9.PinEqlX2
 import ConLecheX86.F2.Prove.F9.PinEqll2
 import ConLecheX86.F2.Compose.Bridge.WalkWk
+
+open Kraken.X64
 
 section NestOccGo
 open X86WP (XHost XInfixAt)
@@ -63,7 +65,7 @@ open_if_ns ConLecheX86.F2.Prove.F11.G2
 namespace ConLecheX86.F2.Compose.Closed
 
 theorem ib_crec_make_closed_c3 {ro : Program} : ∀ [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
     (hN : ∀ S B x, SepProp.NoRO (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x)) (nd : Nat),

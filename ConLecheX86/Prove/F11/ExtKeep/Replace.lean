@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.ExtKeep.Shared
 import ConLecheX86.Prove.F11.Drv.ReplaceDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

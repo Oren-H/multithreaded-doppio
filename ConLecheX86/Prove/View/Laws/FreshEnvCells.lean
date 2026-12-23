@@ -2,6 +2,8 @@ import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.Env.FindLemmas
 import ConLecheX86.Prove.Kept.ResWalkDefs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Prove.Kept.Fresh (NameOK)

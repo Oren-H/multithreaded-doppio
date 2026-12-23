@@ -2,6 +2,8 @@ import Lean
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.HideBV
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Gen.PruneB
 
 open Lean Elab Tactic Meta X86WP.Loop.Tac

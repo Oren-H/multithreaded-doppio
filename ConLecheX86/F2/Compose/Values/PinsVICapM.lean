@@ -13,6 +13,8 @@ import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model (Lim2)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (Outer St)

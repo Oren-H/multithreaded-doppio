@@ -3,6 +3,8 @@ import ConLecheX86.M4b.Proof.Facts.ExprOps
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F7.Knot
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Nest.PiChainRun
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind.Facts

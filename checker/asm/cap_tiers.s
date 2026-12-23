@@ -20,6 +20,8 @@ cap_tiers:
     cmovaq %r9, %r8
     addq %rcx, %r8
     movq %rax, 2104(%r14)
+    movl $0, (%r15,%rax,4)
+    movl $0, 4(%r15,%rax,4)
     movq %rcx, 2048(%r14)
     movq %rcx, 2112(%r14)
     movq %r8, 2056(%r14)

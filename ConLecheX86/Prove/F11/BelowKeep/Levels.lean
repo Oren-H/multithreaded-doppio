@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.BelowKeep.Base
 import ConLecheX86.Prove.F11.DgenDeclKeepB
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

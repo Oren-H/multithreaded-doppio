@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.G0.Contracts
@@ -26,6 +26,8 @@ import ConLecheX86.F2.Compose.Bridge.Sort
 import ConLecheX86.F2.Prove.F11.G0.DropVars
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -69,7 +71,7 @@ image and T_GEN replaced, so its `env` is unchanged and the view's extra compone
 theorem wkK_made (B S lo : BitVec 64) (st st' : Store) (wi : WkImg T.V) (v : Node) (h : Handle) (img' : StoreImg2)
     (g' : GenImg) (hok : (WkK T fe σ0 x0 φ0 lim nw ee).ok st wi)
     (hwa : (WkK T fe σ0 x0 φ0 lim nw ee).acc B S wi) (hlok : (WkK T fe σ0 x0 φ0 lim nw ee).lok wi lo)
-    (hint : st.internC2 v = some (h, st')) (hso : StoreImgOK2 st' img') (hgo : GenOK st' g')
+    (hint : st.internC2 v = some (h, st')) (hso : StoreImgOK2 st' img') (hgo : GenOKx st' g')
     (hpo : PayloadOK2 st' img'.us) (hgr : Grow2 wi.x.img img')
     (hgb : g'.base = (G.gen wi.x.tv).base) (hgl : g'.lg = (G.gen wi.x.tv).lg)
     (hv : inGen v = true) (hfix : v.chunk2 = false) (hk : st.KidsOK v)
@@ -189,7 +191,7 @@ theorem inst1WC_wkK_of_inst1C (T : ConLecheX86.F2.Prove.F11.TierI) {nd nw : Nat}
 /-! ## The row's result -/
 
 theorem dropVarsK_meets (T : ConLecheX86.F2.Prove.F11.TierI) (G : TGen T.V) {nd nw : Nat} (hnd : 32 + nw ≤ nd)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_drop_vars k)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_drop_vars k)
     (hlz : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C T nw).Meets 0 (Kraken.Labels.label! "inst1_m")) :

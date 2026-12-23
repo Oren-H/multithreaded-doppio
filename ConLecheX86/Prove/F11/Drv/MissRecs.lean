@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockPassDeclKeepClose
 import ConLecheX86.Prove.F11.Drv.ReduceMembersDeclKeep
 import ConLecheX86.Prove.F11.Drv.BlockTablesDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

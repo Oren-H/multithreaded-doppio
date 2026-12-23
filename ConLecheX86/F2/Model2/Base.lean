@@ -251,7 +251,7 @@ meta def Select.spine : Array Name :=
 
 /-- SELECTION only: U5's modules. -/
 meta def Select.u5 (env : Environment) : Array Name := Select.f2Mods env
-  #[`Models.Strict, `Models.StrictLink, `Models.StrictLinkStated, `Models.StrictBodies, `Models.PropIrrel, `Models.PropIrrelLink, `Models.Fused, `Models.FusedLink, `Models.FusedLinkStated, `Models.DefeqG, `Models.DefeqGLink, `Models.Bodies, `Models.BodiesPI]
+  #[`Models.Strict, `Models.StrictLink, `Models.StrictLinkStated, `Models.StrictBodies, `Models.LetNest, `Models.LamWanted, `Models.LamWantedPure, `Models.LamWantedLink, `Models.LetNestLink, `Models.LamWantedSpine, `Models.PropIrrel, `Models.PropIrrelLink, `Models.Fused, `Models.FusedLink, `Models.FusedLinkStated, `Models.DefeqG, `Models.DefeqGLink, `Models.Bodies, `Models.BodiesPI]
 
 /-- The roots of the map: every source of a definition row and of the parameter map. -/
 meta def Select.roots : Array Name :=

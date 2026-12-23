@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.DpinsCallees
 
+open Kraken.X64
+
 open ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F11.Pins

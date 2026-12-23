@@ -38,6 +38,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F5.SpineText2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -79,7 +81,6 @@ def spineFillGF (T : ConLecheX86.F2.Prove.F11.TierI) (nd : Nat) : Contract (ConL
 /-! ## The bridge -/
 
 omit [XHost] in
-/-- The cells besides the buffer: `KCells` with B22's split, then the frame. -/
 theorem pre_shuffle {V : ConLecheX86.F2.Prove.F7.KView} {S B r15 : BitVec 64} (h15 : r15 = B)
     (x : ConLecheX86.F2.Prove.F7.KImg V) (W Bf : SepProp) :
     (ConLecheX86.F2.Prove.F7.KCells V S B x ∗ W) ∗ Bf ⊢

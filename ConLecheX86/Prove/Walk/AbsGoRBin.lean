@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Walk.AbsGoEnds
 import ConLecheX86.Prove.Walk.AbsGoModel
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -66,14 +68,6 @@ theorem rbin_pure {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int6
   obtain ⟨h0, hh, hk⟩ := hm
   rw [sepConj_assoc (⌜φ⌝), sepConj_pure_left_comm, sepConj_pure_left_comm, pure_sepConj] at hh
   exact h hh.1 m ⟨h0, hh.2, hk⟩
-
-omit [XHost] in
-/-- The cursor test `leaq 1(%rbp), %rsi; cmpq $65535, %rsi; jae ..` not taken: `c + 1 < satLbr`. -/
-theorem rbin_c1 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < satLbr)
-    (h : BitVec.ult (r + 1#64) 65535#64 = true) : c + 1 < satLbr := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at h
-  unfold satLbr at *
-  omega
 
 /-- The rest of the reservation below the two words of `abs_go__miss` (at `r` = the entry's `rsp - 40`): the three
 cells the arm pushes, the callee's return slot and the callee's reservation `dd - 48`. -/

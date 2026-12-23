@@ -1,5 +1,5 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 -- Some lemmas follow Batteries (https://github.com/leanprover-community/batteries, commit b4b25a3).
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
 import ConLecheX86.F2.Prove.PinsC16.ReadSpec
 import ConLecheX86.F2.Prove.F10.Mk0
 import ConLecheX86.Prove.Store.AccGrow
@@ -23,6 +23,8 @@ import ConLecheX86.F2.Roots.Prove.PinsC16.IdnameLemmas
 import ConLecheX86.F2.Roots.Prove.PinsC16.DumpLemmas
 import ConLecheX86.F2.Roots.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Prove.PinsC16.InternC2Facts
+
+open Kraken.X64
 
 open ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Pins
@@ -410,7 +412,7 @@ theorem made_lift {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {g' : GenI
     (hi : st.internC2 v = some (h, st')) (hv : ∀ i, v ≠ .e (.bvar i)) (hk : st.KidsOK v)
     (hfw : (∃ nv, v = .n nv) → 2 ∈ fw)
     (hok : StoreOK st w anonH lzH) (henv : StoreEnvOK st w e)
-    (himg : StoreImgOK2 st' img') (hgen : GenOK st' g') (hpay : PayloadOK2 st' img'.us)
+    (himg : StoreImgOK2 st' img') (hgen : GenOKx st' g') (hpay : PayloadOK2 st' img'.us)
     (hgr : Grow2 w.img img') (hgb : g'.base = w.g.base) (hgl : g'.lg = w.g.lg)
     (hfresh : ∀ x ∈ fw, Fresh02 w.img img' h x) (hacc : WholeAcc2 B S w) :
     StoreOK st' ⟨img', g', w.bv⟩ anonH lzH ∧ StoreEnvOK st' ⟨img', g', w.bv⟩ e ∧
@@ -436,7 +438,7 @@ theorem made_lift_fixed {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {g' 
     (hi : st.intern2 v = some (h, st')) (hv : ∀ i, v ≠ .e (.bvar i)) (hk : st.KidsOK v)
     (hfw : (∃ nv, v = .n nv) → 2 ∈ fw)
     (hok : StoreOK st w anonH lzH) (henv : StoreEnvOK st w e)
-    (himg : StoreImgOK2 st' img') (hgen : GenOK st' g') (hpay : PayloadOK2 st' img'.us)
+    (himg : StoreImgOK2 st' img') (hgen : GenOKx st' g') (hpay : PayloadOK2 st' img'.us)
     (hgr : Grow2 w.img img') (hgb : g'.base = w.g.base) (hgl : g'.lg = w.g.lg)
     (hfresh : ∀ x ∈ fw, Fresh02 w.img img' h x) (hacc : WholeAcc2 B S w) :
     StoreOK st' ⟨img', g', w.bv⟩ anonH lzH ∧ StoreEnvOK st' ⟨img', g', w.bv⟩ e ∧

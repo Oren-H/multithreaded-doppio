@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.TopIndArgs
 import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

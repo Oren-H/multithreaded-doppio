@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.PostJ
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.FrPost.HPostDPrem
 
 open X86WP X86WP.Heap SepProp
@@ -36,6 +38,21 @@ theorem hlit_D {room : ConLecheX86.Model.Parse.Room} {preB : List (BitVec 8)} {a
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) :
     (g.wi : ConLecheX86.Prove.F1.PgView.LImg).lit = 0#64 :=
   (hg.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1).1.2.1.trans rfl
+
+/-- **The explicit stack's bounds at route D**: the top and the limit at the return are the map's. The keep conjunct of the
+post, its last two components; at `x := xgJ5 a` the entry image's bounds are the map's by `rfl`. -/
+theorem hxs_D {room : ConLecheX86.Model.Parse.Room} {preB : List (BitVec 8)} {a : CallArgs}
+    (g : ConLecheX86.F2.Prove.F10.FrMainC16.Out
+      (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a))
+      (ConLecheX86.F2.Prove.F1.PgView.lineFc (mapOf a).cStrbuf)
+      ConLecheX86.F2.Prove.F10.HoistRoom.hoistV)
+    (hg : ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ room preB (xgJ5 a) g (Wof a)
+      (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)) :
+    (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xB = ConLecheX86.Prove.F0.Layout.at' (Wof a) (mapOf a).xstk ∧
+      (g.wi : ConLecheX86.Prove.F1.PgView.LImg).xlim =
+        ConLecheX86.Prove.F0.Layout.at' (Wof a) ((mapOf a).xstk + (mapOf a).cXstk) := by
+  have hk := hg.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  exact ⟨hk.2.2.2.1.trans rfl, hk.2.2.2.2.trans rfl⟩
 
 /-- **`hsb` at route D**: STRBUF's byte list is as long as the map says. The tenth conjunct of
 `postFactsJ`, second component, `LOKc`'s `sbuf` field. -/

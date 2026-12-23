@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.GenMk2Base
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -64,16 +66,5 @@ theorem h64_c {v : Node} {n : Nat} (hvar : genVar v = false) (htag : tagOf v = n
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
     omega
   rwa [e] at h
-
-/-- An outcome of `st_gen_fix0`'s find, run inside a maker entered at `t`, is the maker's outcome, when
-`st_gen_fix0`'s post gives the maker's post and the maker's ends are `MakerEnds`. -/
-theorem fix0_out {A : Type} {C : Contract A} {y : A} {xf : ConLecheX86.F2.Prove.Store.GenFix.Args} {R : SepProp}
-    {ra : Int64} {t : MachineData} {r : MachineState}
-    (hpost : ∀ u, ConLecheX86.F2.Prove.Store.GenFix.genFixC.post xf t.noMem u ∗ emp ⊢ C.post y t.noMem u)
-    (hres : ∀ u, C.res y t.noMem u)
-    (hends : ∀ a u, MakerEnds t.noMem a u → C.ends y t.noMem a u)
-    (h : ConLecheX86.F2.Prove.Store.GenFix0.genFix0C.Outcome 0 xf R ra t r) : C.Outcome 0 y R ra t r :=
-  tail (F := emp) (xf := xf) (s := t) rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ hpost hres hends
-    (by rw [emp_sepConj]; exact h)
 
 end ConLecheX86.F2.Prove.Store.GenMk

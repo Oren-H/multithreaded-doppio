@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.FrPost.FrontTopJ5At
 import ConLecheX86.F2.Compose.FrPost.GhostAt
 import ConLecheX86.F2.Compose.FrPost.PostJ
@@ -18,6 +18,8 @@ import ConLecheX86.F2.Compose.FrPost.PaccHt
 import ConLecheX86.F2.Compose.FrPost.PureTopJ5Call
 import ConLecheX86.F2.Compose.FrPost.HalfB
 import ConLecheX86.F2.Compose.FrPost.InstAccJ5
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open Kraken.X64.Parser
@@ -97,10 +99,12 @@ theorem hpure_pin {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
     (ConLecheX86.Hand.KeptTblEntry.tblGeom_entry (mapOf a) (Lof a) (mapOf_is hc.1) (Wof a) a.b.size
       (ConLecheX86.Prove.F9.FrPreLCells.wal_of_call a hc.2.2.2.2.1 hc.2.1)
       (ConLecheX86.F2.Prove.F9.ClEnvGeomM.wEnd_of_call hc.2.1 hc.1 hc.2.2.2.2.1))
-    (ConLecheX86.F2.Compose.FrPost.InstAccJ5.tblAcc_entry a hc.1 hc.2.2.2.2.2.2.2.1.2.2.2.1)
+    (ConLecheX86.F2.Compose.FrPost.InstAccJ5.tblAcc_entry a hc.1 hc.2.2.2.2.2.2.2.1.2.2.2.1
+      (ConLecheX86.F2.Prove.F9.ClEnvGeomM.wEnd_of_call hc.2.1 hc.1 hc.2.2.2.2.1)
+      (ConLecheX86.Prove.F9.FrPreLCells.wal_of_call a hc.2.2.2.2.1 hc.2.1))
 
 theorem hpacc_pin_ht {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [ConLecheX86.Compose.HostOf code ConLecheX86.Text.Version9.rodata] (hok : ElOK a)
+    [ConLecheX86.Compose.HostOf code ConLecheX86.Text.Version14.rodata] (hok : ElOK a)
     (g : ConLecheX86.F2.Compose.FrPost.GhostAt.OutJ a)
     (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ code ro k0 k1 a)
     (hg : ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ (fun _ _ => true)

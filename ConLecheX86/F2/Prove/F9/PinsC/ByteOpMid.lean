@@ -5,6 +5,8 @@ import X86WP.Heap.Words
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.Hand.F2.Prove.F9.ArmsBase2R
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store

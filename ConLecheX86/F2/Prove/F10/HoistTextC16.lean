@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistKC16
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech
@@ -10,7 +12,7 @@ namespace ConLecheX86.F2.Prove.F10.HoistC16
 open ConLecheX86.F2.Prove.F10.PrepTwinC16 (hoistTC)
 
 set_option maxRecDepth 100000 in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pr_hoist := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pr_hoist := by rfl
 
 variable [XHost]
 
@@ -23,7 +25,7 @@ System V registers kept and ORDER[0, M) holding an order `ord` with
 it ends at a give-up (`GiveUpAt`: fewer than five records, an exhausted room or table, more than 15 op records) with
 r14, r15, DF and the machine constants as at the call. At the return the hoist area has the base word, the byte length
 and the size word it was given (`hiKeep16`). -/
-theorem pr_hoist_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pr_hoist k) :
+theorem pr_hoist_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pr_hoist k) :
     hoistTC.Meets 664 (Kraken.Labels.label! "pr_hoist") :=
   pr_hoist_meets_codeK (code_eq_text ▸ hk)
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DgenLiveQ
 import ConLecheX86.Prove.F11.G4.Part144.CbcEntryModel
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.G4.Part144.EntryModel

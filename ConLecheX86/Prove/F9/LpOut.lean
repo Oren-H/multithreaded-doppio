@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.LpCuts
 import ConLecheX86.Prove.F9.LpFacts
 import ConLecheX86.Prove.F0.GiveUp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 

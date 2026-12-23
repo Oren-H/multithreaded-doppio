@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Blk.InstallView
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Env.Block
 open ConLecheX86.Prove.F7
 

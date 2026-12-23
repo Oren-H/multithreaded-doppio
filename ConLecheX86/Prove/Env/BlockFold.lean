@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Env.View
 import ConLecheX86.Prove.Env.LitRes
 import ConLecheX86.M4a.Arms
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env.LitRes (litWord)

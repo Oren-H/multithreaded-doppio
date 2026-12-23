@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.F7.Whnf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

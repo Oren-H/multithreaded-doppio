@@ -341,6 +341,10 @@ entry_layout__im0:
     movq %rax, 3592(%r14)
     subq $32, %rax
     movq %rax, 3600(%r14)
+    shrq $6, %rax
+    movq %rax, 3624(%r14)
+    leaq 1(%rax,%rax), %rax
+    movq %rax, 3616(%r14)
     movabsq $9663676416, %r9
     addq %r10, %r9
     movq %r9, 904(%r14)
@@ -562,7 +566,7 @@ entry_layout__small:
     decq %rax
     bsrq %rax, %rax
     incq %rax
-    movl $30, %ecx
+    movl $29, %ecx
     cmpq %rcx, %rax
     cmovaq %rcx, %rax
     movl %eax, %ecx
@@ -866,6 +870,10 @@ entry_layout__im1:
     movq %rax, 3592(%r14)
     subq $32, %rax
     movq %rax, 3600(%r14)
+    shrq $6, %rax
+    movq %rax, 3624(%r14)
+    leaq 1(%rax,%rax), %rax
+    movq %rax, 3616(%r14)
     movabsq $536870912, %rax
     addq %r10, %rax
     movq %rax, 904(%r14)
@@ -905,7 +913,7 @@ entry_layout__im1:
     movabsq $20971520, %rax
     addq %r10, %rax
     movq %rax, 1448(%r14)
-    movabsq $2147483648, %rax
+    movabsq $6442450944, %rax
     addq %r10, %rax
     movq %rax, 712(%r14)
     movq %rax, 672(%r14)
@@ -988,7 +996,7 @@ entry_layout__im1:
     addq $8, %rax
     movq %rax, 1256(%r14)
     movq %rax, 1272(%r14)
-    movabsq $2147483648, %rax
+    movabsq $2701131776, %rax
     addq %r10, %rax
     movq %rax, 1216(%r14)
     movabsq $1073741824, %rax

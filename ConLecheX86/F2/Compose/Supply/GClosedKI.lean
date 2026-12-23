@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.GClosedKT
 import ConLecheX86.F2.Compose.Supply.IndAtK
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLecheX86.Compose (HostOf)
@@ -12,8 +14,8 @@ namespace ConLecheX86.F2.Compose.Supply.GClosedKI
 
 /-- **`g` with the bridges, the knot entries, `frm_at`, `hps_at`, `htl_at` and `ind_at` paid.** -/
 theorem g_closedKI [XHost]
-    [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
-    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
+    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
     (h64 : System.Platform.numBits = 64) :

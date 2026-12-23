@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.Lp
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.M4a.Walks
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F9.Lp (PsOK names lpKind)

@@ -2,6 +2,8 @@ import X86WP.Heap.Store
 import ConLecheX86.M4b.RecCheck
 import ConLecheX86.M4b.BlockRec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 
 namespace ConLecheX86.Prove.F11

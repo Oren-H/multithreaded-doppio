@@ -45,6 +45,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Drv.PrefixBindersDeclKeep
 import ConLecheX86.Prove.F11.BelowKeep.Drv.ClassRecsRulesDeclKeep
 import ConLecheX86.Prove.F11.BelowKeep.Drv.ReduceMembersDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false

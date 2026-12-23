@@ -9,6 +9,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.Lvl.LvlHit
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.Lvl.SimpM

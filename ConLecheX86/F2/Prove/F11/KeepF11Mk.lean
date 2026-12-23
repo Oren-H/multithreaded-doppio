@@ -16,6 +16,8 @@ import ConLecheX86.F2.Models.AliasCtor
 import ConLecheX86.F2.Models.AliasM3
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockDeclMk
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.Prove.F11.DeclKeepAMk

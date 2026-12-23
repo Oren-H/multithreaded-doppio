@@ -3,6 +3,8 @@ import ConLecheX86.Hand.Prove.F9.DeclStepInlR
 import ConLecheX86.Hand.F2.Model2.CopyR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.Inl
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

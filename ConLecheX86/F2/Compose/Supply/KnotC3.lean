@@ -1,4 +1,6 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.Head.ProjC
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Values.PartKnotFnsM
 import ConLecheX86.F2.Compose.Bridge.KnotTieM
 import ConLecheX86.F2.Compose.Supply.GivenFClosed
@@ -7,6 +9,8 @@ import ConLecheX86.F2.Compose.Placed3.Part2
 import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.F2.Prove.F7.WhnfCoreLemmas
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaC
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
@@ -18,22 +22,10 @@ namespace ConLecheX86.F2.Compose.Supply.KnotC3
 section
 variable [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
 
-abbrev WhnfCoreMeetsAt : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.whnf_core k →
-    ∀ {N : ConLecheX86.Prove.F7.WhnfCore.Needs},
-    ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-      (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) V.L2 N →
-    ∀ n : Nat, ConLecheX86.F2.Prove.F7.KnotBelow
-        (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
-        (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) n →
-      (ConLecheX86.F2.Prove.F7.whnfCoreC
-        (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
-        (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) n).Meets 0 (Kraken.Labels.label! "whnf_core")
-
 abbrev WhnfCoreHypAt : Prop :=
   ∃ N : ConLecheX86.Prove.F7.WhnfCore.Needs,
     ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-      (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) V.L2 N
+      (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) ⟨V.L2, ConLecheX86.F2.Prove.Head.wmF⟩ N
 
 abbrev ReduceProjAt : Prop :=
   ∃ nr : Nat, nr + 128 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
@@ -51,6 +43,23 @@ abbrev IotaRecAt : Prop :=
       (ConLecheX86.F2.Prove.F7.WhnfCore.irC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) ni f).Meets 0 (Kraken.Labels.label! "iota_rec")
 
+/-- `wm_run` at the ranks below, at the map's whole view: the head machine at the knot's index `f` with the fuel bound `f`, in the room `nw`. -/
+abbrev WmRunAt : Prop :=
+  ∃ nw : Nat, nw + 48 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
+    ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
+        (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
+        (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (f + 1) →
+      (ConLecheX86.F2.Prove.Head.wmRunC V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
+        (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) ConLecheX86.F2.Prove.Head.wmF nw f f).Meets 0 (Kraken.Labels.label! "wm_run")
+
+/-- `WhnfCore.Hyp`'s field `pl`: `wm_proj` at the ranks below, at the map's whole view. -/
+abbrev WmProjAt : Prop :=
+  ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
+      (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
+      (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (f + 1) →
+    (ConLecheX86.F2.Prove.Head.wmProjC V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
+      (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) ConLecheX86.F2.Prove.Head.wmF 0 f f).Meets 0 (Kraken.Labels.label! "wm_proj")
+
 abbrev InferOutAt : Prop := ConLecheX86.F2.Compose.Values.PartKnotFnsM.InferOutLM M V.WL
 
 abbrev WhnfOutAt : Prop :=
@@ -67,9 +76,6 @@ abbrev ReduceNatAt : Prop :=
       (ConLecheX86.F2.Prove.F7.Whnf.rnC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) nr f).Meets 0 (Kraken.Labels.label! "reduce_nat")
 
-/-- **K16a**: `whnf_core_ua` at every rank below, with its room: `whnf`'s second F7 callee (`whnf` calls
-`whnf_core_ua` where it called `unfold_def`), the contract `WhnfCoreUaC.uaC` at the map's whole view and the knot
-`KnotWc.Km V.L2`. -/
 abbrev WhnfCoreUaAt : Prop :=
   ∃ nua : Nat, nua + 48 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
     ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
@@ -80,9 +86,17 @@ abbrev WhnfCoreUaAt : Prop :=
 abbrev InferBodyAt : Prop :=
   ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL))
-      (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.m3BodiesU5F2 V.L2)) (f + 1) →
-    (ConLecheX86.F2.Prove.F7.Infer.bodyC (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL)
-      (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.m3BodiesU5F2 V.L2)) f).Meets 0
+      (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2)) (f + 1) →
+    (ConLecheX86.F2.Prove.F7.Infer.bodyC V.L2 (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL)
+      (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2)) f).Meets 0
+      (Kraken.Labels.label! "infer_body")
+
+abbrev InferLamBodyAt : Prop :=
+  ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
+      (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL))
+      (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2)) (f + 1) → ∀ P : Handle,
+    (ConLecheX86.F2.Prove.F7.Infer.Body.lamWC (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL)
+      (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2)) P f).Meets 0
       (Kraken.Labels.label! "infer_body")
 
 abbrev DefeqOutAt : Prop :=
@@ -104,39 +118,40 @@ abbrev Hc3 [XHost] : Prop :=
 
 /-! ## The knot's value at one map and views -/
 
-/-- **The knot's function value at a map and views** from the callee contracts there; placements, `HypWC`, the
-five per-function theorems and the packing paid. -/
+/-- **The knot's function value at a map and views** from the callee contracts there; placements, the
+six per-function theorems and the packing paid. -/
 theorem knotFns_at_of [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    (hwcm : WhnfCoreMeetsAt M V) (oWC : WhnfCoreHypAt M V) (oI : InferOutAt M V) (oW : WhnfOutAt M V)
-    (oRN : ReduceNatAt M V) (oUA : WhnfCoreUaAt M V) (oIB : InferBodyAt M V) (oDO : DefeqOutAt M V)
+    (oWC : WhnfCoreHypAt M V) (oWR : WmRunAt M V) (oI : InferOutAt M V) (oW : WhnfOutAt M V)
+    (oRN : ReduceNatAt M V) (oUA : WhnfCoreUaAt M V) (oIB : InferBodyAt M V) (oIL : InferLamBodyAt M V) (oDO : DefeqOutAt M V)
     (oDB : ConLecheX86.F2.Compose.Supply.GivenFClosed.HdbodyM M V) :
     ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL := by
-  obtain ⟨_kwc, hwc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_kwc, hwc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_whnf_core
-  obtain ⟨_kw, hw⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_kw, hw⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_whnf
-  obtain ⟨_kd, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_kd, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_defeq
-  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_infer
+  obtain ⟨_N, H⟩ := oWC
+  obtain ⟨nw, hnw, hrun⟩ := oWR
   obtain ⟨ng, np, hng, hnp, hget, hput⟩ := oW
   obtain ⟨nr, hnr, hrn⟩ := oRN
   obtain ⟨nua, hnua, hua⟩ := oUA
   obtain ⟨dg, dp, dl, hdg, hdp, hdl, hpmg, hpmp, hpml⟩ := oDO
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ :=
-    ConLecheX86.F2.Compose.Values.PartKnotFnsM.knotFnsM_c3M M V.WL hwc hw hd hi
-      (HypWC := fun W K L N => ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N)
-      hwcm oWC oI hng hnp hnr hnua hget hput hrn hua oIB hdg hdp hpmg hpmp hdl hpml oDB
-  exact ⟨h1, h2, h3, h4, h5, h6⟩
+    ConLecheX86.F2.Compose.Supply.HeadSupply.knotFnsKm M V.WL hwc hw hd hi H oI hng hnw hnp hnr hnua hget hrun hput hrn hua oIB hdg hdp hpmg hpmp hdl hpml oDB
+  exact ⟨h1, h2, h3, h4, h5, h6, oIL⟩
 
+/-- **`hc3` from the callee contracts at every map**, each named hypothesis one abbreviation above. -/
 theorem knotFns_c3_rel [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
-    (hwcm : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
-      ∀ V : ConLecheX86.F2.Compose.Views, WhnfCoreMeetsAt M V)
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (oWC : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, WhnfCoreHypAt M V)
+    (oWR : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
+      ∀ V : ConLecheX86.F2.Compose.Views, WmRunAt M V)
     (oI : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, InferOutAt M V)
     (oW : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
@@ -147,15 +162,17 @@ theorem knotFns_c3_rel [XHost]
       ∀ V : ConLecheX86.F2.Compose.Views, WhnfCoreUaAt M V)
     (oIB : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, InferBodyAt M V)
+    (oIL : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
+      ∀ V : ConLecheX86.F2.Compose.Views, InferLamBodyAt M V)
     (oDO : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, DefeqOutAt M V)
     (oDB : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Supply.GivenFClosed.HdbodyM M V) :
     Hc3 :=
-  fun M _ hM V => knotFns_at_of M V (hwcm M hM V) (oWC M hM V) (oI M hM V) (oW M hM V) (oRN M hM V)
-    (oUA M hM V) (oIB M hM V) (oDO M hM V) (oDB M hM V)
+  fun M _ hM V => knotFns_at_of M V (oWC M hM V) (oWR M hM V) (oI M hM V) (oW M hM V) (oRN M hM V)
+    (oUA M hM V) (oIB M hM V) (oIL M hM V) (oDO M hM V) (oDB M hM V)
 
-example [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata] (h : Hc3)
+example [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (h : Hc3)
     (P : ConLecheX86.F2.Compose.ValueM.MapAt) (n : Nat) :
     ConLecheX86.F2.Compose.KnotM.KnotFnsM P.M (ConLecheX86.F2.Compose.ValueM.viewsAt P.M P.Lw P.is n).WL :=
   ConLecheX86.F2.Compose.Supply.GivenFClosed.knotFns_at h P n

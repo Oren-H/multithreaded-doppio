@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Bridge.NatK
 import ConLecheX86.F2.Prove.F7.Offset
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 (KnotWords LiveE)

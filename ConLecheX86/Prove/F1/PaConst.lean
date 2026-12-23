@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.ApplyB
 import ConLecheX86.Prove.F1.ListBuf
 import ConLecheX86.Prove.F1.PaBVar
@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.GenMakersVC
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

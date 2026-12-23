@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.BinLemmas
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -45,7 +47,7 @@ theorem bin_slot_facts (bk : Bin) {st : Store} {img : StoreImg2} (hok : StoreImg
   intro i hi
   by_cases hs : (bk.tbl2 img).slot i = 0
   · rw [hs]; omega
-  obtain ⟨v, hv, hk⟩ := (bk.tblOK2 hok).sound i hi hs
+  obtain ⟨v, hv, hk⟩ := bk.tblSound2 hok i hi hs
   obtain ⟨x, y, rfl⟩ := bk.key_isSome ((Bin.keyHome_isSome bk _ _).symm.trans hk)
   obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
   have h1 := hok.wf2.span _ ent hent

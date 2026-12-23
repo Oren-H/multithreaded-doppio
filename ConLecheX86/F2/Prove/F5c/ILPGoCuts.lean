@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F5c.CalleesC
 import ConLecheX86.F2.Prove.F5c.Contracts
+import ConLecheX86.F2.Prove.F5c.KeepC
 import ConLecheX86.F2.Prove.F5c.ILPCode
 import ConLecheX86.F2.Prove.F5c.ILPGoFacts
 import ConLecheX86.F2.Prove.F5c.ILPTab
@@ -7,6 +8,8 @@ import ConLecheX86.Prove.F5c.ILPGoCuts
 import X86WP.Loop.Tactic
 import X86WP.Mech.CallRoom
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -24,9 +27,9 @@ open ConLecheX86.F2.Prove.F5c
 
 variable [XHost]
 
-/-- **The walk's contract below the bound `N`**: `ilpGoC` for an entry whose stack pointer lies below `lo + N`. -/
+/-- **The walk's contract below the bound `N`**: `ilpGoKC` for an entry whose stack pointer lies below `lo + N`. -/
 def goCb (V : Tables2) (N : Nat) : Contract (LPArgs V) :=
-  { ilpGoC V with args := fun x t => (ilpGoC V).args x t ∧ t.regs.rsp.toBitVec.toNat < x.lo.toNat + N }
+  { ilpGoKC V with args := fun x t => (ilpGoKC V).args x t ∧ t.regs.rsp.toBitVec.toNat < x.lo.toNat + N }
 
 /-- The ghost state after a part of the walk: the store, its image, the other tables' image, the T14 area. -/
 structure LS (V : Tables2) where
@@ -42,7 +45,8 @@ def LS.ofArgs {V : Tables2} (x : LPArgs V) : LS V := ⟨x.st, x.img, x.vi, x.ws�
 def LS.ms {V : Tables2} (x : LPArgs V) (ls : LS V) : ILPS := { st := ls.st, tab := lpTabOf x.gen ls.ws }
 
 /-- What every ghost state reached from the entry `x` keeps: the images stand for the store, the store grew from
-`x.st` by a store step, the area keeps its length, the stamps, the table's results decode. -/
+`x.st` by a store step, the area keeps its length, the stamps, the table's results decode, the live slots of kind 0
+are the call's (the walk writes kind 14). -/
 structure LS.OK {V : Tables2} (x : LPArgs V) (S : BitVec 64) (ls : LS V) : Prop where
   img : StoreImgOK2 ls.st ls.img
   vok : V.ok ls.st ls.img ls.vi
@@ -52,6 +56,7 @@ structure LS.OK {V : Tables2} (x : LPArgs V) (S : BitVec 64) (ls : LS V) : Prop 
   len : ls.ws.length = aWords
   stamps : StampsLe x.gen ls.ws
   tab : LPTabDec ls.st (lpTabOf x.gen ls.ws)
+  live : LiveFrom 0 x.gen x.ws x.gen ls.ws
 
 /-- The visited handle. -/
 abbrev hOf (t : MachineData) : Nat := t.regs.rdi.toBitVec.toNat
@@ -142,6 +147,7 @@ inductive Cut (V : Tables2)
   | app (f a : Nat)
   | appF (f a : Nat) (ls : LS V)
   | appA (f a f' : Nat) (s1 : ILPS) (ls : LS V)
+  | appT (f a f' a' : Nat) (s1 : ILPS) (ls : LS V)
   | const (n vs : Nat) (w0 w1 w2 w3 : BitVec 64)
   | constLoop (n vs : Nat) (hs : List Handle) (need i : Nat) (cells : List (BitVec 32)) (ls : LS V)
   | constMk (n vs vs' : Nat) (ls : LS V) (w2 w3 : BitVec 64)
@@ -168,7 +174,7 @@ def cuts (V : Tables2) (N : Nat) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : 
   lab
     | .entry => "inst_lparams_go" | .miss .. => "inst_lparams_go__miss"
     | .app .. => "inst_lparams_go__app" | .appF .. => "inst_lparams_go__app_f"
-    | .appA .. => "inst_lparams_go__app_a"
+    | .appA .. => "inst_lparams_go__app_a" | .appT .. => "inst_lparams_go__ntab"
     | .const .. => "inst_lparams_go__const" | .constLoop .. => "inst_lparams_go__const_loop"
     | .constMk .. => "inst_lparams_go__const_mk"
     | .sort .. => "inst_lparams_go__sort"
@@ -189,6 +195,11 @@ def cuts (V : Tables2) (N : Nat) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : 
         x.st.viewE? (hOf t) = some (.app f a) ∧ f < hOf t ∧
         a < hOf t ∧ enterM x f (LS.ms x (LS.ofArgs x)) = some (f', s1) ∧ f' < 2 ^ 32 ∧ GrowsTo x.st f' s1.st ∧
         Child x t.regs.r14.toBitVec a s1 s.regs.rax.toBitVec.toNat ls ∧ Ext s1.st ls.st
+    | .appT f a f' a' s1 ls => fun s => Frame V N x t 24 s ∧ s.regs.r9.toBitVec = pack f' a' ∧
+        ls.st.node? (max f' a' + 3) ≠ some (.e (.app f' a')) ∧ hitM x t = none ∧
+        x.st.viewE? (hOf t) = some (.app f a) ∧ f < hOf t ∧
+        a < hOf t ∧ enterM x f (LS.ms x (LS.ofArgs x)) = some (f', s1) ∧ f' < 2 ^ 32 ∧ GrowsTo x.st f' s1.st ∧
+        Child x t.regs.r14.toBitVec a s1 a' ls ∧ Ext s1.st ls.st
     | .const n vs .. => fun s => Arm V N x t s ∧ x.st.viewE? (hOf t) = some (.const n vs)
     | .constLoop n vs hs need i cells ls => fun s =>
         s.regs.rsp.toBitVec = bufAt t need ∧ s.regs.r13.toBitVec = t.regs.rsp.toBitVec - 56#64 ∧
@@ -241,7 +252,7 @@ def cuts (V : Tables2) (N : Nat) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : 
     | .miss => fun _ => SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         (LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi x.gen x.ws ∗ R))
     | .app _ _ => fun _ => SepProp.Satisfies (Mem3 x R ra t (LS.ofArgs x))
-    | .appF _ _ ls | .appA _ _ _ _ ls | .out _ ls => fun _ => SepProp.Satisfies (Mem3 x R ra t ls)
+    | .appF _ _ ls | .appA _ _ _ _ ls | .appT _ _ _ _ _ ls | .out _ ls => fun _ => SepProp.Satisfies (Mem3 x R ra t ls)
     | .const _ _ w0 w1 w2 w3 | .sort _ w0 w1 w2 w3 | .bin _ _ w0 w1 w2 w3
     | .fvar _ _ w0 w1 w2 w3 | .lett _ _ _ w0 w1 w2 w3 | .proj _ _ _ w0 w1 w2 w3 => fun _ =>
         SepProp.Satisfies (Mem7 x R ra t (LS.ofArgs x) w0 w1 w2 w3)
@@ -262,6 +273,7 @@ def cuts (V : Tables2) (N : Nat) (x : LPArgs V) (R : SepProp) (ra : Int64) (t : 
     | .letT .. => fun _ => 26
     | .appF .. | .binT .. | .fvarT .. | .letV .. | .projE .. => fun _ => 25
     | .appA .. | .binB .. | .letB .. => fun _ => 24
+    | .appT .. => fun _ => 23
     | .out .. => fun _ => 1
 
 /-- **What the regions assume**: the callees and the walk itself below the bound (the induction
@@ -292,7 +304,7 @@ theorem go_ret {V : Tables2} {N : Nat} {x : LPArgs V} {R : SepProp} {ra : Int64}
     (hres : instLPGoTF2 x.L.ksL x.L.vsL t.regs.rdi.toBitVec.toNat { st := x.st, tab := lpTabOf x.gen x.ws } =
         some (st.regs.rax.toBitVec.toNat, { st := st', tab := lpTabOf x.gen ws' }) ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe x.gen ws' ∧ LPTabDec st' (lpTabOf x.gen ws'))
+      ws'.length = aWords ∧ StampsLe x.gen ws' ∧ LPTabDec st' (lpTabOf x.gen ws') ∧ LiveFrom 0 x.gen x.ws x.gen ws')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' x.gen ws' ∗ R)) :
     (goCb V N).Outcome 0 x R ra t ⟨st, ra⟩ := by
@@ -311,7 +323,8 @@ def LPArgs.at {V : Tables2} (x : LPArgs V) (ls : LS V) : LPArgs V :=
 
 theorem LS.OK.ofArgs {V : Tables2} {x : LPArgs V} {S : BitVec 64} (hpre : LPPre x)
     (htab : LPTabDec x.st (lpTabOf x.gen x.ws)) (hvacc : V.acc S x.vi) : LS.OK x S (LS.ofArgs x) :=
-  ⟨hpre.1, hpre.2.1, hvacc, StoreStep.refl _ _, Ext.refl _, hpre.2.2.2.1, hpre.2.2.2.2.2, htab⟩
+  ⟨hpre.1, hpre.2.1, hvacc, StoreStep.refl _ _, Ext.refl _, hpre.2.2.2.1, hpre.2.2.2.2.2, htab,
+    LiveFrom.refl 0 x.gen x.ws⟩
 
 /-- After a maker call that interned one node by the makers' model `intern2` (the other tables' image changed by
 the call, the area not). -/
@@ -325,7 +338,7 @@ theorem LS.OK.ofMk {V : Tables2} {x : LPArgs V} {S : BitVec 64} {ls : LS V} (hls
   have hx : Ext ls.st st' := Facts.intern_ext hwf hi
   exact ⟨hok, hvok, hvacc,
     StoreStep.trans hls.step hls.img hx (StoreStep.of_intern hwf hk hls.img hi hg hf) hls.ext,
-    Ext.trans hls.ext hx, hls.len, hls.stamps, hls.tab.ext hx⟩
+    Ext.trans hls.ext hx, hls.len, hls.stamps, hls.tab.ext hx, hls.live⟩
 
 /-- After `lvl_subst` or `st_mk_llist` (a store step of their own). -/
 theorem LS.OK.ofStep {V : Tables2} {x : LPArgs V} {S : BitVec 64} {ls : LS V} (hls : LS.OK x S ls)
@@ -333,7 +346,7 @@ theorem LS.OK.ofStep {V : Tables2} {x : LPArgs V} {S : BitVec 64} {ls : LS V} (h
     (hvok : V.ok st' img' vi') (hvacc : V.acc S vi') (hs : StoreStep2 ls.st st' ls.img img') :
     LS.OK x S ⟨st', img', vi', ls.ws⟩ :=
   ⟨hok, hvok, hvacc, StoreStep.trans hls.step hls.img hx hs hls.ext, Ext.trans hls.ext hx, hls.len, hls.stamps,
-    hls.tab.ext hx⟩
+    hls.tab.ext hx, hls.live⟩
 
 /-- After a recursive call from `ls` (the callee's post at the ghost `LPArgs.at x ls`), given that the model's walk
 grew the store (`hx`). -/
@@ -341,8 +354,10 @@ theorem LS.OK.ofGo {V : Tables2} {x : LPArgs V} {S : BitVec 64} {ls : LS V} (hls
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : List (BitVec 64)} (hx : Ext ls.st st')
     (hok : StoreImgOK2 st' img') (hvok : V.ok st' img' vi') (hvacc : V.acc S vi')
     (hs : StoreStep2 ls.st st' ls.img img') (hlen : ws'.length = aWords) (hsl : StampsLe x.gen ws')
-    (htab : LPTabDec st' (lpTabOf x.gen ws')) : LS.OK x S ⟨st', img', vi', ws'⟩ :=
-  ⟨hok, hvok, hvacc, StoreStep.trans hls.step hls.img hx hs hls.ext, Ext.trans hls.ext hx, hlen, hsl, htab⟩
+    (htab : LPTabDec st' (lpTabOf x.gen ws')) (hlv : LiveFrom 0 x.gen ls.ws x.gen ws') :
+    LS.OK x S ⟨st', img', vi', ws'⟩ :=
+  ⟨hok, hvok, hvacc, StoreStep.trans hls.step hls.img hx hs hls.ext, Ext.trans hls.ext hx, hlen, hsl, htab,
+    hls.live.trans hlv⟩
 
 /-! ## The room given back -/
 

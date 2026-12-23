@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Walk.AbsGoC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 
@@ -57,7 +59,7 @@ def absGoHC (V : Tables2) (m dd : Nat) : Contract (AbsArgs V) where
   args x t := StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧
     t.regs.r13.toBitVec.toNat = x.d + x.k * 2 ^ 32 ∧ x.d < 2 ^ 32 ∧ x.k < 2 ^ 32 ∧
     t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
-    t.regs.rsi.toBitVec.toNat < satLbr ∧ absHCut x.st x.d t.regs.rdi.toBitVec.toNat = false ∧
+    t.regs.rsi.toBitVec.toNat < absLim ∧ absHCut x.st x.d t.regs.rdi.toBitVec.toNat = false ∧
     x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
     MemoOK (AbsP x.d x.k x.st) absWalkKind x.gen x.ws ∧ StampsLe x.gen x.ws ∧
     48 + m ≤ x.lim.toNat ∧

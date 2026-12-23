@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F9.RetopLink
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.StepFront
 
 open ConLeche ConLecheX86.Model

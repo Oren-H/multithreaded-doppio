@@ -9,6 +9,8 @@ import ConLecheX86.F2.Compose.Bridge.EnvLinkW
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Compose.TierF11R
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.PartCrec
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

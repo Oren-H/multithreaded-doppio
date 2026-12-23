@@ -14,6 +14,8 @@ import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer)
 

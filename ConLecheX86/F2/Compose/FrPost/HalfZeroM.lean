@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.View.EntryCells
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F0.Layout (cellsAt)
 open ConLecheX86.F2.Model.Layout (S_T2M_COUNT S_T1M_COUNT S_IR_K48)

@@ -37,6 +37,15 @@ whnf__full:
     callq kr_x_get
     testl %eax, %eax
     jne whnf__ret
+    cmpw $0, 2(%r15,%rbx,4)
+    jne whnf__open
+    movl %ebx, %edi
+    movq %r12, %rsi
+    xorl %edx, %edx
+    callq wm_run
+    testl %eax, %eax
+    jne whnf__put
+whnf__open:
     movl %ebx, %ebp
 whnf__loop:
     subq $1, 64(%r14)
@@ -51,10 +60,18 @@ whnf__wc:
     jne whnf__unfold
     movl 4(%r15,%r13,4), %ecx
     cmpb $5, (%r15,%rcx,4)
-    jne whnf__rn
+    jne whnf__r1
     movl 4(%r15,%rcx,4), %ecx
     cmpb $4, (%r15,%rcx,4)
     jne whnf__unfold
+    movl 12(%r15,%rcx,4), %edx
+    cmpq $0, 8(%r15,%rdx,4)
+    jne whnf__unfold
+    movl 8(%r15,%rcx,4), %edx
+    movzbl 20(%r15,%rdx,4), %edx
+    andl $31, %edx
+    subl $8, %edx
+    jbe whnf__unfold
 whnf__rn:
     movl %r13d, %edi
     movq %r12, %rsi
@@ -93,4 +110,16 @@ whnf__ret:
 whnf__easy:
     movl %edi, %eax
     retq
+whnf__r1:
+    cmpb $4, (%r15,%rcx,4)
+    jne whnf__unfold
+    movl 12(%r15,%rcx,4), %edx
+    cmpq $0, 8(%r15,%rdx,4)
+    jne whnf__unfold
+    movl 8(%r15,%rcx,4), %edx
+    cmpl 8212(%r14), %edx
+    je whnf__rn
+    cmpl 8596(%r14), %edx
+    jne whnf__unfold
+    jmp whnf__rn
 .size whnf, .-whnf

@@ -4,6 +4,8 @@ import ConLecheX86.Compose.LinkF8.Cross11
 import ConLecheX86.Compose.LinkF8.CtCross
 import ConLecheX86.Prove.Kept.ModelGrow
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.LinkF8

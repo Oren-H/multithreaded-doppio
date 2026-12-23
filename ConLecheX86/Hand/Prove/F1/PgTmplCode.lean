@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PgCuts
 import X86WP.Policy
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP
 

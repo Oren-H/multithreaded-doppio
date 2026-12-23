@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.M4a.FrontPacked
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierViewM
@@ -44,6 +45,8 @@ import ConLecheX86.F2.Store.FrontPads2
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)

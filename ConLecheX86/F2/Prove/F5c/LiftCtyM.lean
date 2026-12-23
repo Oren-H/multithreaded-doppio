@@ -13,13 +13,7 @@ import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F9.LpsHas
 import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -49,6 +43,7 @@ import ConLecheX86.Prove.F10.B3Words
 import ConLecheX86.Prove.F1.DeclView
 import X86WP.Heap.Store
 import ConLecheX86.M4a.PinnedLink
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F9.PinCrecSpec
 import ConLecheX86.Prove.F9.PinsB.Forms
 import ConLecheX86.Prove.F9.PinsB.QuotHit
@@ -66,6 +61,7 @@ import ConLecheX86.Prove.F7.OffCycle
 import ConLecheX86.Prove.F7.KCall
 import ConLecheX86.Prove.F7.KOut
 import ConLecheX86.M3c.Defeq
+import Kraken.X64.Parser
 import ConLecheX86.Prove.F7.G7aEtaSpec
 import ConLecheX86.Prove.F1.PsNatRun
 import ConLecheX86.Prove.F1.PfNatRun
@@ -101,7 +97,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.ResetIds
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
@@ -304,6 +299,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Store.Views2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7

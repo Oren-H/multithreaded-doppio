@@ -5,6 +5,8 @@ import ConLecheX86.Hand.Flush.ZeroSideLXDefs
 import ConLecheX86.Hand.Flush.ZeroSideLX8Defs
 import ConLecheX86.Hand.Flush.ZeroSidePWDefs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg)
@@ -76,7 +78,7 @@ structure ZeroLaws (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D :
   /-- `zsCJ`'s access facts, from the part's (`AccD`), at an entry whose `r14` is `S`. -/
   acc : ∀ S B d s' g' w (t : MachineData), M3Pure F W RV D promote S B s' g' w → AccD I S B d →
     t.regs.r14.toBitVec = S → ZsArgsAccPW (zx S B d s' g' w) t.regs.r14.toBitVec
-  /-- **The post**: `zsCPW`'s post (PWM's base word, its count word 0 and its table zeroed, then `zsCLX8`'s post:
+  /-- **The post**: `zsCPW`'s post (PWM's base word, its count word 0 and its table zeroed, LONGV zeroed, then `zsCLX8`'s post:
   the side table zeroed and the second count word 0, then the two run-long
   tables WSC and LLQ zeroed and `S_ARENA_LIMIT_APP` at the arena's end less three, then `zsCLX`'s post: the level
   memo's base word and its area zeroed, then `zsCE7`'s post: the
@@ -86,7 +88,8 @@ structure ZeroLaws (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D :
   `(s', g')`, with the stack floor `lo` kept. -/
   post : ∀ S B d s' g' w (lo : BitVec 64), M3Pure F W RV D promote S B s' g' w → I.LoOK g' lo →
     (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ (zx S B d s' g' w).pwmP) ∗
-        ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ (zx S B d s' g' w).pwm.zeroed) ∗
+        ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ (zx S B d s' g' w).pwm.zeroed ∗
+        ((zx S B d s' g' w).tbl3 S).zeroed) ∗
     (((zx S B d s' g' w).lpu2 S).zeroed ∗ ((S + ConLecheX86.Hand.Flush.ZeroSideLX8.oLpud2N) ↦₆₄ 0#64)) ∗
     (((zx S B d s' g' w).wsc S).zeroed ∗ ((zx S B d s' g' w).llq S).zeroed ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSideLX8.oArenaLimitApp) ↦₆₄ ((zx S B d s' g' w).arenaEnd - 3#64))) ∗

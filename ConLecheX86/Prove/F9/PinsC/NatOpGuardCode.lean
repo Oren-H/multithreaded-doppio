@@ -1,6 +1,8 @@
 import ConLecheX86Text.F9PinsC1
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F9.PinsC.NatOpGuard

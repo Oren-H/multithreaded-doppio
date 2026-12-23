@@ -33,6 +33,8 @@ import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.ProjBase
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -320,7 +322,7 @@ macro "xgive " g:term : tactic =>
 
 section Proof
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-! ## The reduction state's cells, with the words the arm reads apart -/
 
@@ -397,7 +399,7 @@ def PtypePre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD)
     LiveE σ4.store te ∧ LiveE σ4.store b ∧ LiveE σ4.store pe ∧ Red.numArgsS σ4.store te 0 = some nk ∧
     (∀ targs, Red.appArgsAccS σ4.store te [] = some targs → ∀ v σ',
       (instListRevHF2 b (targs.toArray.push pe) : RM Handle) σ4 = .ok (v, σ') →
-        bodyM K n y.a y.fe y.e y.σ = .ok (v, σ'))
+        bodyM L K n y.a y.fe y.e y.σ = .ok (v, σ'))
 
 /-! ## The cut table: the arm's label, `infer_body__ptype`, `infer_body__pmiss` and `infer_body__ret` -/
 
@@ -410,9 +412,9 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .ret .. => "infer_body__ret"
   pre
     | .proj => fun s => ∃ sn i pe, ArmPre W n y t (.proj sn i pe) s
-    | .ptype te b nk pe x4 σ4 φ4 => fun s => PtypePre W K n y t te b nk pe x4 σ4 φ4 s
+    | .ptype te b nk pe x4 σ4 φ4 => fun s => PtypePre L W K n y t te b nk pe x4 σ4 φ4 s
     | .pmiss sn fi pe T _ _ x2 σ2 φ2 => fun s => PmissPre W n y t sn fi pe T x2 σ2 φ2 s
-    | .ret v σ' x' φ' => fun s => RetPre W K n y t v σ' x' φ' s
+    | .ret v σ' x' φ' => fun s => RetPre L W K n y t v σ' x' φ' s
   mem
     | .proj => fun _ => SepProp.Satisfies (ArmMem W y R ra t)
     | .ptype _ _ _ _ x4 _ φ4 => fun _ => SepProp.Satisfies (RetMem W y R ra t x4 φ4)
@@ -425,8 +427,8 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .ret .. => fun _ => 0
 
 theorem r_ret (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hret : RetGoal W K n y R ra t) (v : Handle) (σ' : RState) (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ' : Nat) :
-    (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) (.ret v σ' x' φ') := by
+    (hret : RetGoal L W K n y R ra t) (v : Handle) (σ' : RState) (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ' : Nat) :
+    (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) (.ret v σ' x' φ') := by
   intro s hpre m hmem
   exact (hret v σ' x' φ' s hpre m hmem).mono fun st h => Or.inl h
 

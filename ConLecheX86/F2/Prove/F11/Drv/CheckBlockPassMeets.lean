@@ -16,6 +16,8 @@ import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR8
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR9
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockPassR10
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

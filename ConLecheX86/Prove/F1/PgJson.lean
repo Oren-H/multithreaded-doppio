@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F1.PiKey
 import ConLecheX86.Prove.F1.Lines
 import ConLeche.Verify.Scan.Proof.JsonParseCorrect
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText parseNumber)
 open ConLecheX86.Prove.F1 (line bytesU)

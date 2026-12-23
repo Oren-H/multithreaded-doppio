@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Blk.RecsCv202
 import ConLecheX86.Prove.F11.DmatchLvls
 import ConLecheX86.Prove.F11.DgenLiveQ
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F11.Blk.Elim

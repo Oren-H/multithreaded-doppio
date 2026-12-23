@@ -4,6 +4,8 @@ public import X86WP.Heap.FieldBytes
 public meta import Lean.Elab.Tactic
 public meta import Lean.Meta.Tactic.Simp
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap

@@ -3,6 +3,8 @@ import X86WP.Heap.Pick
 import Kraken.X64.Parser
 import ConLecheX86.Prove.Walk.Wrap
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 

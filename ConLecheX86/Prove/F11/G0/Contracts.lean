@@ -9,6 +9,8 @@ import ConLecheX86.M4b.FieldTele
 import X86WP.Mech.Contract
 import ConLecheX86.Prove.F5.ReadC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F11 (IbRoom IbRoomOK IbRoomAcc IbList round8)

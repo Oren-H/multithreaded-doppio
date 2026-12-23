@@ -6,6 +6,8 @@ public import Leap.Bytes.PlaceChain
 public import Leap.Statement.TwoCalls
 import all Leap.Start.Text
 
+open Kraken.X64
+
 /-!
 # The five parts of the binary are the parts of a placement
 

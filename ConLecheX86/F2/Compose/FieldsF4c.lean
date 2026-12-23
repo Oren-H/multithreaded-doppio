@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Lvl.EquivN
 import ConLecheX86.F2.Prove.F5c.Contracts
@@ -36,6 +36,8 @@ import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose
 open_if_ns ConLecheX86.Compose

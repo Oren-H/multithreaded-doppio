@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.HoleMDs
 import ConLecheX86.F2.Prove.F5.MkAppNC2
 import ConLecheX86.Prove.F11.HoleMDone
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store

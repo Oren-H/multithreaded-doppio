@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Bridge.B11Gen
 import ConLecheX86.F2.Compose.Supply.FrVMakers
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F10.FrMain (frV mkVC_frV)

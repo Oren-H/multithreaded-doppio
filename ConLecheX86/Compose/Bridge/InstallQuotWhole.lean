@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F9.ArmsBridgeEnv
 import ConLecheX86.Prove.Env.InstallQuotLem
 import ConLecheX86.Prove.Env.InstallQuotRA
@@ -11,6 +12,8 @@ import ConLecheX86.Prove.View.Laws.KeptStep
 import ConLecheX86.Prove.View.LitInstall
 import ConLecheX86.Prove.View.RBitsIntern
 import ConLecheX86.Prove.View.RBitsInst
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)

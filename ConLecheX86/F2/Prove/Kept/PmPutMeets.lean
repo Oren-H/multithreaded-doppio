@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
 import ConLecheX86.Prove.Kept.Tail
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -456,14 +458,14 @@ theorem pmPut_meets_code {k : Nat} (hk : XInfixAt code k)
     hmem
 
 /-- The blocks are the text's. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pm_put := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pm_put := by rfl
 
 /-- **`pm_put` meets its contract, given `kr_fresh`'s and `FreshNext`.** The code the reader reads from the pinned
 text of `pm_put`, placed anywhere in any host program where `kr_fresh` meets `freshC`, meets `pmPutC`: when both keys'
 `F_NRES` bits are clear, the lasting entry; otherwise `kr_fresh` on the key(s) whose bit is set, as the code orders them,
 and the lasting entry when both bits are clear afterwards, else a phase entry of the present generation while an overlay
 is in use. Every other run ends at a give-up of `kr_fresh` (`GiveUpAt`). -/
-theorem pm_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pm_put k)
+theorem pm_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pm_put k)
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")) (hn : FreshNext) :
     pmPutC.Meets 48 (Kraken.Labels.label! "pm_put") :=
   pmPut_meets_code (code_eq_text ▸ hk) hf hn

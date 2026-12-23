@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.LvlSubstKStated
 import ConLecheX86.F2.Prove.F5c.IlpM
 import ConLecheX86.F2.Compose.Bridge.MakerKM
@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.Store.FixMakersLN2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store

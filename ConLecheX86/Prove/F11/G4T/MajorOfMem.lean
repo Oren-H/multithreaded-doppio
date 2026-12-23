@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.G4T.MajorOfModel
 import X86WP.Heap.Words
 import X86WP.Heap.Narrow
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.G4T.IbTargetMajorOf

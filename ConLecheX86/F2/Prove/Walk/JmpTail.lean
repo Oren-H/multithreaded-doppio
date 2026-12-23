@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.Tail
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open Kraken.X64.SysV (SavedRegs)
 open X86WP X86WP.Heap X86WP.Mech SepProp
 

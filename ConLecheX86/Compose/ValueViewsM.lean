@@ -11,6 +11,8 @@ import ConLecheX86.Prove.F9.ClPartsELM
 import ConLecheX86.Prove.F0.LayoutFactsM
 import ConLecheX86.Prove.F9.IfaceWholeM
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F0.LayoutMap (LMap full ofL full_is)

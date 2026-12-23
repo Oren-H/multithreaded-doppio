@@ -22,6 +22,8 @@ import ConLecheX86.F2.Prove.F11.Blk.MemberCountsC
 import ConLecheX86.F2.Prove.F11.Blk.CtorGroupsC
 import ConLecheX86.F2.Prove.F7.KFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F7

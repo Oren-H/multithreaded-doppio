@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.G4.P0bCLFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G4
 

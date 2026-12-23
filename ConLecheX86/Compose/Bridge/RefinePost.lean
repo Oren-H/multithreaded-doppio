@@ -1,5 +1,7 @@
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose.Bridge
 
 open X86WP X86WP.Mech X86WP.Heap X86WP.Heap.SepProp

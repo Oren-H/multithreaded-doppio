@@ -40,24 +40,32 @@ nat_divmod__s_end:
 	retq
 nat_divmod__long:
 	movq	%rcx, %r10
+	movq	%rsi, %rcx
+	subq	%r10, %rcx
+	incq	%rcx
 	xorl	%r11d, %r11d
 nat_divmod__c_loop:
-	cmpq	%rsi, %r11
-	jae	nat_divmod__c_end
 	movq	(%rdi,%r11,8), %rax
 	movq	%rax, (%r8,%r11,8)
 	incq	%r11
-	jmp	nat_divmod__c_loop
-nat_divmod__c_end:
-	xorl	%r11d, %r11d
-nat_divmod__z_loop:
-	cmpq	%r10, %r11
-	ja	nat_divmod__z_end
-	movq	$0, (%r9,%r11,8)
+	cmpq	%rcx, %r11
+	jb	nat_divmod__c_loop
+nat_divmod__qz_loop:
+	movq	$0, (%r8,%r11,8)
 	incq	%r11
-	jmp	nat_divmod__z_loop
-nat_divmod__z_end:
-	movq	%rsi, %rcx
+	cmpq	%rsi, %r11
+	jb	nat_divmod__qz_loop
+	leaq	(%rdi,%rcx,8), %rdi
+	xorl	%r11d, %r11d
+nat_divmod__t_loop:
+	movq	(%rdi,%r11,8), %rax
+	movq	%rax, (%r9,%r11,8)
+	incq	%r11
+	leaq	1(%r11), %rax
+	cmpq	%r10, %rax
+	jb	nat_divmod__t_loop
+	movq	$0, (%r9,%r11,8)
+	movq	$0, 8(%r9,%r11,8)
 	shlq	$6, %rcx
 nat_divmod__bit_loop:
 	testq	%rcx, %rcx

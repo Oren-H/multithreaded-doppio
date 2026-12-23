@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.View.Whole
@@ -42,6 +42,8 @@ import ConLecheX86.F2.Prove.F11.DepthTop
 import ConLecheX86.F2.Compose.Bridge.KWofRm
 import ConLecheX86.F2.Compose.Bridge.WalkFuelK
 import ConLecheX86.F2.Compose.Bridge.EnvLinkW
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.F2.Compose (Views)

@@ -1,6 +1,8 @@
 import ConLecheX86Text.F11Tbl1
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F11.Tbl.RecFireCode

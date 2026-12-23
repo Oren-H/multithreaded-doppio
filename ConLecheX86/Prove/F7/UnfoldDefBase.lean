@@ -6,6 +6,8 @@ import ConLecheX86.Prove.Env.Base
 import X86WP.Loop.Tactic
 import ConLecheX86Text.G7c1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -147,13 +149,6 @@ theorem hi32_fld (w : BitVec 64) :
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Store.fld]
   omega
 
-/-- The reservation of a callee below the 40-byte frame. -/
-theorem need_sub40 {lo r : BitVec 64} {nu d : Nat} (h : lo.toNat + nu ≤ r.toNat) (hnu : 40 + d + 8 ≤ nu)
-    (h40 : 40 ≤ r.toNat) : lo.toNat + d + 8 ≤ (r - 40#64).toNat := by
-  have := r.isLt
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
-
 /-- The low half of a word, zero-extended, as the field it reads. -/
 theorem lo32_fld (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = Store.fld w 0 32 := by
@@ -204,13 +199,6 @@ theorem idx12 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : 8 * c + 12 < 2 
 
 theorem sub40_8 (r : BitVec 64) (h : 48 ≤ r.toNat) : r - 40#64 - 8#64 = r - BitVec.ofNat 64 48 := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
-
-theorem sub40_al (r : BitVec 64) (h : 40 ≤ r.toNat) (hal : r.toNat % 16 = 8) :
-    (r - 40#64).toNat % 16 = 0 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
-
-theorem sub40_nat (r : BitVec 64) (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
 
 /-! ## The cut table -/

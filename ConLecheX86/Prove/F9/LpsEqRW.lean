@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.Halves
 import X86WP.Heap.LendContract
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 open ConLecheX86.Prove.F9.Pin

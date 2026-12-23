@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.DefeqCuts
 import ConLecheX86.F2.Prove.Kept.NresBit
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Hand.Prove.F7.DefeqPair (PairKView PairPutI)

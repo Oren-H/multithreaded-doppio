@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.F2.Compose.Bridge.KeptWholeView
@@ -20,6 +20,8 @@ import ConLecheX86.F2.Prove.Lvl.Zww
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Compose.Supply.PartFields
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -27,8 +29,8 @@ open ConLecheX86.Compose.Supply (cNeed cNeed_slack)
 
 namespace ConLecheX86.F2.Compose.Closed.InferBodyC3
 
-abbrev C3 : Program := ConLecheX86.Text.Version9.code
-abbrev RO : Program := ConLecheX86.Text.Version9.rodata
+abbrev C3 : Program := ConLecheX86.Text.Version14.code
+abbrev RO : Program := ConLecheX86.Text.Version14.rodata
 
 variable {V : ConLecheX86.F2.Compose.Views}
 

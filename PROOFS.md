@@ -1,13 +1,16 @@
 # A guide to the proof folders
 
-**Where to begin.** The theorem about the checker's assembly is `version9_two_step_own` in `Check/FinalTwoStepOwn.lean`; its proof is
-`twoStep_top_of`, in `Hand/Own/TwoStepTop.lean`, applied to four facts about the text. Its statement is `TwoStepOwnVersion9` in
-`Check/TwoStepVersion9.lean`, built from `Check/TwoStepStatement.lean` and, below it, `ConLecheStatement/TwoCalls.lean`. It says: when the
-caller hands over the input and a work region of zero bytes, `cl_parse` and then `cl_fold` return, touch only what they may, and the
-answer ACCEPT means that con-leche's pure checker accepts the input at con-leche's own built-in prelude and pin list. It assumes that
-Lean is a 64-bit build and nothing else that is not written in it, and it says nothing about the other answers. Beside it,
-`version9_two_step_some` in `Check/FinalTwoStepSome.lean` says the same at some prelude and some pin list; it follows from the first. The program is the
-text `Text.Version9`. No file of the tree has a hole (`sorry`); `check.sh` prints the axioms of the headline theorem.
+**Where to begin.** The theorem about the checker's assembly is `version14_two_step_own` in `Check/FinalTwoStepOwn.lean`; its proof is
+`twoStep_top_of`, in `Hand/Own/TwoStepTop.lean`, applied to four facts about the text; the fourth, `twoStepF2_A_closed_own`, is what the
+folders below prove. Its statement is `TwoStepOwnVersion14` in `Check/TwoStepVersion14.lean`, built from `Check/TwoStepStatement.lean`
+and, below it, `ConLecheStatement/TwoCalls.lean`. It says: when the caller hands over the input and a work region of zero bytes,
+`cl_parse` returns; when its answer is PARSED and `cl_fold` is then called with the same arguments and the work region as it was left,
+`cl_fold` returns; both touch only what they may; and the answer ACCEPT means that con-leche's pure checker accepts the input at
+con-leche's own built-in prelude and pin list. What it assumes is written in it: that Lean is a 64-bit build, that the two are called as
+the System V convention says, and that the code, the input and the work region lie apart and inside the address space. It says nothing
+about the other answers. Beside it, `version14_two_step_some` in `Check/FinalTwoStepSome.lean` says the same at some prelude and some pin
+list; it follows from the first. The program is the text `Text.Version14`. No file of the tree has a hole (`sorry`); `check.sh` prints the
+axioms of the headline theorem.
 
 **How the proof is built.** `X86WP/` proves rules for single x86-64 instructions, calls and loops from Kraken's semantics, and
 `AsmRead/` turns the `.s` files into Lean terms, the *texts* of `ConLecheX86Text/`. For nearly every assembly function, `Prove/`,
@@ -27,36 +30,36 @@ The first four are at the top level, all others under `ConLecheX86/`.
 | Folder | What it holds | Files |
 |---|---|---|
 | `X86WP/` | rules for instructions, calls, loops and memory; contracts (`Contract.Meets`); the tactic `xstep` | 46 |
-| `AsmRead/`, `AsmRead.lean` | the command `asm_text`: `.s` files, read by Kraken's parser, become Lean terms | 4 |
-| `ConLecheX86Text/` | the texts: `S.fn.<file>` is the code of one file of the text `S`, `S.code` all code, `S.rodata` the tables | 45 |
-| `ConLecheStatement/` | what the final statements are written with: the memory predicates, the placement of a text, the two calls | 3 |
-| `Check/` | the statements, the condition that a text is closed, `version9_two_step_own` and `version9_two_step_some` | 11 |
-| `Isa/` | facts about Kraken's step: from a contract to the statement; flags, bits, bytes of the data tables | 15 |
+| `AsmRead/`, `AsmRead.lean` | the command `asm_text`: `.s` files, read by Kraken's parser, become Lean terms | 5 |
+| `ConLecheX86Text/` | the texts: `S.fn.<file>` is the code of one file of the text `S`, `S.code` all code, `S.rodata` the tables | 44 |
+| `ConLecheStatement/` | what the final statements are written with: the memory predicates, the placement of a text, the two calls | 5 |
+| `Check/` | the statements, the condition that a text is closed, `version14_two_step_own` and `version14_two_step_some` | 11 |
+| `Isa/` | facts about Kraken's step: from a contract to the statement; flags, bits, bytes of the data tables | 14 |
 | `M1/` | model: the store of nodes, one node per term; `decodeE` reads a handle back as a con-leche term | 15 |
-| `M2/` | model: results kept from one declaration to the next, and what the flush does to them | 18 |
+| `M2/` | model: results kept from one declaration to the next, and what the flush does to them | 20 |
 | `M3a/` | model: substitution walks, application spines, iota reduction, `whnfCore` | 47 |
 | `M3b/` | model: type inference, projections | 17 |
 | `M3c/` | model: `whnf` with delta unfolding, definitional equality | 16 |
-| `M3k/` | model: the reduction state, its memo tables, and the induction over the mutual recursion | 16 |
-| `M4a/` | model: environment, the check of every kind of declaration but inductive blocks, the fold over all | 50 |
-| `M4b/` | model: the check and the installation of inductive blocks | 59 |
+| `M3k/` | model: the reduction state, its memo tables, and the induction over the mutual recursion | 17 |
+| `M4a/` | model: environment, the check of every kind of declaration but inductive blocks, the fold over all | 52 |
+| `M4b/` | model: the check and the installation of inductive blocks | 60 |
 | `M5/` | model: the parser, the renumbering of the input's ids, and the preparation of the parsed records | 15 |
 | `Level/` | model: the comparison of universe levels by a search, and the proof that its answers are con-leche's | 3 |
 | `M6/` | model: con-leche's built-in terms and its pinned definitions of the `Nat` operations | 17 |
-| `Prove/` | contracts of the assembly functions and, for nearly all, their proofs, by function family | 1623 |
+| `Prove/` | contracts of the assembly functions and, for nearly all, their proofs, by function family | 1622 |
 | `Compose/` | lemmas that join the contracts of `Prove/`; `F2/Compose/` builds on them | 190 |
-| `FlushCone/` | the flush: `cap_promote` proved; `cap_rehash` stated (proved in `F2/Flush/`). `cap_flush` is in `F9/` | 116 |
-| `F2/` | model, contracts, proofs and composition for the checker's own layout of the arena | 4191 |
-| `Hand/` | functions and memo tables that `Text.F2` has not, or not in this form; the last steps to the top | 617 |
-| `Cap16/` | contract and proof of `drv_fold`, the loop over the declarations, with its test for a flush; for `Text.Version9`: `F2/Cap16/` | 1 |
-| `Carry/` | the step from `Text.F2` to `Text.Version9`: for 258 files it shows, each by `rfl`, that they are the same program in both | 1 |
+| `FlushCone/` | the flush: `cap_promote` proved; `cap_rehash` stated (proved in `F2/Flush/`). `cap_flush` is in `F9/` | 114 |
+| `F2/` | model, contracts, proofs and composition for the checker's own layout of the arena | 4771 |
+| `Hand/` | functions and memo tables that `Text.F2` has not, or not in this form; the last steps to the top | 623 |
+| `Cap16/` | contract and proof of `drv_fold`, the loop over the declarations, with its test for a flush; for `Text.Version14`: `F2/Cap16/` | 1 |
+| `Carry/` | the step from `Text.F2` to `Text.Version14`: for 255 files it shows, each by `rfl`, that they are the same program in both | 1 |
 | `Pilot/` | the proof of `pilot_nat_add`; natural numbers as lists of 64-bit words (`natOfWords`) | 3 |
 | `Tactic/` | `xentU2`, a tactic for entailments between memory assertions | 1 |
 
 **Three generations of the text.** `Prove/`, `Compose/` and `FlushCone/` see the arena as a list of 64-bit words. They speak of
 `Text.Checker3C16`, `Text.Checker5` and of small texts of a few functions each; `Compose/CutTie*.lean` shows by `rfl` that these hold the
 same programs. `F2/` sees the arena as a list of 32-bit units, in which an application, lambda or pi node takes 12 bytes, as in `Text.F2`
-and `Text.Version9`; it uses from the other three what does not depend on this difference.
+and `Text.Version14`; it uses from the other three what does not depend on this difference.
 
 **Inside `F2/`:** `Model*/`, `Store/` the model and the store in 32-bit units; `Prove/` the contracts, in the subfolders of `Prove/`;
 `Flush/`, `FlushCone/`, `Cap16/` the flush; `Walk/`, `Entries/` the entries `cl_parse` and `cl_fold`; `Compose/` the whole program
@@ -76,7 +79,9 @@ and `Text.Version9`; it uses from the other three what does not depend on this d
 | `F3`, `F4` | natural numbers `nat_*`, folder `Nat` (but `nat_op_*`, `nat_shape`: `F9`); universe levels `lvl_*`, folder `Lvl` |
 | `F5`, `F5c` | walks over terms: `inst_*` (not `inst_spine`: `F7`), `abs_range`, `lift_loose`, `wscoped`, `has_loose_bvar`; `spine`, `mk_app_n`, `const_*_at`; also the folder `Walk` |
 | `F6` | the environment: `env_*`, `ovl_*`, `byte_env`; folder `Env` |
-| `F7` | reduction, inference, equality: `whnf*`, `infer*`, `defeq*`, `iota_*`, `lazy_delta*`, `struct_*`, `rec_eta_*`, `major_*`, `dom_match*`, `reduce_*`, `lit_*`, `byte_lit`, ... |
+| `F7` | reduction, inference, equality: `whnf*`, `infer*`, `defeq*`, `iota_*`, `lazy_delta*`, `struct_*`, `rec_eta_*`, `major_*`, `dom_match*`, `reduce_*`, `lit_*`, `byte_lit`, `proj_field` (its model is in `F2/Models/Head/`), ... |
+| `Head` | in `F2/`: the *head machine*, the files `wm_run` (with `wm_core`, `wm_proj`, `wm_force`, ...) and `wm_iota`, called by `whnf` and others: it reduces a closed term to its head form with the arguments, the let values and the universe levels in an area beside the term, and puts them in only where a term has to be kept or handed on. Its model is in `F2/Models/Head/` (`wmRunH`), its contracts are in `F2/Prove/Head/` (`wmRunC`) |
+| `UwL` | in `F2/`: `unfold_whnf_c`, which unfolds a definition and goes on to the head form; its limit says down to which rank definitions are unfolded on the way |
 | `F8` | kept results and memo tables: `kr_*`, `lm_*`, `pm_*`, `rule_*`, `leqv_*`; folder `Kept` |
 | `F9` | the entries `cl_parse` and `cl_fold` (both in `cl_entry.s`; earlier texts had one entry, `cl_check`), the loop `drv_fold`, the check of one declaration: `decl_*`, `check_constant_val`, `consts_resolve`; its comparison with con-leche's pinned definitions: `pin_*`, `quot_*`, `dm_*`, `nat_op_*`, `byte_op_certify`, `div_mod_pin`; `decl_gate` and `sg_*`: what has to hold before and after a declaration named `String`, so that string literals can be used (folder `F9/Sg`) |
 | `F10` | the work before the first declaration: `fr_main`, `bi_init`, `pr_*`, `pn_init`; the other `pn_*` build a pinned definition when it is needed; folders `Pins`, `PinsC16` |
@@ -120,10 +125,10 @@ and `Text.Version9`; it uses from the other three what does not depend on this d
 | `Edges`, `edge_<f>__<g>` | one lemma per call: the contract of `g` fits the hypothesis of the theorem about `f` |
 | `C` | a contract: `lmGetC` is the contract of `lm_get` |
 | `H` | a model function on handles: `whnfBodyH` |
-| `C3`, `_c3` | the whole program: `Text.Version9` in `F2/`, `Text.Checker5` in `Compose/`; a contract at it. In `CutTie*.lean` it only marks an equality of programs by `rfl` |
+| `C3`, `_c3` | the whole program: `Text.Version14` in `F2/`, `Text.Checker5` in `Compose/`; a contract at it. In `CutTie*.lean` it only marks an equality of programs by `rfl` |
 | `C16`, `Cap16` | the form with a small work region (13.2 GiB and more), in which the arena's scratch part is flushed when it, or a table of nodes, is nearly full |
 | `M` | the layout of the work region is a parameter `M : LMap` (the full one or the small one): `WholeM` |
-| `2` | the store in 32-bit units: `WF2`, `StoreImgOK2`; the model functions copied to it end in `F2` |
+| `2` | the store in 32-bit units: `WF2`, `StoreImgOK2`; the model functions and theorems copied to it end in `F2`. Commands make the copies (`run_cmd`, in `Hand/F2/Model2/`), so a search finds the original only: `wmRunHF2` is the copy of `wmRunH` |
 | `R` | in `Hand/`: the model whose check of a term's constants also marks the nodes it has passed (`resMarkH`) |
 | `Of`, `Dis` | a theorem that builds something from its parts (`allF5_of`), or the end of a function's name (`PartsOf`: `ib_iota_parts_of`); another module's hypotheses discharged |
 | `Bi`, `B3`, `Lp`, `Cr`, `Uc` | `bi_init`, `b3_and_pin_ok` (a function of earlier texts), `all_lparams_defined`, `consts_resolve`, `unres_class` |
@@ -136,16 +141,16 @@ and `Text.Version9`; it uses from the other three what does not depend on this d
 | `T`, `E`, `X` | at the end of a contract's name: a second form with a fact added; with a fact at entry and exit; its only exit is exhausted |
 | `Closed`, `Stated` | no hypothesis about a callee is left; the file with the final `<f>_meets` theorems of a group |
 | `Part<n>` | one piece of a composition that is split over files; the number says nothing |
-| `f2` | at the end of a theorem's name: about `Text.F2` or `Text.Version9` |
+| `f2` | at the end of a theorem's name: about `Text.F2` or `Text.Version14` |
 
 ## From an assembly file to its proof
 
 The module often has the file's name. For `lm_get.s`: `Prove/Kept/LmGetC.lean` states the contract `lmGetC`, `Prove/Kept/LmGet.lean` proves
 it, and `F2/Prove/Kept/LmGet.lean` (`lm_get_meets_f2`) has the proof for `Text.F2`. In `F2/Compose/Placed3/Part4.lean`, `inf3_lm_get` says that this
-program is a part of `Text.Version9`, by `Carry/Tie.lean`; `lmGet_c3` in `F2/Compose/Supply/KnotC3Kept.lean` puts the two together.
+program is a part of `Text.Version14`, by `Carry/Tie.lean`; `lmGet_c3` in `F2/Compose/Supply/KnotC3Kept.lean` puts the two together.
 
 In general, search for the file's program `fn.<file>` in `F2/`, `Hand/` and `Prove/`: `fn.abs_range` is in `F2/Prove/Walk/AbsCode.lean`, and
-beside it `AbsRange.lean` proves `absRange_meets_code`, and `AbsGo*.lean` its recursive part `abs_go`. The theorem names its contract; search for
+beside it `AbsRange.lean` proves `absRange_meets_code`, and `AbsGo*.lean` its two recursive parts, `abs_go` and `abs_goh`. The theorem names its contract; search for
 `def <contract>` to read it. To go on upwards, search `F2/Compose/` for `inf3_<file>`: where it is used, the file gets its place in the whole
-program and its callees' contracts are filled in (`har_c3M` in `F2/Compose/Closed/InferBodyM.lean` for `abs_range`). Leave out the files `CutTie*.lean`: they hold one
+program and its callees' contracts are filled in (`har_c3M` in `F2/Compose/Closed/InferBodyM.lean` for `abs_range`, there in the form that its callers ask for). Leave out the files `CutTie*.lean`: they hold one
 line for every file and nothing else. `cl_parse` and `cl_fold` share the file `cl_entry.s`; their proofs are in `F2/Walk/`.

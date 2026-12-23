@@ -66,7 +66,7 @@ import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Prove.F10.FrMainRET
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.G0.Contracts2
@@ -100,7 +100,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -138,7 +137,7 @@ import ConLecheX86.Compose.FrPost.FrMainBlockJ5MT
 import ConLecheX86.Compose.Values.PartsTM
 import ConLecheX86.Compose.FrPost.FrSideTJ5MImc
 import ConLecheX86.Prove.F10.ResetIds
-import ConLecheX86.Prove.F10.TwinC
+import ConLecheX86.Prove.F10.PartTwinC
 import X86WP.Mech.Conseq
 import ConLecheX86.Compose.Supply.PartHpostT
 import ConLecheX86.Prove.F9.ClCheckJoinAssemble
@@ -179,6 +178,8 @@ import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
 import ConLecheX86.F2.Compose.FrPost.HqJ5At
 import ConLecheX86.F2.Prove.F1.PgViewC
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.FrPost.HpostTAtQ
 open_if_ns ConLecheX86.Compose.FrPost.HpostTAtQ

@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F9.ArenaUnitsC
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Prove.F9.PureWRetopAt
 import ConLecheX86.F2.Prove.F9.ClCheckCapLiveRetopAt
@@ -6,6 +7,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.VOutSmAt
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -36,22 +39,23 @@ theorem v_outSmAt (F11 Front : Outer L2) (M : LMap) (Ln : Nat)
     (hres : (twCM F11 Front M Ln σ g).small = 0 ∨
       scrBase (twCM F11 Front M Ln σ g).P ≤ (twCM F11 Front M Ln σ g).A) :
     ((reads S (twCM F11 Front M Ln σ g) ∗ cellsAt S (outWords (twCM F11 Front M Ln σ g))) ∗
-        VTCM F11 Front M Ln M S B σ g) ∗ topRoom M S B ⊢
+        VTCM F11 Front M Ln M S B σ g) ∗ topRoomZ M B g.w.img.us g.w.img.top g.o.2.small ⊢
       ∃∗ g', ⌜GtRSmAt M L2 rd room cap preB ini F11 Front Ln S B σ g g'⌝ ∗
         F2.Prove.F9.IfaceWholeM.VW (theOuterCM F11 Front M Ln) M S B (retopSt M.arenaWords σ) g' := by
   rw [vt_split]
-  simp only [topRoom]
+  simp only [topRoomZ]
   rw [sepConj_sepExists]
   refine sepExists_elim (fun wt => ?_)
   refine entails_trans (Entails.of_eq
     (Q := ⌜F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Ln) M S B σ g⌝ ∗
-      (⌜CapPureM M Ln σ g.o.2⌝ ∗ (⌜wt.length = M.arenaWords - M.arenaLimit⌝ ∗
+      (⌜CapPureM M Ln σ g.o.2⌝ ∗ (⌜wt.length = M.arenaWords - M.arenaLimit ∧ (g.o.2.small ≠ 0#64 → (g.w.img.us ++ wt).getD g.w.img.top 0 = 0 ∧ (g.w.img.us ++ wt).getD (g.w.img.top + 1) 0 = 0)⌝ ∗
         ((reads S (twCM F11 Front M Ln σ g) ∗ cellsAt S (outWords (twCM F11 Front M Ln σ g))) ∗
           (((X86WP.Heap.pointsToWords32 B g.w.img.us) ∗ (X86WP.Heap.pointsToWords32 (B + BitVec.ofNat 64 (4 * M.arenaLimit)) wt)) ∗
             ((F2.Compose.OuterAll.C16.theOuter F11 Front).cells S B σ g.o.1 ∗
               restT F11 Front M Ln S B g))))))
     (by ac_rfl)) ?_
-  refine pure_elim (fun hW => pure_elim (fun hC => pure_elim (fun hwt => ?_)))
+  refine pure_elim (fun hW => pure_elim (fun hC => pure_elim (fun hwz => ?_)))
+  obtain ⟨hwt, hz0⟩ := hwz
   obtain ⟨b0, pb0, rs0, hf0⟩ := hfr
   have hsm : g.o.2.small = 1#64 := hC.2.1.trans (smallBit_small hLn)
   have hA : g.o.2.arenaEnd.toNat = M.arenaWords := F2.Compose.OuterCap.CapTie.arenaEnd_toNat hC.2 hAW
@@ -68,7 +72,8 @@ theorem v_outSmAt (F11 Front : Outer L2) (M : LMap) (Ln : Nat)
       exact absurd h0 (by decide)
     · rw [e1, e2] at h1
       exact h1
-  have hR : RetopHypAt M L2 rd room cap preB ini σ g.w wt := ⟨⟨b0, pb0, rs0, hf0⟩, hW.1, hok, hcapσ, hwt, hAW, hle, hW.2.2.2.2, hpads⟩
+  have hR : RetopHypAt M L2 rd room cap preB ini σ g.w wt := ⟨⟨b0, pb0, rs0, hf0⟩, hW.1, hok, hcapσ, hwt, hAW, hle, hW.2.2.2.2, hpads,
+    (hz0 (by rw [hsm]; decide)).1, (hz0 (by rw [hsm]; decide)).2⟩
   obtain ⟨ws', hws⟩ : ∃ l : List (BitVec 32), l = g.w.img.us ++ wt := ⟨_, rfl⟩
   obtain ⟨t', ht⟩ : ∃ n : Nat, n = scrBase g.w.img.top := ⟨_, rfl⟩
   obtain ⟨ptF2, hpt⟩ : ∃ v : BitVec 64, v = nb g.w.img.top := ⟨_, rfl⟩

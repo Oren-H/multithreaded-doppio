@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.FrontPads2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F10.FrMain (FlagsOK frV intern_declOf)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs e2_intern c3_intern bi_name_units)

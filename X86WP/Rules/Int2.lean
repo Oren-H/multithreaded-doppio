@@ -3,6 +3,8 @@ module
 public import X86WP.Rules.Int
 public import X86WP.Cond
 
+open Kraken.X64
+
 @[expose] public section
 
 set_option linter.unusedSimpArgs false
@@ -59,7 +61,7 @@ def res {n : Nat} (v : BitVec n) (cf af of : Bool) : StatusFlags := .from_result
 /-- The flags of a multiplication: `cf = of = c`, the others undefined (given). -/
 def mul (c sf zf af pf : Bool) : StatusFlags := { cf := c, pf, af, zf, sf, of := c }
 
-/-- The overflow flag of `dec` is the signed overflow of `a - 1` (w-g18: `decl; jo`). -/
+/-- The overflow flag of `dec` is the signed overflow of `a - 1`. -/
 theorem dec_of {w : Width} (a : w.type) (cf : Bool) : (Flags.dec a cf).of = BitVec.ssubOverflow a 1 := by
   have h1 : BitVec.signed (1 : w.type) = 1 := by cases w <;> rfl
   rw [← X86WP.Flags.sub_of]; simp only [Flags.dec, Flags.sub, StatusFlags.from_result, h1]
@@ -641,16 +643,21 @@ theorem wpS_imul1 {asz w : Width} {src : RegOrMem w} {a b : w.type}
 
 /-! ## Exchange, byte swap, direction flag -/
 
-/-- `xchg dst, src`: `dst` gets `src`'s value `b`, then the register `src` gets `dst`'s old value `a`. -/
-theorem wpS_xchg {asz w : Width} {dst : Dst w} {src : Reg w} {a b : w.type}
+/-- `xchg r, src` of two registers: `r` gets `src`'s value `b`, then `src` gets `r`'s old value `a`. (With a memory
+operand Kraken's `xchg` is one atomic read-modify-write; no rule here.) -/
+theorem wpS_xchg {asz w : Width} {r : Reg w} {src : Reg w} {a b : w.type}
     {s' s'' : MachineData} {M' M'' : DataMem → Prop}
-    (ha : RdM asz s M dst a) (hb : s.regs.get src = b)
-    (hw : WrM asz s M dst b s' M') (hw2 : WrM asz s' M' (.reg src) a s'' M'')
+    (ha : RdM asz s M (.reg r) a) (hb : s.regs.get src = b)
+    (hw : WrM asz s M (.reg r) b s' M') (hw2 : WrM asz s' M' (.reg src) a s'' M'')
     (h : wpS rest Q E { s'' with status := s.status } M'') :
-    wpS (.instr (.regular asz w (.xchg dst src)) :: rest) Q E s M := by
+    wpS (.instr (.regular asz w (.xchg (.reg r) src)) :: rest) Q E s M := by
   subst hb
   intro m hm; apply wp_one; intro k
-  simp only [Directive.body, Instr.body, Operation.interp, Kraken.Effects.AllC]
+  letI : AddressSize := .mk asz
+  show Kraken.Effects.AllC _ (RegOrMem.interp (.reg r) { s with dmem := m }
+    ⟨Host.addrOf k, Host.addrOf (k + 1)⟩ (fun a s₁ => MachineData.set s₁ (.reg r)
+      (s.regs.get src) ⟨Host.addrOf k, Host.addrOf (k + 1)⟩
+      (fun s₂ => .done ⟨s₂.setReg src a, Host.addrOf (k + 1)⟩)))
   refine ha m hm _ _ _ ?_
   refine hw m hm s.status _ _ _ (fun m' hm' => ?_)
   have := hw2 m' hm' s.status ⟨Host.addrOf k, Host.addrOf (k+1)⟩

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.DeclStepNames
 import ConLecheX86.F2.Models.AliasBlk
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

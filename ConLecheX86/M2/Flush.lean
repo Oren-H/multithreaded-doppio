@@ -99,13 +99,13 @@ theorem KOK.sub {P env : Env} {fe fe' : EnvV} {s s' : RState} {K : Handle → Bo
     (hres : s'.store.ResOK P) : KOK P env fe' s' := by
   refine ⟨hwf, hb, hv, hres, MemoSetOK.sub h.plain hk hs, MemoSetOK.sub h.eagerM hk hs,
     fun k i hki => ?_, fun k i hki => ?_, fun c j ls i hki => ?_, fun u v huv => ?_,
-    fun u b hub => ?_, fun u v b huv => ?_, fun k vs d r hk' => ?_⟩
+    fun u b hub => ?_, fun u v b huv => ?_, fun k vs d r hk' => ?_, h.tabP, h.tabC⟩
   · obtain ⟨h0, hK, hI⟩ := hs.constTy k i hki
     obtain ⟨n, us, ci, hd, hres', hf, hi⟩ := h.constTy k i h0
     exact ⟨n, us, ci, hk.e k _ hK hd, hres', hf, hk.e i _ hI hi⟩
   · obtain ⟨h0, hK, hI⟩ := hs.constVal k i hki
-    obtain ⟨n, us, cv, v, hint, hd, hres', hf, hi⟩ := h.constVal k i h0
-    exact ⟨n, us, cv, v, hint, hk.e k _ hK hd, hres', hf, hk.e i _ hI hi⟩
+    obtain ⟨n, us, cv, v, hint, hd, hres', hf, hi, hl⟩ := h.constVal k i h0
+    exact ⟨n, us, cv, v, hint, hk.e k _ hK hd, hres', hf, hk.e i _ hI hi, hl⟩
   · obtain ⟨h0, hC, hJ, hL, hI⟩ := hs.ruleBody c j ls i hki
     obtain ⟨nc, nj, us, cv, mI, rP, isK, rules, rl, hc, hj, hls, hPc, hf, hrl, hi⟩ :=
       h.ruleBody c j ls i h0

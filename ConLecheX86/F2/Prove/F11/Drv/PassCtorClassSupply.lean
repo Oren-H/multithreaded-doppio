@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.DgenMajors
 import ConLecheX86.Prove.F11.DgenSize
 import ConLecheX86.Prove.F11.Drv.PassCtorClassBound
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

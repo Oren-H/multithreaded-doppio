@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Heap.RegainRoom
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Drv
 

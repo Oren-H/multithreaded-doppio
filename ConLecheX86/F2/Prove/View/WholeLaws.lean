@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.View.Laws.Geom
 import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Flush.Below.KeptNoRO2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 

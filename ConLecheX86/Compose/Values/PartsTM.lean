@@ -17,6 +17,8 @@ import ConLecheX86.Prove.F10.PrepCuts
 import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Compose.Values.PartFrSideM
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs SliceOk)

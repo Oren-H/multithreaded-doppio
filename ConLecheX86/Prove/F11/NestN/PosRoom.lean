@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.View
 
+open Kraken.X64
+
 open X86WP
 
 namespace ConLecheX86.Prove.F11.NestN.PosRoom

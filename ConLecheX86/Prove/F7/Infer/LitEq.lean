@@ -5,6 +5,8 @@ import ConLecheX86.M1.LinkInternAux
 import ConLecheX86.M4a.WkBase
 import ConLecheX86.M4a.Names
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 

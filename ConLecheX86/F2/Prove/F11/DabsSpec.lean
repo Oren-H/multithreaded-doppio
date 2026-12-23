@@ -13,6 +13,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.DabsSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F7
@@ -205,8 +207,6 @@ def taC (V : Tables2) (dm : Nat) : Contract (TaArgs V) where
 
 /-! ## The knot form for callers (`rmC` at `fuelTop`) -/
 
-/-- **`ib_target_abs` in the knot form** (for its callers: `ib_target_params_defeq`, PART match): the model of
-record `@targetAbs RState T.I names lvls holes e` on the state the bytes stand for, the handle in `rax`. -/
 def targetAbsK (T : TierI) : Contract (KArgs T.V ConLecheX86.Prove.F11.TargetAbs.TaK) :=
   rmC T.V ConLecheX86.Prove.F11.TargetAbs.taSig (fun x _ _ => @targetAbsF2 RState T.I x.p.memberNames x.lvls (IbList.hs x.hv) x.e) fuelTop
 

@@ -25,6 +25,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Model2.U5
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -63,8 +65,40 @@ theorem kExtKeep_xSeenH (pe : Handle) : KExtKeep (xSeenH pe) := by
   · rw [store_xPut]
   · exact ExtTop.refl _
 
+/-- `constInstHF2`: the nodes of the level instantiation, and reads. -/
+theorem kExtKeep_constInstH (fe : EnvV) (h e : Handle) : KExtKeep (constInstHF2 fe h e) := by
+  unfold constInstHF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view _)) (fun _ => ?_)
+  split
+  · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_findC _ _)) (fun _ => ?_)
+    split
+    · exact ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _
+    · exact kExtKeep_throw _
+  · exact kExtKeep_throw _
+
+/-- `atLevelsHF2`: `constInstHF2` where the constant cache holds nothing. -/
+theorem kExtKeep_atLevelsH (fe : EnvV) (h t : Handle) : KExtKeep (atLevelsHF2 fe h t) := by
+  unfold atLevelsHF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeConstVal _)) (fun _ => ?_)
+  split
+  · exact kExtKeep_pure _
+  · exact kExtKeep_constInstH _ _ _
+
+/-- `partsAtHF2`: the constant cache's put and nodes (`constValHF2`), those of `constInstHF2`, and reads. -/
+theorem kExtKeep_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) : KExtKeep (partsAtHF2 fe h na a b f) := by
+  unfold partsAtHF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeConstVal _)) (fun _ => ?_)
+  split
+  · exact kExtKeep_pure _
+  · refine kExtKeep_ite ?_ ?_
+    · exact kExtKeep_bind (kExtKeep_constInstH _ _ _) (fun _ => kExtKeep_pure _)
+    · refine kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_constValH _
+        (fun _ _ _ => ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _) _) (fun _ => ?_)
+      refine kExtKeep_bind (kExtKeep_peelLamsH _ _) (fun _ => ?_)
+      split <;> exact kExtKeep_pure _
+
 set_option maxHeartbeats 2000000 in
-/-- `projLazyAtHF2`: the constant cache's put (`constValHF2`), the nodes of `Red.instRevRangeF2`, the mark, the
+/-- `projLazyAtHF2`: the levels put into the wanted part (`atLevelsHF2`, `partsAtHF2`), the nodes of `Red.instRevRangeF2`, the mark, the
 second visit's `whnf` put (`putUMF2`), and reads. -/
 theorem kExtKeep_projLazyAtH (L : Lim2) (fe : EnvV) (eager : Bool)
     (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) :
@@ -77,6 +111,9 @@ theorem kExtKeep_projLazyAtH (L : Lim2) (fe : EnvV) (eager : Bool)
     | exact kExtKeep_of_stateSame (kStateSame_probeU _ _ _ _)
     | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_constValH _
         (fun _ _ _ => ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _) _
+    | exact kExtKeep_of_stateSame (kStateSame_probeConstVal _)
+    | exact kExtKeep_atLevelsH _ _ _
+    | exact kExtKeep_partsAtH _ _ _ _ _ _
     | exact kExtKeep_peelLamsH _ _
     | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
     | exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _

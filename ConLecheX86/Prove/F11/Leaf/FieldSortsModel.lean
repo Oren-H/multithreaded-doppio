@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 
 namespace ConLecheX86.Prove.F11.Leaf.FieldSorts

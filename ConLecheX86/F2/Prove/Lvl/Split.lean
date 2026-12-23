@@ -1,7 +1,9 @@
 import ConLecheX86.F2.Prove.Lvl.SubstMC
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.LeqByc
 import ConLecheX86.F2.Prove.Lvl.Pivot
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -1222,10 +1224,10 @@ theorem split_meets_file {k : Nat} {V : Tables2} (hk : XInfixAt (code ++ Pivot.c
 
 set_option maxRecDepth 16384 in
 /-- The blocks are the reader's reading of `lvl_leq_split.s`. -/
-theorem code_eq_text : code ++ Pivot.code = ConLecheX86.Text.Version9.fn.lvl_leq_split := by rfl
+theorem code_eq_text : code ++ Pivot.code = ConLecheX86.Text.Version14.fn.lvl_leq_split := by rfl
 
 /-- `split_meets_file` for the code read from the pinned text. -/
-theorem lvl_leq_split_meets_of {k : Nat} {V : Tables2} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_leq_split k)
+theorem lvl_leq_split_meets_of {k : Nat} {V : Tables2} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq_split k)
     (hcore : (leqCoreC V).Meets 0 (Kraken.Labels.label! "lvl_leq_core"))
     (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
     (hsubst : (lvlSubstMC V).Meets 0 (Kraken.Labels.label! "lvl_subst_m"))

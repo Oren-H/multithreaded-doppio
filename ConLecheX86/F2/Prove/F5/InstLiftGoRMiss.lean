@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F5.InstLiftGoRMiss
 import ConLecheX86.F2.Prove.F5.InstLiftGoRBvar
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -56,7 +58,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
       have hn5 := il_tag_not hiok hv (n := 5) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
       as_aux_lemma =>
         xcut .notapp
-        · exact ⟨il_frame (by rw [ht]) h13 h14 h15 hdf hkept hal hlim1 hargs hacc0 hstk hd64, hdi, hsi, hbx,
+        · exact ⟨il_frame hc (by rw [ht]) h13 h14 h15 hdf hkept hal hlim1 hargs hacc0 hstk hd64, hdi, hsi, hbx,
             hbp, h12, hrax, v, hv, hn1, hn5⟩
         · simp only [Mem2, Pushed2, LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
           rw [ht, ig_region3 _ (by omega) hd64, ← h14, ← h15, ← hdx, ← hcx]
@@ -92,7 +94,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           simp only [cOf, decide_eq_true_eq]; exact this
         as_aux_lemma =>
           xcut (.appF f a (LS.ofArgs x))
-          · exact ⟨⟨il_frame (by rw [ht]) h13 h14 h15 hdf hkept hal hlim1 hargs hacc0 hstk hd64, by rw [hdi],
+          · exact ⟨⟨il_frame hc (by rw [ht]) h13 h14 h15 hdf hkept hal hlim1 hargs hacc0 hstk hd64, by rw [hdi],
               by rw [hsi]⟩, hv, by rw [hfn, ilwE_cut hcf] <;> rfl, by rw [hfn]; exact hf32,
               ⟨hiok, hvok, hvacc, Grow2.refl _, Ext.refl _, hwl, hmo, hsl, fun k _ _ _ => LiveFrom.refl k x.gen.walk x.ws⟩⟩
           · simp only [Mem5, Pushed5, LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
@@ -130,7 +132,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           exact ig_call48 (by rw [show dd - 48 + 48 = dd by omega, ← ht]; exact hstk) (by omega)
         case hargs =>
           simp only [instLiftGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-          refine ⟨hiok, hvok, by rw [hfn]; exact hf32, by rw [hfn]; exact kf, by rw [hsi]; exact hc,
+          refine ⟨hiok, hvok, by rw [hfn]; exact hf32, by rw [hfn]; exact kf, by rw [hsi]; exact Or.inl hc,
             by rw [hfn, hsi]; exact hcf, htop, hcs, hwl, hnw, hmo, hsl, hlim48, ?_⟩
           intro hl
           have e1 : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
@@ -157,7 +159,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           xrun hk
           as_aux_lemma =>
             xcut (.appF f a ⟨st', img', vi', gen', ws'⟩)
-            · exact ⟨⟨il_frame (by rw [ht]) h13 h14 h15 rfl hkept hal hlim1 hargs hacc0 hstk hd64, by rw [hdi],
+            · exact ⟨⟨il_frame hc (by rw [ht]) h13 h14 h15 rfl hkept hal hlim1 hargs hacc0 hstk hd64, by rw [hdi],
                 by rw [hsi]⟩, hv, by rw [hrdi2, ilwE_go hcf]; exact hrun, by rw [hrdi2]; exact hr32,
                 ⟨hok', hvok', by rw [← h14]; exact hvacc', hgr, hX, hlen', hmo', hsl', hlv'⟩⟩
             · simp only [Mem5, Pushed5, LSCells, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]

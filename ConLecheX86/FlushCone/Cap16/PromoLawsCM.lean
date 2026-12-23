@@ -5,6 +5,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteEnvD5
 import ConLecheX86.FlushCone.Cap16.PromoArgsInst
 import ConLecheX86.FlushCone.Prove.Cap16.RehashViewCM
 
+open Kraken.X64
+
 open X86WP (XHost)
 open X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store

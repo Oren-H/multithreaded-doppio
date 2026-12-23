@@ -12,6 +12,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -35,6 +37,15 @@ theorem miss_bvar_of_byte {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st i
     rw [BitVec.setWidth_setWidth_of_le _ (by omega)]; exact h
   obtain ⟨i, rfl⟩ := view_tag1 (tag_of_eq (by omega) htg h')
   exact ⟨i, hv⟩
+
+/-- The tag byte compared in memory (`cmpb $n, 0(%r15,%c,4)`) in the 64-bit form of the header unit. -/
+theorem byte64_eq {u : BitVec 32} {n : BitVec 8} (h : u.setWidth 8 = n) : (BitVec.setWidth 64 u).setWidth 8 = n := by
+  rw [BitVec.setWidth_setWidth_of_le _ (by omega)]; exact h
+
+/-- The failed tag compare in memory in the 64-bit form of the header unit. -/
+theorem byte64_ne {u : BitVec 32} {n : BitVec 8} (h : (u.setWidth 8 == n) = false) :
+    ((BitVec.setWidth 64 u).setWidth 8 == n) = false := by
+  rw [BitVec.setWidth_setWidth_of_le _ (by omega)]; exact h
 
 variable [XHost]
 
@@ -129,7 +140,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
         xent
       · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
         rw [hsp]; bv_omega
-      · refine kid_args hargs hc0 (by kd_rbp) ?_ ?_ ?_ ?_ ?_
+      · refine kid_args hargs hc0 (hc0.noLP hargs (v := .app f a) (hdi ▸ hv) (Or.inl rfl) hef hef) (by kd_rbp) ?_ ?_ ?_ ?_ ?_
         · show (BitVec.ofNat 64 f).toNat < 2 ^ 32
           omega
         · show x.st.decodeE (BitVec.ofNat 64 f).toNat = some ef

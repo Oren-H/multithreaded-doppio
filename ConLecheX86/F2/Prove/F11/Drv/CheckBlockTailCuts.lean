@@ -73,6 +73,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -91,9 +93,8 @@ abbrev GE := CValH × TargetMajor × List Handle
 variable [XHost]
 
 /-- The witnesses of `PassRec R b block pp q r1 r2`: the seven PASS words'
-contents, the pass's new chunks (64-bit `Rn`, u32 `Rn32`: DgenSpec v4), the table's NFS cell addresses, `SH_LVLS` of
-the new SHAPE, the environment's image `E` the RD's outside classes point into (DgenSpec v6, PassRec's last
-witness). -/
+contents, the pass's new chunks, the table's NFS cell addresses, `SH_LVLS` of
+the new SHAPE, the environment's image `E` the RD's outside classes point into. -/
 structure PW where
   p1 : BitVec 64
   rd : BitVec 64
@@ -151,10 +152,6 @@ abbrev qv (a : IArgs T TailA) : BlockPass := { a.a.q with env1 := a.fe }
 
 abbrev feB (g : GR T) (p : BlockShape) : EnvV := (consBlockRecsBareTemp p 0 g.gs g.fe2b []).1
 
-/-- The ghost of the `ib_gen_rec_check` call from the PASS witnesses alone: the SHAPE `p1` in
-the chunks `Rn ++ R`, the pass's parameters, table, RD and classes, the block, the four argument words from PASS
-(`rdx` PASS+16, `rcx` PASS+24, `r8` PASS+32, `r9` PASS+8), the table's NFS addresses, `SH_LVLS` `lv` (mode and
-`nested` placeholders: `GenIn` reads neither). -/
 def genY0 (R : RO) (b : Blk) (q : BlockPass) (block : List CInfoH) (w : PW) (lv : Handle) : Dgen.GenA :=
   { mode := .verified, R := w.Rn ++ R, R32 := w.Rn32, b := b, pa := w.p1, p := q.p, nested := false,
     params := q.params, tbl := q.tbl, rd := q.rd, ms := q.cls, block := block,

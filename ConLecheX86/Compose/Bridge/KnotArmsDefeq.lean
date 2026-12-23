@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.Bridge.KnotArms
 import ConLecheX86.Compose.Bridge.CcvArmsA
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

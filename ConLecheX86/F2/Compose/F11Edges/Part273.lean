@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F11.Nest.EFormKeep
 import ConLecheX86.F2.Compose.Bridge.KWofRm
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Compose.F11Edges.Part273

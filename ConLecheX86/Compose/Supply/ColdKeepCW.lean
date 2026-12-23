@@ -3,6 +3,8 @@ import ConLecheX86.Compose.Supply.ColdKeepGates
 import ConLecheX86.Prove.F11.KnotKeepBodies
 import ConLecheX86.Prove.F9.IfaceWhole
 
+open Kraken.X64
+
 open ConLeche
 open ConLecheX86.Model
 open ConLecheX86.Prove.F11.EnvKeepRead

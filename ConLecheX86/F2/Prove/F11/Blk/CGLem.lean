@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.F11.View
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Blk.CGLem
+
+open Kraken.X64
 /-! # `ib_ctor_groups`: word-list, stack and bit helpers for pass 2 and the entry -/
 
 open Kraken.X64.Parser

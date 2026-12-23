@@ -1,4 +1,4 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 module
 
 public import ConLecheX86.M4b.Proof.BlockInstall
@@ -805,12 +805,12 @@ private theorem kok_bumpN_bt' {P env : Env} {V : EnvV} {s : σ} (hk : KOK P env 
 
 private theorem kok_move_bumpN_bt' {P env env' : Env} {V V' : EnvV} {s : σ} (n : Nat)
     (hk : KOK P env V s) (hx : Kept.EnvExtT P env) (hx' : Kept.EnvExtT P env') (hb : V'.base = V.base)
-    (hv : EnvOKV (IndCtx.store s) V' env') (h0 : n = 0 → KOK P env' V' s) :
+    (hv : EnvOKV (IndCtx.store s) V' env') (hr : RecFree env') (h0 : n = 0 → KOK P env' V' s) :
     KOK P env' V' (Nat.repeat IndCtx.bumpGen n s) := by
   match n with
   | 0 => exact h0 rfl
   | m + 1 =>
-    exact (hI (σ := σ)).kept (kok_bumpN_bt' hk m) hx hx' hb (by rw [store_bumpN]; exact hv)
+    exact (hI (σ := σ)).kept (kok_bumpN_bt' hk m) hx hx' hb (by rw [store_bumpN]; exact hv) hr
 
 private theorem foldl_ctorCount_le_bt' :
     ∀ (css : List (Handle × List (CValH × Nat))) (a : Nat),
@@ -974,7 +974,7 @@ private theorem checkBlockTail_of_bt' {env₁ : Env} {q : Ind.BlockPass} {qP : C
   obtain ⟨u, s₂, h3, h4⟩ := AM.bind_ok h2
   obtain ⟨c2, i2, hs2⟩ := ReadOK.flush
     (⟨qbg1.ok, by rw [ebg1]; exact hrel₂.ienv, hrel₂.ext,
-      kok_move_bumpN_bt' _ c1.ok.kok c1.ok.ext hrel₂.ext hb₂ hrel₂.ienv
+      kok_move_bumpN_bt' _ c1.ok.kok c1.ok.ext hrel₂.ext hb₂ hrel₂.ienv (by first | (rw [he₂]; exact recFree_consBlockCtors _ _ ((hI (σ := σ)).recs c1.ok.kok)) | (rw [← he₂]; exact recFree_consBlockCtors _ _ ((hI (σ := σ)).recs c1.ok.kok)))
         (fun h0 => by
           have hid : Ind.consBlockCtors pP.nP q.p.ctorGroups q.env1 = q.env1 :=
             consBlockCtors_zero_bt' _ _ _ _ h0
@@ -1026,6 +1026,9 @@ private theorem checkBlockTail_of_bt' {env₁ : Env} {q : Ind.BlockPass} {qP : C
   obtain ⟨c5, i5, hs5⟩ := ReadOK.flush
     (⟨qbg2.ok, by rw [ebg2]; exact hienvG.view, hextG,
       kok_move_bumpN_bt' _ c3.ok.kok c3.ok.ext hextG (by rw [hbB, hbb]) hienvG.view
+        (recFree_consBlockRecsBare pP _ 0 ((hI (σ := σ)).recs c3.ok.kok) (fun t ht => by
+          obtain ⟨o, ho, rfl⟩ := List.mem_map.mp ht
+          exact ConLeche.Cached.genRecCheck_out_unreserved hGRF o ho))
         (fun h0 => by
           have hid := consBlockRecsBareTemp_nil_bt' h0
           have hid1 : (Ind.consBlockRecsBareTemp q.p 0 out fe₂b []).1 = fe₂b := by rw [hid]
@@ -1089,7 +1092,7 @@ private theorem checkBlockTail_of_bt' {env₁ : Env} {q : Ind.BlockPass} {qP : C
   obtain ⟨u7, s₇, h13, h14⟩ := AM.bind_ok h12
   obtain ⟨c7, i7, hs7⟩ := ReadOK.flush
     (⟨qbg3.ok, by rw [ebg3]; exact hrel₃.ienv, hrel₃.ext,
-      kok_move_bumpN_bt' _ c6.ok.kok hextG hrel₃.ext hb₃ hrel₃.ienv
+      kok_move_bumpN_bt' _ c6.ok.kok hextG hrel₃.ext hb₃ hrel₃.ienv ((hI (σ := σ)).recs c3.ok.kok)
         (fun h0 => by
           have hne : news = [] := by
             cases hq : news with
@@ -1558,7 +1561,7 @@ theorem checkBlockDelta_bridge {fe : EnvV} {s s' : σ} {block : List CInfoH}
   have hk5' : KOK Pf Pf fe s₅b := by
     rw [ebump5]
     exact kok_move_bumpN_bt' _ hk5 hex5 hok.ext hbase
-      (EnvOKV.mono_kok_bt' hrel.ienv i5.state x05 hk5 hbase.symm)
+      (EnvOKV.mono_kok_bt' hrel.ienv i5.state x05 hk5 hbase.symm) ((hI (σ := σ)).recs hok.kok)
       (fun h0 => absurd h0 (by
         rw [if_pos (Nat.lt_of_lt_of_le hovlq hovl5)]
         exact Nat.one_ne_zero))

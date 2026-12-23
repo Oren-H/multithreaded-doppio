@@ -2,6 +2,8 @@ import ConLecheX86.Prove.View.RBitsDef
 import ConLecheX86.M3k.Install
 import ConLecheX86.Prove.Env.BlockView
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.View
 
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Link ConLecheX86.Link.Kept

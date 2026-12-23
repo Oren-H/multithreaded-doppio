@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Nat.LimbHelp
 import ConLecheX86.Prove.Nat.PowLimbsCode
 import X86WP.Heap.Narrow
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)
 

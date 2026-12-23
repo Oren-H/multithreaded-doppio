@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PgKeys
 import ConLecheX86.Prove.F1.PgJson
 import ConLecheX86.Prove.F1.NatList
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 open ConLeche.Json (parseValue parseMembers parseAfterMember parseStringRest skipWs parseText)
 open ConLecheX86.Prove.F1 (line bytesU)

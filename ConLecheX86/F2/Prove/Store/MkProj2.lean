@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkProjCode2
 import ConLecheX86.F2.Prove.Store.MkProjC2
 import ConLecheX86.Prove.Store.GenLemmas
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Store.FixLemmas2
 import ConLecheX86.F2.Store.GenHit2
 import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -179,7 +181,7 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
     (g' : GenImg) (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : x.st.mkProj2 x.sn x.i x.e = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧
-      GenOK st' g' ∧ PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧ g'.lg = x.g.lg ∧
+      GenOKx st' g' ∧ PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧ g'.lg = x.g.lg ∧
       (∀ w ∈ [2], Fresh02 x.img img' st.regs.rax.toBitVec.toNat w) ∧ Pad02 x.img img' st.regs.rax.toBitVec.toNat)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
@@ -231,7 +233,7 @@ local macro "next_exit" : tactic => `(tactic| (
 attribute [local irreducible] ConLecheX86.Prove.Store.u64At in
 set_option maxHeartbeats 8000000 in
 theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) (d : Nat) (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp : PayloadOK2 x.st x.img.us)
+    (t : MachineData) (d : Nat) (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) (hp : PayloadOK2 x.st x.img.us)
     (hs32 : x.sn < 2 ^ 32) (hi64 : x.i < 2 ^ 64) (he32 : x.e < 2 ^ 32) :
     (cuts x R ra t).Region (mkProjC.Outcome 0 x R ra t) (.probe d) := by
   xenter hk
@@ -414,7 +416,7 @@ theorem hdrProj2_units (us : List (BitVec 32)) (e j : Nat) :
 attribute [local irreducible] ConLecheX86.Prove.Store.u64At in
 set_option maxHeartbeats 8000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
-    (t : MachineData) (d : Nat) (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp : PayloadOK2 x.st x.img.us)
+    (t : MachineData) (d : Nat) (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) (hp : PayloadOK2 x.st x.img.us)
     (hdw : DeclWordOK2 x.st x.img.us) (hdn : (x.st.decodeN x.sn).isSome) (hde : (x.st.decodeE x.e).isSome)
     (hs32 : x.sn < 2 ^ 32) (hi64 : x.i < 2 ^ 64) (he32 : x.e < 2 ^ 32)
     (hsnw : x.sn + 6 ≤ x.img.us.length) (hew : x.e < x.img.us.length) :
@@ -474,7 +476,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       (hdrProj2_fvr x.img.us (sn := x.sn) (i := x.i) x.e (u64At x.img.us (x.sn + 4))) (hash32 x.node) hh32
     have hz' : x.g.slot (x.g.walk (x.g.home x.node) d) = 0#64 := hz
     have hnz : ∀ e, e < d → x.g.slot (x.g.walk (x.g.home x.node) e) ≠ 0#64 := fun e he => (hprev e he).1
-    have habs := hg.absent hok.wf (v := x.node) rfl hz' (fun e he => (hprev e he).2)
+    have habs := hg.absent hok.wf (v := x.node) rfl rfl hz' (fun e he => (hprev e he).2)
     have hroom' : placeU x.st.top x.node + x.node.units ≤ x.st.cap := by
       rw [hplS, hun]; have := hok.top; have := hok.limit; omega
     have hlim : x.g.count < x.g.limit := by
@@ -484,7 +486,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       omega
     obtain ⟨st', hint, hok', hg', hp'⟩ := StoreImgOK2.miss_fix hok hg hp (v := x.node) rfl ⟨hdn, hde⟩
       (by show decide (x.i < 2 ^ 64) = true; exact decide_eq_true hi64) habs hroom' hwOK hfvrOK trivial hd hz' hnz hlim
-    have hg'' : GenOK st' (x.g.put (x.slotAt d) (slotWord x.node (x.img.top + x.img.top % 2))) := by
+    have hg'' : GenOKx st' (x.g.put (x.slotAt d) (slotWord x.node (x.img.top + x.img.top % 2))) := by
       rw [hok.top]; exact hg'
     have hrx : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat =
         x.img.top + x.img.top % 2 := by
@@ -555,9 +557,9 @@ theorem mkProj_meets_code {k : Nat} (hk : XInfixAt code k) :
       ⟨⟨hok, hg, hp⟩, hdw, hdn, hde, hdi, hsi, hdx⟩, hacc, hstk.ret (by decide)⟩ hmem
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.st_mk_proj := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.st_mk_proj := by rfl
 
-theorem st_mk_proj_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k) :
+theorem st_mk_proj_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k) :
     mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj") :=
   mkProj_meets_code (code_eq_text ▸ hk)
 

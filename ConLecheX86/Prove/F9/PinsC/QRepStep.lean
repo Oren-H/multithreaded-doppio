@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M3k.EnvGrow
 import ConLecheX86.Prove.Store.AccGrow
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F9.Pin
 

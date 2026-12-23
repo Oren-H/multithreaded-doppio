@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.Blk.ReadBlockCode2
 import X86WP.Loop.Cuts
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.F7
@@ -304,7 +306,6 @@ abbrev memR (a : IArgs T RbA) (t : MachineData) (ra : Int64) (R : SepProp) (s : 
     SepProp :=
   MemL T nd a t ra R s.regs.rsp.toBitVec ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ presW T a) (RecsR T a w) w.x w.φ
 
-/-- **The cut table** (the tail cuts `s0` .. `flags`: placeholders `False` in this version; RB's). -/
 def cuts (a : IArgs T RbA) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut T) where
   lab
     | .entry => "ib_read_block"

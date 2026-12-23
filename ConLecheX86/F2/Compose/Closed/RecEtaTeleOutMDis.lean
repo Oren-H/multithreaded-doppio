@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.PartRecEtaTeleOutM
 import ConLecheX86.F2.Compose.Bridge.Inst1MKnotM
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -14,7 +16,7 @@ theorem inst1KOfNativePlainM_holds : ConLecheX86.F2.Compose.RecEtaTeleM.Inst1KOf
   exact ConLecheX86.F2.Compose.Bridge.L18M.inst1K_of_native_plainM hM L hD hnd hdm hn
 
 theorem recEtaTeleOut_c3M_closed
-    [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
     ConLecheX86.F2.Compose.RecEtaTeleM.RecEtaTeleOutM M V :=
   ConLecheX86.F2.Compose.RecEtaTeleM.recEtaTeleOut_c3M inst1KOfNativePlainM_holds M hM V

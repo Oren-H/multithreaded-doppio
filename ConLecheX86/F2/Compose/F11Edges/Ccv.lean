@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.F11.CcvBridgeE
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Compose.F11Edges.Ccv

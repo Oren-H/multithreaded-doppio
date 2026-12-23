@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F5.InstList
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Mech X86WP.Loop
 
 namespace ConLecheX86.F2.Prove.F5.InstList

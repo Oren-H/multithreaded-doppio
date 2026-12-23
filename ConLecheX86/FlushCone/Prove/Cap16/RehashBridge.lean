@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStage
 import ConLecheX86.FlushCone.Prove.Cap16.StepRehashRoom
-import ConLecheX86.FlushCone.Prove.Cap16.PartRehashRoom
+import ConLecheX86.Prove.Store.FixMakers
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
@@ -13,12 +15,6 @@ open ConLecheX86.Cap16.BvarSweep (BvarView BvarOKBelow sweepScr M1)
 namespace ConLecheX86.Prove.Cap16
 
 variable {I : Iface}
-
-theorem count_eq (st : Store) (P : Nat) (p : Node → Bool) :
-    nodeCount st P p =
-      ((List.range P).filter (fun h => match st.node? h with | some v => p v | none => false)).length := by
-  simp only [nodeCount, List.countP_eq_length_filter]
-  rfl
 
 /-- **The first two pure conjuncts of an entry's memory** (BridgeF9's `sat_pure_of`, for two): the stage view
 begins with three `⌜⌝` factors and the part's `pre` puts the stack area beside it, so this is the shape. -/

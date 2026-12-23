@@ -2,7 +2,9 @@ import ConLecheX86.F2.Prove.Store.MkLList2
 import ConLecheX86.F2.Prove.Store.MkLListMiss2
 import ConLecheX86.F2.Prove.Store.MkLListProbe2
 import ConLecheX86.Hand.Prove.Store.GenVarLs
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 
@@ -37,13 +39,13 @@ placed anywhere in any host program, meets `mkLListCR`: for every
 store image (32-bit units), T_GEN image and payload that stand for an M1 store (`GenImgsOK2`) and every `k` level
 handles of that store in the caller's cells at `rdi` (held read-only), with `rsi = k`, the call returns with the
 System V registers kept and `rax` = the handle `h` with `Store.internLsC2 hs = some (h, st')`, the images of `st'`
-in memory (`GenMadePost2`: `StoreImgOK2`, `GenOK`, `PayloadOK2`, `Grow2`, the pad unit at the placement 0) and the
+in memory (`GenMadePost2`: `StoreImgOK2`, `GenOKx`, `PayloadOK2`, `Grow2`, the pad unit at the placement 0) and the
 caller's cells unchanged; or it ends at `cl_exhausted` with the caller's frame unchanged. The code calls nothing:
 `hvar`, the contract of `st_gen_var_ls`, is not used. -/
-theorem st_mk_llist_meets_ro_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_llist k)
+theorem st_mk_llist_meets_ro_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k)
     (hvar : ConLecheX86.Hand.Prove.Store.GenVarLs.genVarLsC.Meets 0 (Kraken.Labels.label! "st_gen_var_ls")) :
     mkLListCR.Meets 0 (Kraken.Labels.label! "st_mk_llist") :=
   mkLListR_meets_code
-    ((show ConLecheX86.F2.Prove.Store.MkLList.code = ConLecheX86.Text.Version9.fn.st_mk_llist by rfl) ▸ hk)
+    ((show ConLecheX86.F2.Prove.Store.MkLList.code = ConLecheX86.Text.Version14.fn.st_mk_llist by rfl) ▸ hk)
 
 end ConLecheX86.F2.Prove.Store.MkLListRO

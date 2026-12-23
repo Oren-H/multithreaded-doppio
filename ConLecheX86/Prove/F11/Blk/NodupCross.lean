@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.RecsNodup
 import ConLecheX86.M4b.Proof.Facts.Env
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.Drv.CheckBlockTail.R2L
 

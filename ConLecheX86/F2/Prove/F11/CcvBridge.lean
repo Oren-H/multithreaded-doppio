@@ -1,9 +1,12 @@
 import ConLecheX86.F2.Prove.F9.CcvTier
 import ConLecheX86.F2.Prove.F11.G4Callees
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+import ConLecheX86.F2.Model2.U5
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.CcvBridge
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost MemRd)
@@ -17,13 +20,12 @@ open_if_ns ConLecheX86.Prove.F11
 
 /-! ## M4a's core view of the tier's context -/
 
-/-- **M4a's `CoreI` of the tier's context**: the state `RState`, its store, the context's four core entry points and
-level comparisons. At M4b's instance (`T.I = Arms.indCtx (knotCore mkB) Kc`) it is `knotCore mkB` field for field. -/
-@[reducible] def TierI.core (T : TierI) : CoreI where
+@[reducible] noncomputable def TierI.core (T : TierI) : CoreI where
   CS := RState
   store := RState.store
   withStore := fun s st => { s with store := st }
   infer := T.I.infer
+  inferW := fun V d h p => ConLecheX86.Model.inferLamWHF2 (T.K V fuelTop false) d p h
   ensureSort := T.I.ensureSort
   defeq := T.I.defeq
   whnf := T.I.whnf
@@ -148,7 +150,7 @@ variable [XHost]
 def ccvDOf (a : IArgs T CcvA) : CcvD := ⟨a.a.b, a.rb, a.rt, a.rl⟩
 
 /-- The declaration-level state of an F11 call: the core's state is the call's, the rest is not read. -/
-def ccvSOf (a : IArgs T CcvA) : DS T.core :=
+noncomputable def ccvSOf (a : IArgs T CcvA) : DS T.core :=
   { core := a.σ, env := a.fe.base, wk := a.fe.wk, pins := [], pst := default, inl := (0, 0) }
 
 end Bridge

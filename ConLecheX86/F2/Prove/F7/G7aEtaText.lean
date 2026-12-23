@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.G7aEtaCode
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F7
 
 open ConLecheX86.Text

@@ -1,6 +1,8 @@
 import X86WP.Heap.Pick
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Prove.Cap16.ZeroSide

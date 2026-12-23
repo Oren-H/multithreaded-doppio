@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F7.DefeqFrame
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Hand.Prove.F7.DefeqPair (PairKView PairPutI)
@@ -13,18 +15,27 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxHeartbeats 8000000 in
 /-- **`defeq__miss`**: the frame; with both keys' `F_NRES` bits clear on to the body, else to the question. -/
-theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k) (P : PairKView V)
+theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k) (P : PairKView V)
     (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V K P n x R ra t).Region ((defeqC V K n).Outcome 0 x R ra t) .miss := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, hr8, hrax⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hab, hnone, hr8, hrax⟩ := hpre
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hla, hlb⟩, hrep, hφn, hφt, hlim, -⟩ := id hargs
   obtain ⟨hacc, -, harea⟩ := id hacc0
   have hsl : cStackSlack = 1048576 := rfl
-  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hacc.1.1
+  have hS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact RdOK.of_wr hacc.1.2.1
   obtain ⟨-, -, -, halt, -⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hrep.1 hla
   obtain ⟨-, -, -, hblt, -⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hrep.1 hlb
+  rw [← h14]
+  xrun hk
+  · xend
+    exact ConLecheX86.F2.Prove.F7.rmC.out_end V Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept (by xanyR hm)
+  have hg : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
+  have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
+    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
+  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
   have hstat : Stat V n x t := by
     refine ⟨by rw [← hsp]; exact hal, by rw [← hsaved.2.2.2.2.1]; exact h14, by rw [← hsaved.2.2.2.2.2]; exact h15,
       hla, hlb, hrep, hφn, hφt, hlim, hacc, by rw [← hsp]; exact harea, hφ1, by rw [← hsp]; exact hge, hab⟩
@@ -40,7 +51,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k) (P
         by have : x.σ.store.resBit x.a.a = false := by simpa using hga
            rw [this]; rfl⟩
     · simp only [CMem, FTop, FMid, KCells, StoreCells2]
-      rw [← hsp, ← h15, ← hr8, show setAddr (P.pi x.x.kept) x.a.a x.a.b = s.regs.rax.toBitVec from hrax.symm]
+      rw [← hsp, ← h14, ← h15, ← hr8, show setAddr (P.pi x.x.kept) x.a.a x.a.b = s.regs.rax.toBitVec from hrax.symm]
       xsep hm
   · have hgb : (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32 &&& 1024#32 == 0#32) = false := by assumption
     rw [hsi, ConLecheX86.F2.Prove.Kept.guard_eq, ConLecheX86.F2.Prove.Kept.nres_eq_resV hrep.1 hlb] at hgb
@@ -49,7 +60,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k) (P
         by have : x.σ.store.resBit x.a.b = false := by simpa using hgb
            rw [this, Bool.and_false]⟩
     · simp only [CMem, FTop, FMid, KCells, StoreCells2]
-      rw [← hsp, ← h15, ← hr8, show setAddr (P.pi x.x.kept) x.a.a x.a.b = s.regs.rax.toBitVec from hrax.symm]
+      rw [← hsp, ← h14, ← h15, ← hr8, show setAddr (P.pi x.x.kept) x.a.a x.a.b = s.regs.rax.toBitVec from hrax.symm]
       xsep hm
   · have hga : x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32 = 0#32 := by assumption
     have hgb : x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32 &&& 1024#32 = 0#32 := by assumption
@@ -64,13 +75,13 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k) (P
         probeV_res hnone (by simpa using hna) (by simpa using hnb), hrep, KGeom.refl _, fun _ _ _ => rfl,
         Nat.le_refl _⟩
     · simp only [CMem, FTop, FMid, KCells, StoreCells2]
-      rw [← hsp, ← h15, ← hr8, show setAddr (P.pi x.x.kept) x.a.a x.a.b = s.regs.rax.toBitVec from hrax.symm]
+      rw [← hsp, ← h14, ← h15, ← hr8, show setAddr (P.pi x.x.kept) x.a.a x.a.b = s.regs.rax.toBitVec from hrax.symm]
       xsep hm
 
 set_option maxHeartbeats 8000000 in
 /-- **`defeq__ask`**: `pm_get_l`; its answer returned, or on to the body. -/
 theorem r_ask {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool}
-    (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k)
+    (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k)
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b =
       memoB fe e (fun d a b => bodyF e (K fe f e) fe d a b) d a b)
     (P : PairKView V) {ng : Nat} (hng : ng + 512 ≤ cStackSlack)

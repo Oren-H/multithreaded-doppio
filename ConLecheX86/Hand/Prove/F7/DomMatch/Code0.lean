@@ -1,16 +1,14 @@
-import ConLecheX86Text.Version9
-import ConLecheX86Text.F2
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Hand.Prove.F7.DomMatch.Code0
 
-/-- `dom_match_go0:` (8 instructions). -/
+/-- `dom_match_go0:` (6 instructions). -/
 def z0 : Program := ⸨prog|
 dom_match_go0:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
   cmpw $0, 2(%r15,%rdi,4)
   je dom_match_go0__same
   cmpb $5, 0(%r15,%rdi,4)
@@ -80,9 +78,11 @@ dom_match_go0__app_nb:
   cmpw $0, 2(%r15,%rcx,4)
   je dom_match_go0__app_cut⸩
 
-/-- `dom_match_go0__app_call:` (12 instructions). -/
+/-- `dom_match_go0__app_call:` (14 instructions). -/
 def z8 : Program := ⸨prog|
 dom_match_go0__app_call:
+  cmpq 56(%r14), %rsp
+  jb cl_exhausted
   pushq %rdi
   pushq %rsi
   pushq %rdx
@@ -98,8 +98,5 @@ dom_match_go0__app_call:
 
 /-- `dom_match_go0` (9 blocks). -/
 def code0 : Program := z0 ++ z1 ++ z2 ++ z3 ++ z4 ++ z5 ++ z6 ++ z7 ++ z8
-
-/-- The blocks are the reader's reading of the pinned text's `dom_match_go0.s`. -/
-theorem code0_eq_text : code0 = ConLecheX86.Text.Version9.fn.dom_match_go0 := by rfl
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Code0

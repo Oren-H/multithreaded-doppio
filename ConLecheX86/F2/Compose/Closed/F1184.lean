@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.G4.P3SeedsMeets
@@ -107,11 +107,7 @@ import ConLecheX86.Prove.F9.DeclKind
 import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -210,7 +206,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.ResetIds
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
@@ -416,6 +411,8 @@ import ConLecheX86.F2.Compose.Bridge.Inst1
 import ConLecheX86.F2.Compose.Bridge.Wk
 import ConLecheX86.F2.Compose.Bridge.RappK
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Closed.F1184
@@ -448,13 +445,13 @@ open ConLecheX86.Prove.F11 (ibAllocC)
 theorem edge_ib_rec_fire__ib_drop_vars
     (f_drop_vars : ∀ {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ]
         (W : ConLecheX86.F2.Prove.F11.G0.SView) {k : Nat},
-      XInfixAt ConLecheX86.Text.Version9.fn.ib_drop_vars k →
+      XInfixAt ConLecheX86.Text.Version14.fn.ib_drop_vars k →
       (ConLecheX86.F2.Prove.F11.G0.lzeroWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_lzero") →
       (ConLecheX86.F2.Prove.F11.G0.sortWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_sort") →
       (ConLecheX86.F2.Prove.F11.G0.inst1WC σ W).Meets 0 (Kraken.Labels.label! "inst1_m") →
       (ConLecheX86.F2.Prove.F11.G0.dropVarsC σ W).Meets 0 (Kraken.Labels.label! "ib_drop_vars"))
     (T : ConLecheX86.F2.Prove.F11.TierI) (G : ConLecheX86.F2.Compose.Bridge.TGen T.V) {nd : Nat} (hnd : 64 ≤ nd)
-    {k_dv : Nat} (p_drop_vars : XInfixAt ConLecheX86.Text.Version9.fn.ib_drop_vars k_dv)
+    {k_dv : Nat} (p_drop_vars : XInfixAt ConLecheX86.Text.Version14.fn.ib_drop_vars k_dv)
     (h_lzero : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (h_sort : ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (h_inst1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C T 32).Meets 0 (Kraken.Labels.label! "inst1_m")) :

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.View.HFacts
 
+open Kraken.X64
+
 open ConLecheX86.Prove.F9.Pin (gH)
 
 namespace ConLecheX86.Compose.BoolSlots

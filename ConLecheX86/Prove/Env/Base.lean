@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Env.View
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Env

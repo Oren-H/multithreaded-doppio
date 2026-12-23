@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.PinsC.Iface
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
@@ -27,8 +29,6 @@ def sigSCA (T : Tables) : QSig T SC0Args where
 
 variable [XHost]
 
-/-- **`subst_const_all`** (the walk form: the equality with the empty-memo walk; the memo invariant kept at the new
-store; the generation unchanged). -/
 def substConstAllC (T : Tables) : Contract (QArgs T SC0Args) :=
   { sC (sigSCA T) (fun x a => scaM a.n a.r x.st a.e) with
     post := fun c t s => ∃∗ x' : QX T, ⌜MakeStep c.x x' ∧ QRep x' ∧ x'.gen = c.x.gen ∧

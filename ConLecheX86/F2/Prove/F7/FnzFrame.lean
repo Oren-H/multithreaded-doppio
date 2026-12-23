@@ -13,6 +13,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.FnzFrame
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model
 open_if_ns ConLecheX86.Prove.Env ConLecheX86.Prove.F7

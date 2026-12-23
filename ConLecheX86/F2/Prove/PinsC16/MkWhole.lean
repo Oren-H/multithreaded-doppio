@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.PinsC16.MkWhole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store
 
@@ -129,7 +131,7 @@ theorem whole_of_hot {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {anonH 
     WholeNext st st' w { w with img := img' } anonH lzH e B S := by
   have hwf := hok.1.wf
   have hX := intern_ext hwf hi
-  exact ⟨⟨⟨hok', GenOK.of_intern2_nonGen hok.1.gen hwf hgen hi,
+  exact ⟨⟨⟨hok', GenOKx.of_intern2_nonGen hok.1.gen hwf hgen hi,
       PayloadOK2.of_intern_nonGen hok.1.pay hok.1.img hgen hi hgr, hok.1.bv.of_intern2 hwf hbv hi⟩,
       hok.2.ext hX⟩,
     ⟨LitResOK.of_intern henv.1 hi, DeclWordOK.of_intern henv.2.1 hok.1.img hi hgr (Or.inl hn),
@@ -167,7 +169,7 @@ theorem whole_of_gen {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {g' : G
     {e : ConLecheX86.Prove.PinsC16.Env} {B S : BitVec 64} {v : Node} {h : Handle}
     (hok : ConLecheX86.F2.Prove.Pins.StoreOK st w anonH lzH) (henv : StoreEnvOK st w e)
     (hacc : WholeAcc2 B S w) (hbv : ∀ i, v ≠ .e (.bvar i)) (hn : (∀ p, v ≠ .n p) ∨ Fresh02 w.img img' h 2)
-    (hi : st.intern2 v = some (h, st')) (hok' : StoreImgOK2 st' img') (hg' : GenOK st' g')
+    (hi : st.intern2 v = some (h, st')) (hok' : StoreImgOK2 st' img') (hg' : GenOKx st' g')
     (hp' : PayloadOK2 st' img'.us) (hgr : Grow2 w.img img') (hb : g'.base = w.g.base) (hlg : g'.lg = w.g.lg) :
     WholeNext st st' w ⟨img', g', w.bv⟩ anonH lzH e B S := by
   have hwf := hok.1.wf
@@ -186,7 +188,7 @@ theorem whole_of_genC2 {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {g' :
     {e : ConLecheX86.Prove.PinsC16.Env} {B S : BitVec 64} {v : Node} {h : Handle}
     (hok : ConLecheX86.F2.Prove.Pins.StoreOK st w anonH lzH) (henv : StoreEnvOK st w e)
     (hacc : WholeAcc2 B S w) (hbv : ∀ i, v ≠ .e (.bvar i)) (hn : (∀ p, v ≠ .n p) ∨ Fresh02 w.img img' h 2)
-    (hi : st.internC2 v = some (h, st')) (hok' : StoreImgOK2 st' img') (hg' : GenOK st' g')
+    (hi : st.internC2 v = some (h, st')) (hok' : StoreImgOK2 st' img') (hg' : GenOKx st' g')
     (hp' : PayloadOK2 st' img'.us) (hgr : Grow2 w.img img') (hb : g'.base = w.g.base) (hlg : g'.lg = w.g.lg) :
     WholeNext st st' w ⟨img', g', w.bv⟩ anonH lzH e B S := by
   have hga : GenAcc g' := by
@@ -215,7 +217,7 @@ theorem whole_of_llist {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {g' :
     {e : ConLecheX86.Prove.PinsC16.Env} {B S : BitVec 64} {us : List Handle} {h : Handle}
     (hok : ConLecheX86.F2.Prove.Pins.StoreOK st w anonH lzH) (henv : StoreEnvOK st w e)
     (hacc : WholeAcc2 B S w) (hi : st.internLsC2 us = some (h, st'))
-    (hok' : StoreImgOK2 st' img') (hg' : GenOK st' g') (hp' : PayloadOK2 st' img'.us) (hgr : Grow2 w.img img')
+    (hok' : StoreImgOK2 st' img') (hg' : GenOKx st' g') (hp' : PayloadOK2 st' img'.us) (hgr : Grow2 w.img img')
     (hb : g'.base = w.g.base) (hlg : g'.lg = w.g.lg) :
     WholeNext st st' w ⟨img', g', w.bv⟩ anonH lzH e B S :=
   whole_of_genC2 (v := .ls us) hok henv hacc (fun _ e => by cases e) (Or.inl fun _ e => by cases e) hi hok' hg' hp'
@@ -234,7 +236,7 @@ theorem whole_of_bvar {st st' : Store} {w : WholeImg2} {img' : StoreImg2} {bv' :
     unfold BvarAcc
     rw [hb]
     exact hacc.2.2
-  exact ⟨⟨⟨hok', GenOK.of_intern2_nonGen hok.1.gen hwf rfl hi,
+  exact ⟨⟨⟨hok', GenOKx.of_intern2_nonGen hok.1.gen hwf rfl hi,
       PayloadOK2.of_intern_nonGen hok.1.pay hok.1.img rfl hi hgr, hbv'⟩, hok.2.ext hX⟩,
     ⟨LitResOK.of_intern henv.1 hi,
       DeclWordOK.of_intern henv.2.1 hok.1.img hi hgr (Or.inl fun _ e => by cases e),

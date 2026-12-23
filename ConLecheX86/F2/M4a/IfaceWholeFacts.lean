@@ -4,6 +4,8 @@ import ConLecheX86.M4a.BasisExt
 import ConLecheX86.M4a.IfaceWholeFacts
 import ConLecheX86.F2.Model2.Memo3
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.Link (BasisExt.node_isSome_ext BasisExt.decodeE_isSome_ext BasisExt.decD_isSome_ext)

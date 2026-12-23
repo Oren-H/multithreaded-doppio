@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.View.HFacts
 import ConLecheX86.F2.Prove.F7.ByteLit.Terms
 import ConLecheX86.M3a.IotaRecLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.F9.Pin
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.View
 open_if_ns ConLecheX86.F2.Prove.F7

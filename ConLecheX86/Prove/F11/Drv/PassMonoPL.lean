@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.ExtKeep.Tier
 import ConLecheX86.Prove.F11.ExtKeep.EnvDecOK
 import ConLecheX86.Prove.F11.DgenLiveQ
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

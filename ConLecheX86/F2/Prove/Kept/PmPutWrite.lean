@@ -1,11 +1,14 @@
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.Prove.Kept.PutView
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.PairView
 import ConLecheX86.Prove.Kept.PmGetC
 import ConLecheX86.Prove.Kept.PmGet
 import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -39,7 +42,6 @@ pm_put__store:
   addq 896(%r14), %rax
   movzbl 1240(%r14), %ecx
   andl $1, %edx
-  addl $1, %edx
   shll $8, %ecx
   orl %ecx, %edx
   orq %r11, %rdx
@@ -111,19 +113,6 @@ def Done (s0 : MachineData) (ra : Int64) (p' : PairImg) (e : Bool) (F : SepProp)
       ((PairCells s0.regs.r14.toBitVec p' ∗ TowerCell s0.regs.r14.toBitVec e) ∗ F)
 
 omit [XHost] in
-/-- The value qword `pm_put__write` forms in `rdx`: `(rdx & 1) + 1 | tower << 8`, zero-extended. -/
-theorem val_eq {rdx : BitVec 64} {e r : Bool} (hdx : rdx.toNat % 2 = r.toNat) :
-    BitVec.setWidth 64 ((BitVec.setWidth 32 rdx &&& 1#32) + 1#32 |||
-      BitVec.setWidth 32 (BitVec.setWidth 8 (BitVec.ofNat 64 e.toNat)) <<< 8) = PairImg.val e r := by
-  have h1 : BitVec.setWidth 32 rdx &&& 1#32 = BitVec.ofNat 32 r.toNat := by
-    apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.and_one_is_mod]
-    have := Bool.toNat_le r
-    omega
-  rw [h1]
-  cases e <;> cases r <;> decide
-
-omit [XHost] in
 /-- The tag that `pm_put__skip` forms: the phase bit in the tower byte, the generation in the upper half. -/
 theorem tag_eq {g : Nat} (hg : g < 2 ^ 32) :
     ((BitVec.setWidth 64 (BitVec.ofNat 32 g) <<< 24 ||| 2#64) <<< 8).toNat = 512 + 2 ^ 32 * g := by
@@ -142,7 +131,7 @@ theorem valP_eq (e r : Bool) {g : Nat} (hg : g < 2 ^ 32) :
     PairImg.val e r ||| ((BitVec.setWidth 64 (BitVec.ofNat 32 g) <<< 24 ||| 2#64) <<< 8) = PairImg.valP e r g := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, tag_eq hg, PairImg.valP_toNat e r hg]
-  have hv : (PairImg.val e r).toNat = r.toNat + 1 + 256 * e.toNat := by cases e <;> cases r <;> rfl
+  have hv : (PairImg.val e r).toNat = r.toNat + 256 * e.toNat := by cases e <;> cases r <;> rfl
   have hlt : (PairImg.val e r).toNat < 2 ^ 9 := by rw [hv]; have := Bool.toNat_le e; have := Bool.toNat_le r; omega
   rw [show 512 + 2 ^ 32 * g = 2 ^ 9 * (1 + 2 ^ 23 * g) by omega, Nat.or_comm, ← Nat.two_pow_add_eq_or_of_lt hlt, hv]
   omega
@@ -200,7 +189,7 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) (p p' : Pair
   have hj : 4 * p.set a b + 3 < p.ws.length := by
     rw [hlen]; unfold PairImg.n; omega
   xrun hk
-  rw [PmGet.key_eq hdi ha hsi, PmGet.cnt_eq hlg, val_eq hdx, hv]
+  rw [PmGet.key_eq hdi ha hsi, PmGet.cnt_eq hlg, ConLecheX86.Prove.Kept.PmPut.val_eq hdx, hv]
   generalize hR : p.base + ((11400714819323198485#64 * PairImg.key a b) >>> (59 - p.lg) &&&
     18446744073709551584#64) = rr
   have hr : rr.toNat = p.base.toNat + 32 * p.set a b := by

@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -315,6 +317,6 @@ def code : Program := code_ctor_view ++ code_major_to_ctor
 
 set_option maxRecDepth 20000 in
 /-- The blocks are the reader's reading of the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.major_to_ctor := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.major_to_ctor := by rfl
 
 end ConLecheX86.F2.Prove.F7.M2c.Code

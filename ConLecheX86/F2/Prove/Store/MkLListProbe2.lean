@@ -4,6 +4,9 @@ import ConLecheX86.Prove.Store.WordsSub
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Gen.HideBV
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -31,7 +34,8 @@ theorem imgOK_pad {x : Args} (hok : StoreImgOK2 x.st x.img) : StoreImgOK2 x.st (
   have hag : ∀ j, j < x.st.top → (x.img.us.set x.img.top 0#32).getD j 0 = x.img.us.getD j 0 :=
     fun j hj => getD_set_ne32 (by omega)
   refine ⟨hok.wf2, ⟨?_, ?_, ?_, ?_, fun h ent hent =>
-    ArenaOK2.fvr_old (st := x.st) hok.wf hok.arena hag hent⟩, hok.top, hok.limit, hok.tapp, hok.tlam, hok.tpi⟩
+    ArenaOK2.fvr_old (st := x.st) hok.wf hok.arena hag hent⟩, hok.top, hok.limit, hok.tapp, hok.tlam, hok.tpi,
+    hok.behind.congr (fun _ => rfl) rfl (List.length_set ..) hag⟩
   · show (x.img.us.set x.img.top 0#32).length = x.st.cap
     rw [List.length_set]; exact hok.arena.len
   · show (x.img.us.set x.img.top 0#32).getD 0 0 = 0
@@ -95,7 +99,7 @@ theorem slot_ne0 {x : Args} (hv : Virt x) {i : Nat} (hh : (x.g.slot i).toNat % 2
   omega
 
 /-- The probe goes on to step `d + 1` when slot `d` holds another node: an empty slot lies after it. -/
-theorem next_lt {x : Args} (hg : GenOK x.st x.g) {d : Nat}
+theorem next_lt {x : Args} (hg : GenOKx x.st x.g) {d : Nat}
     (hprev : ∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ (stP x).node? (x.g.hdl (slotAt x e)) ≠ some x.v)
     (hs : x.g.slot (slotAt x d) ≠ 0#64) : d + 1 < x.g.n := by
   refine Nat.lt_of_not_le fun hc => ?_
@@ -193,7 +197,7 @@ theorem r_chk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     have hs : x.g.slot (slotAt x d) ≠ 0#64 := by
       intro h0; rw [hr11, h0] at hnz; exact absurd hnz (by decide)
     have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs (Or.inl hlow)
+      GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs (Or.inl hlow)
     xcut (.next d)
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8, hr10,
         hrax, hd, hprev⟩, hs, hnot⟩
@@ -320,7 +324,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     rw [hu0] at htne
     have hne := tag21_ne htne
     have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
+      GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
         (Or.inr (Or.inl (by rw [cand_tag21 hv]; exact hne)))
     xcut (.next d)
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8, hr10,
@@ -334,7 +338,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
         s.regs.rsi.toBitVec) = false := by assumption
     rw [hm0, ← hc0] at hwne
     have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
+      GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
         (Or.inr (Or.inr ⟨0, by omega, fun he => by rw [he] at hwne; simp at hwne⟩))
     xcut (.next d)
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8, hr10,
@@ -454,7 +458,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     clear hbr
     rw [hiB, mem_cand64 hn32 hroom' hbd, hrcx, ← hcj] at hne
     have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOK.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
+      GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
         (Or.inr (Or.inr ⟨1 + j, by omega, fun he => by rw [he] at hne; simp at hne⟩))
     xcut (.next d)
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8, hr10,
@@ -603,7 +607,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
           BitVec.setWidth 64 (x.hs.getD (2 * s.regs.rcx.toBitVec.toNat) 0#32)) = false := by assumption
       rw [hiB, mem_cand64 hn32 hroom' hbd, hrcx, ← hcj] at hne
       have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-        GenOK.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
+        GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
           (Or.inr (Or.inr ⟨1 + np x, by omega, fun he => by rw [he] at hne; simp at hne⟩))
       xcut (.next d)
       · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8,
@@ -630,7 +634,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
           exact heq
       have hv0 : x.st.node? (x.g.hdl (slotAt x d)) = some x.v := by
         rw [← Store.padTop2_node? x.st x.v]
-        exact GenOK.hit_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hv.fit
+        exact GenOKx.hit_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hv.fit
           (varBounds_of_kids hv.ok.wf hv.kids) hwl hs hlow htag hall
       xend
       refine mk_ret x.st (padImg x) x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
@@ -651,7 +655,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       fun i hi => hkw i (by omega)
     have hv0 : x.st.node? (x.g.hdl (slotAt x d)) = some x.v := by
       rw [← Store.padTop2_node? x.st x.v]
-      exact GenOK.hit_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hv.fit
+      exact GenOKx.hit_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hv.fit
         (varBounds_of_kids hv.ok.wf hv.kids) hwl hs hlow htag hall
     xend
     refine mk_ret x.st (padImg x) x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept

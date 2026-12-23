@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.Pw164R3
 import ConLecheX86.F2.Prove.Kept.PwGuardImg
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.SysV (Call Ret SavedRegs)

@@ -8,6 +8,8 @@ import ConLecheX86.Prove.Store.GenVarLemmas
 import ConLecheX86.Prove.Env.Push
 import ConLecheX86.Prove.Pins.ReadSpec
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Link.Kept (TiledTo.no_straddle TiledTo.restrict_packed)
@@ -25,16 +27,6 @@ variable [XHost]
 /-- The zone store is the cut at `P` with the capacity `pl`. -/
 theorem zone_eq (st : Store) (P pl : Nat) :
     ({ cutTo st P with cap := pl } : Store) = st.restrict (fun h => decide (h < P)) P pl := rfl
-
-/-- A hot table of the cut store is one of the zone store. -/
-theorem zone_hot {keyOf : Node → Option (BitVec 64)} {st : Store} {P pl : Nat} {t : HotImg}
-    (h : HotOK keyOf (cutTo st P) t) : HotOK keyOf ({ cutTo st P with cap := pl } : Store) t :=
-  HotOK.congr h (fun _ => rfl)
-
-/-- T_GEN of the cut store is T_GEN of the zone store. -/
-theorem zone_gen {st : Store} {P pl : Nat} {t : GenImg} (h : GenOK (cutTo st P) t) :
-    GenOK ({ cutTo st P with cap := pl } : Store) t :=
-  GenOK.congr h (fun _ => rfl)
 
 theorem cut_node? {st : Store} {P : Nat} {h : Handle} (hh : h < P) : (cutTo st P).node? h = st.node? h := by
   unfold cutTo; rw [ConLecheX86.Link.restrict_node?]; simp [hh]

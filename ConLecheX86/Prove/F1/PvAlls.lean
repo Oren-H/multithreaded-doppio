@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.PvNamesEq
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLeche.Frontend

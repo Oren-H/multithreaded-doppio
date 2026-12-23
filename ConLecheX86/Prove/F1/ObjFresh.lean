@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.ObjView
 import ConLecheX86.Prove.F1.IndApart
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 
 namespace ConLecheX86.Prove.F1.Obj

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.IbRoomPos
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

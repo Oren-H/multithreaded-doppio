@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F11.Blk.ReadBlockDecl
 import ConLecheX86.M4b.ClassRead
 import ConLecheX86.M4b.GenRec
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.DeclKeepA

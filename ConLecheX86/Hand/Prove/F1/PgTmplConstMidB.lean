@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F1.PgTmplConstEndB
 import ConLecheX86.F2.Prove.F1.PgViewCB
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
@@ -99,7 +101,7 @@ theorem pn_tc {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTmplCode.code
       BitVec.ofNat 64 us.length, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64] wi.c.fuel (NatList.put wi.c.LA.W 0 us)
       us.length) :=
     ⟨pok_set_te hzi.1 rfl hWl (by rw [hWl]; exact husl), pacc_set_te hzi.2.1 hWl,
-      LKeepCB.transC hzi.2.2 ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl⟩⟩
+      LKeepCB.transC hzi.2.2 ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl, rfl, rfl⟩⟩
   have hrdD : RdOK s.regs.rdx.toBitVec 4 := by rw [hdx]; exact hrL.sub b 4 (by omega)
   have hrdE : RdOK (s.regs.rdx.toBitVec + 4#64) 2 := by
     rw [hdx, addr_add_r3]; exact hrL.sub (b + 4) 2 (by omega)

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.FrAccC16
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostC16
 import ConLecheX86.F2.Compose.Bridge.FrAccBiHbM
@@ -15,6 +15,8 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Own.PinCarveV4
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse
@@ -29,7 +31,7 @@ open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK top B lo mapOf mapOf_is)
 
 namespace ConLecheX86.F2.Compose.Supply.FrAccGhostC16
 
-open ConLecheX86.Text.Version9 (rodata)
+open ConLecheX86.Text.Version14 (rodata)
 
 theorem cPbuf_lt_mapOf (a : CallArgs) : (mapOf a).cPbuf < 2 ^ 32 := by
   show (ConLecheX86.F2.Prove.F0.LayoutMap.ofL (Lof a)).cPbuf < 2 ^ 32

@@ -6,6 +6,9 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
@@ -152,6 +155,25 @@ theorem ArenaOK.w2 {st : Store} {us us' : List (BitVec 32)} (hwf : st.WF2) (har 
         simp only [Handle] at this
         omega
 
+/-- Units 4 and 5 of an expression node that is not 12 bytes lie inside it. -/
+theorem inside_e {st : Store} {h : Nat} (hE : IsE st h) (hs : st.smallAt h = false) {j : Nat} (h1 : h < j) (h2 : j < h + 6) :
+    ∃ (g : Handle) (e : Entry), st.nodes[g]? = some e ∧ g < j ∧ j < g + e.node.units := by
+  obtain ⟨n, hn⟩ := hE
+  obtain ⟨e, he, hen⟩ := node?_eq_some hn
+  have hsm : (Node.e n).small = false := by
+    unfold Store.smallAt at hs
+    rw [hn] at hs
+    exact hs
+  have h6 : 6 ≤ e.node.units := by
+    rw [hen]
+    unfold Node.units
+    rw [hsm]
+    have : 3 ≤ (Node.e n).words := by
+      cases n <;> simp only [Node.words] <;> first | omega | (split <;> omega)
+    simp only [Bool.false_eq_true, ite_false]
+    omega
+  exact ⟨h, e, he, h1, Nat.lt_of_lt_of_le h2 (Nat.add_le_add_left h6 _)⟩
+
 theorem StoreImgOK.putT1 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hE : IsE st h)
     (hs : st.smallAt h = false) (v : Nat) :
     StoreImgOK2 st { img with us := img.us.set (h + 4) (BitVec.ofNat 32 v) } :=
@@ -165,7 +187,9 @@ theorem StoreImgOK.putT1 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
     limit := hok.limit
     tapp := hok.tapp
     tlam := hok.tlam
-    tpi := hok.tpi }
+    tpi := hok.tpi
+    behind := hok.behind.write_in hok.wf2 (List.length_set ..) (inside_e hE hs (by omega) (by omega))
+      (fun m hm => getD_set_ne2 (Ne.symm hm)) }
 
 theorem StoreImgOK.putT2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hE : IsE st h)
     (hs : st.smallAt h = false) (v : Nat) :
@@ -180,7 +204,9 @@ theorem StoreImgOK.putT2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
     limit := hok.limit
     tapp := hok.tapp
     tlam := hok.tlam
-    tpi := hok.tpi }
+    tpi := hok.tpi
+    behind := hok.behind.write_in hok.wf2 (List.length_set ..) (inside_e hE hs (by omega) (by omega))
+      (fun m hm => getD_set_ne2 (Ne.symm hm)) }
 
 /-! ## 2. The memo liveness after a write -/
 

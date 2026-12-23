@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.G4T.NCallees
 import ConLecheX86.M4b.RecCheck
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 

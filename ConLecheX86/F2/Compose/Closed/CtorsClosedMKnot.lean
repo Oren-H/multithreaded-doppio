@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.CtorsClosedMClosed
 import ConLecheX86.F2.Compose.Supply.CtorsPortM
 import ConLecheX86.F2.Compose.Supply.CcvEM
@@ -28,6 +28,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Mech X86WP.Heap SepProp
@@ -41,7 +43,7 @@ namespace ConLecheX86.F2.Compose.Closed.CtorsClosedMKnot
 
 theorem ctors_closedM
     (openPisC_wkE_fM : ConLecheX86.F2.Compose.Supply.IdxM.OpenPisCWkEFM) :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
@@ -81,7 +83,7 @@ theorem ctors_closedM
         (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_ok_at (ro := ro) 2)
         (ConLecheX86.F2.Prove.Kept.Fresh.X.resWalkX_meets_text h_rw)
         (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn h_ww))
-  have hleq : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+  have hleq : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (vi0 : ConLecheX86.Prove.Store.StoreTImg),
       (ConLecheX86.F2.Prove.Lvl.LvlC.leqC (ConLecheX86.Hand.Prove.Lvl.LlqT.llqT (ConLecheX86.F2.Compose.Bridge.wTg vi0))).Meets 0
         (Kraken.Labels.label! "lvl_leq") := by

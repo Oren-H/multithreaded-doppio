@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M1.LinkBase
 import ConLecheX86.M1.LinkIntern
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

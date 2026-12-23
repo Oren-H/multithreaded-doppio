@@ -21,6 +21,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
@@ -108,7 +110,7 @@ theorem hdr_of (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
       ConLecheX86.Prove.Store.HotCellsLam2 S g.w.img.tlam ∗
       ConLecheX86.Prove.Store.HotCellsPi2 S g.w.img.tpi) ∗
       wT.cells S g.w.tv ∗ wEnvCells S B g.w.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) g.w.hs ∗
-      keptCellsW S B g.w.kept ∗ RestW O S B σ g, ?_, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+      keptCellsW S B g.w.kept ∗ RestW O S B σ g, ?_, ⟨?_, ?_, ?_, ?_, isLamH_tag hent hH.tag⟩, ?_⟩
   · rw [v_whole]
     simp only [ConLecheX86.F2.Prove.View.WholeCells, StoreCells2]
     rw [X86WP.Heap.WordList.words32_cell B g.w.img.us h hlen]

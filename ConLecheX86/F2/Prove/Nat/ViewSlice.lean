@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Nat.View
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86 ConLecheX86.Prove.Store
 

@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.Store.GenByteMakersVC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Kept.PutView
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Kept
 
 /-- The `F_NRES` bit (bit 10) of the header unit of node `h`: `true` = the node is not known to resolve. -/

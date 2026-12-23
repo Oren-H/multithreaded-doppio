@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.M4a.FrontPacked
 import ConLecheX86.F2.FlushCone.Cap16.FlushTiledEntry
 import ConLecheX86.F2.FlushCone.Cap16.PartRetopEntry
@@ -5,6 +6,8 @@ import ConLecheX86.F2.Prove.F9.ClCheckCapLiveRetopAt
 import ConLecheX86.F2.Prove.F9.AcceptTAtAt
 import ConLecheX86.F2.FlushCone.Cap16.HtFront
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model
@@ -24,14 +27,15 @@ variable [XHost] {L2 : Lim2} {F11 Front : Outer L2} {M : LMap} {Ln : Nat}
 
 theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap) (h2 : cap ≤ 2 ^ 32)
     {ini : Nat → ConLecheX86.Model.Store → ConLecheX86.Model.RState}
-    (hinitS : ∀ n st, (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2)).store (ini n st) = st)
-    (hinit : ConLecheX86.Link.InitOK (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+    (hinitS : ∀ n st, (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2)).store (ini n st) = st)
+    (hinit : ConLecheX86.Link.InitOK (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
       ConLecheX86.Link.KOKL ini)
     {S B : BitVec 64} {σ : St L2} {g g' : DG (theOuterCM F11 Front M Ln)}
     (hG : GtRSmAt M L2 rd room cap preB ini F11 Front Ln S B σ g g')
     (hes : (capViewCM F11 Front M Ln).es g'.o = g'.w.env.eb + BitVec.ofNat 64 (8 * g'.w.env.et))
     (hetb : 8 * g'.w.env.et < 2 ^ 64)
-    (hfit : g'.w.env.eb.toNat + 8 * g'.w.env.ews.length < 2 ^ 64) :
+    (hfit : g'.w.env.eb.toNat + 8 * g'.w.env.ews.length < 2 ^ 64)
+    (hzr : M.arenaLimit + 2 ^ 26 + 2 ≤ M.arenaWords) :
     TiledW (capViewCM F11 Front M Ln) (retopSt M.arenaWords σ) g' := by
   obtain ⟨wt, rfl, hR, htie⟩ := hG
   obtain ⟨b, pb, rs, hfr⟩ := hR.front
@@ -53,7 +57,7 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
     show (BitVec.ofNat 64 (scrBase g.w.img.top)).toNat = _
     rw [htop, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hslt]
   have hT0 : σ.core.store.TiledS2 σ.core.store.top :=
-    ConLecheX86.Link.frontH_tiledS2F2 (C := knotCoreF2 L2 (m3BodiesU5F2 L2)) (prep := Prep.prepH)
+    ConLecheX86.Link.frontH_tiledS2F2 (C := knotCoreF2 L2 (knotBodiesF2 L2)) (prep := Prep.prepH)
       (init := ini) hinitS hfr
   have hnode : ∀ h, (retopSt M.arenaWords σ).rs.store.node? h = σ.core.store.node? h :=
     fun h => ConLecheX86.Link.retop_node? hwf _ _ h
@@ -72,7 +76,7 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
       | exact Nat.mul_div_cancel_left _ (by omega)
   have hEnv := hR.rep.2.2.1
   have hA32 : M.arenaWords ≤ 2 ^ 32 := by omega
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hpt]; exact tiles_of_node_below (fun h _ => hnode h) hT0
   · rw [hpt]; exact hwf.top_pos
   · rw [hpt, hsb]; exact hle
@@ -118,14 +122,14 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
   ·
     intro k c hc
     exact absurd hc (ConLecheX86.F2.Prove.Cap16.StepFront.frontH_no_const
-      (C := knotCoreF2 L2 (m3BodiesU5F2 L2)) (prep := Prep.prepH) (init := ini) hfr)
+      (C := knotCoreF2 L2 (knotBodiesF2 L2)) (prep := Prep.prepH) (init := ini) hfr)
   ·
     intro k o hoff
     exfalso
     have hlen : (movedG F11 Front M Ln g wt).w.env.off.length = 0 := by
       rw [movedG_env, hEnv.rep.off_len]
       show σ.env.consts.size = 0
-      rw [ConLecheX86.F2.Prove.Cap16.StepFront.frontH_env_empty (C := knotCoreF2 L2 (m3BodiesU5F2 L2))
+      rw [ConLecheX86.F2.Prove.Cap16.StepFront.frontH_env_empty (C := knotCoreF2 L2 (knotBodiesF2 L2))
         (prep := Prep.prepH) (init := ini) hfr]
       rfl
     rw [List.getElem?_eq_none (by omega)] at hoff
@@ -188,6 +192,21 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
       (ConLecheX86.Model.Store.TopEdgeZ2.edgeZAt hfp.2) (fun h _ => hnode h) ?_
     intro u hu
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]
+  ·
+    rw [hpt, hsb]
+    refine ConLecheX86.Prove.Store.RoomAt.of_room ?_
+    exact Nat.add_le_add_left (by decide : 2 ≤ 67108864) σ.core.store.top
+  ·
+    rw [hsb]
+    have htle : σ.core.store.top ≤ M.arenaLimit := by rw [← hR.cap]; exact hR.rep.1.wf2.top_le
+    have hae : (capViewCM F11 Front M Ln).ae (movedG F11 Front M Ln g wt).o = M.arenaWords := by
+      show (movedG F11 Front M Ln g wt).o.2.arenaEnd.toNat = _
+      rw [show (movedG F11 Front M Ln g wt).o.2.arenaEnd = g.o.2.arenaEnd from
+        ConLecheX86.F2.Prove.F9.ClCheckCap.movedGV_arenaEnd]
+      exact htie.arenaEnd_toNat hAW
+    rw [hae]
+    show σ.core.store.top + 67108864 + 2 ≤ M.arenaWords
+    omega
 
 /-- **The front's three ENV facts move with the retop, at the twin relation**. -/
 theorem frontEnv_movedAt {ini : Nat → ConLecheX86.Model.Store → ConLecheX86.Model.RState}
@@ -208,15 +227,16 @@ theorem frontEnv_movedAt {ini : Nat → ConLecheX86.Model.Store → ConLecheX86.
 
 theorem tiledW_frontAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap) (h2 : cap ≤ 2 ^ 32)
     {ini : Nat → ConLecheX86.Model.Store → ConLecheX86.Model.RState}
-    (hinitS : ∀ n st, (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2)).store (ini n st) = st)
-    (hinit : ConLecheX86.Link.InitOK (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.m3BodiesU5F2 L2))
+    (hinitS : ∀ n st, (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2)).store (ini n st) = st)
+    (hinit : ConLecheX86.Link.InitOK (ConLecheX86.Model.knotCoreF2 L2 (ConLecheX86.Model.knotBodiesF2 L2))
       ConLecheX86.Link.KOKL ini)
     {S B : BitVec 64} {σ : St L2} {g g' : DG (theOuterCM F11 Front M Ln)}
     (hG : GtRSmAt M L2 rd room cap preB ini F11 Front Ln S B σ g g')
-    (h : ConLecheX86.F2.Prove.Cap16.HtFront.FrontEnvW g) :
+    (h : ConLecheX86.F2.Prove.Cap16.HtFront.FrontEnvW g)
+    (hzr : M.arenaLimit + 2 ^ 26 + 2 ≤ M.arenaWords) :
     TiledW (capViewCM F11 Front M Ln) (retopSt M.arenaWords σ) g' := by
   obtain ⟨hes, hetb, hfit⟩ := frontEnv_movedAt hG h
-  exact tiled_entry_cmAt hrd h1 h2 hinitS hinit hG hes hetb hfit
+  exact tiled_entry_cmAt hrd h1 h2 hinitS hinit hG hes hetb hfit hzr
 
 end
 

@@ -2,6 +2,8 @@ module
 
 public import Leap.Start.Os
 
+open Kraken.X64
+
 /-!
 # Two facts about the contract of the operating system
 

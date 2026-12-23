@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F11.Drv.TabsQVGlue202
 import ConLecheX86.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.G4.P3Nfs
 import ConLecheX86.Prove.F11.G4.P3SpecSF
 import X86WP.Heap.LendContract
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

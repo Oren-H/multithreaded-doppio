@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Store.HotLemmas
 import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.Store.GenAcc
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Store

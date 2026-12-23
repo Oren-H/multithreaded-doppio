@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F1.PiKey
 import ConLecheX86.Prove.F1.KeyLemmas
 import X86WP.Heap.Window
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLeche.Frontend
 open ConLecheX86.Prove.F1 (line bytesU)

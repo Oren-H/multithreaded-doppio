@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F9.Sg.Reads
 import ConLecheX86.M4a.NatPinsLink
 import ConLecheX86.M4a.PinnedLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Model.StrGate
 open ConLecheX86.Prove.F9.Pin (gH)
 open ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin (CoreLaws)

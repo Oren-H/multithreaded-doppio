@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Lvl.LvlC
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.View.LitView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open ConLecheX86.Prove.F7 (StoreStep cacheWords)

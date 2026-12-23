@@ -6,6 +6,8 @@ import ConLecheX86.Prove.Walk.InstRevStable
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M3a.WalkLinkBase
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Walk.GoP
@@ -126,24 +128,32 @@ theorem home_hit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {i : 
     have e := congrArg BitVec.toNat hk1
     simp at e
     omega
-  exact mkApp2_hit hok.wf (HotOK.hit_app2 hok.wf hok.arena hok.tapp hi hs hf ha hk1 hk2)
+  exact mkApp2_hit hok.wf (HotOKx.hit_app2 hok.wf hok.arena hok.tapp hi hs hf ha hk1 hk2)
 
 /-! ## The walk memo along a store extension -/
 
 /-- A slot predicate of `inst_rev` that holds at `st` holds at every well-formed extension. -/
-theorem revSlot_ext {args : Array Handle} {As : Array Expr} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
-    (hwf : st.WF) (hwf' : st'.WF) (ha : ArgsDec st args As) (hx : Ext st st') {key : BitVec 64}
-    {res : BitVec 32} (h : ConLecheX86.F2.Prove.Walk.RevSlot args n st key res) :
-    ConLecheX86.F2.Prove.Walk.RevSlot args n st' key res := by
+theorem revSlot_ext {q : ConLecheX86.F2.Prove.Walk.Rest} {args : Array Handle} {As : Array Expr} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
+    (hwf : st.WF2) (hwf' : st'.WF2) (ha : ArgsDec st args As) (hx : Ext st st') {key : BitVec 64}
+    {res : BitVec 32} (h : ConLecheX86.F2.Prove.Walk.RevSlot q args n st key res) :
+    ConLecheX86.F2.Prove.Walk.RevSlot q args n st' key res := by
   intro e d k hkey he hd hk
-  obtain ⟨⟨E, hE⟩, hdl, hcut, hkn, hs⟩ := h e d k hkey he hd hk
-  exact ⟨⟨E, decodeE_ext hx hE⟩, hdl, by rw [ConLecheX86.F2.Prove.Walk.lbrCut_ext hx hE]; exact hcut, hkn,
-    ConLecheX86.F2.Prove.Walk.StableAt.ext hn hkn hdl hcut hwf ha hE hs hwf' hx⟩
+  obtain ⟨E, hE, hs⟩ := h e d k hkey he hd hk
+  refine ⟨E, decodeE_ext hx hE, ?_⟩
+  split at hs
+  · rename_i ho
+    rw [ite_eq_left ho]
+    exact q.ext hs ⟨E, hE⟩ hwf hwf' hx
+  · rename_i ho
+    rw [ite_eq_right ho]
+    obtain ⟨hdl, hcut, hkn, hs⟩ := hs
+    exact ⟨hdl, by rw [ConLecheX86.F2.Prove.Walk.lbrCut_ext hx hE]; exact hcut, hkn,
+      ConLecheX86.F2.Prove.Walk.StableAt.ext hn hkn hwf.toWF ha hE hs hwf'.toWF hx⟩
 
-theorem memo_ext {args : Array Handle} {As : Array Expr} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
-    (hwf : st.WF) (hwf' : st'.WF) (ha : ArgsDec st args As) (hx : Ext st st') {gen : BitVec 32}
-    {ws : List (BitVec 64)} (hm : ConLecheX86.F2.Prove.Walk.MemoInv args n st gen ws) :
-    ConLecheX86.F2.Prove.Walk.MemoInv args n st' gen ws :=
+theorem memo_ext {q : ConLecheX86.F2.Prove.Walk.Rest} {args : Array Handle} {As : Array Expr} {n : Nat} (hn : n ≤ args.size) {st st' : Store}
+    (hwf : st.WF2) (hwf' : st'.WF2) (ha : ArgsDec st args As) (hx : Ext st st') {gen : BitVec 32}
+    {ws : List (BitVec 64)} (hm : ConLecheX86.F2.Prove.Walk.MemoInv q args n st gen ws) :
+    ConLecheX86.F2.Prove.Walk.MemoInv q args n st' gen ws :=
   ConLecheX86.Prove.Walk.MemoOK.mono hm fun _ _ h => revSlot_ext hn hwf hwf' ha hx h
 
 /-- The size of the argument array is the number of argument cells. -/

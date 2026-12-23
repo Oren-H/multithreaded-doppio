@@ -22,6 +22,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Roots.ViewE2
 import ConLecheX86.F2.Model2.U5
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLeche
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
 open ConLeche.Cached (peelFuel)
@@ -47,13 +49,6 @@ theorem tag_mkB (pi : Bool) (ty b : Handle) : tagOf (.e (mkB pi ty b)) = armTag 
 /-- A node whose tag byte is the arm's is the arm's node. -/
 theorem mkB_of_tag {pi : Bool} {v : NodeE} (h : tagOf (.e v) = armTag pi) : ∃ ty b, v = mkB pi ty b := by
   cases pi <;> cases v <;> simp only [tagOf, armTag, Bool.false_eq_true, ↓reduceIte] at h <;> first | exact ⟨_, _, rfl⟩ | exact absurd h (by decide)
-
-/-- The node at the arm's label is the arm's node. -/
-theorem mkB_of_arm {v : NodeE} (h : ∃ ty b, v = .forallE ty b ∨ v = .lam ty b) :
-    ∃ pi ty b, v = mkB pi ty b := by
-  obtain ⟨ty, b, h | h⟩ := h
-  · exact ⟨true, ty, b, h⟩
-  · exact ⟨false, ty, b, h⟩
 
 /-! ## Facts of the store -/
 
@@ -305,10 +300,12 @@ section Steps
 
 variable {k : KnotH} {d : Nat}
 
-/-- `bodyM` at `io = 0` is models' strict body `inferBodySHF2`. -/
-theorem bodyM_false {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool}
-    (hf : x.f = false) : bodyM K n x fe e = inferBodySHF2 (K fe n e) fe x.d x.i := by
-  simp only [bodyM, hf, Bool.false_eq_true, ↓reduceIte]
+/-- `bodyM` at `io = 0` is models' strict body `inferBodySHF2` at every node but an application. -/
+theorem bodyM_false {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {n : Nat} {x : HFD} {fe : EnvV} {e : Bool}
+    {σ : RState} {v : NodeE} (hf : x.f = false) (hv : σ.store.viewE? x.i = some v) (hn : tagOf (.e v) ≠ 5)
+    (hn8 : tagOf (.e v) ≠ 8 := by simp [tagOf]) :
+    bodyM L K n x fe e σ = inferBodySHF2 (K fe n e) fe x.d x.i σ := by
+  rw [bodyM_other hv hn hn8, hf]; rfl
 
 /-- **The arm's opening** (`inferBodyH` :321 / :329): infer the domain, whnf, a sort, the first fvar, then the
 telescope at fuel `peelFuel` from the body with `n = 1`. -/
@@ -383,17 +380,6 @@ theorem tele_leaf {pi : Bool} {n : Nat} {t : Handle} {fvs : Array Handle} {stk :
         | _ => rfl
     · rw [hf]
       cases pi <;> rfl
-
-/-- **The λ leaf**: instantiate, infer, abstract; then the outward fold. -/
-theorem lams_leaf {n : Nat} {t ob bt cur : Handle} {fvs : Array Handle} {stk : List Handle}
-    {σ σ1 σ2 σ3 : RState}
-    (h1 : instListRevHF2 t fvs 0 σ = .ok (ob, σ1))
-    (h2 : k.infer (d + n) ob σ1 = .ok (bt, σ2))
-    (h3 : abstractRangeHF2 bt d n 0 σ2 = .ok (cur, σ3)) :
-    leafH false k d t n fvs stk σ = inferLamsOutSHF2 d fvs stk (n - 1) cur σ3 := by
-  show inferLamsLeafSHF2 k d t n fvs stk σ = _
-  rw [lamsLeaf_unfold]
-  simp only [bok h1, bok h2, bok h3]
 
 /-- **The ∀ leaf**: instantiate, infer, whnf, a sort; then the `imax` fold and the sort. -/
 theorem pis_leaf {n : Nat} {t ob bt wbt v : Handle} {fvs : Array Handle} {stk : List Handle}

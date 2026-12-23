@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Walk.InstRevStable
 import X86WP.Heap.Extra
 import ConLecheX86.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11 ConLecheX86.Prove.View ConLecheX86.Prove.Kept

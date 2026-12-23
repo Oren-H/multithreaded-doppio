@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.M4a.Walks
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.F9.Lp

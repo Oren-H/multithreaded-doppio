@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -449,6 +451,6 @@ inst_lparams_gx__proj_e:
 def code : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c9 ++ c10 ++ c11 ++ c12 ++ b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23
 
 /-- The blocks are the reader's reading of `inst_lparams_x.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.inst_lparams_x := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.inst_lparams_x := by rfl
 
 end ConLecheX86.Hand.Prove.F5c.ILPXCode2

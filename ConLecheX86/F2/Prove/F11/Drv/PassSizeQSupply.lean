@@ -3,6 +3,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
 import ConLecheX86.Prove.F11.DgenMajors
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

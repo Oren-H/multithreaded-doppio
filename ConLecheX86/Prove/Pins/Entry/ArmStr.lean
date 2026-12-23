@@ -6,6 +6,8 @@ import ConLecheX86.Prove.Pins.RefSpec
 import ConLecheX86.Prove.Pins.MkWhole
 import ConLecheX86.Prove.Store.MkApp
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

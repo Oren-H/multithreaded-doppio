@@ -33,6 +33,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Bridge.RfvKM
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -198,8 +200,6 @@ theorem liftLooseK_of_liftLooseC'M (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.
     simp only [emp_sepConj, sepConj_emp]
     ac_rfl
 
-/-- **B20 on the pinned text, at the map**: the family `h` of
-`liftLooseK_of_liftLooseC'` from the walks' callees at `dwT (wTg vi0)` for every `vi0`. -/
 theorem liftLooseK_meetsM (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {mk nd : Nat}
     (hnd : 16 ≤ nd) (hmk : 48 + mk ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hwfit : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,

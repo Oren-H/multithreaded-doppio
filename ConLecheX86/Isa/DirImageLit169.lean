@@ -1,5 +1,7 @@
 import ConLecheX86.Check.Statement2
 
+open Kraken.X64
+
 namespace ConLecheX86.Check
 
 /-- **A data word of a literal is the literal's little-endian bytes at that width**, at every address and under

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.GenHit2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.Store.BvarView
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

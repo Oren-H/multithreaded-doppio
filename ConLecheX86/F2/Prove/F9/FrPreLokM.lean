@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.FrPreLCellsM
 import ConLecheX86.Prove.F9.FrPreLokM
 import ConLecheX86.F2.Prove.F1.PgView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout

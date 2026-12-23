@@ -2,6 +2,8 @@ import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.View.LitBasisDef
 import ConLecheX86.Prove.F7.LitFlags
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7.LitOk
 
 namespace ConLecheX86.Prove.View

@@ -21,6 +21,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelpCZ
 import X86WP.Mech.CallRoom
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

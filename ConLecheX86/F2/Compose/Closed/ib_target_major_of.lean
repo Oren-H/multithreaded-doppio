@@ -21,6 +21,8 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVarStated2
 import ConLecheX86.F2.Compose.Closed.ib_alloc
 import ConLecheX86.F2.Compose.Closed.spine_len
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)

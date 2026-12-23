@@ -1,4 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86.F2.Compose.Bridge.KnotArmsInferWM
+import ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.Bridge.KnotArmsDefeq
 import ConLecheX86.Compose.Bridge.MakerK
@@ -30,6 +33,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs)
@@ -43,15 +48,28 @@ namespace ConLecheX86.F2.Compose.Supply.RestIMc
 abbrev InferAt [XHost] (P : MapAt) (n : Nat) : Prop :=
   (ConLecheX86.F2.Prove.F7.inferC
       (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV P.M (viewsAt P.M P.Lw P.is n).WL)
-      (ConLecheX86.F2.Prove.F7.theKnot (P.M.lim2 n) (ConLecheX86.Model.m3BodiesU5F2 (P.M.lim2 n)))
+      (ConLecheX86.F2.Prove.F7.theKnot (P.M.lim2 n) (ConLecheX86.Model.knotBodiesF2 (P.M.lim2 n)))
       ConLecheX86.Prove.F7.fuelTop).Meets 0 (Kraken.Labels.label! "infer")
 
 /-- `defeq` at a map's knot view, at the checker's rank. -/
 abbrev DefeqAt [XHost] (P : MapAt) (n : Nat) : Prop :=
   (ConLecheX86.F2.Prove.F7.defeqC
       (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV P.M (viewsAt P.M P.Lw P.is n).WL)
-      (ConLecheX86.F2.Prove.F7.theKnot (P.M.lim2 n) (ConLecheX86.Model.m3BodiesU5F2 (P.M.lim2 n)))
+      (ConLecheX86.F2.Prove.F7.theKnot (P.M.lim2 n) (ConLecheX86.Model.knotBodiesF2 (P.M.lim2 n)))
       ConLecheX86.Prove.F7.fuelTop).Meets 0 (Kraken.Labels.label! "defeq")
+
+/-- `infer_body` at a lambda with a wanted type at a map's knot view, at the checker's rank. -/
+abbrev InferLamAt [XHost] (P : MapAt) (n : Nat) : Prop :=
+  (ConLecheX86.F2.Compose.Bridge.KnotArmsInferWM.lamKC
+      (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV P.M (viewsAt P.M P.Lw P.is n).WL) (P.M.lim2 n)).Meets 0
+    (Kraken.Labels.label! "infer_body")
+
+/-- From the knot's form at a map's knot view to the arms' form at the map's arms table. -/
+theorem inferW_bridge_at [XHost] (P : MapAt) (n : Nat) (h : InferLamAt P n) :
+    (ConLecheX86.F2.Prove.F9.Arms.inferWCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "infer_body") :=
+  ConLecheX86.F2.Compose.Bridge.KnotArmsInferWM.inferW_bridge_at P.M
+    (viewsAt P.M P.Lw P.is n).O (viewsAt P.M P.Lw P.is n).LR (viewsAt P.M P.Lw P.is n).WL
+    (ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed.keep_viewsAt P.M P.is n) h
 
 /-- **What a call's map must be given**: the knot's three entries at the map, the two pins' D-form entries,
 and the `ind` arm, each in the form its consumer below asks for. -/
@@ -62,6 +80,8 @@ structure Given [XHost] (P : MapAt) (n : Nat) : Prop where
   infer0 : InferAt P n
   /-- `defeq` at the map's knot view (record: `KnotM.defeq_at_fuelTop F`). -/
   defeq0 : DefeqAt P n
+  /-- `infer_body` at a lambda with a wanted type at the map's knot view. -/
+  lam0 : InferLamAt P n
   /-- `infer` in the pins' D form at the call's arms table. -/
   hI : (ConLecheX86.F2.Prove.F9.PinsC.inferDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "infer")
   /-- `defeq` in the pins' D form at the call's arms table. -/
@@ -78,8 +98,8 @@ variable [XHost]
   (defeq_bridge : ∀ (P : MapAt) (n : Nat), DefeqAt P n →
     (ConLecheX86.F2.Prove.F9.Arms.defeqCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq"))
   {k_zero : Nat}
-  (h_zero : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero k_zero)
-  (st_mk_lzero_closed : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lzero k →
+  (h_zero : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k_zero)
+  (st_mk_lzero_closed : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lzero k →
     ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
   (mkLZero_bridge : ∀ (P : MapAt) (n : Nat),
     ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero") →
@@ -109,7 +129,7 @@ variable [XHost]
   (hk : XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k)
   (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
   (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-  (hkS0 : XInfixAt ConLecheX86.Text.Version9.fn.subst_const0 kS0)
+  (hkS0 : XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0)
   (hkSA : XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA)
   (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
   (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)
@@ -120,7 +140,7 @@ variable [XHost]
     XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
     XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
     XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-    XInfixAt ConLecheX86.Text.Version9.fn.subst_const0 kS0 →
+    XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0 →
     XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
     XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
     XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →
@@ -139,6 +159,7 @@ include infer_bridge defeq_bridge h_zero st_mk_lzero_closed mkLZero_bridge hnp l
 /-- **The eleven fields at one map**, each by one citation of its producer. -/
 theorem rest_at (P : MapAt) (n : Nat) (g : Given P n) : Rest P n where
   infer := infer_bridge P n g.infer0
+  inferW := inferW_bridge_at P n g.lam0
   defeq := defeq_bridge P n g.defeq0
   mkLZero := mkLZero_bridge P n (st_mk_lzero_closed h_zero)
   lvlEquiv := lvlEquiv_bridge P n hnp

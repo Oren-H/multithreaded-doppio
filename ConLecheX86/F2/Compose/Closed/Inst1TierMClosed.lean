@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Closed.NestCrestKM
 import ConLecheX86.F2.Compose.Closed.NestKeepM
 import ConLecheX86.F2.Compose.Bridge.Inst1MKnotM
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Mech

@@ -23,6 +23,8 @@ import ConLecheX86.F2.Prove.F7.WhnfCoreCode
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.F7
@@ -222,8 +224,6 @@ theorem any_chain {P Q A : SepProp} (h1 : P ⊢ Q ∗ anyHeap) (h2 : Q ⊢ A ∗
   rw [sepConj_assoc]
   exact any_here
 
-/-- **Where a CREC lies**: in ENV or in the overlay's record area, one word list `ws` at `base` either way, the
-record at word `o` (`R = base + 8 o`), decoding below `lim ≤ |ws|`. -/
 theorem crec_split [XHost] {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : CInfoH} {R base : BitVec 64}
     (hc : CRecAt e c R base) (hr : EnvRep st V img e) (ha : EnvAcc e) :
     ∃ (ws : List (BitVec 64)) (lim o : Nat), R = base + BitVec.ofNat 64 (8 * o) ∧ CRecOK ws lim o c ∧

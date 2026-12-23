@@ -47,6 +47,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -183,15 +185,13 @@ theorem slot_set_ne {fr : List (BitVec 64)} {j k : Nat} (h : j ≠ k) (v : BitVe
   simp only [slot, List.getD_eq_getElem?_getD, List.getElem?_set_ne h.symm]
 
 /-- The entry block's frame words survive a write into words 8..23. -/
-theorem frE_set [XHost] {a : IRA} {img : StoreImg2} {en : EnvImg} {fr : List (BitVec 64)}
-    (h : FrE a img en fr) {k : Nat} (hk : 8 ≤ k) (hk' : k ≤ 23) (v : BitVec 64) :
-    FrE a img en (fr.set k v) := by
-  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h24, ⟨q, hq1, hq2⟩, h26⟩ := h
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨q, ?_, hq2⟩, ?_⟩ <;>
+theorem frE_set {a : IRA} {fr : List (BitVec 64)} (h : FrE a fr) {k : Nat} (hk : 8 ≤ k) (hk' : k ≤ 23)
+    (v : BitVec 64) : FrE a (fr.set k v) := by
+  obtain ⟨h0, h1, h2, h3, h5, h6, h7, h24⟩ := h
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     rw [slot_set_ne (by omega)] <;>
     first
-      | exact h0 | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | exact h6 | exact h7
-      | exact h24 | exact hq1 | exact h26
+      | exact h0 | exact h1 | exact h2 | exact h3 | exact h5 | exact h6 | exact h7 | exact h24
 
 end Model
 
@@ -273,7 +273,7 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
       rcases Nat.lt_or_ge i x.a.rules.length with h | h
       · exact h
       · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrcx]; show x.a.rules.length - i = 0; omega)) hc
-    obtain ⟨hb, hR, hcrec⟩ := hrecA
+    obtain ⟨hb, hR, hcrec, hks⟩ := hrecA
     have henv : g.xc.env = x.x.env := hgeo.2.2.1
     obtain ⟨F0, hF0⟩ := envCells_pick x.S hb
     have hrd : ∀ (j o : Nat), j < g.aws.length → o + 4 ≤ 8 →
@@ -444,7 +444,7 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
         refine exit_runs (fun m' hm' => Runs.mono (hN
           { g with fr := (g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv } _ ?_) (fun st h => Or.inl h))
         refine ⟨⟨hET, hbp, hrsp, h14, h15, hdf, hkept, hal, hlo, hle, hrep, hgeo, hext, hphi, hext_pk, ?_, ?_,
-          ⟨hb, hR, hcrec⟩⟩, ?_, ?_⟩
+          ⟨hb, hR, hcrec, hks⟩⟩, ?_, ?_⟩
         · show ((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).length = 27
           rw [List.length_set, List.length_set]; exact hfrlen
         · exact frE_set (frE_set hfrE (by omega) (by omega) _) (by omega) (by omega) _
@@ -656,8 +656,7 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
         have hCjf : v = g.Cj := by
           rw [← hv]
           show slot _ 9 = _
-          rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set_ne (by omega),
-            slot_set_ne (by omega)]
+          rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set_ne (by omega)]
           exact hfa.2.1
         rw [hCjf]
         have hCjN : g.Cj.toNat = g.baseJ.toNat + 8 * oc := ConLecheX86.Prove.F7.IotaRec.Aux.rsi_toNat hCj (by omega)
@@ -675,8 +674,7 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
         have hbJf : v = g.baseJ := by
           rw [← hv]
           show slot _ 10 = _
-          rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set_ne (by omega),
-            slot_set_ne (by omega)]
+          rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set_ne (by omega)]
           exact hfa.2.2.1
         rw [hbJf]
         obtain ⟨PV, hPV1, hPV2⟩ : ∃ PV : BitVec 64,
@@ -702,76 +700,68 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
         xrun hk stops ["iota_rec__nocert"]
         refine exit_runs (fun m' hm' => Runs.mono (hB
           { g with sp := s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64),
-                   fr := (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-                     (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64,
+                   fr := ((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15 (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)),
                    mb := s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64),
                    mvs := args.map (BitVec.ofNat 32), margs := args, rl := x.a.rules[i],
                    rw := rulesOff g.aws g.ro + 2 * i } _ ?_) (fun st h => Or.inl h))
-        have hslo : ∀ j : Nat, j ≠ 12 → j ≠ 14 → j ≠ 15 → j ≠ 17 →
-            slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-              (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) j = slot g.fr j := by
-          intro j j12 j14 j15 j17
-          rw [slot_set_ne j17, slot_set_ne j15, slot_set_ne j14, slot_set_ne j12]
+        have hslo : ∀ j : Nat, j ≠ 12 → j ≠ 14 → j ≠ 15 →
+            slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) j = slot g.fr j := by
+          intro j j12 j14 j15
+          rw [slot_set_ne j15, slot_set_ne j14, slot_set_ne j12]
         have hspN : g.sp.toNat = (fb t).toNat := by rw [hsp]
         refine ⟨⟨hET, hbp, rfl, h14, h15, (by first | rfl | exact hdf), hkept, ?_, ?_, ?_, hrep, hgeo, hext, hphi, hext_pk,
-            ?_, ?_, ⟨hb, hR, hcrec⟩⟩,
-          ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
+            ?_, ?_, ⟨hb, hR, hcrec, hks⟩⟩,
+          ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
           ⟨hma.1, hrule, hfound, hszeq, ?_, hhs, hma.2.1, hma.2.2.1, hma.2.2.2, hL, ?_, ?_⟩,
-          hlive, hmn, rfl, ?_, ?_, ?_, ?_⟩
+          hlive, hmn, rfl, ?_, ?_, ?_, ?_, ?_⟩
         · show (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)).toNat % 16 = 0
           exact halB
         · show x.lo.toNat ≤ (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)).toNat
           omega
         · show (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)).toNat ≤ (fb t).toNat
           omega
-        · show ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64).length = 27
-          rw [List.length_set, List.length_set, List.length_set, List.length_set]
+        · show (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).length = 27
+          rw [List.length_set, List.length_set, List.length_set]
           exact hfrlen
-        · exact frE_set (frE_set (frE_set (frE_set hfrE (by omega) (by omega) _)
-            (by omega) (by omega) _) (by omega) (by omega) _) (by omega) (by omega) _
-        · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 8).toNat = g.major
-          rw [hslo 8 (by omega) (by omega) (by omega) (by omega)]
+        · exact frE_set (frE_set (frE_set hfrE (by omega) (by omega) _) (by omega) (by omega) _)
+            (by omega) (by omega) _
+        · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 8).toNat = g.major
+          rw [hslo 8 (by omega) (by omega) (by omega)]
           exact hfa.1
-        · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 9 = g.Cj
-          rw [hslo 9 (by omega) (by omega) (by omega) (by omega)]
+        · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 9 = g.Cj
+          rw [hslo 9 (by omega) (by omega) (by omega)]
           exact hfa.2.1
-        · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 10 = g.baseJ
-          rw [hslo 10 (by omega) (by omega) (by omega) (by omega)]
+        · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 10 = g.baseJ
+          rw [hslo 10 (by omega) (by omega) (by omega)]
           exact hfa.2.2.1
-        · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 11).toNat = g.H
-          rw [hslo 11 (by omega) (by omega) (by omega) (by omega)]
+        · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 11).toNat = g.H
+          rw [hslo 11 (by omega) (by omega) (by omega)]
           exact hfa.2.2.2.1
-        · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 12 = _
-          rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set_ne (by omega),
-            slot_set (by rw [hfrlen]; omega)]
+        · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 12 = _
+          rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set (by rw [hfrlen]; omega)]
           exact hrsi
-        · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 13).toNat = g.cnP
-          rw [hslo 13 (by omega) (by omega) (by omega) (by omega)]
+        · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 13).toNat = g.cnP
+          rw [hslo 13 (by omega) (by omega) (by omega)]
           exact hfa.2.2.2.2.1
-        · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 14).toNat = _
-          rw [slot_set_ne (by omega), slot_set_ne (by omega),
-            slot_set (by rw [List.length_set, hfrlen]; omega)]
+        · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 14).toNat = _
+          rw [slot_set_ne (by omega), slot_set (by rw [List.length_set, hfrlen]; omega)]
           exact hnf2
-        · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 15 = _
-          rw [slot_set_ne (by omega),
-            slot_set (by rw [List.length_set, List.length_set, hfrlen]; omega)]
-        · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 16).toNat = args.length
-          rw [hslo 16 (by omega) (by omega) (by omega) (by omega)]
+        · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 15 = _
+          rw [slot_set (by rw [List.length_set, List.length_set, hfrlen]; omega)]
+        · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 16).toNat = args.length
+          rw [hslo 16 (by omega) (by omega) (by omega)]
           exact hkm
-        · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17 0#64) 17 = _
-          rw [slot_set (by rw [List.length_set, List.length_set, List.length_set, hfrlen]; omega), hFO, hf0]
-          rfl
         · show (args.map (BitVec.ofNat 32)).length = args.length
           rw [List.length_map]
         · show g.σ₁.store.Ext g.σc.store
@@ -788,6 +778,8 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
           show fld (cws.getD (fld (cws.getD (oc + 1) 0) 32 32) 0) 0 32 = _
           rw [hcount]
           exact (fire_count_zero hfire hf0).symm
+        · show _ = ConLecheX86.Prove.F7.IotaRec.fireAddr x.a.base (fld (g.aws.getD (rulesOff g.aws g.ro + 2 * i + 1) 0) 32 32)
+          rw [hFO, hf0]; rfl
         · show theRun W K n x x.σ = _
           rw [hst]
           exact run_cb hpeel hmI hpm hfound hL hszeq
@@ -835,89 +827,68 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
       xrunH hk stops ["iota_rec__nocert"]
       refine exit_runs (fun m' hm' => Runs.mono (hB
         { g with sp := s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64),
-                 fr := (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-                   (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-                   (x.a.base + BitVec.ofNat 64 (8 * FO)),
+                 fr := ((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15 (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)),
                  mb := s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64),
                  mvs := args.map (BitVec.ofNat 32), margs := args, rl := x.a.rules[i],
                  rw := rulesOff g.aws g.ro + 2 * i } _ ?_) (fun st h => Or.inl h))
-      have hslo : ∀ j : Nat, j ≠ 12 → j ≠ 14 → j ≠ 15 → j ≠ 17 →
-          slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-            (x.a.base + BitVec.ofNat 64 (8 * FO))) j = slot g.fr j := by
-        intro j j12 j14 j15 j17
-        rw [slot_set_ne j17, slot_set_ne j15, slot_set_ne j14, slot_set_ne j12]
+      have hslo : ∀ j : Nat, j ≠ 12 → j ≠ 14 → j ≠ 15 →
+          slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) j = slot g.fr j := by
+        intro j j12 j14 j15
+        rw [slot_set_ne j15, slot_set_ne j14, slot_set_ne j12]
       have hspN : g.sp.toNat = (fb t).toNat := by rw [hsp]
       refine ⟨⟨hET, hbp, rfl, h14, h15, (by first | rfl | exact hdf), hkept, ?_, ?_, ?_, hrep, hgeo, hext, hphi, hext_pk,
-          ?_, ?_, ⟨hb, hR, hcrec⟩⟩,
-        ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
+          ?_, ?_, ⟨hb, hR, hcrec, hks⟩⟩,
+        ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
         ⟨hma.1, hrule, hfound, hszeq, ?_, hhs, hma.2.1, hma.2.2.1, hma.2.2.2, hL, ?_, ?_⟩,
-        hlive, hmn, rfl, ?_, ?_, ?_, ?_⟩
+        hlive, hmn, rfl, ?_, ?_, ?_, ?_, ?_⟩
       · show (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)).toNat % 16 = 0
         exact halB
       · show x.lo.toNat ≤ (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)).toNat
         omega
       · show (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64)).toNat ≤ (fb t).toNat
         omega
-      · show ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))).length = 27
-        rw [List.length_set, List.length_set, List.length_set, List.length_set]
+      · show (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).length = 27
+        rw [List.length_set, List.length_set, List.length_set]
         exact hfrlen
-      · exact frE_set (frE_set (frE_set (frE_set hfrE (by omega) (by omega) _)
-          (by omega) (by omega) _) (by omega) (by omega) _) (by omega) (by omega) _
-      · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 8).toNat = g.major
-        rw [hslo 8 (by omega) (by omega) (by omega) (by omega)]
+      · exact frE_set (frE_set (frE_set hfrE (by omega) (by omega) _) (by omega) (by omega) _)
+            (by omega) (by omega) _
+      · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 8).toNat = g.major
+        rw [hslo 8 (by omega) (by omega) (by omega)]
         exact hfa.1
-      · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 9 = g.Cj
-        rw [hslo 9 (by omega) (by omega) (by omega) (by omega)]
+      · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 9 = g.Cj
+        rw [hslo 9 (by omega) (by omega) (by omega)]
         exact hfa.2.1
-      · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 10 = g.baseJ
-        rw [hslo 10 (by omega) (by omega) (by omega) (by omega)]
+      · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 10 = g.baseJ
+        rw [hslo 10 (by omega) (by omega) (by omega)]
         exact hfa.2.2.1
-      · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 11).toNat = g.H
-        rw [hslo 11 (by omega) (by omega) (by omega) (by omega)]
+      · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 11).toNat = g.H
+        rw [hslo 11 (by omega) (by omega) (by omega)]
         exact hfa.2.2.2.1
-      · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 12 = _
-        rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set_ne (by omega),
-          slot_set (by rw [hfrlen]; omega)]
+      · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 12 = _
+        rw [slot_set_ne (by omega), slot_set_ne (by omega), slot_set (by rw [hfrlen]; omega)]
         exact hrsi
-      · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 13).toNat = g.cnP
-        rw [hslo 13 (by omega) (by omega) (by omega) (by omega)]
+      · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 13).toNat = g.cnP
+        rw [hslo 13 (by omega) (by omega) (by omega)]
         exact hfa.2.2.2.2.1
-      · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 14).toNat = _
-        rw [slot_set_ne (by omega), slot_set_ne (by omega),
-          slot_set (by rw [List.length_set, hfrlen]; omega)]
+      · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 14).toNat = _
+        rw [slot_set_ne (by omega), slot_set (by rw [List.length_set, hfrlen]; omega)]
         exact hnf2
-      · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 15 = _
-        rw [slot_set_ne (by omega),
-          slot_set (by rw [List.length_set, List.length_set, hfrlen]; omega)]
-      · show (slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 16).toNat = args.length
-        rw [hslo 16 (by omega) (by omega) (by omega) (by omega)]
+      · show slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 15 = _
+        rw [slot_set (by rw [List.length_set, List.length_set, hfrlen]; omega)]
+      · show (slot (((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
+            (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))) 16).toNat = args.length
+        rw [hslo 16 (by omega) (by omega) (by omega)]
         exact hkm
-      · show slot ((((g.fr.set 12 s.regs.rsi.toBitVec).set 14 nfv).set 15
-          (s.regs.rsp.toBitVec - (v1 &&& 18446744073709551600#64))).set 17
-          (x.a.base + BitVec.ofNat 64 (8 * FO))) 17 = _
-        rw [slot_set (by rw [List.length_set, List.length_set, List.length_set, hfrlen]; omega), hFO]
-        exact (fireAddr_pos x.a.base hfne).symm
       · show (args.map (BitVec.ofNat 32)).length = args.length
         rw [List.length_map]
       · show g.σ₁.store.Ext g.σc.store
@@ -936,6 +907,9 @@ theorem r_A2 {k : Nat} (hk : XInfixAt code k) (g : IRG (ConLecheX86.F2.Prove.F7.
             (8 * (((BitVec.ofNat 64 (8 * FO)).toNat + 4) % 8))))).toNat = _
         rw [hlev _ hix4']
         exact (fire_count_pos hfire hfne).symm
+      · show _ = ConLecheX86.Prove.F7.IotaRec.fireAddr x.a.base (fld (g.aws.getD (rulesOff g.aws g.ro + 2 * i + 1) 0) 32 32)
+        rw [hFO]
+        exact (fireAddr_pos x.a.base hfne).symm
       · show theRun W K n x x.σ = _
         rw [hst]
         exact run_cb hpeel hmI hpm hfound hL hszeq

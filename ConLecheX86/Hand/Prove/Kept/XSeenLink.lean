@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.Kept.XSeen
 import ConLecheX86.Prove.Kept.ModelX
 import ConLecheX86.Hand.Model.ProjLazy
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Kept
 open ConLecheX86.Hand.Model.ProjLazy (seenAns seenPut xSeenH xSeenH_run)
 

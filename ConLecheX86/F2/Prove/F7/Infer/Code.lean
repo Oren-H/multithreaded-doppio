@@ -2,6 +2,8 @@ import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F7.InferE
@@ -404,7 +406,7 @@ infer_body__strlit:
   callq lit_type
   jmp infer_body__ret⸩
 
-/-- `infer_body__let:` (22 instructions). -/
+/-- `infer_body__let:` (25 instructions). -/
 def b9 : Program := ⸨prog|
 infer_body__let:
   testl %r13d, %r13d
@@ -428,7 +430,10 @@ infer_body__let:
   movq %r12, %rdx
   callq defeq
   testl %eax, %eax
-  je cl_reject⸩
+  je cl_reject
+  movl 24(%r15,%rbx,4), %ecx
+  cmpb $8, 0(%r15,%rcx,4)
+  je infer_body__lets⸩
 
 /-- `infer_body__let_io:` (9 instructions). -/
 def b10 : Program := ⸨prog|
@@ -443,6 +448,98 @@ infer_body__let_io:
   callq infer
   jmp infer_body__ret⸩
 
+/-- `infer_body__lets:` (1 instructions). -/
+def b10n : Program := ⸨prog|
+infer_body__lets:
+  movl $1, %eax⸩
+
+/-- `infer_body__lets_count:` (7 instructions). -/
+def b10c : Program := ⸨prog|
+infer_body__lets_count:
+  cmpq $16777216, %rax
+  ja infer_body__lets_counted
+  cmpb $8, 0(%r15,%rcx,4)
+  jne infer_body__lets_counted
+  movl 24(%r15,%rcx,4), %ecx
+  addq $1, %rax
+  jmp infer_body__lets_count⸩
+
+/-- `infer_body__lets_counted:` (15 instructions). -/
+def b10d : Program := ⸨prog|
+infer_body__lets_counted:
+  leaq 47(,%rax,4), %rcx
+  andq $-16, %rcx
+  movq %rsp, %rdx
+  subq 56(%r14), %rdx
+  jb cl_exhausted
+  cmpq %rcx, %rdx
+  jb cl_exhausted
+  subq %rcx, %rsp
+  leaq 32(%rsp), %rbp
+  movq %rcx, -32(%rbp)
+  movq %rax, -24(%rbp)
+  movl 12(%r15,%rbx,4), %eax
+  movl %eax, 0(%rbp)
+  movl 24(%r15,%rbx,4), %ebx
+  movl $1, %r13d⸩
+
+/-- `infer_body__lets_loop:` (37 instructions). -/
+def b10l : Program := ⸨prog|
+infer_body__lets_loop:
+  cmpq -24(%rbp), %r13
+  jae infer_body__lets_leaf
+  movl 8(%r15,%rbx,4), %edi
+  leaq (%rbp,%r13,4), %rsi
+  movq %r13, %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movq %rax, -16(%rbp)
+  movl %eax, %edi
+  xorl %esi, %esi
+  movq %r12, %rdx
+  callq infer
+  movl %eax, %edi
+  movq %r12, %rsi
+  callq whnf
+  movzbl 0(%r15,%rax,4), %eax
+  cmpl $3, %eax
+  jne cl_reject
+  movl 12(%r15,%rbx,4), %edi
+  leaq (%rbp,%r13,4), %rsi
+  movq %r13, %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movl %eax, (%rbp,%r13,4)
+  movl %eax, %edi
+  xorl %esi, %esi
+  movq %r12, %rdx
+  callq infer
+  movl %eax, %edi
+  movq -16(%rbp), %rsi
+  movq %r12, %rdx
+  callq defeq
+  testl %eax, %eax
+  je cl_reject
+  movl 24(%r15,%rbx,4), %ebx
+  addq $1, %r13
+  jmp infer_body__lets_loop⸩
+
+/-- `infer_body__lets_leaf:` (12 instructions). -/
+def b10f : Program := ⸨prog|
+infer_body__lets_leaf:
+  movl %ebx, %edi
+  leaq (%rbp,%r13,4), %rsi
+  movq %r13, %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movl %eax, %edi
+  xorl %esi, %esi
+  movq %r12, %rdx
+  callq infer
+  movq -32(%rbp), %rcx
+  addq %rcx, %rsp
+  jmp infer_body__ret⸩
+
 /-- `infer_body__pi:` (3 instructions). -/
 def b11 : Program := ⸨prog|
 infer_body__pi:
@@ -450,11 +547,13 @@ infer_body__pi:
   jne infer_body__pi_io
   jmp infer_body__binders⸩
 
-/-- `infer_body__lam:` (3 instructions). -/
+/-- `infer_body__lam:` (5 instructions): the wanted type `P` (the upper half of `rsi`, `0` for none) is kept at `24(%rsp)`. -/
 def b12 : Program := ⸨prog|
 infer_body__lam:
   testl %r13d, %r13d
   jne infer_body__lam_io
+  shrq $32, %rsi
+  movq %rsi, 24(%rsp)
   jmp infer_body__binders⸩
 
 /-- `infer_body__pi_io:` (35 instructions). -/
@@ -555,7 +654,7 @@ infer_body__bcount:
   addq $1, %rax
   jmp infer_body__bcount⸩
 
-/-- `infer_body__bcounted:` (23 instructions). -/
+/-- `infer_body__bcounted:` (25 instructions). -/
 def b17 : Program := ⸨prog|
 infer_body__bcounted:
   leaq 63(,%rax,8), %rcx
@@ -563,6 +662,7 @@ infer_body__bcounted:
   movq %rax, %r11
   movq 8(%rsp), %r9
   movq 16(%rsp), %r10
+  movq 24(%rsp), %rdi
   movq %rsp, %rax
   subq 56(%r14), %rax
   jb cl_exhausted
@@ -570,6 +670,7 @@ infer_body__bcounted:
   jb cl_exhausted
   subq %rcx, %rsp
   leaq 48(%rsp), %rbp
+  movq %rdi, -8(%rbp)
   movq %rcx, -48(%rbp)
   movq %r11, -40(%rbp)
   movq %rdx, -32(%rbp)
@@ -619,7 +720,7 @@ infer_body__bloop:
   addq $1, %r13
   jmp infer_body__bloop⸩
 
-/-- `infer_body__bleaf:` (17 instructions). -/
+/-- `infer_body__bleaf:` (14 instructions). -/
 def b19 : Program := ⸨prog|
 infer_body__bleaf:
   movl %ebx, %edi
@@ -633,6 +734,13 @@ infer_body__bleaf:
   callq infer
   cmpq $7, -32(%rbp)
   je infer_body__pileaf
+  movq -8(%rbp), %rdi
+  testq %rdi, %rdi
+  jne infer_body__lwant⸩
+
+/-- `infer_body__lclose:` (6 instructions). -/
+def b19c : Program := ⸨prog|
+infer_body__lclose:
   movl %eax, %edi
   movq %r12, %rsi
   movq %r13, %rdx
@@ -675,6 +783,75 @@ infer_body__lmk:
   movl %eax, %ebx
   jmp infer_body__lout⸩
 
+/-- `infer_body__lwant:` (7 instructions): the wanted type `P` in `rdi` and the body's type in `rax` are closed, else the
+old way; the binders' types at `rcx`. -/
+def b22w : Program := ⸨prog|
+infer_body__lwant:
+  cmpw $0, 2(%r15,%rdi,4)
+  jne infer_body__lclose
+  cmpw $0, 2(%r15,%rax,4)
+  jne infer_body__lclose
+  movq -40(%rbp), %rcx
+  leaq (%rbp,%rcx,4), %rcx
+  xorl %edx, %edx⸩
+
+/-- `infer_body__lwl:` (20 instructions): the walk over `P`'s arrows, then the body's type against the arrow's. -/
+def b22l : Program := ⸨prog|
+infer_body__lwl:
+  cmpb $7, 0(%r15,%rdi,4)
+  jne infer_body__lclose
+  movl 4(%r15,%rdi,4), %r8d
+  cmpl %r8d, (%rcx,%rdx,4)
+  jne infer_body__lclose
+  movl 8(%r15,%rdi,4), %edi
+  addq $1, %rdx
+  cmpq %r13, %rdx
+  jb infer_body__lwl
+  movq %rax, -24(%rbp)
+  movq %rdi, -16(%rbp)
+  cmpb $240, 1(%r15,%rdi,4)
+  jae infer_body__lwbuild
+  leaq (%rbp,%r13,4), %r10
+  movq %r13, %r11
+  movl %eax, %esi
+  xorl %edx, %edx
+  callq dom_match_go0
+  testl %eax, %eax
+  je infer_body__lwbuild⸩
+
+/-- `infer_body__lwsame:` (2 instructions): the lambda's type is `P`. -/
+def b22s : Program := ⸨prog|
+infer_body__lwsame:
+  movq -8(%rbp), %rbx
+  jmp infer_body__bdone⸩
+
+/-- `infer_body__lwyes:` (4 instructions): the lambda's type is accepted as `P` (bit 32 of the answer). -/
+def b22y : Program := ⸨prog|
+infer_body__lwyes:
+  movl $1, %ebx
+  shlq $32, %rbx
+  orq -8(%rbp), %rbx
+  jmp infer_body__bdone⸩
+
+/-- `infer_body__lwbuild:` (15 instructions): the arrow's body under the variables is built and compared. -/
+def b22b : Program := ⸨prog|
+infer_body__lwbuild:
+  movq -16(%rbp), %rdi
+  leaq (%rbp,%r13,4), %rsi
+  movq %r13, %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movl %eax, %esi
+  movq -24(%rbp), %rdi
+  cmpl %esi, %edi
+  je infer_body__lwsame
+  leaq (%r12,%r13), %rdx
+  callq defeq
+  testl %eax, %eax
+  jne infer_body__lwyes
+  movq -24(%rbp), %rax
+  jmp infer_body__lclose⸩
+
 /-- `infer_body__pileaf:` (7 instructions). -/
 def b23 : Program := ⸨prog|
 infer_body__pileaf:
@@ -709,7 +886,7 @@ infer_body__psort:
 /-- `infer_body__bdone:` (4 instructions). -/
 def b26 : Program := ⸨prog|
 infer_body__bdone:
-  movl %ebx, %eax
+  movq %rbx, %rax
   movq -48(%rbp), %rcx
   addq %rcx, %rsp
   jmp infer_body__ret⸩
@@ -936,8 +1113,57 @@ infer_body__ni_w2:
 def b32m : Program := ⸨prog|
 infer_body__ni_miss:
   movq %r12, %rdx
+  cmpb $6, 0(%r15,%rdi,4)
+  je infer_body__ni_lam⸩
+
+/-- `infer_body__ni_call:` (2 instructions). -/
+def b32c : Program := ⸨prog|
+infer_body__ni_call:
   callq infer_nio_m
   jmp infer_body__ni_got⸩
+
+/-- `infer_body__ni_lam:` (23 instructions): an argument that is a lambda against its domain, an arrow. -/
+def b32l : Program := ⸨prog|
+infer_body__ni_lam:
+  movl 4(%r15,%rbx,4), %ecx
+  cmpb $7, 0(%r15,%rcx,4)
+  jne infer_body__ni_call
+  movl %ecx, %edi
+  leaq (%rbp,%r13,4), %rsi
+  movq %r13, %rdx
+  subq -40(%rbp), %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movq %rax, -24(%rbp)
+  movq %rax, %rsi
+  shlq $32, %rsi
+  movl (%rbp,%r13,4), %edi
+  movq %r12, %rdx
+  callq infer_body
+  cmpl -24(%rbp), %eax
+  jne infer_body__ni_lno
+  movq %rax, %rsi
+  shrq $32, %rax
+  jne infer_body__snext
+  movl (%rbp,%r13,4), %edi
+  callq kr_type_put
+  jmp infer_body__snext⸩
+
+/-- `infer_body__ni_lno:` (12 instructions): the lambda's type is not the domain's handle: it is put and compared. -/
+def b32o : Program := ⸨prog|
+infer_body__ni_lno:
+  movq %rax, -16(%rbp)
+  movl (%rbp,%r13,4), %edi
+  movl %eax, %esi
+  callq kr_type_put
+  movq -16(%rbp), %rdi
+  movq -24(%rbp), %rsi
+  movq %r12, %rdx
+  movl (%rbp,%r13,4), %ecx
+  callq infer_darg
+  testl %eax, %eax
+  je cl_reject
+  jmp infer_body__snext⸩
 
 /-- `infer_body__ni_slow:` (3 instructions). -/
 def b32s : Program := ⸨prog|
@@ -1128,7 +1354,7 @@ infer_body__pmiss:
   jb cl_decline
   jmp cl_reject⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b27s ++ b27t3 ++ b27t2 ++ b27t1 ++ b27k ++ b28 ++ b28s ++ b28p ++ b28g ++ b28a ++ b28b ++ b28c ++ b28m ++ b28d ++ b32 ++ b32n ++ b32w ++ b32m ++ b32s ++ b29 ++ b30 ++ b31 ++ b33 ++ b34 ++ b35
+def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b10n ++ b10c ++ b10d ++ b10l ++ b10f ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b19c ++ b20 ++ b21 ++ b22 ++ b22w ++ b22l ++ b22s ++ b22y ++ b22b ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b27s ++ b27t3 ++ b27t2 ++ b27t1 ++ b27k ++ b28 ++ b28s ++ b28p ++ b28g ++ b28a ++ b28b ++ b28c ++ b28m ++ b28d ++ b32 ++ b32n ++ b32w ++ b32m ++ b32c ++ b32l ++ b32o ++ b32s ++ b29 ++ b30 ++ b31 ++ b33 ++ b34 ++ b35
 
 end ConLecheX86.F2.Prove.F7.InferBody
 

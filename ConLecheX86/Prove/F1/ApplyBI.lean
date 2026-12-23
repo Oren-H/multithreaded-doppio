@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.ApplyB
 import ConLecheX86.Prove.Store.GenMakers
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Drv.PassRecG
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.Prove.F11.TierXW
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

@@ -28,7 +28,10 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.Prove.F7.U79.FillK
+import ConLecheX86.Hand.Prove.F7.U79.FillR
 import ConLecheX86.F2.Prove.F7.Offset
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -266,19 +269,17 @@ theorem room_ofNat32_toNat {st : Store} (hwf : st.WF2) {a : Handle} (hl : LiveE 
 
 /-- The code after the first loop in `b7f`, up to the second loop's label. -/
 def rest7f : Program := ⸨prog|
-  movl %ebp, %edi
-  leaq (%rsp,%r13,4), %rsi
+  leaq (%rsp,%r13,4), %rbx
   movq %r13, %rdx⸩
 
 /-- The code after the second loop in `b7g`, up to its end: the two buffers' ends into `rbx`, `rbp`, and `-k` into
 `r13`. -/
 def rest7g : Program := ⸨prog|
-  movq %rsi, %rbx
-  leaq (%rsi,%r13,4), %rbp
+  leaq (%rbx,%r13,4), %rbp
   negq %r13⸩
 
-theorem b7f_eq : ConLecheX86.F2.Prove.F7.DefeqStuck.b7f = ConLecheX86.Hand.Prove.F5.InlineLoops.fillBlk "defeq_stuck__wm2f0l" ++ rest7f := rfl
-theorem b7g_eq : ConLecheX86.F2.Prove.F7.DefeqStuck.b7g = ConLecheX86.Hand.Prove.F5.InlineLoops.fillBlk "defeq_stuck__wm2f1l" ++ rest7g := rfl
+theorem b7f_eq : ConLecheX86.F2.Prove.F7.DefeqStuck.b7f = ConLecheX86.Hand.Prove.F5.InlineLoops.BxSp.fillBlk "defeq_stuck__wm2f0l" ++ rest7f := rfl
+theorem b7g_eq : ConLecheX86.F2.Prove.F7.DefeqStuck.b7g = ConLecheX86.Hand.Prove.F5.InlineLoops.BpBx.fillBlk "defeq_stuck__wm2f1l" ++ rest7g := rfl
 
 theorem room_hX7 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) :
     XInfixAt (ConLecheX86.F2.Prove.F7.DefeqStuck.b7 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7f ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7g ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7h ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7i ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7j) (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) :=
@@ -836,18 +837,18 @@ theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
       s (SepProp.Satisfies (DsMemAB V x R ra t s.regs.rsp.toBitVec xi φ)) := by
   obtain ⟨hsp, hbx, hbp, hr12, h14, h15, hdf, hkept, hal⟩ := hregs
   have hX := room_hX7 hk
-  have hb7f' : XInfixAt (ConLecheX86.Hand.Prove.F5.InlineLoops.fillBlk "defeq_stuck__wm2f0l" ++ rest7f) ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length) :=
+  have hb7f' : XInfixAt (ConLecheX86.Hand.Prove.F5.InlineLoops.BxSp.fillBlk "defeq_stuck__wm2f0l" ++ rest7f) ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length) :=
     b7f_eq ▸ X86WP.Loop.infix_right_at (X86WP.infix_append_left (X86WP.infix_append_left
       (X86WP.infix_append_left (X86WP.infix_append_left hX)))) rfl
-  have he7f : (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + (ConLecheX86.Hand.Prove.F5.InlineLoops.fillBlk "defeq_stuck__wm2f0l").length + rest7f.length =
+  have he7f : (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + (ConLecheX86.Hand.Prove.F5.InlineLoops.BxSp.fillBlk "defeq_stuck__wm2f0l").length + rest7f.length =
       (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length := by
     simp only [b7f_eq, List.length_append]; omega
   have hb7g0 : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b7g ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length) :=
     X86WP.Loop.infix_right_at (X86WP.infix_append_left (X86WP.infix_append_left (X86WP.infix_append_left hX)))
       (by simp only [List.length_append]; omega)
-  have hb7g' : XInfixAt (ConLecheX86.Hand.Prove.F5.InlineLoops.fillBlk "defeq_stuck__wm2f1l" ++ rest7g) ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length) :=
+  have hb7g' : XInfixAt (ConLecheX86.Hand.Prove.F5.InlineLoops.BpBx.fillBlk "defeq_stuck__wm2f1l" ++ rest7g) ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length) :=
     b7g_eq ▸ hb7g0
-  have he7g : (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length + (ConLecheX86.Hand.Prove.F5.InlineLoops.fillBlk "defeq_stuck__wm2f1l").length + rest7g.length =
+  have he7g : (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length + (ConLecheX86.Hand.Prove.F5.InlineLoops.BpBx.fillBlk "defeq_stuck__wm2f1l").length + rest7g.length =
       (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7g.length := by
     simp only [b7g_eq, List.length_append]; omega
   have hb7h0 : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b7h ((k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b5).length + (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m).length) + ConLecheX86.F2.Prove.F7.DefeqStuck.b7.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7f.length + ConLecheX86.F2.Prove.F7.DefeqStuck.b7g.length) :=
@@ -921,7 +922,7 @@ theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
     refine harea.2.2.within ?_
     rw [BitVec.toNat_sub, hP]; have := x.lo.isLt; omega
   refine wpS_nil_exitK hQ ?_
-  refine exitS_fillK V hb7f' he7f x xi σ φ emp x.a.a
+  refine ConLecheX86.F2.Prove.F7.FillBxSp.exitS_fillK V hb7f' he7f x xi σ φ emp x.a.a
     (s.regs.rsp.toBitVec - s.regs.rcx.toBitVec) as₁.length us
     (F := ConLecheX86.Prove.Store.pointsToWords32
         (s.regs.rsp.toBitVec - s.regs.rcx.toBitVec + BitVec.ofNat 64 (4 * as₁.length)) vs ∗
@@ -940,7 +941,7 @@ theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
     simp only [KAt, KnotWords, LimitCell, FuelCell, TowerCell, emp_sepConj]
     xent
   case h15 => show s.regs.r15.toBitVec = x.B; rw [h15]; exact hB
-  case hrdi => exact zx32 hbx ha32
+  case hrdi => exact hbx
   case hrsi => rfl
   case hrdx => exact hr13
   case hold => exact hul
@@ -966,7 +967,7 @@ theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
         BitVec.ofNat 64 (4 * args1.length)) (4 * args1.length) := by
       refine harea.2.2.within ?_
       rw [BitVec.toNat_sub, hPB]; have := x.lo.isLt; omega
-    refine exitS_fillK V hb7g' he7g x xi σ φ emp x.a.b
+    refine ConLecheX86.F2.Prove.F7.FillBpBx.exitS_fillK V hb7g' he7g x xi σ φ emp x.a.b
       (s.regs.rsp.toBitVec - s.regs.rcx.toBitVec + BitVec.ofNat 64 (4 * args1.length))
       args1.length vs
       (F := ConLecheX86.Prove.Store.pointsToWords32 (s.regs.rsp.toBitVec - s.regs.rcx.toBitVec)
@@ -985,7 +986,7 @@ theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
       simp only [KAt, emp_sepConj]
       xent
     case h152 => show s.regs.r15.toBitVec = x.B; rw [h15]; exact hB
-    case hrdi2 => exact zx32 hbp hb32
+    case hrdi2 => exact hbp
     case hrsi2 => rw [hmulb]
     case hrdx2 => exact hr13
     case hbuf2 => rw [hPB]; omega

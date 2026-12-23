@@ -29,6 +29,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model
@@ -457,7 +459,7 @@ theorem gen_call {α : Type} {c : Contract α} {dM : Nat} {lab : String}
     (hdM : 8 + dM ≤ G) (hG : G + 56 < 2 ^ 64) (hfr : FrameRegs G t s)
     (hargs : c.args y (callEntry s 0).noMem) (hacc : c.acc y (callEntry s 0).noMem)
     (hret : ∀ (s' : MachineData) (st' : Store) (img' : StoreImg2) (g' : GenImg),
-      mres = some (s'.regs.rax.toBitVec.toNat, st') → StoreImgOK2 st' img' → GenOK st' g' →
+      mres = some (s'.regs.rax.toBitVec.toNat, st') → StoreImgOK2 st' img' → GenOKx st' g' →
       PayloadOK2 st' img'.us → Grow2 w.img img' → g'.base = w.g.base → g'.lg = w.g.lg →
       (∀ k ∈ fw, Fresh02 w.img img' s'.regs.rax.toBitVec.toNat k) → Pad02 w.img img' s'.regs.rax.toBitVec.toNat →
       wpS rest Q (fun a s' => X86WP.Runs a s' ((cuts G x R ra t).Tgt (pnEntryC.Outcome (G + 56) x R ra t) n0))

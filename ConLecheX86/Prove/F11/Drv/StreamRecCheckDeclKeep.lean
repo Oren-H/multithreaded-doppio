@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Drv.OpenPisDeclKeep
 import ConLecheX86.Prove.F11.Drv.BlockDeclKeepShared
 import ConLecheX86.M4b.StreamRecs
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Drv.StreamRecKeep
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.CrecCuts
 import ConLecheX86.Prove.F11.Blk.CrecRRec
 
+open Kraken.X64
+
 set_option linter.unusedSectionVars false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

@@ -23,18 +23,18 @@ pm_get_l:
     jne pm_get_l__way1
     movq 8(%rax), %r10
     subq %r9, %r10
-    cmpq $2, %r10
+    cmpq $1, %r10
     ja pm_get_l__way1
-    movl %r10d, %eax
+    leal 1(%r10), %eax
     retq
 pm_get_l__way1:
     cmpq %r8, 16(%rax)
     jne pm_get_l__miss
     movq 24(%rax), %r10
     subq %r9, %r10
-    cmpq $2, %r10
+    cmpq $1, %r10
     ja pm_get_l__miss
-    movl %r10d, %eax
+    leal 1(%r10), %eax
     retq
 pm_get_l__miss:
     xorl %eax, %eax

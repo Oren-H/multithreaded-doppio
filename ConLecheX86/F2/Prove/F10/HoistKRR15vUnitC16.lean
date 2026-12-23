@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F10.HoistKRR15vAC16
 import ConLecheX86.F2.Flush.Rehash.Rd64
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Prove.Store
 

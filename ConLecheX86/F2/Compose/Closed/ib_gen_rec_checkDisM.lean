@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Closed.ib_gen_rec_checkDis
 import ConLecheX86.F2.Prove.F11.DgenStated
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Closed.ib_gen_rec_checkDisM

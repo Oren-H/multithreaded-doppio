@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.Bridge.FrPreSplit6J
 import ConLecheX86.F2.Compose.Bridge.FrPreSplit3M
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Check (CallArgs)

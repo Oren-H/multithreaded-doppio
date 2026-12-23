@@ -93,6 +93,9 @@ cap_zero_side:
     leaq 520093696(%r14), %rdi
     movl $16777216, %esi
     callq cap_zero_words
+    leaq 2490368(%r14), %rdi
+    movl $147456, %esi
+    callq cap_zero_words
     movq 1576(%r14), %rdi
     movl $16777216, %esi
     callq cap_zero_words

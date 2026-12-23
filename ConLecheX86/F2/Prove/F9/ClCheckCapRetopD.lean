@@ -4,6 +4,8 @@ import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.Hand.Kept.KeptTblRetop
 import ConLecheX86.Prove.View.LitView
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model (Store RState EnvT EnvV)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St fvW)

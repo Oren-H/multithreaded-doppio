@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.RoomRegainRO
 
+open Kraken.X64
+
 namespace X86WP.Heap
 
 open SepProp

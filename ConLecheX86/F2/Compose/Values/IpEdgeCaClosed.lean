@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Compose.F11Edges.Part156
 import ConLecheX86.F2.Compose.Bridge.OvlM
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost XInfixAt)
@@ -23,7 +25,7 @@ open ConLecheX86.F2.Compose.Values.IndOutM (WM KnM)
 
 namespace ConLecheX86.F2.Compose.Values.IpEdgeCaClosed
 
-theorem ib_caps_at_closedM [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem ib_caps_at_closedM [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat) :
     (ConLecheX86.F2.Prove.F11.G2.capsC (ConLecheX86.F2.Prove.F11.Blk.envTier
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).WL) (KnM (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n).L2) (ConLecheX86.F2.Compose.TierM.tierOfMR M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n)).I (ConLecheX86.F2.Compose.TierM.tierOfMR M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n)).I_eq (ConLecheX86.F2.Compose.TierM.tierOfMR M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n)).cells_noRO)
@@ -32,7 +34,7 @@ theorem ib_caps_at_closedM [XHost] [HostOf ConLecheX86.Text.Version9.code ConLec
     @ConLecheX86.F2.Compose.Closed.PartCapsC3.ib_caps_at_closed_c3
     ConLecheX86.F2.Compose.Closed.Part292.ib_flags_at_closed_dis _ 3904 (by omega)
 
-theorem ib_install_edge_closedM [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem ib_install_edge_closedM [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat) :
     (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ovl_push k →
         ConLecheX86.F2.Prove.Env.ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push")) →

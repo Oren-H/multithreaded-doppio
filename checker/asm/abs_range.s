@@ -16,7 +16,7 @@ abs_range:
     orq %rdx, %r8
     shrq $32, %r8
     jne cl_exhausted
-    cmpq $65535, %rcx
+    cmpq $2147483647, %rcx
     jae cl_exhausted
     addl $1, 532(%r14)
     jb abs_range__wrap
@@ -165,7 +165,7 @@ abs_go__bin:
 abs_go__bin_t:
     movl %edi, %r12d
     leaq 1(%rbp), %rsi
-    cmpq $65535, %rsi
+    cmpq $2147483647, %rsi
     jae cl_exhausted
     movl 8(%r15,%rbx,4), %edi
     testl $256, 0(%r15,%rdi,4)
@@ -211,7 +211,7 @@ abs_go__let_v:
     shlq $32, %rdi
     orq %rdi, %r12
     leaq 1(%rbp), %rsi
-    cmpq $65535, %rsi
+    cmpq $2147483647, %rsi
     jae cl_exhausted
     movl 24(%r15,%rbx,4), %edi
     testl $256, 0(%r15,%rdi,4)
@@ -360,7 +360,7 @@ abs_goh__bin:
 abs_goh__bin_t:
     movl %edi, %r12d
     leaq 1(%rbp), %rsi
-    cmpq $65535, %rsi
+    cmpq $2147483647, %rsi
     jae cl_exhausted
     movl 8(%r15,%rbx,4), %edi
     testl $2048, 0(%r15,%rdi,4)
@@ -406,7 +406,7 @@ abs_goh__let_v:
     shlq $32, %rdi
     orq %rdi, %r12
     leaq 1(%rbp), %rsi
-    cmpq $65535, %rsi
+    cmpq $2147483647, %rsi
     jae cl_exhausted
     movl 24(%r15,%rbx,4), %edi
     testl $2048, 0(%r15,%rdi,4)

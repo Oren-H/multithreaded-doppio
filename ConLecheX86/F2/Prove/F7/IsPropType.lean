@@ -23,6 +23,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -360,8 +362,7 @@ theorem is_prop_type_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk n hK hlv hLZ x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`is_prop_type` meets its contract.** The code the reader reads from the pinned text of `is_prop_type`
-(G7A-1), placed anywhere in any host program, meets `isPropC V K n` whenever the knot's entries meet theirs at rank `n`, `lvl_equiv` meets its contract and
+/-- **`is_prop_type` meets its contract.** The code the reader reads from the pinned text of `is_prop_type`, placed anywhere in any host program, meets `isPropC V K n` whenever the knot's entries meet theirs at rank `n`, `lvl_equiv` meets its contract and
 `BI_LZERO` holds the handle of `Level.zero`: for every model state the bytes stand for (`KRep`), every live
 expression handle `T` in `rdi` and depth `d` in `rsi`, the call returns `rax` = the value of
 `isPropTypeH fe eager (K fe n eager) d T` with the new state's image in memory, or ends at a give-up. -/

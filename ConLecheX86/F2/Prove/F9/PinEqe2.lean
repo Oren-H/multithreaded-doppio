@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.PinEqeEntry2
 import ConLecheX86.F2.Prove.F9.PinEqeTwo2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.F9.Exh (exh meets_of_exh)
 open X86WP (XHost XInfixAt)

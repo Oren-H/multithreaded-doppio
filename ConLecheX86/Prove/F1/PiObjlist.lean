@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.ObjFrame
 import ConLecheX86.Prove.F1.ObjListLemmas
 import ConLecheX86.Prove.F1.SkipWs
@@ -8,6 +8,8 @@ import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
@@ -118,7 +120,7 @@ pi_objlist__close:
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
 
 /-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pi_objlist := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pi_objlist := by rfl
 
 /-! ## The cuts -/
 
@@ -1176,7 +1178,7 @@ theorem piObjlist_meets_code {kk : Nat} (hk : XInfixAt code kk) {r : Nat} (hr : 
 
 /-- **`pi_objlist` meets its contract**: the code the reader reads from the pinned text of `pi_objlist`, placed anywhere in any host program, at rank bound `r ≤ 2`, given `pi_obj`'s contract at `r`
 and the contracts of `pi_desc` and `ps_skip_ws`. -/
-theorem pi_objlist_meets {kk : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pi_objlist kk) {r : Nat} (hr : r ≤ 2)
+theorem pi_objlist_meets {kk : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pi_objlist kk) {r : Nat} (hr : r ≤ 2)
     (hobj : (objC r).Meets (dObj r) (Kraken.Labels.label! "pi_obj"))
     (hdesc : descC.Meets 0 (Kraken.Labels.label! "pi_desc"))
     (hws : SkipWs.skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws")) :

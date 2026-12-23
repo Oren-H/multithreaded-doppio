@@ -37,7 +37,7 @@ def localLogOfF2 (inLen : Nat) : Nat := max 12 (min 21 (clog2 (inLen >>> 8)))
 
 def RState.init2 (st : Store) (inLen : Nat) : RState :=
   { store := st, sideLog := sideLogOf inLen, xLog := xLogOfF2 inLen, pairLog := pairLogOf inLen,
-    localLog := localLogOfF2 inLen }
+    localLog := localLogOfF2 inLen, hm := HmSt.entry 2147483648 }
 
 /-! ## The count -/
 

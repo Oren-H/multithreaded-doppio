@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Hand.Prove.Lvl.LlqLaw
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.View (KeptW)
@@ -17,12 +19,12 @@ def withLlq (k : KeptW) (f : ConLecheX86.Hand.Kept.FrLlq.Img) : KeptW :=
   { k with mem := { k.mem with fr := { k.mem.fr with llq := f } } }
 
 /-- `irTailW` without the LLQ tenant's cells: the `irK48` word, the memo code's cells, the zero side's mask word and
-the other four tenants' cells. -/
+the other five tenants' cells. -/
 def irTailNoLlq (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S k.mem ∗
     ((S + 640#64) ↦₆₄ k.mem.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S k.mem.fr.lpu ∗
     ConLecheX86.Hand.Kept.FrLx.cells S k.mem.fr.lx ∗ ConLecheX86.Hand.Kept.FrWsc.cells S k.mem.fr.wsc ∗
-    ConLecheX86.Hand.Kept.FrPwm.cells S k.mem.fr.pwm
+    ConLecheX86.Hand.Kept.FrPwm.cells S k.mem.fr.pwm ∗ ConLecheX86.Hand.Kept.FrXs.cells S k.mem.fr.xs
 
 /-- The LLQ tenant's cells are the table's words at `llqBase S`. -/
 theorem llq_cells_eq (S : BitVec 64) (f : ConLecheX86.Hand.Kept.FrLlq.Img) :
@@ -50,8 +52,6 @@ theorem llq_acc {S : BitVec 64} {f : ConLecheX86.Hand.Kept.FrLlq.Img} (ha : ConL
   rw [hlen] at h1
   exact h1
 
-/-- **The LLQ tenant's clause at the return**: a table of `2^21` words whose every slot's promise holds at the new
-store and image is true at the new state (`LlqLaw.ok_of_llqI`), and so it holds there (`FrLlq.Hold.of_ok`). -/
 theorem llqOK_of_post {fe : EnvV} {σ' : RState} {img' : StoreImg2} {q : List (BitVec 64)}
     (hok : StoreImgOK2 σ'.store img') (hls : LsRel σ' img'.us) (hlen : q.length = 2 ^ 21)
     (hI : LlqI σ'.store img' q) : ConLecheX86.Hand.Kept.FrLlq.OK fe σ' ⟨q⟩ :=
@@ -65,7 +65,7 @@ theorem memSame_withLlq (k : KeptW) (t : ConLecheX86.Prove.Kept.DImg) (f : ConLe
     ConLecheX86.F2.Prove.Kept.MemoTable.MemSame k.mem (withLlq { k with leqv := t } f).mem :=
   ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, ConLecheX86.Hand.Kept.FrLpu.Same.refl _,
     ConLecheX86.Hand.Kept.FrLx.Same.refl _, ConLecheX86.Hand.Kept.FrWsc.Same.refl _, hl,
-    ConLecheX86.Hand.Kept.FrPwm.Same.refl _⟩
+    ConLecheX86.Hand.Kept.FrPwm.Same.refl _, ConLecheX86.Hand.Kept.FrXs.Same.refl _⟩
 
 /-- **The whole view's kept state with a new LLQ image**: the LLQ tenant's clause is the only part of `keptOKW`
 that reads the tenant's image. -/

@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Prove.F5.ReadC
 import ConLecheX86.Prove.Walk.Memo
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.FrPost.PureTopJ5
 
 open X86WP X86WP.Heap SepProp

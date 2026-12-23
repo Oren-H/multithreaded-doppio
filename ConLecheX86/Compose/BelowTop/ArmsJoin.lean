@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Arms
 import ConLecheX86.Prove.F11.BelowKeep.NatPins.Tier
 import ConLecheX86.Prove.F11.BelowKeep.QuotAtJoin
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

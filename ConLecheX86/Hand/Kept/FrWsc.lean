@@ -9,6 +9,8 @@ import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Hand.WscTab
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.F2.Prove.Kept.MemoTable (FlushKeep)

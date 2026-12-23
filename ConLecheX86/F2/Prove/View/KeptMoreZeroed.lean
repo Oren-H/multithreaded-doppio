@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.M2.Flush
 import ConLecheX86.Prove.View.RBits
 
+open Kraken.X64
+
 set_option maxRecDepth 8000
 
 open X86WP (XHost)

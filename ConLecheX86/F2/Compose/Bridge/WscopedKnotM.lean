@@ -9,6 +9,8 @@ import ConLecheX86.Compose.Bridge.RefinePost
 import ConLecheX86.Compose.Bridge.WscopedKnot
 import ConLecheX86.Hand.Compose.WscKept
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)

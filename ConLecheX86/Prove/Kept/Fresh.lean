@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.ResWalkDefs
 import ConLecheX86.Prove.Store.Acc
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open X86WP X86WP.Heap X86WP.Mech SepProp

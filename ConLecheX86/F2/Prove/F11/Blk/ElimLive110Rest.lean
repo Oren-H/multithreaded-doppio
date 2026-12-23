@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.Blk.ElimLive110
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockLps
 import ConLecheX86.F2.Prove.F11.Blk.RecsCv202
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store

@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F1.PsHexSpec
 import ConLecheX86.Prove.F1.ValBase
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

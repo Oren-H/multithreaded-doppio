@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F5c.LiftFacts
 import ConLecheX86.Compose.Bridge.WTg
 import ConLecheX86.Compose.Bridge.DeclT
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F5c.CtAt

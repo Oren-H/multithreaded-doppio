@@ -48,6 +48,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.F11.Blk.Install
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.Walk.GoPApp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Walk
@@ -41,7 +43,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
   xenter hk
   subst hpre
   dsimp only [goMC] at hargs hacc
-  have hxok := XOK.of_args (memo := false) (dd := dd) hargs
+  have hxok := XOK.of_args (dd := dd) hargs
   have hy0 := MidOK.init (dm := dm) (dd := dd) hargs hacc
   obtain ⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
@@ -279,7 +281,7 @@ theorem r_app_g {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi⟩, hv, hsi, hcf⟩ := hpre
   dsimp only [goMC] at hargs hacc
-  have hxok := XOK.of_args (memo := false) (dd := dd) hargs
+  have hxok := XOK.of_args (dd := dd) hargs
   have hy0 := MidOK.init (dm := dm) (dd := dd) hargs hacc
   obtain ⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
@@ -385,7 +387,7 @@ theorem r_app_gc {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {d
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept⟩, hv, hsi, hcf, hdiA⟩ := hpre
   dsimp only [goMC] at hargs hacc
-  have hxok := XOK.of_args (memo := false) (dd := dd) hargs
+  have hxok := XOK.of_args (dd := dd) hargs
   have hy0 := MidOK.init (dm := dm) (dd := dd) hargs hacc
   obtain ⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc

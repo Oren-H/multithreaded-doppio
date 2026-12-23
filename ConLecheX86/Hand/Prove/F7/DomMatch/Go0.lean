@@ -3,6 +3,8 @@ import ConLecheX86.Hand.Prove.F7.DomMatch.GoApp
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoArms
 import ConLecheX86.Hand.Prove.F7.DomMatch.Code0
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
@@ -30,10 +32,12 @@ def cuts0 (n : Nat) (x : GoA) (R : SepProp) (ra : Int64) (t : MachineData) : Cut
     | .go => "dom_match_go0" | .app => "dom_match_go0__app" | .app_f => "dom_match_go0__app_f"
   pre
     | .go => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0
-    | .app => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧ Past x s ∧
+    | .app => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧
+        lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = false ∧
         ∃ f a g b, x.st.viewE? s.regs.rdi.toBitVec.toNat = some (.app f a) ∧
           x.st.viewE? s.regs.rsi.toBitVec.toNat = some (.app g b)
-    | .app_f => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧ Past x s ∧
+    | .app_f => fun s => At n x t s ∧ s.regs.rdx.toBitVec.toNat = 0 ∧
+        lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = false ∧
         ∃ f a g b, x.st.viewE? s.regs.rdi.toBitVec.toNat = some (.app f a) ∧
           x.st.viewE? s.regs.rsi.toBitVec.toNat = some (.app g b) ∧
           goModel x s = domMatchGo x.st x.args x.cs.length x.cs.length f 0 g

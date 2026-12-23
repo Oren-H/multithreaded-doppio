@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.TierLend
 import ConLecheX86.Prove.F11.Leaf.StructDomsModel
 import ConLecheX86.Prove.F11.G4.Part144.MtRCp2233Give
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

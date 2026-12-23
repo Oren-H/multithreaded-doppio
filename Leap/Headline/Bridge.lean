@@ -4,6 +4,8 @@ public import Leap.Headline.Process
 public import Leap.Bytes.PlaceImage
 public import Leap.Binary.Process
 
+open Kraken.X64
+
 /-!
 # The process over the file is the process over its code sections
 

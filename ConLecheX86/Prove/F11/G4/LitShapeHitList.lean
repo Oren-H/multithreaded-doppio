@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DpinsLemmas
 import ConLecheX86.M4a.PinnedLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.G4.LitShapeHitList

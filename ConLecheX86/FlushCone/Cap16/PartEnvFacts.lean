@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.PromoteMach
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Cap16.EnvFacts

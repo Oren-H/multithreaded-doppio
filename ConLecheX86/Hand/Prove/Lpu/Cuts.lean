@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.Lpu.Spec
 import ConLecheX86.Hand.Prove.Lpu.Code
 import ConLecheX86.F2.Prove.F9.LpShape
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store

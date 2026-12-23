@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.LpEntry
 import ConLecheX86.F2.Prove.F9.LpScan
 import ConLecheX86.F2.Prove.F9.LpCompound
@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F9.LpLoop
 import ConLecheX86.F2.Prove.F9.LpMark
 import ConLecheX86.F2.Prove.F9.LpM3
 import ConLecheX86.F2.Prove.F9.LpSet2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
@@ -54,7 +56,7 @@ theorem lp_regions {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option B
   | .k1 v aws => r_k1 hk ans x hbs R ra t v aws
 
 /-- **`lp_go` and `lp_go_set` below every bound** (the induction on the bound). -/
-theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.all_lparams_defined k)
+theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.all_lparams_defined k)
     (ans : Handle → Option Bool) :
     ∀ n, (lpGoQ ans fun y _ => y.h < n).Meets 0 (Kraken.Labels.label! "lp_go") ∧
       (lpGoSetQ ans fun y => y.h < n).Meets 0 (Kraken.Labels.label! "lp_go_set") := by

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.G2.Forms
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Leaf
 

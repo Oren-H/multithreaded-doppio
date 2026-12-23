@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Closed.F4Levels
 import ConLecheX86.F2.Prove.F11.NestN.PosRoom182
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Closed.PartPos
 
 open X86WP (XHost XInfixAt)

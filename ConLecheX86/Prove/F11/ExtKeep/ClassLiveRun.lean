@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.ExtKeep.NestAnchRead
 import ConLecheX86.Prove.F11.ClassLive259
 import ConLecheX86.Prove.F11.SlotLive259
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000
@@ -64,7 +66,7 @@ theorem allM_live_of_view {f : Handle → AM RState Bool}
       have hx2 := dkx_allM hd l _ _ _ h2
       obtain ⟨hok2, hext2⟩ := hx2 hok1
       rcases List.mem_cons.mp hx with rfl | hx
-      · exact liveE_ext hext2 (liveE_ext hext1 hxa)
+      · exact liveE_ext hext2.toExt (liveE_ext hext1.toExt hxa)
       · exact ih hok1 h2 hb x hx
 
 /-- **A class key's three facts at a store**: its name decodes, its levels decode, its parameters are

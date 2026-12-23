@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Env.GateKeep
 import ConLecheX86.Prove.Env.Halves
 import X86WP.Tactic
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP X86WP.Heap SepProp

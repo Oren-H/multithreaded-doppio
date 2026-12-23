@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F11.Drv.BlockFlagsCheck
 import ConLecheX86.Prove.F7.KFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 open ConLeche (IndFlags)

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F5c.Contracts
 import X86WP.Heap.Lend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F5c.LPLend

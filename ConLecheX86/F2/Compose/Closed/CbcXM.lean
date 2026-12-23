@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -30,6 +30,8 @@ import ConLecheX86.F2.Prove.F11.G4.P4BlockSpecX
 import ConLecheX86.F2.Prove.F11.G4.P4BlockXStated
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Mech
@@ -40,7 +42,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
 namespace ConLecheX86.F2.Compose.Closed.CbcXM
 
-theorem ib_replace_fvars_closed_c16 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_replace_fvars_closed_c16 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     {dm : Nat}, 32 ≤ dm → dm < 2 ^ 32 → ∀ (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : ConLecheX86.Model.Store)
     (dd : Nat),
     (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) dm dd).Meets (dd + 32)
@@ -68,7 +70,7 @@ theorem ib_check_block_classes_c3X_ofM {ro : Program} {V : Views} (M : LMap)
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {nd : Nat}, 16 ≤ nd → ∀ {entry : Int64},
       (@ConLecheX86.F2.Prove.F11.G0.fvarRangeC _ ConLecheX86.Model.RState T.I).Meets 0 entry →
       (ConLecheX86.F2.Prove.F11.G4.fvarRangeIC T nd).Meets 0 entry) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V) (nd : Nat), 32 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Dread.readC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "ib_class_read") →
@@ -125,7 +127,7 @@ theorem cbcX_ofM {ro : Program} {V : Views} (M : LMap)
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {nd : Nat}, 16 ≤ nd → ∀ {entry : Int64},
       (@ConLecheX86.F2.Prove.F11.G0.fvarRangeC _ ConLecheX86.Model.RState T.I).Meets 0 entry →
       (ConLecheX86.F2.Prove.F11.G4.fvarRangeIC T nd).Meets 0 entry) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
       (∀ nd : Nat, 432 ≤ nd →
         (ConLecheX86.F2.Prove.F11.Dread.readC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
           (Kraken.Labels.label! "ib_class_read")) →

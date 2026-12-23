@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Model2.Copy1
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.F2.Compose.Bridge

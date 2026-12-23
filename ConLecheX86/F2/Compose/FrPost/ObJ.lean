@@ -31,6 +31,8 @@ import ConLecheX86.F2.Prove.Pins.View
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Bridge.FrPreJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Model.Layout

@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStage
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Cap16.RehashLaws
 
 open ConLecheX86.Model ConLecheX86.Model.Store

@@ -1,4 +1,4 @@
-# @function defeq defeq_e defeq_body defeq_lazy defeq_ctor_target defeq_ctor_against
+# @function defeq defeq_e defeq_body defeq_lazy defeq_ctor_target defeq_ctor_against defeq_ctor_target_fv
 .text
 .globl defeq
 .type defeq, @function
@@ -7,8 +7,6 @@ defeq:
     jb cl_exhausted
     cmpl %esi, %edi
     je defeq__refl
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     movq %rsi, %r8
     shlq $32, %r8
     orq %rdi, %r8
@@ -18,25 +16,24 @@ defeq:
     shrq %cl, %rax
     andq $-32, %rax
     addq 896(%r14), %rax
-    movzbl 1240(%r14), %ecx
     cmpq %r8, 0(%rax)
     jne defeq__way1
+    movzbl 1240(%r14), %ecx
     cmpb %cl, 9(%rax)
     jne defeq__way1
     movzbl 8(%rax), %eax
-    subl $1, %eax
-    jb defeq__miss_v
     retq
 defeq__way1:
     cmpq %r8, 16(%rax)
     jne defeq__miss
+    movzbl 1240(%r14), %ecx
     cmpb %cl, 25(%rax)
     jne defeq__miss
     movzbl 24(%rax), %eax
-    subl $1, %eax
-    jb defeq__miss_v
     retq
 defeq__miss:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     subq $40, %rsp
     movq %r8, 0(%rsp)
     movq %rax, 8(%rsp)
@@ -56,7 +53,7 @@ defeq__body:
     movq 0(%rsp), %r8
     movzbl 1240(%r14), %ecx
     shll $8, %ecx
-    leal 1(%rax,%rcx), %edx
+    leal (%rax,%rcx), %edx
     movq 0(%r10), %r9
     movq 8(%r10), %r11
     movq %r9, 16(%r10)
@@ -84,14 +81,6 @@ defeq__ask:
 defeq__hit_l:
     subl $1, %eax
     jmp defeq__ret
-defeq__miss_v:
-    movabsq $11400714819323198485, %rax
-    imulq %r8, %rax
-    movzbl 600(%r14), %ecx
-    shrq %cl, %rax
-    andq $-32, %rax
-    addq 896(%r14), %rax
-    jmp defeq__miss
 defeq__refl:
     movl $1, %eax
     retq
@@ -116,12 +105,10 @@ defeq_e:
 .globl defeq_body
 .type defeq_body, @function
 defeq_body:
-    cmpl %esi, %edi
-    je defeq_body__refl
     cmpb $0, 1240(%r14)
-    jne defeq_body__full
+    jne defeq_body__e_full
     testl $256, 0(%r15,%rdi,4)
-    je defeq_body__full
+    jne defeq_lazy
     testl $256, 0(%r15,%rsi,4)
     jne defeq_lazy
 defeq_body__full:
@@ -135,11 +122,6 @@ defeq_body__full:
     movl %edi, %ebx
     movl %esi, %ebp
     movq %rdx, %r12
-    cmpb $0, 1240(%r14)
-    jne defeq_body__t1
-    testl $256, 0(%r15,%rbx,4)
-    jne defeq_body__second
-defeq_body__t1:
     movl %ebp, %edi
     callq defeq_ctor_target
     testl %eax, %eax
@@ -157,13 +139,12 @@ defeq_body__t1:
     testl %eax, %eax
     je defeq_body__ret
     movl %r13d, %ebx
-    jmp defeq_body__lazy
-defeq_body__second:
-    cmpb $0, 1240(%r14)
-    jne defeq_body__t2
-    testl $256, 0(%r15,%rbp,4)
+    cmpl %ebp, %ebx
     jne defeq_body__lazy
-defeq_body__t2:
+defeq_body__one:
+    movl $1, %eax
+    jmp defeq_body__ret
+defeq_body__second:
     movl %ebx, %edi
     callq defeq_ctor_target
     testl %eax, %eax
@@ -181,6 +162,8 @@ defeq_body__t2:
     testl %eax, %eax
     je defeq_body__ret
     movl %r13d, %ebp
+    cmpl %ebp, %ebx
+    je defeq_body__one
 defeq_body__lazy:
     movl %ebx, %edi
     movl %ebp, %esi
@@ -193,14 +176,7 @@ defeq_body__ret:
     popq %rbp
     popq %rbx
     retq
-defeq_body__refl:
-    movl $1, %eax
-    retq
-.size defeq_body, .-defeq_body
-
-.globl defeq_lazy
-.type defeq_lazy, @function
-defeq_lazy:
+defeq_body__e_full:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
     pushq %rbx
@@ -211,14 +187,80 @@ defeq_lazy:
     movl %edi, %ebx
     movl %esi, %ebp
     movq %rdx, %r12
+    movl %ebp, %edi
+    callq defeq_ctor_target_fv
+    testl %eax, %eax
+    je defeq_body__e_second
+    movl %eax, %r13d
+    movl %ebx, %edi
+    movq %r12, %rsi
+    callq whnf
+    movl %r13d, %edi
+    movl %eax, %esi
+    movl %eax, %r13d
+    callq defeq_ctor_against
+    cmpl $2, %eax
+    je defeq_body__e_lazy
+    testl %eax, %eax
+    je defeq_body__e_ret
+    movl %r13d, %ebx
+    cmpl %ebp, %ebx
+    jne defeq_body__e_lazy
+defeq_body__e_one:
+    movl $1, %eax
+    jmp defeq_body__e_ret
+defeq_body__e_second:
+    movl %ebx, %edi
+    callq defeq_ctor_target_fv
+    testl %eax, %eax
+    je defeq_body__e_lazy
+    movl %eax, %r13d
+    movl %ebp, %edi
+    movq %r12, %rsi
+    callq whnf
+    movl %r13d, %edi
+    movl %eax, %esi
+    movl %eax, %r13d
+    callq defeq_ctor_against
+    cmpl $2, %eax
+    je defeq_body__e_lazy
+    testl %eax, %eax
+    je defeq_body__e_ret
+    movl %r13d, %ebp
+    cmpl %ebp, %ebx
+    je defeq_body__e_one
+defeq_body__e_lazy:
+    movl %ebx, %edi
+    movl %ebp, %esi
+    movq %r12, %rdx
+    callq defeq_lazy
+defeq_body__e_ret:
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+.size defeq_body, .-defeq_body
+
+.globl defeq_lazy
+.type defeq_lazy, @function
+defeq_lazy:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    subq $32, %rsp
+    movl %edi, %ebx
+    movl %esi, (%rsp)
+    movq %rdx, 8(%rsp)
     cmpb $5, 0(%r15,%rbx,4)
     jne defeq_lazy__q1
-    cmpb $5, 0(%r15,%rbp,4)
-    jne defeq_lazy__q1
-    cmpl %ebp, %ebx
+    cmpb $5, (%r15,%rsi,4)
     jne defeq_lazy__q1n
+    cmpl %esi, %ebx
+    jne defeq_lazy__s_q1n
 defeq_lazy__q1:
-    callq quick_defeq
+    callq quick_defeq_ne
     cmpl $2, %eax
     jne defeq_lazy__ret
 defeq_lazy__q1n:
@@ -226,19 +268,19 @@ defeq_lazy__q1n:
     callq prop_pw
     cmpl $1, %eax
     je defeq_lazy__pi0
-    movl %eax, %r13d
-    movl %ebp, %edi
+    movl %eax, 16(%rsp)
+    movl (%rsp), %edi
     callq prop_pw
     cmpl $1, %eax
     je defeq_lazy__pi0
-    cmpl $2, %r13d
+    cmpl $2, 16(%rsp)
     jne defeq_lazy__pis
     cmpl $2, %eax
     je defeq_lazy__true
 defeq_lazy__pis:
     movl %ebx, %edi
-    movl %ebp, %esi
-    movq %r12, %rdx
+    movl (%rsp), %esi
+    movq 8(%rsp), %rdx
     callq proof_irrel
     testl %eax, %eax
     jne defeq_lazy__true
@@ -262,8 +304,155 @@ defeq_lazy__pz1_l:
     subq $2, 64(%r14)
     jb cl_exhausted
     movl %edx, %ecx
+    movl (%rsp), %edx
+    cmpb $5, (%r15,%rdx,4)
+    je defeq_lazy__pz2i_l
+defeq_lazy__pz2_c:
+    movl (%rsp), %edi
+    movl $1, %esi
+    movq 8(%rsp), %rdx
+    callq whnf_core
+    movl %eax, (%rsp)
+    cmpb $5, (%r15,%rbx,4)
+    jne defeq_lazy__q2
+    cmpb $5, (%r15,%rax,4)
+    jne defeq_lazy__q2n
+    cmpl %eax, %ebx
+    jne defeq_lazy__q2n
+defeq_lazy__q2:
+    movl %ebx, %edi
+    movl (%rsp), %esi
+    movq 8(%rsp), %rdx
+    callq quick_defeq
+    cmpl $2, %eax
+    jne defeq_lazy__ret
+defeq_lazy__q2n:
+    xorl %ecx, %ecx
+    xorl %r8d, %r8d
+    jmp defeq_lazy__q2c
+defeq_lazy__s_q1n:
+    movl %ebx, %edi
+    callq prop_pw
+    cmpl $1, %eax
+    je defeq_lazy__s_pi0
+    movl %eax, 16(%rsp)
+    movl (%rsp), %edi
+    callq prop_pw
+    cmpl $1, %eax
+    je defeq_lazy__s_pi0
+    cmpl $2, 16(%rsp)
+    jne defeq_lazy__s_pis
+    cmpl $2, %eax
+    je defeq_lazy__true
+defeq_lazy__s_pis:
+    movl %ebx, %edi
+    movl (%rsp), %esi
+    movq 8(%rsp), %rdx
+    callq proof_irrel
+    testl %eax, %eax
+    jne defeq_lazy__true
+defeq_lazy__s_pi0:
+    movl %ebx, %edx
+defeq_lazy__s_pz1_l:
+    movl 4(%r15,%rdx,4), %edx
+    cmpb $5, (%r15,%rdx,4)
+    je defeq_lazy__s_pz1_l
+    cmpb $4, (%r15,%rdx,4)
+    jne defeq_lazy__s_pz1_c
+    movl 8(%r15,%rdx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je defeq_lazy__s_pz1_c
+    movq 1248(%r14), %r11
+    cmpb $6, (%r11,%r10,8)
+    je defeq_lazy__s_pz1_c
+    subq $2, 64(%r14)
+    jb cl_exhausted
+    movl %edx, %ecx
+    movl (%rsp), %edx
+defeq_lazy__pz2i_l:
+    movl 4(%r15,%rdx,4), %edx
+    cmpb $5, (%r15,%rdx,4)
+    je defeq_lazy__pz2i_l
+    cmpb $4, (%r15,%rdx,4)
+    jne defeq_lazy__pz2_c
+    movl 8(%r15,%rdx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je defeq_lazy__pz2_c
+    movq 1248(%r14), %r11
+    cmpb $6, (%r11,%r10,8)
+    je defeq_lazy__pz2_c
+    subq $2, 64(%r14)
+    jb cl_exhausted
+defeq_lazy__q2h:
+    movl %edx, %r8d
+defeq_lazy__q2c:
+    movl %ebx, %edi
+    movl (%rsp), %esi
+    movq 8(%rsp), %rdx
+    callq lazy_delta
+    cmpl $2, %eax
+    jne defeq_lazy__ret
+    movl %edi, %ebx
+    movl %edx, (%rsp)
+    cmpb $11, (%r15,%rbx,4)
+    jne defeq_lazy__np
+    movl %ebx, %edi
+    movl (%rsp), %esi
+    movq 8(%rsp), %rdx
+    callq defeq_proj_pair
+    testl %eax, %eax
+    jne defeq_lazy__true
+    jmp defeq_lazy__full
+defeq_lazy__np:
+    cmpb $11, (%r15,%r8,4)
+    je defeq_lazy__full
+    cmpb $11, (%r15,%r9,4)
+    jne defeq_lazy__stuck
+defeq_lazy__full:
+    movl %ebx, %edi
+    xorl %esi, %esi
+    movq 8(%rsp), %rdx
+    callq whnf_core
+    movl %eax, 16(%rsp)
+    movl (%rsp), %edi
+    xorl %esi, %esi
+    movq 8(%rsp), %rdx
+    callq whnf_core
+    cmpl %ebx, 16(%rsp)
+    jne defeq_lazy__restart
+    cmpl (%rsp), %eax
+    je defeq_lazy__stuck
+defeq_lazy__restart:
+    movl 16(%rsp), %edi
+    movl %eax, %esi
+    movq 8(%rsp), %rdx
+    addq $32, %rsp
+    popq %rbx
+    jmp defeq
+defeq_lazy__stuck:
+    movl %ebx, %edi
+    movl (%rsp), %esi
+    movq 8(%rsp), %rdx
+    addq $32, %rsp
+    popq %rbx
+    jmp defeq_stuck
+defeq_lazy__true:
+    movl $1, %eax
+defeq_lazy__ret:
+    addq $32, %rsp
+    popq %rbx
+    retq
+defeq_lazy__pz1_c:
+    movl %ebx, %edi
+    movl $1, %esi
+    movq 8(%rsp), %rdx
+    callq whnf_core
+    movl %eax, %ebx
+    xorl %ecx, %ecx
 defeq_lazy__pz2:
-    movl %ebp, %edx
+    movl (%rsp), %edx
     cmpb $5, 0(%r15,%rdx,4)
     jne defeq_lazy__pz2_c
 defeq_lazy__pz2_l:
@@ -283,116 +472,43 @@ defeq_lazy__pz2_l:
     jb cl_exhausted
     cmpb $5, 0(%r15,%rbx,4)
     jne defeq_lazy__q2
-    cmpl %ebp, %ebx
+    cmpl (%rsp), %ebx
     jne defeq_lazy__q2h
     jmp defeq_lazy__q2
-defeq_lazy__pz2_c:
-    movl %ebp, %edi
-    movl $1, %esi
-    movq %r12, %rdx
-    callq whnf_core
-    movl %eax, %ebp
-    cmpb $5, 0(%r15,%rbx,4)
-    jne defeq_lazy__q2
-    cmpb $5, 0(%r15,%rbp,4)
-    jne defeq_lazy__q2
-    cmpl %ebp, %ebx
-    jne defeq_lazy__q2n
-defeq_lazy__q2:
-    movl %ebx, %edi
-    movl %ebp, %esi
-    movq %r12, %rdx
-    callq quick_defeq
-    cmpl $2, %eax
-    jne defeq_lazy__ret
-defeq_lazy__q2n:
-    xorl %ecx, %ecx
-    xorl %r8d, %r8d
-    jmp defeq_lazy__q2c
-defeq_lazy__q2h:
-    movl %edx, %r8d
-defeq_lazy__q2c:
-    movl %ebx, %edi
-    movl %ebp, %esi
-    movq %r12, %rdx
-    callq lazy_delta
-    cmpl $2, %eax
-    jne defeq_lazy__ret
-    movl %edx, %ebx
-    shrq $32, %rdx
-    movl %edx, %ebp
-    cmpb $11, 0(%r15,%rbx,4)
-    jne defeq_lazy__np
-    movl %ebx, %edi
-    movl %ebp, %esi
-    movq %r12, %rdx
-    callq defeq_proj_pair
-    testl %eax, %eax
-    jne defeq_lazy__true
-    jmp defeq_lazy__full
-defeq_lazy__np:
-    cmpb $11, 0(%r15,%r8,4)
-    je defeq_lazy__full
-    cmpb $11, 0(%r15,%r9,4)
-    jne defeq_lazy__stuck
-defeq_lazy__full:
-    movl %ebx, %edi
-    xorl %esi, %esi
-    movq %r12, %rdx
-    callq whnf_core
-    movl %eax, %r13d
-    movl %ebp, %edi
-    xorl %esi, %esi
-    movq %r12, %rdx
-    callq whnf_core
-    cmpl %ebx, %r13d
-    jne defeq_lazy__restart
-    cmpl %ebp, %eax
-    je defeq_lazy__stuck
-defeq_lazy__restart:
-    movl %r13d, %edi
-    movl %eax, %esi
-    movq %r12, %rdx
-    addq $8, %rsp
-    popq %r13
-    popq %r12
-    popq %rbp
-    popq %rbx
-    jmp defeq
-defeq_lazy__stuck:
-    movl %ebx, %edi
-    movl %ebp, %esi
-    movq %r12, %rdx
-    addq $8, %rsp
-    popq %r13
-    popq %r12
-    popq %rbp
-    popq %rbx
-    jmp defeq_stuck
-defeq_lazy__true:
-    movl $1, %eax
-defeq_lazy__ret:
-    addq $8, %rsp
-    popq %r13
-    popq %r12
-    popq %rbp
-    popq %rbx
-    retq
-defeq_lazy__pz1_c:
+defeq_lazy__s_pz1_c:
     movl %ebx, %edi
     movl $1, %esi
-    movq %r12, %rdx
+    movq 8(%rsp), %rdx
     callq whnf_core
     movl %eax, %ebx
     xorl %ecx, %ecx
-    jmp defeq_lazy__pz2
+defeq_lazy__s_pz2:
+    movl (%rsp), %edx
+defeq_lazy__s_pz2_l:
+    movl 4(%r15,%rdx,4), %edx
+    cmpb $5, (%r15,%rdx,4)
+    je defeq_lazy__s_pz2_l
+    cmpb $4, (%r15,%rdx,4)
+    jne defeq_lazy__pz2_c
+    movl 8(%r15,%rdx,4), %r8d
+    movl 16(%r15,%r8,4), %r10d
+    testl %r10d, %r10d
+    je defeq_lazy__pz2_c
+    movq 1248(%r14), %r11
+    cmpb $6, (%r11,%r10,8)
+    je defeq_lazy__pz2_c
+    subq $2, 64(%r14)
+    jb cl_exhausted
+    cmpb $5, (%r15,%rbx,4)
+    jne defeq_lazy__q2
+    cmpl (%rsp), %ebx
+    jne defeq_lazy__q2h
+    jmp defeq_lazy__q2
 .size defeq_lazy, .-defeq_lazy
 
 .globl defeq_ctor_target
 .type defeq_ctor_target, @function
 defeq_ctor_target:
-    testl $256, 0(%r15,%rdi,4)
-    jne defeq_ctor_target__none0
     pushq %rbx
     pushq %rbp
     subq $8, %rsp
@@ -434,9 +550,6 @@ defeq_ctor_target__ret:
     popq %rbp
     popq %rbx
     retq
-defeq_ctor_target__none0:
-    xorl %eax, %eax
-    retq
 .size defeq_ctor_target, .-defeq_ctor_target
 
 .globl defeq_ctor_against
@@ -468,3 +581,11 @@ defeq_ctor_against__none:
     popq %rbx
     retq
 .size defeq_ctor_against, .-defeq_ctor_against
+.globl defeq_ctor_target_fv
+.type defeq_ctor_target_fv, @function
+defeq_ctor_target_fv:
+    testl $256, (%r15,%rdi,4)
+    je defeq_ctor_target
+    xorl %eax, %eax
+    retq
+.size defeq_ctor_target_fv, .-defeq_ctor_target_fv

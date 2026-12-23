@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Prove.F1

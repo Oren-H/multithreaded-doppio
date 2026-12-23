@@ -8,6 +8,8 @@ import ConLecheX86.Prove.Nat.Limbs
 import ConLecheX86Text.Nat6
 import ConLecheX86.Isa.Flags
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86 ConLecheX86.Limbs

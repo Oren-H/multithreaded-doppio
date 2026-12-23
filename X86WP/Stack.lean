@@ -4,6 +4,8 @@ public import X86WP.Heap.Region
 public import X86WP.Heap.Bridge
 public import X86WP.Core
 
+open Kraken.X64
+
 @[expose] public section
 
 open X86WP.Heap

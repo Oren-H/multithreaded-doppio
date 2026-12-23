@@ -1,5 +1,5 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.G0.Alloc
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.Walk.Wrap
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F11.PiDomsProofE
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model (Lim2)
 
@@ -25,9 +27,9 @@ section PiDomsWithEC
 namespace PiDomsEC3
 
 set_option maxRecDepth 100000 in
-theorem f2_walk_wrap_infix : ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version9.code := by
+theorem f2_walk_wrap_infix : ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version14.code := by
   rw [← ConLecheX86.Carry.Tie.walk_wrap]
-  delta ConLecheX86.Text.Version9.code; infix_tree
+  delta ConLecheX86.Text.Version14.code; infix_tree
 
 end PiDomsEC3
 

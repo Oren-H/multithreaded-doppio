@@ -1,6 +1,8 @@
 import ConLecheX86Text.F2
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F11.G4T.Code.IbClassesCtors

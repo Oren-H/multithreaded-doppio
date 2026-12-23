@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.UcSpec
 import ConLecheX86.Prove.F9.LpFacts
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F9.Lp (andA tag_eq tag1 tag2 tag3 tag4 tag5 tag6 tag7 tag8 tag9 tag10 tag11
   lo_hi_of_pack lp_and_m16_toNat)

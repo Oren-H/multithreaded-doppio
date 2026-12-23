@@ -5,6 +5,8 @@ public import Leap.Bytes.PlaceRun
 public import Leap.Bytes.PlaceImage
 public import Leap.Start.Step
 
+open Kraken.X64
+
 /-!
 # A run of the process of Kraken's program is a run of the process of the bytes
 
@@ -76,6 +78,7 @@ theorem all_mono {post post' : MachineState → Prop} (h : ∀ s, post s → pos
   | unaligned_sp _ => exact id
   | nonmem_load _ _ _ _ _ => exact id
   | nonmem_store _ _ _ _ _ => exact id
+  | nonmem_rmw _ _ _ _ _ _ => exact id
   | undefined cont ih => exact fun hh v => ih v (hh v)
   | require_read_access r cont ih => exact ih ()
   | require_write_access r cont ih => exact ih ()

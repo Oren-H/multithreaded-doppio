@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PgMeta
 import ConLecheX86.Prove.F1.PsStrSpec
 import ConLecheX86.Prove.F1.KeyLemmas
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Prove.F1

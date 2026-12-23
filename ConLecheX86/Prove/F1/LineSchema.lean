@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLeche.Verify.Scan.Proof.Line
 import ConLeche.Verify.Scan.Proof.LineLoop
 import ConLeche.Verify.Scan.Proof.Fields

@@ -32,6 +32,8 @@ import ConLecheX86.F2.Prove.F7.MajorIsProof
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Iota.FlagsAtMeets
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.F11

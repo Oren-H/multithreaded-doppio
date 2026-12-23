@@ -6,10 +6,12 @@ import ConLecheX86.Compose.Values.KeepsDeclAsm
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F11.EnvKeepRead
-open ConLecheX86.F2.Compose.Kd
+open ConLecheX86.F2.Compose.PartKd
 open ConLecheX86.F2.Compose.Values.F9PinsWhole (AW)
 
 namespace ConLecheX86.F2.Compose.Values.KeepsDeclAsm

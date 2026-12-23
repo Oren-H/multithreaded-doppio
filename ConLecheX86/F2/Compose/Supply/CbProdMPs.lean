@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Drv.PassRecG
@@ -28,6 +29,8 @@ import ConLecheX86.F2.Prove.F11.Drv.PassSizeQProof
 import ConLecheX86.F2.Prove.F11.Drv.PassCtorSizeQProof
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
+
+open Kraken.X64
 
 set_option autoImplicit false
 

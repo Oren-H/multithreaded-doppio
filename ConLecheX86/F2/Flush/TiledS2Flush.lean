@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.M2.ResOK
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link
 
 namespace ConLecheX86.Model.Store

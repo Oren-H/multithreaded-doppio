@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.ReduceNatC
 import ConLecheX86.M3b.Runs
 
+open Kraken.X64
+
 open ConLeche ConLeche.Cached
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link
 

@@ -16,6 +16,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -111,17 +113,18 @@ orq %r9, %r8; movq %r8, 3840(%r14)` before the call). -/
 def reArgs {V : Tables2} (x : GoMArgs V) (j d : Nat) (E : Expr) : GoMArgs V :=
   { x with k := j, E := E, mi := true, c48 := kd48 j d }
 
-theorem re_args {V : Tables2} {dm dd dd' : Nat} {memo : Bool} {x : GoMArgs V} {t t' : MachineData} {j d : Nat}
-    {E : Expr} (hx : (goMC V dm true dd).args x t) (hj : j ≤ x.vs.length) (hj0 : 0 < j) (hj16 : j < 2 ^ 16)
+theorem re_args {V : Tables2} {dm dd dd' : Nat} {x : GoMArgs V} {t t' : MachineData} {j d : Nat}
+    {E : Expr} (hx : (goMC V dm true dd).args x t) (hlp : x.q.on = true → E.hasLevelParam = false) (hj : j ≤ x.vs.length) (hj0 : 0 < j) (hj16 : j < 2 ^ 16)
     (hdi : t'.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : x.st.decodeE t'.regs.rdi.toBitVec.toNat = some E)
     (hsi : t'.regs.rbp.toBitVec.toNat < satLbr)
     (hcut : lbrCut x.st t'.regs.rdi.toBitVec.toNat t'.regs.rbp.toBitVec.toNat = false)
     (hrsp : x.lim.toNat ≤ t'.regs.rsp.toBitVec.toNat → t'.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd' + x.lim.toNat)
     (hd : t'.regs.rbp.toBitVec.toNat = d) (h13 : t'.regs.r13 = t.regs.r13 := by kd_r13) :
-    (goMC V dm memo dd').args (reArgs x j d E) t' := by
-  obtain ⟨hok, hvok, hAD, -, -, -, htop, -, -, -, -, hwl, hwb, hmi1, hmi2, hsl, hlim, -, hr13⟩ := hx
+    (goMC V dm true dd').args (reArgs x j d E) t' := by
+  obtain ⟨hok, hvok, hAD, -, -, -, htop, -, -, -, -, hwl, hwb, hmi1, hmi2, hsl, hlim, -, hr13, hr⟩ := hx
   exact ⟨hok, hvok, hAD, hj, fun _ => KOK.of_small hj0 hj16, fun _ => by subst hd; rfl, htop, hdi, hdec, hsi, hcut, hwl, hwb,
-    fun _ => rfl, fun _ => hmi2 (hmi1 rfl), hsl, hlim, hrsp, fun _ => by rw [h13]; exact hr13 rfl⟩
+    fun _ => rfl, fun _ => hmi2 (hmi1 rfl), hsl, hlim, hrsp, fun _ => by rw [h13]; exact hr13 rfl,
+    RestOK.at hr hAD (Ext.refl _) hlp⟩
 
 theorem re_acc {V : Tables2} {dm dd dd' : Nat} {memo : Bool} {x : GoMArgs V} {t t' : MachineData} {j d : Nat}
     {E : Expr} (hx : (goMC V dm true dd).acc x t) (h14 : t'.regs.r14 = t.regs.r14) (h15 : t'.regs.r15 = t.regs.r15) :
@@ -141,7 +144,7 @@ theorem StOK.re {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {j w d r : Nat} {E
     (hcut : lbrCut x.st w d = false) (hdec : x.st.decodeE w = some E)
     (hrun : instRevGoF2 memoNever x.args x.vs.length j w d { st := x.st } = some (r, { st := st' }))
     (hok' : StoreImgOK2 st' img') (hvok' : V.ok st' img' vi') (hva' : V.acc S vi') (hgr : Grow2 x.img img')
-    (hwl' : ws'.length = aWords) (hm' : MemoInv x.args x.vs.length st' x.gen ws') (hsl' : StampsLe x.gen ws') :
+    (hwl' : ws'.length = aWords) (hm' : MemoInv x.q x.args x.vs.length st' x.gen ws') (hsl' : StampsLe x.gen ws') :
     StOK x S ⟨st', img', vi', x.gen, ws'⟩ := by
   obtain ⟨-, hx, hargs', -⟩ := run_spec (args_size x ▸ Nat.le_refl _) hjn hdl hcut hok.wf hAD hdec hrun
   exact ⟨hok', hvok', hva', hgr, hwl', hm', hsl', hx, hargs'⟩
@@ -198,7 +201,7 @@ theorem re_call {V : Tables2} {dm dd : Nat} {e : Int64}
       instRevGoF2 memoNever x'.args x'.vs.length x'.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
           { st := x'.st } = some (s'.regs.rax.toBitVec.toNat, { st := st' }) →
       StoreImgOK2 st' img' → V.ok st' img' vi' → V.acc s.regs.r14.toBitVec vi' → Grow2 x'.img img' →
-      ws'.length = aWords → (x'.mi = true → MemoInv x'.args x'.vs.length st' x'.gen ws') → StampsLe x'.gen ws' →
+      ws'.length = aWords → (x'.mi = true → MemoInv x'.q x'.args x'.vs.length st' x'.gen ws') → StampsLe x'.gen ws' →
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec img' ∗ V.cells s.regs.r14.toBitVec vi' ∗
           WalkCellsM s.regs.r14.toBitVec x'.toGoArgs x'.gen ws' c') ∗ F)))) :
@@ -208,7 +211,7 @@ theorem re_call {V : Tables2} {dm dd : Nat} {e : Int64}
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', -, hg'⟩ := hφ
-    obtain rfl : gen' = x'.gen := hg' rfl
+    obtain rfl : gen' = x'.gen := hg'.1 rfl
     exact hret s' st' img' vi' x'.gen ws' c' hrun hok' hvok' hva' hgr hwl' hm' hsl'
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
@@ -233,7 +236,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     (cuts V dd x R ra t).Region (Post V dm dd x R ra t) .bvar := by
   xenter hk
   obtain ⟨hsp0, hsaved0, hdf0, hkept0, hdi0, hbp0, hg, htag⟩ := hpre
-  obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -⟩ :=
+  obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -, hrest⟩ :=
     id hargs
   simp only [MachineData.noMem] at hdi32 hdec hsi1 hcut hrsp
   have hdd16 : 16 ≤ dd := by have := hrsp hg; omega
@@ -338,7 +341,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
             kF_of_lt hj16]
           xent
         · (try rw [hsp']); bv_omega
-        · refine re_args hargs (by omega) (by omega) (by omega) ?_ ?_ ?_ ?_ ?_ rfl
+        · refine re_args hargs (RestOK.arg hrest hag hcut' hEw) (by omega) (by omega) (by omega) ?_ ?_ ?_ ?_ ?_ rfl
           · show (BitVec.setWidth 64 vw).toNat < 2 ^ 32
             rw [hsw]; exact hwk.2.2
           · show x.st.decodeE (BitVec.setWidth 64 vw).toNat = some Ew
@@ -372,7 +375,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
             rw [hsp']
           · exact go_bvar_reent (by rw [← hdi]; exact hv) (by rw [← hbp]; exact hj') hkn
               (args_size x ▸ Nat.le_refl _) (by rw [← hbp]; exact hag) (by rw [← hbp]; exact h0)
-              (by rw [← hbp]; exact hcut') (by rw [← hbp]; exact hr)
+              (by rw [← hbp]; exact hcut') (by rw [← hbp]; exact hr) (by rw [← hbp]; exact hdi')
           · refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left
               (fold_re3 (r := t.regs.rsp.toBitVec) (a := BitVec.ofNat 64 x.k) (b := x.c48) (by omega) hdd))) ?_
             rw [← hsp', ← h14, ← h15]
@@ -390,7 +393,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
         · show Run x t (BitVec.setWidth 64 vw).toNat x.st
           rw [hsw]
           exact go_bvar_arg (by rw [← hdi]; exact hv) (by rw [← hbp]; exact hj') hkn (args_size x ▸ Nat.le_refl _)
-            (by rw [← hbp]; exact hag) (Or.inr (by rw [← hbp]; exact hcut1))
+            (by rw [← hbp]; exact hag) (Or.inr (by rw [← hbp]; exact hcut1)) (by rw [← hbp]; exact hdi')
         · refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left
             (X86WP.Heap.Entails.of_eq (region_top_split (r := t.regs.rsp.toBitVec) (n := 24) (by omega) hdd).symm))) ?_
           rw [hsp', h14, h15] at hm
@@ -412,7 +415,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
             have := congrArg (fun v => -v) h0; simpa using this
           have := congrArg BitVec.toNat h0x; rw [hrc] at this; simpa using this
         exact go_bvar_arg (by rw [← hdi]; exact hv) (by rw [← hbp]; exact hj') hkn (args_size x ▸ Nat.le_refl _)
-          (by rw [← hbp]; exact hag) (Or.inl (by rw [← hbp]; exact h0'))
+          (by rw [← hbp]; exact hag) (Or.inl (by rw [← hbp]; exact h0')) (by rw [← hbp]; exact hdi')
       · rw [hsp', h14, h15] at hm
         simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
           WalkCells, StateCells]
@@ -452,7 +455,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       refine go_ret (v := ra.toBitVec) hdd ⟨st', img', vi', x.gen, x.ws⟩ ?_ rfl hsaved hkept ?_ hc1 ?_
       · show s.regs.rsp.toBitVec + 8#64 = _
         rw [hsp']
-      · exact go_bvar_lower (by rw [← hdi]; exact hv) (by rw [← hbp]; exact hj') hrun'
+      · exact go_bvar_lower (by rw [← hdi]; exact hv) (by rw [← hbp]; exact hj') hrun' (by rw [← hbp]; exact hdi')
       · rw [← hsp', hsplit', h14, h15]
         simp only [cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
         rw [h14, h15] at hm

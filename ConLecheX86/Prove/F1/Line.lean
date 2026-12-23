@@ -4,6 +4,8 @@ import X86WP.Heap.Window
 import X86WP.Rules.FlagsMore
 import ConLeche.Verify.Scan.Proof.JsonParse
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 
 namespace ConLecheX86.Prove.F1

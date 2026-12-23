@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.RfvGoArm
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 

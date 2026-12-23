@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Flush.Rehash.Cuts2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -77,10 +79,10 @@ theorem TablesCut2.congr {A B : Store} {img0 img : StoreImg2} {g0 g : GenImg}
     (h : TablesCut2 A img0 img g0 g) (he : ∀ q : Handle, A.node? q = B.node? q) :
     TablesCut2 B img0 img g0 g :=
   { h with
-    tapp := HotOK.congr h.tapp he
-    tlam := HotOK.congr h.tlam he
-    tpi := HotOK.congr h.tpi he
-    tgen := GenOK.congr h.tgen he }
+    tapp := h.tapp.congr (fun q => (he q).symm)
+    tlam := h.tlam.congr (fun q => (he q).symm)
+    tpi := h.tpi.congr (fun q => (he q).symm)
+    tgen := h.tgen.congr (fun q => (he q).symm) }
 
 /-- No node at `h`: the count is the same one handle on. -/
 theorem nodeCount_pad {st : Store} {h : Nat} (hn : st.nodes[h]? = none) (p : Node → Bool) :
@@ -273,8 +275,8 @@ theorem ScanInv2.step_pad {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 g
       top := hs.top
       limit := hs.limit }
   · obtain ⟨c1, c2, c3, c4, l1, l2, l3, l4⟩ := hs.room
-    exact ⟨by rw [c1]; exact (nodeCount_pad hn _).symm, by rw [c2]; exact (nodeCount_pad hn _).symm,
-      by rw [c3]; exact (nodeCount_pad hn _).symm, by rw [c4]; exact (nodeCount_pad hn _).symm, l1, l2, l3, l4⟩
+    exact ⟨by rw [c1]; exact (enterCount_pad hn _).symm, by rw [c2]; exact (enterCount_pad hn _).symm,
+      by rw [c3]; exact (enterCount_pad hn _).symm, by rw [c4]; exact (genEnterCount_pad hn).symm, l1, l2, l3, l4⟩
   · intro q e hq hlt
     rcases Nat.lt_or_ge q h with h1 | h1
     · have := hs.below q e hq h1; ((try simp only [Handle] at *); omega)

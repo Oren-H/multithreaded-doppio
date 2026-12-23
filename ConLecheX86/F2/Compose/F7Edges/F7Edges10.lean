@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F7.Infer.Entry
 import ConLecheX86.F2.Prove.F7.Infer.EntryModel
 import ConLecheX86.F2.Model2.Memo3
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

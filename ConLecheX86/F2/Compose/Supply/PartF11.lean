@@ -49,6 +49,8 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
 import ConLecheX86.Prove.F11.NestN.Seeds
 import ConLecheX86.Prove.F11.Nest.FrameSortsLoop
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Supply.PartF11

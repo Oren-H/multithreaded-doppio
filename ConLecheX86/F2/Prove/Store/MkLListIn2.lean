@@ -15,6 +15,8 @@ import ConLecheX86.Prove.F9.Words32RO
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -185,7 +187,7 @@ theorem candL_old (x : Args) (hn : x.hs.length < 2 ^ 32)
 /-- The facts of the find at the placement: the store `stP x`, its image on `candL x`, the candidate. -/
 structure Virt (x : Args) : Prop where
   ok : StoreImgOK2 (stP x) (withWs x.img (candL x) (pl x))
-  gen : GenOK (stP x) x.g
+  gen : GenOKx (stP x) x.g
   pay : PayloadOK2 (stP x) (candL x)
   kids : (stP x).KidsOK x.v
   var : genVar x.v = true
@@ -193,7 +195,7 @@ structure Virt (x : Args) : Prop where
   cand : GenVar.CandOK (stP x) (candL x) (pl x) x.v
   off : genOff x.v = 0
 
-theorem virt {x : Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp : PayloadOK2 x.st x.img.us)
+theorem virt {x : Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) (hp : PayloadOK2 x.st x.img.us)
     (hdec : ∀ h ∈ x.hs, (x.st.decodeL h.toNat).isSome) (hn : x.hs.length < 2 ^ 32)
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.limit) : Virt x := by
   have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
@@ -203,8 +205,14 @@ theorem virt {x : Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) (hp
   have hc : placeU x.st.top x.v ≤ x.st.cap := by
     show x.st.top + x.st.top % 2 ≤ x.st.cap
     rw [← hok.top, ← hok.limit]; unfold pl at hroom; omega
-  refine ⟨GenChunkMk.StoreImgOK2.pad _ hok _ (candL_len x hn hroom') (fun j hj => hold j hj) hc,
-    GenChunkMk.GenOK.padTop2 hg _,
+  have hcp : x.img.top < pl x → (candL x).getD x.img.top 0#32 = 0#32 := by
+    intro hlt
+    unfold candL
+    rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
+    exact (loopL_ws x hn hroom' _ (Nat.le_refl _)).pad hlt
+  refine ⟨GenChunkMk.StoreImgOK2.pad _ hok _ (candL_len x hn hroom') (fun j hj => hold j hj) hc
+      (fun hp => ⟨hcp hp, by unfold pl at hroom'; omega⟩),
+    GenChunkMk.GenOKx.padTop2 hg _,
     GenChunkMk.PayloadOK2.padTop2
       (GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => hold j (by rw [hok.top]; exact hj))) _,
     Store.KidsOK_padTop2 (by
@@ -255,7 +263,7 @@ theorem cmp_bound0 {x : Args} (hv : Virt x) (hwf0 : x.st.WF2) {i : Nat} (hi : i 
     omega
 
 /-- The slot's node lies below the call's top (its first two words at least). -/
-theorem node_below {x : Args} (hv : Virt x) (hwf0 : x.st.WF2) (hg0 : GenOK x.st x.g) {i : Nat} (hi : i < x.g.n)
+theorem node_below {x : Args} (hv : Virt x) (hwf0 : x.st.WF2) (hg0 : GenOKx x.st x.g) {i : Nat} (hi : i < x.g.n)
     (hs : x.g.slot i ≠ 0#64) : 2 ≤ x.g.hdl i ∧ x.g.hdl i + 4 ≤ x.st.top ∧ x.g.hdl i < 2 ^ 32 := by
   obtain ⟨w, hw, hin, h1, h2, h3, h4, -⟩ := hg0.occupied2 hwf0 hi hs
   have := gen_two_le_words w
@@ -459,7 +467,7 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
     (g' : GenImg) (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : x.st.internLsC2 (x.hs.map (·.toNat)) = some (st.regs.rax.toBitVec.toNat, st') ∧
-      StoreImgOK2 st' img' ∧ GenOK st' g' ∧ PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧
+      StoreImgOK2 st' img' ∧ GenOKx st' g' ∧ PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧
       g'.lg = x.g.lg ∧ Pad02 x.img img' (placeU x.img.top x.v))
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g' ∗

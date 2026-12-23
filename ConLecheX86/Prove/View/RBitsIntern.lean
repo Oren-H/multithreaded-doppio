@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.PinsC.QRepStep
 import ConLecheX86.M4a.PinnedLink
 import ConLecheX86.M2.ResOK
 
+open Kraken.X64
+
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Link.Kept
 
 namespace ConLecheX86.Prove.View

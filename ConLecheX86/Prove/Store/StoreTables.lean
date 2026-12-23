@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Store.GenView
 import ConLecheX86.Prove.Store.GenAcc
 import ConLecheX86.Prove.Store.Acc
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 

@@ -15,6 +15,8 @@ import ConLecheX86.Hand.F2.Prove.F11.CcvEight158R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

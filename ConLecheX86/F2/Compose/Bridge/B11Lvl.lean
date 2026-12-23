@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.Store.MkBVar2
 import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Store.PadsN2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Compose.Bridge.B11 (meets_any)

@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F1.PaPi
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.PaProj
 import ConLecheX86.F2.Prove.F1.PaSort
 import ConLecheX86.F2.Prove.F1.PaStrVal
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -143,7 +145,7 @@ theorem paPi_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : Ta
   exact (cuts V dg x R ra t).runs_label (fun | .entry => r_entryT hk V hV dg hdg hmk x hx R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_pi_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_pi k) (V : Tables2)
+theorem pa_pi_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_pi k) (V : Tables2)
     (hV : TablesKeep2 V) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : ConLecheX86.F2.Prove.Store.mkPiC.Meets dg (Kraken.Labels.label! "st_mk_pi")) :
     (paPiCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_pi") :=
@@ -287,7 +289,7 @@ theorem paProj_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2)
   exact (cuts V dg x R ra t).runs_label (fun | .entry => r_entryT hk V hD dg hdg hmk x hx R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_proj_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_proj k) (V : Tables2)
+theorem pa_proj_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_proj k) (V : Tables2)
     (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets dg (Kraken.Labels.label! "st_mk_proj")) :
     (paProjCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_proj") :=
@@ -425,7 +427,7 @@ theorem paSort_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg : 
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_sort_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_sort k) (V : Tables2)
+theorem pa_sort_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_sort k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkSortVC V).Meets dg (Kraken.Labels.label! "st_mk_sort")) :
     (paSortCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_sort") :=
   paSort_meets_codeT (code_eq_text ▸ hk) V hdg hmk

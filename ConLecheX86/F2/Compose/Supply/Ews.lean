@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockSpec
 
+open Kraken.X64
+
 open X86WP (XHost)
 open X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Model.Ind

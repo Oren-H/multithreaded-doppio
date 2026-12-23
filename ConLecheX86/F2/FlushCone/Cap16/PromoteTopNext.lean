@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteTopTable
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -171,8 +173,6 @@ theorem next_inv {x : PromoArgs2 V} {gh : Ghost V} (h : AtDone x gh) {k : Nat} (
 
 /-! ## Part 3. The memory at `crec` -/
 
-/-- **The memory moves with the ghost**: only the pure part names the state, and the step changes only the
-record offset, which no cell reads. -/
 theorem next_mem {x : PromoArgs2 V} {R : SepProp} {ra : Int64} {t s s' : MachineData} {kinds : List Nat}
     (hr12 : ∀ gh : Ghost V, ArmPure x kinds gh s → ScanAt gh s → ScanAt (stepGhost gh) s') :
     BodyMem x R ra t s CInfoH.mapH CInfoH.hs (ArmPure x kinds) ⊢

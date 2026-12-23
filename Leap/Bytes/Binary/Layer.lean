@@ -2,7 +2,7 @@ module
 
 public import Leap.Headline.Layer
 public import Leap.Bytes.Binary.Parts.All
-import all ConLecheX86Text.Version9
+import all ConLecheX86Text.Version14
 import all ConLecheX86Text.PinData_7dff9c53
 import all Leap.Start.Text
 

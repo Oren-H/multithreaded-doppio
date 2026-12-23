@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.ValuesC16
 
@@ -14,32 +16,32 @@ structure PinsParts (code : Program) : Prop where
   pn_entry : ConLecheX86.Text.F2.fn.pn_entry <:+: code
   pn_blob : ConLecheX86.Text.F2.fn.pn_blob <:+: code
   pn_op : ConLecheX86.Text.F2.fn.pn_op <:+: code
-  pn_dump : ConLecheX86.Text.Version9.fn.pn_dump <:+: code
-  ps_nat : ConLecheX86.Text.Version9.fn.ps_nat <:+: code
-  ps_str : ConLecheX86.Text.Version9.fn.ps_str <:+: code
-  st_gen_fix : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code
-  st_gen_var : ConLecheX86.Text.Version9.fn.st_gen_var <:+: code
-  st_gen_var_ls : ConLecheX86.Text.Version9.fn.st_gen_var_ls <:+: code
+  pn_dump : ConLecheX86.Text.Version14.fn.pn_dump <:+: code
+  ps_nat : ConLecheX86.Text.Version14.fn.ps_nat <:+: code
+  ps_str : ConLecheX86.Text.Version14.fn.ps_str <:+: code
+  st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code
+  st_gen_var : ConLecheX86.Text.Version14.fn.st_gen_var <:+: code
+  st_gen_var_ls : ConLecheX86.Text.Version14.fn.st_gen_var_ls <:+: code
   st_intern_str : ConLecheX86.Text.F2.fn.st_intern_str <:+: code
   st_mk_nanon : ConLecheX86.Text.F2.fn.st_mk_nanon <:+: code
-  st_mk_lzero : ConLecheX86.Text.Version9.fn.st_mk_lzero <:+: code
-  st_mk_nstr : ConLecheX86.Text.Version9.fn.st_mk_nstr <:+: code
-  st_mk_lsucc : ConLecheX86.Text.Version9.fn.st_mk_lsucc <:+: code
-  st_mk_lmax : ConLecheX86.Text.Version9.fn.st_mk_lmax <:+: code
-  st_mk_limax : ConLecheX86.Text.Version9.fn.st_mk_limax <:+: code
+  st_mk_lzero : ConLecheX86.Text.Version14.fn.st_mk_lzero <:+: code
+  st_mk_nstr : ConLecheX86.Text.Version14.fn.st_mk_nstr <:+: code
+  st_mk_lsucc : ConLecheX86.Text.Version14.fn.st_mk_lsucc <:+: code
+  st_mk_lmax : ConLecheX86.Text.Version14.fn.st_mk_lmax <:+: code
+  st_mk_limax : ConLecheX86.Text.Version14.fn.st_mk_limax <:+: code
   st_mk_lparam : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: code
   st_mk_nnum : ConLecheX86.Text.F2.fn.st_mk_nnum <:+: code
-  st_mk_app : ConLecheX86.Text.Version9.fn.st_mk_app <:+: code
-  st_mk_lam : ConLecheX86.Text.Version9.fn.st_mk_lam <:+: code
-  st_mk_pi : ConLecheX86.Text.Version9.fn.st_mk_pi <:+: code
+  st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code
+  st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code
+  st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code
   st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code
-  st_mk_llist : ConLecheX86.Text.Version9.fn.st_mk_llist <:+: code
-  st_mk_sort : ConLecheX86.Text.Version9.fn.st_mk_sort <:+: code
-  st_mk_const : ConLecheX86.Text.Version9.fn.st_mk_const <:+: code
-  st_mk_fvar : ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: code
-  st_mk_natlit : ConLecheX86.Text.Version9.fn.st_mk_natlit <:+: code
+  st_mk_llist : ConLecheX86.Text.Version14.fn.st_mk_llist <:+: code
+  st_mk_sort : ConLecheX86.Text.Version14.fn.st_mk_sort <:+: code
+  st_mk_const : ConLecheX86.Text.Version14.fn.st_mk_const <:+: code
+  st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code
+  st_mk_natlit : ConLecheX86.Text.Version14.fn.st_mk_natlit <:+: code
   st_mk_strlit : ConLecheX86.Text.F2.fn.st_mk_strlit <:+: code
-  st_mk_let : ConLecheX86.Text.Version9.fn.st_mk_let <:+: code
-  st_mk_proj : ConLecheX86.Text.Version9.fn.st_mk_proj <:+: code
+  st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code
+  st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code
 
 end ConLecheX86.F2.Compose.ValuesC16

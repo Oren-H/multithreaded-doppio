@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.PinsC.BiSlots
 import ConLecheX86.Prove.F9.PinsC.InternHit
 import ConLecheX86.M1.LinkHC
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.Prove.F9.Pin
 open ConLecheX86.Prove.Store (Tables)

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.View
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11
 
 /-- The room's invariant with a base that is not the null address, and the room's size (at most `2 ^ 30` bytes:

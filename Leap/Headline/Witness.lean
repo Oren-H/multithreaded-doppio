@@ -3,6 +3,8 @@ module
 public import Leap.Headline.Layer
 public import Leap.Start.Mem
 
+open Kraken.X64
+
 /-!
 # A state in which the operating system starts the process exists
 

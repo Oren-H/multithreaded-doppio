@@ -9,6 +9,8 @@ import X86WP.Mech.Conseq
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.M4b.Proof.Facts.Rel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 
 namespace ConLecheX86.Compose.Bridge

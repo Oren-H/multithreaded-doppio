@@ -90,7 +90,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -154,6 +153,8 @@ import ConLecheX86.F2.Compose.FrPost.PostJ
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof Lof)
@@ -173,7 +174,7 @@ variable [XHost]
 
 theorem hqJ5At_top (M : LMap) (Lw : Nat) (hM : M.Is Lw) (ini : Nat → Store → RState)
     (hinis : ∀ n st, (ini n st).store = st)
-    {code ro : _root_.Program} {k0 k1 : Nat}
+    {code ro : _root_.Kraken.X64.Program} {k0 k1 : Nat}
     (p1 : ∀ {L2 : ConLecheX86.Model.Lim2}, ConLecheX86.F2.Compose.FrPost.HqJ5.FrontPureMS (L2 := L2)) (p2 : AccWJS code ro k0 k1) (p3 : LoJS code ro k0 k1) (p4 : ObJS code ro k0 k1)
     (p6 : HdbJS) (p7 : Hord32JS) (p8 : Hlen32JS)
     (a : CallArgs) (hok : F2.Prove.F9.ClCheck.ELM.ElOK a)

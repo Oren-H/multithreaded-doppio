@@ -17,8 +17,7 @@ namespace ConLecheX86.Model
 open ConLeche ConLecheX86.Model.Arms
 
 /-- The knot's first state at a store and the input's length (S_IN_LEN, cl_check's byte count of the input;
-the prelude is not in it): every memo empty, the memo tables' sizes from the length (M3k v4's
-`RState.init`: sideLog, xLog, pairLog as the machine's cl_check computes them). -/
+the prelude is not in it): every memo empty, the memo tables' sizes from the length. -/
 def knotInit (n : Nat) (st : Store) : RState := RState.init st n
 
 /-- **The working model, every part chosen** (the reduction bodies, the pinned arms, the reader, the room
@@ -45,10 +44,10 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 
 /-- The knot's first state meets `InitOK`. -/
 theorem knotInit_ok (mkB : EnvV → Bodies) : InitOK (knotCore mkB) KOK knotInit :=
-  fun {_} {_} {_} hwf hok hV hres => KOK.initLen hwf hok hV hres
+  fun {_} {_} {_} hwf hok hV hres => KOK.initLen hwf hok hV hres HeadEnv.empty HeadEnv.empty.view
 
 theorem knotInit_okL (mkB : EnvV → Bodies) : InitOK (knotCore mkB) KOKL knotInit :=
-  fun {_} {_} {_} hwf hok hV hres => KOKL.initLen hwf hok hV hres
+  fun {_} {_} {_} hwf hok hV hres => KOKL.initLen hwf hok hV hres HeadEnv.empty HeadEnv.empty.view
 
 /-- **THE TOP THEOREM of M4a, every part chosen.** The pin arms' spec is at `KOKL`, the invariant `knotCore_spec` gives the core. -/
 theorem theModel_pureAccepts {mkB : EnvV → Bodies} (hA : ArmsOK mkB) {pa : PinArms (knotCore mkB)}

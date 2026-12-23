@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F0.LayoutSpec
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (xOf logOf lgApp lgLam lgPi lgGen hotLimit hot0 at')

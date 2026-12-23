@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.KSpine
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M1.LinkBase
 
+open Kraken.X64
+
 open Lean Meta Elab Tactic
 
 open X86WP.Loop.Tac in

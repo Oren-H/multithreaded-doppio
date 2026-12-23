@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Store.GenMakersVC
 import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.M2.ResOK
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F5c (StackCells StackFit)

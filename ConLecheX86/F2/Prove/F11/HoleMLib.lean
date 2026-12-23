@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.Prove.F11.HoleMLib
 import X86WP.Heap.LendContract
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store

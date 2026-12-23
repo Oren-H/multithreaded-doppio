@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP X86WP.Heap SepProp

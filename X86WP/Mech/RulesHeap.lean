@@ -4,6 +4,8 @@ public import X86WP.Mech.Rules
 public import X86WP.Mech.Frame
 public import X86WP.Heap.Bridge
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Mech

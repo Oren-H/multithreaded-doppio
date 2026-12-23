@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)

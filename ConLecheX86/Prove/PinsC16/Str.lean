@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Pins.Str
 import ConLecheX86.Prove.Pins.StrC16
 import ConLecheX86.Prove.PinsC16.StrSpec
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.PinsC16.Str
 
 export ConLecheX86.Prove.Pins.StrC16 (D Cut cuts str_ret r_entry pn_str_meets_code pn_str_meets code_eq_text)

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Model2.Memo2
 import ConLecheX86.Hand.Prove.F0.LogOf
 import ConLecheX86.F2.Prove.F0.TappLimit
 
+open Kraken.X64
+
 open ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (xOf logOf hotLimit hot0 at')

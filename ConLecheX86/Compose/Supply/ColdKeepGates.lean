@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Supply.PartColdKeep
 import ConLecheX86.M4a.ByteOps
 import ConLecheX86.M4a.StrGate
 
+open Kraken.X64
+
 open ConLeche
 open ConLecheX86.Model
 open ConLecheX86.Model.Store

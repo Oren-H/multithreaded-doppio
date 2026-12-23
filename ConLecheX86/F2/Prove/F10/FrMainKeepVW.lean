@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.PostFactsT
 import ConLecheX86.F2.Prove.F10.FrMainC16T
 import ConLecheX86.F2.Prove.F10.TabsGeo
@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Compose.Bridge.FrontTM
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Prove.F1.PgViewCB
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
@@ -164,7 +166,7 @@ theorem keepV_parts {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap}
 theorem fr_main_meetsK {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {F : RestFam}
     {room : ConLecheX86.Model.Parse.Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)}
     (K : F.Img → F.Img → Prop) (hr : ∀ w, K w w) (ht : ∀ {a b c : F.Img}, K a b → K b c → K a c)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
     (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ i0 lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)) lr).Meets 48
@@ -173,14 +175,14 @@ theorem fr_main_meetsK {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {F : RestFam
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)))).Meets dr
         (Kraken.Labels.label! "fr_reset_ids"))
-    (hpa : ∀ i0 pre, (ConLecheX86.F2.Prove.Twin.frParseCT
+    (hpa : ∀ i0 pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)))
-      ((famWithKeep F K hr ht).view pre) room).Meets dp (Kraken.Labels.label! "fr_parse"))
-    (hrn : ∀ i0 pre, (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT
+      ((famWithKeep F K hr ht).view pre) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
+    (hrn : ∀ i0 pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)))
-      ((famWithKeep F K hr ht).view pre) room).Meets dp (Kraken.Labels.label! "rn_front"))
+      ((famWithKeep F K hr ht).view pre) room)).Meets dp (Kraken.Labels.label! "rn_front"))
     (hpp : (ConLecheX86.F2.Prove.F10.PrepTwinC16.prPrepCK H HK).Meets dq (Kraken.Labels.label! "pr_prepare"))
     (hpn : ConLecheX86.Prove.Pins.Init.initC.Meets 0 (Kraken.Labels.label! "pn_init"))
     (hstream : ConLecheX86.F2.Prove.F10.FrMainC16.StreamOK room)
@@ -216,7 +218,7 @@ theorem keepsVW_parts {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {cap : Nat}
 
 theorem fr_main_meetsVW {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {cap : Nat}
     {room : ConLecheX86.Model.Parse.Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)}
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
     (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ i0 lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)) lr).Meets 48
@@ -225,15 +227,15 @@ theorem fr_main_meetsVW {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {cap : Nat}
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)))).Meets dr
         (Kraken.Labels.label! "fr_reset_ids"))
-    (hpa : ∀ i0 pre, (ConLecheX86.F2.Prove.Twin.frParseCT
+    (hpa : ∀ i0 pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)))
-      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB cap).view pre) room).Meets dp
+      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB cap).view pre) room)).Meets dp
         (Kraken.Labels.label! "fr_parse"))
-    (hrn : ∀ i0 pre, (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT
+    (hrn : ∀ i0 pre, (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Rn.rnFrontCT
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
         (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)))
-      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB cap).view pre) room).Meets dp
+      ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB cap).view pre) room)).Meets dp
         (Kraken.Labels.label! "rn_front"))
     (hpp : (ConLecheX86.F2.Prove.F10.PrepTwinC16.prPrepCK H HK).Meets dq (Kraken.Labels.label! "pr_prepare"))
     (hpn : ConLecheX86.Prove.Pins.Init.initC.Meets 0 (Kraken.Labels.label! "pn_init"))

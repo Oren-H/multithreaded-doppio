@@ -10,12 +10,15 @@ import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.F7.WcR5Aux
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLeche
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore.R5Aux
 
@@ -233,7 +236,7 @@ theorem acc_infix [XHost] {k : Nat} (hk : XInfixAt code k) :
 
 section Model
 
-variable {L : Lim2} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
+variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat} {P : List Handle}
   {cur : Handle}
 
 /-- No ι test holds: the spine applied, done. -/
@@ -263,7 +266,7 @@ theorem nl_some_run {v cn us fa e'' r : Handle} {cv : CValH} {mI rP nv : Nat} {i
     (h3 : iotaRecHF2 fe e k d cn us cv mI rP isK rules Ls.toArray σ1 = .ok (some e'', σ2))
     (h4 : Red.mkAppRangeF2 e'' args (mI - nv + 1) args.size σ2 = .ok (r, σ3)) :
     ConLecheX86.F2.Prove.F7.WhnfCore.nlRest L fe e k d c m P cur v args σ =
-      whnfCoreLoopPF2 L fe e k d c m (pushKey (!c) cur P) r σ3 := by
+      whnfCoreLoopWF2 L.lim L.C fe e k d c m (pushKey (!c) cur P) r σ3 := by
   unfold ConLecheX86.F2.Prove.F7.WhnfCore.nlRest
   rw [ConLecheX86.Prove.F7.WhnfCore.R5Aux.bind_congr_run hpre]
   simp only [bind_assoc]
@@ -307,7 +310,7 @@ end Model
 
 section Region
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 theorem com_next {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData} {σ : RState}
     {x : KImg (KView.withEnv W)} {φ : Nat} {P : List Handle} {sp : BitVec 64} {rest : RM Handle} {s : MachineData}

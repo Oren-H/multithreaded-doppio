@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.G4.Part144.CbcEntryModel
 import ConLecheX86.Prove.F11.DgenSpine
 import ConLecheX86.Prove.F11.DgenMajors
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link ConLecheX86.Link.Ind

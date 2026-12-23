@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.Prove.F11.HoleMStable
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM

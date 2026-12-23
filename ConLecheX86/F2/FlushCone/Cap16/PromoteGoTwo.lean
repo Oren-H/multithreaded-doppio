@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.M3k.Model
 import ConLecheX86.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Replace
 
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Link

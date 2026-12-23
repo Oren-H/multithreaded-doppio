@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeForms
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F9.Pin
 

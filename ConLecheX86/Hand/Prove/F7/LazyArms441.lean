@@ -4,6 +4,8 @@ import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.GenView2
+
+open Kraken.X64
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -16,64 +18,66 @@ namespace ConLecheX86.F2.Prove.F7.Lazy
 open_if_ns ConLecheX86.Prove
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
+open ConLecheX86.F2.Prove.F7.Loop
+
+/-- A 32-bit move keeps a value below `2 ^ 32`. -/
+theorem ld_zext32 {r : BitVec 64} {v : Nat} (h : r.toNat = v) (hv : v < 2 ^ 32) :
+    (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = v := by
+  simp only [BitVec.toNat_setWidth]; omega
 
 section Exits
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX86.F2.Prove.F7.Loop.UnfoldM)
 
 /-! ## The model: the step's result in the loop's tail -/
 
 theorem full_cont {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {σc : RState}
-    {a' b' : Nat} (hctx : Ctx V K n x t y g)
-    (hM : ConLecheX86.F2.Prove.F7.Step.Mdl V K n y = .ok (.cont a' b', σc)) :
-    full V K n x x.σ = lazyDeltaReductionGHF2 x.e (K x.fe n x.e) x.fe (lazyDeltaStepFHF2 x.e (K x.fe n x.e) x.fe)
-      x.a.d g.m a' b' σc := by
+    {a' b' j : Nat} (hctx : Ctx V K UW n x t y g) (hM : Mdl V K UW n y = .ok (.cont a' b' j, σc)) (hj : j ≤ g.m) :
+    full V K UW n x x.σ = lazyLoopHF2 x.e (K x.fe n x.e) x.fe (UW x.e (K x.fe n x.e) x.fe) (codedH x.fe) x.a.d (g.m - j) a' b' σc := by
   obtain ⟨rfl, -, -, -, -, -, -, -, -, -, hfull⟩ := hctx
-  rw [hfull]; exact tl_cont hM
+  rw [hfull]; exact tl_cont hM hj
 
-theorem full_eq {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {σc : RState}
-    (hctx : Ctx V K n x t y g) (hM : ConLecheX86.F2.Prove.F7.Step.Mdl V K n y = .ok (.eq, σc)) :
-    full V K n x x.σ = .ok (.verdict true, σc) := by
+theorem full_done {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {σc : RState} {b : Bool} {j : Nat}
+    (hctx : Ctx V K UW n x t y g) (hM : Mdl V K UW n y = .ok (.done b j, σc)) (hj : j ≤ g.m) :
+    full V K UW n x x.σ = .ok (.verdict b, σc) := by
   obtain ⟨rfl, -, -, -, -, -, -, -, -, -, hfull⟩ := hctx
-  rw [hfull]; exact tl_eq hM
-
-theorem full_diff {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {σc : RState}
-    (hctx : Ctx V K n x t y g) (hM : ConLecheX86.F2.Prove.F7.Step.Mdl V K n y = .ok (.diff, σc)) :
-    full V K n x x.σ = .ok (.verdict false, σc) := by
-  obtain ⟨rfl, -, -, -, -, -, -, -, -, -, hfull⟩ := hctx
-  rw [hfull]; exact tl_diff hM
+  rw [hfull]; exact tl_done hM hj
 
 theorem full_unknown {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {σc : RState}
-    (hctx : Ctx V K n x t y g) (hM : ConLecheX86.F2.Prove.F7.Step.Mdl V K n y = .ok (.unknown, σc)) :
-    full V K n x x.σ = .ok (.unknown g.a g.b, σc) := by
+    (hctx : Ctx V K UW n x t y g) (hM : Mdl V K UW n y = .ok (.unknown, σc)) :
+    full V K UW n x x.σ = .ok (.unknown g.a g.b, σc) := by
   obtain ⟨rfl, -, -, -, -, -, -, -, -, -, hfull⟩ := hctx
   rw [hfull]; exact tl_unknown hM
 
 /-- A state reached by the step stands for the image, grew from the entry's, and its fuel is below the entry's and
 the loop's. -/
 theorem ctx_later {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {σc : RState}
-    {xc : KImg V} {φc : Nat} (hctx : Ctx V K n x t y g)
+    {xc : KImg V} {φc : Nat} (hctx : Ctx V K UW n x t y g)
     (hlat : ConLecheX86.F2.Prove.F7.Step.Later V y σc xc φc) :
     KRep V x.fe xc σc ∧ KGeom V x.x xc ∧ x.σ.store.Ext σc.store ∧ φc ≤ x.φ ∧
-      ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧ φc ≤ g.m := by
+      ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σc.store x.x.img xc.img ∧ φc + 1 ≤ g.m := by
   obtain ⟨rfl, -, -, -, -, hgeo, hext, hφx, hext_pk, hφm, -⟩ := hctx
   obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := hlat
   exact ⟨hrep', hgeo.trans hgeo', hext.trans hext', Nat.le_trans hφ' hφx,
-    ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext' hext_pk hext_pk', Nat.le_trans hφ' hφm⟩
+    ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext' hext_pk hext_pk', Nat.le_trans (Nat.add_le_add_right hφ' 1) hφm⟩
 
 theorem iter_of_cont {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V HHD} {g : G V} {s : MachineData}
-    {σc : RState} {xc : KImg V} {φc a' b' : Nat} {w0 w8 : BitVec 64}
-    (hctx : Ctx V K n x t y g) (h13 : s.regs.r13 = t.regs.r13) (hcom : ConLecheX86.F2.Prove.F7.Step.Com V n y t s)
-    (hM : ConLecheX86.F2.Prove.F7.Step.Mdl V K n y = .ok (.cont a' b', σc))
+    {σc : RState} {xc : KImg V} {φc a' b' j : Nat} {w0 w8 : BitVec 64}
+    (hctx : Ctx V K UW n x t y g) (h13 : s.regs.r13 = t.regs.r13) (hcom : ConLecheX86.F2.Prove.F7.Step.Com V n y t s)
+    (hM : Mdl V K UW n y = .ok (.cont a' b' j, σc)) (hj : φc + j ≤ y.φ)
     (hlat : ConLecheX86.F2.Prove.F7.Step.Later V y σc xc φc)
     (hbx : s.regs.rbx.toBitVec.toNat = a') (hbp : s.regs.rbp.toBitVec.toNat = b')
     (hla : LiveE σc.store a') (hlb : LiveE σc.store b')
     (hz0 : ConLecheX86.F2.Prove.F7.Arm.HeadZ σc a' w0) (hz8 : ConLecheX86.F2.Prove.F7.Arm.HeadZ σc b' w8) :
-    LoopRegs V n x t ⟨a', b', σc, xc, φc, g.m, w0, w8⟩ s ∧
-      full V K n x x.σ = lazyDeltaReductionGHF2 x.e (K x.fe n x.e) x.fe (lazyDeltaStepFHF2 x.e (K x.fe n x.e) x.fe)
-        x.a.d g.m a' b' σc ∧ LoopSl V ⟨a', b', σc, xc, φc, g.m, w0, w8⟩ := by
-  have hfull := full_cont V K hctx hM
-  obtain ⟨hrep', hgeo', hext', hφ', hext_pk', hφm'⟩ := ctx_later V K hctx hlat
+    LoopRegs V n x t ⟨a', b', σc, xc, φc, g.m - j, w0, w8⟩ s ∧
+      full V K UW n x x.σ = lazyLoopHF2 x.e (K x.fe n x.e) x.fe (UW x.e (K x.fe n x.e) x.fe) (codedH x.fe)
+        x.a.d (g.m - j) a' b' σc ∧ LoopSl V ⟨a', b', σc, xc, φc, g.m - j, w0, w8⟩ := by
+  have hjm : φc + 1 ≤ g.m - j ∧ j ≤ g.m := by
+    have h1 := hctx.2.2.2.2.2.2.2.2.2.1
+    have h2 : y.φ = g.φ := by rw [hctx.1]
+    omega
+  have hfull := full_cont V K UW hctx hM hjm.2
+  obtain ⟨hrep', hgeo', hext', hφ', hext_pk', hφm'⟩ := ctx_later V K UW hctx hlat
   obtain ⟨rfl, hφn, hφt, hlim, hacc, -, -, -, -, -, -⟩ := hctx
   obtain ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, -, -, -, -⟩ := hcom
   have hsl : cStackSlack = 1048576 := rfl
@@ -81,7 +85,7 @@ theorem iter_of_cont {n : Nat} {x : KArgs V HHD} {t : MachineData} {y : KArgs V 
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
   exact ⟨⟨by rw [hsp]; bv_omega, by omega, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hφn, hφt, hlo, hlim,
-    harea, hacc, hrep', hgeo', hext', hφ', hext_pk', hla, hlb, hφm'⟩, hfull, hz0, hz8⟩
+    harea, hacc, hrep', hgeo', hext', hφ', hext_pk', hla, hlb, hjm.1⟩, hfull, hz0, hz8⟩
 
 /-! ## The return from the step's frame -/
 
@@ -93,14 +97,15 @@ theorem ld_ret104 {n : Nat} {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t st :
     (h2 : b.toNat + 112 ≤ 2 ^ 64)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hM : full V K n x x.σ = .ok (v, σ')) (hres : resLazyH v σ' st.noMem)
+    (hM : full V K UW n x x.σ = .ok (v, σ')) (hres : resLazyH v σ' st.noMem)
     (hrep : KRep V x.fe x' σ') (hgeo : KGeom V x.x x') (hext : x.σ.store.Ext σ'.store) (hφ : φ' ≤ x.φ)
     (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img x'.img)
     (hm : st.dmem ⊨ (((b + 104#64) ↦₆₄ ra.toBitVec) ∗ ((b + 96#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
       ((b + 88#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 80#64) ↦₆₄ t.regs.r12.toBitVec) ∗ ((b + 72#64) ↦₆₄ w) ∗
       ((b + 64#64) ↦₆₄ u) ∗ (b ↦₆₄* sl)) ∗
       ((KCells V x.S x.B x' ∗ KnotWords x.S x.lim φ' x.e ∗ memRegion x.lo (b.toNat - x.lo.toNat)) ∗ R)) :
-    (lazyC V K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
+    (lazyLC V K UW n).Outcome 0 x R ra t ⟨st, ra⟩ := by
+  rw [lazyLC.outcome]
   refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ' x' φ' hrsp hdf hsaved hkept
     ⟨hM, hres, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   rw [hb]
@@ -149,7 +154,7 @@ theorem slots_join (b w0 w8 : BitVec 64) (Q : SepProp) :
 loop's two words, the six other slots and the words at 64 and 72 are the 64 bytes above them. -/
 theorem loopMem_of_cut {n : Nat} {m : DataMem} {x y : KArgs V HHD} {t s : MachineData} {g : G V} {R : SepProp}
     {ra : Int64} {w u : BitVec 64} {sl : List (BitVec 64)} {xc : KImg V} {φc a' b' m' : Nat} {σ' : RState}
-    (hctx : Ctx V K n x t y g) (hl : sl.length = 8)
+    (hctx : Ctx V K UW n x t y g) (hl : sl.length = 8)
     (hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 104#64) (hm : m ⊨ CutMemL V y R ra t w u sl xc φc) :
     m ⊨ LoopMem V x R ra t ⟨a', b', σ', xc, φc, m', sl.getD 0 0#64, sl.getD 1 0#64⟩ s := by
   obtain ⟨rfl, -⟩ := hctx
@@ -174,65 +179,77 @@ set_option maxHeartbeats 4000000 in
 /-- **The step's result cut**: the answer in `eax` (and the pair in `rdx` for `.unknown`), the return. -/
 theorem r_sout {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R : SepProp) (ra : Int64)
     (t : MachineData) (y : KArgs V HHD) (g : G V) (w u : BitVec 64) (sl : List (BitVec 64)) (σc : RState)
-    (xc : KImg V) (φc : Nat) (v : DeltaStepH) :
-    (cuts V K n x R ra t).Region ((lazyC V K n).Outcome 0 x R ra t) (.s y g w u (.out sl σc xc φc v)) := by
+    (xc : KImg V) (φc : Nat) (v : LazyStepH) :
+    (cuts V K UW n x R ra t).Region ((lazyLC V K UW n).Outcome 0 x R ra t) (.s y g w u (.out sl σc xc φc v)) := by
   cases v with
-  | cont a' b' =>
+  | cont a' b' j =>
     xenter hk
     exact False.elim hpre.2.2.2.2.2.1
-  | eq =>
-    xenter hk
-    obtain ⟨hctx, h13, hcom, hlen, hMdl, -, hlat⟩ := hpre
-    have hM := full_eq V K hctx hMdl
-    obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K hctx hlat
-    obtain ⟨rfl, -, -, -, -, -, -, -, -, -, -⟩ := hctx
-    obtain ⟨hsp, hdf, hkept, h14, h15, -, -, -, -, hlo1, harea, -, -, -, -, -⟩ := hcom
-    have hsl : cStackSlack = 1048576 := rfl
-    have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
-    have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
-    have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-      rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    simp only [CutMemL, FrameL] at hmem ⊢
-    rw [← hsp] at hmem ⊢
-    obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
-    xrun hk
-    xend
-    refine ld_ret104 V K (.verdict true) σc xc φc hb hlen
-      (by have : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hlo1; omega)
-      (by have := harea.2.1; omega) ?_ hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept hM ?_ hrep' hgeo' hext' hφ'
-      hext_pk' hm
-    · rw [hb]; bv_omega
-    · first | rfl | decide | simp
-  | diff =>
-    xenter hk
-    obtain ⟨hctx, h13, hcom, hlen, hMdl, -, hlat⟩ := hpre
-    have hM := full_diff V K hctx hMdl
-    obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K hctx hlat
-    obtain ⟨rfl, -, -, -, -, -, -, -, -, -, -⟩ := hctx
-    obtain ⟨hsp, hdf, hkept, h14, h15, -, -, -, -, hlo1, harea, -, -, -, -, -⟩ := hcom
-    have hsl : cStackSlack = 1048576 := rfl
-    have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
-    have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
-    have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-      rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    simp only [CutMemL, FrameL] at hmem ⊢
-    rw [← hsp] at hmem ⊢
-    obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
-    xrun hk
-    xend
-    refine ld_ret104 V K (.verdict false) σc xc φc hb hlen
-      (by have : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hlo1; omega)
-      (by have := harea.2.1; omega) ?_ hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept hM ?_ hrep' hgeo' hext' hφ'
-      hext_pk' hm
-    · rw [hb]; bv_omega
-    · first | rfl | decide | simp
+  | done b j =>
+    cases b with
+    | true =>
+      xenter hk
+      obtain ⟨hctx, h13, hcom, hlen, hMdl, hcost, hlat⟩ := hpre
+      have hj : j ≤ g.m := by
+        have h1 := hctx.2.2.2.2.2.2.2.2.2.1
+        have h2 : y.φ = g.φ := by rw [hctx.1]
+        have h3 : φc + j ≤ y.φ + 1 := hcost
+        omega
+      have hM := full_done V K UW hctx hMdl hj
+      obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K UW hctx hlat
+      obtain ⟨rfl, -, -, -, -, -, -, -, -, -, -⟩ := hctx
+      obtain ⟨hsp, hdf, hkept, h14, h15, -, -, -, -, hlo1, harea, -, -, -, -, -⟩ := hcom
+      have hsl : cStackSlack = 1048576 := rfl
+      have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
+      have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
+      have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
+        rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [CutMemL, FrameL] at hmem ⊢
+      rw [← hsp] at hmem ⊢
+      obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
+      rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
+      xrun hk
+      xend
+      refine ld_ret104 V K UW (.verdict true) σc xc φc hb hlen
+        (by have : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hlo1; omega)
+        (by have := harea.2.1; omega) ?_ hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept hM ?_ hrep' hgeo' hext' hφ'
+        hext_pk' hm
+      · rw [hb]; bv_omega
+      · first | rfl | decide | simp
+    | false =>
+      xenter hk
+      obtain ⟨hctx, h13, hcom, hlen, hMdl, hcost, hlat⟩ := hpre
+      have hj : j ≤ g.m := by
+        have h1 := hctx.2.2.2.2.2.2.2.2.2.1
+        have h2 : y.φ = g.φ := by rw [hctx.1]
+        have h3 : φc + j ≤ y.φ + 1 := hcost
+        omega
+      have hM := full_done V K UW hctx hMdl hj
+      obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K UW hctx hlat
+      obtain ⟨rfl, -, -, -, -, -, -, -, -, -, -⟩ := hctx
+      obtain ⟨hsp, hdf, hkept, h14, h15, -, -, -, -, hlo1, harea, -, -, -, -, -⟩ := hcom
+      have hsl : cStackSlack = 1048576 := rfl
+      have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
+      have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 104#64 := by rw [hsp]; bv_omega
+      have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
+        rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [CutMemL, FrameL] at hmem ⊢
+      rw [← hsp] at hmem ⊢
+      obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
+      rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
+      xrun hk
+      xend
+      refine ld_ret104 V K UW (.verdict false) σc xc φc hb hlen
+        (by have : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hlo1; omega)
+        (by have := harea.2.1; omega) ?_ hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept hM ?_ hrep' hgeo' hext' hφ'
+        hext_pk' hm
+      · rw [hb]; bv_omega
+      · first | rfl | decide | simp
   | unknown =>
     xenter hk
     obtain ⟨hctx, h13, hcom, hlen, hMdl, ⟨hbx, hbp, hslh⟩, hlat⟩ := hpre
-    have hM := full_unknown V K hctx hMdl
-    obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K hctx hlat
+    have hM := full_unknown V K UW hctx hMdl
+    obtain ⟨hrep', hgeo', hext', hφ', hext_pk', -⟩ := ctx_later V K UW hctx hlat
     have hextc := hlat.2.2.1
     obtain ⟨ha0, hb0, hfa0, hla0', hsa0, hfb0, hlb0', hsb0⟩ := hslh
     have hfa2 := appFnS_extH hextc _ hfa0
@@ -266,17 +283,17 @@ theorem r_sout {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
     xrun hk
     xend
-    refine ld_ret104 V K (.unknown g.a g.b) σc xc φc hb hlen
+    refine ld_ret104 V K UW (.unknown g.a g.b) σc xc φc hb hlen
       (by have : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hlo1; omega)
       (by have := harea.2.1; omega) ?_ hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept hM
-      ⟨rfl, pair_or hbp' hbx' ha32 hb32, ha32, hb32, hla2, hlb2, ⟨ha0, hfa2, hr8, hha2⟩, ⟨hb0, hfb2, hr9, hhb2⟩⟩
+      ⟨rfl, ld_zext32 hbx' ha32, ld_zext32 hbp' hb32, ha32, hb32, hla2, hlb2, ⟨ha0, hfa2, hr8, hha2⟩, ⟨hb0, hfb2, hr9, hhb2⟩⟩
       hrep' hgeo' hext' hφ' hext_pk' hm
     · rw [hb]; bv_omega
 
 set_option maxHeartbeats 4000000 in
 theorem r_step {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R : SepProp) (ra : Int64)
     (t : MachineData) (g : G V) :
-    (cuts V K n x R ra t).Region ((lazyC V K n).Outcome 0 x R ra t) (.step g) := by
+    (cuts V K UW n x R ra t).Region ((lazyLC V K UW n).Outcome 0 x R ra t) (.step g) := by
   xenter hk
   obtain ⟨⟨hsp, hal, hbx, hbp, h12, h13, h14, h15, hdf, hkept, hS, hB, hφn, hφt, hlim, hge, harea, hacc, hrep, hgeo,
     hext, hφx, hext_pk, hla, hlb, hφm⟩, hfull, hslw⟩ := hpre
@@ -295,7 +312,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
   have hsp' : t.regs.rsp.toBitVec - 104#64 = s.regs.rsp.toBitVec := by rw [hsp]; bv_omega
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec from hsp'] at hsr hsw
-  have hctx : Ctx V K n x t (ConLecheX86.F2.Prove.F7.KArgs.next V x g.xi g.σ g.φ (⟨g.a, g.b, x.a.d⟩ : HHD)) g :=
+  have hctx : Ctx V K UW n x t (ConLecheX86.F2.Prove.F7.KArgs.next V x g.xi g.σ g.φ (⟨g.a, g.b, x.a.d⟩ : HHD)) g :=
     ⟨rfl, hφn, hφt, hge, hacc, hgeo, hext, hφx, hext_pk, hφm, hfull⟩
   simp only [LoopMem, KCells, StoreCells2] at hmem ⊢
   rw [← hB'] at hmem ⊢
@@ -319,7 +336,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
     obtain ⟨w, u, v2, v3, v4, v5, v6, v7, hh1⟩ := hh1
     dsimp only at hh1
     have hm' : SepProp.Satisfies _ m' := ⟨hh, hh1, hh2⟩
-    refine exit_cut (C := cuts V K n x R ra t)
+    refine exit_cut (C := cuts V K UW n x R ra t)
       (Cut.s (ConLecheX86.F2.Prove.F7.KArgs.next V x g.xi g.σ g.φ (⟨g.a, g.b, x.a.d⟩ : HHD)) g w u
         (.haDone [g.w0, g.w8, v2, v3, v4, v5, v6, v7] h0)) rfl (M := fun m'' => m'' = m') ?_ m' rfl
     intro m'' e
@@ -356,7 +373,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
     obtain ⟨w, u, v2, v3, v4, v5, v6, v7, hh1⟩ := hh1
     dsimp only at hh1
     have hm' : SepProp.Satisfies _ m' := ⟨hh, hh1, hh2⟩
-    refine exit_cut (C := cuts V K n x R ra t)
+    refine exit_cut (C := cuts V K UW n x R ra t)
       (Cut.s (ConLecheX86.F2.Prove.F7.KArgs.next V x g.xi g.σ g.φ (⟨g.a, g.b, x.a.d⟩ : HHD)) g w u
         (.haDone [g.w0, g.w8, v2, v3, v4, v5, v6, v7] g.a)) rfl (M := fun m'' => m'' = m') ?_ m' rfl
     intro m'' e
@@ -391,7 +408,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) {n : Nat} (x : KArgs V HHD) (R :
     obtain ⟨w, u, v2, v3, v4, v5, v6, v7, hh1⟩ := hh1
     dsimp only at hh1
     have hm' : SepProp.Satisfies _ m' := ⟨hh, hh1, hh2⟩
-    refine exit_cut (C := cuts V K n x R ra t)
+    refine exit_cut (C := cuts V K UW n x R ra t)
       (Cut.s (ConLecheX86.F2.Prove.F7.KArgs.next V x g.xi g.σ g.φ (⟨g.a, g.b, x.a.d⟩ : HHD)) g w u
         (.ha [g.w0, g.w8, v2, v3, v4, v5, v6, v7] g.a)) rfl (M := fun m'' => m'' = m') ?_ m' rfl
     intro m'' e

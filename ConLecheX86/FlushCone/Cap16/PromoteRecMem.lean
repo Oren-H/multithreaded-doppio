@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PromoteArea
 import ConLecheX86.Prove.Env.Halves
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Entries.ClCheckPrefix
 
+open Kraken.X64
+
 open X86WP (XInfixAt)
 
 namespace ConLecheX86.F2.Walk

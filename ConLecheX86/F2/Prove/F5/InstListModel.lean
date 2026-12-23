@@ -32,6 +32,9 @@ theorem instList_instRev_both (p : MemoPolicy) (vs : Array Handle) :
     rcases v with i | _ | _ | _ | ⟨f, a⟩ | ⟨ty, b⟩ | ⟨ty, b⟩ | ⟨ty, x, b⟩ | _ | _ | ⟨sn, ix, e⟩
     ·
       dsimp only
+      by_cases hb : i < d
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true hb), ite_eq_left_of_eq_true _ _ (eq_true hb)]
+      rw [ite_eq_right_of_eq_false _ _ (eq_false hb), ite_eq_right_of_eq_false _ _ (eq_false hb)]
       by_cases hj : i - d < k
       · rw [dite_eq_left_of_eq_true (eq_true hj), dite_eq_left_of_eq_true (eq_true hj)]
         by_cases hlt : i - d < vs.size

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Leaf.CloseTele
 import ConLecheX86.Prove.F11.WalkArena
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.Nest.CtorsResL

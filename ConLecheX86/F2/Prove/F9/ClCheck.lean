@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.StateBlock
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.F0.Layout (at' cellsAt)
 open ConLecheX86.Prove.F9.ClCheck (zbytes ArgCells saved0 exitCells_def)

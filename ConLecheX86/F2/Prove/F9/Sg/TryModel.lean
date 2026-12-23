@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F9.Sg.Iface
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Model.StrGate
 
 namespace ConLecheX86.F2.Prove.F9.Sg.Try

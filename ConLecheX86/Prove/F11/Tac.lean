@@ -1,5 +1,7 @@
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 /-- `xcutm j`: `exit_cut` at the cut `j` WITHOUT `xcut`'s definitional normalisation of the stepped state (which
 sends the kernel into deep recursion on these states); the three goals are left as they are. -/
 macro "xcutm " j:term : tactic =>

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F9.ClPartsEL
 import ConLecheX86.Prove.F10.FrMainC
 import ConLecheX86.Isa.LinkTopHeap
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)

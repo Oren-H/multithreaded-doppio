@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.Prove.F11.Blk.PartFreshNames
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

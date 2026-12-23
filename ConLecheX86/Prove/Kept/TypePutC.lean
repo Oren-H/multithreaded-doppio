@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.PutLemmas
 import ConLecheX86.Prove.Kept.Fresh
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept.Fresh (FArgs freshC fCells freshStore FreshWords NameOK)

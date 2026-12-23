@@ -4,12 +4,12 @@ public import Leap.Bytes.Fast
 public import Leap.Bytes.Binary.Data
 public import Leap.Bytes.Binary.Symbols
 public import Leap.Bytes.Binary.Texts
-import all ConLecheX86Text.Version9
+import all ConLecheX86Text.Version14
 
 /-!
 # A text over the bytes of its section: Code17
 
-The parts from 229 on, before 243, of the 458 parts of `Leap.Bytes.Binary.checkerCode`, laid over the section
+The parts from 252 on, before 265, of the 483 parts of `Leap.Bytes.Binary.checkerCode`, laid over the section
 `text`. Lean's kernel checks each theorem by evaluation.
 
 Written by `checker/maker/bytes_parts.lean`; not to be edited.
@@ -19,46 +19,43 @@ public section
 
 namespace Leap.Bytes.Binary
 
-theorem code229 : Laid false labels text 76238 ConLecheX86.Text.Version9.fn.byte_env 76927 :=
+theorem code252 : Laid false labels text 87274 ConLecheX86.Text.Version14.fn.lvl_subst 87567 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code230 : Laid false labels text 76927 ConLecheX86.Text.Version9.fn.byte_lit 77236 :=
+theorem code253 : Laid false labels text 87567 ConLecheX86.Text.Version14.fn.lvl_subst_m 87900 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code231 : Laid false labels text 77236 ConLecheX86.Text.Version9.fn.lit_shape_ok 77553 :=
+theorem code254 : Laid false labels text 87900 ConLecheX86.Text.Version14.fn.lvl_zero_where_zero 88243 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code232 : Laid false labels text 77553 ConLecheX86.Text.Version9.fn.lps_eq 77588 :=
+theorem code255 : Laid false labels text 88243 ConLecheX86.Text.Version14.fn.lvl_zeroness 88405 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code233 : Laid false labels text 77588 ConLecheX86.Text.Version9.fn.lps_has 77615 :=
+theorem code256 : Laid false labels text 88405 ConLecheX86.Text.Version14.fn.major_is_proof 88543 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code234 : Laid false labels text 77615 ConLecheX86.Text.Version9.fn.lps_nodup 77660 :=
+theorem code257 : Laid false labels text 88543 ConLecheX86.Text.Version14.fn.major_to_ctor 89420 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code235 : Laid false labels text 77660 ConLecheX86.Text.Version9.fn.lvl_equiv 77806 :=
+theorem code258 : Laid false labels text 89420 ConLecheX86.Text.Version14.fn.mk_app_n 89507 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code236 : Laid false labels text 77806 ConLecheX86.Text.Version9.fn.lvl_equiv_list 77912 :=
+theorem code259 : Laid false labels text 89507 ConLecheX86.Text.Version14.fn.nat_and 89575 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code237 : Laid false labels text 77912 ConLecheX86.Text.Version9.fn.lvl_leq.seg0 78794 :=
+theorem code260 : Laid false labels text 89575 ConLecheX86.Text.Version14.fn.nat_big.seg0 90433 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code238 : Laid false labels text 78794 ConLecheX86.Text.Version9.fn.lvl_leq.seg1 78922 :=
+theorem code261 : Laid false labels text 90433 ConLecheX86.Text.Version14.fn.nat_big.seg1 90466 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code239 : Laid false labels text 78922 ConLecheX86.Text.Version9.fn.lvl_leq_split 79328 :=
+theorem code262 : Laid false labels text 90466 ConLecheX86.Text.Version14.fn.nat_binop 91045 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code240 : Laid false labels text 79328 ConLecheX86.Text.Version9.fn.lvl_simplify 79662 :=
+theorem code263 : Laid false labels text 91045 ConLecheX86.Text.Version14.fn.nat_cmp 91089 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code241 : Laid false labels text 79662 ConLecheX86.Text.Version9.fn.lvl_subst 79955 :=
-  .of_fast binary_wf (by decide +kernel)
-
-theorem code242 : Laid false labels text 79955 ConLecheX86.Text.Version9.fn.lvl_subst_m 80288 :=
+theorem code264 : Laid false labels text 91089 ConLecheX86.Text.Version14.fn.nat_divmod 91479 :=
   .of_fast binary_wf (by decide +kernel)
 
 end Leap.Bytes.Binary

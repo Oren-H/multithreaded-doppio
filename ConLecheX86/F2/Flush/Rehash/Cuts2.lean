@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Flush.RehashStmt
 import ConLecheX86.F2.Flush.Rehash.Code2
 import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashCuts
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Store.GenVar
@@ -13,10 +15,10 @@ namespace ConLecheX86.F2.Flush.Rehash
 /-! ## The scan's invariant -/
 
 structure RoomOK2 (st : Store) (i : Nat) (img0 img : StoreImg2) (g0 g : GenImg) : Prop where
-  count_app : img.tapp.count = kindCount st i keyApp
-  count_lam : img.tlam.count = kindCount st i keyLam
-  count_pi : img.tpi.count = kindCount st i keyPi
-  count_gen : g.count = genCount st i
+  count_app : img.tapp.count = enterCount st i keyApp
+  count_lam : img.tlam.count = enterCount st i keyLam
+  count_pi : img.tpi.count = enterCount st i keyPi
+  count_gen : g.count = genEnterCount st i
   limit_app : img.tapp.limit = img0.tapp.limit
   limit_lam : img.tlam.limit = img0.tlam.limit
   limit_pi : img.tpi.limit = img0.tpi.limit
@@ -57,6 +59,7 @@ inductive Cut2
   | natlit (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | const (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | w3key (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
+  | letk (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | llist (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | tstr (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node)
   | next (img : StoreImg2) (g : GenImg) (h sz : Nat)
@@ -104,6 +107,8 @@ structure HotProbe2 (t : HotImg) (keyOf : Node → Option (BitVec 64)) (k : BitV
   rsi : s.regs.rsi.toBitVec.toNat = sz
   lt : d < t.n
   key : keyOf v = some (hotKey2 img h)
+  /-- the node does not stand behind its younger child -/
+  apart : placeApp v ≠ h
   miss : ∀ e, e < d → t.slot (t.walk (t.home k) e) ≠ 0
 
 /-- What holds at `cap_rehash__var`, in units: the key-tag unit `q = h + 2 genOff`, the end
@@ -155,6 +160,7 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .natlit .. => "cap_rehash__natlit"
     | .const .. => "cap_rehash__const"
     | .w3key .. => "cap_rehash__w3key"
+    | .letk .. => "cap_rehash__let"
     | .llist .. => "cap_rehash__llist"
     | .tstr .. => "cap_rehash__tstr"
     | .next .. => "cap_rehash__next"
@@ -187,13 +193,13 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .c4 img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 8) x.img img x.g g ∧
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ tagOf v = 4
     | .app img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 3) x.img img x.g g ∧
-        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧
+        x.st.node? h = some v ∧ h < x.P ∧ (s.regs.rcx.toBitVec.toNat = tagOf v ∧ placeApp v ≠ h) ∧
         s.regs.rsi.toBitVec.toNat = 3 ∧ tagOf v = 5
     | .lam img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 3) x.img img x.g g ∧
-        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧
+        x.st.node? h = some v ∧ h < x.P ∧ (s.regs.rcx.toBitVec.toNat = tagOf v ∧ placeApp v ≠ h) ∧
         s.regs.rsi.toBitVec.toNat = 3 ∧ tagOf v = 6
     | .pi img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 3) x.img img x.g g ∧
-        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧
+        x.st.node? h = some v ∧ h < x.P ∧ (s.regs.rcx.toBitVec.toNat = tagOf v ∧ placeApp v ≠ h) ∧
         s.regs.rsi.toBitVec.toNat = 3 ∧ tagOf v = 7
     | .natlit img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 6) x.img img x.g g ∧
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧
@@ -202,7 +208,9 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧
         s.regs.rsi.toBitVec.toNat = 6 ∧ tagOf v = 4
     | .w3key img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 6) x.img img x.g g ∧
-        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ genKey3 v = true
+        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ genKey3 v = true ∧ v.isLet = false
+    | .letk img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + 6) x.img img x.g g ∧
+        x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ v.isLet = true
     | .llist img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h h x.img img x.g g ∧
         x.st.node? h = some v ∧ h < x.P ∧ NodeRegs2 x.img h v s ∧ tagOf v = 21
     | .tstr img g h v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h h x.img img x.g g ∧
@@ -211,7 +219,7 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
         ScanInv2 x.st x.sb (h + sz) (h + sz) x.img img x.g g ∧ Tiles2 x.st x.img.us (h + sz) x.P ∧
         1 ≤ sz ∧ s.regs.rsi.toBitVec.toNat = sz ∧ h < x.P
     | .vhash img g h sz q e j v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ HashRegs2 v h sz q e j s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ HashRegs2 v h sz q e j s
     | .aprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
         x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ HotProbe2 img.tapp keyApp (ConLecheX86.Hand.Prove.Store.HomeRange.rangeKey img.tapp (hotKey2 img h)) v img h sz d s
     | .lprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
@@ -219,13 +227,13 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .pprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
         x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ HotProbe2 img.tpi keyPi (hotKey2 img h) v img h sz d s
     | .gprobe img g h sz d v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ GenProbe g v h sz d s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenProbe g v h sz d s
     | .fix img g h sz v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ FixRegs v sz s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ FixRegs v sz s
     | .var img g h sz q e v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h q x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ VarRegs2 v h sz q e s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ VarRegs2 v h sz q e s
     | .gen img g h sz v => fun s => ScanRegs2 x t h s ∧ ScanInv2 x.st x.sb h (h + sz) x.img img x.g g ∧
-        x.st.node? h = some v ∧ v.units = sz ∧ h < x.P ∧ GenRegs v sz s
+        (x.st.node? h = some v ∧ letBehindB x.st h v = false) ∧ v.units = sz ∧ h < x.P ∧ GenRegs v sz s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - 16#64) 16 ∗ (capRehashC2.pre x t.noMem ∗ R))
@@ -244,6 +252,7 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .natlit img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .const img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .w3key img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
+    | .letk img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .llist img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .tstr img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
     | .next img g .. => fun s => SepProp.Satisfies (cutCells2 x ra R img g s)
@@ -271,6 +280,7 @@ def cuts2 (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut2 w
     | .natlit _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
     | .const _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
     | .w3key _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
+    | .letk _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
     | .llist _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
     | .tstr _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 2)
     | .c4 _ _ h _ => fun _ => (x.P - h - 1) * MW + (MF + 1)

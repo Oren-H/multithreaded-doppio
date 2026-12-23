@@ -1,9 +1,12 @@
+import ConLecheX86.F2.Compose.Values.KnotBodiesKeep
 import ConLecheX86.F2.Prove.F11.Blk.PartNodupRow
 import ConLecheX86.F2.Compose.Values.MapPiecesMDis
 import ConLecheX86.F2.Compose.Values.IndOutM
 import ConLecheX86.F2.Compose.Supply.FreshAsm
 import ConLecheX86.F2.Copies.BelowKeepH2
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -22,7 +25,7 @@ theorem nodup_wholeM [XHost] (M : LMap) (V : Views) :
   ConLecheX86.F2.Prove.F11.Blk.PartNodupRow.nodup_row _
     (ConLecheX86.F2.Compose.Values.MapPiecesMDis.ccvMissesM_tierOfM_dis M V)
     (let h := ConLecheX86.F2.Compose.Values.MapPiecesM.keepsFlagsM_tierOfM M V
-        ConLecheX86.F2.Compose.Values.KeepsU5.bodiesKeep_m3BodiesU5F2
+        ConLecheX86.F2.Compose.Values.HeadKeepsF2.bodiesKeep_Km
      ⟨h.1, h.2⟩)
 
 theorem undecl_wholeM [XHost] (M : LMap) (V : Views) :

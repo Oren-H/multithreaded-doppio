@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Levels
 import ConLecheX86.Prove.F11.DgenDeclKeepA
 import ConLecheX86.F2.Models.AliasIlp
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

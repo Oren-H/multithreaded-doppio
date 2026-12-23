@@ -11,6 +11,8 @@ import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Cached
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
@@ -64,6 +66,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
       (⸨prog|
         cmpb $4, (%r15,%rcx,4)
         jne reduce_nat__none
+      reduce_nat__two:
         movl 12(%r15,%rcx,4), %edx
         cmpq $0, 8(%r15,%rdx,4)
         jne reduce_nat__none

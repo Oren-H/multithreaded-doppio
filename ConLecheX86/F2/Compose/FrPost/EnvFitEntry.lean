@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F9.ClPartsELM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Model.Layout
 
+open Kraken.X64
+
 open ConLecheX86.F2.Model.Layout (W_END)
 open ConLecheX86.Prove.Env (EnvFit)
 open ConLecheX86.F2.Prove.F0.LayoutMap (ofL small)

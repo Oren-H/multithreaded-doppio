@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.Bridge.KeptDefs
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10Pm
 import ConLecheX86.F2.Prove.F7.Infer.Entry
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.Hand.Prove.F7.DefeqPair

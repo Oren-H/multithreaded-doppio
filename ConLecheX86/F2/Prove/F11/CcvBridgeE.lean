@@ -24,6 +24,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt MemRd)
 open ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -40,7 +42,7 @@ section E
 
 variable [XHost]
 
-def TierI.toCcvE (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) (cap : Nat) : CcvI :=
+noncomputable def TierI.toCcvE (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) (cap : Nat) : CcvI :=
   { T.toCcvR K hlb hf cap with
     Grows := fun σ (g : CcvGT T) σ' (g' : CcvGT T) =>
       (T.toCcvR K hlb hf cap).Grows σ g σ' g' ∧ g'.1.x.env = g.1.x.env

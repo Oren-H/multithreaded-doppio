@@ -1,9 +1,12 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.AcceptTAtAt
 import ConLecheX86.Hand.Own.FrontF2
 import ConLecheX86.Hand.Own.FoldOwn
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Arms ConLecheX86.Link
@@ -20,9 +23,9 @@ con-leche parses `[preB]` into `r1` and `[b]` into `r`, the records' decodes at 
 theorem ownFrontM3RAt (L2 : Lim2) {rd : ConLecheX86.Model.Parse.LineReader}
     (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) {room : ConLecheX86.Model.Parse.Room} {cap : Nat}
     {preB : ByteArray} (hcap1 : 1 ≤ cap) (hcap2 : cap ≤ 2 ^ 32)
-    {init : Nat → Store → (knotCoreF2 L2 (m3BodiesU5F2 L2)).CS}
-    (hinitS : ∀ n st, (knotCoreF2 L2 (m3BodiesU5F2 L2)).store (init n st) = st)
-    {b pb : ByteArray} {σ₀ : DS (knotCoreF2 L2 (m3BodiesU5F2 L2))} {rs : List DeclH}
+    {init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS}
+    (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (init n st) = st)
+    {b pb : ByteArray} {σ₀ : DS (knotCoreF2 L2 (knotBodiesF2 L2))} {rs : List DeclH}
     (h : (ConLecheX86.F2.Link.theCheckerM3RAtU5R L2 rd room cap preB init).front b pb = .ok (σ₀, rs)) :
     ∃ (r1 r : Frontend.ParseResultD),
       Frontend.parseChunks [preB] = .ok r1 ∧ Frontend.parseChunks [b] = .ok r ∧
@@ -42,7 +45,7 @@ base of its top fits the arena, the records are live at the tier state, and the 
 then `AccOwnB preB b pb` (con-leche's plain checking function accepts `b` at the prelude parsed from `preB` and at the pins
 `pinsOfBuf pb`). -/
 def AcceptTAtAtOwn (M : LMap) (O : Outer L2) (L : IfaceWholeLawsR L2 rd room cap preB)
-    (init : Nat → Store → (knotCoreF2 L2 (m3BodiesU5F2 L2)).CS)
+    (init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS)
     (F : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init)) : Prop :=
   ∀ (b pb : ByteArray) (σ : (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init).P.St)
@@ -61,7 +64,7 @@ def AcceptTAtAtOwn (M : LMap) (O : Outer L2) (L : IfaceWholeLawsR L2 rd room cap
 /-- **The accept step at the identity tier, at an init, with the own claim**: the same from the front's
 state itself. -/
 def AcceptTAtIdAtOwn (M : LMap) (O : Outer L2) (L : IfaceWholeLawsR L2 rd room cap preB)
-    (init : Nat → Store → (knotCoreF2 L2 (m3BodiesU5F2 L2)).CS)
+    (init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS)
     (F : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init)) : Prop :=
   ∀ (b pb : ByteArray) (σ : (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init).P.St)
@@ -76,13 +79,13 @@ def AcceptTAtIdAtOwn (M : LMap) (O : Outer L2) (L : IfaceWholeLawsR L2 rd room c
     ConLecheX86.Hand.Own.Claim.AccOwnB preB b pb
 
 variable {M : LMap} {O : Outer L2} {L : IfaceWholeLawsR L2 rd room cap preB}
-  {init : Nat → Store → (knotCoreF2 L2 (m3BodiesU5F2 L2)).CS}
+  {init : Nat → Store → (knotCoreF2 L2 (knotBodiesF2 L2)).CS}
 
 /-- **THE ACCEPT STEP OF THE SMALL MAP AT AN INIT, WITH THE OWN CLAIM.** -/
 theorem acceptTAtAt_own_of (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap) (h2 : cap ≤ 2 ^ 32)
     (hW : M.arenaWords ≤ 2 ^ 32)
-    (hinitS : ∀ n st, (knotCoreF2 L2 (m3BodiesU5F2 L2)).store (init n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (m3BodiesU5F2 L2)) KOKL init)
+    (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (init n st) = st)
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL init)
     (F : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init))
     (hK : FlushKeepFAt M O L init F) :
@@ -102,8 +105,8 @@ theorem acceptTAtAt_own_of (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1
 /-- **THE ACCEPT STEP AT THE IDENTITY TIER, AT AN INIT, WITH THE OWN CLAIM.** -/
 theorem acceptTAtIdAt_own_of (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap)
     (h2 : cap ≤ 2 ^ 32)
-    (hinitS : ∀ n st, (knotCoreF2 L2 (m3BodiesU5F2 L2)).store (init n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (m3BodiesU5F2 L2)) KOKL init)
+    (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store (init n st) = st)
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL init)
     (F : ConLecheX86.Prove.F9.Flush.FlushI
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.ifaceWholeAtR M O L init))
     (hK : FlushKeepFAt M O L init F) :

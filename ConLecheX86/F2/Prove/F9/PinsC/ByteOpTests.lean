@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.M4a.NamesLink
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store

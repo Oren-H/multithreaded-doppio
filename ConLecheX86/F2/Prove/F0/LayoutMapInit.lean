@@ -17,7 +17,8 @@ def pairLogAt (mx inLen : Nat) : Nat := max C_PAIR_MINLOG (min mx (clog2 (inLen 
 
 def initAt (M : LMap) (st : Store) (inLen : Nat) : RState :=
   { store := st, sideLog := sideLogAt M.sideMaxLog inLen, xLog := xLogAt M.xmapMaxLog inLen,
-    pairLog := pairLogAt M.pairMaxLog inLen, localLog := localLogOfF2 inLen, xRecLim := M.cXrec }
+    pairLog := pairLogAt M.pairMaxLog inLen, localLog := localLogOfF2 inLen, xRecLim := M.cXrec,
+    hm := ConLecheX86.Model.HmSt.entry M.cXstk }
 
 /-- The three maxLogs are at least the MINLOG rows, in both maps. -/
 structure LMap.LogsOK (M : LMap) : Prop where
@@ -51,6 +52,8 @@ theorem initAt_pairLog_le : (initAt M st inLen).pairLog ≤ M.pairMaxLog := by
   omega
 
 end
+
+theorem initAt_hm (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).hm = ConLecheX86.Model.HmSt.entry M.cXstk := rfl
 
 theorem initAt_store (M : LMap) (st : Store) (inLen : Nat) : (initAt M st inLen).store = st := rfl
 

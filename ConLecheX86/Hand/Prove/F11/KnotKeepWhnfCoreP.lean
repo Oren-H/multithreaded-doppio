@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.KnotKeepWhnfCore
 import ConLecheX86.Hand.Model.ProjLazy
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -38,8 +40,39 @@ theorem kDeclKeep_xSeenH (pe : Handle) : KDeclKeep (xSeenH pe) := by
   · rw [store_xPut]
   · exact DeclFlags.refl' _
 
+/-- `constInstH`: the nodes of the level instantiation, and reads. -/
+theorem kDeclKeep_constInstH (fe : EnvV) (h e : Handle) : KDeclKeep (constInstH fe h e) := by
+  unfold constInstH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_view _)) (fun _ => ?_)
+  split
+  · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_findC _ _)) (fun _ => ?_)
+    split
+    · exact kDeclKeep_instLevelParamsH _ _ _
+    · exact kDeclKeep_throw _
+  · exact kDeclKeep_throw _
+
+/-- `atLevelsH`: `constInstH` where the constant cache holds nothing. -/
+theorem kDeclKeep_atLevelsH (fe : EnvV) (h t : Handle) : KDeclKeep (atLevelsH fe h t) := by
+  unfold atLevelsH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeConstVal _)) (fun _ => ?_)
+  split
+  · exact kDeclKeep_pure _
+  · exact kDeclKeep_constInstH _ _ _
+
+/-- `partsAtH`: the constant cache's put and nodes (`constValH`), those of `constInstH`, and reads. -/
+theorem kDeclKeep_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) : KDeclKeep (partsAtH fe h na a b f) := by
+  unfold partsAtH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeConstVal _)) (fun _ => ?_)
+  split
+  · exact kDeclKeep_pure _
+  · refine kDeclKeep_ite ?_ ?_
+    · exact kDeclKeep_bind (kDeclKeep_constInstH _ _ _) (fun _ => kDeclKeep_pure _)
+    · refine kDeclKeep_bind (kDeclKeep_constValH _ (fun _ _ _ => kDeclKeep_instLevelParamsH _ _ _) _) (fun _ => ?_)
+      refine kDeclKeep_bind (kDeclKeep_peelLamsH _ _) (fun _ => ?_)
+      split <;> exact kDeclKeep_pure _
+
 set_option maxHeartbeats 2000000 in
-/-- `projLazyAtH`: the constant cache's put (`constValH`), the nodes of `Red.instRevRange`, the mark, the second
+/-- `projLazyAtH`: the levels put into the wanted part (`atLevelsH`, `partsAtH`), the nodes of `Red.instRevRange`, the mark, the second
 visit's `whnf` put, and reads. -/
 theorem kDeclKeep_projLazyAtH (fe : EnvV) (eager : Bool)
     (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) :
@@ -51,6 +84,9 @@ theorem kDeclKeep_projLazyAtH (fe : EnvV) (eager : Bool)
     | exact kDeclKeep_of_stateSame (kStateSame_levelsNilQH _)
     | exact kDeclKeep_of_stateSame (kStateSame_probeU _ _ _ _)
     | exact kDeclKeep_constValH _ (fun _ _ _ => kDeclKeep_instLevelParamsH _ _ _) _
+    | exact kDeclKeep_of_stateSame (kStateSame_probeConstVal _)
+    | exact kDeclKeep_atLevelsH _ _ _
+    | exact kDeclKeep_partsAtH _ _ _ _ _ _
     | exact kDeclKeep_peelLamsH _ _
     | exact kDeclKeep_reduceProjCoreH _ _ _ _
     | exact kDeclKeep_Red_instRevRange _ _ _ _ _

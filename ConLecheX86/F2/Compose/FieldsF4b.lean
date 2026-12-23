@@ -1,8 +1,10 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Lvl.SimpFn
 import ConLecheX86.F2.Prove.Lvl.EquivTop
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose
 
@@ -22,7 +24,7 @@ structure AllF4b (code ro : Program) (V : Views) : Prop where
     (ConLecheX86.F2.Prove.Lvl.LvlC.simpC T).Meets 0 (Kraken.Labels.label! "lvl_simplify")
   /-- `lvl_equiv`, relative to `leqv_get`, `leqv_put`, `lvl_simplify` and `lvl_leq_core`. -/
   lvl_equiv : ∀ [XHost] [HostOf code ro] {T : Tables2} {k : Nat},
-    XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv k →
+    XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k →
     leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get") →
     leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put") →
     (ConLecheX86.F2.Prove.Lvl.LvlC.simpC T).Meets 0 (Kraken.Labels.label! "lvl_simplify") →

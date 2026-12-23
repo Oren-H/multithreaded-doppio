@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.G0.StripModel
 import ConLecheX86.Prove.F11.DreadRead
 import ConLecheX86.M4b.Proof.Install
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.Iota.RecOfMinors

@@ -3,6 +3,8 @@ module
 public import ConLecheX86.Check.Pure
 public import ConLecheStatement.TwoCalls
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Check

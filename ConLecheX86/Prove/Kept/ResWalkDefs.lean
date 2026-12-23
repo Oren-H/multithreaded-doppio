@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Prove.F0.GiveUp
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open X86WP X86WP.Heap X86WP.Mech SepProp

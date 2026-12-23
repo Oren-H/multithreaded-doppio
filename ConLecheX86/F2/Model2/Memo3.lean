@@ -284,6 +284,12 @@ import all ConLecheX86.M4a.PinArms
 import all ConLecheX86.M4a.StrGate
 import all ConLecheX86.M4a.StrGateLink
 import all ConLecheX86.M4a.TeleCert
+import all ConLecheX86.M4a.TabCtor
+import all ConLecheX86.M4a.HeadEnv
+import all ConLecheX86.M2.KindHead
+import all ConLecheX86.M2.KindHeadTabs
+import all ConLecheX86.M3k.PhaseBase
+import all ConLecheX86.M4b.Proof.RecFree
 import all ConLecheX86.M4b.Proof.Lit
 import all ConLecheX86.M4b.Proof.ResShape
 import all ConLecheX86.M6.BiSlots

@@ -2,6 +2,8 @@ import AsmRead
 import ConLecheX86.Prove.Lvl.Zeroness
 import ConLecheX86.M1.LinkHC
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche ConLecheX86.Model.Store ConLecheX86.Link

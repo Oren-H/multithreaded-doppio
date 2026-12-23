@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import X86WP.Rules.Call
 import Kraken.X64.Parser
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -82,7 +84,7 @@ cap_rehash__edisp:
   cmpl $4, %ecx
   je cap_rehash__const
   cmpl $8, %ecx
-  je cap_rehash__w3key
+  je cap_rehash__let
   cmpl $11, %ecx
   je cap_rehash__w3key
   jmp cap_rehash__fix⸩
@@ -125,6 +127,34 @@ def c8 : Program := ⸨prog|
 cap_rehash__w3key:
   movl $8, %esi
   movq 24(%r15,%rdi,4), %rdx
+  jmp cap_rehash__fix⸩
+
+/-- Block `cap_rehash__let`. -/
+def c8l : Program := ⸨prog|
+cap_rehash__let:
+  movl $8, %esi
+  movq 24(%r15,%rdi,4), %rdx
+  movl 8(%r15,%rdi,4), %eax
+  movl 12(%r15,%rdi,4), %r10d
+  cmpl %r10d, %eax
+  cmovbl %r10d, %eax
+  cmpl %edx, %eax
+  cmovbl %edx, %eax
+  movzbl 0(%r15,%rax,4), %r10d
+  addl $8, %eax
+  cmpl $8, %r10d
+  je cap_rehash__letp
+  subl $5, %r10d
+  cmpl $2, %r10d
+  ja cap_rehash__fix
+  subl $4, %eax
+  andl $-2, %eax⸩
+
+/-- Block `cap_rehash__letp`. -/
+def c8p : Program := ⸨prog|
+cap_rehash__letp:
+  cmpl %edi, %eax
+  je cap_rehash__next
   jmp cap_rehash__fix⸩
 
 /-- Block `cap_rehash__notexpr`. -/
@@ -257,6 +287,13 @@ def c21 : Program := ⸨prog|
 cap_rehash__bin:
 cap_rehash__bdisp:
   movl $3, %esi
+  movl 4(%r15,%rdi,4), %eax
+  movl 8(%r15,%rdi,4), %edx
+  cmpl %eax, %edx
+  cmovbl %eax, %edx
+  leal 3(%rdx), %edx
+  cmpl %edi, %edx
+  je cap_rehash__next
   cmpl $6, %ecx
   je cap_rehash__lam
   cmpl $7, %ecx
@@ -366,10 +403,10 @@ cap_rehash__test:
   addq $8, %rsp
   retq⸩
 
-def code2 : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c9 ++ c10 ++ c11 ++ c12 ++ c13 ++ c14 ++ c15 ++ c16 ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c28 ++ c29 ++ c30 ++ c31 ++ c32
+def code2 : Program := c0 ++ c1 ++ c2 ++ c3 ++ c4 ++ c5 ++ c6 ++ c7 ++ c8 ++ c8l ++ c8p ++ c9 ++ c10 ++ c11 ++ c12 ++ c13 ++ c14 ++ c15 ++ c16 ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c27 ++ c28 ++ c29 ++ c30 ++ c31 ++ c32
 
 set_option maxRecDepth 20000 in
 /-- **The tie**: this reading IS the text's `cap_rehash`. -/
-theorem code2_eq_text : code2 = ConLecheX86.Text.Version9.fn.cap_rehash := by rfl
+theorem code2_eq_text : code2 = ConLecheX86.Text.Version14.fn.cap_rehash := by rfl
 
 end ConLecheX86.F2.Flush.Rehash

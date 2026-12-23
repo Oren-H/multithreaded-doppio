@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.BlockReadsC3M
 import ConLecheX86.F2.Compose.Closed.PartText
 import ConLecheX86.F2.Compose.Closed.BlockReadsC3Dis
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -30,7 +32,7 @@ theorem ib_block_reads_c3m_dis {ro : Program}
     (h_pi_tele : ∀ [XHost] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_iota_rec_of k →
       (ConLecheX86.F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele"))
-    (ib_block_reads_c3_gen : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    (ib_block_reads_c3_gen : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat),
       144 ≤ nd →
       ConLecheX86.F2.Prove.F11.Iota.OvlRead T (ConLecheX86.F2.Prove.F11.Iota.crecV T L) →
@@ -38,7 +40,7 @@ theorem ib_block_reads_c3m_dis {ro : Program}
       (ConLecheX86.F2.Prove.F11.Iota.ruleReadsC T L 304).Meets 0 (Kraken.Labels.label! "ib_rule_reads") →
       (ConLecheX86.F2.Prove.F11.Iota.blockReadsC T (ConLecheX86.F2.Prove.F11.Iota.crecV T L) (240 + nd)).Meets 0
         (Kraken.Labels.label! "ib_block_reads")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →
@@ -74,7 +76,7 @@ theorem ib_block_reads_c3m_dis2 {ro : Program}
     (h_pi_tele : ∀ [XHost] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_iota_rec_of k →
       (ConLecheX86.F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →

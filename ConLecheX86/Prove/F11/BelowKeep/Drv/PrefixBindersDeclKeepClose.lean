@@ -39,6 +39,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.WhnfCore
 import ConLecheX86.Prove.F11.BelowKeep.Drv.PrefixBindersDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 
@@ -125,9 +127,6 @@ scoped macro_rules | `(tactic| dkY_known) => `(tactic| apply dkx_ihParts')
 theorem dkA_instPisWith (args : List Handle) (e : Handle) : DKX (@instPisWith RState T.I args e) :=
   ConLecheX86.Prove.F11.BelowKeep.Shared.dkx_instPisWith T args e
 
-/-- **`prefixBinders` keeps the three declaration numbers, with no premise at all.** The row
-`post:declkeep:genRecCheck>prefixBinders`, closed: no tier law, no callee hypothesis, nothing for a caller to
-discharge. -/
 theorem dkx_prefixBinders_closed (g : ClassGen) : DKX (@ClassGen.prefixBinders RState T.I g) :=
   dkx_prefixBinders_ipw T (dkA_instPisWith T) g
 

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F11.WalkPure
 import ConLecheX86.Prove.F11.Tbl.CtModelAux
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.Tbl.CtModel

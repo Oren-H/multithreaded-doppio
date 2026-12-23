@@ -3,6 +3,8 @@ module
 public import Leap.Start.Step
 public import Leap.Statement.TwoCalls
 
+open Kraken.X64
+
 /-!
 # A run of Kraken's steps is a run of the process
 
@@ -35,6 +37,7 @@ theorem all_of_allP {Rd Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop} {post :
   | unaligned_sp _ => exact id
   | nonmem_load _ _ _ _ _ => exact id
   | nonmem_store _ _ _ _ _ => exact id
+  | nonmem_rmw _ _ _ _ _ _ => exact id
   | undefined cont ih => exact fun h v => ih v (h v)
   | require_read_access r cont ih => exact fun h => ih () h.2
   | require_write_access r cont ih => exact fun h => ih () h.2

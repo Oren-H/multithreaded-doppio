@@ -50,6 +50,8 @@ import ConLecheX86.Prove.F11.Blk.IndAsmIface
 import ConLecheX86.Prove.F11.Blk.InstallIBCallCM202
 import ConLecheX86.Prove.F11.Blk.InstallIBOvlB1
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store

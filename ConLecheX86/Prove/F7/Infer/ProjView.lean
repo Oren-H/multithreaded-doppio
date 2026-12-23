@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F7.Infer.GuardSig
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F7.Infer.Body.ProjView

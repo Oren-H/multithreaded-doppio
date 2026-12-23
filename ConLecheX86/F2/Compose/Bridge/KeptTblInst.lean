@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Env.Step
 import ConLecheX86.M1.LinkIntern
 import ConLecheX86.M2.Meta
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Link
 open ConLecheX86.Prove.Env
 

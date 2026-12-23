@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F1.IdMaps
 import ConLecheX86.Prove.F10.HoistSpecC16
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 

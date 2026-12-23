@@ -3,6 +3,8 @@ import ConLecheX86.M4a.Walks
 import ConLecheX86.Prove.F9.LpModel
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Prove.F7.LitOk (slotH found natSlots byteSlots strSlots slotsOf_two slotsOf_four)
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Kept.FreeRange
 import ConLecheX86.F2.Compose.PinsF2MHsx
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Walk.Support (Supp supp_sepConj)
 open ConLecheX86.F2.Compose.PinsM.Hsx (supp_bytes words32_step words32_head)
@@ -173,8 +175,24 @@ theorem pwm_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f 
   rw [hl, ← FrPwm.pwm_bytes] at hx
   exact hx
 
+/-- **The sixth tenant's cells lie in the counts' table's area, the explicit stack's two state words and its free bytes**
+(for an image of the table's length). -/
+theorem xs_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : FrXs.Img)
+    (hl : f.cnt.length = ConLecheX86.Hand.Prove.F0.CellsLayout.LVCNT_WORDS)
+    (hXT : ∀ x b, (x - (S + 680#64)).toNat < 8 → Q x (.rw b))
+    (hXL : ∀ x b, (x - (S + 688#64)).toNat < 8 → Q x (.rw b))
+    (hXS : ∀ x b, (x - f.top).toNat < f.lim.toNat - f.top.toNat → Q x (.rw b))
+    (hXC : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES → Q x (.rw b)) :
+    Supp Q (FrXs.cells S f) := by
+  unfold FrXs.cells FrXs.cntCells FrXs.stkCells
+  refine supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ hXT) (supp_sepConj (supp_word64 _ _ hXL) ?_))
+  · refine supp_words64 _ _ (by rw [hl]; decide) fun x b hx => hXC x b ?_
+    rw [hl, ← ConLecheX86.Hand.Prove.F0.CellsLayout.lvcnt_bytes] at hx
+    exact hx
+  · exact ConLecheX86.F2.Walk.Support.supp_memRegion f.top _ hXS
+
 /-- **The free range's cells lie in the free range, LX's base word and the two tables' areas** (for an image
-whose tenants have the tenants' lengths), and PWM's two state words and table. -/
+whose tenants have the tenants' lengths), PWM's two state words and table, and the sixth tenant's places. -/
 theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : FrImg)
     (hd : f.lpu.dw.length = FrLpu.dictWords) (hw : f.lpu.ws.length = FrLpu.tblWords)
     (hd2 : f.lpu.dw2.length = FrLpu.dict2Words) (hw2 : f.lpu.ws2.length = FrLpu.tbl2Words)
@@ -187,13 +205,19 @@ theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : 
     (hl4 : f.pwm.slots.length = FrPwm.PWM_WORDS)
     (hPB : ∀ x b, (x - (S + 1576#64)).toNat < 8 → Q x (.rw b))
     (hPC : ∀ x b, (x - (S + 1584#64)).toNat < 8 → Q x (.rw b))
-    (hPT : ∀ x b, (x - f.pwm.base).toNat < FrPwm.C_PWM_BYTES → Q x (.rw b)) :
+    (hPT : ∀ x b, (x - f.pwm.base).toNat < FrPwm.C_PWM_BYTES → Q x (.rw b))
+    (hl5 : f.xs.cnt.length = ConLecheX86.Hand.Prove.F0.CellsLayout.LVCNT_WORDS)
+    (hXT : ∀ x b, (x - (S + 680#64)).toNat < 8 → Q x (.rw b))
+    (hXL : ∀ x b, (x - (S + 688#64)).toNat < 8 → Q x (.rw b))
+    (hXS : ∀ x b, (x - f.xs.top).toNat < f.xs.lim.toNat - f.xs.top.toNat → Q x (.rw b))
+    (hXC : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES → Q x (.rw b)) :
     Supp Q (frCells S f) := by
   unfold frCells
   refine supp_sepConj (lpu_cells_supp S f.lpu hd hw hd2 hw2 fun x b hx => hIN x b ?_)
     (supp_sepConj (lx_cells_supp S f.lx hl (fun x b hx => hIN x b ?_) hBW)
       (supp_sepConj (wsc_cells_supp S f.wsc hl2 hWSC)
-        (supp_sepConj (llq_cells_supp S f.llq hl3 hLLQ) (pwm_cells_supp S f.pwm hl4 hPB hPC hPT))))
+        (supp_sepConj (llq_cells_supp S f.llq hl3 hLLQ) (supp_sepConj (pwm_cells_supp S f.pwm hl4 hPB hPC hPT)
+          (xs_cells_supp S f.xs hl5 hXT hXL hXS hXC)))))
   · have e : FrLpu.dictOff = FR_BASE := rfl
     rw [e] at hx
     have : 8 * FrLpu.winWords ≤ FR_BYTES := by simp [FrLpu.winWords, FR_BYTES]
@@ -207,17 +231,21 @@ theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : 
     exact span_in x S FR_BASE 25165824 (8 * FrLx.WIN_WORDS) FR_BYTES h1 h2 h3 hx
 
 /-- **The free range's cells at the entry image lie in the free range, LX's base word, the two tables'
-areas, and PWM's two state words and table at `pb`.** -/
-theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb : BitVec 64)
+areas, PWM's two state words and table at `pb`, and the sixth tenant's places, its stack from `xb` to `xl`.** -/
+theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb xb xl : BitVec 64)
     (hIN : ∀ x b, (x - (S + BitVec.ofNat 64 FR_BASE)).toNat < FR_BYTES → Q x (.rw b))
     (hBW : ∀ x b, (x - (S + 3632#64)).toNat < 8 → Q x (.rw b))
     (hWSC : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES → Q x (.rw b))
     (hLLQ : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES → Q x (.rw b))
     (hPB : ∀ x b, (x - (S + 1576#64)).toNat < 8 → Q x (.rw b))
     (hPC : ∀ x b, (x - (S + 1584#64)).toNat < 8 → Q x (.rw b))
-    (hPT : ∀ x b, (x - pb).toNat < FrPwm.C_PWM_BYTES → Q x (.rw b)) :
-    Supp Q (frCells S (frEntry pb)) :=
-  frCells_supp S (frEntry pb) (by simp only [frEntry, FrLpu.entry, List.length_replicate])
+    (hPT : ∀ x b, (x - pb).toNat < FrPwm.C_PWM_BYTES → Q x (.rw b))
+    (hXT : ∀ x b, (x - (S + 680#64)).toNat < 8 → Q x (.rw b))
+    (hXL : ∀ x b, (x - (S + 688#64)).toNat < 8 → Q x (.rw b))
+    (hXS : ∀ x b, (x - xb).toNat < xl.toNat - xb.toNat → Q x (.rw b))
+    (hXC : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES → Q x (.rw b)) :
+    Supp Q (frCells S (frEntry pb xb xl)) :=
+  frCells_supp S (frEntry pb xb xl) (by simp only [frEntry, FrLpu.entry, List.length_replicate])
     (by simp only [frEntry, FrLpu.entry, List.length_replicate])
     (by simp only [frEntry, FrLpu.entry, List.length_replicate])
     (by simp only [frEntry, FrLpu.entry, List.length_replicate])
@@ -225,5 +253,6 @@ theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb : BitVec 
     (by simp only [frEntry, FrWsc.entry, List.length_replicate])
     (by simp only [frEntry, FrLlq.entry, List.length_replicate]) hWSC hLLQ
     (by simp only [frEntry, FrPwm.entry, List.length_replicate]) hPB hPC hPT
+    (by simp only [frEntry, FrXs.entry, List.length_replicate]) hXT hXL hXS hXC
 
 end ConLecheX86.Hand.Kept.FrSupp

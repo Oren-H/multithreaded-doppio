@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.KeptGet
 import ConLecheX86.F2.Compose.Bridge.KeptPut
 import ConLecheX86.F2.Prove.Kept.PutClosed
@@ -9,18 +9,14 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.Bridge.KeptGet
 import ConLecheX86.Compose.Bridge.KeptPut
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
 import ConLecheX86.Prove.Kept.FreshStep
 import ConLecheX86.Prove.Kept.XGet
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
@@ -50,8 +46,8 @@ theorem xGetK_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_x_get k)
     (ConLecheX86.F2.Prove.F7.Infer.Entry.xGetK V xProbe ng).Meets 0 (Kraken.Labels.label! "kr_x_get") :=
   xGetK_of_meets K F ng (ConLecheX86.F2.Prove.Kept.XGet.kr_x_get_meets_f2 hk hl)
 
-theorem xPutK_meets {k kf kr : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.kr_x_put k)
-    (hf : XInfixAt ConLecheX86.Text.Version9.fn.kr_fresh kf) (hr : XInfixAt ConLecheX86.Text.Version9.fn.res_walk kr)
+theorem xPutK_meets {k kf kr : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.kr_x_put k)
+    (hf : XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh kf) (hr : XInfixAt ConLecheX86.Text.Version14.fn.res_walk kr)
     (hl : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))
     (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 48 ≤ np) :
     (ConLecheX86.F2.Prove.F7.Infer.Entry.xPutK V
@@ -60,8 +56,8 @@ theorem xPutK_meets {k kf kr : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.
   xPutK_of_meets K F L hn (ConLecheX86.F2.Prove.Kept.XPut.kr_x_put_closed_f2 hk hf hr hl)
 
 theorem typePutK_meets_of {k kx kf kr : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_type_put k)
-    (hx : XInfixAt ConLecheX86.Text.Version9.fn.kr_x_put kx)
-    (hf : XInfixAt ConLecheX86.Text.Version9.fn.kr_fresh kf) (hr : XInfixAt ConLecheX86.Text.Version9.fn.res_walk kr)
+    (hx : XInfixAt ConLecheX86.Text.Version14.fn.kr_x_put kx)
+    (hf : XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh kf) (hr : XInfixAt ConLecheX86.Text.Version14.fn.res_walk kr)
     (hl : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put")) {np : Nat}
     (hof : ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 48 (Kraken.Labels.label! "kr_type_put") →
       (ConLecheX86.F2.Prove.F7.Infer.Entry.typePutK V
@@ -73,8 +69,8 @@ theorem typePutK_meets_of {k kx kf kr : Nat} (hk : XInfixAt ConLecheX86.Text.F2.
   hof (ConLecheX86.F2.Prove.Kept.TypePut.kr_type_put_closed_f2 hk hx hf hr hl)
 
 theorem typePutK_meets {k kx kf kr : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.kr_type_put k)
-    (hx : XInfixAt ConLecheX86.Text.Version9.fn.kr_x_put kx)
-    (hf : XInfixAt ConLecheX86.Text.Version9.fn.kr_fresh kf) (hr : XInfixAt ConLecheX86.Text.Version9.fn.res_walk kr)
+    (hx : XInfixAt ConLecheX86.Text.Version14.fn.kr_x_put kx)
+    (hf : XInfixAt ConLecheX86.Text.Version14.fn.kr_fresh kf) (hr : XInfixAt ConLecheX86.Text.Version14.fn.res_walk kr)
     (hl : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))
     (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 48 ≤ np) :
     (ConLecheX86.F2.Prove.F7.Infer.Entry.typePutK V

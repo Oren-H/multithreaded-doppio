@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -40,7 +42,7 @@ ib_drop_vars__done:
 def code : Program := b0 ++ b1 ++ b2
 
 /-- The blocks are the reader's reading of `ib_drop_vars.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.ib_drop_vars := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.ib_drop_vars := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.DropVarsCode
 

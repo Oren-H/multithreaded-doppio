@@ -6,6 +6,8 @@ import X86WP.Loop.Tactic
 import X86WP.Mech.CallRoom
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk

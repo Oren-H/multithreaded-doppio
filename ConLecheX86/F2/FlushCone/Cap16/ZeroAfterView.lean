@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.ZeroCMInst
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.ZeroAfter
 
 open X86WP X86WP.Heap SepProp
@@ -63,15 +65,18 @@ def ZavArena : Prop :=
       (ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B →
         StoreAcc2 B S (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img)
 
-/-- **(a2) The three hot tables** at the store after the step. -/
+/-- **(a2) The three hot tables** at the store after the step, and what stands behind a node of three units. -/
 def ZavHot : Prop :=
   ∀ (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM F11 Front M Lw))
     (w : M3W (ICM M F11 Front Lw L)) (gw : BitVec 32) (aw : List (BitVec 64)),
     ZavPre M F11 Front Lw L W DF (RV := RV) (promote := promote) scan S B d s' g' w gw aw →
-    HotOK (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tapp)
-        (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tapp ∧
-      HotOK keyLam (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tlam ∧
-      HotOK keyPi (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tpi
+    ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tapp)
+        (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tapp ∧
+      ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp)
+        (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tlam ∧
+      ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp)
+        (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.tpi ∧
+      BehindOK (szOf M F11 Front Lw L S B d s' g' w).rs.store (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.us
 
 /-- **(b) The T-tables quarter**: `wT.ok` at the store after the step, and `wT.acc`. -/
 def ZavT : Prop :=

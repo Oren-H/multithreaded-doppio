@@ -7,6 +7,8 @@ import ConLecheX86Text.F9A2
 import ConLecheX86.Prove.F9.PinView
 import ConLecheX86.M1.LinkHC
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)

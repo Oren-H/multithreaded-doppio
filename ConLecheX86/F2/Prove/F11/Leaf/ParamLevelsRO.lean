@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Leaf.ParamLevelsRK
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F11
@@ -416,8 +418,6 @@ theorem ib_param_levels_meetsRK {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.
         r_loop T nd hk' c c (by omega) (by omega) hlp hll x R ra t σm xm φm us vs)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-/-- **`ib_param_levels` meets the G4 callers' contract** `G4.paramLevelsIC T nd` (the list read-only), through
-B70. -/
 theorem ib_param_levels_meetsIC {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_param_levels k)
     (c nd : Nat) (hnd : 24 ≤ nd) (hc : c + 64 ≤ cStackSlack)
     (hlp : (mkLParamK T c).Meets 0 (Kraken.Labels.label! "st_mk_lparam"))

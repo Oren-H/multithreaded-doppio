@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.IfaceWholeM
 import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.Prove.F9.TopModelM3
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs)

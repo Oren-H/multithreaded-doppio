@@ -4,6 +4,8 @@ import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Hand.Own.Weak
 import ConLecheX86.Hand.Own.PinCells
 
+open Kraken.X64
+
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
 open ConLecheX86.Engine (xhostOf mem_At_len not_mem_At_nil)
@@ -56,7 +58,7 @@ theorem foldRun_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}
     (hP : Inv a w) (hl : w.length = a.wlen)
     (hcall : Kraken.X64.SysV.Call STACK_ROOM (Satisfies (V2.callPreFold code ro k0 k1 a w ∗ R)) ra t)
     (hin : ConLecheX86.Hand.Own.PinCells.CallInE a t) (hapart : V2.CodeApart code k0 a t) :
-    Eventually (V2.callStep code ro k0 k1 (noInput a) t) (V2.ReturnedFold ConLecheX86.Hand.Own.Claim.ClaimOwn code ro k0 k1 a R ra t)
+    Eventually (V2.FirstReturn.StepIn code k0 (V2.callStep code ro k0 k1 (noInput a) t)) (V2.ReturnedFold ConLecheX86.Hand.Own.Claim.ClaimOwn code ro k0 k1 a R ra t)
       ⟨t, Kraken.Labels.label! V2.FOLD_ENTRY⟩ := by
   classical
   obtain ⟨halign, hdf, x0, y0, hu0, hd0, hx0, u0, v0, hu0', hd0', hres0, hsat0⟩ := hcall
@@ -69,7 +71,7 @@ theorem foldRun_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}
       kmatches_of_phys (union_roPart_phys h₁ h₂) hk0⟩
   have hrun := hM a _ ra t hcall' ⟨hin, hapart⟩ (callAccFold_fold a t)
     (ConLecheX86.Engine.stackOK_entry (code := code) (ro := ro) (k0 := k0) (k1 := k1) (a := noInput a) (t := t))
-  have hrun2 := V2.eventually_sameMap (ConLecheX86.Engine.callStep_of_step1C hrun)
+  have hrun2 := V2.eventually_sameMapIn (ConLecheX86.Engine.callStepIn_of_step1C hrun)
   refine eventually_weaken _ _ _ _ ?_ hrun2
   rintro st ⟨hout, hsm⟩
   obtain ⟨hpc, hret, _hkept, hres'⟩ := hout.resolve_right (fun ⟨hend, _⟩ => hend)
@@ -119,10 +121,10 @@ theorem foldRun_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}
 
 theorem foldConcl_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}
     (hG : ∀ (a : CallArgs) (t : MachineData), @GoalFold (foldHost code ro k0 k1 a t) code ro k0 k1 Inv) :
-    ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE Inv (V2.FoldConcl ConLecheX86.Hand.Own.Claim.ClaimOwn code ro) code ro k0 k1 := by
+    ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE Inv (ConLecheX86.Hand.Own.Weak.FoldConclIn ConLecheX86.Hand.Own.Claim.ClaimOwn code ro) code ro k0 k1 := by
   intro a w R ra t hP hl hcall hin hapart
   have h := foldRun_of_goalFold (hG a t) hP hl hcall hin hapart
-  unfold V2.FoldConcl
+  unfold ConLecheX86.Hand.Own.Weak.FoldConclIn
   rw [foldStep_eq_callStep]
   exact h
 
@@ -132,11 +134,11 @@ theorem foldConclFirst_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}
   intro a w R ra t hP hl hcall hin hapart hOut
   have h := foldRun_of_goalFold (hG a t) hP hl hcall hin hapart
   rw [foldStep_eq_callStep]
-  exact V2.FirstReturn.firstReach_of_eventually (fun _ hs => ⟨hs.1, hs.2.1.1⟩) hOut h
+  exact V2.FirstReturn.firstReach_of_stepIn (fun _ hs => ⟨hs.1, hs.2.1.1⟩) (fun _ hs => hs.1) hOut h
 
 theorem foldSteps_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}
     (hG : ∀ (a : CallArgs) (t : MachineData), @GoalFold (foldHost code ro k0 k1 a t) code ro k0 k1 Inv) :
-    ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE Inv (V2.FoldConcl ConLecheX86.Hand.Own.Claim.ClaimOwn code ro) code ro k0 k1 ∧
+    ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE Inv (ConLecheX86.Hand.Own.Weak.FoldConclIn ConLecheX86.Hand.Own.Claim.ClaimOwn code ro) code ro k0 k1 ∧
       ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE Inv (V2.FoldConclFirst ConLecheX86.Hand.Own.Claim.ClaimOwn code ro) code ro k0 k1 :=
   ⟨foldConcl_of_goalFold hG, foldConclFirst_of_goalFold hG⟩
 

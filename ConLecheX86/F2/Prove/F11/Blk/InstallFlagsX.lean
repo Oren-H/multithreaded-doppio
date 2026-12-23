@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.Env.BlockView
 import ConLecheX86.F2.Store.GenView2
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Env.Block (setNW setNW_def nwFold)
 

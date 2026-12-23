@@ -1,5 +1,6 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.GenFix2
+import ConLecheX86.F2.Prove.Store.AppKeepGen
 import ConLecheX86.F2.Prove.Store.GenFix0
 import ConLecheX86.F2.Prove.Store.GenFix0Code2
 import ConLecheX86.F2.Prove.Store.GenFixCode2
@@ -17,6 +18,8 @@ import ConLecheX86.F2.Prove.Store.GenChunkMkLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -31,12 +34,12 @@ abbrev slotAt0 (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (d : Nat) : Nat := x
 
 /-- The facts of the ghost values alone. -/
 def ArgsOK (x : ConLecheX86.F2.Prove.Store.GenFix.Args) : Prop :=
-  StoreImgOK2 x.st x.img ∧ GenOK x.st x.g ∧ PayloadOK2 x.st x.img.us ∧ x.st.KidsOK x.v ∧
+  StoreImgOK2 x.st x.img ∧ GenOKx x.st x.g ∧ PayloadOK2 x.st x.img.us ∧ x.st.KidsOK x.v ∧
     genFixed x.v = true ∧ x.v.fits = true
 
 def ProbeRegs (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-  ArgsOK x ∧ FixRegs0 x.st x.img.us x.v s ∧ genFix0C.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
+  ArgsOK x ∧ FixRegs0 x.st x.img.us x.v s ∧ genFix0RC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
   s.regs.rcx.toBitVec = x.g.base ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.v) ∧
   s.regs.rax.toBitVec.toNat = 8 * (slotAt0 x d) ∧ d < x.g.n ∧
   ∀ e, e < d → x.g.slot ((slotAt0 x e)) ≠ 0#64 ∧ x.st.node? (x.g.hdl ((slotAt0 x e))) ≠ some x.v
@@ -47,7 +50,7 @@ def cuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     | .tag _ => "st_gen_fix0__tag" | .miss _ => "st_gen_fix0__miss"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        genFix0C.args x s ∧ genFix0C.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
+        genFix0RC.args x s ∧ genFix0RC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
     | .probe d => ProbeRegs x t d
     | .chk d => fun s => ProbeRegs x t d s ∧ (s.regs.r11.toBitVec = 0#64 ↔ x.g.slot ((slotAt0 x d)) = 0#64) ∧
         (x.g.slot ((slotAt0 x d)) ≠ 0#64 → x.st.node? (x.g.hdl ((slotAt0 x d))) ≠ some x.v)
@@ -56,7 +59,7 @@ def cuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     | .miss d => fun s => ProbeRegs x t d s ∧ x.g.slot ((slotAt0 x d)) = 0#64
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (genFix0C.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (genFix0RC.pre x t.noMem ∗ R))
     | .probe _ | .chk _ | .tag _ | .miss _ => fun _ => SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
         ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g) ∗ R))
@@ -67,8 +70,8 @@ def cuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     | .chk d => fun _ => 2 * (x.g.n - d) + 1
     | .miss _ => fun _ => 0
 
-theorem genFix0C_pre_eq (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (t : MachineData) :
-    genFix0C.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+theorem genFix0RC_pre_eq (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (t : MachineData) :
+    genFix0RC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
       GenCells t.regs.r14.toBitVec x.g) := rfl
 
 omit [XHost] in
@@ -101,13 +104,13 @@ theorem h64_ok0 {v : Node} {rdi rsi : BitVec 64} (hvar : genVar v = false) (htag
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
-    (cuts x R ra t).Region (genFix0C.Outcome 0 x R ra t) .entry := by
+    (cuts x R ra t).Region (genFix0RC.Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit, hregs⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs⟩ :=
     hpre
   have hG : WrOK x.g.base (8 * x.g.n) := hga
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  rw [genFix0C_pre_eq]
+  rw [genFix0RC_pre_eq]
   simp only [StoreCells2, HotCells, GenCells]
   rw [← h14, ← h15]
   have hvar := gen_genFixed_genVar hfx
@@ -131,7 +134,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store
 theorem fix_exh {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {R : SepProp} {ra : Int64} {t st : MachineData} {A C : SepProp}
     (hsp : st.regs.rsp = t.regs.rsp) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15)
     (hdf : st.df = false) (hkept : Kept t st) (hm : st.dmem ⊨ A ∗ (C ∗ R)) :
-    genFix0C.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := by
+    genFix0RC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := by
   refine Or.inr ⟨MakerEnds.of_exh (t := t.noMem) (s := st.noMem) hsp h14 h15 hdf hkept, ?_⟩
   rw [← SepProp.sepConj_assoc] at hm
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm
@@ -141,16 +144,16 @@ theorem fix_ret {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {R : SepProp} {ra :
     (g' : GenImg)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hres : x.st.intern2 x.v = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ GenOK st' g' ∧
+    (hres : x.st.intern2 x.v = some (st.regs.rax.toBitVec.toNat, st') ∧ StoreImgOK2 st' img' ∧ GenOKx st' g' ∧
       PayloadOK2 st' img'.us ∧ Grow2 x.img img' ∧ g'.base = x.g.base ∧ g'.lg = x.g.lg ∧
       (∀ w ∈ freshW x.v, Fresh02 x.img img' st.regs.rax.toBitVec.toNat w) ∧
-      Pad02 x.img img' st.regs.rax.toBitVec.toNat)
+      Pad02 x.img img' st.regs.rax.toBitVec.toNat ∧ AppKeep x.img img')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
-    genFix0C.Outcome 0 x R ra t ⟨st, ra⟩ := by
+    genFix0RC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by omega)
-  simp only [genFix0C, GenMadePost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
+  simp only [genFix0RC, withPost, genFix0C, GenMadeRPost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right g'
@@ -192,7 +195,7 @@ theorem tag_unit_zero_ne {u : BitVec 32} {w : BitVec 64} (hu : u = 0#32)
 omit [XHost] in
 /-- At `st_gen_fix0__tag` and after it, `r11 >>> 32` is the slot's handle: 0 exactly when the slot is empty (an
 occupied slot's handle is at least 1). -/
-theorem hdl_zero_iff {x : ConLecheX86.F2.Prove.Store.GenFix.Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOK x.st x.g) {i : Nat} (hi : i < x.g.n)
+theorem hdl_zero_iff {x : ConLecheX86.F2.Prove.Store.GenFix.Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) {i : Nat} (hi : i < x.g.n)
     {r : BitVec 64} (hr : r = x.g.slot i) : (r >>> 32 = 0#64 ↔ x.g.slot i = 0#64) := by
   have hhd : (r >>> 32).toNat = x.g.hdl i := by
     rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hr]; rfl
@@ -215,7 +218,7 @@ set_option maxHeartbeats 8000000 in
 /-- `st_gen_fix0__probe`: the slot at step `d` is loaded and its low half compared with the hash. -/
 theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genFix0C.Outcome 0 x R ra t) (.probe d) := by
+    (cuts x R ra t).Region (genFix0RC.Outcome 0 x R ra t) (.probe d) := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩ := hpre
@@ -270,7 +273,7 @@ set_option maxHeartbeats 8000000 in
 and its low half compared with the hash. -/
 theorem r_chk {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genFix0C.Outcome 0 x R ra t) (.chk d) := by
+    (cuts x R ra t).Region (genFix0RC.Outcome 0 x R ra t) (.chk d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩, hz11, hocc⟩ := hpre
@@ -371,7 +374,7 @@ set_option maxHeartbeats 8000000 in
 the handle, a mismatch goes to `st_gen_fix0__chk` with `r11` the handle. -/
 theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genFix0C.Outcome 0 x R ra t) (.tag d) := by
+    (cuts x R ra t).Region (genFix0RC.Outcome 0 x R ra t) (.tag d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩, hr11, hh⟩ := hpre
@@ -475,7 +478,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.G
         (fun hk => by rw [hk3f] at hk; cases hk)
       xend
       refine fix_ret x.st x.img x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_⟩ ?_
+        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_, AppKeep.refl _⟩ ?_
       · rw [hval]; exact intern2_hit hok.wf hv
       · intro w _ hle
         rw [hval] at hle
@@ -504,7 +507,7 @@ attribute [local irreducible] ConLecheX86.Prove.Store.u64At in
 set_option maxHeartbeats 8000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (cuts x R ra t).Region (genFix0C.Outcome 0 x R ra t) (.miss d) := by
+    (cuts x R ra t).Region (genFix0RC.Outcome 0 x R ra t) (.miss d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩, hz⟩ := hpre
@@ -548,7 +551,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.
       unfold placeU; rw [hsm]; rfl
     have hpl : placeU x.img.top x.v = x.img.top + x.img.top % 2 := by
       unfold placeU; rw [hsm]; rfl
-    have habs := hg.absent hok.wf hin hz (fun e he => (hprev e he).2)
+    have habs := hg.absent hok.wf hin (notLet_of_key3 hr9) hz (fun e he => (hprev e he).2)
     have hroom' : placeU x.st.top x.v + x.v.units ≤ x.st.cap := by
       rw [hplS]; have := hok.top; have := hok.limit; omega
     have hlim : x.g.count < x.g.limit := by
@@ -560,7 +563,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.
       (HdrOK.or_high hdi hhdr (hash32 x.v) (hash32_lt _)) (FvrW.or_high hdi hfv (hash32 x.v) (hash32_lt _))
       (NatBitOK.or_high hdi hnb (hash32 x.v) (hash32_lt _))
       hd hz (fun e he => (hprev e he).1) hlim
-    have hg'' : GenOK st' (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2))) := by
+    have hg'' : GenOKx st' (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2))) := by
       rw [hok.top, ← hplS]; exact hg'
     have hrx : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat =
         x.img.top + x.img.top % 2 := by
@@ -610,7 +613,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.
         (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2)))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad⟩ ?_
+        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad, ⟨rfl, rfl⟩⟩ ?_
       show m ⊨ _
       rw [hT, hPl, hi, hr10, slot_or h32, ofNat_shl32, hrsi, h9, hc1, hsp, h14, h15, hrcx] at hm
       simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]
@@ -634,7 +637,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.
         (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2)))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad⟩ ?_
+        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad, ⟨rfl, rfl⟩⟩ ?_
       show m ⊨ _
       rw [hT, hPl, hi, hr10, slot_or h32, ofNat_shl32, hrsi, h9, hc1, hsp, h14, h15, hrcx] at hm
       simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]
@@ -643,8 +646,8 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.
       rw [e3, e5, hu6'] at hm
       xsep hm
 
-theorem st_gen_fix0_meets_code {k : Nat} (hk : XInfixAt code k) :
-    genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0") := by
+theorem st_gen_fix0_room_code {k : Nat} (hk : XInfixAt code k) :
+    genFix0RC.Meets 0 (Kraken.Labels.label! "st_gen_fix0") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨_, hdf, _⟩ := hcall
@@ -657,9 +660,20 @@ theorem st_gen_fix0_meets_code {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc,
       hstk.ret (by decide)⟩ hmem
 
-theorem st_gen_fix0_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.st_gen_fix k) :
+/-- The first contract of `st_gen_fix0`, at every placement of its code. -/
+theorem st_gen_fix0_meets_code {k : Nat} (hk : XInfixAt code k) :
+    genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0") :=
+  meets_weaken (st_gen_fix0_room_code hk) fun _ _ _ => GenMadeRPost2.weaken
+
+theorem st_gen_fix0_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix k) :
     genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0") :=
   st_gen_fix0_meets_code (by
+    rw [← ConLecheX86.F2.Prove.Store.GenFix.code_eq_text] at hk; exact hk.append_right)
+
+/-- **`st_gen_fix0`, with T_APP's limit and count kept.** -/
+theorem st_gen_fix0_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.st_gen_fix k) :
+    genFix0RC.Meets 0 (Kraken.Labels.label! "st_gen_fix0") :=
+  st_gen_fix0_room_code (by
     rw [← ConLecheX86.F2.Prove.Store.GenFix.code_eq_text] at hk; exact hk.append_right)
 
 end ConLecheX86.F2.Prove.Store.GenFix0

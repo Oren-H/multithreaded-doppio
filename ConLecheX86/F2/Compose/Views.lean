@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.Compose.Views
 import ConLecheX86.F2.Prove.F9.IfaceWhole
@@ -10,6 +11,8 @@ import ConLecheX86.Prove.F9.ClTop
 import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.TopModelM3
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose
 
@@ -38,8 +41,8 @@ variable [XHost] (V : Views)
 def Views.K7 : ConLecheX86.F2.Prove.F7.KView :=
   ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.wholeKView V.WL)
 
-/-- **The knot of the model** (what `knotCoreF2 L2 m3BodiesU5F2` runs). -/
+/-- **The knot of the model**: `KnotWc.Km V.L2`, the knot that `knotCoreF2 V.L2 (knotBodiesF2 V.L2)` runs. -/
 noncomputable def Views.Knot : ConLecheX86.Model.EnvV → Nat → Bool → ConLecheX86.Model.KnotH :=
-  ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.m3BodiesU5F2 V.L2)
+  ConLecheX86.F2.Prove.Head.headKnot V.L2 ConLecheX86.F2.Prove.Head.wmF (ConLecheX86.F2.Prove.Head.dqF V.L2)
 
 end ConLecheX86.F2.Compose

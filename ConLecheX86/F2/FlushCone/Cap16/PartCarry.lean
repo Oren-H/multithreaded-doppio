@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Prove.Env.Step
 import ConLecheX86.F2.Prove.Env.View
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16
 
 open ConLecheX86.Model

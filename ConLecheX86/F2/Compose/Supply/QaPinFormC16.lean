@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -13,13 +13,15 @@ import ConLecheX86.F2.Prove.F9.PinsB.Forms
 import ConLecheX86.F2.Prove.F9.PinsB.QuotPinHit
 import ConLecheX86.F2.Prove.F9.PinsB.QuotForm
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.QaPinFormC16
 
-variable {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+variable {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
 
 include ro
 

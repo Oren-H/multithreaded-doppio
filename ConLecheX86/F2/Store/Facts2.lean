@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F5.Spine
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Prove.Store.HotLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 /-- Bring every `0 : BitVec n` (and every other numeral `OfNat.ofNat i : BitVec n`) to the stepper's form

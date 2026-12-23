@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

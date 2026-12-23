@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Env.InstallCv
 import ConLecheX86.F2.Prove.Env.LitRes
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLecheX86.Prove.Env.Halves

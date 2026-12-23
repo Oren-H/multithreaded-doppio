@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashInv
 import ConLecheX86.FlushCone.Cap16.PartBvarSweep
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells)

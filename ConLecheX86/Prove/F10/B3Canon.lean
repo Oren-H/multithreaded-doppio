@@ -3,6 +3,8 @@ import ConLecheX86.M1.LinkHdr
 import ConLecheX86.M1.LinkBase
 import ConLecheX86.Prove.Store.Views
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link ConLeche
 
 namespace ConLecheX86.Prove.F10.B3

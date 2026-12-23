@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F5.InstLiftGoCuts
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.HotLemmas2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -132,16 +134,16 @@ theorem il_tag_ne1 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   exact absurd ht (by decide)
 
 /-- **The frame at a cut with `n` bytes pushed**, from the entry's facts. -/
-theorem il_frame {V : Tables2} {mk dd n : Nat} {x : GoArgs V} {t s : MachineData}
+theorem il_frame {V : Tables2} {P : Prop} {mk dd n : Nat} {x : GoArgs V} {t s : MachineData} (hP : P)
     (hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 n)
     (h13 : s.regs.r13 = t.regs.r13) (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15)
     (hdf : s.df = false) (hk : Kept t s) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8)
     (hle : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat) (hargs : (instLiftGoC V mk dd).args x t)
     (hacc : (instLiftGoC V mk dd).acc x t) (hstk : StackOK dd t) (hdd : dd < 2 ^ 64) :
-    Frame mk dd x t n s := by
+    FrameAt P mk dd x t n s := by
   obtain ⟨hok, hvok, hrdi, hdec, hrsi, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩ := hargs
   obtain ⟨hacc, hvacc, hwacc, hracc⟩ := hacc
-  exact ⟨hsp, h13, h14, h15, hdf, hk, hal, hle, hlimr hle, hlim48, hrdi, hrsi, hdec, hcut, hacc,
+  exact ⟨hsp, h13, h14, h15, hdf, hk, hal, hle, hlimr hle, hlim48, hrdi, hP, hdec, hcut, hacc,
     by rw [← hwl] at hwacc ⊢; exact hwacc, hwb, hstk, hok, hdd, htop, hcs, hracc,
     ⟨hok, hvok, hrdi, hdec, hrsi, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩,
     ⟨hacc, hvacc, hwacc, hracc⟩⟩
@@ -153,7 +155,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
   xenter hk
   obtain ⟨hst, hdf, hal, hargs, hacc0, hstk, hdd⟩ := hpre
   subst hst
-  obtain ⟨hok, hvok, hrdi, hdec, hrsi, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩ := id hargs
+  obtain ⟨hok, hvok, hrdi, hdec, hdep, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩ := id hargs
+  have hrsi := hdep.le
   obtain ⟨hacc, hvacc, hwacc, hracc⟩ := id hacc0
   have hwacc' : WrOK x.wbase (8 * x.ws.length) := by rw [hwl]; exact hwacc
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := id hacc
@@ -175,7 +178,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
     obtain ⟨j, rfl⟩ := il_tag1 hok hv ht
     as_aux_lemma =>
      xcut .bvar
-     · exact ⟨⟨il_frame (by simp) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal (il_ult_false hg) hargs hacc0 hstk hdd,
+     · exact ⟨⟨il_frame hrsi (by simp) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal (il_ult_false hg) hargs hacc0 hstk hdd,
          rfl, rfl, rfl, rfl, rfl⟩, j, hv⟩
      · simp only [Mem0, LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
        xsep hm
@@ -208,14 +211,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
       ·
         as_aux_lemma =>
           xcut .miss
-          · exact ⟨⟨il_frame (by simp) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal (il_ult_false hg) hargs hacc0 hstk
+          · exact ⟨⟨il_frame (hdep.lt hv hne1) (by simp) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal (il_ult_false hg) hargs hacc0 hstk
               hdd, rfl, rfl, rfl, rfl, rfl⟩, rfl, hrc, rfl, v, hv, hne1⟩
           · simp only [Mem0, LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
             xsep hm
       ·
         as_aux_lemma =>
           xcut .miss
-          · exact ⟨⟨il_frame (by simp) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal (il_ult_false hg) hargs hacc0 hstk
+          · exact ⟨⟨il_frame (hdep.lt hv hne1) (by simp) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal (il_ult_false hg) hargs hacc0 hstk
               hdd, rfl, rfl, rfl, rfl, rfl⟩, rfl, hrc, rfl, v, hv, hne1⟩
           · simp only [Mem0, LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
             xsep hm

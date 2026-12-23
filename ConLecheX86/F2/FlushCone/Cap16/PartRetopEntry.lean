@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PartRetopEntry
 import ConLecheX86.F2.Flush.FlushWF2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.RetopEntry
 
 open ConLecheX86.Model (Store Handle)

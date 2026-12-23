@@ -4,6 +4,8 @@ import ConLecheX86.Hand.PinTie.Pins3
 import ConLecheX86.Hand.PinTie.Final
 import ConLecheX86.Hand.PinTie.NoStr
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Own.PinTieText
 
 open ConLecheX86.Hand.PinTie

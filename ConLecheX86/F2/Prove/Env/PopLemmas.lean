@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Env
@@ -60,7 +62,7 @@ theorem EnvRep.pop {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (h : E
   have hlen := h.ovl_len
   refine
     { et_pos := h.et_pos, et_le := h.et_le, ews_cap := h.ews_cap, rt_le := ?_, eb_geom := h.eb_geom,
-      rb_geom := h.rb_geom, ob_geom := h.ob_geom,
+      rb_geom := h.rb_geom, ob_geom := h.ob_geom, rb_eb := h.rb_eb,
       ows_len := h.ows_len, mws_len := mapAt_length _ _, rws_len := h.rws_len, off_len := h.off_len,
       off_pos := h.off_pos, off_mono := h.off_mono, crec := h.crec, word := h.word, decl_name := h.decl_name,
       own_decl := h.own_decl, name := h.name,

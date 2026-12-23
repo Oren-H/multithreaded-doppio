@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F9.ClPartsELM
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.FrPreLCellsM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout
@@ -147,12 +149,15 @@ theorem wiOf_ow_length (M : LMap) (W : BitVec 64) (d : DeclImg) : (wiOf M W d).o
   List.length_replicate
 theorem wiOf_IAb (M : LMap) (W : BitVec 64) (d : DeclImg) : (wiOf M W d).c.IA.b = at' W M.indbuf := rfl
 
-theorem xcap_eq {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (d : DeclImg) (hW : W.toNat + M.endB ≤ 2 ^ 64) :
-    (wiOf M W d).xcap = M.cXstk := by
+/-- **The explicit stack's bytes are the map's**: its limit less its top, as the entry layout writes them. -/
+theorem xstk_size {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (hW : W.toNat + M.endB ≤ 2 ^ 64) :
+    (at' W (M.xstk + M.cXstk)).toNat - (at' W M.xstk).toNat = M.cXstk := by
   have h1 := c_xstk hM
-  show (wiOf M W d).xlim.toNat - (wiOf M W d).xB.toNat = M.cXstk
-  rw [wiOf_xlim, wiOf_xB, toNat_at (by omega), toNat_at (by omega)]
+  rw [toNat_at (by omega), toNat_at (by omega)]
   omega
+
+theorem xcap_eq {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (d : DeclImg) (hW : W.toNat + M.endB ≤ 2 ^ 64) :
+    (wiOf M W d).xcap = M.cXstk := xstk_size hM W hW
 
 theorem lim_eq {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (w : Nat) :
     at' W w + BitVec.ofNat 64 (8 * (M.cPbuf / 8)) = at' W (w + M.cPbuf) := by

@@ -47,6 +47,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk

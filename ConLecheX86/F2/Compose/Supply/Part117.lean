@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F11.G0.FvarRange
 import ConLecheX86.F2.Prove.F11.G0.OpenPis
 import ConLecheX86.F2.Prove.F11.G0.Strip
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.Part117
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp

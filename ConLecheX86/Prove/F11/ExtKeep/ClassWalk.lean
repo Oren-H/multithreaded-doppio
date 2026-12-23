@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.ExtKeep.NestWalk
 import ConLecheX86.M4b.RecCheck
 import ConLecheX86.M4b.GenRec
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

@@ -4,6 +4,8 @@ import ConLecheX86.M4b.GenRec
 import ConLecheX86.M4b.RecCheck
 import ConLecheX86.M4b.BlockRec
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.EnvKeepRead
 

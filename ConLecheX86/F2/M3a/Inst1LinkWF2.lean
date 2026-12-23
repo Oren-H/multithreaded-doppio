@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Link2WF2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.M3a.Inst1LinkWF2
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link

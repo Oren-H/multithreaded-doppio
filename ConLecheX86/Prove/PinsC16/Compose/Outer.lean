@@ -5,6 +5,8 @@ import ConLecheX86.Prove.PinsC16.Spec
 import ConLecheX86.Compose.Outer
 import ConLecheX86Text.Checker3C16
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer)
 

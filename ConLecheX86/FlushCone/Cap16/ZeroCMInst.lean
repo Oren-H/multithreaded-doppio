@@ -2,6 +2,8 @@ import ConLecheX86.FlushCone.Cap16.PartZeroJoin
 import ConLecheX86.FlushCone.Cap16.PromoteDataCM
 import ConLecheX86.FlushCone.Cap16.FlushZero
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

@@ -1,5 +1,7 @@
 import X86WP.Rules.Int2
 
+open Kraken.X64
+
 namespace ConLecheX86.Pilot
 
 /-- `adcq %r11, %rax` with `r11 = y`, `rax = x`: the word. -/

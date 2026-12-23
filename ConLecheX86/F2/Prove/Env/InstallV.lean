@@ -9,6 +9,8 @@ import ConLecheX86.F2.Store.Acc2
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.Env.InstallV
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLeche ConLecheX86.Model
@@ -32,18 +34,16 @@ theorem storeImgOK_setLitRes {st : Store} {img : StoreImg2} (h : StoreImgOK2 st 
     arena := ⟨h.arena.len, h.arena.unit0, h.arena.unit1, h.arena.node, h.arena.fvr⟩
     top := h.top
     limit := h.limit
-    tapp := ⟨h.tapp.lg_pos, h.tapp.lg_le, h.tapp.len, h.tapp.count, h.tapp.limit, h.tapp.limit_lt, h.tapp.sound,
-      h.tapp.complete⟩
-    tlam := ⟨h.tlam.lg_pos, h.tlam.lg_le, h.tlam.len, h.tlam.count, h.tlam.limit, h.tlam.limit_lt, h.tlam.sound,
-      h.tlam.complete⟩
-    tpi := ⟨h.tpi.lg_pos, h.tpi.lg_le, h.tpi.len, h.tpi.count, h.tpi.limit, h.tpi.limit_lt, h.tpi.sound,
-      h.tpi.complete⟩ }
+    tapp := h.tapp.congr (fun _ => rfl)
+    tlam := h.tlam.congr (fun _ => rfl)
+    tpi := h.tpi.congr (fun _ => rfl)
+    behind := h.behind.congr (fun _ => rfl) rfl rfl (fun _ _ => rfl) }
 
 theorem envRep_setLitRes {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg}
     (hR : ConLecheX86.F2.Prove.Env.EnvRep st V img e) (a : Bool) (b : Bool × Bool) :
     ConLecheX86.F2.Prove.Env.EnvRep (st.setLitRes a b) V img e :=
   { et_pos := hR.et_pos, et_le := hR.et_le, ews_cap := hR.ews_cap, rt_le := hR.rt_le, eb_geom := hR.eb_geom,
-    rb_geom := hR.rb_geom, ob_geom := hR.ob_geom,
+    rb_geom := hR.rb_geom, ob_geom := hR.ob_geom, rb_eb := hR.rb_eb,
     ows_len := hR.ows_len, mws_len := hR.mws_len, rws_len := hR.rws_len, off_len := hR.off_len,
     off_pos := hR.off_pos, off_mono := hR.off_mono, crec := hR.crec, word := hR.word, decl_name := hR.decl_name,
     own_decl := hR.own_decl, name := hR.name, tile := hR.tile, own := hR.own, tables := hR.tables,

@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Flush.ZeroSideE7Code
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP
 open ConLecheX86.Prove.Cap16.ZeroSide

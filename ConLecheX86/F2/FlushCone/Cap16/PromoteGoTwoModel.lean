@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Cap16 (denoteAgree)
 open ConLecheX86.Prove.Store (LitResOK)

@@ -1,5 +1,7 @@
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.WordArrays

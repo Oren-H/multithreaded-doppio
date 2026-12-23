@@ -1,6 +1,9 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.ClassRead
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.Prove.Env.InstallQuotLem
+
+open Kraken.X64
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind
 open ConLecheX86.Link.Rerun
@@ -890,6 +893,7 @@ structure BodiesKeep (B : Bodies) : Prop where
   infer : ∀ e K, KnotKeeps K → ∀ d i, KDeclKeep (B.infer e K d i)
   inferIO : ∀ e K, KnotKeeps K → ∀ d i, KDeclKeep (B.inferIO e K d i)
   defeq : ∀ e K, KnotKeeps K → ∀ d a b, KDeclKeep (B.defeq e K d a b)
+  inferW : ∀ e K, KnotKeeps K → ∀ d i p, KDeclKeep (B.inferW e K d i p)
 
 /-- Level `0` stops in every slot. -/
 theorem knotKeeps_exhausted : KnotKeeps KnotH.exhausted where

@@ -1,13 +1,15 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Walk.GoPEntry
 import ConLecheX86.F2.Prove.Walk.GoPApp
-import ConLecheX86.F2.Prove.Walk.GoPEarly
+import ConLecheX86.F2.Prove.Walk.GoPAppA
 import ConLecheX86.F2.Prove.Walk.GoPBin
 import ConLecheX86.F2.Prove.Walk.GoPLet
 import ConLecheX86.F2.Prove.Walk.GoPProj
 import ConLecheX86.F2.Prove.Walk.GoPBvar
 import ConLecheX86.F2.Prove.Walk.GoPRe
 import ConLecheX86.F2.Prove.Walk.GoText
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
@@ -30,9 +32,11 @@ theorem goP_meets_at {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm) (ih : GoB
     | app_g f a => exact r_app_g hk ih x R ra t hargs hacc hstk hal hdd f a
     | app_gc f a => exact r_app_gc hk ih x R ra t hargs hacc hstk hal hdd f a
     | app_e f a w => exact r_app_e hk cal x R ra t hargs hacc hstk hal hdd f a w
+    | app_et f a w => exact r_app_et hk cal x R ra t hargs hacc hstk hal hdd f a w
     | app_fw f a y => exact r_app_f hk ih x R ra t hargs hacc hstk hal hdd f a y
     | app_av f a f' y => exact r_app_av hk ih x R ra t hargs hacc hstk hal hdd f a f' y
     | app_a f a f' y => exact r_app_a hk cal x R ra t hargs hacc hstk hal hdd f a f' y
+    | app_t f a f' w y => exact r_app_t hk cal x R ra t hargs hacc hstk hal hdd f a f' w y
     | bvar => exact r_bvar hk x R ra t hargs hacc hstk hal hdd
     | lower i => exact r_lower hk cal x R ra t hargs hacc hstk hal hdd i
     | re_p i => exact r_re_p hk ih x R ra t hargs hacc hstk hal hdd i

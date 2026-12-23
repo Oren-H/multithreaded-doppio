@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.Rn.RecView
 import ConLecheX86.Prove.F1.Rn.Seg
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model.Renum
 open ConLecheX86.Prove.F1.PgView ConLecheX86.Prove.F1.PgLine

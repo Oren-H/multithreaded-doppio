@@ -30,6 +30,8 @@ import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.Compose.Bridge.KeptLbv
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Kept ConLecheX86.F2.Prove.View

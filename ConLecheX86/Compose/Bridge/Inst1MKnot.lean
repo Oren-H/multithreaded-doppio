@@ -14,6 +14,8 @@ import ConLecheX86.M3a.RedLink
 import ConLecheX86.M3a.IotaRecLink
 import ConLecheX86.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept

@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.Bridge.FrPreJ
 import ConLecheX86.F2.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open ConLecheX86.Prove.F10.Prep (OrderImg)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Supply.PartStream
 import ConLecheX86.F2.Store.Link2WF2
 import ConLecheX86.F2.Store.InternC2Core
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.StreamWF2
 
 open ConLeche ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Store

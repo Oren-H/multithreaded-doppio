@@ -4,10 +4,12 @@ import ConLecheX86.Isa.LinkTop
 import ConLecheX86.Hand.Own.Weak
 import ConLecheX86.Hand.Own.PinCells
 
+open Kraken.X64
+
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
 open ConLecheX86.Check.V2 (ParseConcl ParseConclFirst ParseStepAt ReturnedParse callPostParse PARSED PARSE_ENTRY)
-open ConLecheX86.Engine (xhostOf callStep_of_step1C stackOK_entry mem_At_len not_mem_At_nil)
+open ConLecheX86.Engine (xhostOf callStepIn_of_step1C stackOK_entry mem_At_len not_mem_At_nil)
 open ConLecheX86.Engine.TopHeap (roPart refresh)
 
 namespace ConLecheX86.F2.Compose.LinkB
@@ -103,7 +105,7 @@ theorem parseConcl_of_meets {α : Type} {c : Contract α} {x : α}
       s.regs.rax.toBitVec = PARSED →
       (m ⊨ c.post x t.noMem s.noMem ∗ anyHeap) → (m ⊨ callPostParse code ro k0 k1 a w ∗ anyHeap) → P a w)
     (hcall : Kraken.X64.SysV.Call STACK_ROOM (Satisfies (callPre code ro k0 k1 a ∗ R)) ra t) :
-    ParseConcl P code ro k0 k1 a R ra t := by
+    ConLecheX86.Hand.Own.Weak.ParseConclIn P code ro k0 k1 a R ra t := by
   classical
   obtain ⟨halign, hdf, x0, y0, hu0, hd0, hx0, u0, v0, hu0', hd0', hres0, hsat0⟩ := hcall
   obtain ⟨_, ⟨h₁, h₂, hd12, rfl, hpre1, hR2⟩, hk0⟩ := hsat0
@@ -114,8 +116,8 @@ theorem parseConcl_of_meets {α : Type} {c : Contract α} {x : α}
     exact ⟨_, ⟨h₁, _, ConLecheX86.Engine.TopHeap.disjoint_roPart hd12, rfl, hpre1, rfl⟩,
       ConLecheX86.Engine.TopHeap.kmatches_of_phys (ConLecheX86.Engine.TopHeap.union_roPart_phys h₁ h₂) hk0⟩
   have hrun := hM x _ ra t hcall' hargs hacc stackOK_entry
-  have hrun2 := V2.eventually_sameMap (callStep_of_step1C hrun)
-  unfold ParseConcl
+  have hrun2 := V2.eventually_sameMapIn (callStepIn_of_step1C hrun)
+  unfold ConLecheX86.Hand.Own.Weak.ParseConclIn
   refine eventually_weaken _ _ _ _ ?_ hrun2
   rintro st ⟨hout, hsm⟩
   obtain ⟨hpc, hret, _hkept, hres'⟩ := hout.resolve_right (fun ⟨hend, _⟩ => hends _ _ hend)
@@ -177,7 +179,7 @@ theorem parseStep_of_goal {P : CallArgs → List (BitVec 8) → Prop}
     (h2 : ∀ (a : CallArgs) (t : MachineData) (m : Mem 64) (w : List (BitVec 8)),
       (J a t a ∗ anyHeap).Satisfies m → ConLecheX86.F2.Entries.WorkBytes m a w →
       (pointsToBytesRO a.pins (bytesOf a.pb) ∗ textImage code ro k0 k1 ∗ anyHeap).Satisfies m → P a w) :
-    ConLecheX86.Hand.Own.Weak.ParseStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (ParseConcl P code ro) code ro k0 k1 := by
+    ConLecheX86.Hand.Own.Weak.ParseStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (ConLecheX86.Hand.Own.Weak.ParseConclIn P code ro) code ro k0 k1 := by
   intro a Rf ra t hcall hin hap
   have h0 : ConLecheX86.Check.STACK_ROOM = 0 := rfl
   have hacc : (@ConLecheX86.F2.Entries.clParseC (xhostOf code ro k0 k1 a t) code ro k0 k1 (J a t)).acc a

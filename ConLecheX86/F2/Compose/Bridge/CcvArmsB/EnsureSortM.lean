@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort
 import ConLecheX86.F2.Prove.F9.IfaceWholeM
 import ConLecheX86.F2.Prove.F9.ArmsWholeStatedM
@@ -42,6 +43,8 @@ import ConLecheX86.F2.Store.Core2
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -139,7 +142,7 @@ theorem kcells_ofKM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (S B : BitVec 
 noncomputable abbrev NCM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) :
     Contract (ConLecheX86.F2.Prove.F7.KArgs (KVM M WL) ConLecheX86.Prove.F7.HD) :=
   ConLecheX86.F2.Prove.F9.ESort.ensureSortC (KVM M WL)
-    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) ConLecheX86.Prove.F7.fuelTop
+    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) ConLecheX86.Prove.F7.fuelTop
 
 /-- **The knot's ghost of an arms' call**, over the map. -/
 def ghostK (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (S B : BitVec 64) (σ : St L2) (g : DG O)
@@ -215,7 +218,7 @@ theorem es_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (hV : KnotViewM O 
     exact ⟨⟨hsa, hta, hea, (RdOK.of_wr hA'.1).sub 8192 _ (hV.hb hP), hka⟩, trivial, hSA⟩
   · intro s
     show (∃∗ v : Handle, ∃∗ σ1 : RState, ∃∗ x' : ConLecheX86.F2.Prove.F7.KImg (KVM M WL), ∃∗ φ' : Nat,
-        ⌜ensureSortH (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2) (fvW σ)
+        ⌜ensureSortH (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2) (fvW σ)
               ConLecheX86.Prove.F7.fuelTop false) 0 a σ.rs =
             .ok (v, σ1) ∧ ConLecheX86.Prove.F9.ESort.resL v σ1 s ∧
           ConLecheX86.F2.Prove.F7.KRep (KVM M WL) (fvW σ) x' σ1 ∧

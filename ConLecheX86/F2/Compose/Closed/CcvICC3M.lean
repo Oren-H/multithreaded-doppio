@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.CcvICM
 import ConLecheX86.F2.Compose.Supply.CcvEM
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
@@ -34,6 +34,8 @@ import ConLecheX86.Hand.F2.Prove.Kept.ResWalkXMeets
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Prove.F11.CcvEight158R
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -45,7 +47,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.CcvICC3M
 
 theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {nc : Nat} (hnc : ccvNeed ≤ nc)
     (hLS : ∀ cap, (CcvI.litShapeW (ConLecheX86.F2.Compose.Supply.CcvICM.theCcvM M L cap)).Meets 0
@@ -116,7 +118,7 @@ theorem ccvIC_tierM_c3_ro {ro : Program} [XHost]
       c_ensure_sort)
 
 theorem ccvIC_tierM_c3_closed_ro {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {nc : Nat} (hnc : ccvNeed ≤ nc)
     (c_infer : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.theTierMR M L).V (ConLecheX86.F2.Compose.TierM.theTierMR M L).K ConLecheX86.Prove.F7.fuelTop).Meets 0
@@ -160,7 +162,7 @@ theorem ccvIC_tierM_c3_closed_ro {ro : Program} [XHost]
 
 /-- **The closed form at `TierM.tierOfM M V`**. -/
 theorem ccvIC_tier_c3M_closed_ro {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     {nc : Nat} (hnc : ccvNeed ≤ nc)
     (c_infer : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Prove.F7.fuelTop).Meets 0

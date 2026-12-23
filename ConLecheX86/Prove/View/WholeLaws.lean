@@ -2,6 +2,8 @@ import ConLecheX86.Prove.View.Laws.Basic
 import ConLecheX86.Prove.View.Laws.Geom
 import ConLecheX86.Prove.View.Laws.KeptStep
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 

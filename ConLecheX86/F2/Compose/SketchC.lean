@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.TblF2
 import ConLecheX86.F2.Compose.SketchA
 import ConLecheX86.F2.Compose.ClosedF2
 
+open Kraken.X64
+
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
 open ConLecheX86.Check.V2 (InBlock)
@@ -117,7 +119,7 @@ structure PartsF2 [XHost] (code ro : Program) (k0 k1 : Nat) extends
   /-- `cap_tiers`' access facts without `GrantAcc` (the fold's host does not read the input). -/
   ct_acc2 : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →
-    WrOK (Wof a) 4096 → ctC.acc (ctx a) e
+    WrOK (Wof a) (ConLecheX86.Prove.F9.ClCheck.Lof a) → ctC.acc (ctx a) e
   /-- `cap_tiers`' post without `GrantAcc`. -/
   ct_post2 : ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →

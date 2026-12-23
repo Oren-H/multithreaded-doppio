@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.G7aSpec
 import ConLecheX86.M3a.Shared
 import ConLecheX86.Prove.F5.ReadC
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

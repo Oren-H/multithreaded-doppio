@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.M3a
 import ConLecheX86.F2.Flush.Below.IndRouteMk
 import ConLecheX86.F2.Models.AliasSites
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.M3c

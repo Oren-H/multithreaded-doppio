@@ -1,7 +1,10 @@
 import ConLecheX86.F2.Prove.F7.StepBase2
+import ConLecheX86.F2.Prove.F7.StepRec
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -16,16 +19,17 @@ open_if_ns ConLecheX86.Prove
 
 open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
+open ConLecheX86.F2.Prove.F7.Loop (UnfoldM stepUC uwlC HDL limW resUW costUW wpS_callKJ)
 
 noncomputable section
 
 section Regions
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : UnfoldM)
 
 theorem r_out {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
-    (hc : Callees V K nu n) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (σc : RState) (xc : KImg V) (φc : Nat) (v : DeltaStepH) :
-    (cuts V K n y R ra t).Region ((stepC V K n).Outcome 0 y R ra t) (.out sl σc xc φc v) := by
+    (hc : Callees V K UW nu n) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (σc : RState) (xc : KImg V) (φc : Nat) (v : DeltaStepH) :
+    (cuts V K UW n y R ra t).Region ((stepUC V K UW n).Outcome 0 y R ra t) (.out sl σc xc φc v) := by
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, -, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, -, -⟩, hlen, hM, hres,
     hrep, hgeo, hext, hφ, hext_pk, hacc⟩ := hpre
@@ -47,8 +51,8 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ 
 
 set_option maxHeartbeats 4000000 in
 theorem r_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
-    (hc : Callees V K nu n) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (σc : RState) (xc : KImg V) (φc p q : Nat) :
-    (cuts V K n y R ra t).Region ((stepC V K n).Outcome 0 y R ra t) (.quick sl σc xc φc p q) := by
+    (hc : Callees V K UW nu n) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (σc : RState) (xc : KImg V) (φc p q : Nat) :
+    (cuts V K UW n y R ra t).Region ((stepUC V K UW n).Outcome 0 y R ra t) (.quick sl σc xc φc p q) := by
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hlp, hlq, hM, hrep, hgeo, hext, hφ, hext_pk, hacc⟩ := hpre
@@ -166,9 +170,10 @@ theorem const_name_unit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img
   omega
 
 set_option maxHeartbeats 4000000 in
-theorem r_disp {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
-    (hc : Callees V K nu n) (hfv : ViewFindStable V) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (ua : Bool) (hintA : ReducibilityHint) (hA : Nat) (ub : Bool) (hintB : ReducibilityHint) (hB φc : Nat) :
-    (cuts V K n y R ra t).Region ((stepC V K n).Outcome 0 y R ra t) (.disp sl ua hintA hA ub hintB hB φc) := by
+/-- The dispatch with at most one side unfoldable. -/
+theorem r_disp_one {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
+    (hc : Callees V K UW nu n) (hfv : ViewFindStable V) (y : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (ua : Bool) (hintA : ReducibilityHint) (hA : Nat) (ub : Bool) (hintB : ReducibilityHint) (hB φc : Nat) (hnt : ¬ (ua = true ∧ ub = true)) :
+    (cuts V K UW n y R ra t).Region ((stepUC V K UW n).Outcome 0 y R ra t) (.disp sl ua hintA hA ub hintB hB φc) := by
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hHA, hSA, hHB, hSB, hφ, hrep, hacc⟩ := hpre
@@ -448,179 +453,198 @@ theorem r_disp {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤
               · simp only [CutMem, FrameS]; rw [← hsp]; xsep hm
     ·
       exfalso; rename_i h2 _; rw [e2] at h2; exact absurd h2 (by decide)
+  · exact absurd ⟨rfl, rfl⟩ hnt
+
+set_option maxHeartbeats 8000000 in
+/-- The dispatch with both sides unfoldable: the two hint bytes, for two regular hints the heights in the two records. -/
+theorem r_disp_tt (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
+    (hc : Callees (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW nu n) (hfv : ViewFindStable (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64))
+    (hintA : ReducibilityHint) (hA : Nat) (hintB : ReducibilityHint) (hB φc : Nat) :
+    (cuts (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW n y R ra t).Region ((stepUC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW n).Outcome 0 y R ra t) (.disp sl true hintA hA true hintB hB φc) := by
+  xenter hk
+  obtain ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
+    hHA, hSA, hHB, hSB, hφ, hrep, hacc⟩ := hpre
+  have hsl : cStackSlack = 1048576 := rfl
+  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have h15s : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB15
+  obtain ⟨e0, e2, e3, e4⟩ := hSA
+  obtain ⟨e1, e5, e6, e7⟩ := hSB
+  rw [show 2 + 3 * 0 = 2 from rfl] at e2
+  rw [show 2 + 3 * 1 = 5 from rfl] at e5
+  rw [show 3 + 3 * 0 = 3 from rfl] at e3
+  rw [show 4 + 3 * 0 = 4 from rfl] at e4
+  rw [show 3 + 3 * 1 = 6 from rfl] at e6
+  rw [show 4 + 3 * 1 = 7 from rfl] at e7
+  simp only [CutMem, FrameS, KCells, StoreCells2] at hmem ⊢
+  rw [← hsp, ← h15s] at hmem ⊢
+  obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
+  rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
+  obtain ⟨happA, hlhA, huA, hhA, hhtA⟩ := hHA
+  obtain ⟨happB, hlhB, huB, hhB, hhtB⟩ := hHB
+  have e3 := e3 rfl
+  have e6 := e6 rfl
+  have hwf := hrep.1.wf
+  obtain ⟨va, hva⟩ := Option.isSome_iff_exists.mp hlhA
+  obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hlhB
+  obtain ⟨n₁, us₁, rfl⟩ := head_const_of_unf happA hva huA
+  obtain ⟨n₂, us₂, rfl⟩ := head_const_of_unf happB hvb huB
+  obtain ⟨wa, hwa⟩ := Option.isSome_iff_exists.mp hla
+  obtain ⟨wb, hwb⟩ := Option.isSome_iff_exists.mp hlb
+  have hspa := span_of_viewE hrep.1 hva
+  have hspb := span_of_viewE hrep.1 hvb
+  have hspa' := span_of_viewE hrep.1 hwa
+  have hspb' := span_of_viewE hrep.1 hwb
+  have hn₁ := const_name_lt hwf hva
+  have hn₂ := const_name_lt hwf hvb
+  obtain ⟨hfa, hc1, hea⟩ := const_name_unit hrep.1 hva
+  obtain ⟨hfb, hc2, heb⟩ := const_name_unit hrep.1 hvb
+  obtain ⟨⟨hwS, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
+  have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
+  have hwS' : WrOK s.regs.r14.toBitVec 4096 := by rw [h14, hS]; exact hwS
+  have hia0 : (sl.getD 0 0#64).toNat = hA := by
+    rw [e0]; simp only [BitVec.toNat_ofNat]; omega
+  have hib0 : (sl.getD 1 0#64).toNat = hB := by
+    rw [e1]; simp only [BitVec.toNat_ofNat]; omega
+  have htWa := tag8 hrep.1.arena hwa
+  have htWb := tag8 hrep.1.arena hwb
+  have ha32 := hla.lt32 hwf
+  have hb32 := hlb.lt32 hwf
+  have harea' : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
+    have := harea.below (n := 112) (by omega)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+  have hcA := hcode_le hintA
+  have hcB := hcode_le hintB
+  have hrkA := hcode_rank hintA
+  have hrkB := hcode_rank hintB
+  have hb8A := kb8 e3 hcA
+  have hb8B := kb8 e6 hcB
+  have hiAL : s.regs.rbx.toBitVec.toNat < y.x.img.us.length := by rw [hbx]; omega
+  have hiBL : s.regs.rbp.toBitVec.toNat < y.x.img.us.length := by rw [hbp]; omega
+  have hiN0 : (sl.getD 0 0#64).toNat + 2 < y.x.img.us.length := by rw [hia0]; omega
+  have hiN1 : (sl.getD 1 0#64).toNat + 2 < y.x.img.us.length := by rw [hib0]; omega
+  have hs := sch_run hwf hwa hwb happA happB hva hvb
+  have hWE : RdOK y.x.env.eb (8 * y.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
+  have hWR : RdOK y.x.env.rb (8 * y.x.env.rws.length) := RdOK.of_wr hacc.2.2.1.2.2.2
+  rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+  simp only [Env.EnvCells]
+  have h14s : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
+  rw [← h14s]
+  xrun hk
+  all_goals try (exfalso; have h := ‹sl.getD 2 0#64 = 0#64›; rw [e2] at h; exact absurd h (by decide))
+  all_goals try (exfalso; have h := ‹sl.getD 5 0#64 = 0#64›; rw [e5] at h; exact absurd h (by decide))
   ·
-    have e3 := e3 rfl
-    have e6 := e6 rfl
-    have hwf := hrep.1.wf
-    obtain ⟨va, hva⟩ := Option.isSome_iff_exists.mp hlhA
-    obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hlhB
-    obtain ⟨n₁, us₁, rfl⟩ := head_const_of_unf happA hva huA
-    obtain ⟨n₂, us₂, rfl⟩ := head_const_of_unf happB hvb huB
-    obtain ⟨wa, hwa⟩ := Option.isSome_iff_exists.mp hla
-    obtain ⟨wb, hwb⟩ := Option.isSome_iff_exists.mp hlb
-    have hspa := span_of_viewE hrep.1 hva
-    have hspb := span_of_viewE hrep.1 hvb
-    have hspa' := span_of_viewE hrep.1 hwa
-    have hspb' := span_of_viewE hrep.1 hwb
-    have hn₁ := const_name_lt hwf hva
-    have hn₂ := const_name_lt hwf hvb
-    obtain ⟨hfa, hc1, hea⟩ := const_name_unit hrep.1 hva
-    obtain ⟨hfb, hc2, heb⟩ := const_name_unit hrep.1 hvb
-    obtain ⟨⟨hwS, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
-    have hwB' : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [h15s]; exact RdOK.of_wr hwB
-    have hwS' : WrOK s.regs.r14.toBitVec 4096 := by rw [h14, hS]; exact hwS
-    have hia0 : (sl.getD 0 0#64).toNat = hA := by
-      rw [e0]; simp only [BitVec.toNat_ofNat]; omega
-    have hib0 : (sl.getD 1 0#64).toNat = hB := by
-      rw [e1]; simp only [BitVec.toNat_ofNat]; omega
-    have htWa := tag8 hrep.1.arena hwa
-    have htWb := tag8 hrep.1.arena hwb
-    have ha32 := hla.lt32 hwf
-    have hb32 := hlb.lt32 hwf
-    have harea' : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
-      have := harea.below (n := 112) (by omega)
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-    have hrA := hrank_le hintA
-    have hrB := hrank_le hintB
-    have hiAL : s.regs.rbx.toBitVec.toNat < y.x.img.us.length := by rw [hbx]; omega
-    have hiBL : s.regs.rbp.toBitVec.toNat < y.x.img.us.length := by rw [hbp]; omega
-    have hiN0 : (sl.getD 0 0#64).toNat + 2 < y.x.img.us.length := by rw [hia0]; omega
-    have hiN1 : (sl.getD 1 0#64).toNat + 2 < y.x.img.us.length := by rw [hib0]; omega
-    have hs := sch_run hwf hwa hwb happA happB hva hvb
+    rename_i h0 h1
+    have hcc : hcode hintB = hcode hintA := (kh_iff hcB hcA).mp (e6.symm.trans (h0.trans e3))
+    have nB2 : hcode hintB ≠ 2 := fun h => by rw [hb8B, h] at h1; exact absurd h1 (by decide)
+    have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
+    have hgt : ReducibilityHint.lt hintA hintB = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
+    have hsr : ReducibilityHint.sameRegular hintA hintB = false :=
+      Bool.eq_false_iff.mpr (fun h => by have := (sameRegular_char _ _).mp h; omega)
+    xcut (.same sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+    · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs (by rw [hsr]; rfl), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
+    · simp only [CutMem, FrameS, KCells, StoreCells2]
+      rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+      simp only [Env.EnvCells]
+      rw [← h14s]
+      xsep hm
+  ·
+    rename_i h0 h1
+    have hcc : hcode hintB = hcode hintA := (kh_iff hcB hcA).mp (e6.symm.trans (h0.trans e3))
+    have hB2 : hcode hintB = 2 := (ofNat8_iff hcB (by decide)).mp (hb8B.symm.trans h1)
+    have hA2 : hcode hintA = 2 := hcc.symm.trans hB2
+    have hrA : hrank hintA = 1 := by omega
+    have hrB : hrank hintB = 1 := by omega
+    have hpB := PlaceAt.get (e7 rfl hB2)
+    have hpA := PlaceAt.get (e4 rfl hA2)
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (ht_read hpB (by xent)) (ht_acc hpB hWE hWR))) WrM.reg64 ?_
+    xstep 1
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (ht_read hpA (by xent)) (ht_acc hpA hWE hWR))) WrM.reg64 ?_
     xrun hk
-    all_goals try (exfalso; have h := ‹sl.getD 2 0#64 = 0#64›; rw [e2] at h; exact absurd h (by decide))
-    all_goals try (exfalso; have h := ‹sl.getD 5 0#64 = 0#64›; rw [e5] at h; exact absurd h (by decide))
     ·
-      rename_i h
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_true_eq] at h
-      have hlt : ReducibilityHint.lt hintB hintA = true := (lt_char _ _).mpr (Or.inl h)
-      xcut (.unfA sl y.σ y.x φc)
+      rename_i h4
+      simp only [ult_ofNat hhtB hhtA, decide_eq_true_eq] at h4
+      have hlt : ReducibilityHint.lt hintB hintA = true := (lt_char _ _).mpr (Or.inr ⟨hrB, hrA, h4⟩)
+      xcut (.unfA sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
       · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_lt huA huB hhA hhB hlt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
+      · simp only [CutMem, FrameS, KCells, StoreCells2]
+        rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+        simp only [Env.EnvCells]
+        rw [← h14s]
+        xsep hm
     ·
-      rename_i h1 h2
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_true_eq, decide_eq_false_iff_not, Nat.not_lt] at h1 h2
+      rename_i h4 h5
+      simp only [ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_true_eq, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
       have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      have hgt : ReducibilityHint.lt hintA hintB = true := (lt_char _ _).mpr (Or.inl h2)
-      xcut (.unfB sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_gt huA huB hhA hhB hlt hgt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl,
-          hacc⟩, huB⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
+      have hgt : ReducibilityHint.lt hintA hintB = true := (lt_char _ _).mpr (Or.inr ⟨hrA, hrB, h5⟩)
+      xcut (.unfB sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_gt huA huB hhA hhB hlt hgt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huB⟩
+      · simp only [CutMem, FrameS, KCells, StoreCells2]
+        rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+        simp only [Env.EnvCells]
+        rw [← h14s]
+        xsep hm
     ·
-      rename_i h1 h2 h3
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB ≠ 1 := fun h => by rw [h] at h3; exact absurd h3 (by decide)
-      have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      have hgt : ReducibilityHint.lt hintA hintB = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      have hsr : ReducibilityHint.sameRegular hintA hintB = false :=
-        Bool.eq_false_iff.mpr (fun h => by have := (sameRegular_char _ _).mp h; omega)
-      xcut (.same sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs (by rw [hsr]; rfl), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-          Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    ·
-      rename_i h1 h2 h3 h4
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB = 1 := (ofNat64_inj (by omega) (by decide)).mp h3
-      have hr1a : hrank hintA = 1 := by omega
-      have e4 := e4 rfl hr1a
-      have e7 := e7 rfl hr1
-      simp only [e7, e4, ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_true_eq] at h4
-      have hlt : ReducibilityHint.lt hintB hintA = true := (lt_char _ _).mpr (Or.inr ⟨hr1, by omega, h4⟩)
-      xcut (.unfA sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_lt huA huB hhA hhB hlt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    ·
-      rename_i h1 h2 h3 h4 h5
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB = 1 := (ofNat64_inj (by omega) (by decide)).mp h3
-      have hr1a : hrank hintA = 1 := by omega
-      have e4 := e4 rfl hr1a
-      have e7 := e7 rfl hr1
-      simp only [e7, e4, ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_true_eq, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
-      have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      have hgt : ReducibilityHint.lt hintA hintB = true := (lt_char _ _).mpr (Or.inr ⟨by omega, hr1, h5⟩)
-      xcut (.unfB sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_gt huA huB hhA hhB hlt hgt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl,
-          hacc⟩, huB⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    ·
-      rename_i h1 h2 h3 h4 h5 h6
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB = 1 := (ofNat64_inj (by omega) (by decide)).mp h3
-      have hr1a : hrank hintA = 1 := by omega
-      have e4 := e4 rfl hr1a
-      have e7 := e7 rfl hr1
-      simp only [e7, e4, ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
+      rename_i h4 h5 h6
+      simp only [ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
       rw [hbx, htWa] at h6
       have ht : tagOf (.e wa) ≠ 5 := fun h => by rw [h] at h6; exact absurd h6 (by decide)
       have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
       have hgt : ReducibilityHint.lt hintA hintB = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      xcut (.same sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs
-          (by simp only [beq_eq_false_iff_ne.mpr ht, Bool.false_and, Bool.and_false]), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-          Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
+      xcut (.same sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs (by simp only [beq_eq_false_iff_ne.mpr ht, Bool.false_and, Bool.and_false]), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
+      · simp only [CutMem, FrameS, KCells, StoreCells2]
+        rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+        simp only [Env.EnvCells]
+        rw [← h14s]
+        xsep hm
     ·
-      rename_i h1 h2 h3 h4 h5 h6 h7
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB = 1 := (ofNat64_inj (by omega) (by decide)).mp h3
-      have hr1a : hrank hintA = 1 := by omega
-      have e4 := e4 rfl hr1a
-      have e7 := e7 rfl hr1
-      simp only [e7, e4, ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
+      rename_i h4 h5 h6 h7
+      simp only [ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
       rw [hbp, htWb] at h7
       have ht : tagOf (.e wb) ≠ 5 := fun h => by rw [h] at h7; exact absurd h7 (by decide)
       have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
       have hgt : ReducibilityHint.lt hintA hintB = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      xcut (.same sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs
-          (by simp only [beq_eq_false_iff_ne.mpr ht, Bool.false_and, Bool.and_false]), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-          Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
+      xcut (.same sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs (by simp only [beq_eq_false_iff_ne.mpr ht, Bool.false_and, Bool.and_false]), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
+      · simp only [CutMem, FrameS, KCells, StoreCells2]
+        rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+        simp only [Env.EnvCells]
+        rw [← h14s]
+        xsep hm
     ·
-      rename_i h1 h2 h3 h4 h5 h6 h7 h8
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB = 1 := (ofNat64_inj (by omega) (by decide)).mp h3
-      have hr1a : hrank hintA = 1 := by omega
-      have e4 := e4 rfl hr1a
-      have e7 := e7 rfl hr1
-      simp only [e7, e4, ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
+      rename_i h4 h5 h6 h7 h8
+      simp only [ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
       rw [hia0, hib0, hfa, hfb] at h8
       have hn : n₁ ≠ n₂ := fun h => by rw [h] at h8; exact absurd h8 (by simp)
       have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
       have hgt : ReducibilityHint.lt hintA hintB = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
-      xcut (.same sl y.σ y.x φc)
-      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs
-          (by simp only [beq_eq_false_iff_ne.mpr hn, Bool.and_false]), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _,
-          Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
-      · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
+      xcut (.same sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+      · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_nosp huA huB hhA hhB hlt hgt hs (by simp only [beq_eq_false_iff_ne.mpr hn, Bool.and_false]), ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA, huB⟩
+      · simp only [CutMem, FrameS, KCells, StoreCells2]
+        rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+        simp only [Env.EnvCells]
+        rw [← h14s]
+        xsep hm
     ·
-      rename_i h1 h2 h3 h4 h5 h6 h7 h8
-      simp only [e6, e3, ult_ofNat (by omega : hrank hintB < 2 ^ 64) (by omega : hrank hintA < 2 ^ 64), ult_ofNat (by omega : hrank hintA < 2 ^ 64) (by omega : hrank hintB < 2 ^ 64), decide_eq_false_iff_not, Nat.not_lt] at h1 h2
-      rw [e6] at h3
-      have hr1 : hrank hintB = 1 := (ofNat64_inj (by omega) (by decide)).mp h3
-      have hr1a : hrank hintA = 1 := by omega
-      have e4 := e4 rfl hr1a
-      have e7 := e7 rfl hr1
-      simp only [e7, e4, ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
+      rename_i h4 h5 h6 h7 h8
+      simp only [ult_ofNat hhtB hhtA, ult_ofNat hhtA hhtB, decide_eq_false_iff_not, Nat.not_lt] at h4 h5
       rw [hbx, htWa, tag8_eq_iff _ _ (by decide : 5 < 32)] at h6
       rw [hbp, htWb, tag8_eq_iff _ _ (by decide : 5 < 32)] at h7
-      rw [hia0, hib0, hfa, hfb, ofNat32_inj hc1 hc2] at h8
+      rw [hia0, hib0, hfa, hfb, ConLecheX86.F2.Prove.F7.Step.ofNat32_inj hc1 hc2] at h8
       have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
       have hgt : ReducibilityHint.lt hintA hintB = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
       have hsr : ReducibilityHint.sameRegular hintA hintB = true :=
-        (sameRegular_char _ _).mpr ⟨by omega, hr1, by omega⟩
+        (sameRegular_char _ _).mpr ⟨hrA, hrB, by omega⟩
       have hs' : sameConstHeadsH y.a.a y.a.b y.σ = .ok (true, y.σ) := by
         rw [hs, h6, h7, h8]; simp only [beq_self_eq_true, Bool.and_self]
-      scallK hc.spine with (⟨y.S, y.B, y.fe, y.x, y.σ, φc, y.e, y.lo, y.lim, y.a⟩ : KArgs V HHD) (frame := F2)
-      case hmem => simp only [KAt, KCells, StoreCells2]; rw [← h15s]; xent
+      scallK hc.spine with (⟨y.S, y.B, y.fe, y.x, y.σ, φc, y.e, y.lo, y.lim, y.a⟩ : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HHD) (frame := F2)
+      case hmem =>
+        simp only [KAt, KCells, StoreCells2]
+        rw [← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+        simp only [Env.EnvCells]
+        rw [← h14s]; xent
       case h14 => rw [h14]; exact hS
       case h15 => rw [h15]; exact hB15
       case hregs =>
@@ -638,31 +662,104 @@ theorem r_disp {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤
       case hdf => exact hdf
       case hend =>
         intro ra' a' s' hg' hm'
-        exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg' h14 h15 hkept (any_absorb hm')))
+        exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hg' h14 h15 hkept (any_absorb hm')))
       case hret =>
         intro s2 r σ2 x2 φ2 hsp2 hres2 hrep2 hgeo2 hext2 hφ2 hext2_pk
         simp only [KAt]
-        have hM := step_tt_sp (eager := y.e) huA huB hhA hhB hlt hgt hs' hsr hsp2
+        have hM := step_tt_sp (eager := y.e) (uw := UW y.e (K y.fe n y.e) y.fe) huA huB hhA hhB hlt hgt hs' hsr hsp2
         have hr : s2.regs.rax.toBitVec.toNat = r.toNat := hres2
         have hr32 : BitVec.setWidth 32 s2.regs.rax.toBitVec = BitVec.ofNat 32 r.toNat :=
           lo32_of_toNat hr (by cases r <;> decide)
         xrun hk
-        ·
+        all_goals first
+        |
           rename_i h0
           rw [hr32] at h0
           cases r
-          · xcut (.same sl σ2 x2 φ2)
+          · xcut (.same sl σ2 x2 φ2) <;> try (show (_ : Nat) < _; omega)
             · exact ⟨⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, hM, ⟨hrep2, hgeo2, hext2, Nat.le_trans hφ2 hφ, hext2_pk, hacc.of_geom hgeo2⟩, ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.unfoldable_ext hext2 (hfv hrep.2.2.1 hrep2.2.2.1) huA, ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.unfoldable_ext hext2 (hfv hrep.2.2.1 hrep2.2.2.1) huB⟩
             · simp only [CutMem, FrameS]; rw [← hsp]; xsep hm
           · exact absurd h0 (by decide)
-        ·
+        |
           rename_i h0
           rw [hr32] at h0
           cases r
           · exact absurd h0 (by decide)
-          · xcut (.out sl σ2 x2 φ2 .eq)
+          · xcut (.out sl σ2 x2 φ2 .eq) <;> try (show (_ : Nat) < _; omega)
             · exact ⟨⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hM, rfl, hrep2, hgeo2, hext2, Nat.le_trans hφ2 hφ, hext2_pk, hacc.of_geom hgeo2⟩
             · simp only [CutMem, FrameS]; rw [← hsp]; xsep hm
+  ·
+    rename_i h0 h1
+    have hne : hcode hintB ≠ hcode hintA := fun h => by rw [e6, e3, h] at h0; simp at h0
+    have hB1 : hcode hintB = 1 := (ofNat8_iff hcB (by decide)).mp (hb8B.symm.trans h1)
+    have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
+    have hgt : ReducibilityHint.lt hintA hintB = true := (lt_char _ _).mpr (Or.inl (by omega))
+    xcut (.unfB sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+    · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_gt huA huB hhA hhB hlt hgt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huB⟩
+    · simp only [CutMem, FrameS, KCells, StoreCells2]
+      rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+      simp only [Env.EnvCells]
+      rw [← h14s]
+      xsep hm
+  ·
+    rename_i h0 h1 h2
+    have hne : hcode hintB ≠ hcode hintA := fun h => by rw [e6, e3, h] at h0; simp at h0
+    have nB1 : hcode hintB ≠ 1 := fun h => by rw [hb8B, h] at h1; exact absurd h1 (by decide)
+    have hA1 : hcode hintA = 1 := (ofNat8_iff hcA (by decide)).mp (hb8A.symm.trans h2)
+    have hlt : ReducibilityHint.lt hintB hintA = true := (lt_char _ _).mpr (Or.inl (by omega))
+    xcut (.unfA sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+    · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_lt huA huB hhA hhB hlt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA⟩
+    · simp only [CutMem, FrameS, KCells, StoreCells2]
+      rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+      simp only [Env.EnvCells]
+      rw [← h14s]
+      xsep hm
+  ·
+    rename_i h0 h1 h2 h3
+    have hne : hcode hintB ≠ hcode hintA := fun h => by rw [e6, e3, h] at h0; simp at h0
+    have nB1 : hcode hintB ≠ 1 := fun h => by rw [hb8B, h] at h1; exact absurd h1 (by decide)
+    have nA1 : hcode hintA ≠ 1 := fun h => by rw [hb8A, h] at h2; exact absurd h2 (by decide)
+    have hB2 : hcode hintB = 2 := (ofNat8_iff hcB (by decide)).mp (hb8B.symm.trans h3)
+    have hlt : ReducibilityHint.lt hintB hintA = false := Bool.eq_false_iff.mpr (fun h => by have := (lt_char _ _).mp h; omega)
+    have hgt : ReducibilityHint.lt hintA hintB = true := (lt_char _ _).mpr (Or.inl (by omega))
+    xcut (.unfB sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+    · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_gt huA huB hhA hhB hlt hgt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huB⟩
+    · simp only [CutMem, FrameS, KCells, StoreCells2]
+      rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+      simp only [Env.EnvCells]
+      rw [← h14s]
+      xsep hm
+  ·
+    rename_i h0 h1 h2 h3 h4
+    have hne : hcode hintB ≠ hcode hintA := fun h => by rw [e6, e3, h] at h0; simp at h0
+    have nB1 : hcode hintB ≠ 1 := fun h => by rw [hb8B, h] at h1; exact absurd h1 (by decide)
+    have nA1 : hcode hintA ≠ 1 := fun h => by rw [hb8A, h] at h2; exact absurd h2 (by decide)
+    have nB2 : hcode hintB ≠ 2 := fun h => by rw [hb8B, h] at h3; exact absurd h3 (by decide)
+    have hA2 : hcode hintA = 2 := (ofNat8_iff hcA (by decide)).mp (hb8A.symm.trans h4)
+    have hlt : ReducibilityHint.lt hintB hintA = true := (lt_char _ _).mpr (Or.inl (by omega))
+    xcut (.unfA sl y.σ y.x φc) <;> try (show (_ : Nat) < _; omega)
+    · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, step_tt_lt huA huB hhA hhB hlt, ⟨hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hφ, fun _ _ _ => rfl, hacc⟩, huA⟩
+    · simp only [CutMem, FrameS, KCells, StoreCells2]
+      rw [← hsp, ← h15s, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells y.S s.regs.r15.toBitVec y.x.env = Env.EnvCells y.S y.x.env from rfl]
+      simp only [Env.EnvCells]
+      rw [← h14s]
+      xsep hm
+  ·
+    rename_i h0 h1 h2 h3 h4
+    have hne : hcode hintB ≠ hcode hintA := fun h => by rw [e6, e3, h] at h0; simp at h0
+    have nB1 : hcode hintB ≠ 1 := fun h => by rw [hb8B, h] at h1; exact absurd h1 (by decide)
+    have nA1 : hcode hintA ≠ 1 := fun h => by rw [hb8A, h] at h2; exact absurd h2 (by decide)
+    have nB2 : hcode hintB ≠ 2 := fun h => by rw [hb8B, h] at h3; exact absurd h3 (by decide)
+    have nA2 : hcode hintA ≠ 2 := fun h => by rw [hb8A, h] at h4; exact absurd h4 (by decide)
+    exfalso; omega
+
+theorem r_disp (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
+    (hc : Callees (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW nu n) (hfv : ViewFindStable (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (ua : Bool) (hintA : ReducibilityHint) (hA : Nat) (ub : Bool) (hintB : ReducibilityHint) (hB φc : Nat) :
+    (cuts (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW n y R ra t).Region ((stepUC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW n).Outcome 0 y R ra t) (.disp sl ua hintA hA ub hintB hB φc) := by
+  by_cases h : ua = true ∧ ub = true
+  · obtain ⟨rfl, rfl⟩ := h
+    exact r_disp_tt K UW W hk hnu hc hfv y R ra t sl hintA hA hintB hB φc
+  · exact r_disp_one _ K UW hk hnu hc hfv y R ra t sl ua hintA hA ub hintB hB φc h
 
 end Regions
 

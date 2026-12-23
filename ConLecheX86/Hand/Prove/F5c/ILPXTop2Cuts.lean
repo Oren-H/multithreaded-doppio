@@ -1,10 +1,13 @@
 import ConLecheX86.Hand.Lx.Sim
 import ConLecheX86.Hand.Lx.Glue
+import ConLecheX86.Hand.Lx.KeepC
 import ConLecheX86.Hand.Lx.PoolImage
 import ConLecheX86.Hand.Prove.F5c.ILPXCode2
 import ConLecheX86.Hand.Lx.PoolIntern
 import ConLecheX86.F2.Prove.F5c.ILPTopIdl
 import ConLecheX86.F2.Prove.F5c.ILPTopWalk
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -16,12 +19,28 @@ open ConLecheX86.F2.Prove.F7 (StoreStep2)
 open ConLecheX86.Prove.F5c (LPLists ULoc u32Of StackCells StackFit WalkCells kILP)
 open ConLecheX86.F2.Prove.F5c (LPArgs LPMem LPPre LPAcc ilpC ilpGoC)
 open ConLecheX86.F2.Prove.F5c.ILPTop (IdPair lpMem_eq zext32)
-open ConLecheX86.Hand.Lx (LXArgs GXArgs ilpXC ilpGXC LxOK LxCells LxTCells LxPairs LxPairsG LxAcc oOvlN oLxBase
+open ConLecheX86.Hand.Lx (LXArgs GXArgs ilpXC ilpXKC ilpGXC LxOK LxCells LxTCells LxPairs LxPairsG LxAcc oOvlN oLxBase
   keyW lxWordsN LHC poolBase tblWs poolWs PoolCells TblCells PoolGot)
 
 namespace ConLecheX86.Hand.Prove.F5c.ILPXTop2
 
 variable [XHost]
+
+def ilpXPC (V : Tables2) (p : Prop) : Contract (LXArgs V) :=
+  { ilpXC V with
+    post := fun x t s => ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32,
+      ∃∗ ws' : List (BitVec 64), ∃∗ lxws' : List (BitVec 64),
+      ⌜instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (s.regs.rax.toBitVec.toNat, st') ∧
+        StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
+        ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws')⌝ ∗
+      (((t.regs.r14.toBitVec + oOvlN) ↦₆₄ᵣ x.ovl) ∗ LxCells t.regs.r14.toBitVec x.lxb lxws' ∗
+        LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws') }
+
+theorem ilpXPC_true (V : Tables2) : ilpXPC V True = ilpXKC V := by
+  simp only [ilpXPC, ilpXKC, true_imp_iff]
+
+theorem ilpXPC_false (V : Tables2) : ilpXPC V False = ilpXC V := by
+  simp only [ilpXPC, ilpXC, false_imp_iff, and_true]
 
 /-- The entry's facts, at every cut. -/
 def TFacts (V : Tables2) (x : LXArgs V) (t : MachineData) : Prop :=
@@ -99,18 +118,18 @@ theorem lxCells_eq (S lxb : BitVec 64) (ws : List (BitVec 64)) :
     LxCells S lxb ws = (((S + oLxBase) ↦₆₄ lxb) ∗ (lxb ↦₆₄* ws)) := rfl
 
 /-- The return of `inst_lparams_x`. -/
-theorem top_retX {V : Tables2} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem top_retX {V : Tables2} {p : Prop} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32) (ws' lxws' : List (BitVec 64))
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat =
         some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws')
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ LxOK st' x.lxb lxws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws'))
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((((t.regs.r14.toBitVec + oOvlN) ↦₆₄ᵣ x.ovl) ∗ LxCells t.regs.r14.toBitVec x.lxb lxws' ∗
         LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws') ∗ R)) :
-    (ilpXC V).Outcome 0 x R ra t ⟨st, ra⟩ := by
+    (ilpXPC V p).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by omega)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
@@ -120,10 +139,10 @@ theorem top_retX {V : Tables2} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st :
       (SepProp.pure_intro hres))))))
 
 /-- A give-up of a callee. -/
-theorem top_exhX {V : Tables2} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64}
+theorem top_exhX {V : Tables2} {p : Prop} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64}
     (hg : GiveUp a) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
     (hkept : Kept t st) (hm : st.dmem ⊨ anyHeap ∗ R) :
-    (ilpXC V).Outcome 0 x R ra t ⟨st, a⟩ :=
+    (ilpXPC V p).Outcome 0 x R ra t ⟨st, a⟩ :=
   Or.inr ⟨⟨hg, h14, h15, hdf, hkept⟩, hm⟩
 
 omit [XHost] in

@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -29,7 +31,7 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 section
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- **The frame of `infer_body`** below and at its return cell (`t` the entry): the return address, the four saved
 registers, the 56 bytes of locals. -/
@@ -68,7 +70,7 @@ reaches `infer_body`'s outcome (a return with the model's answer, or a give-up).
 def ArmGoal (lab : String) (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64)
     (t : MachineData) (v : NodeE) : Prop :=
   ∀ s, ArmPre W n y t v s → ∀ m, m ⊨ ArmMem W y R ra t →
-    Runs (Kraken.Labels.label! lab) { s with dmem := m } ((bodyC W K n).Outcome 0 y R ra t)
+    Runs (Kraken.Labels.label! lab) { s with dmem := m } ((bodyC L W K n).Outcome 0 y R ra t)
 
 /-- **The registers at `infer_body__ret`**: `rsp = t.rsp - 88`, `rax` = the answer `v` (a live node), and the model's
 run of the body from `y.σ` answered `v` in `σ'`, the image `x'` stands for `σ'`, the fuel `φ'` did not rise. -/
@@ -76,7 +78,7 @@ def RetPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (
     (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ' : Nat) (s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 88#64 ∧ s.df = false ∧ Kept t s ∧
     s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.regs.rax.toBitVec.toNat = v ∧
-    EntryOK W n y t ∧ bodyM K n y.a y.fe y.e y.σ = .ok (v, σ') ∧ LiveE σ'.store v ∧
+    EntryOK W n y t ∧ bodyM L K n y.a y.fe y.e y.σ = .ok (v, σ') ∧ LiveE σ'.store v ∧
     KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x' σ' ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x' ∧ y.σ.store.Ext σ'.store ∧ φ' ≤ y.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ'.store y.x.img x'.img
 
 /-- **The memory at `infer_body__ret`**: as at an arm's label, at the new image and fuel. -/
@@ -87,8 +89,8 @@ def RetMem (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepPro
 
 /-- **What `infer_body__ret` proves** (the epilogue `addq $56; popq r13 r12 rbp rbx; retq`). -/
 def RetGoal (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
-  ∀ v σ' x' φ' s, RetPre W K n y t v σ' x' φ' s → ∀ m, m ⊨ RetMem W y R ra t x' φ' →
-    Runs (Kraken.Labels.label! "infer_body__ret") { s with dmem := m } ((bodyC W K n).Outcome 0 y R ra t)
+  ∀ v σ' x' φ' s, RetPre L W K n y t v σ' x' φ' s → ∀ m, m ⊨ RetMem W y R ra t x' φ' →
+    Runs (Kraken.Labels.label! "infer_body__ret") { s with dmem := m } ((bodyC L W K n).Outcome 0 y R ra t)
 
 end
 

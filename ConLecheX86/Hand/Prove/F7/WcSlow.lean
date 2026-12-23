@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F7.WcFast
 import ConLecheX86.F2.Prove.F7.WcLoopAux
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -13,7 +15,7 @@ open ConLecheX86.Prove.F7 (HFD TowerCell cStackSlack fuelTop)
 open ConLecheX86.Prove.F7.WhnfCore (Needs)
 open ConLecheX86.Hand.Prove.F7.WcFast (FaMem fuel_sub2)
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 omit [XHost] in
 /-- The measure of a cut `c ≤ 3` steps past the frame entry: below `n0`. -/

@@ -1,4 +1,4 @@
-# @function lift_loose lift_go
+# @function lift_loose lift_go lift_go_e
 .text
 .globl lift_loose
 .type lift_loose, @function
@@ -130,7 +130,7 @@ lift_go__bin_t:
     movl %edi, %r12d
     leaq 1(%rbp), %rsi
     cmpq $65535, %rsi
-    jae cl_exhausted
+    jae lift_go__bin_e
     movl 8(%r15,%rbx,4), %edi
     movzwl 2(%r15,%rdi,4), %eax
     cmpq %rsi, %rax
@@ -174,7 +174,7 @@ lift_go__let_v:
     orq %rdi, %r12
     leaq 1(%rbp), %rsi
     cmpq $65535, %rsi
-    jae cl_exhausted
+    jae lift_go__let_e
     movl 24(%r15,%rbx,4), %edi
     movzwl 2(%r15,%rdi,4), %eax
     cmpq %rsi, %rax
@@ -200,4 +200,104 @@ lift_go__proj:
     movq 24(%r15,%rbx,4), %rsi
     callq st_mk_proj
     jmp lift_go__out
+lift_go__bin_e:
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_go__bin_b
+    callq lift_go_e
+    movl %eax, %edi
+    jmp lift_go__bin_b
+lift_go__let_e:
+    movl 24(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_go__let_b
+    callq lift_go_e
+    movl %eax, %edi
+    jmp lift_go__let_b
 .size lift_go, .-lift_go
+.globl lift_go_e
+.type lift_go_e, @function
+lift_go_e:
+    cmpb $1, 0(%r15,%rdi,4)
+    je lift_go_e__bvar
+    movl $65535, %edx
+    shlq $32, %rdx
+    orq %rdi, %rdx
+    movabsq $11400714819323198485, %rcx
+    imulq %rdx, %rcx
+    shrq $44, %rcx
+    andq $-16, %rcx
+    addq 928(%r14), %rcx
+    cmpq %rdx, 3145728(%rcx)
+    jne lift_go_e__miss
+    movl 532(%r14), %r9d
+    cmpl %r9d, 3145736(%rcx)
+    jne lift_go_e__miss
+    movl 3145740(%rcx), %eax
+    retq
+lift_go_e__bvar:
+    movq 8(%r15,%rdi,4), %rcx
+    cmpq $65535, %rcx
+    jae cl_exhausted
+    movl %edi, %eax
+    retq
+lift_go_e__miss:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rdx
+    pushq %rcx
+    pushq %rbx
+    movq %rdi, %rbx
+    movl 0(%r15,%rbx,4), %eax
+    cmpb $5, %al
+    je lift_go_e__app
+    cmpb $6, %al
+    je lift_go_e__bin
+    cmpb $7, %al
+    je lift_go_e__bin
+    cmpb $8, %al
+    je lift_go_e__let
+    cmpb $11, %al
+    je lift_go_e__proj
+    jmp lift_go_e__out
+lift_go_e__app:
+    movl 4(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_go_e__app_a
+    callq lift_go_e
+lift_go_e__app_a:
+    movl 8(%r15,%rbx,4), %edi
+    jmp lift_go_e__last
+lift_go_e__bin:
+    movl 4(%r15,%rbx,4), %edi
+    jmp lift_go_e__last
+lift_go_e__let:
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_go_e__let_v
+    callq lift_go_e
+lift_go_e__let_v:
+    movl 12(%r15,%rbx,4), %edi
+    jmp lift_go_e__last
+lift_go_e__proj:
+    movl 12(%r15,%rbx,4), %edi
+lift_go_e__last:
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_go_e__out
+    callq lift_go_e
+lift_go_e__out:
+    movl %ebx, %eax
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 3145728(%rcx)
+    movl 532(%r14), %r9d
+    movl %r9d, 3145736(%rcx)
+    movl %eax, 3145740(%rcx)
+    retq
+.size lift_go_e, .-lift_go_e

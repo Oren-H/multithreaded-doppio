@@ -8,6 +8,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F9.ClPartsELJ
 import ConLecheX86.F2.Compose.FrPost.FrameJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (at' nb cellsAt zeroAreas zeroAreas_append carve Fits any_any)
@@ -43,11 +45,11 @@ def hiAJ (M : LMap) (inl : Nat) : List (Nat × Nat) :=
    (M.hoistix, M.cHoistix), (M.env, M.cEnv)]
 
 def hiASJ (M : LMap) (inl : Nat) : List (Nat × Nat) :=
-  [(M.limb, M.cLimb), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (M.pair, 32 * 2 ^ M.pairMaxLog),
+  [(M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (M.pair, 32 * 2 ^ M.pairMaxLog),
    (M.xmap, 8 * 2 ^ M.xmapMaxLog),
    (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG),
    (M.tlam, 4 * 2 ^ lgLamM M.toLMap inl), (M.tpi, 4 * 2 ^ lgPiM M.toLMap inl), (M.tgen, 8 * 2 ^ lgGenM M.toLMap inl),
-   (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl), (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.lbv, C_LBV_BYTES),
+   (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl), (M.limb, M.cLimb), (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.lbv, C_LBV_BYTES),
    (M.t1m, 8 * 2 ^ lgT1M M inl), (M.t2m, 8 * 2 ^ lgT2M M inl),
    (M.arena, 2 ^ EL_UNIT_SHIFT * M.arenaLimit), (M.nmap, 4 * M.cIdmap), (M.lmap, 4 * M.cIdmap),
    (M.emap, 4 * M.cIdmap), (M.hoistix, M.cHoistix)]
@@ -57,7 +59,7 @@ def hiAtJ (L : Nat) (M : LMap) (inl : Nat) : List (Nat × Nat) := if W_END ≤ L
 
 def allAreasJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) :=
   [(S_BIH, S_BIH, 4 * C_BIH),
-   (W_BVAR, W_BVAR, 4 * 65536), (W_OVL, W_OVL, 16 * C_OVL), (W_OVLMAP, W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
+   (2490368, 2490368, 147456), (W_BVAR, W_BVAR, 4 * 65536), (W_OVL, W_OVL, 16 * C_OVL), (W_OVLMAP, W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES),
    (W_OVLREC, W_OVLREC, C_OVLREC), (W_PN, W_PN, C_PN),(276824064, 276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (W_STACK_LO, W_STACK_LO, M.stackHi - 8 - W_STACK_LO),
    (W_XSTK, M.xstk, M.cXstk), (W_LIMB, M.limb, M.cLimb),
    (W_RULET, M.rulet, 16 * 2 ^ M.sideMaxLog), (W_LEQV, M.leqv, 16 * 2 ^ M.sideMaxLog),
@@ -137,17 +139,17 @@ theorem fitHJ {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : Fits M.stackHi (h
     simp only [hiAtJ, hn, ↓reduceIte]; exact fitHSJ L inl hL
 
 def smallIdxJ : List Nat :=
-  [0, 1, 2, 3, 4, 5, 6, 22, 23, 24, 25, 26, 27, 7, 11, 12, 13, 14, 9, 19, 20, 21, 42, 28, 8, 10, 17, 18, 33, 15, 38, 39, 40, 37, 32, 16, 35, 34, 36, 29, 30, 31, 41]
+  [0, 1, 2, 3, 4, 5, 6, 7, 23, 24, 25, 26, 27, 28, 8, 12, 13, 14, 15, 10, 20, 21, 22, 43, 29, 9, 18, 19, 34, 16, 39, 40, 41, 38, 11, 33, 17, 36, 35, 37, 30, 31, 32, 42]
 
 set_option maxRecDepth 100000 in
-theorem smallIdxJ_perm : smallIdxJ.Perm (List.range 43) := by decide
+theorem smallIdxJ_perm : smallIdxJ.Perm (List.range 44) := by decide
 
 def atIdxJ (M : LMap) (inl i : Nat) : Nat × Nat := (loA M.toLMap ++ hiAJ M inl).getD i (0, 0)
 
 theorem perm_smallJ (M : LMap) (inl : Nat) :
     (loAS M.toLMap ++ hiASJ M inl).Perm (loA M.toLMap ++ hiAJ M inl) := by
   have e1 : loAS M.toLMap ++ hiASJ M inl = smallIdxJ.map (atIdxJ M inl) := rfl
-  have e2 : (List.range 43).map (atIdxJ M inl) = loA M.toLMap ++ hiAJ M inl := rfl
+  have e2 : (List.range 44).map (atIdxJ M inl) = loA M.toLMap ++ hiAJ M inl := rfl
   have h := List.Perm.map (atIdxJ M inl) smallIdxJ_perm
   rw [e2] at h
   rw [e1]
@@ -169,22 +171,73 @@ theorem zeroAreas_atJ (W : BitVec 64) (L : Nat) (M : LMap) (inl : Nat) :
 /-- The bytes of the renumbering tables. -/
 def RnZ (W : BitVec 64) : SepProp := zbytes (W + 54525952#64) 12582912
 
-/-- Hole without the renumbering tables: the first run below and above them, and the second run. -/
+/-- The bytes of the counts' table (`W_LVCNT`), below the bvar table: a factor of its own too, for the kept memo field. -/
+def CntZ (W : BitVec 64) : SepProp := zbytes (W + 2785280#64) 65536
+
+/-- The bytes of the line reader's memory: keys and values of its three tables, the names' images with the saved words and the list buffer,
+and the words of its loop (152 bytes at `W + 2425088`). -/
+def RdZ (W : BitVec 64) : SepProp :=
+  (zbytes (W + 2097152#64) 32768 ∗ zbytes (W + 2129920#64) 32768 ∗ zbytes (W + 2162688#64) 8192 ∗ zbytes (W + 2195456#64) 8192 ∗
+    zbytes (W + 2359296#64) 8192 ∗ zbytes (W + 2392064#64) 8192 ∗ zbytes (W + 2424832#64) 192) ∗ zbytes (W + 2425088#64) 152
+
+/-- The rest of the page below the counts' table: the gaps between those pieces, and the bytes behind them, in which the third memo table
+lies. -/
+def RdRest (W : BitVec 64) : SepProp :=
+  (zbytes (W + 2170880#64) 24576 ∗ zbytes (W + 2203648#64) 155648 ∗ zbytes (W + 2367488#64) 24576 ∗ zbytes (W + 2400256#64) 24576 ∗
+    zbytes (W + 2425024#64) 64) ∗ zbytes (W + 2425240#64) 360040
+
+/-- Hole without the line reader's memory, the counts' table and the renumbering tables: the first run around them, and the second
+run. -/
 def HoleR (a : CallArgs) : SepProp :=
-  zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64) 52428800 ∗
+  (RdRest (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗
+      zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 2850816#64) 51675136) ∗
     (zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 67108864#64)
         ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - 67108864) ∗
       zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + BitVec.ofNat 64 (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi)
         (ConLecheX86.Prove.F9.ClCheck.Lof a - (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi))
 
 omit [XHost] in
-/-- The third factor to the end (variables only). -/
-theorem ac_hole (A R C H : SepProp) : (A ∗ (R ∗ C)) ∗ H = (A ∗ (C ∗ H)) ∗ R := by ac_rfl
+/-- One piece off the front of a run of zeros. -/
+theorem zb_cut (W : BitVec 64) (o m n o' : Nat) (h : o + m = o') :
+    zbytes (W + BitVec.ofNat 64 o) (m + n) = (zbytes (W + BitVec.ofNat 64 o) m ∗ zbytes (W + BitVec.ofNat 64 o') n) := by
+  rw [ConLecheX86.Prove.F9.ClCheck.zbytes_split, BitVec.add_assoc, ← BitVec.ofNat_add, h]
 
 omit [XHost] in
-/-- **Hole is the renumbering tables and the rest.** -/
+/-- The page is the line reader's memory and the rest (variables only). -/
+theorem ac_rd (a1 a2 a3 g1 a4 g2 a5 g3 a6 g4 a7 g5 a8 t : SepProp) :
+    (a1 ∗ a2 ∗ a3 ∗ g1 ∗ a4 ∗ g2 ∗ a5 ∗ g3 ∗ a6 ∗ g4 ∗ a7 ∗ g5 ∗ a8 ∗ t) =
+      (((g1 ∗ g2 ∗ g3 ∗ g4 ∗ g5) ∗ t) ∗ ((a1 ∗ a2 ∗ a3 ∗ a4 ∗ a5 ∗ a6 ∗ a7) ∗ a8)) := by ac_rfl
+
+omit [XHost] in
+theorem rd_split (W : BitVec 64) : zbytes (W + 2097152#64) 688128 = (RdRest W ∗ RdZ W) := by
+  have h : zbytes (W + BitVec.ofNat 64 2097152) (32768 + (32768 + (8192 + (24576 + (8192 + (155648 + (8192 + (24576 + (8192 + (24576 +
+      (192 + (64 + (152 + 360040))))))))))))) = (RdRest W ∗ RdZ W) := by
+    rw [zb_cut W 2097152 _ _ 2129920 rfl, zb_cut W 2129920 _ _ 2162688 rfl, zb_cut W 2162688 _ _ 2170880 rfl, zb_cut W 2170880 _ _ 2195456 rfl,
+      zb_cut W 2195456 _ _ 2203648 rfl, zb_cut W 2203648 _ _ 2359296 rfl, zb_cut W 2359296 _ _ 2367488 rfl, zb_cut W 2367488 _ _ 2392064 rfl,
+      zb_cut W 2392064 _ _ 2400256 rfl, zb_cut W 2400256 _ _ 2424832 rfl, zb_cut W 2424832 _ _ 2425024 rfl, zb_cut W 2425024 _ _ 2425088 rfl,
+      zb_cut W 2425088 _ _ 2425240 rfl]
+    exact ac_rd _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  exact h
+
+omit [XHost] in
+/-- The factors in the order of `hole_rn` (variables only). -/
+theorem ac_hole (A Z N B R C H : SepProp) :
+    (((A ∗ Z) ∗ (N ∗ B)) ∗ (R ∗ C)) ∗ H = ((A ∗ B) ∗ (C ∗ H)) ∗ (N ∗ (R ∗ Z)) := by ac_rfl
+
+omit [XHost] in
+/-- A run of zero bytes in three parts, at free sizes. -/
+theorem zbytes_three (p : BitVec 64) {n a b c : Nat} (h : n = a + (b + c)) :
+    zbytes p n = zbytes p a ∗ (zbytes (p + BitVec.ofNat 64 a) b ∗
+      zbytes (p + BitVec.ofNat 64 a + BitVec.ofNat 64 b) c) := by
+  subst h
+  rw [ConLecheX86.Prove.F9.ClCheck.zbytes_split, ConLecheX86.Prove.F9.ClCheck.zbytes_split]
+
+omit [XHost] in
+/-- **Hole is the counts' table, the renumbering tables, the line reader's memory and the rest.** -/
 theorem hole_rn (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) :
-    ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a = (HoleR a ∗ RnZ (ConLecheX86.Prove.F9.ClCheck.Wof a)) := by
+    ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a =
+      (HoleR a ∗ (CntZ (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗
+        (RnZ (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ RdZ (ConLecheX86.Prove.F9.ClCheck.Wof a)))) := by
   obtain ⟨h1, -, -, -⟩ := ConLecheX86.F2.Prove.F9.ClCheck.ELM.stack_facts hok
   have c0 := W_STACK_LO.eq_1
   have e : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - 2097152 =
@@ -193,14 +246,26 @@ theorem hole_rn (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a
       ConLecheX86.Prove.F9.ClCheck.Wof a + 54525952#64 := by rw [BitVec.add_assoc]; rfl
   have a2 : ConLecheX86.Prove.F9.ClCheck.Wof a + 54525952#64 + BitVec.ofNat 64 12582912 =
       ConLecheX86.Prove.F9.ClCheck.Wof a + 67108864#64 := by rw [BitVec.add_assoc]; rfl
-  unfold ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole HoleR RnZ
-  rw [e, ConLecheX86.Prove.F9.ClCheck.zbytes_split, a1, ConLecheX86.Prove.F9.ClCheck.zbytes_split, a2]
-  exact ac_hole _ _ _ _
+  have a3 : ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64 + BitVec.ofNat 64 688128 =
+      ConLecheX86.Prove.F9.ClCheck.Wof a + 2785280#64 := by rw [BitVec.add_assoc]; rfl
+  have a4 : ConLecheX86.Prove.F9.ClCheck.Wof a + 2785280#64 + BitVec.ofNat 64 65536 =
+      ConLecheX86.Prove.F9.ClCheck.Wof a + 2850816#64 := by rw [BitVec.add_assoc]; rfl
+  have h1 : zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64) 52428800 =
+      zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64) 688128 ∗
+        (zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 2785280#64) 65536 ∗
+          zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 2850816#64) 51675136) := by
+    have h := zbytes_three (ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64) (n := 52428800) (a := 688128) (b := 65536)
+      (c := 51675136) (by decide)
+    rw [a3, a4] at h
+    exact h
+  unfold ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole HoleR CntZ RnZ
+  rw [e, ConLecheX86.Prove.F9.ClCheck.zbytes_split, a1, ConLecheX86.Prove.F9.ClCheck.zbytes_split, a2, h1, rd_split]
+  exact ac_hole _ _ _ _ _ _ _
 
 omit [XHost] in
-/-- The first run in address order begins with the four areas below the renumbering tables; OVLREC follows them. -/
+/-- The first run in address order begins with the five areas below the renumbering tables; OVLREC follows them. -/
 theorem loAt_low (L : Nat) (M : ConLecheX86.Prove.F0.LayoutMap.LMap) :
-    ∃ r, loAt L M = [(W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG),
+    ∃ r, loAt L M = [(2490368, 147456), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG),
       (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES)] ++
         (W_OVLREC, C_OVLREC) :: r := by
   unfold loAt
@@ -210,24 +275,36 @@ theorem loAt_low (L : Nat) (M : ConLecheX86.Prove.F0.LayoutMap.LMap) :
 
 theorem carve_holeJ {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (inl : Nat) :
     zbytes (W + 4096#64) 2093048 ∗
-        (zbytes (W + 2097152#64) 52428800 ∗
+        ((RdRest W ∗ zbytes (W + 2850816#64) 51675136) ∗
           (zbytes (W + 67108864#64) (M.stackHi - 8 - 67108864) ∗ zbytes (W + BitVec.ofNat 64 M.stackHi) (L - M.stackHi))) ⊢
       (zeroAreas W bootA ∗ (zeroAreas W (loA M.toLMap) ∗ zeroAreas W (hiAJ M inl))) ∗ anyHeap := by
   have hR : zbytes (W + 4096#64) 2093048 ⊢ zeroAreas W bootA ∗ anyHeap := carve W 4096 bootA 2097144 fitB
   obtain ⟨r, hr⟩ := loAt_low L M.toLMap
   have hf := fitL hM
   rw [hr] at hf
-  obtain ⟨-, -, -, -, -, hup⟩ := hf
-  have h1 : zbytes (W + 2097152#64) 52428800 ⊢ zeroAreas W [(W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL),
+  obtain ⟨-, -, -, -, -, -, hup⟩ := hf
+  have h1a : zbytes (W + 2850816#64) 51675136 ⊢ zeroAreas W [(W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL),
       (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG),
       (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES)] ∗ anyHeap :=
-    carve W 2097152 _ 54525952 ⟨by decide, by decide, by decide, by decide, Nat.le_of_ble_eq_true rfl⟩
+    carve W 2850816 _ 54525952 ⟨by decide, by decide, by decide, by decide, Nat.le_of_ble_eq_true rfl⟩
+  have h1c : zbytes (W + 2425240#64) 360040 ⊢ zeroAreas W [(2490368, 147456)] ∗ anyHeap :=
+    carve W 2425240 _ 2785280 ⟨by decide, (by decide : 2490368 + 147456 ≤ 2785280)⟩
+  have h1b : RdRest W ⊢ zeroAreas W [(2490368, 147456)] ∗ anyHeap := by
+    refine entails_trans (sepConj_mono (entails_anyHeap _) h1c) ?_
+    refine entails_trans (Entails.of_eq (sepConj_left_comm _ _ _)) ?_
+    exact sepConj_mono_right (entails_anyHeap _)
+  have h1 : RdRest W ∗ zbytes (W + 2850816#64) 51675136 ⊢ zeroAreas W [(2490368, 147456),
+      (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG),
+      (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES)] ∗ anyHeap := by
+    refine entails_trans (sepConj_mono h1b h1a) (entails_trans (any_any _ _) (Entails.of_eq ?_))
+    rw [← zeroAreas_append]
+    rfl
   have h1' : zbytes (W + 67108864#64) (M.stackHi - 8 - 67108864) ⊢ zeroAreas W ((W_OVLREC, C_OVLREC) :: r) ∗ anyHeap :=
     carve W 67108864 _ (M.stackHi - 8) ⟨by decide, hup⟩
   have h2 : zbytes (W + BitVec.ofNat 64 M.stackHi) (L - M.stackHi) ⊢ zeroAreas W (hiAtJ L M inl) ∗ anyHeap :=
     carve W M.stackHi (hiAtJ L M inl) L (fitHJ hM inl)
   have hL := entails_trans (sepConj_mono h1 (entails_trans (sepConj_mono h1' h2) (any_any _ _))) (any_any _ _)
-  have hH : zbytes (W + 2097152#64) 52428800 ∗
+  have hH : (RdRest W ∗ zbytes (W + 2850816#64) 51675136) ∗
       (zbytes (W + 67108864#64) (M.stackHi - 8 - 67108864) ∗ zbytes (W + BitVec.ofNat 64 M.stackHi) (L - M.stackHi)) ⊢
       (zeroAreas W (loAt L M.toLMap) ∗ zeroAreas W (hiAtJ L M inl)) ∗ anyHeap := by
     rw [hr, zeroAreas_append, sepConj_assoc (zeroAreas W _) (zeroAreas W _) (zeroAreas W (hiAtJ L M inl))]

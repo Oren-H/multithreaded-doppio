@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed
 import ConLecheX86.F2.Prove.PinsC16.Compose.Values.F9Pins
 import ConLecheX86.F2.Compose.Supply.ArmsAtMap
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -16,7 +18,7 @@ open ConLecheX86.F2.Compose.Supply.ArmsAtMap (armsAt)
 
 namespace ConLecheX86.F2.Compose.Supply.ReducePinAt
 
-theorem reducePin_at_closed [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem reducePin_at_closed [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (P : MapAt) (n : Nat)
     (hD : (ConLecheX86.F2.Prove.F9.PinsC.defeqDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq")) :
     (ConLecheX86.F2.Prove.F9.Arms.reducePinCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "reduce_pin") :=
@@ -24,9 +26,9 @@ theorem reducePin_at_closed [XHost] {ro : Program} [HostOf ConLecheX86.Text.Vers
     (fun {A} T => ConLecheX86.F2.Compose.Values.F9Pins.C16.reducePin_of (A := A) T) hD
 
 theorem reducePin_at_binder :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata], ∀ (P : MapAt) (n : Nat),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata], ∀ (P : MapAt) (n : Nat),
       (ConLecheX86.F2.Prove.F9.PinsC.defeqDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq") →
       (ConLecheX86.F2.Prove.F9.Arms.reducePinCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "reduce_pin") :=
-  fun P n hD => reducePin_at_closed (ro := ConLecheX86.Text.Version9.rodata) P n hD
+  fun P n hD => reducePin_at_closed (ro := ConLecheX86.Text.Version14.rodata) P n hD
 
 end ConLecheX86.F2.Compose.Supply.ReducePinAt

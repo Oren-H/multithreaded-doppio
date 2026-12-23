@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Walk.Memo
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk
 open ConLecheX86.Prove.Walk
 

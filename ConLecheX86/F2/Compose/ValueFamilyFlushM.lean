@@ -4,6 +4,8 @@ import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Prove.F0.LayoutMap (full)

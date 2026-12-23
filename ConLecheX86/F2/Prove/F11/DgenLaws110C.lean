@@ -60,6 +60,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F11.G2.Ctors
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open_if_ns ConLecheX86.Prove.F7
@@ -136,9 +138,6 @@ theorem gl_W_msLink {a : IArgs T GA} (W : GlW T a) {v : List TargetMajor} {σ σ
   rw [hvc]
   exact ⟨hds, hpf, cw, hcin, hcs⟩
 
-/-- **MS'`s classes' CS words are the input's, placed by `LocOf a.a.E`**: an outside
-class's in the environment's image, from GenIn v6 (`GTm`'s `LpsEnv` conjunct, in `W.mswF`); a member class's place
-says nothing. `classesNfs` keeps every class's constructors and membership (`gm_nfs_get`). -/
 theorem gl_W_csAtc {a : IArgs T GA} (W : GlW T a) {v : List TargetMajor} {σ σ1 : RState}
     (hN : @classesNfsF2 RState T.I a.a.mode a.fe a.a.p (RFt.fts T a) a.a.tbl a.a.ms σ = .ok (v, σ1)) :
     gl_CsAt a.a.R (G4T.LocOf a.a.E) v W.msw := by

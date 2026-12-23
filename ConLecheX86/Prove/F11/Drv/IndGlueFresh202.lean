@@ -11,6 +11,8 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockDeclKeep
 import ConLecheX86.Prove.F11.Drv.ReduceMembersDeclKeep
 import ConLecheX86.Prove.F11.Drv.DkInds
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F11
 open ConLecheX86.Prove.Env
 

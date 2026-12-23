@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Bridge.WalkWk
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.Store.MkLet2
 import ConLecheX86.F2.Prove.Store.MkPi
 import ConLecheX86.F2.Prove.Store.MkProj2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
@@ -23,7 +25,7 @@ namespace ConLecheX86.F2.Compose.Closed.PartLiftGo
 
 open ConLecheX86.Compose (HostOf)
 
-theorem walkCallees_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem walkCallees_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (i0 : StoreTImg) (st0 : Store) {dm : Nat} (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.Walk.Callees
       (ConLecheX86.F2.Compose.Bridge.freshT

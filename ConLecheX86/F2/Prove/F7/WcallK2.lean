@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
 
+open Kraken.X64
+
 syntax "wcallK2 " term:max " with " term:max " (" &"frame" " := " ident ")" : tactic
 macro_rules
   | `(tactic| wcallK2 $h with $y (frame := $f)) =>

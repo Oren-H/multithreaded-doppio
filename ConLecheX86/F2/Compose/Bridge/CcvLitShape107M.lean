@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.CcvLitShape107
 import ConLecheX86.F2.Compose.Bridge.PinViewWholeM
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F11.CcvBridgeR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -116,7 +118,7 @@ theorem lit_shape_ok_meetsWM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.Vi
     (hlb : Store → Handle → Bool) (hf : ConLecheX86.F2.Prove.F11.CcvFactsR T K hlb)
     (hK : ∀ st wk cv, K.litShapeOkH st wk cv = litShapeOkH st cv)
     {k k_pin_eq : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.lit_shape_ok k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_shape_ok k)
     (h_pin_eq : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k_pin_eq) :
     ∀ cap, (ConLecheX86.F2.Prove.F9.Arms.CcvI.litShapeW (T.toCcvR K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "lit_shape_ok") :=

@@ -27,6 +27,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Flush.Below.Grow2
 import ConLecheX86.Compose.Bridge.KeptDefs
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Kept ConLecheX86.F2.Prove.View
 open ConLecheX86.Compose.LinkF8 (e_ne_l SideRel.congr)

@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.Tbl.CtModelAux
 import ConLecheX86.Prove.F11.Blk.MemberCounts
 import ConLecheX86.Prove.F11.View
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.Dgen

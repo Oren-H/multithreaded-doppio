@@ -22,6 +22,8 @@ import X86WP.Heap.Store
 import ConLecheX86.M4a.PinnedLink
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Link

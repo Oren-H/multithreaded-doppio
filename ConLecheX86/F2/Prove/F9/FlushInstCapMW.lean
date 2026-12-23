@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F9.FlushInstWF
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws IfaceWholeLawsR)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)

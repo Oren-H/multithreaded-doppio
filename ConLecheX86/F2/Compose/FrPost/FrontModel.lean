@@ -17,6 +17,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F1.Lines
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Builtin
 open ConLecheX86.Model.Parse ConLecheX86.Model.Prep

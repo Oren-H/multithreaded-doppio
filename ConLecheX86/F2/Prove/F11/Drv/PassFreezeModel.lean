@@ -2,6 +2,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Drv.PassFreezeModel
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind

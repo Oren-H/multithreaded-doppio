@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Flush.ZeroSideLX8
 import ConLecheX86.Hand.Flush.ZeroSidePWCode
 import ConLecheX86.Hand.Flush.ZeroSidePWDefs
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86.Prove.Cap16.ZeroSide
@@ -17,12 +19,14 @@ namespace ConLecheX86.Hand.Flush.ZeroSidePW.Side
 variable [XHost]
 
 abbrev PinCellsPW (x : ZsArgsPW) (S : BitVec 64) (W : SepProp) : SepProp :=
-  (((S + oPwmBase) ↦₆₄ x.pwmP) ∗ ((S + oPwmCount) ↦₆₄ 0#64) ∗ (x.pwmP ↦₆₄* List.replicate x.pwmWs.length 0#64)) ∗
+  (((S + oPwmBase) ↦₆₄ x.pwmP) ∗ ((S + oPwmCount) ↦₆₄ 0#64) ∗ (x.pwmP ↦₆₄* List.replicate x.pwmWs.length 0#64) ∗
+      ((S + oLongv) ↦₆₄* List.replicate x.longWs.length 0#64)) ∗
     PinCellsLX8 x.toZsArgsLX8 S W
 
 /-- The memory of the post. -/
 abbrev OutCellsPW (x : ZsArgsPW) (S : BitVec 64) (W : SepProp) : SepProp :=
-  (((S + oPwmBase) ↦₆₄ x.pwmP) ∗ ((S + oPwmCount) ↦₆₄ 0#64) ∗ (x.pwmP ↦₆₄* List.replicate x.pwmWs.length 0#64)) ∗
+  (((S + oPwmBase) ↦₆₄ x.pwmP) ∗ ((S + oPwmCount) ↦₆₄ 0#64) ∗ (x.pwmP ↦₆₄* List.replicate x.pwmWs.length 0#64) ∗
+      ((S + oLongv) ↦₆₄* List.replicate x.longWs.length 0#64)) ∗
     OutCellsLX8 x.toZsArgsLX8 S W
 
 def cutsPW (x : ZsArgsPW) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Side.Cut where
@@ -68,7 +72,7 @@ theorem zsPW_ret {x : ZsArgsPW} {R : SepProp} {ra : Int64} {t st : MachineData}
   apply sysv_ret_mem (by simp only [zsReserve]; omega)
   rw [show (zsReserve : Nat) = 16 from rfl, memRegion_split_top (d := 16) (n := 8) (by omega) (by omega)]
   refine SepProp.Satisfies.mono (SepProp.sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
-  simp only [zsCPW, OutCellsPW, oPwmBase, oPwmCount, zsCLX8, zsCLX, zsCE7, zsCF2, zsCJ, OutCellsLX8, OutCellsLX, OutCellsE7, OutCellsF2, SideJ.OutCellsJ, Side.OutCells, MachineData.noMem] at hm ⊢
+  simp only [zsCPW, OutCellsPW, oPwmBase, oPwmCount, oLongv, zsCLX8, zsCLX, zsCE7, zsCF2, zsCJ, OutCellsLX8, OutCellsLX, OutCellsE7, OutCellsF2, SideJ.OutCellsJ, Side.OutCells, MachineData.noMem] at hm ⊢
   exact hm
 
 theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp) (ra : Int64)
@@ -76,7 +80,7 @@ theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp)
     (cutsPW x R ra t).Region (zsCPW.Outcome zsReserve x R ra t) .pins := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hal, hdf, hkept, hdx, hr8, hr9⟩, haccPW, hrS⟩ := hpre
-  obtain ⟨haccLX, -, -, -⟩ := haccPW
+  obtain ⟨haccLX, -, -, -, -⟩ := haccPW
   obtain ⟨⟨haccE7, -, -⟩, -, -, hw88, -⟩ := haccLX
   simp only [oArenaLimitApp] at hw88
   obtain ⟨haccF2, -, -⟩ := haccE7
@@ -89,7 +93,7 @@ theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp)
     oRuletBase, oLeqvBase, oInstBase, oWalkBase, oScrBase, oFlushN, oXrecLimit, oArenaEnd] at hacc
   obtain ⟨ha1, ha2, ha3, ha4, ha5, ha6, haw, hag, hb1, hb2, hb3, hb4, hb5, hb6, hb7,
     hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13, hc14, hc15⟩ := hacc
-  simp only [PinCellsPW, oPwmBase, oPwmCount, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
+  simp only [PinCellsPW, oPwmBase, oPwmCount, oLongv, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
     oT1mMask, oT1mCount, oT2mCount,
     SideJ.PinCellsJ, Side.PinCells, ZsArgsJ.roWordsJ, ZsArgs.roWords, oLocalBase, oLocalMask,
     oLbvBase, oArenaTop, oArenaLimit, oXrecTop, oXmapMask, oXmapCount,
@@ -103,7 +107,7 @@ theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp)
   rw [hsp, h14] at hm
   rw [show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec from by bv_omega,
     show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 from by bv_omega] at hm
-  simp only [OutCellsPW, oPwmBase, oPwmCount, OutCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, OutCellsLX, OutCellsE7, oLxBase, oLpuTbl, oLpudN, OutCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
+  simp only [OutCellsPW, oPwmBase, oPwmCount, oLongv, OutCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, OutCellsLX, OutCellsE7, oLxBase, oLpuTbl, oLpudN, OutCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
     oT1mMask, oT1mCount, oT2mCount,
     SideJ.OutCellsJ, Side.OutCells, ZsArgsJ.roWordsJ, ZsArgs.wrWords', ZsArgs.roWords,
     oLocalBase, oLocalMask, oLbvBase, oArenaTop, oArenaLimit, oWalkGen, oXrecTop, oXmapMask,
@@ -119,7 +123,7 @@ theorem r_wrapPW {k : Nat} (hk : XInfixAt codePW k)
   xenter hk
   obtain ⟨⟨hsp, hsaved, hal, hdf, hkept, hdx, hr8, hr9⟩, haccPW, hrS, hstk0, hcarry, hlen, hbnd⟩ := hpre
   have haccPW0 := haccPW
-  obtain ⟨haccLX, -, -, -⟩ := haccPW
+  obtain ⟨haccLX, -, -, -, -⟩ := haccPW
   obtain ⟨⟨haccE7, -, -⟩, -, -, -⟩ := haccLX
   obtain ⟨haccF2, -, -⟩ := haccE7
   obtain ⟨haccJ, hw9, hw10, hr4, hr5, hr6, hr7, hc16, hc17⟩ := haccF2
@@ -133,7 +137,7 @@ theorem r_wrapPW {k : Nat} (hk : XInfixAt codePW k)
     oRuletBase, oLeqvBase, oInstBase, oWalkBase, oScrBase, oFlushN, oXrecLimit, oArenaEnd] at hacc
   obtain ⟨ha1, ha2, ha3, ha4, ha5, ha6, haw, hag, hb1, hb2, hb3, hb4, hb5, hb6, hb7,
     hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13, hc14, hc15⟩ := hacc
-  simp only [PinCellsPW, oPwmBase, oPwmCount, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
+  simp only [PinCellsPW, oPwmBase, oPwmCount, oLongv, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
     oT1mMask, oT1mCount, oT2mCount,
     SideJ.PinCellsJ, Side.PinCells, Side.WalkCarry, ZsArgsJ.roWordsJ, ZsArgs.roWords, oLocalBase,
     oLocalMask, oLbvBase, oArenaTop, oArenaLimit, oWalkGen, oXrecTop,
@@ -161,7 +165,7 @@ theorem r_wrapPW {k : Nat} (hk : XInfixAt codePW k)
     · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hal, rfl, hkept, hdx'.trans hdx,
         h8'.trans hr8, h9'.trans hr9⟩, haccPW0, hrS⟩
     · rw [← h14]
-      simp only [ConLecheX86.Prove.Walk.Wrap.wrapC, PinCellsPW, oPwmBase, oPwmCount, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2,
+      simp only [ConLecheX86.Prove.Walk.Wrap.wrapC, PinCellsPW, oPwmBase, oPwmCount, oLongv, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2,
         ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase, oT1mMask, oT1mCount, oT2mCount,
         SideJ.PinCellsJ, Side.PinCells, ZsArgsJ.roWordsJ,
         ZsArgs.roWords, oLocalBase, oLocalMask, oLbvBase, oArenaTop,
@@ -190,10 +194,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     ⟨hz5a, hz5b, hz5c⟩, ⟨hz6a, hz6b, hz6c⟩, ⟨hz7a, hz7b, hz7c⟩, ⟨hz8a, hz8b, hz8c⟩,
     hwlen, hwbnd, e1, e2, e3, e4, e5, e6, e7, e8⟩, ⟨hz9a, hz9b, hz9c⟩, ⟨hz10a, hz10b, hz10c⟩,
     e9, e10⟩, ⟨hz11a, hz11b, hz11c⟩, e11⟩, ⟨hzLa, hzLb, hzLc⟩, eL⟩, ⟨hz12a, hz12b, hz12c⟩, e12, ⟨hz13a, hz13b, hz13c⟩, e13,
-    ⟨hz14a, hz14b, hz14c⟩, e14⟩, ⟨hz15a, hz15b, hz15c⟩, e15⟩ := hargs
+    ⟨hz14a, hz14b, hz14c⟩, e14⟩, ⟨hz15a, hz15b, hz15c⟩, e15, ⟨hz16a, hz16b, hz16c⟩, e16⟩ := hargs
   have haccPW0 := hacc
   obtain ⟨⟨⟨⟨⟨⟨hacc6, hwt, hwl, hr1, hr2, hr3⟩, hw9, hw10, hr4, hr5, hr6, hr7, hc16, hc17⟩, hw11, hc18⟩,
-    hwL, hrL⟩, hw12, hw13, -, hw14, hc19⟩, hw15, hrP, hcP⟩ := hacc
+    hwL, hrL⟩, hw12, hw13, -, hw14, hc19⟩, hw15, hrP, hcP, hw16⟩ := hacc
   simp only [oPwmBase] at hrP
   simp only [oPwmCount] at hcP
   simp only [zsCJ, ZsArgsAcc, oArenaTop, oArenaLimit, oWalkGen, oXrecTop, oXmapMask, oXmapCount,
@@ -213,7 +217,7 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 from by bv_omega]
     exact hstk16
   rw [zsCPW_pre]
-  simp only [ZsCellsPW, oPwmBase, oPwmCount, ZsCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, ZsCellsLX, ZsCellsE7, oLxBase, oLpuTbl, oLpudN, ZsCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2, oT2mBase, oT2mMask, oT1mBase,
+  simp only [ZsCellsPW, oPwmBase, oPwmCount, oLongv, ZsCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, ZsCellsLX, ZsCellsE7, oLxBase, oLpuTbl, oLpudN, ZsCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2, oT2mBase, oT2mMask, oT1mBase,
     oT1mMask, oT1mCount, oT2mCount,
     ZsCellsJ, ZsCells, Area.cells, ZsArgsJ.roWordsJ, ZsArgs.wrWords, ZsArgs.roWords,
     oLocalBase, oLocalMask, oLbvBase,
@@ -482,6 +486,25 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   intro _ hres13
   obtain ⟨-, -, -, -, hdx13, hr813, hr913, -, -⟩ := hres13
   xrun hk
+  xcallH hz with (⟨s.regs.r14.toBitVec + 2490368#64, x.longWs⟩ : ZwArgs)
+  case hd => omega
+  case hmem => simp only [zwC]; xnormt; xent
+  case hal => have := s.regs.rsp.toBitVec.isLt
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  case hdf => first | exact hdf | rfl
+  case hargs => exact ⟨hz16a, hz16b, hz16c, by first | rfl | bv_omega | simp, by
+    first
+      | exact e16.symm
+      | (rw [e16]; rfl)
+      | (simp only [ZsArgsPW.tbl3, Area.n] at e16 ⊢; omega)
+      | simp [e16]⟩
+  case hacc => exact hw16
+  case hend => intro _ _ _ h; exact h.elim
+  case hstk => exact hstk8
+  case hret =>
+  intro _ hres16
+  obtain ⟨-, -, -, -, hdx16, hr816, hr916, -, -⟩ := hres16
+  xrun hk
   xcallH hz with (⟨x.pwmP, x.pwmWs⟩ : ZwArgs)
   case hd => omega
   case hmem => simp only [zwC]; xnormt; xent
@@ -507,18 +530,18 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     · refine ⟨⟨by rw [hsp], ⟨hbx, hbp, h12, h13, h14, h15⟩, by
         have := s.regs.rsp.toBitVec.isLt
         simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega, rfl, hkept,
-        hdx15.trans (hdx13.trans (hdx12.trans (hdx14.trans (hdx11.trans (hdx10.trans (hdx9.trans (hdxL.trans (hdx8.trans (hdx7.trans (hdx6.trans
-          (hdx5.trans (hdx4.trans (hdx3.trans (hdx2.trans (hdx1.trans hdx))))))))))))))),
-        hr815.trans (hr813.trans (hr812.trans (hr814.trans (hr811.trans (hr810.trans (hr89.trans (hr8L.trans (hr88.trans (hr87.trans (hr86.trans
-          (hr85.trans (hr84.trans (hr83.trans (hr82.trans (hr81.trans hr8))))))))))))))),
-        hr915.trans (hr913.trans (hr912.trans (hr914.trans (hr911.trans (hr910.trans (hr99.trans (hr9L.trans (hr98.trans (hr97.trans (hr96.trans
-          (hr95.trans (hr94.trans (hr93.trans (hr92.trans (hr91.trans hr9)))))))))))))))⟩,
+        hdx15.trans (hdx16.trans (hdx13.trans (hdx12.trans (hdx14.trans (hdx11.trans (hdx10.trans (hdx9.trans (hdxL.trans (hdx8.trans (hdx7.trans (hdx6.trans
+          (hdx5.trans (hdx4.trans (hdx3.trans (hdx2.trans (hdx1.trans hdx)))))))))))))))),
+        hr815.trans (hr816.trans (hr813.trans (hr812.trans (hr814.trans (hr811.trans (hr810.trans (hr89.trans (hr8L.trans (hr88.trans (hr87.trans (hr86.trans
+          (hr85.trans (hr84.trans (hr83.trans (hr82.trans (hr81.trans hr8)))))))))))))))),
+        hr915.trans (hr916.trans (hr913.trans (hr912.trans (hr914.trans (hr911.trans (hr910.trans (hr99.trans (hr9L.trans (hr98.trans (hr97.trans (hr96.trans
+          (hr95.trans (hr94.trans (hr93.trans (hr92.trans (hr91.trans hr9))))))))))))))))⟩,
         haccPW0, by simpa using hrS, hstk16, Side.gen_carry (by omega), hwlen, hwbnd⟩
     · rw [← h14]
       subst hR
       subst hR2
       rw [show x.gen + 1#32 = 0#32 from Side.gen_carry (by omega)] at hm
-      simp only [zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
+      simp only [zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, oLongv, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
         oT2mMask, oT1mBase, oT1mMask, oT1mCount, oT2mCount,
         SideJ.PinCellsJ, Side.PinCells, Side.WalkCarry, ZsArgsJ.roWordsJ,
         ZsArgs.roWords, oLocalBase, oLocalMask, oLbvBase, oArenaTop, oArenaLimit, oWalkGen,
@@ -533,17 +556,17 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     · refine ⟨⟨by rw [hsp], ⟨hbx, hbp, h12, h13, h14, h15⟩, by
         have := s.regs.rsp.toBitVec.isLt
         simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega, rfl, hkept,
-        hdx15.trans (hdx13.trans (hdx12.trans (hdx14.trans (hdx11.trans (hdx10.trans (hdx9.trans (hdxL.trans (hdx8.trans (hdx7.trans (hdx6.trans
-          (hdx5.trans (hdx4.trans (hdx3.trans (hdx2.trans (hdx1.trans hdx))))))))))))))),
-        hr815.trans (hr813.trans (hr812.trans (hr814.trans (hr811.trans (hr810.trans (hr89.trans (hr8L.trans (hr88.trans (hr87.trans (hr86.trans
-          (hr85.trans (hr84.trans (hr83.trans (hr82.trans (hr81.trans hr8))))))))))))))),
-        hr915.trans (hr913.trans (hr912.trans (hr914.trans (hr911.trans (hr910.trans (hr99.trans (hr9L.trans (hr98.trans (hr97.trans (hr96.trans
-          (hr95.trans (hr94.trans (hr93.trans (hr92.trans (hr91.trans hr9)))))))))))))))⟩,
+        hdx15.trans (hdx16.trans (hdx13.trans (hdx12.trans (hdx14.trans (hdx11.trans (hdx10.trans (hdx9.trans (hdxL.trans (hdx8.trans (hdx7.trans (hdx6.trans
+          (hdx5.trans (hdx4.trans (hdx3.trans (hdx2.trans (hdx1.trans hdx)))))))))))))))),
+        hr815.trans (hr816.trans (hr813.trans (hr812.trans (hr814.trans (hr811.trans (hr810.trans (hr89.trans (hr8L.trans (hr88.trans (hr87.trans (hr86.trans
+          (hr85.trans (hr84.trans (hr83.trans (hr82.trans (hr81.trans hr8)))))))))))))))),
+        hr915.trans (hr916.trans (hr913.trans (hr912.trans (hr914.trans (hr911.trans (hr910.trans (hr99.trans (hr9L.trans (hr98.trans (hr97.trans (hr96.trans
+          (hr95.trans (hr94.trans (hr93.trans (hr92.trans (hr91.trans hr9))))))))))))))))⟩,
         haccPW0, by simpa using hrS⟩
     · rw [← h14]
       subst hR
       subst hR2
-      simp only [zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
+      simp only [zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, oLongv, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
         oT2mMask, oT1mBase, oT1mMask, oT1mCount, oT2mCount,
         SideJ.PinCellsJ, Side.PinCells, ZsArgsJ.roWordsJ, ZsArgs.roWords,
         oLocalBase, oLocalMask, oLbvBase, oArenaTop, oArenaLimit, oWalkGen, oXrecTop,

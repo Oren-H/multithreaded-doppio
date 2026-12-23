@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F9.LpsHas
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.M4b.Shim
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit

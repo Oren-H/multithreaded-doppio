@@ -93,7 +93,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -161,6 +160,8 @@ import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
 import ConLecheX86.F2.Compose.FrPost.HqJ5Stmt
 import ConLecheX86.F2.Compose.FrPost.HalfM
 import ConLecheX86.F2.Prove.F1.PgViewC
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)

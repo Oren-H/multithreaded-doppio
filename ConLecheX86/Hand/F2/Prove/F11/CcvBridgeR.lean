@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.CcvBridge
 import ConLecheX86.Hand.Model.ResolveMark
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -38,7 +40,7 @@ section Inst
 variable [XHost]
 
 /-- R copy of `TierI.toCcv` with the marking resolve step. -/
-def TierI.toCcvR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) (cap : Nat) : CcvI where
+noncomputable def TierI.toCcvR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) (cap : Nat) : CcvI where
   C := T.core
   K := K
   G := CcvGT T

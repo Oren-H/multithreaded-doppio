@@ -1,5 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Store.MkFixLemmas2
+import ConLecheX86.F2.Prove.Store.MakerTailAny
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -7,7 +10,7 @@ open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Store.GenMk
 open_if_ns ConLecheX86.Prove.Store.GenMk ConLecheX86.Prove.Store ConLecheX86.Prove ConLecheX86.Prove.Store.GenFix
-open ConLecheX86.F2.Prove.Store.GenFix0 (slotAt0 ArgsOK ProbeRegs FixRegs0 genFix0C fix_exh fix_ret hdl_zero_iff
+open ConLecheX86.F2.Prove.Store.GenFix0 (slotAt0 ArgsOK ProbeRegs FixRegs0 genFix0RC fix_exh fix_ret hdl_zero_iff
   ofNat_succ64 w0_lo w0_hi)
 
 set_option linter.unusedSectionVars false
@@ -121,7 +124,7 @@ st_mk_const__mdone:
 def csCode : Program := cs0 ++ cs1 ++ cs2 ++ cs3 ++ cs4 ++ cs5 ++ cs6 ++ cs7 ++ cs8
 
 omit [XHost] in
-theorem csCode_eq_text : csCode = ConLecheX86.Text.Version9.fn.st_mk_const := by rfl
+theorem csCode_eq_text : csCode = ConLecheX86.Text.Version14.fn.st_mk_const := by rfl
 
 /-- The cuts of `st_mk_const`: its entry, then the find's probe, chk and tag (as `st_gen_fix0`'s), the miss (the header
 is built) and the miss words (`st_gen_fix0`'s miss, on its registers). -/
@@ -139,7 +142,7 @@ def CsRegs (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (s : 
 /-- `st_gen_fix0`'s probe facts (`GenFix0.ProbeRegs`) with `CsRegs` in place of its registers. -/
 def CsProbe (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (t : MachineData) (d : Nat) (s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-  ArgsOK x ∧ CsRegs x y s ∧ genFix0C.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
+  ArgsOK x ∧ CsRegs x y s ∧ genFix0RC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
   s.regs.rcx.toBitVec = x.g.base ∧ s.regs.r10.toBitVec = BitVec.ofNat 64 (hash32 x.v) ∧
   s.regs.rax.toBitVec.toNat = 8 * (slotAt0 x d) ∧ d < x.g.n ∧
   ∀ e, e < d → x.g.slot ((slotAt0 x e)) ≠ 0#64 ∧ x.st.node? (x.g.hdl ((slotAt0 x e))) ≠ some x.v
@@ -150,7 +153,7 @@ def csCuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (R : 
     | .tag _ => "st_mk_const__tag" | .miss _ => "st_mk_const__miss" | .mmiss _ => "st_mk_const__mmiss"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ MkConst.mkConstC.args y s ∧ MkConst.mkConstC.acc y s ∧ StackOK 0 s
+        s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ mkConstRC.args y s ∧ mkConstRC.acc y s ∧ StackOK 0 s
     | .probe d => CsProbe x y t d
     | .chk d => fun s => CsProbe x y t d s ∧ (s.regs.r11.toBitVec = 0#64 ↔ x.g.slot ((slotAt0 x d)) = 0#64) ∧
         (x.g.slot ((slotAt0 x d)) ≠ 0#64 → x.st.node? (x.g.hdl ((slotAt0 x d))) ≠ some x.v)
@@ -160,7 +163,7 @@ def csCuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (R : 
     | .mmiss d => fun s => ProbeRegs x t d s ∧ x.g.slot ((slotAt0 x d)) = 0#64
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (MkConst.mkConstC.pre y t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (mkConstRC.pre y t.noMem ∗ R))
     | .probe _ | .chk _ | .tag _ | .miss _ | .mmiss _ => fun _ => SepProp.Satisfies
         ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
         ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g) ∗ R))
@@ -173,18 +176,15 @@ def csCuts (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (R : 
     | .mmiss _ => fun _ => 0
 
 theorem cs_out {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {y : MkConst.Args} (hxy : x = csX y) {R : SepProp} {ra : Int64} {t : MachineData}
-    {r : MachineState} (h : genFix0C.Outcome 0 x R ra t r) : MkConst.mkConstC.Outcome 0 y R ra t r := by
+    {r : MachineState} (h : genFix0RC.Outcome 0 x R ra t r) : mkConstRC.Outcome 0 y R ra t r := by
   subst hxy
-  exact fix0_out (fun u => by
-      simp only [ConLecheX86.F2.Prove.Store.GenFix.genFixC, MkConst.mkConstC, sepConj_emp, MachineData.noMem]
-      exact entails_refl _)
-    (fun _ => trivial) (fun _ _ h => h) h
+  exact find_out (cf := genFix0RC) (fun _ _ h => h) (fun _ => entails_refl _) (fun _ => trivial) (fun _ _ h => h) h
 
 set_option maxHeartbeats 4000000 in
 /-- `st_mk_const`: word 1, the hash and the home slot. -/
 theorem cs_entry {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (hxy : x = csX y)
     (R : SepProp) (ra : Int64) (t : MachineData) :
-    (csCuts x y R ra t).Region (MkConst.mkConstC.Outcome 0 y R ra t) .entry := by
+    (csCuts x y R ra t).Region (mkConstRC.Outcome 0 y R ra t) .entry := by
   obtain ⟨st, img, g, v⟩ := x
   injection hxy with h1 h2 h3 hv
   subst h1 h2 h3
@@ -197,7 +197,7 @@ theorem cs_entry {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.St
   obtain ⟨vus, hvus⟩ := live_of_decodeLs hus
   obtain ⟨hnl, hn32⟩ := live_facts hok hvn
   obtain ⟨hul, hu32⟩ := live_facts hok hvus
-  rw [show MkConst.mkConstC.pre y t.noMem = (StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.img ∗
+  rw [show mkConstRC.pre y t.noMem = (StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.img ∗
     GenCells t.noMem.regs.r14.toBitVec y.g) from rfl]
   delta StoreCells2 HotCellsApp2 HotCells; try dsimp only
   simp only [GenCells]
@@ -227,7 +227,7 @@ set_option maxHeartbeats 8000000 in
 /-- `st_mk_const__probe`: the slot at step `d` is loaded and its low half compared with the hash. -/
 theorem cs_probe {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (hxy : x = csX y) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (csCuts x y R ra t).Region (MkConst.mkConstC.Outcome 0 y R ra t) (.probe d) := by
+    (csCuts x y R ra t).Region (mkConstRC.Outcome 0 y R ra t) (.probe d) := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩ := hpre
@@ -282,7 +282,7 @@ set_option maxHeartbeats 8000000 in
 and its low half compared with the hash. -/
 theorem cs_chk {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (hxy : x = csX y) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (csCuts x y R ra t).Region (MkConst.mkConstC.Outcome 0 y R ra t) (.chk d) := by
+    (csCuts x y R ra t).Region (mkConstRC.Outcome 0 y R ra t) (.chk d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩, hz11, hocc⟩ := hpre
@@ -383,7 +383,7 @@ set_option maxHeartbeats 8000000 in
 the handle, a mismatch goes to `st_mk_const__chk` with `r11` the handle. -/
 theorem cs_tag {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (hxy : x = csX y) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (csCuts x y R ra t).Region (MkConst.mkConstC.Outcome 0 y R ra t) (.tag d) := by
+    (csCuts x y R ra t).Region (mkConstRC.Outcome 0 y R ra t) (.tag d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩, hr11, hh⟩ := hpre
@@ -487,7 +487,7 @@ theorem cs_tag {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Stor
         (fun hk => by rw [hk3f] at hk; cases hk)
       xend
       refine cs_out hxy <| fix_ret x.st x.img x.g (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_⟩ ?_
+        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hg, hp, Grow2.refl _, rfl, rfl, ?_, ?_, AppKeep.refl _⟩ ?_
       · rw [hval]; exact intern2_hit hok.wf hv
       · intro w _ hle
         rw [hval] at hle
@@ -504,7 +504,7 @@ attribute [local irreducible] ConLecheX86.Prove.Store.u64At in
 set_option maxHeartbeats 8000000 in
 theorem cs_mmiss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (hxy : x = csX y) (R : SepProp) (ra : Int64)
     (t : MachineData) (d : Nat) :
-    (csCuts x y R ra t).Region (MkConst.mkConstC.Outcome 0 y R ra t) (.mmiss d) := by
+    (csCuts x y R ra t).Region (mkConstRC.Outcome 0 y R ra t) (.mmiss d) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, hregs, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs,
     hrcx, hr10, hrax, hd, hprev⟩, hz⟩ := hpre
@@ -548,7 +548,7 @@ theorem cs_mmiss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.St
       unfold placeU; rw [hsm]; rfl
     have hpl : placeU x.img.top x.v = x.img.top + x.img.top % 2 := by
       unfold placeU; rw [hsm]; rfl
-    have habs := hg.absent hok.wf hin hz (fun e he => (hprev e he).2)
+    have habs := hg.absent hok.wf hin (notLet_of_key3 hr9) hz (fun e he => (hprev e he).2)
     have hroom' : placeU x.st.top x.v + x.v.units ≤ x.st.cap := by
       rw [hplS]; have := hok.top; have := hok.limit; omega
     have hlim : x.g.count < x.g.limit := by
@@ -560,7 +560,7 @@ theorem cs_mmiss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.St
       (HdrOK.or_high hdi hhdr (hash32 x.v) (hash32_lt _)) (FvrW.or_high hdi hfv (hash32 x.v) (hash32_lt _))
       (NatBitOK.or_high hdi hnb (hash32 x.v) (hash32_lt _))
       hd hz (fun e he => (hprev e he).1) hlim
-    have hg'' : GenOK st' (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2))) := by
+    have hg'' : GenOKx st' (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2))) := by
       rw [hok.top, ← hplS]; exact hg'
     have hrx : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat =
         x.img.top + x.img.top % 2 := by
@@ -610,7 +610,7 @@ theorem cs_mmiss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.St
         (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2)))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad⟩ ?_
+        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad, ⟨rfl, rfl⟩⟩ ?_
       show m ⊨ _
       rw [hT, hPl, hi, hr10, slot_or h32, ofNat_shl32, hrsi, h9, hc1, hsp, h14, h15, hrcx] at hm
       simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]
@@ -634,7 +634,7 @@ theorem cs_mmiss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.St
         (x.g.put ((slotAt0 x d)) (slotWord x.v (x.img.top + x.img.top % 2)))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad⟩ ?_
+        ⟨hint', hok', hg'', hp', Grow2.fix _ _ _ hfx, rfl, rfl, hfresh, hpad, ⟨rfl, rfl⟩⟩ ?_
       show m ⊨ _
       rw [hT, hPl, hi, hr10, slot_or h32, ofNat_shl32, hrsi, h9, hc1, hsp, h14, h15, hrcx] at hm
       simp only [StoreCells2, HotCells, GenCells, GenImg.put_n]
@@ -650,7 +650,7 @@ set_option maxHeartbeats 8000000 in
 miss words. -/
 theorem cs_miss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (y : MkConst.Args) (hxy : x = csX y)
     (R : SepProp) (ra : Int64) (t : MachineData) (d : Nat) :
-    (csCuts x y R ra t).Region (MkConst.mkConstC.Outcome 0 y R ra t) (.miss d) := by
+    (csCuts x y R ra t).Region (mkConstRC.Outcome 0 y R ra t) (.miss d) := by
   have hv : x.v = Node.e (.const y.n y.us) := by rw [hxy]
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨hok, hg, hp, hkids, hfx, hfit⟩, ⟨hrsi, hrdx, hr9, htg, hdi, hdw⟩,
@@ -697,8 +697,8 @@ theorem cs_miss {k : Nat} (hk : XInfixAt csCode k) (x : ConLecheX86.F2.Prove.Sto
       xsep hm
 
 /-- **`st_mk_const` meets its contract** at every placement `k` of its code: the composition of the six regions. -/
-theorem cs_meets_code {k : Nat} (hk : XInfixAt csCode k) :
-    MkConst.mkConstC.Meets 0 (Kraken.Labels.label! "st_mk_const") := by
+theorem cs_room_code {k : Nat} (hk : XInfixAt csCode k) :
+    mkConstRC.Meets 0 (Kraken.Labels.label! "st_mk_const") := by
   intro y R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
@@ -710,5 +710,10 @@ theorem cs_meets_code {k : Nat} (hk : XInfixAt csCode k) :
          | .miss d => cs_miss hk _ y rfl R ra t d
          | .mmiss d => cs_mmiss hk _ y rfl R ra t d)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
+
+/-- The first contract of `st_mk_const`, at every placement of its code. -/
+theorem cs_meets_code {k : Nat} (hk : XInfixAt csCode k) :
+    MkConst.mkConstC.Meets 0 (Kraken.Labels.label! "st_mk_const") :=
+  meets_weaken (cs_room_code hk) fun _ _ _ => GenMadeRPost2.weaken
 
 end ConLecheX86.F2.Prove.Store.GenMk

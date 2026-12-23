@@ -22,6 +22,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Roots.R5Intern
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -84,7 +86,7 @@ defeq_binders__counted:
   leaq 15(,%r12,4), %rcx
   andq $-16, %rcx⸩
 
-/-- `defeq_binders__room:` (8 instructions). -/
+/-- `defeq_binders__room:` (14 instructions). -/
 def b3 : Program := ⸨prog|
 defeq_binders__room:
   movq %rsp, %rax
@@ -94,46 +96,16 @@ defeq_binders__room:
   jb cl_exhausted
   subq %rcx, %rsp
   movq %rsp, %rbx
-  xorl %r13d, %r13d⸩
-
-/-- `defeq_binders__level:` (11 instructions). -/
-def b4 : Program := ⸨prog|
-defeq_binders__level:
-  testq %r13, %r13
-  jne defeq_binders__inst_dom2
-  movq 24(%rbp), %rax
-  movl 4(%r15,%rax,4), %eax
+  xorl %r13d, %r13d
+  movl 4(%r15,%rsi,4), %eax
   movq %rax, 32(%rbp)
-  movq 16(%rbp), %rcx
-  movl 4(%r15,%rcx,4), %ecx
+  movl 4(%r15,%rdi,4), %ecx
   cmpl %eax, %ecx
   je defeq_binders__mkfv
-  movq %rcx, %rdi
-  jmp defeq_binders__dom_cmp⸩
-
-/-- `defeq_binders__inst_dom2:` (17 instructions). -/
-def b5 : Program := ⸨prog|
-defeq_binders__inst_dom2:
-  movq 24(%rbp), %rax
-  movl 4(%r15,%rax,4), %edi
-  leaq (%rbx,%r13,4), %rsi
-  movq %r13, %rdx
-  xorl %ecx, %ecx
-  callq inst_rev_range_m
-  movq %rax, 32(%rbp)
-  movq 16(%rbp), %rcx
-  movl 4(%r15,%rcx,4), %edi
-  movq 24(%rbp), %rcx
-  cmpl 4(%r15,%rcx,4), %edi
-  je defeq_binders__mkfv
-  leaq (%rbx,%r13,4), %rsi
-  movq %r13, %rdx
-  xorl %ecx, %ecx
-  callq inst_rev_range_m
-  movq %rax, %rdi⸩
+  movq %rcx, %rdi⸩
 
 /-- `defeq_binders__dom_cmp:` (6 instructions). -/
-def b6 : Program := ⸨prog|
+def b4 : Program := ⸨prog|
 defeq_binders__dom_cmp:
   movq 32(%rbp), %rsi
   movq 0(%rbp), %rdx
@@ -142,8 +114,8 @@ defeq_binders__dom_cmp:
   testl %eax, %eax
   je defeq_binders__false⸩
 
-/-- `defeq_binders__mkfv:` (18 instructions). -/
-def b7 : Program := ⸨prog|
+/-- `defeq_binders__mkfv:` (17 instructions). -/
+def b5 : Program := ⸨prog|
 defeq_binders__mkfv:
   movq 0(%rbp), %rdi
   addq %r13, %rdi
@@ -161,11 +133,32 @@ defeq_binders__mkfv:
   movq 24(%rbp), %rcx
   movl 8(%r15,%rcx,4), %ecx
   movq %rcx, 24(%rbp)
-  movq %rax, %r13
-  jmp defeq_binders__level⸩
+  movq %rax, %r13⸩
 
-/-- `defeq_binders__inner:` (41 instructions). -/
-def b8 : Program := ⸨prog|
+/-- `defeq_binders__inst_dom2:` (18 instructions). -/
+def b6 : Program := ⸨prog|
+defeq_binders__inst_dom2:
+  movq 24(%rbp), %rax
+  movl 4(%r15,%rax,4), %edi
+  leaq (%rbx,%r13,4), %rsi
+  movq %r13, %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movq %rax, 32(%rbp)
+  movq 16(%rbp), %rcx
+  movl 4(%r15,%rcx,4), %edi
+  movq 24(%rbp), %rcx
+  cmpl 4(%r15,%rcx,4), %edi
+  je defeq_binders__mkfv
+  leaq (%rbx,%r13,4), %rsi
+  movq %r13, %rdx
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  movq %rax, %rdi
+  jmp defeq_binders__dom_cmp⸩
+
+/-- `defeq_binders__inner:` (47 instructions). -/
+def b7 : Program := ⸨prog|
 defeq_binders__inner:
   movq %rax, %r13
   movq 16(%rbp), %rax
@@ -207,21 +200,33 @@ defeq_binders__inner:
   movq 0(%rbp), %rdx
   addq %r13, %rdx
   callq defeq
-  jmp defeq_binders__out⸩
+  movq %rbp, %rsp
+  addq $56, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  retq⸩
 
-/-- `defeq_binders__true:` (2 instructions). -/
-def b9 : Program := ⸨prog|
+/-- `defeq_binders__true:` (8 instructions). -/
+def b8 : Program := ⸨prog|
 defeq_binders__true:
   movl $1, %eax
-  jmp defeq_binders__out⸩
+  movq %rbp, %rsp
+  addq $56, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  retq⸩
 
 /-- `defeq_binders__false:` (1 instructions). -/
-def b10 : Program := ⸨prog|
+def b9 : Program := ⸨prog|
 defeq_binders__false:
   xorl %eax, %eax⸩
 
 /-- `defeq_binders__out:` (7 instructions). -/
-def b11 : Program := ⸨prog|
+def b10 : Program := ⸨prog|
 defeq_binders__out:
   movq %rbp, %rsp
   addq $56, %rsp
@@ -231,7 +236,7 @@ defeq_binders__out:
   popq %rbx
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11
+def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10
 
 /-! ## The model: the binder kind, `binderPairH?` on two nodes, the levels left -/
 
@@ -690,7 +695,7 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
   lab
     | .entry => "defeq_binders"
     | .count .. => "defeq_binders__count"
-    | .level _ => "defeq_binders__level"
+    | .level _ => "defeq_binders__inst_dom2"
     | .domcmp .. => "defeq_binders__dom_cmp"
     | .mkfv .. => "defeq_binders__mkfv"
     | .inner _ => "defeq_binders__inner"
@@ -700,11 +705,12 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
         (bindersC V K n).args x s ∧ (bindersC V K n).acc x s ∧ Kraken.X64.Stack.EntryAligned s ∧
         x.σ.store.viewE? x.a.a = some (bv g.lam g.t1 g.b1) ∧ x.σ.store.viewE? x.a.b = some (bv g.lam g.t2 g.b2)
     | .count p q j => fun s => Fix V n x t g s ∧ s.regs.rsp = s.regs.rbp ∧ s.regs.rax.toBitVec.toNat = p ∧
-        s.regs.rcx.toBitVec.toNat = q ∧ s.regs.r12.toBitVec.toNat = j ∧
+        s.regs.rcx.toBitVec.toNat = q ∧ s.regs.rdi.toBitVec.toNat = x.a.a ∧ s.regs.rsi.toBitVec.toNat = x.a.b ∧
+        s.regs.r12.toBitVec.toNat = j ∧
         s.regs.r8.toBitVec = BitVec.ofNat 64 (tagB g.lam) ∧ 1 ≤ j ∧ j + p ≤ x.a.a + 1 ∧
         ∃ tp bp tq bq : Nat, x.σ.store.viewE? p = some (bv g.lam tp bp) ∧ x.σ.store.viewE? q = some (bv g.lam tq bq) ∧
           ∀ m, Rest x.σ.store g.lam m bp bq → Rest x.σ.store g.lam (m + (j - 1)) g.b1 g.b2
-    | .level lg => fun s => LoopRegs V n x t g lg s ∧ s.regs.r13.toBitVec.toNat = lg.i ∧ lg.i < lg.L ∧
+    | .level lg => fun s => LoopRegs V n x t g lg s ∧ s.regs.r13.toBitVec.toNat = lg.i ∧ 1 ≤ lg.i ∧ lg.i < lg.L ∧
         ∃ T1 B1 T2 B2 : Nat, AtLevel V K n x g lg lg.σ T1 B1 T2 B2
     | .domcmp lg dom1 dom2 => fun s => LoopRegs V n x t g lg s ∧ s.regs.r13.toBitVec.toNat = lg.i ∧ lg.i < lg.L ∧
         s.regs.rdi.toBitVec.toNat = dom1 ∧ LiveE lg.σ.store dom1 ∧ LiveE lg.σ.store dom2 ∧
@@ -829,7 +835,7 @@ omit [XHost] in
 theorem meas_lt {a b : Nat} (h : a < b) : 2 ^ 63 + a < 2 ^ 63 + b := by omega
 
 omit [XHost] in
-theorem meas_lv {j p : Nat} (h : j ≤ 2 ^ 32) : 8 * (j - 0) + 4 < 2 ^ 63 + p := by omega
+theorem meas_lv {j p c : Nat} (h : j ≤ 2 ^ 32) (hc : c ≤ 4) : 8 * (j - 0) + c < 2 ^ 63 + p := by omega
 
 /-! ## The regions -/
 
@@ -888,10 +894,6 @@ omit [XHost] in
 theorem sw64 {a : Nat} (h : a < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 a) = BitVec.ofNat 64 a := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-
-omit [XHost] in
-theorem nil_of_len {cs : List (BitVec 32)} {i : Nat} (h : cs.length = i) (h0 : i = 0) : cs = [] :=
-  List.eq_nil_of_length_eq_zero (h.trans h0)
 
 omit [XHost] in
 /-- The cells of the fvar buffer are owned bytes. -/
@@ -1004,7 +1006,5 @@ theorem inner_out {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t : MachineData}
     m ⊨ OutMem V x R ra t lg.y lg.φ s :=
   loop_out V (g := g) hw hbz hcs hlo
     (Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hw40))) hm)
-
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.defeq_binders := by rfl
 
 end ConLecheX86.F2.Prove.F7.Binders

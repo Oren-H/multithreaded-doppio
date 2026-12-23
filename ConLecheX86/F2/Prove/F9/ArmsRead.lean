@@ -3,6 +3,8 @@ import X86WP.Heap.Store
 import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells RecAt DeclAt CVAt LpsAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

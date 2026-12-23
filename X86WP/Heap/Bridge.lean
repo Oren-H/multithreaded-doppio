@@ -5,6 +5,8 @@ public import X86WP.Core
 import all Kraken.Mem
 import all Kraken.Separation
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap
@@ -187,14 +189,14 @@ theorem sat_region_bytes {a : BitVec 64} {n : Nat} {F : SepProp} {m : Mem 64} (h
 
 /-! ## Cells by width -/
 
-/-- The read-write cell of width `w` (ARM's `↦₈`, `↦₁₆`, `↦₃₂`, `↦₆₄`). -/
+/-- The read-write cell of width `w`. -/
 def ptsW : (w : Width) → BitVec 64 → w.type → SepProp
   | .W8, a, v => a ↦₈ v
   | .W16, a, v => a ↦₁₆ v
   | .W32, a, v => a ↦₃₂ v
   | .W64, a, v => a ↦₆₄ v
 
-/-- The read-only cell of width `w` (ARM's `↦₈ᵣ`, `↦₁₆ᵣ`, `↦₃₂ᵣ`, `↦₆₄ᵣ`). -/
+/-- The read-only cell of width `w`. -/
 def ptsWRO : (w : Width) → BitVec 64 → w.type → SepProp
   | .W8, a, v => a ↦₈ᵣ v
   | .W16, a, v => a ↦₁₆ᵣ v
@@ -210,8 +212,6 @@ def bytesW (w : Width) (v : w.type) : List (BitVec 8) :=
 
 theorem bytesW_map (w : Width) (v : w.type) : (bytesW w v).map UInt8.ofBitVec = Int.toBytes w.bytes v.toInt := by
   simp [bytesW, List.map_map, Function.comp_def]
-
-/-! ### The byte lemma: Kraken's little-endian bytes are ARM's `extractLsb'` bytes -/
 
 theorem int_toBytes_natCast (n N : Nat) : Int.toBytes n (N : Int) = Nat.toBytes n N := by
   induction n generalizing N with

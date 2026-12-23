@@ -113,7 +113,8 @@ def texts_file(conf):
     c, s = conf["checker"], conf["start"]
     t = [head("The two texts that the binary was linked from",
               "The names under which the proofs about the bytes know the checker's text and the start code.",
-              ["Kraken.X64.Syntax"] + c["modules"][:1] + s["modules"][:1], "Leap.Bytes.Binary")]
+              ["Kraken.X64.Syntax"] + c["modules"][:1] + s["modules"][:1], "Leap.Bytes.Binary"),
+         "open Kraken.X64\n\n"]
     for name, what, prog in (("checkerCode", "The checker's code", c["program"] + ".code"),
                              ("checkerRodata", "The checker's tables", c["program"] + ".rodata"),
                              ("startCode", "The start code", s["program"] + ".code"),

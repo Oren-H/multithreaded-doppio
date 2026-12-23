@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.F7.KArm
@@ -9,7 +9,11 @@ import ConLecheX86.F2.Prove.F7.DefeqC
 import ConLecheX86.F2.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.ReduceProjC
 import ConLecheX86.F2.Prove.F7.ProjLit
-import ConLecheX86.F2.Prove.F10.UnfoldWhnfC2
+import ConLecheX86.Prove.F7.OffCycle
+import ConLecheX86.F2.Models.Fused
+import ConLecheX86.F2.Model2.U5
+import ConLecheX86.F2.Prove.F7.WhnfCoreModel
+import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.RecEtaTeleC
 import ConLecheX86.F2.Prove.F7.IotaBCallees
 import ConLecheX86.F2.Prove.F7.KWalk
@@ -19,13 +23,13 @@ import ConLecheX86.F2.Prove.F7.LitMajor
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Prove.F7.DefeqArms
+import ConLecheX86.F2.Prove.F7.V13.ArmNe
 import ConLecheX86.F2.Prove.F7.Offset
 import ConLecheX86.F2.Prove.F7.Binders
 import ConLecheX86.F2.Prove.F7.ReduceNatC
 import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.RecEtaCertC
 import ConLecheX86.F2.Prove.Lvl.EquivC
-import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.F2.Prove.F7.ProofIrrel
 import ConLecheX86.F2.Prove.F5.MkAppNC2
@@ -55,7 +59,6 @@ import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.F2.Prove.F7.KSpine
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
-import ConLecheX86.F2.Prove.F7.WhnfCoreModel
 import ConLecheX86.F2.Prove.F7.WhnfModel
 import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.M5.RenumReader
@@ -77,6 +80,8 @@ import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Model2.Copy1
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -104,12 +109,6 @@ structure F7Shared [XHost] : Prop where
   wscoped : ConLecheX86.F2.Prove.F5.Wscoped2.wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped")
   mkConst : ConLecheX86.F2.Prove.Store.MkConst.mkConstC.Meets 0 (Kraken.Labels.label! "st_mk_const")
   mkProj : ConLecheX86.F2.Prove.Store.MkProj.mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj")
-
-def DefeqArmsOut (n : Nat) : Prop :=
-  (ConLecheX86.F2.Prove.F7.Arm.quickC V.K7 V.Knot n).Meets 0 (Kraken.Labels.label! "quick_defeq") ∧
-  (ConLecheX86.F2.Prove.F7.Arm.lazyC V.K7 V.Knot n).Meets 0 (Kraken.Labels.label! "lazy_delta") ∧
-  (ConLecheX86.F2.Prove.F7.Arm.pairC V.K7 V.Knot n).Meets 0 (Kraken.Labels.label! "defeq_proj_pair") ∧
-  (armC V.K7 V.Knot M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck")
 
 /-- `rec_eta_tele`'s callees that are not F7 functions: the five off-cycle makers in knot form, under one
 unguarded need of at most 64 KiB. -/

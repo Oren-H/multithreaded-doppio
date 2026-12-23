@@ -11,6 +11,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7

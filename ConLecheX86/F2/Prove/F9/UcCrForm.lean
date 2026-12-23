@@ -12,6 +12,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.F9.CrSpec
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP.Heap X86WP.Mech X86WP.Loop ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Env
 open X86WP (XHost XInfixAt)

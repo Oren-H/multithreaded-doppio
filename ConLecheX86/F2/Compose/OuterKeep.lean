@@ -6,6 +6,8 @@ import ConLecheX86.M4a.QuotGrows
 import ConLecheX86.M1.LinkIntern
 import ConLecheX86.F2.Store.Store2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer CW)

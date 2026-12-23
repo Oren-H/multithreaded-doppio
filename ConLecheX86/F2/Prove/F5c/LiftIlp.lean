@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F5c.CtFacts
 import ConLecheX86.F2.Prove.F5c.ILPResT
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F5c

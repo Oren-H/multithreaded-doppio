@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.PinCrecSpec
 import ConLecheX86.M3a.SharedLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 
 namespace ConLecheX86.Prove.F9.PinCrec

@@ -1,6 +1,8 @@
 import X86WP.Heap.Window
 import ConLeche.Json.Text
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Prove.F1.Swar

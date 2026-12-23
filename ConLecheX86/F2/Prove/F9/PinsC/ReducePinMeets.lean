@@ -32,6 +32,8 @@ import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinIfaceR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinNatR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.ReducePinValNR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store

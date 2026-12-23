@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.Below.ArmsBelow2
 import ConLecheX86.Hand.F2.Flush.Below.DeclStepBelow2R
 import ConLecheX86.Hand.Prove.F11.ResolveKeepsR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
@@ -37,9 +39,22 @@ theorem checkConstantValM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
   unfold checkConstantValMR at h
   exact liftC_extTop (fun c0 u c1 hc => ccvAt_extTop_knotCoreR (KWB L2 mkB) hk _ cv a b c c0 u c1 hc) h
 
+/-- `inferVal` extends the store where the knot and the body with a wanted type do. -/
+theorem inferVal_extTop {L2 : Lim2} {mkB : EnvV → Bodies}
+    (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      KExtKeep ((mkB fe).inferW false (knotHF2 L2 fe (mkB fe) knotFuel false) d i p))
+    {fe : EnvV} {d : Nat} {h p : Handle} {q : Handle × Bool} {s s' : RState}
+    (hr : (CWB L2 mkB).inferVal fe d h p s = .ok (q, s')) : ExtTop s.store s'.store := by
+  rcases CoreI.inferVal_run hr with ⟨-, h1⟩ | ⟨-, h1, -⟩
+  · exact hW fe d h p s s' q h1
+  · exact (hk fe).infer d h s s' q.1 h1
+
 /-- R copy of `valueM_extTop` with the marking resolve step. -/
 theorem valueM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      KExtKeep ((mkB fe).inferW false (knotHF2 L2 fe (mkB fe) knotFuel false) d i p))
     {cv : CValH} {v : Handle} {σ σ' : DS (CWB L2 mkB)} (h : valueMR (CWB L2 mkB) (KWB L2 mkB) cv v σ = .ok ((), σ')) :
     ExtTop σ.core.store σ'.core.store := by
   unfold valueMR at h
@@ -48,14 +63,15 @@ theorem valueM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
   all_goals try cases h
   all_goals
     have e0 := resolveAtR_extTop_knotCoreF2 ‹Arms.resolveAtR _ _ _ _ _ = .ok _›
-    exact e0.trans (((hk (EnvV.ofT σ.env σ.wk)).infer _ _ _ _ _
-        ‹(CWB L2 mkB).infer _ _ _ _ = .ok _›).trans
+    exact e0.trans ((inferVal_extTop hk hW ‹(CWB L2 mkB).inferVal _ _ _ _ _ = .ok _›).trans
       ((hk (EnvV.ofT σ.env σ.wk)).defeq _ _ _ _ _ _
         ‹(CWB L2 mkB).defeq _ _ _ _ _ = .ok _›))
 
 /-- R copy of `defnM_extTop` with the marking resolve step. -/
 theorem defnM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      KExtKeep ((mkB fe).inferW false (knotHF2 L2 fe (mkB fe) knotFuel false) d i p))
     (hN : ∀ {wk : Wk} {V : EnvV} {ci : CInfoH} {σ σ' : RState} {u : Unit},
       (KWB L2 mkB).natOpArmH wk V ci σ = .ok (u, σ') → ExtTop σ.store σ'.store)
     (hD : ∀ {pins : List NatOpPinSet} {pst : Pins.PinSt} {inl : Handle × Handle} {wk : Wk} {V : EnvV}
@@ -106,11 +122,13 @@ theorem defnM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
                 · exact pinC_extTop (fun _ _ _ hc => hOf hc) h6
                 · cases h6; exact ExtTop.refl _
               exact (checkConstantValM_extTopR hk h1).trans
-                ((valueM_extTopR hk h2).trans (e3.trans (e4.trans (e5.trans (e6.trans (installH_extTop h))))))
+                ((valueM_extTopR hk hW h2).trans (e3.trans (e4.trans (e5.trans (e6.trans (installH_extTop h))))))
 
 /-- R copy of `opaqueM_extTop` with the marking resolve step. -/
 theorem opaqueM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      KExtKeep ((mkB fe).inferW false (knotHF2 L2 fe (mkB fe) knotFuel false) d i p))
     (hR : ∀ {wk : Wk} {V : EnvV} {ci : CInfoH} {x : Handle} {σ : RState} {u : Unit} {σ' : RState},
       (KWB L2 mkB).reducePinH wk V ci x σ = .ok (u, σ') → ExtTop σ.store σ'.store)
     {cv : CValH} {v : Handle} {σ σ' : DS (CWB L2 mkB)}
@@ -131,7 +149,7 @@ theorem opaqueM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
           · exact liftC_extTop (fun _ _ _ hc => hR hc) h3
           · cases h3; exact ExtTop.refl _
         exact (checkConstantValM_extTopR hk h1).trans
-          ((valueM_extTopR hk h2).trans (e3.trans (installH_extTop h)))
+          ((valueM_extTopR hk hW h2).trans (e3.trans (installH_extTop h)))
 
 /-- R copy of `axiomM_extTop` with the marking resolve step. -/
 theorem axiomM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
@@ -158,6 +176,8 @@ theorem axiomM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
 /-- R copy of `thmM_extTop` with the marking resolve step. -/
 theorem thmM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      KExtKeep ((mkB fe).inferW false (knotHF2 L2 fe (mkB fe) knotFuel false) d i p))
     (hP : ∀ {cv : CValH} {σ σ' : DS (CWB L2 mkB)}, propMF2 (CWB L2 mkB) cv σ = .ok ((), σ') →
       ExtTop σ.core.store σ'.core.store)
     {cv : CValH} {v : Handle} {σ σ' : DS (CWB L2 mkB)} (h : thmMRF2 (CWB L2 mkB) (KWB L2 mkB) cv v σ = .ok ((), σ')) :
@@ -173,11 +193,13 @@ theorem thmM_extTopR {L2 : Lim2} {mkB : EnvV → Bodies}
       next => cases h
       next σ3 h3 =>
         exact (checkConstantValM_extTopR hk h1).trans
-          ((hP h2).trans ((valueM_extTopR hk h3).trans (installH_extTop h)))
+          ((hP h2).trans ((valueM_extTopR hk hW h3).trans (installH_extTop h)))
 
 /-- R copy of `armsBelow_of` with the marking resolve step. -/
 theorem armsBelow_ofR {L2 : Lim2} {mkB : EnvV → Bodies}
     (hk : ∀ fe : EnvV, KnotKeepsX (knotHF2 L2 fe (mkB fe) knotFuel false))
+    (hW : ∀ (fe : EnvV) (d : Nat) (i p : Handle),
+      KExtKeep ((mkB fe).inferW false (knotHF2 L2 fe (mkB fe) knotFuel false) d i p))
     (hN : ∀ {wk : Wk} {V : EnvV} {ci : CInfoH} {σ σ' : RState} {u : Unit},
       (KWB L2 mkB).natOpArmH wk V ci σ = .ok (u, σ') → ExtTop σ.store σ'.store)
     (hD : ∀ {pins : List NatOpPinSet} {pst : Pins.PinSt} {inl : Handle × Handle} {wk : Wk} {V : EnvV}
@@ -199,9 +221,9 @@ theorem armsBelow_ofR {L2 : Lim2} {mkB : EnvV → Bodies}
       ExtTop σ.core.store σ'.core.store) :
     ArmsBelowR L2 mkB :=
   ⟨fun _ _ _ h => installH_extTop h,
-   fun _ _ _ _ _ h => defnM_extTopR hk hN hD hBy hOf h,
-   fun _ _ _ _ h => thmM_extTopR hk hP h,
-   fun _ _ _ _ h => opaqueM_extTopR hk hR h,
+   fun _ _ _ _ _ h => defnM_extTopR hk hW hN hD hBy hOf h,
+   fun _ _ _ _ h => thmM_extTopR hk hW hP h,
+   fun _ _ _ _ h => opaqueM_extTopR hk hW hR h,
    fun _ _ _ h => axiomM_extTopR hk hq h,
    fun _ _ _ _ h => quotM_extTop hq h,
    fun _ _ _ _ _ _ _ h => pinC_extTop (fun _ _ _ hc => hGb hc) h⟩

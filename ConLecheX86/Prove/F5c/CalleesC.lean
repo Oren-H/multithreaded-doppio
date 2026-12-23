@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Store.MakersVC
 import ConLecheX86.Prove.Store.GenMakersVC
 import ConLecheX86.Prove.Store.MkApp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F7 (cStackSlack)

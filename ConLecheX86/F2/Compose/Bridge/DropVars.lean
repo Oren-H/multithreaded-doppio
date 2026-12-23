@@ -32,6 +32,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.Prove.F7
@@ -63,7 +65,8 @@ the one fact used is that the tier's store replacement replaces the store (`Tier
       view := fun hk => False.elim hk
       res := fun hk => False.elim hk
       grow := fun hk _ _ => False.elim hk
-      kept := fun hk _ _ _ _ => False.elim hk }
+      kept := fun hk _ _ _ _ => False.elim hk
+      recs := fun hk => False.elim hk }
 
 /-- An intern at the tier changes only the store. -/
 theorem intern_frame (T : ConLecheX86.F2.Prove.F11.TierI) {v : Node} {s s' : RState} {h : Handle}

@@ -3,6 +3,8 @@ module
 public import ConLecheX86.Check.TwoStepStatement
 public import ConLecheX86.Isa.Statement2Bridge
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Check.Strong

@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Memo.RangeCuts
 import ConLecheX86.F2.Flush.Rehash.Rd64
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -270,12 +272,6 @@ theorem geom_end2 {m : TblImg} (hg : TblGeom m) : m.base2.toNat + 8 * m.ws2.leng
   obtain ⟨-, -, -, -, -, hb2, hl2, h, -, -⟩ := hg
   omega
 
-/-- **The slot of a hash in the second table**: `h & mask2` is a slot's byte offset inside it. -/
-theorem slot2_in {m : TblImg} (hg : TblGeom m) (h : BitVec 64) : SlotIn2 m (h &&& m.mask2) := by
-  have := hg.slot2 h
-  simp only [keptMemoW2, inst2W] at this
-  exact ⟨by omega, by omega⟩
-
 theorem toNat_add_c {Y : BitVec 64} {c : Nat} (h : Y.toNat + c < 2 ^ 64) :
     (Y + BitVec.ofNat 64 c).toNat = Y.toNat + c := by
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
@@ -384,7 +380,7 @@ theorem write2 {st st' : Store} {m : TblImg} (hm : TblOK st m) (hwf : st.WF) (hw
   have hx : Ext st st' := range_ext hwf hdec ha hrun
   have hlen' : (ws.set (Y.toNat / 8 + 4) w).length = m.ws2.length := by rw [List.length_set, hlen]
   have hsame : TblSame m { m with slot := s, ws2 := ws.set (Y.toNat / 8 + 4) w } := TblSame.put m s rfl hlen'
-  refine ⟨⟨hm.inv1.ext hwf hx, fun _ => ?_, hm.geom.of_same hsame⟩, hsame⟩
+  refine ⟨⟨hm.inv1.ext hwf hx, fun _ => ?_, hm.geom.of_same hsame, hm.long.ext hwf hx⟩, hsame⟩
   have hw0 : 8 * (Y.toNat / 64) = Y.toNat / 8 := by omega
   have hkey : keptMemo2.key ⟨e, d, vs⟩ = some (imKey2 e d vs) := by
     show inst2Key _ = _; unfold inst2Key; exact if_pos ⟨he, hd, hv, h5, h12⟩
@@ -417,11 +413,31 @@ theorem write2 {st st' : Store} {m : TblImg} (hm : TblOK st m) (hwf : st.WF) (hw
     rw [InstMemo.getD_set_eq, if_neg (by omega)]
     exact hoth n (by omega)
 
+/-- **A miss's table keeps `inst_lr`'s entries**: the slot written has a key of `inst_rev_range_m`, every other slot is as it was. -/
+theorem keep2 {m : TblImg} {e d : Nat} {vs : List Nat} {w : BitVec 64}
+    (he : e < 2 ^ 32) (hd : d < satLbr) (hv : ∀ v ∈ vs, v < 2 ^ 32) (h5 : 5 ≤ vs.length) (h12 : vs.length ≤ 12)
+    {Y : BitVec 64} (hY : SlotIn2 m Y) {ws : List (BitVec 64)} (hmiss : Miss2 m Y (imKey2 e d vs) 7 ws) :
+    LrKeep m.ws2 (ws.set (Y.toNat / 8 + 4) w) := by
+  obtain ⟨hY64, hYl⟩ := hY
+  obtain ⟨hlen, hoth, hk4, -, -, -⟩ := hmiss
+  have g0 := (hk4 (by omega)).1
+  have hw0 : 8 * (Y.toNat / 64) = Y.toNat / 8 := by omega
+  have hkey : inst2Key ⟨e, d, vs⟩ = some (imKey2 e d vs) := by unfold inst2Key; exact if_pos ⟨he, hd, hv, h5, h12⟩
+  refine LrKeep.key2 (q := Y.toNat / 64) ?_ ?_
+  · rw [hw0, InstMemo.getD_set_eq, if_neg (by omega), g0]
+    refine lrBit_key2 hkey ?_
+    unfold kv
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (imKey2_lt he hd hv h12 0)]
+    rfl
+  · intro n hn
+    rw [InstMemo.getD_set_eq, if_neg (by omega)]
+    exact hoth n (by omega)
+
 /-- The access facts of an image at the same place. -/
-theorem acc_same [XHost] {m m' : TblImg} (hs : TblSame m m') (h : TblAcc m) : TblAcc m' := by
+theorem acc_same [XHost] {m m' : TblImg} (hs : TblSame m m') {S : BitVec 64} (h : TblAcc S m) : TblAcc S m' := by
   obtain ⟨hb, -, -, -, hb2, hl, hl2⟩ := hs
-  obtain ⟨h1, h2⟩ := h
-  exact ⟨by rw [hb, hl]; exact h1, by rw [hb2, hl2]; exact h2⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+  exact ⟨by rw [hb, hl]; exact h1, by rw [hb2, hl2]; exact h2, h3, h4, h5, by rw [hl]; exact h6⟩
 
 /-- The cells of the call's image at the view `imT V G`. -/
 theorem cells_vi [XHost] {V : Tables2} {G : TblImg} (S : BitVec 64) (x : Args (imT V G)) :

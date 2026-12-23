@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Prove.F0.LayoutCapM
 import ConLecheX86Text.Checker3C16
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs SliceOk)

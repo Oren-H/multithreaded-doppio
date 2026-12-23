@@ -1,7 +1,10 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 import ConLecheX86.F2.Prove.F9.RoChunks113
 import ConLecheX86.F2.Compose.ValuePrelude
 import ConLecheX86.Prove.F10.FrMainC
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
@@ -12,7 +15,7 @@ open ConLecheX86.F2.Prove.F9.RoChunks (rodata_length rodata_data lab_nil lab_key
 
 namespace ConLecheX86.F2.Tables.FrAccImage
 
-open ConLecheX86.Text.Version9 (rodata)
+open ConLecheX86.Text.Version14 (rodata)
 
 /-- **The first `n` bytes of a run of the `.rodata` are in the text's image**. -/
 theorem imageSet_run [Host] {code ro : Program} {k0 k1 : Nat} (hro : Code ro k1)

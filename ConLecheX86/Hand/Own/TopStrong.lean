@@ -6,6 +6,8 @@ import ConLecheX86.Isa.Statement2Bridge
 import X86WP.Heap.Laws
 import X86WP.Heap.Lend
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Heap.SepProp
 open Kraken.X64.SysV Kraken.X64.Stack
 

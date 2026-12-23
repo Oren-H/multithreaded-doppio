@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F10.B3Canon
 import ConLecheX86.Prove.Store.StoreLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link ConLeche ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.F10.B3

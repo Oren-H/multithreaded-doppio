@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsRows
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTstrArm2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
@@ -33,12 +35,13 @@ open ConLecheX86.F2.Prove.Cap16 ConLecheX86.F2.Prove.Cap16.Top ConLecheX86.F2.Pr
 open ConLecheX86.F2.Prove.Cap16.Top (FromGen)
 
 theorem capPromote_whole_648_c16_tstr (V : Tables2) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (hP : PayloadLaw V) (hmk : Makers V)
     (hint : ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC V y).Meets 0
-      (Kraken.Labels.label! "st_intern_str")) :
+      (Kraken.Labels.label! "st_intern_str"))
+    (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
     Callees V ∧ FromGen V := by
   obtain ⟨-, ⟨_, hkg⟩, -⟩ := Code648PlacedC16.placed8 (ro := ro)
-  exact capPromote_whole_648_c16_rows V (ro := ro) hP hmk (tstr_built V (Code648Tie.go_table ▸ hkg) hint)
+  exact capPromote_whole_648_c16_rows V (ro := ro) hP hmk (tstr_built V (Code648Tie.go_table ▸ hkg) hint) hVA
 
 end ConLecheX86.F2.Prove.Cap16.Whole648C16

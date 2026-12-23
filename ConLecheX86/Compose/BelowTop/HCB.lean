@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Drv.ReduceMembersDeclKeep
 import ConLecheX86.Prove.F11.BelowKeep.Drv.BlockTablesDeclKeep
 import ConLecheX86.Compose.BelowTop.PassX
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

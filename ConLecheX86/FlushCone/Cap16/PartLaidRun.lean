@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.RecFrame
 import ConLecheX86.FlushCone.Cap16.PartEnvGate
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open ConLecheX86.Model ConLecheX86.Prove.Env

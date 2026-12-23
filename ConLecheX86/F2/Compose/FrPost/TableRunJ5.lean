@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.Prove.F0.TabsZeroEntry
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.FrPost.TableRunJ5
 open_if_ns ConLecheX86.Compose.FrPost.TableRunJ5
 

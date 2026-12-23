@@ -1,6 +1,8 @@
 import Lean
 import X86WP.Core
 
+open Kraken.X64
+
 open Lean Meta Elab Tactic
 
 namespace ConLecheX86.Prove.Kit

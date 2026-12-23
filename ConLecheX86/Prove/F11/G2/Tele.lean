@@ -1,3 +1,4 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.G2.Forms
 import ConLecheX86.Prove.F11.G2.EnvForms
 import ConLecheX86.Prove.F11.Nest.PiChainRun
@@ -8,6 +9,8 @@ import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

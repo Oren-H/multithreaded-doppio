@@ -5,6 +5,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Pins.Lines
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Pins
 open ConLecheX86.Link

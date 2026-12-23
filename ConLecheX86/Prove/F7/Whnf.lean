@@ -9,6 +9,8 @@ import X86WP.Heap.Narrow
 import Kraken.X64.Parser
 import ConLecheX86Text.G7c1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

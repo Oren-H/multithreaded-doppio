@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.Prove.F0.LayoutSpec
 
+open Kraken.X64
+
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Prove.F0.Layout (at')
 

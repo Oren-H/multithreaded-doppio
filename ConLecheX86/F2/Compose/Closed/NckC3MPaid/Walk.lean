@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.NestShareM
 import ConLecheX86.F2.Compose.Closed.Part292d
@@ -10,6 +10,8 @@ import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.F2.Prove.F11.Nest.PosStated
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -23,7 +25,7 @@ open ConLecheX86.F2.Compose (Views)
 namespace ConLecheX86.F2.Compose.Closed.NckC3MPaid
 
 theorem inst1IK_m_tierOfM : ∀ (M : LMap) {Lb : Nat} (_hM : M.Is Lb) {ro : Program} [XHost]
-      [HostOf ConLecheX86.Text.Version9.code ro] (V : Views),
+      [HostOf ConLecheX86.Text.Version14.code ro] (V : Views),
       (ConLecheX86.F2.Prove.F11.Leaf.inst1IK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0
         (Kraken.Labels.label! "inst1_m") := by
   intro M Lb hM ro _ _ V
@@ -38,7 +40,7 @@ theorem inst1IK_m_tierOfM : ∀ (M : LMap) {Lb : Nat} (_hM : M.Is Lb) {ro : Prog
     (fun st0 vi0 => ConLecheX86.F2.Compose.Closed.Part292d.calleesM_of_places vi0 st0
       hka hkl hkp hkb hkle hkpr hkw (by decide))
 
-theorem abs1IK_tierOfM : ∀ (M : LMap) {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro] (V : Views),
+theorem abs1IK_tierOfM : ∀ (M : LMap) {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (V : Views),
       (ConLecheX86.F2.Prove.F11.Nest.Pos.abs1IK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0
         (Kraken.Labels.label! "abs1") := by
   intro M ro _ _ V

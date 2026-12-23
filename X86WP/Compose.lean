@@ -2,6 +2,8 @@ module
 
 public import X86WP.Core
 
+open Kraken.X64
+
 @[expose] public section
 
 open Std Std.ExtHashMap

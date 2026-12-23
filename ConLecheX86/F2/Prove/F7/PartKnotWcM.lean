@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.KnotWc
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 open X86WP (XHost)
 
 namespace ConLecheX86.F2.Prove.F7.KnotWcM

@@ -2,6 +2,8 @@ import Lean
 import ConLecheX86.Hand.Own.PinBlock
 import ConLecheX86.Hand.PinTie.DataDumps
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 open ConLecheX86.Hand.Own.PinCarve (quadDir blockDirs)

@@ -7,6 +7,8 @@ import ConLecheX86.Pilot.WordArrays
 import ConLecheX86.Prove.Nat.F3bSpecs
 import ConLecheX86.Prove.Nat.ShlCode
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)

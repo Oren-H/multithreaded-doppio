@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.G4.P6Spec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Prove.F11.G4.Part144

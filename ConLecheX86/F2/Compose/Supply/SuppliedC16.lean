@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.CalleesMapC16
 import ConLecheX86.F2.Compose.Supply.ArmsMapC16
@@ -19,6 +19,8 @@ import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)
@@ -29,7 +31,7 @@ open ConLecheX86.F2.Compose.Supply.CalleesMapC16 (Supplied WhnfAt)
 
 namespace ConLecheX86.F2.Compose.Supply.SuppliedC16
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
 
 include ro
 

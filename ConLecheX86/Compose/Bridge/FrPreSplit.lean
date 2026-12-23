@@ -6,6 +6,8 @@ import ConLecheX86.Compose.Values.FrPreDecl
 import ConLecheX86.Prove.F9.FrPreWords
 import ConLecheX86.Prove.F9.ClFixed
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (at' nb cellsAt zeroAreas zeroOffs cellsAt_append cellsAt_perm zeroAreas_append
@@ -47,7 +49,7 @@ def bootA : List (Nat × Nat) := [(S_BIH, 4 * C_BIH)]
 
 /-- Hole's first run: below the stack, and the stack range without the call slot. -/
 def loA : List (Nat × Nat) :=
-  [(W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 147456), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (W_STACK_LO, W_STACK_HI - 8 - W_STACK_LO)]
 
 /-- Hole's second run: `areasD` from XSTK on. -/

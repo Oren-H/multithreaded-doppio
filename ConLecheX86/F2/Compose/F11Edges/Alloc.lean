@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.View
 import ConLecheX86.F2.Prove.F11.Tier
@@ -29,6 +29,8 @@ import ConLecheX86.F2.Prove.F11.DreadSlotsProof
 import ConLecheX86.F2.Prove.F11.PiDomsProof
 import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Prove.Env.Contracts
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.F11Edges.Alloc
 

@@ -27,6 +27,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F5.HasLooseBVarLemmas2
 import ConLecheX86.Hand.Prove.F7.DomMatch.Sig
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F5.Spine
@@ -503,9 +505,9 @@ theorem bvar_off (r13 : BitVec 64) (c : Nat) (hc : c + 1 ≤ r13.toNat) :
 /-- The address of `movl -4(%rsi,%r8,4)` with `rsi = rbp + 4 i` and `r8 = -c`: the cell `i - 1 - c` of the buffer at
 `rbp`. -/
 theorem bvar_ea (rbp r13 : BitVec 64) (c : Nat) (hc : c + 1 ≤ r13.toNat) :
-    rbp + r13 * 4#64 + -BitVec.ofNat 64 c * BitVec.ofNat 64 _root_.Width.W32.bytes + (-4 : Int64).toBitVec =
+    rbp + r13 * 4#64 + -BitVec.ofNat 64 c * BitVec.ofNat 64 _root_.Kraken.X64.Width.W32.bytes + (-4 : Int64).toBitVec =
       rbp + BitVec.ofNat 64 (4 * (r13.toNat - 1 - c)) := by
-  rw [show BitVec.ofNat 64 _root_.Width.W32.bytes = 4#64 from rfl, neg4_word, BitVec.add_assoc, BitVec.add_assoc,
+  rw [show BitVec.ofNat 64 _root_.Kraken.X64.Width.W32.bytes = 4#64 from rfl, neg4_word, BitVec.add_assoc, BitVec.add_assoc,
     ← BitVec.add_assoc (r13 * 4#64), bvar_off r13 c hc]
 
 /-- A cell of the argument buffer, as a 32-bit word. -/

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.DeclView
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Prove.F9.ClPartsEL
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model.Layout (W_DECL C_DECL W_BLOCK C_BLOCK W_END)
 open ConLecheX86.Prove.F0.Layout (at' nb words64_zero)

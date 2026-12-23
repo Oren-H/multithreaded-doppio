@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.ModelX
 import ConLecheX86.F2.Model2.Memo2
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 
 namespace ConLecheX86.F2.Prove.Kept

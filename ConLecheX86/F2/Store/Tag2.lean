@@ -1,11 +1,15 @@
 import ConLecheX86.F2.Store.Views2
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Store
 
 open ConLecheX86.Model
 
 theorem tagOf_ne_zero (v : Node) : tagOf v ≠ 0 := by
   unfold tagOf; split <;> simp
+
+theorem tagOf_pos (v : Node) : 0 < tagOf v := Nat.pos_of_ne_zero (tagOf_ne_zero v)
 
 theorem HdrOK.fld_tag_ne_zero {w : BitVec 64} {v : Node} {hd : Hdr} {r : Bool} (hh : HdrOK w v hd r) :
     fld w 0 8 ≠ 0 := by

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F5c.ILPGoFacts
 import ConLecheX86.Prove.F1.ApplyLN
 import ConLecheX86.Prove.Store.WordsSub
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F5c.Contracts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model
 open ConLecheX86.Prove.F5c (u32Of)

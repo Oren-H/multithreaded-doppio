@@ -4,6 +4,8 @@ public import Leap.Statement.Call
 public import Leap.Statement.Accepts
 public import ConLecheX86.Check.TwoStepStatement
 
+open Kraken.X64
+
 /-!
 # The part of the statement about the checker's two calls that the proof about the process uses
 

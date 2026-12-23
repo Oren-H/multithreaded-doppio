@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F9.DeclKind
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F9.Decl.Kind
 
 open X86WP (XHost)

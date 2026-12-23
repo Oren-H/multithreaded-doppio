@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.Blk.InstallDeclKeep
 import ConLecheX86.M4b.GenRec
 import ConLecheX86.M4b.RecCheck
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

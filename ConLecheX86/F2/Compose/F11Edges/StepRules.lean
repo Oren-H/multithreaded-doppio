@@ -163,11 +163,7 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
 import ConLecheX86.Prove.F11.Nest.Keeps158
 import ConLecheX86.Compose.Bridge.RfvK
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -182,6 +178,8 @@ import ConLecheX86.Prove.F11.G0.FvarRange
 import ConLecheX86.Prove.F11.G0.OpenModel
 import ConLecheX86.Prove.F11.G0.Strip
 import ConLecheX86.Prove.F11.StreamRulesCheckCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -200,8 +198,6 @@ theorem edge_ib_stream_rules_check__ib_strip_lams_body [XHost] (T : TierI) (ns :
     (stripLamsBodyIC T ns).Meets 0 (Kraken.Labels.label! "ib_strip_lams_body") :=
   ConLecheX86.F2.Compose.Supply.Part117.stripLamsBodyIC_text T ns h_sp
 
-/-- `ib_rule_binds` in the caller's form `ruleBindsIC T nb`, from the two texts alone (B18 over the edge above),
-whenever `16 + ns ≤ nb`. -/
 theorem ruleBindsIC_text [XHost] (T : TierI) (nb ns : Nat) (hnb : 16 + ns ≤ nb) {k_sp k_rb : Nat}
     (h_sp : XInfixAt ConLecheX86.Text.F2.fn.ib_strip_pis k_sp)
     (h_rb : XInfixAt ConLecheX86.Text.F2.fn.ib_rule_binds k_rb) :

@@ -2,6 +2,8 @@ import X86WP.Heap.Lend
 import Kraken.X64.Parser
 import AsmRead
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Prove.F1.PgTables

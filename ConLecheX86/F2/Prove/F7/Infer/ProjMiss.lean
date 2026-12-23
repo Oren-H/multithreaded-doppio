@@ -25,6 +25,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.ProjMiss
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -117,7 +119,7 @@ end PmissCalls
 
 section Pmiss
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxHeartbeats 16000000 in
 /-- **The block `infer_body__pmiss`**: from `PmissPre` / `PmissMem` every run reaches a give-up. -/
@@ -126,7 +128,7 @@ theorem r_pmiss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     (hfe : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
     (sn fi pe T us : Nat) (w0 : BitVec 64) (x2 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (σ2 : RState) (φ2 : Nat) :
-    (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) (.pmiss sn fi pe T us w0 x2 σ2 φ2) := by
+    (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) (.pmiss sn fi pe T us w0 x2 σ2 φ2) := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, hent, hv2, hrep2, hgeo2, hacc2, hφ2, hTN, hT32⟩ := hpre
   obtain ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent

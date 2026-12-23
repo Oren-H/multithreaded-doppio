@@ -7,6 +7,8 @@ import ConLecheX86.M1.Layout
 import ConLecheX86Text.Checker3C16
 import X86WP.Mech.Contract
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Model.Layout

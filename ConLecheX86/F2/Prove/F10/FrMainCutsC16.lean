@@ -12,6 +12,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F1.PgView
 import ConLecheX86.Prove.F10.FrMainCutsC16
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin ConLecheX86.Model.Prep
@@ -70,7 +72,7 @@ variable [XHost]
 
 /-- The cells at a cut (`S` = r14, `B` = r15): the store and its tables, the H area and the two bool words, the
 table, the id maps, DECL / BLOCK and the reader's rest, the read cells, `S_DECL_IN0` (`w`), ORDER, the hoist
-area, the pin words, the renumbering's three tables (`tb`). -/
+area, the pin words, the renumbering's three tables (`tb`), the line reader's own memory. -/
 def body {T : BiTabs} {F : RestFam} {H : HoistSpec} (preB : List (BitVec 8)) (x : Args T F H) (B S : BitVec 64)
     (img : StoreImg2) (vi : T.V.Img) (hs : List (BitVec 32)) (bt bf : BitVec 64) (ids : IdImg) (wi : F.Img)
     (w : BitVec 64) (tb : ConLecheX86.Prove.F1.Rn.TabImg) : SepProp :=
@@ -79,7 +81,7 @@ def body {T : BiTabs} {F : RestFam} {H : HoistSpec} (preB : List (BitVec 8)) (x 
     Fixed preB x S ∗ ((S + 1104#64) ↦₆₄ w) ∗
     (OrderCells S x.o ∗ H.cells S x.hi) ∗
     (((S + 1416#64) ↦₆₄ x.pa) ∗ ((S + 1424#64) ↦₆₄ x.pl) ∗ ((S + 848#64) ↦₆₄ x.c0) ∗ ((S + 856#64) ↦₆₄ x.d0)) ∗
-    ConLecheX86.Prove.F1.Rn.TabCells S tb
+    ConLecheX86.Prove.F1.Rn.TabCells S tb ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem S
 
 /-- What every inner cut knows: the frame, the saved registers, the constants of the call. -/
 def Com {T : BiTabs} {F : RestFam} {H : HoistSpec} (room : Room) (preB : List (BitVec 8)) (x : Args T F H)

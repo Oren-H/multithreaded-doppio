@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Closed.ib_gen_rec_check
 import ConLecheX86.F2.Prove.F11.G4.P7Stated
 import ConLecheX86.F2.Prove.F11.G4.P6Final
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Closed.ib_gen_rec_checkDis

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Values.MapPiecesM
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.CcvMissesR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

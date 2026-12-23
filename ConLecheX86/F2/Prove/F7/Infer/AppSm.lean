@@ -23,6 +23,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.Prove.F7.Infer.MissHit
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -35,37 +37,51 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer Con
 
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
-def MissStep (K : EnvV → Nat → Bool → KnotH) (n : Nat) : Prop :=
+def MissStep (L : Lim2) (K : EnvV → Nat → Bool → KnotH) (n : Nat) : Prop :=
   ∀ (fe : EnvV) (e : Bool) (d : Nat) (ty dom body a ta dom' : Handle) (acc : Array Handle) (rest : List Handle)
-    (σ σ₁ σ₂ σ₃ : RState), σ.store.viewE? ty = some (.forallE dom body) → (K fe n e).infer d a σ = .ok (ta, σ₁) →
+    (σ σ₁ σ₂ σ₃ : RState), σ.store.viewE? ty = some (.forallE dom body) →
+    caseH (!e) (keptTypeH e) dom a σ = .ok (false, σ) → (K fe n e).infer d a σ = .ok (ta, σ₁) →
     σ₁.store.WF2 → (∀ c, σ₁.store.viewE? dom = some (.bvar c) → domMatchSl σ₁.store dom acc ta = false) →
     instListRevHF2 dom acc 0 σ₁ = .ok (dom', σ₂) →
     defeqArgH (K fe n e) fe d a ta dom' σ₂ = .ok (true, σ₃) →
-    inferSpineDHF2 (K fe n e) fe d ty acc (a :: rest) σ = inferSpineDHF2 (K fe n e) fe d body (acc.push a) rest σ₃
+    inferSpineWHF2 (!e) (keptTypeH e) (putUMF2 L fe e .infer) (fun d W a => inferLamWHF2 (K fe n e) d W a) (K fe n e)
+        fe d ty acc (a :: rest) σ =
+      inferSpineWHF2 (!e) (keptTypeH e) (putUMF2 L fe e .infer) (fun d W a => inferLamWHF2 (K fe n e) d W a) (K fe n e)
+        fe d body (acc.push a) rest σ₃
 
-/-- The knot's records have the step (`spineD_pi_miss_knot`). -/
+/-- The knot's records have the step (`spineW_pi_miss_knot`). -/
 theorem missStep_theKnot (L : Lim2) (mkB : EnvV → Bodies) (n : Nat) :
-    MissStep (ConLecheX86.F2.Prove.F7.theKnot L mkB) n :=
-  fun fe e d _ _ _ _ _ _ _ _ _ _ _ _ hv h1 hwf hbm h2 h3 =>
-    spineD_pi_miss_knot L fe (mkB fe) n e d hv h1 hwf hbm h2 h3
+    MissStep L (ConLecheX86.F2.Prove.F7.theKnot L mkB) n :=
+  fun fe e d _ _ _ _ _ _ _ _ _ _ _ _ hv hc h1 hwf hbm h2 h3 =>
+    spineW_pi_miss_knot _ _ _ _ L fe (mkB fe) n e d hv hc h1 hwf hbm h2 h3
 
 section
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (probeT : EnvV → Bool → Handle → RM (Option Handle))
+
+theorem spW_miss {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} (hmiss : MissStep L K n)
+    {ty dom body a ta dom' : Handle} {acc : Array Handle} {rest : List Handle} {σ σ₁ σ₂ σ₃ : RState}
+    (hv : σ.store.viewE? ty = some (.forallE dom body)) (hc : NotLamCase W y dom a σ)
+    (h1 : (K y.fe n y.e).infer y.a.d a σ = .ok (ta, σ₁)) (hwf : σ₁.store.WF2)
+    (hbm : ∀ c, σ₁.store.viewE? dom = some (.bvar c) → domMatchSl σ₁.store dom acc ta = false)
+    (h2 : instListRevHF2 dom acc 0 σ₁ = .ok (dom', σ₂))
+    (h3 : defeqArgH (K y.fe n y.e) y.fe y.a.d a ta dom' σ₂ = .ok (true, σ₃)) :
+    spW L W K n y ty acc (a :: rest) σ = spW L W K n y body (acc.push a) rest σ₃ :=
+  hmiss y.fe y.e y.a.d _ _ _ _ _ _ _ _ _ _ _ _ hv hc h1 hwf hbm h2 h3
 
 set_option maxHeartbeats 1500000 in
 theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (hdarg : (dargC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "infer_darg"))
     {nr : Nat} (hnr : nr + 512 ≤ cStackSlack)
     (hrr : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
-    (hmiss : MissStep K n)
+    (hmiss : MissStep L K n)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE)
     (g : G W) (ta : Handle) :
-    (cuts W K probeT n y R ra t v).Region ((bodyC W K n).Outcome 0 y R ra t) (.sm g ta) := by
+    (cuts L W K probeT n y R ra t v).Region ((bodyC L W K n).Outcome 0 y R ra t) (.sm g ta) := by
   xenter hk
   obtain ⟨⟨⟨hbp, hsp, hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
     hnd16, hnd, hlim, hwi, hik, hlty, hlargs, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hf, hi', hlvt, dom, body, σ₀,
-    hv0, hv, hM, hinf⟩, hbmq⟩ := hpre
+    hv0, hv, hM, hc, hinf⟩, hbmq⟩ := hpre
   have hbm : ∀ c, g.σ.store.viewE? dom = some (.bvar c) →
       domMatchSl g.σ.store dom (pend W g s.regs.r13.toBitVec.toNat) ta = false :=
     fun c hc => hbmq dom body c hv hc
@@ -210,9 +226,9 @@ theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
           hlargs.ext hX03, hrep3, hgeo.trans hG03, hext.trans hX03, hΦ3,
           ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hX03 hext_pk hX03_pk, hacc.of_geom hG03⟩, hf, hi', dom, body,
           hv3, ?_⟩
-        show _ = inferSpineDHF2 (K y.fe n y.e) y.fe y.a.d body (pend W g (s.regs.r13.toBitVec.toNat + 1))
+        show _ = spW L W K n y body (pend W g (s.regs.r13.toBitVec.toNat + 1))
           (g.args.drop (s.regs.r13.toBitVec.toNat + 1)) σ3
-        rw [hM, drop_consD hi', hmiss y.fe y.e y.a.d _ _ _ _ _ _ _ _ _ _ _ _ hv0 hinf hok.wf2 hbm hm1' hm3',
+        rw [hM, drop_consD hi', spW_miss L W K hmiss hv0 hc hinf hok.wf2 hbm hm1' hm3',
           accOf_pushD hwi hi']
       case mem =>
         simp only [LoopMem, KCells_eq, free24]

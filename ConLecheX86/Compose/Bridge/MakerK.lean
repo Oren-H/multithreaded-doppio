@@ -7,6 +7,8 @@ import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.M1.LinkIntern
 import ConLecheX86.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.View
 open ConLecheX86.Prove.F10 (Mk0.mk0C Mk0.mkNAnonC Mk0.mkLZeroC)

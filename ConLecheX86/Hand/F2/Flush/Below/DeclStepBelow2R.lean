@@ -2,6 +2,8 @@ import ConLecheX86.F2.Flush.Below.DeclStepBelow2
 import ConLecheX86.Hand.Model.ResolveMark
 import ConLecheX86.Hand.F2.Model2.CopyR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Arms

@@ -10,6 +10,8 @@ import ConLecheX86.M4a.PinnedLink
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Link X86WP.Heap X86WP.Mech X86WP.Loop ConLeche
 open ConLecheX86.Prove.Store (ArenaOK2 FieldsOK2 tagOf pack fld)
 open ConLecheX86.Prove.F10.B3 (tagL tagL_of_view tagE tagE_of_view decodeL_succ_view decodeL_two_view

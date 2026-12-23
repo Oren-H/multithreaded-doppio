@@ -21,6 +21,8 @@ import ConLecheX86.F2.Model2.Repair1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F11.Iota.AnnIdentM

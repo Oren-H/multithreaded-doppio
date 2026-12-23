@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86.F2.Compose.Supply.ArenaAt
 import ConLecheX86.F2.Compose.TopBXP
 import ConLecheX86.F2.FlushCone.Cap16.HtFrontAtGArms
 import ConLecheX86.F2.Compose.Supply.TwinApplySmall
@@ -8,6 +10,8 @@ import ConLecheX86.F2.Prove.F0.EntryLayoutJoin
 import ConLecheX86.Hand.Own.Top
 import ConLecheX86.Hand.Own.PreludeBytes
 import ConLecheX86.Hand.F2.Compose.ViewsR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -75,11 +79,19 @@ noncomputable def partsInOfDFA [XHost] [HostOf C R] {k0 k1 : Nat}
         (mapAtOf a).Lw (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).LR (DF a) (DFA a)
         ConLecheX86.Link.Renum.rdRen_links (capAt_range a).1 (capAt_range a).2 (arenaWords_le a)
         (ConLecheX86.F2.Link.initAt_store_eq ((mapAtOf a).M.lim2 a.b.size)
-          (m3BodiesU5F2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
+          (knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
         (ConLecheX86.F2.Link.initAt_initOKL ((mapAtOf a).M.lim2 a.b.size)
-          (m3BodiesU5F2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
+          (knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
         a.b a.pb σ rs g0 σn gn hf hok hl hfold)
   TI := armTIAt tiCMAt tiAtF
+  XtO := ConLecheX86.F2.Compose.Supply.S5LawsAt.roomZAt
+  AI := ConLecheX86.F2.Compose.Supply.ArenaAt.armArenaAt
+  hE := fun a σ g g1 rs hf hs hE => by
+    rw [ConLecheX86.F2.Compose.Supply.ArenaAt.armArenaAt_Same a] at hs
+    exact ConLecheX86.F2.Compose.Supply.ArenaAt.eRec2_same hf hs hE
+  hAcc := fun a h hW => by
+    rw [ConLecheX86.F2.Compose.Supply.ArenaAt.armArenaAt_n a]
+    exact ConLecheX86.F2.Compose.Supply.ArenaAt.arena_wr h hW
   TL := armLawAt (LAt DFA) tiCMAt tiAtF (smallLawAtL DFA) (fullLawAtL DFA)
   hT := fun a q hq hE g' hg' => by
     by_cases h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw

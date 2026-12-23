@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F0.EntryLayoutJoinSlices
 import ConLecheX86Text.Checker5
 import X86WP.Heap.Words
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs SliceOk PureAccepts)

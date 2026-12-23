@@ -60,6 +60,8 @@ import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Gen.PruneB
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP.Heap hiding fld fld_lt
 open X86WP X86WP.Mech X86WP.Loop X86WP.Heap.SepProp
 open X86WP (XHost XInfixAt)

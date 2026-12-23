@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.Env.TestModelSlots
 import ConLecheX86.F2.Prove.Env.LitGroupTest
 import ConLecheX86.F2.Prove.Env.ByteArrTest
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store

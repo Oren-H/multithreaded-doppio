@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Below.ArmsBelow2
 import ConLecheX86.F2.Flush.Below.Levels2
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

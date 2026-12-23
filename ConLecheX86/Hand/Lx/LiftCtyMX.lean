@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5c.LiftCty
 import ConLecheX86.Hand.Lx.LiftCvalMX
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7
@@ -146,7 +148,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       rw [hσ']; exact hl1'
     · rw [hσ']
       refine ⟨by rw [← hr]; exact hok',
-        ⟨BvarOK.res htok1.1.1 r, ConLecheX86.F2.Prove.F5c.Lift.Facts.GenOK.res htok1.1.2.1 r,
+        ⟨BvarOK.res htok1.1.1 r, ConLecheX86.F2.Prove.F5c.Lift.Facts.GenOKx.res htok1.1.2.1 r,
             PayloadOK2.step htok1.1.2.2 hnode1 hws r⟩,
         envOKW_put henv1 hok1.wf2 hws r, L.h_step hh (Store.Ext.trans hx1 (ext_res st1 r)), ?_⟩
       exact ⟨keptOKW_put (σ := { a.σ with store := st1 }) r m hk1.1 hws h89 rfl rfl rfl rfl hwl hst hok1.wf2,

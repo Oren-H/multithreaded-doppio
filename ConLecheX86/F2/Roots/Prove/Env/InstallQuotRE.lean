@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Env.InstallCv
 import ConLecheX86.Prove.Env.Push
 import ConLecheX86.Prove.Env.Lit
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Env.InstallQuot

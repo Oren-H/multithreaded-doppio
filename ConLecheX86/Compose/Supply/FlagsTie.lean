@@ -4,6 +4,8 @@ import ConLecheX86Text.Checker2
 import ConLecheX86Text.F11G2_1
 import ConLecheX86.Prove.F11.G2.Forms
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose.Supply.Part229
 
 open X86WP

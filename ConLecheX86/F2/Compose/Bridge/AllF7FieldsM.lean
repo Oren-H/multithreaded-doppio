@@ -40,12 +40,7 @@ import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Compose.LinkF8.Cross11
 import ConLecheX86.Prove.Kept.ModelT12
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -62,13 +57,7 @@ import ConLecheX86.Prove.Store.MkBVar
 import ConLecheX86.Prove.Lvl.Subst
 import ConLecheX86.Compose.Bridge.WTg
 import ConLecheX86.Compose.Bridge.DeclT
-import ConLecheX86.Prove.Store.AccGrow
-import ConLecheX86.Prove.View.RBitsIntern
-import ConLecheX86.Prove.F7.WhnfCoreBase
-import ConLecheX86.Compose.Bridge.Room
-import X86WP.Heap.LendContract
-import ConLecheX86.M3a.RedLink
-import ConLecheX86.Prove.F7.UnfoldDefC
+import ConLecheX86.Prove.F5.MkAppNKUnfold
 import ConLecheX86.Prove.F7.IotaRecD
 import ConLecheX86.Prove.F7.IotaRecB
 import ConLecheX86.Prove.F7.IotaRecC
@@ -81,6 +70,7 @@ import ConLecheX86.Prove.F7.KCallX
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F7.SlcLink
 import X86WP.Heap.Field
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.F7.InstSpine
 import ConLecheX86.Prove.F7.IotaCertsFull
 import ConLecheX86.Prove.F7.IotaIndexOk
@@ -169,7 +159,6 @@ import ConLecheX86.Prove.F1.PsLinesApp
 import ConLecheX86.Prove.F1.PsLinesPi
 import ConLecheX86.Prove.F1.PsLinesIe
 import ConLecheX86.Prove.F1.PsLinesLbody
-import ConLecheX86.Prove.F1.PsLinesPbody
 import ConLecheX86.Prove.F10.BiInit.Cuts
 import ConLecheX86.Prove.F10.BiInit.Loop
 import ConLecheX86.Prove.F10.BiInit.StepMk
@@ -192,6 +181,7 @@ import ConLecheX86.Prove.Pins.Entry.ArmStr
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.Prove.F1.PsNat
+import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.Prove.Pins.NatLemmas
 import ConLecheX86.Prove.Pins.Lines
 import ConLecheX86.Prove.Pins.OpSpec
@@ -427,6 +417,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp

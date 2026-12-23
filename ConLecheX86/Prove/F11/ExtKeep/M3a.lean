@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.ExtKeep.Infer
 import ConLecheX86.Prove.F11.ExtKeep.Levels
 import ConLecheX86.M3a.WhnfCore
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -87,6 +89,11 @@ theorem kExtKeep_Red_byteLitH (fe : EnvV) : KExtKeep (Red.byteLitH fe) :=
 theorem kStateSame_Red_appArgsArr (h : Handle) : KStateSame (Red.appArgsArr h) := by
   unfold Red.appArgsArr
   exact kStateSame_bind (kStateSame_Red_appArgs h) (fun _ => kStateSame_pure _)
+
+/-- `Red.isStuckHead`: a read and a test on the node. -/
+theorem kStateSame_Red_isStuckHead (h : Handle) : KStateSame (Red.isStuckHead h) := by
+  unfold Red.isStuckHead
+  exact kStateSame_bind (kStateSame_Red_view h) (fun _ => kStateSame_pure _)
 
 /-- `Red.strOf`: a read. -/
 theorem kStateSame_Red_strOf (sh : Handle) : KStateSame (Red.strOf sh) :=

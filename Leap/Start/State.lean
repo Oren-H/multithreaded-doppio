@@ -5,6 +5,8 @@ public import Leap.Start.Lift
 public import Leap.Start.Text
 import all Leap.Start.Text
 
+open Kraken.X64
+
 /-!
 # The states of the start code's run, and its memory
 

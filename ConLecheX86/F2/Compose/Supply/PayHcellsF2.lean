@@ -1,9 +1,11 @@
 import ConLecheX86.F2.Compose.ValuePrelude
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Supply.PayHcellsStaged
 import ConLecheX86.F2.Compose.FrPost.HcellsAtPrem
 import ConLecheX86.F2.Compose.FrPost.HcellsPinPure
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
@@ -26,7 +28,7 @@ namespace ConLecheX86.F2.Compose.Supply.PayHcellsF2
 
 abbrev HpaccPinHtAtF2 : Prop :=
   ∀ [XHost] {L2 : ConLecheX86.Model.Lim2} {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [HostOf code ConLecheX86.Text.Version9.rodata] (_hok : ElOK a) (g : OutJ a),
+    [HostOf code ConLecheX86.Text.Version14.rodata] (_hok : ElOK a) (g : OutJ a),
     FrCallJ code ro k0 k1 a →
     postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
@@ -62,9 +64,9 @@ theorem hpure_pinF2 : HpurePinAtF2 := by
   exact ConLecheX86.F2.Compose.FrPost.HcellsPinPure.hpure_pin
 
 theorem pay_hcells_closed (h64 : System.Platform.numBits = 64) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (k0 k1 : Nat), ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
       postCellsJ ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
@@ -85,6 +87,7 @@ theorem pay_hcells_closed (h64 : System.Platform.numBits = 64) :
     (ConLecheX86.F2.Compose.FrPost.HPostDPrem.hpl_D a hc.2.2.2.2.2.2.2.2) rfl rfl
     (ConLecheX86.F2.Compose.FrPost.HPostDPrem.hlit_D g hf)
     (ConLecheX86.F2.Compose.FrPost.HPostDPrem.hsb_D g hf)
+    (ConLecheX86.F2.Compose.FrPost.HPostDPrem.hxs_D g hf)
     (hpure_pinF2 g hc hf)
     (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.front_topJ5At (L2 := (mapOf a).lim2 a.b.size) h64 hc.1
       (iniAt a)

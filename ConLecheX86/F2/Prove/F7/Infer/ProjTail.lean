@@ -26,6 +26,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.ProjTail
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -90,7 +92,7 @@ theorem pt_range_model (e : Handle) (top : BitVec 64) {vs : List Handle} (h32 : 
 
 section Ptype
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxRecDepth 100000 in
 /-- **The block `infer_body__ptype`**: from `PtypePre` / `RetMem` every run reaches `infer_body__ret`'s cut or a
@@ -101,7 +103,7 @@ theorem r_ptail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     (hrr : (instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ndr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m"))
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData)
     (te b nk pe : Nat) (x4 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (σ4 : RState) (φ4 : Nat) :
-    (cuts W K n y R ra t).Region ((bodyC W K n).Outcome 0 y R ra t) (.ptype te b nk pe x4 σ4 φ4) := by
+    (cuts L W K n y R ra t).Region ((bodyC L W K n).Outcome 0 y R ra t) (.ptype te b nk pe x4 σ4 φ4) := by
   xenter hk
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, hbp, hr13, hr9, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
     hrep4, hgeo4, hacc4, hext4, hφ4, hext4_pk, ⟨sn, fi, hv4⟩, hlte, hltb, hltpe, hnk, hcont⟩ := hpre

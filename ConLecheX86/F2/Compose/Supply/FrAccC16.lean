@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Bridge.FrPreIdsM
 import ConLecheX86.F2.Compose.Values.FrPreDeclM
 import ConLecheX86.Compose.Values.PartFrAcc
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.FrAccC16
 
 open Kraken.X64.Parser
@@ -59,9 +61,9 @@ theorem tb_rd_pb (xOf : CallArgs → Args T F H)
   fun a hok hb hs hg => RdOK.of_wr (tb_wr_pb xOf h_tb h_pb a hok hb hs hg)
 
 /-- The renumbering's three tables (`S + 52 MiB` to `S + 64 MiB`) lie in the work region: they end where the overlay's
-records begin, an area of every map. -/
+records begin, an area of every map. So does the line reader's memory (behind `S + 2 MiB`). -/
 theorem tabAcc_wof {a : CallArgs} (hok : ElOK a) (hb : BootOK a) (hg : GrantAcc code ro k0 k1 a) :
-    ConLecheX86.Prove.F1.Rn.TabAcc (Wof a) := by
+    ConLecheX86.Prove.F1.Rn.TabAcc (Wof a) ∧ ConLecheX86.F2.Prove.F1.PsLines2.RdMemAcc (Wof a) := by
   have hM := (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok
   have h1 : 67108864 + ConLecheX86.F2.Model.Layout.C_OVLREC ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).endB :=
     hM.inside (67108864, ConLecheX86.F2.Model.Layout.C_OVLREC)
@@ -69,8 +71,8 @@ theorem tabAcc_wof {a : CallArgs} (hok : ElOK a) (hb : BootOK a) (hg : GrantAcc 
         ConLecheX86.F2.Model.Layout.W_OVLREC, List.mem_append, List.mem_cons, true_or, or_true])
   have h2 := hM.endB_le
   have hw := @ConLecheX86.Compose.Values.PartFrAcc.work_wr _ a hb hg.2.2.2.1
-  refine ⟨hw (off := 54525952 + (1 - 1) * 4194304) ?_, hw (off := 54525952 + (2 - 1) * 4194304) ?_,
-    hw (off := 54525952 + (3 - 1) * 4194304) ?_⟩ <;>
+  refine ⟨⟨hw (off := 54525952 + (1 - 1) * 4194304) ?_, hw (off := 54525952 + (2 - 1) * 4194304) ?_,
+    hw (off := 54525952 + (3 - 1) * 4194304) ?_⟩, hw (off := 2097152) (by omega), hw (off := 2425088) (by omega)⟩ <;>
     (unfold ConLecheX86.Prove.F1.Rn.tabLen; omega)
 
 end Fixed

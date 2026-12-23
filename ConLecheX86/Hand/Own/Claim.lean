@@ -6,6 +6,8 @@ public import ConLecheX86.M4a.NoStr
 public import ConLeche.Frontend.Prelude
 import ConLeche.Verify.Frontend.Chunks
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Hand.Own.Claim

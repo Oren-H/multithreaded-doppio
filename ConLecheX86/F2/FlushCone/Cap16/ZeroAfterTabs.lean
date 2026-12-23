@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterView
 import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -52,7 +54,7 @@ theorem tabsZero_after (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOute
   obtain ⟨⟨-, -, -, -, hTZ⟩, -⟩ := hVQ
   obtain ⟨hTC, -⟩ := hM2
   obtain ⟨-, -, -, -, -, hok, -, -, -, -, -, -, hab, hlb, hpb, hal, hll, hpl, -⟩ := hPP
-  have hgen : GenOK w.st2 w.vi2.gen := by
+  have hgen : GenOKx w.st2 w.vi2.gen := by
     obtain ⟨⟨⟨-, hg, -⟩, -⟩, -⟩ := hok
     exact hg
   obtain ⟨hRa, hRl, hRp⟩ := hRV S B w.s w.g

@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Prove.F11.DabsSpec
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -48,9 +50,9 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepPr
     (t : MachineData) (b' : Blk) (ws' : List (BitVec 64)) :
     (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) (.out b' ws') := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hpost⟩ := hpre
+  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hpost⟩ := hpre
   obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim⟩ := id hargs
+  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   dsimp only [MachineData.noMem] at hSA
   have hlo32 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by omega
@@ -61,7 +63,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepPr
   xrun hk
   xend
   have hm2 : m ⊨ ArmMem x R ra t b' ws' := by rw [armMem_at hsp]; xsep hm
-  refine go_ret b' ws' ?_ ?_ ?_ ?_ hpost (armMem_ret hlo32 hm2)
+  refine go_ret b' ws' ?_ ?_ ?_ ?_ (by xn h10) (by xn h11) hpost (armMem_ret hlo32 hm2)
   · xnormt; rw [hsp]; bv_omega
   · xn hdf
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩

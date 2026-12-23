@@ -47,6 +47,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.FrSideC16
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Supply
 
@@ -99,7 +101,8 @@ theorem fr_acc_of {code ro : Program} {k0 k1 : Nat} (xOf : CallArgs → Args T F
       SliceOk a.work a.wlen → GrantAcc code ro k0 k1 a → H.acc e.regs.r14.toBitVec (xOf a).hi)
     (hpnLen : ∀ a, GrantAcc code ro k0 k1 a → RdOK ConLecheX86.Hand.Own.PinConst.pnLenA 8)
     (htabs : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → ElOK a → BootOK a →
-      SliceOk a.work a.wlen → GrantAcc code ro k0 k1 a → ConLecheX86.Prove.F1.Rn.TabAcc e.regs.r14.toBitVec) :
+      SliceOk a.work a.wlen → GrantAcc code ro k0 k1 a → 
+        ConLecheX86.Prove.F1.Rn.TabAcc e.regs.r14.toBitVec ∧ ConLecheX86.F2.Prove.F1.PsLines2.RdMemAcc e.regs.r14.toBitVec) :
     ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
       e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →
       GrantAcc code ro k0 k1 a →

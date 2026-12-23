@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.FrPost.CellsM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open ConLecheX86.Prove.F0.Layout (at')
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 

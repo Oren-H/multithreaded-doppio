@@ -6,6 +6,8 @@ import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 import ConLecheX86.Prove.F9.Words32RO
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F9 (pointsToWords32RO words32RO_splitB)

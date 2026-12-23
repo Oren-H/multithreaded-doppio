@@ -22,6 +22,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -947,7 +949,7 @@ theorem struct_unit_cert_meets_code [XHost] (W : KView) (K : EnvV → Nat → Bo
   struct_unit_cert_meets_any (ConLecheX86.F2.Prove.F7.KView.withEnv W) K hk n hK hul
 
 /-- **`struct_unit_cert` meets its contract.** The code the reader reads from the pinned text of
-`struct_unit_cert` (G7A-1), placed anywhere in any host program, meets `structUnitCertC W K n` whenever the
+`struct_unit_cert`, placed anywhere in any host program, meets `structUnitCertC W K n` whenever the
 knot's entries meet theirs at rank `n` and `unit_like_loop` meets its contract at model fuel `unitLikeFuel`: for
 every model state the bytes stand for (`KRep`), live expression handles `a`, `b` in `rdi`, `rsi` and depth `d`
 in `rdx`, the call returns `rax` = the value of `structUnitCertH eager (K fe n eager) fe d a b` with the new

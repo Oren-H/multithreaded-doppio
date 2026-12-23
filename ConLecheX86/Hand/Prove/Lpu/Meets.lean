@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Prove.Lpu.Ind
 import ConLecheX86.Hand.Prove.Lpu.Entry
 import ConLecheX86.Hand.Prove.Lpu.Miss
@@ -7,6 +7,8 @@ import ConLecheX86.Hand.Prove.Lpu.Arms
 import ConLecheX86.Hand.Prove.Lpu.C3
 import ConLecheX86.Hand.Prove.Lpu.Loop
 import ConLecheX86.Hand.Prove.Lpu.Mark
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -40,12 +42,12 @@ theorem lpu_regions {k : Nat} (hk : XInfixAt codeL k) : URegions := by
   | .mark v D dw ws => exact r_mark hk x R ra t v D dw ws
 
 /-- `lpu.s`'s code holds the three entries' regions. -/
-theorem codeL_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lpu k) : XInfixAt codeL k := by
+theorem codeL_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lpu k) : XInfixAt codeL k := by
   rw [code_eq_text] at hk
   exact hk.append_left
 
 /-- **`lpu_go_set` meets its contract.** -/
-theorem lpu_go_set_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lpu k) :
+theorem lpu_go_set_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lpu k) :
     lpuSetC.Meets 0 (Kraken.Labels.label! "lpu_go_set") :=
   lpu_go_set_of (lpu_regions (codeL_infix hk))
 

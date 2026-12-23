@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F9.CrFinal
 import ConLecheX86.F2.Prove.F9.CrNames
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Env
 open ConLecheX86.Prove.Walk.Wrap (wrapC)

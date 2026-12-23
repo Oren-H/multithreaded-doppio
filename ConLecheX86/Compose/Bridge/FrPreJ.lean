@@ -11,6 +11,8 @@ import ConLecheX86.Prove.F9.FrPreLokM
 import ConLecheX86.Prove.F9.ClFixed
 import ConLecheX86.Prove.F9.ClEnvGeomM
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout
 open ConLecheX86.Check (CallArgs SliceOk bytesOf textImage)

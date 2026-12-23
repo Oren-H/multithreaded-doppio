@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F5.InstLiftGoModel
 import ConLecheX86.F2.Prove.F5.InstLiftModel
 import ConLecheX86.F2.Store.Store2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F5.InstLift
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
@@ -20,6 +22,10 @@ theorem il_leaf {vs : Array Handle} {st : Store} {h : Handle} {c : Nat} {v : Nod
     ilw vs h c st = some (h, st) := by
   rw [ilw]
   cases v <;> simp_all [tagOf]
+
+theorem il_bvar_self {vs : Array Handle} {st : Store} {h : Handle} {c j : Nat} (hv : st.viewE? h = some (.bvar j))
+    (hj : j < c) : ilw vs h c st = some (h, st) := by
+  rw [ilw]; simp only [hv, if_pos hj]
 
 theorem il_bvar_lower {vs : Array Handle} {st : Store} {h : Handle} {c j : Nat}
     (hv : st.viewE? h = some (.bvar j)) (hj : ¬ j < c) (hk : ¬ j - c < vs.size) :
@@ -40,21 +46,21 @@ theorem il_app_run {vs : Array Handle} {st st1 st2 : Store} {h f a f' a' : Handl
   simp only [hv, dif_pos hf, dif_pos ha, h1, h2, Store.mkApp2]
 
 theorem il_lam_run {vs : Array Handle} {st st1 st2 : Store} {h ty b ty' b' : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.lam ty b)) (ht : ty < h) (hb : b < h) (hc1 : c < satLbr)
     (h1 : ilwE vs ty c st = some (ty', st1)) (h2 : ilwE vs b (c + 1) st1 = some (b', st2)) :
     ilw vs h c st = st2.mkLam2 ty' b' := by
   rw [ilw]
   simp only [hv, dif_pos ht, dif_pos hb, if_pos hc1, h1, h2, Store.mkLam2]
 
 theorem il_forallE_run {vs : Array Handle} {st st1 st2 : Store} {h ty b ty' b' : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hc1 : c < satLbr)
     (h1 : ilwE vs ty c st = some (ty', st1)) (h2 : ilwE vs b (c + 1) st1 = some (b', st2)) :
     ilw vs h c st = st2.mkForallE2 ty' b' := by
   rw [ilw]
   simp only [hv, dif_pos ht, dif_pos hb, if_pos hc1, h1, h2, Store.mkForallE2]
 
 theorem il_letE_run {vs : Array Handle} {st st1 st2 st3 : Store} {h ty x b ty' x' b' : Handle} {c : Nat}
-    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hc1 : c + 1 < satLbr)
+    (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hc1 : c < satLbr)
     (h1 : ilwE vs ty c st = some (ty', st1)) (h2 : ilwE vs x c st1 = some (x', st2))
     (h3 : ilwE vs b (c + 1) st2 = some (b', st3)) :
     ilw vs h c st = st3.mkLetE2 ty' x' b' := by

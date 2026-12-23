@@ -5,6 +5,8 @@ public import Kraken.SeparationMem
 import all Kraken.Mem
 import all Kraken.Separation
 
+open Kraken.X64
+
 /-!
 # The memory, byte by byte
 

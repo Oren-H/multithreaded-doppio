@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Store.GenView
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Store
 
 /-! ## The payload words -/
@@ -97,11 +99,6 @@ namespace ConLecheX86.Prove.F7.Slc
 /-- The UTF-8 bytes of a list of characters. -/
 abbrev enc (l : List Char) : List UInt8 := l.flatMap String.utf8EncodeChar
 
-/-- **The decoder of `str_lit_to_ctor`'s loop body**, on byte values `b j`, at the boundary `p` (bytes `[0, p)` not
-yet consumed): the code point and the number of bytes it takes, or `none` (the text's jumps to `cl_exhausted`). The
-text's tests in its order: `b < 0x80`; `b & 0xC0 = 0x80`; `p ≥ 2`; `b & 0xE0 = 0xC0`; `b & 0xC0 = 0x80`; `p ≥ 3`;
-`b & 0xF0 = 0xE0`; `b & 0xC0 = 0x80`; `p ≥ 4`; `b & 0xF8 = 0xF0`, each mask test written as the bit field it reads
-(`b & 0xC0 = 0x80` is `b / 64 % 4 = 2`), each OR of disjoint shifted fields as a sum. -/
 def decBack (b : Nat → Nat) (p : Nat) : Option (Nat × Nat) :=
   if p = 0 then none else
   if b (p - 1) < 128 then some (b (p - 1), 1) else

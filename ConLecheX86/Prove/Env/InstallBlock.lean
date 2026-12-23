@@ -4,6 +4,8 @@ import X86WP.Heap.FldSimp
 import ConLecheX86.Prove.Env.BlockFold
 import ConLecheX86Text.G6b2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt RdOK WrOK)

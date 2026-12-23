@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Walk.GoPBase
 import ConLecheX86.F2.Store.WordsAt2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Walk
@@ -16,7 +18,7 @@ memo flag `mi`; the cell 3840 holds `kd48 j d` (set by the head at the depth `d`
 def rex {V : Tables2} (x : GoMArgs V) (j d : Nat) (E : Expr) (g : BitVec 32) (ws : List (BitVec 64)) (mi : Bool) :
     GoMArgs V :=
   { st := x.st, img := x.img, vi := x.vi, As := x.As, vs := x.vs, top := x.top, k := j, E := E, ws := ws,
-    wbase := x.wbase, gen := g, lim := x.lim, mi := mi, c48 := kd48 j d }
+    wbase := x.wbase, gen := g, lim := x.lim, mi := mi, c48 := kd48 j d, q := x.q }
 
 variable [XHost]
 
@@ -25,7 +27,7 @@ theorem re_args {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} (memo : Bool) (hx :
     (hok : StoreImgOK2 x.st x.img) (hvok : V.ok x.st x.img x.vi) (hAD : ArgsDec x.st x.args x.As)
     {j : Nat} (hj : j ≤ x.vs.length) (hj16 : memo = true → KOK x.vs.length j) {E : Expr} {g : BitVec 32}
     {ws : List (BitVec 64)} {mi : Bool} (hmi : memo = true → mi = true)
-    (hmemo : mi = true → MemoInv x.args x.vs.length x.st g ws) (hwl : ws.length = aWords) (hsl : StampsLe g ws)
+    (hmemo : mi = true → MemoInv x.q x.args x.vs.length x.st g ws) (hwl : ws.length = aWords) (hsl : StampsLe g ws)
     {u : MachineData}
     (hdi : u.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : x.st.decodeE u.regs.rdi.toBitVec.toNat = some E)
     (hbp : u.regs.rbp.toBitVec.toNat < satLbr)
@@ -36,7 +38,7 @@ theorem re_args {V : Tables2} {dm dd' : Nat} {x : GoMArgs V} (memo : Bool) (hx :
     (goMC V dm memo dd').args (rex x j d E g ws mi) u := by
   dsimp only [goMC, rex]
   exact ⟨hok, hvok, hAD, hj, hj16, fun _ => by rw [hd], hx.top, hdi, hdec, hbp, hcut, hwl, hx.wb, hmi, hmemo, hsl, hx.lim,
-    hst, h13⟩
+    hst, h13, RestOK.of_none hx.q _ _ _ _⟩
 
 omit [XHost] in
 /-- The re-entry's frame folded back: the word of the pushed `r13`, the room below it and the two pushed words. -/
@@ -88,7 +90,7 @@ theorem r_re_p {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
   xenter hk
   obtain ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept⟩, hge, hv, hjk, hj0, hw, hc⟩ := hpre
   dsimp only [goMC] at hargs hacc
-  have hxok := XOK.of_args (memo := false) (dd := dd) hargs
+  have hxok := XOK.of_args (dd := dd) hargs
   obtain ⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
   have hdd' := hrsp hge
@@ -161,7 +163,7 @@ theorem r_re_p {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
     refine ret_re hdd (by omega) ⟨st', img', vi', gen', ws', x.c48⟩ (v := s.regs.r13.toBitVec) (c := x.c48) (c2 := BitVec.ofNat 64 x.k) hsp
       (by rw [hsp]; bv_omega) rfl ⟨hbx, hbp, h12, h13, h14, h15⟩
       (Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩) ?_
-      ⟨hok', hvok', by rw [← h14]; exact hva', hgr, hwl', hmi', hsl', hxt, had', rfl⟩ ?_
+      ⟨hok', hvok', by rw [← h14]; exact hva', hgr, hwl', hmi', hsl', hxt, had', rfl, hAD, fun h => absurd (h.at hw) (by rw [hc]; decide)⟩ ?_
     · rw [hbpN] at hrun
       exact go_bvar_reent hv (by omega) hkn (by rw [args_size]; exact Nat.le_refl _) hw (by omega) hc hrun
     · show m ⊨ _
@@ -179,7 +181,7 @@ theorem r_re_m {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
   xenter hk
   obtain ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept⟩, hge, ⟨hv, hjk, hj0, hw, hc⟩, hgl, hgm, hgs⟩ := hpre
   dsimp only [goMC] at hargs hacc
-  have hxok := XOK.of_args (memo := false) (dd := dd) hargs
+  have hxok := XOK.of_args (dd := dd) hargs
   obtain ⟨hok, hvok, hAD, hkn, -, -, htop, hdi32, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
   have hdd' := hrsp hge
@@ -259,7 +261,7 @@ theorem r_re_m {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
     refine ret_re hdd (by omega) ⟨st', img', vi', gen', ws', x.c48⟩ (v := s.regs.r13.toBitVec) (c := x.c48) (c2 := BitVec.ofNat 64 x.k) hsp
       (by rw [hsp]; bv_omega) rfl ⟨hbx, hbp, h12, h13, h14, h15⟩
       (Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩) ?_
-      ⟨hok', hvok', by rw [← h14]; exact hva', hgr, hwl', fun _ => hmi' trivial, hsl', hxt, had', rfl⟩ ?_
+      ⟨hok', hvok', by rw [← h14]; exact hva', hgr, hwl', fun _ => hmi' trivial, hsl', hxt, had', rfl, hAD, fun h => absurd (h.at hw) (by rw [hc]; decide)⟩ ?_
     · rw [hbpN] at hrun
       exact go_bvar_reent hv (by omega) hkn (by rw [args_size]; exact Nat.le_refl _) hw (by omega) hc hrun
     · show m ⊨ _

@@ -29,6 +29,8 @@ import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Prove.Store
@@ -139,7 +141,9 @@ theorem fixK_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
       omega
   ·
-    refine ⟨⟨?_, ⟨?_, ConLecheX86.F2.Compose.Bridge.KeptTblB.keptAccWM_mem hka'⟩, ?_⟩, harea⟩
+    refine ⟨⟨?_, ⟨?_, by
+      show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
+      rw [h14]; exact ConLecheX86.F2.Compose.Bridge.KeptTblB.keptAccWM_mem hka'⟩, ?_⟩, harea⟩
     · show ConLecheX86.Prove.Store.StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
       rw [h14, h15]; exact hsa
     · first
@@ -178,7 +182,7 @@ theorem fixK_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
       ⟨rfl, ConLecheX86.Compose.Bridge.L18.live_of_dec hdec'⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
         ⟨⟨hk1a.krel, hk1a.t89, hk1a.t11, hk1a.side, hk1a.leqvVals, hk1a.inst, hlen', hsl', hk1a.lrel, hk1a.lbound,
-          hk1a.lbvLen, hk1a.lbvFit, hk1a.lbvOK, hk1a.geom⟩, { hk1b with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1b.mem htok' }⟩⟩,
+          hk1a.lbvLen, hk1a.lbvFit, hk1a.lbvOK, hk1a.geom⟩, { hk1b with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1b.mem htok' hts' hg0 }⟩⟩,
       ⟨⟨hgr.len, hgr.top, hgr.tabs⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
           rfl, rfl, ConLecheX86.F2.Compose.Bridge.KeptTblB.same_after hts' hg0⟩⟩,

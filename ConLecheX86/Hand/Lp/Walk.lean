@@ -3,6 +3,8 @@ import ConLecheX86.Hand.Lp.Used
 import ConLecheX86.M4a.WalksLink
 import ConLecheX86.M1.LinkRestrict
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Lp
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link

@@ -4,6 +4,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.HdrMask5
 import ConLecheX86.Hand.F2.FvrHigh
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Store.MkProj

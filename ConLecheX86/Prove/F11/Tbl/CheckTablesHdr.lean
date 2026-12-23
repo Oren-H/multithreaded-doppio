@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import X86WP.Heap.Field
 import ConLecheX86.M1.LinkBase
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLeche
 
 set_option linter.unusedVariables false

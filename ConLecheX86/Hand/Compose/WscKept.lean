@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Hand.Kept.FrWsc
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model
 open ConLecheX86.Prove.Walk (aWords StampsLe)
@@ -24,10 +26,11 @@ def keptT (k : KeptW) (g : BitVec 32) (ws : List (BitVec 64)) (f : FrWsc.Img) : 
   { k with gen := g, walk := ws, mem := { k.mem with fr := { k.mem.fr with wsc := f } } }
 
 /-- The last atom of the kept cells but the table's tenant: `S_IR_K48`, the memo code's cells, the zero side's mask
-word and the other four tenants. -/
+word and the other five tenants. -/
 def irTailT (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
-    FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm
+    FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
+    FrXs.cells S k.mem.fr.xs
 
 /-- **The last atom of the kept cells is the table's tenant's cells and the rest.** -/
 theorem irTailW_split (S : BitVec 64) (k : KeptW) :
@@ -53,7 +56,8 @@ theorem keptOK_T {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : 
 /-- **The kept memo field after the call is in its place.** -/
 theorem memSame_T {k : KeptW} {g : BitVec 32} {ws : List (BitVec 64)} {f : FrWsc.Img}
     (hf : FrWsc.Same k.mem.fr.wsc f) : MemSame k.mem (keptT k g ws f).mem :=
-  ⟨TblSame.refl k.mem, FrLpu.Same.refl _, FrLx.Same.refl _, hf, FrLlq.Same.refl _, FrPwm.Same.refl _⟩
+  ⟨TblSame.refl k.mem, FrLpu.Same.refl _, FrLx.Same.refl _, hf, FrLlq.Same.refl _, FrPwm.Same.refl _,
+    FrXs.Same.refl _⟩
 
 /-- The tenant's clause out of the kept clause over the map. -/
 theorem ok_wsc {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV}

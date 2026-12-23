@@ -72,9 +72,14 @@ theorem valueM_linkR (hC : CoreSpec C KOK) (hK : ColdSpec C KOK K) (hM : MarkOK 
   have fRes : resolves P e = true := hcr.symm
   have hsc : Expr.WScoped 0 e := Expr.WScoped.of_not_hasFvar fFv
   have hTsc : Expr.WScoped 0 v.type := Expr.WScoped.of_not_hasFvar hT
-  obtain ⟨hk2, hx2, tyE, htyE, htysc, hinfP⟩ := hC.infer henv hk1 hx1d hsc hinf
-  obtain ⟨hk3, hx3, hdqP⟩ :=
-    hC.defeq henv hk2 htyE (decodeE_ext (hx1'.trans hx2) hTy) htysc hTsc hdq
-  exact ⟨rfl, hk3, hx1'.trans (hx2.trans hx3), ⟨fCl, fFv, fLp, fRes, tyE, hinfP, hdqP⟩⟩
+  obtain ⟨hk2, hx2, tyE, htysc, hinfP, hflagF, hflagT⟩ :=
+    hC.inferVal henv hk1 hx1d (decodeE_ext hx1' hTy) hsc hTsc hinf
+  have hTy2 := decodeE_ext (hx1'.trans hx2) hTy
+  rcases Bool.eq_false_or_eq_true ‹Bool› with hb | hb
+  · obtain ⟨rfl, hdqP⟩ := hflagT hb
+    obtain ⟨hk3, hx3, -⟩ := hC.defeq henv hk2 hTy2 hTy2 hTsc hTsc hdq
+    exact ⟨rfl, hk3, hx1'.trans (hx2.trans hx3), ⟨fCl, fFv, fLp, fRes, tyE, hinfP, hdqP⟩⟩
+  · obtain ⟨hk3, hx3, hdqP⟩ := hC.defeq henv hk2 (hflagF hb) hTy2 htysc hTsc hdq
+    exact ⟨rfl, hk3, hx1'.trans (hx2.trans hx3), ⟨fCl, fFv, fLp, fRes, tyE, hinfP, hdqP⟩⟩
 
 end ConLecheX86.Link

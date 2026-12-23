@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.TierBridge
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.F11.Blk.ElimLive110
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F11.Blk.Elim

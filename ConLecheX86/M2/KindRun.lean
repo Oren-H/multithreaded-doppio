@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M2.Ext
@@ -13,12 +14,14 @@ import ConLeche.Verify.Inductives.BlockInv
 import ConLeche.Verify.Inductives.DirectInv
 import ConLeche.Verify.ExceptBind
 import ConLeche.Verify.Inductives.BlockShapeInv
+import ConLeche.Verify.Cached.Scoped
+import ConLeche.Verify.Cached.StreamIndex
 
 public section
 
 namespace ConLecheX86.Link.Kept
 
-open ConLeche ConLeche.Verify ConLeche.Semantics ConLeche.Cached
+open ConLeche ConLeche.Verify ConLeche.Semantics ConLeche.Cached ConLecheX86.Model
 
 variable {pins : List NatOpPinSet} {E E' : Env} {d : Declaration}
 
@@ -134,5 +137,50 @@ theorem envExt_of_kind (hS : StoredFactsT E) (h : checkDeclKind (pureOps .verifi
   have := hfr _ hm
   simp only [ConstantInfo.name, ConstantInfo.toConstantVal] at this
   rw [← hn]; exact this
+
+private theorem declTables_ctor {t : ProjTable} (ht : t ∈ declTables d) :
+    ∃ cv nP nF T, .ctorInfo cv nP nF T ∈ declConstants d ∧ cv.name = t.ctor := by
+  cases d with
+  | indDecl block nP =>
+    simp only [declTables, declConstants] at ht ⊢
+    split at ht
+    · next p hp =>
+      cases hQ : blockTables p p.projMembers with
+      | none => rw [hQ] at ht; exact nomatch ht
+      | some Q =>
+        rw [hQ, Option.getD_some] at ht
+        obtain ⟨ms, hms, c, hc, he⟩ := blockTables_ctor p _ Q hQ t ht
+        refine ⟨c.1, p.nP, c.2, ms.cvT.name, ?_, he.symm⟩
+        simp only [blockConstants, blockCtors, BlockShape.ctorGroups, List.mem_append]
+        exact .inl (.inr (List.mem_flatMap.mpr ⟨(ms.cvT.name, ms.ctors),
+          List.mem_map.mpr ⟨ms, mem_projMembers hms, rfl⟩, List.mem_map.mpr ⟨c, hc, rfl⟩⟩))
+    · exact nomatch ht
+  | _ => simp [declTables] at ht
+
+/-- In a list of constants with pairwise distinct names, each is the one found under its name. -/
+private theorem find?_self_of_nodup {c : ConstantInfo} :
+    ∀ {L : List ConstantInfo}, (L.map (·.name)).Nodup → c ∈ L → L.find? (·.name == c.name) = some c
+  | [], _, h => nomatch h
+  | x :: L, hn, h => by
+    rw [List.map_cons, List.nodup_cons] at hn
+    rcases List.mem_cons.mp h with rfl | h
+    · rw [List.find?_cons_of_pos (by simp)]
+    · have hne : x.name ≠ c.name := fun he => hn.1 (he ▸ List.mem_map_of_mem h)
+      rw [List.find?_cons_of_neg (by simpa using hne)]
+      exact find?_self_of_nodup hn.2 h
+
+theorem kind_tabCtor (hE : TabCtor E) (h : checkDeclKind (pureOps .verified) pins E d = .ok E') : TabCtor E' := by
+  obtain ⟨hp, hnd, hfr⟩ := kind_pushes_fresh h
+  rw [hp]
+  refine hE.push (fun n ci hf => ?_) fun t ht => ?_
+  · rw [find?_pushDelta_of_not (fun c hc he => by rw [← he, hfr c hc] at hf; exact nomatch hf)]
+    exact hf
+  · obtain ⟨cv, nP, nF, T, hm, hn⟩ := declTables_ctor ht
+    refine ⟨cv, nP, nF, T, ?_⟩
+    have hf := find?_self_of_nodup hnd hm
+    have he : (ConstantInfo.ctorInfo cv nP nF T).name = t.ctor := hn
+    rw [he] at hf
+    rw [find?_pushDelta, find?_reverse_of_nodup ConstantInfo.name t.ctor hnd, hf]
+    rfl
 
 end ConLecheX86.Link.Kept

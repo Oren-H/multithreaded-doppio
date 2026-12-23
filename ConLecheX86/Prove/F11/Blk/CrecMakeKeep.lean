@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Blk.CrecMakeAnyForms
 import ConLecheX86.Prove.F11.Blk.CrecMakeAny
 import ConLecheX86.Prove.F11.G2.ConsEnvKeep
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Blk
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

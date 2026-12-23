@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.PinsC16.Compose.Outer
 import ConLecheX86.M1.Layout
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer)
 open ConLecheX86.Model.Layout (S_PN_N S_PN_NEXT)

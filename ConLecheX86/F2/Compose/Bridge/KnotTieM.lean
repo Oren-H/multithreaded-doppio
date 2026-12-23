@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86.F2.Prove.F7.Infer.WantSig
 import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.Infer.Entry
@@ -85,6 +87,8 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -103,77 +107,95 @@ hypotheses, bundled under one name. A NEW structure at the map view, not a re-pa
 structure KnotFnsM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) : Prop where
   /-- `whnf_core` at rank `n` from the family below `n`. -/
   whnf_core : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n →
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
     (whnfCoreC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "whnf_core")
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "whnf_core")
   /-- `whnf` at rank `n` from the family below `n`. -/
   whnf : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n →
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
     (whnfC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "whnf")
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "whnf")
   /-- `infer` at rank `n` from the family below `n`. -/
   infer : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n →
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
     (inferC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "infer")
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "infer")
   /-- `defeq` at rank `n` from the family below `n`. -/
   defeq : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n →
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
     (defeqC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq")
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq")
   /-- `defeq_e` rides on `defeq` AT THE SAME RANK. -/
   defeq_e : ∀ (n : Nat), (defeqC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq") →
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq") →
     (defeqEC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq_e")
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq_e")
   /-- `infer_nio` at rank `n` from the family below `n`. -/
   infer_nio : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n →
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
     (inferNioC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "infer_nio")
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "infer_nio")
+  /-- `infer_body` at a lambda with a wanted type `P`, at rank `n` from the family up to `n`: called by `value_check`, no entry of
+  the knot. -/
+  infer_lam : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) (n + 1) → ∀ P : Handle,
+    (ConLecheX86.F2.Prove.F7.Infer.Body.lamWC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) P n).Meets 0
+      (Kraken.Labels.label! "infer_body")
 
 /-- **THE KNOT AT EVERY RANK AT A SMALL MAP'S VIEW**: `F7.knot_all` at `KnotArmsM.KV M L`. -/
 theorem knot_c3M [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) :
     ∀ n, KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n :=
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n :=
   F2.Prove.F7.knot_all (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) F.whnf_core F.whnf F.infer F.defeq F.defeq_e F.infer_nio
+    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) F.whnf_core F.whnf F.infer F.defeq F.defeq_e F.infer_nio
+
+theorem knotBelowM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) (n : Nat) :
+    KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n :=
+  fun m _ => knot_c3M M L F m
 
 /-! ## The five projections, each at every rank -/
 
 /-- `infer` meets its contract at every rank at the map's view. -/
 theorem inferMeetsM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) (n : Nat) :
     (inferC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "infer") :=
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "infer") :=
   (knot_c3M M L F n).infer
 
 /-- `whnf` meets its contract at every rank at the map's view. -/
 theorem whnfMeetsM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) (n : Nat) :
     (whnfC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "whnf") :=
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "whnf") :=
   (knot_c3M M L F n).whnf
 
 /-- `defeq` meets its contract at every rank at the map's view. -/
 theorem defeqMeetsM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) (n : Nat) :
     (defeqC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq") :=
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "defeq") :=
   (knot_c3M M L F n).defeq
 
 theorem whnf_at_fuelTop [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) :
     (whnfC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0
       (Kraken.Labels.label! "whnf") :=
   whnfMeetsM M L F ConLecheX86.Prove.F7.fuelTop
 
 theorem infer_at_fuelTop [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) :
     (inferC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0
       (Kraken.Labels.label! "infer") :=
   inferMeetsM M L F ConLecheX86.Prove.F7.fuelTop
 
+/-- `infer_body` at a lambda with a wanted type, at the same view, knot and rank. -/
+theorem infer_lam_at_fuelTop [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) (P : Handle) :
+    (ConLecheX86.F2.Prove.F7.Infer.Body.lamWC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) P ConLecheX86.Prove.F7.fuelTop).Meets 0
+      (Kraken.Labels.label! "infer_body") :=
+  F.infer_lam ConLecheX86.Prove.F7.fuelTop (knotBelowM M L F (ConLecheX86.Prove.F7.fuelTop + 1)) P
+
 theorem defeq_at_fuelTop [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) :
     (defeqC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) ConLecheX86.Prove.F7.fuelTop).Meets 0
       (Kraken.Labels.label! "defeq") :=
   defeqMeetsM M L F ConLecheX86.Prove.F7.fuelTop
 

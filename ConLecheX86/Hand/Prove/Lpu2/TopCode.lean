@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import X86WP.Core
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -299,6 +301,6 @@ def codeTop : Program := a0 ++ a1 ++ a2 ++ a3 ++ a4 ++ a5 ++ a6 ++ a7
 def codeGo : Program := a8 ++ a9 ++ a10 ++ a11 ++ a12 ++ a13 ++ a14 ++ a15 ++ a16 ++ a17 ++ a18 ++ a19 ++ a20 ++ a21 ++ a22 ++ a23
 def codeSet : Program := a24
 
-theorem code_eq_text : ConLecheX86.Text.Version9.fn.all_lparams_defined = codeTop ++ codeGo ++ codeSet := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version14.fn.all_lparams_defined = codeTop ++ codeGo ++ codeSet := by rfl
 
 end ConLecheX86.Hand.Prove.Lpu2.TopCode

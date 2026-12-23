@@ -16,6 +16,8 @@ import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Rules.Window
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

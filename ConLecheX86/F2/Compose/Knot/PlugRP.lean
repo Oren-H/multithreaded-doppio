@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.Knot.PlugLitDefs
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.ReduceProjMain
@@ -12,6 +12,8 @@ import ConLecheX86.F2.Compose.BridgeF7
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.F2.Compose.Placed3.Part4
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
 
@@ -22,7 +24,7 @@ abbrev ProjLeavesAt [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Co
     Prop :=
   ConLecheX86.F2.Compose.Knot.PlugLit.LitProjAt M V
 
-theorem reduceProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem reduceProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (hlit : ProjLeavesAt M V) :
   ∃ nr : Nat, nr + 128 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
     ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
@@ -30,9 +32,9 @@ theorem reduceProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Ver
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (f + 1) →
       (ConLecheX86.F2.Prove.F7.WhnfCore.rpC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) nr f).Meets 0 (Kraken.Labels.label! "reduce_proj") := by
-  obtain ⟨_kr, hr⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_kr, hr⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_reduce_proj
-  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find
   obtain ⟨nd, hnd, hlp⟩ := hlit
   refine ⟨0, by decide, fun f _ => ?_⟩
@@ -41,7 +43,7 @@ theorem reduceProjAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Ver
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) hr f hnd hlp
       (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets he))
 
-theorem reduceProjAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+theorem reduceProjAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (hlit : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ProjLeavesAt M V) :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

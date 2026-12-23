@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F1.PgJson
 import ConLecheX86.Prove.F1.IdMaps
 import ConLecheX86.Prove.F0.GiveUp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLeche.Frontend ConLecheX86.Model.Renum ConLecheX86.Prove.Exit
 open ConLecheX86.Prove.F1.PgView ConLecheX86.Prove.F1.PgLine ConLecheX86.Prove.F1.Apply

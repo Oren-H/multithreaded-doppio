@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.ClPartsELJ
 import ConLecheX86.F2.Prove.F9.ClCheckCapE
 import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Hand.Own.PinCells
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -19,7 +21,7 @@ namespace ConLecheX86.F2.Prove.F9.ClCheck.ELJ
 variable [XHost]
 
 def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinMeets)
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.entry_layout k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.entry_layout k)
     (M : CallArgs → TopModel) (L : ∀ a, FlushI (M a).I) (E : ∀ a, (M a).I.G → Prop)
     (fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (M a).I (L a)).Meets 0
       (Kraken.Labels.label! "drv_fold"))
@@ -77,7 +79,7 @@ def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinM
       e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →
       e.regs.rsp.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
       ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a → BootOK a → SliceOk a.work a.wlen →
-      WrOK (Wof a) 4096 → GrantAcc code ro k0 k1 a → ctC.acc (ctx a) e)
+      WrOK (Wof a) (ConLecheX86.Prove.F9.ClCheck.Lof a) → GrantAcc code ro k0 k1 a → ctC.acc (ctx a) e)
     (ct_ends : ∀ a (e : MachineData) a' s, ctC.ends (ctx a) e a' s → GiveUpAt e a' s)
     (ct_post : ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a →
       e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →

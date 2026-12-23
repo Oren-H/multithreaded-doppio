@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Prove.Store.GenView
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store

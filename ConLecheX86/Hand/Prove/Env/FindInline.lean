@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Env.FindLemmas
 import ConLecheX86.Prove.F7.KEnv
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 
 namespace ConLecheX86.Hand.Prove.Env.FindInline

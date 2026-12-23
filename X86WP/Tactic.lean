@@ -18,6 +18,8 @@ public import X86WP.Rules.Div
 public meta import Lean.Elab.Tactic
 public meta import X86WP.Attr
 
+open Kraken.X64
+
 public meta section
 
 open Lean Meta Elab Tactic
@@ -300,10 +302,6 @@ def foldProcs : MetaM Simp.Simprocs := do
   s := s.addCore keys `x86wpInt64 true (.inl int64Proc)
   return s
 
-/-- The simprocs of the first pass: decided `if`s and arithmetic on `Nat` literals only (the kernel checks
-those with its big-number arithmetic): an `if n = 1` of a rule is decided before its branches are
-visited (a branch with register reads to unfold behind an undecided `if` sent the first pass into a
-`whnf` without end: shifts by an immediate, w-pilot P1/P3/P6). -/
 def pass1Procs : MetaM Simp.SimprocsArray := do
   let mut s : Simp.Simprocs := {}
   for (n, post) in [(`reduceIte, false), (`reduceDIte, false), (`Nat.reduceAdd, true),
@@ -704,7 +702,6 @@ def rulesFor (op : Name) : List Name :=
   | ``Operation.jmp => [``X86WP.wpS_jmp, ``X86WP.wpS_jmp_reg]
   | ``Operation.ret => [``X86WP.wpS_ret]
   | ``Operation.nop => [``X86WP.wpS_nop]
-  | ``Operation.nopalign => [``X86WP.wpS_nopalign]
   | ``Operation.inc => [``X86WP.wpS_inc]
   | ``Operation.dec => [``X86WP.wpS_dec]
   | ``Operation.neg => [``X86WP.wpS_neg]
@@ -862,8 +859,7 @@ partial def unfoldFactors (e : Expr) : MetaM Expr := do
 
 open X86WP.Tac in
 /-- `xentU`: `xent` after the normaliser on the target and with `∗`-abbreviations unfolded on both sides; if the
-cancellation fails, the two sides as the same factors in another order (`ac_rfl`). (Opt-in: `xent` is unchanged;
-w-g53, w-g24, w-g30, w-g40a.) -/
+cancellation fails, the two sides as the same factors in another order (`ac_rfl`). -/
 elab "xentU" : tactic => do
   let g ← getMainGoal
   let g ← match ← (try normTarget (← mkNormCtx) g catch _ => pure (some g)) with
@@ -942,7 +938,7 @@ macro_rules
     `(tactic| refine X86WP.wpS_callHe (x := $x) (F := ?$f:ident) (by xtgt) $h ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk)
 
 /-- `xjmpHe hc with x (frame := f) (ra := r)`: `xjmpH` with the target read from the contract's entry, the frame hole
-named `?f` and the return address `?r` (a goal: give it first) (w-g20). -/
+named `?f` and the return address `?r` (a goal: give it first). -/
 syntax "xjmpHe " term:max " with " term:max " (" &"frame" " := " ident ")" " (" &"ra" " := " ident ")" : tactic
 syntax "xjmpHe " term:max " with " term:max ppSpace &"frame" ":" ident ppSpace &"ra" ":" ident : tactic
 macro_rules

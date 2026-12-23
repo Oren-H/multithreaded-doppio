@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.CcvBridgeE
 import ConLecheX86.F2.Prove.F11.StreamRecsEC
@@ -93,6 +93,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

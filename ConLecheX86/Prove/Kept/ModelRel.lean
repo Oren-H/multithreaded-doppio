@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Kept.XView
 import ConLecheX86.Prove.Kept.PairView
 import ConLecheX86.Prove.Kept.T12View
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept
@@ -62,7 +64,7 @@ namespace PairImg
 /-- A way of the machine (key qword, value qword) as the model's way: `none` for key `0`. -/
 def wayOf (kw vw : BitVec 64) : Option Way :=
   if kw = 0#64 then none
-  else some ⟨(lo32 kw, hi32 kw), decide (X86WP.Heap.fld vw.toNat 8 1 = 1), decide (X86WP.Heap.fld vw.toNat 0 8 = 2),
+  else some ⟨(lo32 kw, hi32 kw), decide (X86WP.Heap.fld vw.toNat 8 1 = 1), decide (X86WP.Heap.fld vw.toNat 0 8 = 1),
     if X86WP.Heap.fld vw.toNat 9 1 = 0 then 0 else hi32 vw + 1⟩
 
 /-- Set `j` of the machine as the model's set: `none` when both ways are empty. -/
@@ -73,7 +75,7 @@ def decSet (p : PairImg) (j : Nat) : Option (Option Way × Option Way) :=
 end PairImg
 
 /-- **The PAIR of the model is the decoded PAIR of the machine.** `vals`: a way with a key holds a value byte
-`1` or `2`, a tower byte below 4 (`0` or `1` for a lasting entry, `2` or `3` for a phase entry, whose upper half is
+`0` or `1`, a tower byte below 4 (`0` or `1` for a lasting entry, `2` or `3` for a phase entry, whose upper half is
 its generation) and zero in bytes 2 and 3. -/
 structure PairRel (s : RState) (p : PairImg) : Prop where
   ok : PairOK p
@@ -81,7 +83,7 @@ structure PairRel (s : RState) (p : PairImg) : Prop where
   sets : ∀ j, j < p.n → s.pair[j]? = p.decSet j
   big : ∀ j, p.n ≤ j → s.pair[j]? = none
   vals : ∀ o, o < 2 * p.n → p.word (2 * o) ≠ 0#64 →
-    (X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 1 ∨ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 2) ∧
+    (X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 0 ∨ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 0 8 = 1) ∧
       X86WP.Heap.fld (p.word (2 * o + 1)).toNat 8 8 ≤ 3 ∧ X86WP.Heap.fld (p.word (2 * o + 1)).toNat 16 16 = 0
 
 /-- `pm_get`'s answer as the model's: `0` none, `1` false, `2` true. -/
@@ -110,7 +112,7 @@ theorem XImg.recOf_whnfE (t : XImg) (x : Nat) : (t.recOf x).whnfE = dec32 (t.rec
 
 theorem PairImg.wayOf_def (kw vw : BitVec 64) : PairImg.wayOf kw vw =
     if kw = 0#64 then none
-    else some ⟨(lo32 kw, hi32 kw), decide (X86WP.Heap.fld vw.toNat 8 1 = 1), decide (X86WP.Heap.fld vw.toNat 0 8 = 2),
+    else some ⟨(lo32 kw, hi32 kw), decide (X86WP.Heap.fld vw.toNat 8 1 = 1), decide (X86WP.Heap.fld vw.toNat 0 8 = 1),
       if X86WP.Heap.fld vw.toNat 9 1 = 0 then 0 else hi32 vw + 1⟩ :=
   rfl
 theorem PairImg.decSet_def (p : PairImg) (j : Nat) : p.decSet j =

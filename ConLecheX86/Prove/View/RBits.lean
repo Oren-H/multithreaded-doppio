@@ -9,6 +9,8 @@ import ConLecheX86.M3k.Install
 import ConLecheX86.Prove.Kept.FreshStep
 import ConLecheX86.M4a.WalksLink
 
+open Kraken.X64
+
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Link ConLecheX86.Link.Kept
 
 namespace ConLecheX86.Prove.View

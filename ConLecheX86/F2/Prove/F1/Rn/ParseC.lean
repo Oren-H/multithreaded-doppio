@@ -1,8 +1,10 @@
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.PgViewCB
 import ConLecheX86.F2.Prove.F1.RenumLines
 import ConLecheX86.Prove.F1.Rn.RecView
 import X86WP.Mech.Conseq
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLeche.Frontend
@@ -53,25 +55,6 @@ def rnParseCT (V : Tables2) (W : RestView) (room : Room) : Contract (FrArgs V W)
   post := (rnFrontCT V W room).post
   ends := (rnFrontCT V W room).ends
   acc := (rnFrontCT V W room).acc
-
-/-- **`fr_parse` meets the contract**: a stream without gaps is read alike with and without the renumbering, and the
-tables are not touched. -/
-theorem frParse_meets_rnFront {V : Tables2} {W : RestView} {room : Room} {d : Nat} {e : Int64}
-    (h : (frParseCT V W room).Meets d e) : (rnFrontCT V W room).Meets d e := by
-  refine Contract.Meets.refine h (fun x t m R hargs hacc _ => ?_)
-  refine ⟨x, TabCells t.noMem.regs.r14.toBitVec zeroTabs, Entails.refl _, hargs.1, hacc.1, fun s => ?_, fun _ h => h,
-    fun _ _ h => h⟩
-  simp only [rnFrontCT, frParseCT]
-  rw [sepExists_sepConj]
-  refine sepExists_elim fun p' => ?_
-  rw [sepExists_sepConj]
-  refine sepExists_elim fun q' => ?_
-  rw [sepConj_assoc]
-  refine SepProp.pure_elim fun hφ => ?_
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hφ
-  obtain ⟨m', h7, -⟩ := RenumLines.streamR_of_streamM hargs.2 h1
-  exact Entails.sepExists_right p' (Entails.sepExists_right q' (Entails.sepExists_right m'
-    (Entails.sepExists_right zeroTabs (SepProp.pure_intro ⟨h7, h2, h3, h4, h5, h6⟩))))
 
 /-! ## One line -/
 

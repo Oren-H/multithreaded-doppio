@@ -1,4 +1,4 @@
-# @function inst_rev_range_m inst1_m inst_rev_go_m inst_rev_go_p
+# @function inst_rev_range_m inst1_m inst_rev_go_m inst_rev_go_p inst_rev_go_e
 .text
 .globl inst_rev_range_m
 .type inst_rev_range_m, @function
@@ -28,9 +28,13 @@ inst_rev_range_m__ima:
     addq %r11, %r9
     imulq $1821285621, %r9, %r9
     addq %rax, %r9
+    movl %r9d, %r8d
     imulq $-1640531535, %r9, %r9
-    shrq $32, %r9
-    andq 3592(%r14), %r9
+    shrq $37, %r9
+    andq 3616(%r14), %r9
+    cmpb %r8b, 278921216(%r14,%r9)
+    jne inst_rev_range_m__imtag
+    shlq $5, %r9
     addq 920(%r14), %r9
     cmpq %r10, (%r9)
     jne inst_rev_range_m__imobs
@@ -40,6 +44,10 @@ inst_rev_range_m__ima:
     jne inst_rev_range_m__imobs
     movq 24(%r9), %rax
     retq
+inst_rev_range_m__imtag:
+    movb %r8b, 278921216(%r14,%r9)
+    shlq $5, %r9
+    addq 920(%r14), %r9
 inst_rev_range_m__imobs:
     movq %r10, (%r9)
     movq %r11, 8(%r9)
@@ -83,7 +91,7 @@ inst_rev_range_m__mmret:
     retq
 inst_rev_range_m__kb:
     cmpq $11, %r8
-    ja inst_rev_range_m__base
+    ja inst_rev_range_m__kl
     leaq (%rdx,%rcx,8), %r10
     shlq $32, %r10
     orq %rdi, %r10
@@ -100,9 +108,14 @@ inst_rev_range_m__kba:
     addq %rax, %r9
     imulq $1821285621, %r9, %r9
     addq %r8, %r9
+    movl %r9d, %edi
     imulq $-1640531535, %r9, %r9
-    shrq $32, %r9
-    andq 3600(%r14), %r9
+    shrq $38, %r9
+    andq 3624(%r14), %r9
+    cmpb %dil, 279445504(%r14,%r9)
+    jne inst_rev_range_m__kbtag
+    movl %r10d, %edi
+    shlq $6, %r9
     addq 3608(%r14), %r9
     cmpq %r10, (%r9)
     jne inst_rev_range_m__kbobs
@@ -125,6 +138,11 @@ inst_rev_range_m__kz6:
 inst_rev_range_m__kchit:
     movq 32(%r9), %rax
     retq
+inst_rev_range_m__kbtag:
+    movb %dil, 279445504(%r14,%r9)
+    movl %r10d, %edi
+    shlq $6, %r9
+    addq 3608(%r14), %r9
 inst_rev_range_m__kbobs:
     movq %r10, (%r9)
     movq %r11, 8(%r9)
@@ -192,6 +210,55 @@ inst_rev_range_m__kcm5:
 inst_rev_range_m__kcm6:
     movq %r8, 56(%r9)
     jmp inst_rev_range_m__kcrun
+inst_rev_range_m__kl:
+    cmpq $31, %r8
+    ja inst_rev_range_m__base
+    testq %rcx, %rcx
+    jne inst_rev_range_m__base
+    movq %rdx, %r10
+    shlq $32, %r10
+    orq %rdi, %r10
+    movq %rdx, %r11
+    negq %r11
+    movq (%rsi,%r11,4), %rax
+    imulq $1821285621, %r10, %r9
+    addq -8(%rsi), %r9
+    imulq $1821285621, %r9, %r9
+    addq -16(%rsi), %r9
+    imulq $1821285621, %r9, %r9
+    addq -24(%rsi), %r9
+    imulq $1821285621, %r9, %r9
+    addq %rax, %r9
+    imulq $-1640531535, %r9, %r9
+    shrq $54, %r9
+    leaq (%r9,%r9,8), %r9
+    shlq $4, %r9
+    leaq 2490368(%r14,%r9), %r9
+    shrq %r8
+    movq %r8, %r11
+    negq %r11
+    cmpq %r10, (%r9)
+    jne inst_rev_range_m__klobs
+    cmpq %rax, 16(%r9)
+    jne inst_rev_range_m__klobs
+inst_rev_range_m__klcmp:
+    movq (%rsi,%r11,8), %rax
+    cmpq %rax, 144(%r9,%r11,8)
+    jne inst_rev_range_m__klput
+    addq $1, %r11
+    jne inst_rev_range_m__klcmp
+    movq 8(%r9), %rax
+    retq
+inst_rev_range_m__klobs:
+    movq %r10, (%r9)
+    movq %rax, 16(%r9)
+inst_rev_range_m__klput:
+    movq (%rsi,%r11,8), %rax
+    movq %rax, 144(%r9,%r11,8)
+    addq $1, %r11
+    jne inst_rev_range_m__klput
+    leaq -16(%r9), %r9
+    jmp inst_rev_range_m__imrun
 inst_rev_range_m__base:
     testq %rdx, %rdx
     je inst_rev_range_m__ret0
@@ -255,27 +322,33 @@ inst1_m__go:
     shlq $32, %r10
     orq %rdi, %r10
     movl %esi, %r11d
-    xorl %eax, %eax
     imulq $1821285621, %r10, %r9
     addq %r11, %r9
     imulq $1821285621, %r9, %r9
-    addq %rax, %r9
+    movl %r9d, %r8d
     imulq $-1640531535, %r9, %r9
-    shrq $32, %r9
-    andq 3592(%r14), %r9
+    shrq $37, %r9
+    andq 3616(%r14), %r9
+    cmpb %r8b, 278921216(%r14,%r9)
+    jne inst1_m__imtag
+    shlq $5, %r9
     addq 920(%r14), %r9
     cmpq %r10, (%r9)
     jne inst1_m__imobs
     cmpq %r11, 8(%r9)
     jne inst1_m__imobs
-    cmpq %rax, 16(%r9)
+    cmpq $0, 16(%r9)
     jne inst1_m__imobs
     movq 24(%r9), %rax
     retq
+inst1_m__imtag:
+    movb %r8b, 278921216(%r14,%r9)
+    shlq $5, %r9
+    addq 920(%r14), %r9
 inst1_m__imobs:
     movq %r10, (%r9)
     movq %r11, 8(%r9)
-    movq %rax, 16(%r9)
+    movq $0, 16(%r9)
 inst1_m__imrun:
     movq %r9, 3584(%r14)
     addl $1, 532(%r14)
@@ -353,8 +426,17 @@ inst_rev_go_m__app_fw:
     je inst_rev_go_m__app_av
     callq inst_rev_go_m
 inst_rev_go_m__app_a:
+    movl %eax, %ecx
+    cmpl %ebx, %ecx
+    cmovbl %ebx, %ecx
     shlq $32, %rax
     leaq (%rax,%rbx), %r9
+    leaq 3(%rcx), %rcx
+    cmpq 72(%r14), %rcx
+    je inst_rev_go_m__nnew
+    cmpq %r9, 4(%r15,%rcx,4)
+    je inst_rev_go_m__nbeh
+inst_rev_go_m__ntab:
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -364,6 +446,56 @@ inst_rev_go_m__app_a:
     je inst_rev_go_m__out
     callq st_mk_app_swk
 inst_rev_go_m__out:
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 0(%rcx)
+    movl %r13d, 8(%rcx)
+    movl %eax, 12(%rcx)
+    retq
+inst_rev_go_m__nbeh:
+    cmpb $5, -12(%r15,%rcx,4)
+    jne inst_rev_go_m__nbeho
+inst_rev_go_m__nbehk:
+    cmpb $5, 0(%r15,%rcx,4)
+    jne inst_rev_go_m__ntab
+    movl %ecx, %eax
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 0(%rcx)
+    movl %r13d, 8(%rcx)
+    movl %eax, 12(%rcx)
+    retq
+inst_rev_go_m__nbeho:
+    movzbl -12(%r15,%rcx,4), %eax
+    subl $6, %eax
+    cmpl $1, %eax
+    ja inst_rev_go_m__ntab
+    jmp inst_rev_go_m__nbehk
+inst_rev_go_m__nnew:
+    movl 0(%r15,%rbx,4), %esi
+    shrq $32, %rax
+    movl 0(%r15,%rax,4), %r10d
+    movl %esi, %edx
+    orl %r10d, %edx
+    andl $3840, %edx
+    movl %esi, %r11d
+    cmpl %r10d, %esi
+    cmovbl %r10d, %r11d
+    cmpw %r10w, %si
+    cmovbl %r10d, %esi
+    andl $61440, %esi
+    addw $4096, %si
+    cmovbl 2360(%r14), %esi
+    leal 5(%rdx,%rsi), %edx
+    movw %dx, %r11w
+    cmpq 88(%r14), %rcx
+    ja cl_exhausted
+    addq $3, 72(%r14)
+    movl %r11d, 0(%r15,%rcx,4)
+    movq %r9, 4(%r15,%rcx,4)
+    movl %ecx, %eax
     popq %rbx
     popq %rcx
     popq %rdx
@@ -480,7 +612,7 @@ inst_rev_go_m__bin_t:
     movl %edi, %r12d
     leaq 1(%rbp), %rbp
     cmpq $65535, %rbp
-    jae cl_exhausted
+    jae inst_rev_go_m__bin_e
     movl 8(%r15,%rbx,4), %edi
     cmpw %bp, 2(%r15,%rdi,4)
     jbe inst_rev_go_m__bin_b
@@ -559,7 +691,7 @@ inst_rev_go_m__let_v:
     orq %rdi, %r12
     leaq 1(%rbp), %rbp
     cmpq $65535, %rbp
-    jae cl_exhausted
+    jae inst_rev_go_m__let_e
     movl 24(%r15,%rbx,4), %edi
     cmpw %bp, 2(%r15,%rdi,4)
     jbe inst_rev_go_m__let_b
@@ -586,6 +718,26 @@ inst_rev_go_m__proj:
     movq 24(%r15,%rbx,4), %rsi
     callq st_mk_proj
     jmp inst_rev_go_m__out3
+inst_rev_go_m__bin_e:
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_m__bin_b
+    addl $1, 3844(%r14)
+    callq inst_rev_go_e
+    subl $1, 3844(%r14)
+    movl %eax, %edi
+    jmp inst_rev_go_m__bin_b
+inst_rev_go_m__let_e:
+    movl 24(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_m__let_b
+    addl $1, 3844(%r14)
+    callq inst_rev_go_e
+    subl $1, 3844(%r14)
+    movl %eax, %edi
+    jmp inst_rev_go_m__let_b
 .size inst_rev_go_m, .-inst_rev_go_m
 .globl inst_rev_go_p
 .type inst_rev_go_p, @function
@@ -609,8 +761,17 @@ inst_rev_go_p:
     cmpw %bp, 2(%r15,%rax,4)
     ja inst_rev_go_p__app_gc
 inst_rev_go_p__app_e:
+    movl %eax, %ecx
+    cmpl %esi, %ecx
+    cmovbl %esi, %ecx
     shlq $32, %rax
     leaq (%rax,%rsi), %r9
+    leaq 3(%rcx), %rcx
+    cmpq 72(%r14), %rcx
+    je inst_rev_go_p__enew
+    cmpq %r9, 4(%r15,%rcx,4)
+    je inst_rev_go_p__ebeh
+inst_rev_go_p__etab:
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -621,6 +782,44 @@ inst_rev_go_p__app_e:
     retq
 inst_rev_go_p__app_ek:
     jmp st_mk_app_swk
+inst_rev_go_p__ebeh:
+    cmpb $5, -12(%r15,%rcx,4)
+    jne inst_rev_go_p__ebeho
+inst_rev_go_p__ebehk:
+    cmpb $5, 0(%r15,%rcx,4)
+    jne inst_rev_go_p__etab
+    movl %ecx, %eax
+    retq
+inst_rev_go_p__ebeho:
+    movzbl -12(%r15,%rcx,4), %eax
+    subl $6, %eax
+    cmpl $1, %eax
+    ja inst_rev_go_p__etab
+    jmp inst_rev_go_p__ebehk
+inst_rev_go_p__enew:
+    movl 0(%r15,%rsi,4), %esi
+    shrq $32, %rax
+    movl 0(%r15,%rax,4), %r10d
+    movl %esi, %edx
+    orl %r10d, %edx
+    andl $3840, %edx
+    movl %esi, %r11d
+    cmpl %r10d, %esi
+    cmovbl %r10d, %r11d
+    cmpw %r10w, %si
+    cmovbl %r10d, %esi
+    andl $61440, %esi
+    addw $4096, %si
+    cmovbl 2360(%r14), %esi
+    leal 5(%rdx,%rsi), %edx
+    movw %dx, %r11w
+    cmpq 88(%r14), %rcx
+    ja cl_exhausted
+    addq $3, 72(%r14)
+    movl %r11d, 0(%r15,%rcx,4)
+    movq %r9, 4(%r15,%rcx,4)
+    movl %ecx, %eax
+    retq
 inst_rev_go_p__app_gc:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
@@ -644,8 +843,17 @@ inst_rev_go_p__app_fw:
     je inst_rev_go_p__app_av
     callq inst_rev_go_p
 inst_rev_go_p__app_a:
+    movl %eax, %ecx
+    cmpl %ebx, %ecx
+    cmovbl %ebx, %ecx
     shlq $32, %rax
     leaq (%rax,%rbx), %r9
+    leaq 3(%rcx), %rcx
+    cmpq 72(%r14), %rcx
+    je inst_rev_go_p__nnew
+    cmpq %r9, 4(%r15,%rcx,4)
+    je inst_rev_go_p__nbeh
+inst_rev_go_p__ntab:
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -658,6 +866,46 @@ inst_rev_go_p__app_a:
 inst_rev_go_p__appk:
     popq %rbx
     jmp st_mk_app_swk
+inst_rev_go_p__nbeh:
+    cmpb $5, -12(%r15,%rcx,4)
+    jne inst_rev_go_p__nbeho
+inst_rev_go_p__nbehk:
+    cmpb $5, 0(%r15,%rcx,4)
+    jne inst_rev_go_p__ntab
+    movl %ecx, %eax
+    popq %rbx
+    retq
+inst_rev_go_p__nbeho:
+    movzbl -12(%r15,%rcx,4), %eax
+    subl $6, %eax
+    cmpl $1, %eax
+    ja inst_rev_go_p__ntab
+    jmp inst_rev_go_p__nbehk
+inst_rev_go_p__nnew:
+    movl 0(%r15,%rbx,4), %esi
+    shrq $32, %rax
+    movl 0(%r15,%rax,4), %r10d
+    movl %esi, %edx
+    orl %r10d, %edx
+    andl $3840, %edx
+    movl %esi, %r11d
+    cmpl %r10d, %esi
+    cmovbl %r10d, %r11d
+    cmpw %r10w, %si
+    cmovbl %r10d, %esi
+    andl $61440, %esi
+    addw $4096, %si
+    cmovbl 2360(%r14), %esi
+    leal 5(%rdx,%rsi), %edx
+    movw %dx, %r11w
+    cmpq 88(%r14), %rcx
+    ja cl_exhausted
+    addq $3, 72(%r14)
+    movl %r11d, 0(%r15,%rcx,4)
+    movq %r9, 4(%r15,%rcx,4)
+    movl %ecx, %eax
+    popq %rbx
+    retq
 inst_rev_go_p__app_ac:
     movl %edi, %eax
     jmp inst_rev_go_p__app_a
@@ -889,3 +1137,132 @@ inst_rev_go_p__proj_xx:
     callq inst_rev_go_p
     jmp inst_rev_go_p__proj_x
 .size inst_rev_go_p, .-inst_rev_go_p
+.globl inst_rev_go_e
+.type inst_rev_go_e, @function
+inst_rev_go_e:
+    cmpb $1, 0(%r15,%rdi,4)
+    je inst_rev_go_e__bvar
+    movq 3840(%r14), %rdx
+    orq %rdi, %rdx
+    movabsq $11400714819323198485, %rcx
+    imulq %rdx, %rcx
+    shrq $44, %rcx
+    andq $-16, %rcx
+    addq 928(%r14), %rcx
+    cmpq %rdx, 0(%rcx)
+    jne inst_rev_go_e__miss
+    cmpl %r13d, 8(%rcx)
+    jne inst_rev_go_e__miss
+    movl 12(%rcx), %eax
+    retq
+inst_rev_go_e__bvar:
+    movl %edi, %eax
+    movq 8(%r15,%rdi,4), %rcx
+    cmpq $65535, %rcx
+    jne inst_rev_go_e__ret
+    movq 448(%r14), %r8
+    movl -4(%r8), %eax
+inst_rev_go_e__ret:
+    retq
+inst_rev_go_e__miss:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rdx
+    pushq %rcx
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movl 0(%r15,%rbx,4), %eax
+    cmpb $5, %al
+    je inst_rev_go_e__app
+    cmpb $6, %al
+    je inst_rev_go_e__bin
+    cmpb $7, %al
+    je inst_rev_go_e__bin
+    cmpb $8, %al
+    je inst_rev_go_e__let
+    cmpb $11, %al
+    je inst_rev_go_e__proj
+    movl %ebx, %eax
+inst_rev_go_e__out:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 0(%rcx)
+    movl %r13d, 8(%rcx)
+    movl %eax, 12(%rcx)
+    retq
+inst_rev_go_e__app:
+    movl 4(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_e__app_f
+    callq inst_rev_go_e
+    movl %eax, %edi
+inst_rev_go_e__app_f:
+    movl %edi, %r12d
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_e__app_a
+    callq inst_rev_go_e
+    movl %eax, %edi
+inst_rev_go_e__app_a:
+    movl %edi, %esi
+    movl %r12d, %edi
+    callq st_mk_app
+    jmp inst_rev_go_e__out
+inst_rev_go_e__bin:
+    movl 4(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_e__bin_t
+    callq inst_rev_go_e
+    movl %eax, %edi
+inst_rev_go_e__bin_t:
+    movl 8(%r15,%rbx,4), %esi
+    cmpb $6, 0(%r15,%rbx,4)
+    jne inst_rev_go_e__bin_pi
+    callq st_mk_lam
+    jmp inst_rev_go_e__out
+inst_rev_go_e__bin_pi:
+    callq st_mk_pi
+    jmp inst_rev_go_e__out
+inst_rev_go_e__let:
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_e__let_t
+    callq inst_rev_go_e
+    movl %eax, %edi
+inst_rev_go_e__let_t:
+    movl %edi, %r12d
+    movl 12(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_e__let_v
+    callq inst_rev_go_e
+    movl %eax, %edi
+inst_rev_go_e__let_v:
+    movl %edi, %esi
+    movl %r12d, %edi
+    movl 24(%r15,%rbx,4), %edx
+    callq st_mk_let
+    jmp inst_rev_go_e__out
+inst_rev_go_e__proj:
+    movl 12(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne inst_rev_go_e__proj_e
+    callq inst_rev_go_e
+    movl %eax, %edi
+inst_rev_go_e__proj_e:
+    movl %edi, %edx
+    movl 8(%r15,%rbx,4), %edi
+    movq 24(%r15,%rbx,4), %rsi
+    callq st_mk_proj
+    jmp inst_rev_go_e__out
+.size inst_rev_go_e, .-inst_rev_go_e

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5M
 import ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5
@@ -16,6 +16,8 @@ import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.FrPost.FrMainBlockJ5M
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout (W_STACK_LO W_STACK_HI_SM)

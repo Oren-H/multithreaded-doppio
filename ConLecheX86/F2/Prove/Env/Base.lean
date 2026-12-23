@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.Base
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP.Heap SepProp
 
 namespace ConLecheX86.F2.Prove.Env

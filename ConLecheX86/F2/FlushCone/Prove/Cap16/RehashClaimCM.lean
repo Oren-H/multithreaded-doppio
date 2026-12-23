@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.FlushCone.Prove.Cap16.PartRehashLawsCM
 import ConLecheX86.F2.Flush.Rehash.Close2
 import ConLecheX86.F2.FlushCone.Prove.Cap16.RehashViewCM
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP (XHost)
 open X86WP.Heap SepProp

@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.F2.Prove.F7.DefeqMiss
 import ConLecheX86.F2.Prove.F7.DefeqAfter
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -15,7 +17,7 @@ open_if_ns ConLecheX86.Prove
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxHeartbeats 8000000 in
-theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k)
+theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k)
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b =
       memoB fe e (fun d a b => bodyF e (K fe f e) fe d a b) d a b)
     (P : PairKView V)
@@ -33,15 +35,10 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
   xrun hk
   · xend
     exact ConLecheX86.F2.Prove.F7.rmC.out_end V Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept (by xanyR hm)
-  · xend
-    exact ConLecheX86.F2.Prove.F7.rmC.out_end V Exit.GiveUp.exhausted hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept (by xanyR hm)
   ·
     have hf : (BitVec.ofNat 64 x.φ).ult 1#64 = false := by assumption
     have hne : (BitVec.setWidth 32 s.regs.rdi.toBitVec == BitVec.setWidth 32 s.regs.rsi.toBitVec) = false := by
       assumption
-    have hg : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
-    have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
     have htop' : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
     have hφ1 := fuel_pos hf htop'
     have hab : x.a.a ≠ x.a.b := ne32 hdi hsi hne
@@ -59,8 +56,7 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
     rw [fuel_sub1 hφ1 htop', kcells_pair V P]
     simp only [ConLecheX86.Prove.Kept.PairCells]
     xrun hk
-    rw [ConLecheX86.Prove.Kept.PmGet.key_eq hdi ha32 hsi', ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg,
-      ConLecheX86.Prove.Kept.PmGet.towerQ]
+    rw [ConLecheX86.Prove.Kept.PmGet.key_eq hdi ha32 hsi', ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]
     generalize hR : (P.pi x.x.kept).base + ((11400714819323198485#64 * ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) >>>
       (59 - (P.pi x.x.kept).lg) &&& 18446744073709551584#64) = r
     have hr : r.toNat = (P.pi x.x.kept).base.toNat + 32 * (P.pi x.x.kept).set x.a.a x.a.b := by
@@ -94,14 +90,12 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have ht0 : BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 9#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
           (8 * ((r + 9#64 - (P.pi x.x.kept).base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
         assumption
-      have hc : (BitVec.setWidth 32 (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 8#64 - (P.pi x.x.kept).base).toNat / 8) 0#64))).ult 1#32 = false := by
-        assumption
       rw [i0] at hk0
       rw [i9d, i9m] at ht0
-      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 8#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 =
+      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 8#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 + 1 =
           pgCode (x.σ.getB x.e (x.a.a, x.a.b)) := by
         rw [i8, ← ConLecheX86.Prove.Kept.PmGet.get_w0 (ConLecheX86.Prove.Kept.PmGet.way_hit hk0 ((ConLecheX86.Prove.Kept.PmGet.tb_eq _ _).mp ht0))]; exact hget
-      obtain ⟨rr, hsome, hrr⟩ := vbyte_hit hv hc
+      obtain ⟨rr, hsome, hrr⟩ := vbyte_hit hv
       xend
       refine ConLecheX86.F2.Prove.F7.rmC.out_ret V rr x.σ x.x (x.φ - 1) (by rw [hsp]) (by first | rfl | exact hdf)
         hsaved hkept ⟨by show (K x.fe (f + 1) x.e).defeq x.a.d x.a.a x.a.b x.σ = _; rw [hKd]
@@ -125,7 +119,7 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have h1 := ConLecheX86.Prove.Kept.PmGet.way_missK (ConLecheX86.Prove.Kept.PmGet.ne_of_beq hk1) (p := (P.pi x.x.kept)) (e := x.e)
       have hnone : x.σ.getB x.e (x.a.a, x.a.b) = none := pg_zero (hget.symm.trans (ConLecheX86.Prove.Kept.PmGet.get_miss h0 h1))
       xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
+      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hab, hnone, rfl,
           by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
       · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
       all_goals first | omega | decide
@@ -141,7 +135,7 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have h1 := ConLecheX86.Prove.Kept.PmGet.way_missT (ConLecheX86.Prove.Kept.PmGet.tb_ne ht1) (p := (P.pi x.x.kept)) (a := x.a.a) (b := x.a.b)
       have hnone : x.σ.getB x.e (x.a.a, x.a.b) = none := pg_zero (hget.symm.trans (ConLecheX86.Prove.Kept.PmGet.get_miss h0 h1))
       xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
+      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hab, hnone, rfl,
           by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
       · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
       all_goals first | omega | decide
@@ -155,14 +149,12 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have ht1 : BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 25#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
           (8 * ((r + 25#64 - (P.pi x.x.kept).base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
         assumption
-      have hc : (BitVec.setWidth 32 (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64))).ult 1#32 = false := by
-        assumption
       rw [i16] at hk1
       rw [i25d, i25m] at ht1
-      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 =
+      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 + 1 =
           pgCode (x.σ.getB x.e (x.a.a, x.a.b)) := by
         rw [i24, ← ConLecheX86.Prove.Kept.PmGet.get_w1 h0 (ConLecheX86.Prove.Kept.PmGet.way_hit hk1 ((ConLecheX86.Prove.Kept.PmGet.tb_eq _ _).mp ht1))]; exact hget
-      obtain ⟨rr, hsome, hrr⟩ := vbyte_hit hv hc
+      obtain ⟨rr, hsome, hrr⟩ := vbyte_hit hv
       xend
       refine ConLecheX86.F2.Prove.F7.rmC.out_ret V rr x.σ x.x (x.φ - 1) (by rw [hsp]) (by first | rfl | exact hdf)
         hsaved hkept ⟨by show (K x.fe (f + 1) x.e).defeq x.a.d x.a.a x.a.b x.σ = _; rw [hKd]
@@ -175,29 +167,6 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       rw [kcells_pair V P]; simp only [ConLecheX86.Prove.Kept.PairCells]
       have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _))) hm
       xsep hm'
-    ·
-      have hk0 : ((P.pi x.x.kept).ws.getD ((r - (P.pi x.x.kept).base).toNat / 8) 0#64 == ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) = false := by
-        assumption
-      rw [i0] at hk0
-      have h0 := ConLecheX86.Prove.Kept.PmGet.way_missK (ConLecheX86.Prove.Kept.PmGet.ne_of_beq hk0) (p := (P.pi x.x.kept)) (e := x.e)
-      have hk1 : (P.pi x.x.kept).ws.getD ((r + 16#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 = ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b := by
-        assumption
-      have ht1 : BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 25#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
-          (8 * ((r + 25#64 - (P.pi x.x.kept).base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
-        assumption
-      have hc : (BitVec.setWidth 32 (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64))).ult 1#32 = true := by
-        assumption
-      rw [i16] at hk1
-      rw [i25d, i25m] at ht1
-      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 =
-          pgCode (x.σ.getB x.e (x.a.a, x.a.b)) := by
-        rw [i24, ← ConLecheX86.Prove.Kept.PmGet.get_w1 h0 (ConLecheX86.Prove.Kept.PmGet.way_hit hk1 ((ConLecheX86.Prove.Kept.PmGet.tb_eq _ _).mp ht1))]; exact hget
-      have hnone := vbyte_miss hv hc
-      xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
-          by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
-      · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
-      all_goals first | omega | decide
     ·
       have ht0 : (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 9#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
           (8 * ((r + 9#64 - (P.pi x.x.kept).base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
@@ -210,7 +179,7 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have h1 := ConLecheX86.Prove.Kept.PmGet.way_missK (ConLecheX86.Prove.Kept.PmGet.ne_of_beq hk1) (p := (P.pi x.x.kept)) (e := x.e)
       have hnone : x.σ.getB x.e (x.a.a, x.a.b) = none := pg_zero (hget.symm.trans (ConLecheX86.Prove.Kept.PmGet.get_miss h0 h1))
       xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
+      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hab, hnone, rfl,
           by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
       · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
       all_goals first | omega | decide
@@ -227,7 +196,7 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have h1 := ConLecheX86.Prove.Kept.PmGet.way_missT (ConLecheX86.Prove.Kept.PmGet.tb_ne ht1) (p := (P.pi x.x.kept)) (a := x.a.a) (b := x.a.b)
       have hnone : x.σ.getB x.e (x.a.a, x.a.b) = none := pg_zero (hget.symm.trans (ConLecheX86.Prove.Kept.PmGet.get_miss h0 h1))
       xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
+      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hab, hnone, rfl,
           by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
       · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
       all_goals first | omega | decide
@@ -242,14 +211,12 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       have ht1 : BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 25#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
           (8 * ((r + 25#64 - (P.pi x.x.kept).base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
         assumption
-      have hc : (BitVec.setWidth 32 (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64))).ult 1#32 = false := by
-        assumption
       rw [i16] at hk1
       rw [i25d, i25m] at ht1
-      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 =
+      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 + 1 =
           pgCode (x.σ.getB x.e (x.a.a, x.a.b)) := by
         rw [i24, ← ConLecheX86.Prove.Kept.PmGet.get_w1 h0 (ConLecheX86.Prove.Kept.PmGet.way_hit hk1 ((ConLecheX86.Prove.Kept.PmGet.tb_eq _ _).mp ht1))]; exact hget
-      obtain ⟨rr, hsome, hrr⟩ := vbyte_hit hv hc
+      obtain ⟨rr, hsome, hrr⟩ := vbyte_hit hv
       xend
       refine ConLecheX86.F2.Prove.F7.rmC.out_ret V rr x.σ x.x (x.φ - 1) (by rw [hsp]) (by first | rfl | exact hdf)
         hsaved hkept ⟨by show (K x.fe (f + 1) x.e).defeq x.a.d x.a.a x.a.b x.σ = _; rw [hKd]
@@ -262,49 +229,6 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       rw [kcells_pair V P]; simp only [ConLecheX86.Prove.Kept.PairCells]
       have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _))) hm
       xsep hm'
-    ·
-      have ht0 : (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 9#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
-          (8 * ((r + 9#64 - (P.pi x.x.kept).base).toNat % 8))) == BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat)) = false := by
-        assumption
-      rw [i9d, i9m] at ht0
-      have h0 := ConLecheX86.Prove.Kept.PmGet.way_missT (ConLecheX86.Prove.Kept.PmGet.tb_ne ht0) (p := (P.pi x.x.kept)) (a := x.a.a) (b := x.a.b)
-      have hk1 : (P.pi x.x.kept).ws.getD ((r + 16#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 = ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b := by
-        assumption
-      have ht1 : BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 25#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
-          (8 * ((r + 25#64 - (P.pi x.x.kept).base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
-        assumption
-      have hc : (BitVec.setWidth 32 (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64))).ult 1#32 = true := by
-        assumption
-      rw [i16] at hk1
-      rw [i25d, i25m] at ht1
-      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 24#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 =
-          pgCode (x.σ.getB x.e (x.a.a, x.a.b)) := by
-        rw [i24, ← ConLecheX86.Prove.Kept.PmGet.get_w1 h0 (ConLecheX86.Prove.Kept.PmGet.way_hit hk1 ((ConLecheX86.Prove.Kept.PmGet.tb_eq _ _).mp ht1))]; exact hget
-      have hnone := vbyte_miss hv hc
-      xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
-          by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
-      · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
-      all_goals first | omega | decide
-    ·
-      have hk0 : (P.pi x.x.kept).ws.getD ((r - (P.pi x.x.kept).base).toNat / 8) 0#64 = ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b := by
-        assumption
-      have ht0 : BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 9#64 - (P.pi x.x.kept).base).toNat / 8) 0#64 >>>
-          (8 * ((r + 9#64 - (P.pi x.x.kept).base).toNat % 8))) = BitVec.setWidth 8 (BitVec.ofNat 64 x.e.toNat) := by
-        assumption
-      have hc : (BitVec.setWidth 32 (BitVec.setWidth 8 ((P.pi x.x.kept).ws.getD ((r + 8#64 - (P.pi x.x.kept).base).toNat / 8) 0#64))).ult 1#32 = true := by
-        assumption
-      rw [i0] at hk0
-      rw [i9d, i9m] at ht0
-      have hv : X86WP.Heap.fld ((P.pi x.x.kept).ws.getD ((r + 8#64 - (P.pi x.x.kept).base).toNat / 8) 0#64).toNat 0 8 =
-          pgCode (x.σ.getB x.e (x.a.a, x.a.b)) := by
-        rw [i8, ← ConLecheX86.Prove.Kept.PmGet.get_w0 (ConLecheX86.Prove.Kept.PmGet.way_hit hk0 ((ConLecheX86.Prove.Kept.PmGet.tb_eq _ _).mp ht0))]; exact hget
-      have hnone := vbyte_miss hv hc
-      xcut .miss
-      · exact ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc0, hφ1, hge, hab, hnone, rfl,
-          by first | exact hR.symm | rfl | (rw [ConLecheX86.Prove.Kept.PmGet.cnt_eq hlg]; done)⟩
-      · rw [kcells_pair V P, ← h14]; simp only [ConLecheX86.Prove.Kept.PairCells]; xsep hm
-      all_goals first | omega | decide
   ·
     rename_i hf heq
     have htop' : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
@@ -323,14 +247,14 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
     xsep hm'
   · show RdOK s.regs.rsp.toBitVec 8; simpa using (harea.guard (slack := 0) (by have := harea.1; omega)).1
 
-theorem defeq_meets_code {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Defeq.code k)
+theorem defeq_meets_code {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k)
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b =
       memoB fe e (fun d a b => bodyF e (K fe f e) fe d a b) d a b)
     (P : PairKView V) (PW : PairPutI V P) {np : Nat} (hnp : np + 512 ≤ cStackSlack)
     (hpp : (pmPutK V np).Meets 0 (Kraken.Labels.label! "pm_put"))
     {ng : Nat} (hng : ng + 512 ≤ cStackSlack) (hpg : (pmGetLK V ng).Meets 0 (Kraken.Labels.label! "pm_get_l"))
     (hbody : ∀ f, KnotBelow V K (f + 1) →
-      (armC V K bodyF f).Meets 0 (Kraken.Labels.label! "defeq_body"))
+      (ConLecheX86.F2.Prove.F7.V13.armNeC V K bodyF f).Meets 0 (Kraken.Labels.label! "defeq_body"))
     (n : Nat) (hbelow : KnotBelow V K n) :
     (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") := by
   intro x R ra t hcall hargs hacc _
@@ -357,14 +281,14 @@ holds: for every model state the bytes stand for (`KRep`), every pair of live ex
 `rsi` and depth `d` in `rdx`, the call returns `rax` = the value of the slot `(K fe n eager).defeq d a b` with the new
 state's image in memory, or ends at a give-up (the stack guard, `S_FUEL` exhausted, or a callee's). The PAIR is
 probed in place, with `pm_get`'s instructions. -/
-theorem defeq_meets {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq k)
+theorem defeq_meets {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq k)
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b =
       memoB fe e (fun d a b => bodyF e (K fe f e) fe d a b) d a b)
     (P : PairKView V) (PW : PairPutI V P) {np : Nat} (hnp : np + 512 ≤ cStackSlack)
     (hpp : (pmPutK V np).Meets 0 (Kraken.Labels.label! "pm_put"))
     {ng : Nat} (hng : ng + 512 ≤ cStackSlack) (hpg : (pmGetLK V ng).Meets 0 (Kraken.Labels.label! "pm_get_l"))
     (hbody : ∀ f, KnotBelow V K (f + 1) →
-      (armC V K bodyF f).Meets 0 (Kraken.Labels.label! "defeq_body"))
+      (ConLecheX86.F2.Prove.F7.V13.armNeC V K bodyF f).Meets 0 (Kraken.Labels.label! "defeq_body"))
     (n : Nat) (hbelow : KnotBelow V K n) :
     (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") :=
   defeq_meets_code V K (ConLecheX86.F2.Prove.F7.DefeqTie.at_defeq hk) hKd P PW hnp hpp hng hpg hbody n hbelow

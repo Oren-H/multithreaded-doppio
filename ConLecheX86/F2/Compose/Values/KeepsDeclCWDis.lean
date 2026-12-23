@@ -1,15 +1,18 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.Values.KeepsDeclCW
 import ConLecheX86.F2.Compose.Values.KeepsDeclAsm
 import ConLecheX86.F2.Compose.Supply.ColdKeepCW
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.Prove.F11.EnvKeepRead
-open ConLecheX86.F2.Compose.Kd
+open ConLecheX86.F2.Compose.PartKd
 open ConLecheX86.F2.Compose.Values.F9PinsWhole (AW)
 
 namespace ConLecheX86.F2.Compose.Values.KeepsDeclCWDis
@@ -28,7 +31,7 @@ theorem keepsDecl_AW_closed (V : ConLecheX86.F2.Compose.Views)
       propMF2 (AW V).C cv σ = .ok (u, σ') →
         DeclFlags ((AW V).C.store σ.core) ((AW V).C.store σ'.core) ∧ σ'.env = σ.env)
     (hk : ∀ (fe : EnvV) (f : Nat) (e : Bool),
-      Knot.KnotKeeps (knotHF2 V.L2 fe (m3BodiesU5F2 V.L2 fe) f e))
+      Knot.KnotKeeps (knotHF2 V.L2 fe (knotBodiesF2 V.L2 fe) f e))
     (hN : ∀ {C : CoreI}, ConLecheX86.Prove.F9.ColdKeep.CoreKeep C → ∀ (W : EnvV) (ci : CInfoH) (c : Handle),
       ConLecheX86.Prove.F9.ColdKeep.CKeep C (NatPins.natOpArmHF2 C W ci c))
     (hR : ∀ {C : CoreI}, ConLecheX86.Prove.F9.ColdKeep.CoreKeep C →

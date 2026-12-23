@@ -47,6 +47,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.Iota.RecOfModel
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.Iota.RecBytes
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
 

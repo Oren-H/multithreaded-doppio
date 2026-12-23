@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.FlushCone.Cap16.PromoteMemoSlot
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open Kraken.X64.Parser

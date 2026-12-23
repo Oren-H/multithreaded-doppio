@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.Blk.IndInstPremises
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockLps
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Prove.F7

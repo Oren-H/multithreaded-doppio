@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Drv.NestWalkDeclKeep
 import ConLecheX86.M4b.BlockInstall
 import ConLecheX86.M4b.Positivity
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

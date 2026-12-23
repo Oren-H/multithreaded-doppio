@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Compose.Placed3.GenVarLs
 import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoMakers
@@ -32,6 +32,8 @@ import ConLecheX86.F2.Prove.Store.MkLListMeets2
 import ConLecheX86.F2.Prove.Store.GenChunkMkStr2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -104,7 +106,7 @@ structure Lifts : Prop where
   internBytes : ConLecheX86.F2.Prove.Store.InternBytes.internBytesC.Meets 0 (Kraken.Labels.label! "st_intern_str") →
     ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC PV y).Meets 0 (Kraken.Labels.label! "st_intern_str")
 
-theorem makers_dwl_f2 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro] (LF : Lifts)
+theorem makers_dwl_f2 {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (LF : Lifts)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (hll : ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist"))
     (his : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str")) :
@@ -163,23 +165,24 @@ theorem makers_dwl_f2 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro] 
 theorem payloadLaw_pv : ConLecheX86.F2.Prove.Cap16.Top.Meets110.PayloadLaw PV :=
   fun h => h.1.1.2.2
 
-theorem makers_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro] (LF : Lifts) : Makers PV := by
+theorem makers_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (LF : Lifts) : Makers PV := by
   obtain ⟨_, h_gv⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_gen_var
   obtain ⟨_, h_gvl⟩ := HostOf.placed (ro := ro) ConLecheX86.Hand.Compose.Placed3.inf3_st_gen_var_ls
   obtain ⟨_, h_ll⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_mk_llist
   obtain ⟨_, h_is⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_intern_str
   have hgv := ConLecheX86.F2.Prove.Store.GenVar.st_gen_var_meets_f2 h_gv
   exact makers_dwl_f2 (ro := ro) LF hgv (ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_f2 h_ll (ConLecheX86.Hand.Prove.Store.GenVarLs.st_gen_var_ls_meets h_gvl))
-    (ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_f2 h_is hgv)
+    (ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_f2 h_is
+      (ConLecheX86.F2.Prove.Store.GenVar.st_gen_var_room_f2 h_gv))
 
 /-- **`capPromote_whole`'s `hint` at `PV`, chunk routines closed**: `st_intern_str` on any byte string, from its
 placement and `st_gen_var`'s, through the lifts' `internBytes`. -/
-theorem hint_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro] (LF : Lifts) :
+theorem hint_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (LF : Lifts) :
     ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC PV y).Meets 0
       (Kraken.Labels.label! "st_intern_str") := by
   obtain ⟨_, h_gv⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_gen_var
   obtain ⟨_, h_is⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_intern_str
   exact LF.internBytes (ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_bytes_meets_f2 h_is
-    (ConLecheX86.F2.Prove.Store.GenVar.st_gen_var_meets_f2 h_gv))
+    (ConLecheX86.F2.Prove.Store.GenVar.st_gen_var_room_f2 h_gv))
 
 end ConLecheX86.F2.Prove.Cap16.Makers54C16

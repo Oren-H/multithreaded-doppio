@@ -1,4 +1,5 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M1.LinkLit
@@ -1498,10 +1499,11 @@ theorem decodeE_det {st : Store} {h : Handle} {E E' : Expr} (h1 : st.decodeE h =
 
 /-! ## The ι step -/
 
-theorem iotaRecH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d : Nat}
+theorem iotaRecH_runs_rec (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d : Nat}
     {c us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH}
-    {args : Array Handle} {cN : Name} {usL : List Level} {argsE : List Expr} {s₀ : RState}
-    (hs : KOKL P env fe s₀) (hfc : fe.findV s₀.store c = some (.recInfo cv mI rP isK rules))
+    {args : Array Handle} {cN : Name} {usL : List Level} {argsE : List Expr} {s₀ : RState} {cvE : ConstantVal} {rulesE : List RecRule}
+    (hs : KOKL P env fe s₀) (hcv : s₀.store.decCV cv = some cvE) (hrules : rules.mapM s₀.store.decRule = some rulesE)
+    (hfind : env.find? cN = some (.recInfo cvE mI rP isK rulesE))
     (hc : s₀.store.decodeN c = some cN) (hus : s₀.store.decodeLs us = some usL)
     (hlvl : usL.length = cv.lps.length) (hn : mI + 1 ≤ args.size)
     (hargs : DecL s₀.store args.toList argsE) (hw : AllWSc d argsE) :
@@ -1509,7 +1511,6 @@ theorem iotaRecH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d : N
       (fun st o => ∃ oE, SimOE d st o oE ∧
         iotaRec .verified (pureFns .verified eager env) env d
           (Expr.mkAppN (.const cN usL) (argsE.take (mI + 1))) = .ok oE) := by
-  obtain ⟨cvE, rulesE, hcv, hrules, hfind⟩ := findV_rec hs.toKOK hc hfc
   obtain ⟨-, -, hcvty⟩ := decCV_iff.mp hcv
   have hargsE : s₀.store.decEs args.toList = some argsE := decL_iff.mp hargs
   have hw' : Cached.AllWS d argsE := allWS_of_allWSc hw
@@ -1633,6 +1634,21 @@ theorem iotaRecH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d : N
     obtain rfl := decodeE_det hvE' hE
     rw [Cached.iotaRecK_stuck hnc] at hrec
     exact Runs.pure' hs₁ ⟨none, trivial, hrec⟩
+
+/-- The same at the view's own record (the body of `IotaLinkRec.iotaRecH_sim`). -/
+theorem iotaRecH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d : Nat}
+    {c us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH}
+    {args : Array Handle} {cN : Name} {usL : List Level} {argsE : List Expr} {s₀ : RState}
+    (hs : KOKL P env fe s₀) (hfc : fe.findV s₀.store c = some (.recInfo cv mI rP isK rules))
+    (hc : s₀.store.decodeN c = some cN) (hus : s₀.store.decodeLs us = some usL)
+    (hlvl : usL.length = cv.lps.length) (hn : mI + 1 ≤ args.size)
+    (hargs : DecL s₀.store args.toList argsE) (hw : AllWSc d argsE) :
+    Runs P env fe s₀ (iotaRecH fe eager k d c us cv mI rP isK rules args)
+      (fun st o => ∃ oE, SimOE d st o oE ∧
+        iotaRec .verified (pureFns .verified eager env) env d
+          (Expr.mkAppN (.const cN usL) (argsE.take (mI + 1))) = .ok oE) := by
+  obtain ⟨cvE, rulesE, hcv, hrules, hfind⟩ := findV_rec hs.toKOK hc hfc
+  exact iotaRecH_runs_rec henv hk hs hcv hrules hfind hc hus hlvl hn hargs hw
 
 theorem findV_notrec {s : RState} (hs : KOK P env fe s) {n : Handle} {N : Name}
     (hn : s.store.decodeN n = some N)

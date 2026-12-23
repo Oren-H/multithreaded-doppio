@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.ExtKeep.Base
 import ConLecheX86.M3c.Whnf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -369,6 +371,17 @@ theorem instRevEnter_of {u : MemoPolicy} {args : Array Handle} {n k : Nat} {c : 
   · wcloseX he
   · exact hgo _ _ _ _ he
 
+/-- A binder's body: through `enter` below the saturation, as it is from there on. -/
+theorem instRevBody_of {u : MemoPolicy} {args : Array Handle} {n k : Nat} {c : Handle}
+    (hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS),
+      instRevGo u args n k c d s = some (r, s') → ExtTop s.st s'.st)
+    {d : Nat} {s : WS} {r : Handle} {s' : WS}
+    (he : (if d < satLbr then instRevEnter u args n k c (d + 1) s else some (c, s)) = some (r, s')) :
+    ExtTop s.st s'.st := by
+  split at he
+  · exact instRevEnter_of hgo he
+  · wcloseX he
+
 theorem instRevGo_decl (u : MemoPolicy) (args : Array Handle) (n : Nat) :
     ∀ (k h d : Nat) (s : WS) (r : Handle) (s' : WS),
       instRevGo u args n k h d s = some (r, s') → ExtTop s.st s'.st := by
@@ -386,7 +399,7 @@ theorem instRevGo_decl (u : MemoPolicy) (args : Array Handle) (n : Nat) :
     fwd [ihk _ (by assumption) _ _ _ _ _, ws_internX,
       ws_withMemoX (fun _ _ hk => by
         repeat' split at hk
-        all_goals fwd [instRevEnter_of (ihh _ (by assumption)), ws_internX]
+        all_goals fwd [instRevEnter_of (ihh _ (by assumption)), instRevBody_of (ihh _ (by assumption)), ws_internX]
         all_goals wcloseX hk)]
   all_goals wcloseX hg
 

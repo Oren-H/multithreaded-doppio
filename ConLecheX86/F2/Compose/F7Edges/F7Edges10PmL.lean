@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10Pm
 import ConLecheX86.F2.Prove.Kept.PmGetL
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

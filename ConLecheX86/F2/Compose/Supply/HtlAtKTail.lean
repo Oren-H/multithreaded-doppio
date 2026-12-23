@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Drv.PassRecG
@@ -58,6 +58,8 @@ import ConLecheX86.F2.Compose.Bridge.B16MakersM
 import ConLecheX86.F2.Compose.Placed3.Part4
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -70,7 +72,7 @@ open ConLecheX86.F2.Compose.ValueM (MapAt)
 namespace ConLecheX86.F2.Compose.Supply.HtlAtKTail
 
 theorem tailField_K :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →

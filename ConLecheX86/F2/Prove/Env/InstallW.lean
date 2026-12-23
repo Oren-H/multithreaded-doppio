@@ -2,6 +2,8 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Env.InstallCv
 import ConLecheX86.Prove.Env.InstallW
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt RdOK WrOK)
@@ -112,8 +114,6 @@ theorem block_split (x : Args) (h : off x ≤ x.bw.length) :
 
 /-! ## The tail jump into `env_install_cv` -/
 
-/-- **The tail jump to `env_install_cv`**: at the jump the registers hold its arguments from the
-record, the cells are the wrapper's pre (BLOCK split at the list), and every outcome of `envCvC` is one of `wC K`. -/
 theorem exit_cv (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) {K : Kind} {x : Args} {R : SepProp}
     {ra : Int64} {t u : MachineData} {M : DataMem → Prop} {T : MachineState → Prop}
     (hsp : u.regs.rsp = t.regs.rsp) (hsaved : Kraken.X64.SysV.SavedRegs t u) (hdf : u.df = false)

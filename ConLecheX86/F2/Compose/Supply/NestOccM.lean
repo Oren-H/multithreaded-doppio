@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F11.NestOccC
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open X86WP X86WP.Mech ConLecheX86.Check
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Compose (HostOf)

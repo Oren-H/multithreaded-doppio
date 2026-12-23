@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Compose.Supply.HtSmall
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.HtFront
 
 open X86WP (XHost)

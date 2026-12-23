@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Blk.InstallLemmas
 import ConLecheX86.Prove.F11.Blk.ArmBridge
 import ConLecheX86.Prove.Env.BlockRep
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Env.Block
 
 namespace ConLecheX86.Prove.F11.Blk.FireNewInd

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Flush.Below.KeptNoRO2
 import ConLecheX86.Compose.TierNoRO
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model (Lim2)
 

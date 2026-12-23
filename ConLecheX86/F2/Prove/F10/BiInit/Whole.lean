@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.GenKeep
 import ConLecheX86.F2.Store.PadKeep2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F10.BiInit (genAcc_of_eq bvarAcc_of_eq ac_gen_post bi_node_of_decodeN)
@@ -20,8 +22,8 @@ variable [XHost]
 `h + 5` of a name node. -/
 theorem storeT_flag {st : Store} {img : StoreImg2} {vi : StoreTImg} {h : Handle} {w : BitVec 32}
     (hn : (st.decodeN h).isSome) (hok : StoreImgOK2 st img)
-    (hv : BvarOK st vi.bv ∧ GenOK st vi.gen ∧ PayloadOK2 st img.us) :
-    BvarOK st vi.bv ∧ GenOK st vi.gen ∧ PayloadOK2 st (img.us.set (h + 5) w) := by
+    (hv : BvarOK st vi.bv ∧ GenOKx st vi.gen ∧ PayloadOK2 st img.us) :
+    BvarOK st vi.bv ∧ GenOKx st vi.gen ∧ PayloadOK2 st (img.us.set (h + 5) w) := by
   obtain ⟨nv, hnv⟩ := bi_node_of_decodeN hn
   exact ⟨hv.1, hv.2.1, hv.2.2.set_name2_unit hok.wf2 hnv (Or.inr rfl) w⟩
 
@@ -55,12 +57,12 @@ theorem bvarOK_of_internC2 {st st' : Store} {b : BvarImg} (hwf : st.WF) (hb : Bv
 
 /-- **A hot maker's post (second form: the arena and the hot tables; a 12-byte node has no cache unit), framed with
 the bvar table's and T_GEN's cells, is `mkVC2 storeT2`'s post** for a node `v` T_GEN does not hold and that is not
-a bvar node: both tables are kept (`BvarOK.of_intern2`, `GenOK.of_intern2_nonGen`, `PayloadOK2.of_intern_nonGen`). -/
+a bvar node: both tables are kept (`BvarOK.of_intern2`, `GenOKx.of_intern2_nonGen`, `PayloadOK2.of_intern_nonGen`). -/
 theorem hotPost_lift {need : Store → StoreImg2 → MachineData → Prop}
     {model : Store → MachineData → Option (Handle × Store)} {E : MachineData → SepProp}
     {eacc : MachineData → Prop} (x : MkArgs2 storeT2) {v : Node} {t s : MachineData}
     (hm : model x.st t = x.st.intern2 v) (hok : StoreImgOK2 x.st x.img)
-    (hvok : BvarOK x.st x.vi.bv ∧ GenOK x.st x.vi.gen ∧ PayloadOK2 x.st x.img.us)
+    (hvok : BvarOK x.st x.vi.bv ∧ GenOKx x.st x.vi.gen ∧ PayloadOK2 x.st x.img.us)
     (hvg : inGen v = false) (hv : ∀ i, v ≠ .e (.bvar i)) (hacc : BvarAcc x.vi.bv ∧ GenAcc x.vi.gen) {F : SepProp}
     (hF : F = E t) :
     (∃∗ st' : Store, ∃∗ img' : StoreImg2,

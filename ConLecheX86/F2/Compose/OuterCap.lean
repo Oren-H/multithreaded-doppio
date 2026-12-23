@@ -19,6 +19,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.OuterCap
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer)
 open ConLecheX86.F2.Model.Layout (S_SCR_BASE S_SCR_MARK S_TAPP_MARKR S_TLAM_MARKR S_TPI_MARKR S_TGEN_MARK S_FLUSH_N

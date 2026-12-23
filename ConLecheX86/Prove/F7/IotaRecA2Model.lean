@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F7.IotaRecBase
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -117,6 +119,10 @@ theorem fld_lt32 (w : BitVec 64) (lo : Nat) : fld w lo 32 < 2 ^ 32 := Nat.mod_lt
 
 variable {ws : List (BitVec 64)} {lim r : Nat} {rl : RecRuleH}
 
+/-- A rule's constructor handle fits in 32 bits. -/
+theorem ruleAt_ctor_lt (h : RuleAt ws lim r rl) : rl.ctor < 2 ^ 32 := by
+  rw [← ruleAt_ctor h]; exact fld_lt32 _ _
+
 /-- A rule's field count fits in 32 bits. -/
 theorem ruleAt_nfields_lt (h : RuleAt ws lim r rl) : rl.nfields < 2 ^ 32 := by
   rw [← ruleAt_nfields h]; exact fld_lt32 _ _
@@ -126,6 +132,15 @@ end Bounds
 section RecRules
 
 variable {ws : List (BitVec 64)} {lim o : Nat} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH}
+
+/-- The rule count of a recursor record is in bits 0..31 of word `o + 4`. -/
+theorem recAt_rules_len (h : CRecOK ws lim o (.recInfo cv mI rP isK rules)) :
+    fld (ws.getD (o + 4) 0) 0 32 = rules.length := by
+  obtain ⟨-, -, -, -, -, -, -, -, hlen, -⟩ := h
+  exact hlen
+
+theorem recAt_rules_len_lt (h : CRecOK ws lim o (.recInfo cv mI rP isK rules)) : rules.length < 2 ^ 32 := by
+  rw [← recAt_rules_len h]; exact fld_lt32 _ _
 
 end RecRules
 

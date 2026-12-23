@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashW3Key
 import ConLecheX86.Prove.Store.Bits
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

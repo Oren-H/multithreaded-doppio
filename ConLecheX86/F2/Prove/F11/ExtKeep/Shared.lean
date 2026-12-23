@@ -45,6 +45,8 @@ import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Model2.Copy1
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 
@@ -262,6 +264,13 @@ theorem instList_keepsDecl (p : MemoPolicy) (args : Array Handle) : ∀ (k : Nat
   have ihh' : ∀ {m d s r s' D}, instListEnterF2 p args k m d s = some (r, s') → m < h →
       ExtTop D s.st → ExtTop D s'.st :=
     fun hr hm hD => (ihh _ hm).2 _ _ _ _ _ hr hD
+  have ihb : ∀ {m d s r s' D},
+      (if d < satLbr then instListEnterF2 p args k m (d + 1) s else some (m, s)) = some (r, s') → m < h →
+      ExtTop D s.st → ExtTop D s'.st := by
+    intro m d s r s' D hr hm hD
+    split at hr
+    · exact ihh' hr hm hD
+    · cases hr; exact hD
   have hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS) (D : Store),
       instListGoF2 p args k h d s = some (r, s') → ExtTop D s.st → ExtTop D s'.st := by
     intro d s r s' D hr hD

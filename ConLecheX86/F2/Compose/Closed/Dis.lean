@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Closed.Part261
 import ConLecheX86.F2.Prove.F11.Nest.Stated
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.Closed.Dis
 

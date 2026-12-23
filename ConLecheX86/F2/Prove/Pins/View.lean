@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Pins.View
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Pins ConLecheX86.Prove.Store X86WP.Heap SepProp
 
 namespace ConLecheX86.F2.Prove.Pins

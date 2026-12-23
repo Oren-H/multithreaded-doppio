@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F11.TierCall
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.Records
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -19,8 +21,6 @@ open ConLecheX86.Prove.F11
 /-! ## The model of the entry -/
 
 variable (T : TierI)
-
-/-! ## The laws the entry region needs (to be supplied from `genRecC` and DgenModel by the assembly) -/
 
 section Machine
 

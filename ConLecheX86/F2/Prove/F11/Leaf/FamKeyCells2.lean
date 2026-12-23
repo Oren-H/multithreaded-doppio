@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 open ConLecheX86.Prove.F11.Leaf
 

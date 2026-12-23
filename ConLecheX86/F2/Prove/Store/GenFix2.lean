@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.GenMade2
 import ConLecheX86.F2.Prove.Store.GenVar2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -22,8 +24,8 @@ def FixRegs (st : Store) (us : List (BitVec 32)) (v : Node) (t : MachineData) : 
 
 def genFixC : Contract Args where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ GenCells t.regs.r14.toBitVec x.g
-  args x t := StoreImgOK2 x.st x.img ∧ GenOK x.st x.g ∧ PayloadOK2 x.st x.img.us ∧
-    x.st.KidsOK x.v ∧ genFixed x.v = true ∧ x.v.fits = true ∧ FixRegs x.st x.img.us x.v t
+  args x t := StoreImgOK2 x.st x.img ∧ GenOKx x.st x.g ∧ PayloadOK2 x.st x.img.us ∧
+    x.st.KidsOK x.v ∧ x.v.entered = true ∧ x.v.fits = true ∧ FixRegs x.st x.img.us x.v t
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ GenAcc x.g
   post x t s := GenMadePost2 (x.st.intern2 x.v) x.img x.g (freshW x.v) s.regs.rax.toBitVec.toNat t s
   ends _ t a s := MakerEnds t a s

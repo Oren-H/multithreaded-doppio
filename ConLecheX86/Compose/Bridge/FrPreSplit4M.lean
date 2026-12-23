@@ -4,6 +4,8 @@ import ConLecheX86.Compose.Bridge.FrPreVi
 import ConLecheX86.Prove.F0.LayoutSpecM
 import ConLecheX86.Prove.F0.LayoutMap
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F0.Layout (at' nb hotLimit cellsAt zeroAreas words64_zero bv0 gen0)

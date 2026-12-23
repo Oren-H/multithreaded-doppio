@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F0.LayoutSpec
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Store.Link2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Model.Layout
@@ -48,7 +50,7 @@ theorem genE_occ (base : BitVec 64) (lg : Nat) :
 
 theorem genE_ok (cap : Nat) (base : BitVec 64) (lg : Nat) (h2 : 2 ≤ lg) (h56 : lg ≤ 56) (h3 : 3 ≤ lg)
     (hal : base.toNat % 8 = 0) (hw : base.toNat + 8 * 2 ^ lg ≤ 2 ^ 64) :
-    GenOK (Store.empty2 cap) ⟨base, lg, 0, hotLimit lg, List.replicate (2 ^ lg) 0⟩ where
+    GenOKx (Store.empty2 cap) ⟨base, lg, 0, hotLimit lg, List.replicate (2 ^ lg) 0⟩ where
   lg_pos := show 1 ≤ lg by omega
   lg_le := h56
   len := by simp only [GenImg.n, List.length_replicate]
@@ -65,9 +67,9 @@ theorem lgX_range (inl : Nat) : C_XMAP_MINLOG ≤ lgX inl ∧ lgX inl ≤ C_XMAP
   logOf_range _ _ _ (by decide) (by decide)
 
 /-- **The views of the empty store hold** (second form; the front starts from `Store.empty2 C_ARENA_WORDS`):
-`StoreImgOK2`, `GenOK`, `PayloadOK2`, `BvarOK` (together `WholeOK2`). -/
+`StoreImgOK2`, `GenOKx`, `PayloadOK2`, `BvarOK` (together `WholeOK2`). -/
 theorem empty_ok (W : BitVec 64) (inl : Nat) (hW : W.toNat + W_END ≤ 2 ^ 64) (hal : W.toNat % 8 = 0) :
-    StoreImgOK2 (Store.empty2 C_ARENA_WORDS) (img0 W inl) ∧ GenOK (Store.empty2 C_ARENA_WORDS) (gen0 W inl) ∧
+    StoreImgOK2 (Store.empty2 C_ARENA_WORDS) (img0 W inl) ∧ GenOKx (Store.empty2 C_ARENA_WORDS) (gen0 W inl) ∧
       PayloadOK2 (Store.empty2 C_ARENA_WORDS) (img0 W inl).us ∧
         BvarOK (Store.empty2 C_ARENA_WORDS) (bv0 W) := by
   have hA := lgApp_range inl
@@ -91,7 +93,9 @@ theorem empty_ok (W : BitVec 64) (inl : Nat) (hW : W.toNat + W_END ≤ 2 ^ 64) (
   have hgal : (at' W W_TGEN).toNat % 8 = 0 := by rw [hgb]; omega
   have hgw : (at' W W_TGEN).toNat + 8 * 2 ^ lgGen inl ≤ 2 ^ 64 := by rw [hgb]; omega
   refine ⟨⟨ConLecheX86.Link.empty2_WF2 cw1 cw2, ⟨?_, ?_, ?_, ?_,
-    fun h ent he => by rw [nodes_empty] at he; cases he⟩, rfl, rfl, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+    fun h ent he => by rw [nodes_empty] at he; cases he⟩, rfl, rfl, ?_, ?_, ?_,
+    ⟨fun _ _ hv _ _ => absurd hv (by rw [node?_empty]; exact nofun),
+      fun _ _ hv _ _ => absurd hv (by rw [node?_empty]; exact nofun)⟩⟩, ?_, ?_, ?_⟩
   · show (List.replicate C_ARENA_WORDS (0 : BitVec 32)).length = C_ARENA_WORDS
     exact List.length_replicate
   · show (List.replicate C_ARENA_WORDS (0 : BitVec 32)).getD 0 0 = 0
@@ -103,9 +107,12 @@ theorem empty_ok (W : BitVec 64) (inl : Nat) (hW : W.toNat + W_END ≤ 2 ^ 64) (
   · intro h ent he
     rw [nodes_empty] at he
     cases he
-  · exact hot0_ok _ _ _ _ (by omega) (by omega)
-  · exact hot0_ok keyLam _ _ _ (by omega) (by omega)
-  · exact hot0_ok keyPi _ _ _ (by omega) (by omega)
+  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
+      (hot0_ok _ _ _ _ (by omega) (by omega))
+  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
+      (hot0_ok keyLam _ _ _ (by omega) (by omega))
+  · exact ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.of_hotOK
+      (hot0_ok keyPi _ _ _ (by omega) (by omega))
   · exact genE_ok _ _ _ (by omega) (by omega) (by omega) hgal hgw
   · refine ⟨fun h v hv _ => ?_, fun h v hv _ => ?_, fun h n hv _ => ?_, fun h v hv => ?_⟩ <;>
       (rw [node?_empty] at hv; cases hv)

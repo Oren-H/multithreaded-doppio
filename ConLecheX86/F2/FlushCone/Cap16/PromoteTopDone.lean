@@ -1,10 +1,13 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteTopTable
+import ConLecheX86.F2.FlushCone.Cap16.PromoteUnits
 import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.F2.Store.PadsN2
 import ConLecheX86.F2.Store.TiledEnd2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.FlushCone.Cap16.PromoteEnvOK
 import ConLecheX86.FlushCone.Cap16.PromoteTopDone
+
+open Kraken.X64
 
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
@@ -67,7 +70,8 @@ def PostPure {V : Tables2} (x : PromoArgs2 V) (S : BitVec 64) (img' : StoreImg2)
     StoreImgOK2 st2 img' ∧
     (∀ j, j < x.P → img'.us.getD j 0 = x.img.us.getD j 0) ∧
     (∀ n, n < x.P → st2.declOf n = x.st.declOf n) ∧
-    CacheZero2 st2 img'.us x.P
+    CacheZero2 st2 img'.us x.P ∧
+    ((st2.top < x.pl → img'.us.getD st2.top 0 = 0) ∧ (st2.top + 1 < x.pl → img'.us.getD (st2.top + 1) 0 = 0))
 
 /-- The cells of `capPromoteC.post` at the witnesses. -/
 abbrev PostCells {V : Tables2} (x : PromoArgs2 V) (t : MachineData) (img' : StoreImg2) (vi' : V.Img)
@@ -299,8 +303,13 @@ theorem done_pure_D3 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {S : BitVec
     (hlow : LowSplit x) (hc5 : C5Eq x gh) (hBR : BeforeRehash2 x)
     (hra : ∀ h : Handle, x.P ≤ h → x.stc.resBit h = false)
     (hg : ConLecheX86.Link.Kept.Grows { x.stc with cap := x.pl } gh.st)
-    (hD3 : ConLecheX86.Prove.Store.TiledTo2 gh.st gh.img.us gh.st.top) :
-    PostPure x S gh.img gh.vi gh.e gh.st gh.rho := by
+    (hD3 : ConLecheX86.Prove.Store.TiledTo2 gh.st gh.img.us gh.st.top)
+    (hVA : Units.AboveLaw V) {us1 : List (BitVec 32)} (hlen : us1.length = gh.img.us.length)
+    (hag : ∀ j, j < gh.st.top → us1.getD j 0 = gh.img.us.getD j 0)
+    (hz : (gh.st.top < x.pl → us1.getD gh.st.top 0 = 0) ∧ (gh.st.top + 1 < x.pl → us1.getD (gh.st.top + 1) 0 = 0)) :
+    PostPure x S { gh.img with us := us1 } gh.vi gh.e gh.st gh.rho := by
+  have hok := hinv.imgok
+  have hgr := Units.grow_us hok hlen hag
   have hR0 := hEB.rep
   obtain ⟨hD, key⟩ := done_key hinv hi hZ hEB hlow
   have hnodes : NodesAgree x.st gh.st x.P :=
@@ -321,11 +330,14 @@ theorem done_pure_D3 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {S : BitVec
     rw [← hV]; exact hinv.rep
   obtain ⟨d1, d2, d4⟩ := done_D124 hZ hinv
   have hkeep := hinv.keep_below
-  refine ⟨hD, by rw [e1, e2]; exact hSpec, hRep, hinv.geom, hinv.et, hinv.vok, hvacc, hinv.litres,
-    hinv.arena, hinv.payload, ?_, ?_, hinv.tapp, hinv.tlam, hinv.tpi, hinv.tapp_lg, hinv.tlam_lg,
+  have hok1 := Units.imgok_us hok hlen hag
+  refine ⟨hD, by rw [e1, e2]; exact hSpec, Units.envRep_us hok hRep hlen hag, hinv.geom, hinv.et,
+    hVA hok hlen hag hinv.vok, hvacc, hinv.litres,
+    hok1.arena, ConLecheX86.F2.Prove.Store.GenChunkMk.PayloadOK2.of_agree hok.wf2 hinv.payload hag, ?_, ?_, hinv.tapp, hinv.tlam, hinv.tpi, hinv.tapp_lg, hinv.tlam_lg,
     hinv.tpi_lg, d1, d2, d4, done_A3 hinv hi hZ hEB hBR hra hg,
-    hD3,
-    hg.ext.cap, hinv.imgok, hkeep, hinv.decl_below hBR.cut, hinv.cache⟩
+    Units.tiles_us hD3 hag,
+    hg.ext.cap, hok1, fun j hj => (hag j (Nat.lt_of_lt_of_le hj d1)).trans (hkeep j hj), hinv.decl_below hBR.cut,
+    ConLecheX86.F2.Prove.Cap16.GoLeafArms.cz_old hinv.wf hok hgr hinv.cache, hz⟩
   · rw [hinv.img_top]; try rfl
   · rw [hinv.img_limit]; try rfl
 
@@ -405,6 +417,7 @@ set_option maxHeartbeats 8000000 in
 theorem done_region_of_D3 {V : Tables2}
     (hD3 : ∀ (x : PromoArgs2 V) (gh : Ghost V), Inv x gh (fun _ c => c) (fun _ => []) → gh.i = x.e.et →
       ConLecheX86.Prove.Store.TiledTo2 gh.st gh.img.us gh.st.top)
+    (hVA : Units.AboveLaw V)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) :
     DoneRegion V := by
   intro x _ R ra t
@@ -417,9 +430,22 @@ theorem done_region_of_D3 {V : Tables2}
   have hT : x.lo.toNat + 160 ≤ t.regs.rsp.toBitVec.toNat := hfit.2
   have hsa : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img := hsa0
   refine wpS_body (fun gh ⟨hinv, hscan, hdone, hvacc⟩ => ?_)
-  have hφ : PostPure x t.regs.r14.toBitVec gh.img gh.vi gh.e gh.st gh.rho :=
+  have hφ : ∀ us1 : List (BitVec 32), us1.length = gh.img.us.length →
+      (∀ j, j < gh.st.top → us1.getD j 0 = gh.img.us.getD j 0) →
+      ((gh.st.top < x.pl → us1.getD gh.st.top 0 = 0) ∧ (gh.st.top + 1 < x.pl → us1.getD (gh.st.top + 1) 0 = 0)) →
+      PostPure x t.regs.r14.toBitVec { gh.img with us := us1 } gh.vi gh.e gh.st gh.rho := fun us1 h1 h2 h3 =>
     done_pure_D3 hinv hdone hZ hEB hvacc ⟨hEB.low_split, hEB.low_split_tab⟩ hinv.c5_eq hBR hBR.cut.resBit_above
-      hinv.grows (hD3 x gh hinv hdone)
+      hinv.grows (hD3 x gh hinv hdone) hVA h1 h2 h3
+  have hpl32 : x.pl ≤ 2 ^ 32 := Nat.le_trans hZ.below_scratch hBR.sb_lt
+  have hulen : gh.img.us.length = x.pl := hinv.imgok.arena.len.trans hinv.grows.ext.cap
+  have hB : WrOK t.regs.r15.toBitVec (4 * gh.img.us.length) := by
+    rw [hulen]
+    have h1 : x.pl ≤ x.img.us.length := by rw [hok0.len]; exact hZ.zone_cap
+    exact fun j hj => hsa.2.1 j (Nat.lt_of_lt_of_le hj (Nat.mul_le_mul_left 4 h1))
+  have htl := hinv.in_zone
+  have htn : (BitVec.ofNat 64 gh.img.top).toNat = gh.st.top := by
+    rw [hinv.img_top, BitVec.toNat_ofNat]; omega
+  have hpn : (BitVec.ofNat 64 x.pl).toNat = x.pl := by rw [BitVec.toNat_ofNat]; omega
   have e14 : t.regs.r14.toBitVec = s.regs.r14.toBitVec := by rw [h14]
   have ersp : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by
     rw [hsp]; simp only [frame, BitVec.sub_add_cancel]
@@ -431,36 +457,108 @@ theorem done_region_of_D3 {V : Tables2}
   have hKw : WrOK s.regs.rsp.toBitVec 48 := by rw [← hsp40]; exact hat.2
   have hKr : RdOK s.regs.rsp.toBitVec 48 := RdOK.of_wr hKw
   have hlo40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  simp only [Core, Saved, StoreCells2, EnvCells, PromoTopCell, ScanCell, O_ENV_SCAN, frame]
-  rw [e14, ersp]
+  have e15 : t.regs.r15.toBitVec = s.regs.r15.toBitVec := by rw [h15]
+  rw [e15] at hB
+  simp only [Core, Saved, StoreCells2, EnvCells, PromoTopCell, ZoneCells, ScanCell, O_ENV_SCAN,
+    ConLecheX86.Prove.Cap16.O_PROMO_LIMIT, frame]
+  rw [e14, e15, ersp]
+  have fin : ∀ (us1 : List (BitVec 32)) (st : MachineData) (a : Int64),
+      us1.length = gh.img.us.length → (∀ j, j < gh.st.top → us1.getD j 0 = gh.img.us.getD j 0) →
+      ((gh.st.top < x.pl → us1.getD gh.st.top 0 = 0) ∧ (gh.st.top + 1 < x.pl → us1.getD (gh.st.top + 1) 0 = 0)) → a = ra →
+      st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64 → st.df = false → Kraken.X64.SysV.SavedRegs t st → Kept t st →
+      (st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+        (PostCells x t { gh.img with us := us1 } gh.vi gh.e gh.st ∗ R)) →
+      (capPromoteC2 V).Outcome 0 x R ra t ⟨st, a⟩ := fun us1 st a h1 h2 h3 ha hr hd hs hk' hm =>
+    done_outcome ha hr hd hs hk' (hφ us1 h1 h2 h3) hm
+  have hlo40' : x.lo.toNat + 40 ≤ (s.regs.rsp.toBitVec + 40#64).toNat := by rw [← ersp]; exact hlo40
+  obtain ⟨T, hTd⟩ : ∃ T : BitVec 64, T = BitVec.ofNat 64 gh.img.top := ⟨_, rfl⟩
+  rw [← hTd] at htn ⊢
+  have hTs : BitVec.ofNat 64 gh.st.top = T := by rw [← hinv.img_top]; exact hTd.symm
   xrun hk
-  xend
-  refine done_outcome (img' := gh.img) (vi' := gh.vi) (e' := gh.e) (st2 := gh.st) (rho := gh.rho)
-    ?ha ?hrsp ?hdf ?hsaved ?hkept hφ ?hm
-  case ha => rfl
-  case hrsp =>
-    xnormt
-    rw [ersp]
-    bv_omega
-  case hdf => xnormt; exact hdf
-  case hsaved => exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
-  case hkept => exact hkept
-  case hm =>
-    have hlo40' : x.lo.toNat + 40 ≤ (s.regs.rsp.toBitVec + 40#64).toNat := by rw [← ersp]; exact hlo40
-    simp only [PostCells]
-    rw [ersp, stack_frame40' hlo40']
-    simp only [StoreCells2, EnvCells, PromoTopCell, ScanCell, O_ENV_SCAN, ← hinv.img_top]
-    rw [e14]
-    xsep hm
+  ·
+    have hlt : gh.st.top < gh.img.us.length := by
+      rename_i hroom
+      have h1 := hroom
+      rw [BitVec.ult_eq_decide, htn, hpn] at h1
+      rw [hulen]; exact of_decide_eq_true h1
+    have hidx : T.toNat < gh.img.us.length := by rw [htn]; exact hlt
+    have htn1 : (T + 1#64).toNat = gh.st.top + 1 := by
+      rw [BitVec.toNat_add, htn]; simp only [BitVec.toNat_ofNat]; omega
+    have hlen1 : (gh.img.us.set T.toNat 0#32).length = gh.img.us.length := List.length_set ..
+    have hB1 : WrOK s.regs.r15.toBitVec (4 * (gh.img.us.set T.toNat 0#32).length) := by rw [hlen1]; exact hB
+    xrun hk
+    ·
+      have hlt1 : gh.st.top + 1 < gh.img.us.length := by
+        rename_i hroom
+        have h1 := hroom
+        rw [BitVec.ult_eq_decide, htn1, hpn] at h1
+        rw [hulen]; exact of_decide_eq_true h1
+      have hidx1 : (T + 1#64).toNat < (gh.img.us.set T.toNat 0#32).length := by rw [htn1, hlen1]; exact hlt1
+      xrun hk
+      xend
+      refine fin ((gh.img.us.set T.toNat 0#32).set (T + 1#64).toNat 0#32) _ _ (by rw [List.length_set, List.length_set]) (fun j hj => ?_)
+        ⟨fun _ => ?_, fun _ => ?_⟩ rfl ?_ ?_ ?_ hkept ?_
+      · rw [htn, htn1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
+          ← List.getD_eq_getElem?_getD]
+      · rw [htn, htn1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self hlt]; rfl
+      · rw [htn1, List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [hlen1]; exact hlt1)]; rfl
+      · xnormt; rw [ersp]; bv_omega
+      · xnormt; exact hdf
+      · exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
+      · simp only [PostCells]
+        rw [ersp, stack_frame40' hlo40']
+        simp only [StoreCells2, EnvCells, PromoTopCell, ZoneCells, ScanCell, O_ENV_SCAN,
+          ConLecheX86.Prove.Cap16.O_PROMO_LIMIT, hTs, ← hTd]
+        rw [e14, e15]
+        xsep hm
+    ·
+      have hge1 : ¬ gh.st.top + 1 < x.pl := by
+        rename_i hfull
+        intro h
+        have h1 : (T + 1#64).ult (BitVec.ofNat 64 x.pl) = true := by
+          rw [BitVec.ult_eq_decide]; exact decide_eq_true (by rw [htn1, hpn]; exact h)
+        rw [h1] at hfull; cases hfull
+      xend
+      refine fin (gh.img.us.set T.toNat 0#32) _ _ (List.length_set ..) (fun j hj => ?_)
+        ⟨fun _ => ?_, fun h => absurd h hge1⟩ rfl ?_ ?_ ?_ hkept ?_
+      · rw [htn, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+      · rw [htn, List.getD_eq_getElem?_getD, List.getElem?_set_self hlt]; rfl
+      · xnormt; rw [ersp]; bv_omega
+      · xnormt; exact hdf
+      · exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
+      · simp only [PostCells]
+        rw [ersp, stack_frame40' hlo40']
+        simp only [StoreCells2, EnvCells, PromoTopCell, ZoneCells, ScanCell, O_ENV_SCAN,
+          ConLecheX86.Prove.Cap16.O_PROMO_LIMIT, hTs, ← hTd]
+        rw [e14, e15]
+        xsep hm
+  ·
+    rename_i hfull
+    have hge : ¬ gh.st.top < x.pl := by
+      intro hlt
+      have h1 : T.ult (BitVec.ofNat 64 x.pl) = true := by
+        rw [BitVec.ult_eq_decide]; exact decide_eq_true (by rw [htn, hpn]; exact hlt)
+      rw [h1] at hfull; cases hfull
+    xend
+    refine fin gh.img.us _ _ rfl (fun _ _ => rfl) ⟨fun h => absurd h hge, fun h => absurd (Nat.lt_of_succ_lt h) hge⟩ rfl ?_ ?_ ?_ hkept ?_
+    · xnormt; rw [ersp]; bv_omega
+    · xnormt; exact hdf
+    · exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
+    · simp only [PostCells]
+      rw [ersp, stack_frame40' hlo40']
+      simp only [StoreCells2, EnvCells, PromoTopCell, ZoneCells, ScanCell, O_ENV_SCAN,
+        ConLecheX86.Prove.Cap16.O_PROMO_LIMIT, hTs, ← hTd]
+      rw [e14, e15]
+      xsep hm
 
 theorem done_region_of_padsOK2 {V : Tables2}
     (hpads : ∀ (x : PromoArgs2 V) (gh : Ghost V), Inv x gh (fun _ c => c) (fun _ => []) → gh.i = x.e.et →
       ConLecheX86.Model.Store.PadsOK2 gh.st gh.img.us)
-    {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) :
+    (hVA : Units.AboveLaw V) {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) :
     DoneRegion V :=
-  done_region_of_D3 (fun x gh h hd => d3_of_padsOK2 h (hpads x gh h hd)) hk
+  done_region_of_D3 (fun x gh h hd => d3_of_padsOK2 h (hpads x gh h hd)) hVA hk
 
-theorem done_region {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : DoneRegion V :=
-  done_region_of_padsOK2 (fun _ _ h _ => h.pads) hk
+theorem done_region {V : Tables2} (hVA : Units.AboveLaw V) {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : DoneRegion V :=
+  done_region_of_padsOK2 (fun _ _ h _ => h.pads) hVA hk
 
 end ConLecheX86.F2.Prove.Cap16.Top.Done115

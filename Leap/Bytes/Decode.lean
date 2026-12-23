@@ -2,6 +2,8 @@ module
 
 public import Kraken.X64.Syntax
 
+open Kraken.X64
+
 /-!
 # The decoder: what an x86-64 processor reads from the bytes of an instruction
 
@@ -13,15 +15,19 @@ about the checker's text (`Leap/Statement/TwoCalls.lean`) is about.
 **This file is trusted, and nothing proves it.** It is the claim that a processor in 64-bit mode reads these bytes
 as these instructions: which operation, which operands, how many bytes. It is written from the instruction format
 and the opcode map of the Intel 64 manual (volume 2, chapter 2 and appendix A) and of the AMD64 manual (volume 3),
-and is meant to be read against them. It does not know the assembly text, the assembler or Kraken's parser, and it
-gives an answer for every valid encoding of an instruction it covers, so it does not depend on which encoding an
-assembler chooses.
+and is meant to be read against them. It does not know the assembly text, the assembler or Kraken's parser: what it
+says of some bytes depends on these bytes alone. An instruction can have a second encoding that the table does not
+have (`push` of a 4-byte number, `xchg` with `rax`, `test` of `al` with a number): those bytes are `none`. The program
+has none of them.
 
-What it covers: the opcode rows that occur in the code section of the checker's version 5 (33,926
-instructions), and the other rows of a family where the family is one rule in the manual (the eight binary
-operations of `00..3F` and of `80`, `81`, `83`; the sixteen conditions). Everything else is `none`: no other prefix
-than the operand-size prefix `66` and REX, no segment, lock or repeat prefix, no address-size prefix, no VEX or
-EVEX, no opcode outside the table below.
+What it covers: the opcode rows that occur in the program (43,510 instructions), and with them these families, also
+where a row of them does not occur:
+* the eight binary operations of `00..3F` and of `80`, `81`, `83`;
+* the sixteen conditions of `70+cc`, `0F 40+cc`, `0F 80+cc` and `0F 90+cc`;
+* the eight registers of `50+r`, `58+r`, `B8+r` and `0F C8+r`;
+* the shifts `shl`, `shr` and `sar` in the rows `C1`, `D1`, `D3` (the rotates of this group are not in the table).
+Everything else is `none`: no other prefix than the operand-size prefix `66` and REX, no segment, lock or repeat prefix,
+no address-size prefix, no VEX or EVEX, no opcode outside the table below.
 
 What an answer of `decode` means is `Decoded.interp` (`Leap/Bytes/Meaning.lean`): Kraken's semantics of the
 instruction. One row is outside Kraken's syntax: `0F 05`, the system call, which the six routines of
@@ -181,7 +187,7 @@ def binop {w : Width} : Nat → RegOrMem w → Operand w → Operation w
 
 /-- The shifts by the register field of `C1`, `D1`, `D3`. -/
 def shift {w : Width} : Nat → Option (RegOrMem w → ShiftCountExpr → Operation w)
-  | 4 => some .shl | 5 => some .shr | _ => none
+  | 4 => some .shl | 5 => some .shr | 7 => some .sar | _ => none
 
 /-- **The opcode map, one-byte opcodes.** `E` is the r/m operand, `G` the register of the register field, `I` an
 immediate, `v` the width `Prefixes.width`, `b` a byte, `/n` the register field as part of the opcode. -/
@@ -212,6 +218,9 @@ def row (p : Prefixes) (op : Nat) (bs : List Nat) : Out :=
   else if 0xB8 ≤ op ∧ op < 0xC0 then
     (imm v.bytes v bs).bind fun (i, rest) => ok (.mov (.reg (reg p v (op - 0xB8 + p.b))) (.imm i)) rest
   else match op with
+  -- 63  movsxd Gq, Ed (with REX.W: the 32 bits of Ed, sign-extended to 64; without REX.W not in the table)
+  | 0x63 => if p.w then (modrm p bs).bind fun (r, m, rest) =>
+      ok (w := .W64) (.movsx (.reg (reg p .W64 r)) (rmAt p .W32 m)) rest else none
   -- 69  imul Gv, Ev, Iz        6B  imul Gv, Ev, Ib
   | 0x69 => (modrm p bs).bind fun (r, m, rest) => (imm p.immBytes v rest).bind fun (i, rest) =>
       ok (.imul (some (.reg (reg p v r))) (rmAt p v m) (.imm i)) rest

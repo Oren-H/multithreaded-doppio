@@ -5,7 +5,7 @@ import ConLecheX86.Prove.F1.PiKey
 import ConLecheX86.Prove.F1.NatList
 import ConLecheX86.Prove.F1.PgObj
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16TB
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
@@ -13,6 +13,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -715,7 +717,7 @@ theorem r_omem' {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTmplCode.ta
           · refine ⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩,
               ⟨pok_v_r4 hinv.1 hWl, pacc_v_r4 hinv.2.1 hWl, hinv.2.2.1, hinv.2.2.2.1, hinv.2.2.2.2.1,
                 hinv.2.2.2.2.2.1,
-                LKeepCB.transC hinv.2.2.2.2.2.2 ⟨⟨rfl, rfl, by show f.toNat ≤ g.wi.c.fuel.toNat; dsimp only at hf; omega⟩, rfl, rfl⟩⟩,
+                LKeepCB.transC hinv.2.2.2.2.2.2 ⟨⟨rfl, rfl, by show f.toNat ≤ g.wi.c.fuel.toNat; dsimp only at hf; omega⟩, rfl, rfl, rfl, rfl⟩⟩,
               h12, ⟨hpl, hr26, ha4, hkc, hok, hlm, hcv7, hat, (by show o.cv < (o.c + n + (e1 + 1) + e2) + nl; omega), hcvnL, hnolf', hw0,
                 henc', hdm', hslt', hsrc', hbp⟩, ?_, hOC, hdx4'⟩
             rw [hsw]; exact seen_or_r4 hs32 hj32

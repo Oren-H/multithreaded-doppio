@@ -1,6 +1,8 @@
 import ConLecheX86.M1.LinkBase
 import ConLecheX86.Prove.Store.Views
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap SepProp ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Store

@@ -5,6 +5,8 @@ import ConLecheX86.F2.Compose.Bridge.DeclHDM
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Compose.Bridge.MakerKnot.MLM

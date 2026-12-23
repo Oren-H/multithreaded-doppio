@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.TopValueInv
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open ConLecheX86.Model

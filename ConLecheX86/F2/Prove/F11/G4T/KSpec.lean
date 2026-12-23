@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G4T.KSpec
 
+open Kraken.X64
+
 noncomputable section
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

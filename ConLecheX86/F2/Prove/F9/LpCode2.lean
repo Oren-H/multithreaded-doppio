@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.Lpu2.TopCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -231,7 +233,7 @@ def codeSet : Program := s0
 
 /-- The blocks are the reader's reading of the text of the file (by `rfl`): the file's entry is the text's
 (`Lpu2.TopCode.codeTop`, the entry with the second dictionary's calls); `lp_go`'s and `lp_go_set`'s blocks are these. -/
-theorem code_eq_text : ConLecheX86.Text.Version9.fn.all_lparams_defined =
+theorem code_eq_text : ConLecheX86.Text.Version14.fn.all_lparams_defined =
     (ConLecheX86.Hand.Prove.Lpu2.TopCode.codeTop ++ codeGo) ++ codeSet := by rfl
 
 end ConLecheX86.F2.Prove.F9.LpCode

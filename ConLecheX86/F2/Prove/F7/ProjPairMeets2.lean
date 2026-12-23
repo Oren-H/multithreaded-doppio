@@ -4,6 +4,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -99,14 +101,14 @@ end Proj
 
 section ProjProof
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : Loop.UnfoldM)
 
 namespace Proj
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     (x : KArgs V PArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V K n x R ra t).Region ((projC V K n).Outcome 0 x R ra t) .entry := by
+    (cuts V K UW n x R ra t).Region ((Loop.projUC V K UW n).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hargs, hacc, hal⟩ := hpre
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hr8, hla, hlb, hdn⟩, hrep, hφn, hφt, hlo, hneed⟩ := hargs
@@ -158,9 +160,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   · exact Nat.lt_of_le_of_lt hφt (by delta fuelTop; omega)
 
 set_option maxHeartbeats 8000000 in
-theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K n)
+theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K UW n)
     (x : KArgs V PArgs) (R : SepProp) (ra : Int64) (t : MachineData) (g : LG V) :
-    (cuts V K n x R ra t).Region ((projC V K n).Outcome 0 x R ra t) (.iter g) := by
+    (cuts V K UW n x R ra t).Region ((Loop.projUC V K UW n).Outcome 0 x R ra t) (.iter g) := by
   xenter hk
   obtain ⟨hsp, h14', h15', hdf, hkept, h14, h15, hφn, hφt, hlo, hlim, hal, harea, hka, hi64, h13, h12, hbx, hbp,
     hrep, hgeom, hext, hla, hlb, hdn, hφx, hext_pk, hφm, hmdl⟩ := hpre
@@ -353,11 +355,11 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                 dsimp only at hq₃ hres₃ hφ₃ hrep₃ hgeo₃ hext₃
                 delta KAt KCells KnotWords LimitCell FuelCell TowerCell
                 dsimp only
-                have hM : mdl V K n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v₃, σ₃) := by
+                have hM : mdl V K UW n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v₃, σ₃) := by
                   rw [hmdl, hm']; exact (ldp_stop hq hv).trans ((tail_some_some hq₁ hq₂).trans hq₃)
                 xrun hk
                 xend
-                exact p_ret2 V K v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; omega) ht8
+                exact p_ret2 V K UW v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; omega) ht8
                   (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
                   hkept hM hres₃
                   hrep₃ (hgeo4.trans hgeo₃) (hext4.trans hext₃) (by omega)
@@ -394,11 +396,11 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                 dsimp only at hq₃ hres₃ hφ₃ hrep₃ hgeo₃ hext₃
                 delta KAt KCells KnotWords LimitCell FuelCell TowerCell
                 dsimp only
-                have hM : mdl V K n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v₃, σ₃) := by
+                have hM : mdl V K UW n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v₃, σ₃) := by
                   rw [hmdl, hm']; exact (ldp_stop hq hv).trans ((tail_some_none hq₁ hq₂).trans hq₃)
                 xrun hk
                 xend
-                exact p_ret2 V K v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; omega) ht8
+                exact p_ret2 V K UW v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; omega) ht8
                   (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
                   hkept hM hres₃
                   hrep₃ (hgeo4.trans hgeo₃) (hext4.trans hext₃) (by omega)
@@ -438,7 +440,7 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
             dsimp only
             xrun hk
             xend
-            exact p_ret V K v₂ σ₂ x₂ φ₂ hsp (by rw [hsl] at hlo; omega) ht8
+            exact p_ret V K UW v₂ σ₂ x₂ φ₂ hsp (by rw [hsl] at hlo; omega) ht8
               (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
               hkept (hmdl.trans (by rw [hm']; exact (ldp_stop hq hv).trans ((tail_none hq₁).trans hq₂))) hres₂
               hrep₂ (hgeo3.trans hgeo₂) (hext3.trans hext₂) (by omega)
@@ -457,7 +459,7 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
         rw [lo32_eq hax (by decide)] at hnz; exact absurd hnz (by decide)
       · have hax : s'.regs.rax.toBitVec.toNat = 1 := hres
         xend
-        refine p_ret V K true σ' x' φ' hsp (by rw [hsl] at hlo; omega) ht8 ?_ rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
+        refine p_ret V K UW true σ' x' φ' hsp (by rw [hsl] at hlo; omega) ht8 ?_ rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
           hkept ?_ hax hrep' hgeo2 hext2 hφ2 hext2_pk hm
         · show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega
         · rw [hmdl, hm']; exact ldp_eq hq
@@ -472,23 +474,23 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
       (any_absorb (any_absorb (any_absorb (any_absorb hm')))))))))
 
 /-- **`lazy_delta_proj` meets its contract** on the hand-written blocks, relative to its three callees. -/
-theorem lazy_delta_proj_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K n) :
-    (projC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj") := by
+theorem lazy_delta_proj_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K UW n) :
+    (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
-  exact (cuts V K n x R ra t).runs_label
-    (fun | .entry => r_entry V K hk x R ra t | .iter g => r_iter V K hk hc x R ra t g) .entry rfl
+  exact (cuts V K UW n x R ra t).runs_label
+    (fun | .entry => r_entry V K UW hk x R ra t | .iter g => r_iter V K UW hk hc x R ra t g) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
 end Proj
 
 theorem lazy_delta_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.lazy_delta_proj k) {n : Nat}
-    (hstep : (stepC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_step"))
+    (hstep : (Loop.stepUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_step"))
     (hrp : (rpC V K n).Meets 0 (Kraken.Labels.label! "reduce_proj"))
     (hdefeq : (ConLecheX86.F2.Prove.F7.defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) :
-    (projC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj") :=
-  Proj.lazy_delta_proj_meets_code V K (Proj.code_eq_text ▸ hk) ⟨hstep, hrp, hdefeq⟩
+    (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj") :=
+  Proj.lazy_delta_proj_meets_code V K UW (Proj.code_eq_text ▸ hk) ⟨hstep, hrp, hdefeq⟩
 
 end ProjProof
 

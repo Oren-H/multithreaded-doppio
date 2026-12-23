@@ -3,6 +3,8 @@ module
 public import ConLecheStatement.TwoCalls
 public import ConLecheX86.Check.Pure
 
+open Kraken.X64
+
 /-!
 # The two statements about a text's two calls: what an ACCEPT of `cl_fold` means
 

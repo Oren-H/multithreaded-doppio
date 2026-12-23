@@ -16,6 +16,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -263,8 +265,6 @@ def FrameS (ra : Int64) (t : MachineData) (b : BitVec 64) (cnt : BitVec 64) : Se
 def Rec (y : IArgs T FireArgs) (cs : List (BitVec 32)) : SepProp :=
   (X86WP.Heap.pointsToWords32 y.rt cs) ∗ memRegion (y.rt + BitVec.ofNat 64 (4 * cs.length)) (nbOf T y - 4 * cs.length)
 
-/-- What the pin cut carries of the model: the pins made, the state they were made in, and the fact that the
-run from the call's state reaches it. -/
 def PinRun (y : IArgs T FireArgs) (xs : List Handle) (σc : RState) (xc : KImg T.V) (φc : Nat) : Prop :=
   xs.length ≤ nP T y ∧ @abstractPrefixListF2 RState T.I y.a.rP (y.a.M.ds.take xs.length) y.σ = .ok (xs, σc) ∧
     KRep T.V y.fe xc σc ∧ IGeom T y.x xc ∧ y.σ.store.Ext σc.store ∧ φc ≤ y.φ ∧ ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σc.store y.x.img xc.img ∧ KAcc T.V y.S y.B xc ∧

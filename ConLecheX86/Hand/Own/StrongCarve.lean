@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Own.StrongTie
 import ConLecheX86.Hand.Own.PinBlock
 import ConLecheX86.Prove.F1.Line
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open Kraken.X64.SysV Kraken.X64.Stack
 

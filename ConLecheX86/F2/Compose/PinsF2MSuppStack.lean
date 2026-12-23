@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F9.ClPartsELM
 import ConLecheX86.Prove.F9.ClCheck
 import ConLecheX86.Prove.F9.DeclIface
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs SliceOk)

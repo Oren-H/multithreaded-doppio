@@ -1,8 +1,10 @@
 import ConLecheX86.F2.Prove.F1.PaByteValCode
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Model2.Copy1
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Model2.Copy2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store

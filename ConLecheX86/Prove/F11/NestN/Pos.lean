@@ -11,6 +11,8 @@ import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Heap.Pick
 import X86WP.Rules.FlagsMore
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

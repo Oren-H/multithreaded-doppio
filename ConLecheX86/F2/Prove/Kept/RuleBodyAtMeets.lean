@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.RuleBodyAt
 import ConLecheX86.F2.Prove.Kept.RuleBodyAtCode
 import ConLecheX86.F2.Prove.F5c.ILPResT
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.Store (Tables2)
 

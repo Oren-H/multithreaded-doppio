@@ -5,6 +5,8 @@ import ConLecheX86.F2.Store.Acc2
 import X86WP.Mech.Conseq
 import ConLecheX86.Prove.Env.InstallBlockV
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt RdOK WrOK)
 open ConLeche ConLecheX86.Model

@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DsAll
-import ConLecheX86.F2.Prove.F7.G7eText
+import ConLecheX86.F2.Prove.F7.DefeqStuckText
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -16,7 +18,7 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 /-- **`defeq_stuck`, as read out of the pinned text, meets `armC V K M3c.defeqStuckHF2 n`**, relative to
 the contracts of its callees. -/
 theorem defeq_stuck_meets_final {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq_stuck k) (n : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_stuck k) (n : Nat)
     (hK : KnotMeets V K n)
     (hsi : (armC V K M3c.stuckIrrelHF2 n).Meets 0 (Kraken.Labels.label! "stuck_irrel"))
     (hec : (etaCertC V K n).Meets 0 (Kraken.Labels.label! "eta_cert"))

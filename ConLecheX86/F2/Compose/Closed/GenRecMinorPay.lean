@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Closed.GenRecM
 import ConLecheX86.F2.Compose.Closed.G3MinorM
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Compose.Closed.GenRecMinorPay

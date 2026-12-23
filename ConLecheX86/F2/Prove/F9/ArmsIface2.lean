@@ -1,7 +1,10 @@
 import ConLecheX86.Prove.F9.DeclIface
 import ConLecheX86.M4a.Model
+import ConLecheX86.Prove.Store.Views
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -40,7 +43,26 @@ def HdrOK {C : CoreI} (K : ColdI C) (hlb : Store → Handle → Bool) (st : Stor
   (rangeOf w = 0 → K.closedH st h = some true) ∧
   (0 < rangeOf w → rangeOf w < 65535 → K.closedH st h = some false) ∧
   (rangeOf w = 65535 → K.closedH st h = some (!hlb st h)) ∧
-  (K.hasFvarH st h = true ↔ w.toNat / 256 % 2 = 1)
+  (K.hasFvarH st h = true ↔ w.toNat / 256 % 2 = 1) ∧
+  (isLamH st h = true ↔ w.toNat % 256 = 6)
+
+/-- The tag byte of a live node's header word says whether the node is a lambda. -/
+theorem isLamH_tag {st : Store} {h : Handle} {w : BitVec 64} {ent : Entry} (hent : st.nodes[h]? = some ent)
+    (ht : ConLecheX86.Prove.Store.fld w 0 8 = ConLecheX86.Prove.Store.tagOf ent.node) :
+    isLamH st h = true ↔ w.toNat % 256 = 6 := by
+  have h1 : w.toNat % 256 = ConLecheX86.Prove.Store.tagOf ent.node := by
+    rw [← ht]; simp [ConLecheX86.Prove.Store.fld]
+  have h2 : st.node? h = some ent.node := by simp [Store.node?, hent]
+  rw [h1]
+  unfold isLamH Store.viewE?
+  rw [h2]
+  cases ent.node with
+  | e v => cases v <;> simp [ConLecheX86.Prove.Store.tagOf]
+  | l v => cases v <;> simp [ConLecheX86.Prove.Store.tagOf]
+  | ls v => simp [ConLecheX86.Prove.Store.tagOf]
+  | n v => cases v <;> simp [ConLecheX86.Prove.Store.tagOf]
+  | s v => simp [ConLecheX86.Prove.Store.tagOf]
+  | bs v => simp [ConLecheX86.Prove.Store.tagOf]
 
 /-! ## The interface -/
 

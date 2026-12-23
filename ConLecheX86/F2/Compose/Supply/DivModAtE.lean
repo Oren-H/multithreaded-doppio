@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.DivModAtC
 import ConLecheX86.F2.Prove.F9.PinsC.SubstAll
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -19,12 +21,12 @@ theorem hSCA_closed [XHost] : ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstC
 
 /-- **`divMod_at`** with no hypothesis: `divMod_at_d` with `hSCA_closed`. -/
 theorem divMod_at_e {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
       ∀ {k kG kS kS0 kSA kTG kDTG kDCG kDTC kDCC : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
       XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-      XInfixAt ConLecheX86.Text.Version9.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 kS0 →
       XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
       XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →

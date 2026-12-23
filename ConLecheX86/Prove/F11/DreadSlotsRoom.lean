@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DreadSpec
 import ConLecheX86.Prove.F11.DreadSlotsModel
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11.G4T.MinorSlot (u32s ihWords SlotFits)

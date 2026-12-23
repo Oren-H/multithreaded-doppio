@@ -22,17 +22,17 @@ theorem pre_take {As : Array Expr} {k j : Nat} (hj : j ≤ k) :
     (As.toList.take k).take j = As.toList.take j := by
   rw [List.take_take, Nat.min_eq_left hj]
 
-/-- The spec of `instListGo` at the prefix `k` and the handle `h`. -/
+/-- The spec of `instListGo` at the prefix `k` and the handle `h`, at every cursor `d`. -/
 def LGoSpecAt (useMemo : MemoPolicy) (As : Array Expr) (args : Array Handle) (k : Nat) (h : Handle) :
     Prop :=
-  ∀ (d : Nat) (s : WS) (E : Expr) (r : Handle) (s' : WS), d < satLbr → lbrCut s.st h d = false →
+  ∀ (d : Nat) (s : WS) (E : Expr) (r : Handle) (s' : WS),
     RevInv As args (As.toList.take k) s → s.st.decodeE h = some E →
     instListGo useMemo args k h d s = some (r, s') → RevPost As args (As.toList.take k) s E d r s'
 
 /-- `enter` meets the post wherever `go` does. -/
 theorem lenter_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Handle} {k : Nat}
     {c : Handle} (hgo : LGoSpecAt useMemo As args k c) {d : Nat} {s : WS} {C : Expr} {r : Handle}
-    {s' : WS} (hdl : d < satLbr) (hi : RevInv As args (As.toList.take k) s)
+    {s' : WS} (hi : RevInv As args (As.toList.take k) s)
     (hc : s.st.decodeE c = some C) (hrun : instListEnter useMemo args k c d s = some (r, s')) :
     RevPost As args (As.toList.take k) s C d r s' := by
   rw [instListEnter] at hrun
@@ -40,8 +40,19 @@ theorem lenter_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Handl
   · rename_i hcut
     cases hrun
     exact ⟨hi, Kept.Grows.refl _, by rw [iL_cut hi.wf hc hcut]; exact hc⟩
-  · rename_i hcut
-    exact hgo d s C r s' hdl (by simpa using hcut) hi hc hrun
+  · exact hgo d s C r s' hi hc hrun
+
+/-- A binder's body meets the post: through `enter` below the saturation, as it is from there on. -/
+theorem lbody_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Handle} {k : Nat}
+    {c : Handle} (hgo : LGoSpecAt useMemo As args k c) {d : Nat} {s : WS} {C : Expr} {r : Handle}
+    {s' : WS} (hi : RevInv As args (As.toList.take k) s) (hc : s.st.decodeE c = some C)
+    (hrun : (if d < satLbr then instListEnter useMemo args k c (d + 1) s else some (c, s)) = some (r, s')) :
+    RevPost As args (As.toList.take k) s C (d + 1) r s' := by
+  split at hrun
+  · exact lenter_spec hgo hi hc hrun
+  · rename_i hdl
+    cases hrun
+    exact ⟨hi, Kept.Grows.refl _, by rw [iL_deep hi.wf hc hdl]; exact hc⟩
 
 /-- **`instListGo` computes `Expr.instantiateList` at the live prefix**, or gives up. -/
 theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Handle} :
@@ -52,14 +63,19 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
   intro hka h
   induction h using Nat.strongRecOn with
   | _ h ihh =>
-  intro d s E r s' hdl hcut hi hd hrun
+  intro d s E r s' hi hd hrun
   have hkA : k ≤ As.size := hi.args.1 ▸ hka
   rw [instListGo] at hrun
   cases E with
   | bvar i =>
     have hv := decodeE_bvar_inv hd
-    have hdi : d ≤ i := not_cut_bvar hi.wf hv hcut hdl
     simp only [hv] at hrun
+    split at hrun
+    · rename_i hlt
+      cases hrun
+      exact rev_leaf hi hd (iL_bvar_below hlt)
+    rename_i hdi
+    replace hdi : d ≤ i := Nat.le_of_not_lt hdi
     by_cases hj : i - d < k
     · have hlt : i - d < args.size := by omega
       rw [dif_pos hj, dif_pos hlt] at hrun
@@ -84,8 +100,8 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          obtain ⟨hi₁, hx₁, hr⟩ := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _ hdl
-            hc.2 ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁
+          obtain ⟨hi₁, hx₁, hr⟩ := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _
+            ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁
           exact ⟨⟨hi₁.wf, hi₁.args, hi.memo.ext hx₁.ext⟩, hx₁, by rw [hval]; exact hr⟩
     · rw [dif_neg hj] at hrun
       obtain ⟨st', hin, rfl⟩ := WS.intern_eq hrun
@@ -133,11 +149,11 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
     split at hdesc
     · cases hdesc
     rename_i f' s₁ hr₁
-    obtain ⟨hi₁, hx₁, hf'⟩ := lenter_spec (ihh f hfl) hdl hi hf hr₁
+    obtain ⟨hi₁, hx₁, hf'⟩ := lenter_spec (ihh f hfl) hi hf hr₁
     split at hdesc
     · cases hdesc
     rename_i a' s₂ hr₂
-    obtain ⟨hi₂, hx₂, ha'⟩ := lenter_spec (ihh a hal) hdl hi₁ (decodeE_ext hx₁.ext ha) hr₂
+    obtain ⟨hi₂, hx₂, ha'⟩ := lenter_spec (ihh a hal) hi₁ (decodeE_ext hx₁.ext ha) hr₂
     obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq hdesc
     obtain ⟨hwf₃, hx₃, hr⟩ := grows_mkApp hi₂.wf (decodeE_ext hx₂.ext hf') ha' hin
     refine ⟨hi₂.ext hwf₃ hx₃.ext, Kept.Grows.trans (Kept.Grows.trans hx₁ hx₂) hx₃, ?_⟩
@@ -145,69 +161,60 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
   | lam T B =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_lam_inv hd
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun
-    split at hrun
-    · rename_i hdl'
-      refine withMemo_post hi hd ?_ hrun
-      intro r₀ s₀ hdesc
-      split at hdesc
-      · cases hdesc
-      rename_i ty' s₁ hr₁
-      obtain ⟨hi₁, hx₁, ht'⟩ := lenter_spec (ihh ty htl) hdl hi ht hr₁
-      split at hdesc
-      · cases hdesc
-      rename_i b' s₂ hr₂
-      obtain ⟨hi₂, hx₂, hb'⟩ := lenter_spec (ihh b hbl) hdl' hi₁ (decodeE_ext hx₁.ext hb) hr₂
-      obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq hdesc
-      obtain ⟨hwf₃, hx₃, hr⟩ := grows_mkLam hi₂.wf (decodeE_ext hx₂.ext ht') hb' hin
-      refine ⟨hi₂.ext hwf₃ hx₃.ext, Kept.Grows.trans (Kept.Grows.trans hx₁ hx₂) hx₃, ?_⟩
-      simp only [Expr.instantiateList]; exact hr
-    · cases hrun
+    refine withMemo_post hi hd ?_ hrun
+    intro r₀ s₀ hdesc
+    split at hdesc
+    · cases hdesc
+    rename_i ty' s₁ hr₁
+    obtain ⟨hi₁, hx₁, ht'⟩ := lenter_spec (ihh ty htl) hi ht hr₁
+    split at hdesc
+    · cases hdesc
+    rename_i b' s₂ hr₂
+    obtain ⟨hi₂, hx₂, hb'⟩ := lbody_spec (ihh b hbl) hi₁ (decodeE_ext hx₁.ext hb) hr₂
+    obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq hdesc
+    obtain ⟨hwf₃, hx₃, hr⟩ := grows_mkLam hi₂.wf (decodeE_ext hx₂.ext ht') hb' hin
+    refine ⟨hi₂.ext hwf₃ hx₃.ext, Kept.Grows.trans (Kept.Grows.trans hx₁ hx₂) hx₃, ?_⟩
+    simp only [Expr.instantiateList]; exact hr
   | forallE T B =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_forallE_inv hd
     simp only [hv, dif_pos htl, dif_pos hbl] at hrun
-    split at hrun
-    · rename_i hdl'
-      refine withMemo_post hi hd ?_ hrun
-      intro r₀ s₀ hdesc
-      split at hdesc
-      · cases hdesc
-      rename_i ty' s₁ hr₁
-      obtain ⟨hi₁, hx₁, ht'⟩ := lenter_spec (ihh ty htl) hdl hi ht hr₁
-      split at hdesc
-      · cases hdesc
-      rename_i b' s₂ hr₂
-      obtain ⟨hi₂, hx₂, hb'⟩ := lenter_spec (ihh b hbl) hdl' hi₁ (decodeE_ext hx₁.ext hb) hr₂
-      obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq hdesc
-      obtain ⟨hwf₃, hx₃, hr⟩ := grows_mkForallE hi₂.wf (decodeE_ext hx₂.ext ht') hb' hin
-      refine ⟨hi₂.ext hwf₃ hx₃.ext, Kept.Grows.trans (Kept.Grows.trans hx₁ hx₂) hx₃, ?_⟩
-      simp only [Expr.instantiateList]; exact hr
-    · cases hrun
+    refine withMemo_post hi hd ?_ hrun
+    intro r₀ s₀ hdesc
+    split at hdesc
+    · cases hdesc
+    rename_i ty' s₁ hr₁
+    obtain ⟨hi₁, hx₁, ht'⟩ := lenter_spec (ihh ty htl) hi ht hr₁
+    split at hdesc
+    · cases hdesc
+    rename_i b' s₂ hr₂
+    obtain ⟨hi₂, hx₂, hb'⟩ := lbody_spec (ihh b hbl) hi₁ (decodeE_ext hx₁.ext hb) hr₂
+    obtain ⟨st₃, hin, rfl⟩ := WS.intern_eq hdesc
+    obtain ⟨hwf₃, hx₃, hr⟩ := grows_mkForallE hi₂.wf (decodeE_ext hx₂.ext ht') hb' hin
+    refine ⟨hi₂.ext hwf₃ hx₃.ext, Kept.Grows.trans (Kept.Grows.trans hx₁ hx₂) hx₃, ?_⟩
+    simp only [Expr.instantiateList]; exact hr
   | letE T X B =>
     obtain ⟨ty, x, b, hv, htl, hxl, hbl, ht, hx, hb⟩ := decodeE_letE_inv hd
     simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl] at hrun
-    split at hrun
-    · rename_i hdl'
-      refine withMemo_post hi hd ?_ hrun
-      intro r₀ s₀ hdesc
-      split at hdesc
-      · cases hdesc
-      rename_i ty' s₁ hr₁
-      obtain ⟨hi₁, hx₁, ht'⟩ := lenter_spec (ihh ty htl) hdl hi ht hr₁
-      split at hdesc
-      · cases hdesc
-      rename_i x' s₂ hr₂
-      obtain ⟨hi₂, hx₂, hx'⟩ := lenter_spec (ihh x hxl) hdl hi₁ (decodeE_ext hx₁.ext hx) hr₂
-      split at hdesc
-      · cases hdesc
-      rename_i b' s₃ hr₃
-      have hx₁₂ := Kept.Grows.trans hx₁ hx₂
-      obtain ⟨hi₃, hx₃, hb'⟩ := lenter_spec (ihh b hbl) hdl' hi₂ (decodeE_ext hx₁₂.ext hb) hr₃
-      obtain ⟨st₄, hin, rfl⟩ := WS.intern_eq hdesc
-      obtain ⟨hwf₄, hx₄, hr⟩ := grows_mkLetE hi₃.wf (decodeE_ext (Kept.Grows.trans hx₂ hx₃).ext ht')
-        (decodeE_ext hx₃.ext hx') hb' hin
-      refine ⟨hi₃.ext hwf₄ hx₄.ext, Kept.Grows.trans (Kept.Grows.trans hx₁₂ hx₃) hx₄, ?_⟩
-      simp only [Expr.instantiateList]; exact hr
-    · cases hrun
+    refine withMemo_post hi hd ?_ hrun
+    intro r₀ s₀ hdesc
+    split at hdesc
+    · cases hdesc
+    rename_i ty' s₁ hr₁
+    obtain ⟨hi₁, hx₁, ht'⟩ := lenter_spec (ihh ty htl) hi ht hr₁
+    split at hdesc
+    · cases hdesc
+    rename_i x' s₂ hr₂
+    obtain ⟨hi₂, hx₂, hx'⟩ := lenter_spec (ihh x hxl) hi₁ (decodeE_ext hx₁.ext hx) hr₂
+    split at hdesc
+    · cases hdesc
+    rename_i b' s₃ hr₃
+    have hx₁₂ := Kept.Grows.trans hx₁ hx₂
+    obtain ⟨hi₃, hx₃, hb'⟩ := lbody_spec (ihh b hbl) hi₂ (decodeE_ext hx₁₂.ext hb) hr₃
+    obtain ⟨st₄, hin, rfl⟩ := WS.intern_eq hdesc
+    obtain ⟨hwf₄, hx₄, hr⟩ := grows_mkLetE hi₃.wf (decodeE_ext (Kept.Grows.trans hx₂ hx₃).ext ht')
+      (decodeE_ext hx₃.ext hx') hb' hin
+    refine ⟨hi₃.ext hwf₄ hx₄.ext, Kept.Grows.trans (Kept.Grows.trans hx₁₂ hx₃) hx₄, ?_⟩
+    simp only [Expr.instantiateList]; exact hr
   | proj N i X =>
     obtain ⟨nh, eh, hv, -, hel, hn', he⟩ := decodeE_proj_inv hd
     simp only [hv, dif_pos hel] at hrun
@@ -216,7 +223,7 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
     split at hdesc
     · cases hdesc
     rename_i e' s₁ hr₁
-    obtain ⟨hi₁, hx₁, he'⟩ := lenter_spec (ihh eh hel) hdl hi he hr₁
+    obtain ⟨hi₁, hx₁, he'⟩ := lenter_spec (ihh eh hel) hi he hr₁
     obtain ⟨st₂, hin, rfl⟩ := WS.intern_eq hdesc
     obtain ⟨hwf₂, hx₂, hr⟩ := grows_mkProj hi₁.wf (decodeN_ext hx₁.ext hn') he' hin
     refine ⟨hi₁.ext hwf₂ hx₂.ext, Kept.Grows.trans hx₁ hx₂, ?_⟩
@@ -243,14 +250,12 @@ theorem instListW_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle} {E
     · rename_i hcut
       cases hrun
       exact ⟨hwf, Kept.Grows.refl _, by rw [iL_cut hwf he hcut]; exact he⟩
-    · rename_i hcut
-      split at hrun
-      · rename_i hdl
-        split at hrun
+    · split at hrun
+      · split at hrun
         · rename_i r₀ w hq
           cases hrun
           obtain ⟨hi, hx, hr⟩ := instListGo_spec args.size (Nat.le_refl _) e d { st := st } E _ _
-            hdl (by simpa using hcut) ⟨hwf, ha, MemoOK.empty _ _⟩ he hq
+            ⟨hwf, ha, MemoOK.empty _ _⟩ he hq
           refine ⟨hi.wf, hx, ?_⟩
           rw [hsz, List.take_of_length_le (by simp)] at hr
           exact hr

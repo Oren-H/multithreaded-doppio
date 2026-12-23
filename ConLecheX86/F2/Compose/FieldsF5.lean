@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.F5.SpineC2
 import ConLecheX86.F2.Prove.F5.ReadC2
@@ -40,6 +40,8 @@ import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Store.Tables2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose
 open_if_ns ConLecheX86.Compose
 
@@ -54,28 +56,28 @@ structure AllF5 (code ro : Program) (V : Views) : Prop where
     ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len")
   spine_fill : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.spine k →
     ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill")
-  wscoped : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.wscoped k →
+  wscoped : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.wscoped k →
     ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") →
     ConLecheX86.F2.Prove.F5.Wscoped2.wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped")
   has_loose_bvar : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.has_loose_bvar k →
     ConLecheX86.F2.Prove.F5.Read.hasLooseBVarC.Meets 0 (Kraken.Labels.label! "has_loose_bvar")
   has_loose_bvar_in : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.has_loose_bvar k →
     ConLecheX86.F2.Prove.F5.Read.hasLooseBVarInC.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")
-  mk_app_n : ∀ [XHost] [HostOf code ro] {T : Tables2} {dg k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.mk_app_n k →
+  mk_app_n : ∀ [XHost] [HostOf code ro] {T : Tables2} {dg k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.mk_app_n k →
     ConLecheX86.Prove.Store.TablesKeep2 T → dg + 32 < 2 ^ 64 →
     (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC T).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n")
   inst_lparams : ∀ [XHost] [HostOf code ro] {T : Tables2} {dm k : Nat},
-    XInfixAt ConLecheX86.Text.Version9.fn.inst_lparams k →
+    XInfixAt ConLecheX86.Text.Version14.fn.inst_lparams k →
     ConLecheX86.F2.Prove.F5c.Callees T dm →
     (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams")
   const_ty_at : ∀ [XHost] [HostOf code ro] {T : Tables2} {k : Nat},
-    XInfixAt ConLecheX86.Text.Version9.fn.const_ty_at k →
+    XInfixAt ConLecheX86.Text.Version14.fn.const_ty_at k →
     ConLecheX86.Hand.Lx.CtAtX.CtCalleesX T →
     (ConLecheX86.Hand.Lx.CtAtX.ctyAtCX T).Meets 0 (Kraken.Labels.label! "const_ty_at")
   /-- `const_val_at` with the level memo: placed, given its callees' bundle `CtCalleesX` (the one of
   `const_ty_at`), it meets `cvalAtCX`. Supplier `CtAt.const_val_at_meets`. -/
   const_val_at : ∀ [XHost] [HostOf code ro] {T : Tables2} {k : Nat},
-    XInfixAt ConLecheX86.Text.Version9.fn.const_val_at k →
+    XInfixAt ConLecheX86.Text.Version14.fn.const_val_at k →
     ConLecheX86.Hand.Lx.CtAtX.CtCalleesX T →
     (ConLecheX86.Hand.Lx.CtAtX.cvalAtCX T).Meets 0 (Kraken.Labels.label! "const_val_at")
 

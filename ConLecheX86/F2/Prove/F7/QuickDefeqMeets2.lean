@@ -1,9 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.QuickDefeq
+import ConLecheX86.F2.Prove.F7.DefeqTie
 import ConLecheX86.F2.Prove.Lvl.EquivC
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Store.WordsAt2
 import X86WP.Loop.Tactic
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -107,7 +110,8 @@ quick_defeq__none:
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.quick_defeq := by rfl
+/-- The blocks are the first function of the file's code list. -/
+theorem code_eq_list : code = ConLecheX86.F2.Prove.F7.V13.QuickDefeq.code := by rfl
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
@@ -378,9 +382,9 @@ theorem quick_defeq_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : 
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
-theorem quick_defeq_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.quick_defeq k) {n : Nat}
+theorem quick_defeq_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.quick_defeq k) {n : Nat}
     (hc : Callees V K n) :
     (ConLecheX86.F2.Prove.F7.Arm.quickC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq") :=
-  quick_defeq_meets_code V K (code_eq_text ▸ hk) hc
+  quick_defeq_meets_code V K (code_eq_list ▸ ConLecheX86.F2.Prove.F7.DefeqTie.at_quick hk) hc
 
 end ConLecheX86.F2.Prove.F7.QuickDefeq

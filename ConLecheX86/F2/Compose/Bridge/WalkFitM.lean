@@ -10,6 +10,8 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.View

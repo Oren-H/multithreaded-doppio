@@ -4,13 +4,15 @@ public import X86WP.Loop.Cuts
 public import X86WP.Tactic
 public meta import Lean.Elab.Tactic
 
+open Kraken.X64
+
 public meta section
 
 open Lean Meta Elab Tactic
 
 register_option x86wp.loop.litIndex : Bool := {
   defValue := false
-  descr := "loop layer (w-loop): block indices as 'k + <literal>' (constant depth, for functions of hundreds of \
+  descr := "loop layer: block indices as 'k + <literal>' (constant depth, for functions of hundreds of \
     blocks); off: the landed proofs' form 'k + b0.length + ..' (frozen)"
 }
 
@@ -187,8 +189,6 @@ def blocksOf (hk : Expr) : MetaM Blocks := do
 
 /-! ## The cut table -/
 
-/-- The table `C` unfolded to `Cuts.mk lab pre mem meas`, through definitions over other tables (`T .. := cuts ..`,
-w-g30), at most 8 unfoldings (or `C` itself, after `whnfCore`, if it does not reach `Cuts.mk`). -/
 def unfoldTable (C : Expr) : MetaM Expr := do
   let C' ← whnfCore C
   let mut q := C'
@@ -554,9 +554,6 @@ elab "xrun " hk:term : tactic => withMainContext do
   setGoals out
 
 open X86WP.Loop.Tac in
-/-- `xrun hk stops T` / `xrun hk stops ["l1", ...]`: `xrun`, stopping also at the labels of the table `T` (an
-outer table, for a region of an inner one: w-g63) or at the listed labels: a jump there is left as its `ExitS`
-goal, a fall-through into such a block as the `ExitS` at its label. -/
 elab "xrun " hk:term:max " stops " st:term:max : tactic => withMainContext do
   let hk ← Term.elabTerm hk none
   let stE ← instantiateMVars (← Term.elabTerm st none)

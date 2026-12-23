@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.Sg.Iface
 import ConLecheX86.M4a.StrGate
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Link ConLecheX86.Prove.Store

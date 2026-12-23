@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Iota.PartsOfMem
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F11.Iota.PartsOf

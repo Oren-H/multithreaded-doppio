@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F9.PinsC.ByteOpCertify
 import ConLecheX86.F2.Prove.F9.PinsC.ByteOpFacts
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F9.Arms

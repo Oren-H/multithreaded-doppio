@@ -1,3 +1,4 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 module
 
 public import ConLecheX86.M1.Store
@@ -57,8 +58,6 @@ than 2^32 entries. -/
 @[inline] def nextId (a : Array Handle) (i : Nat) : Except Exit Unit :=
   if i = a.size ∧ i < 2 ^ 32 then .ok () else .error .decline
 
-/-- **The room test of the declaration area**: whether one more record fits after the records made so
-far. A PARAMETER of the parse; the link holds at every room test. -/
 abbrev Room := Array DeclH → DeclH → Bool
 
 /-! ## Table entries -/

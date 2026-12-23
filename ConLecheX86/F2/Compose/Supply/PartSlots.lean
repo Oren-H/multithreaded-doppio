@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.F11.DpinsLemmas
 import ConLecheX86.Prove.F9.PinsB.Iface
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Supply.PartSlots
 
 open X86WP (XHost)

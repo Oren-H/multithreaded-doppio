@@ -1,4 +1,4 @@
-# @function reduce_nat
+# @function reduce_nat reduce_nat2
 .text
 .globl reduce_nat
 .type reduce_nat, @function
@@ -29,6 +29,7 @@ reduce_nat__full:
     movl 8(%r15,%rax,4), %ebx
     cmpb $4, (%r15,%rcx,4)
     jne reduce_nat__none
+reduce_nat__two:
     movl 12(%r15,%rcx,4), %edx
     cmpq $0, 8(%r15,%rdx,4)
     jne reduce_nat__none
@@ -110,3 +111,17 @@ reduce_nat__byte:
     popq %rbx
     jmp reduce_byte
 .size reduce_nat, .-reduce_nat
+.globl reduce_nat2
+.type reduce_nat2, @function
+reduce_nat2:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rcx, %r12
+    movl %esi, %ebx
+    movl %edx, %ebp
+    movl %edi, %ecx
+    jmp reduce_nat__two
+.size reduce_nat2, .-reduce_nat2

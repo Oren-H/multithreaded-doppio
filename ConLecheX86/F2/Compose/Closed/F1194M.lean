@@ -14,13 +14,7 @@ import ConLecheX86.Prove.F9.DeclKind
 import ConLecheX86.Prove.F9.ArmX193
 import ConLecheX86.Prove.F0.EntryLayoutSlices
 import ConLecheX86.Prove.Kept.WcorePut
-import ConLecheX86.Prove.Kept.PutView
-import ConLecheX86.Prove.Kept.PmGetC
-import ConLecheX86.Prove.Kept.PmGet
-import X86WP.Heap.FldSimp
-import X86WP.Loop.Tactic
-import Kraken.X64.Parser
-import ConLecheX86Text.F8Tower1
+import ConLecheX86.Prove.Kept.PmPutWrite
 import ConLecheX86.Prove.Kept.TypePutC
 import ConLecheX86.Prove.Kept.Tail
 import ConLecheX86.Prove.Kept.FreshMeets
@@ -30,6 +24,7 @@ import ConLecheX86.Prove.Kept.CtGet
 import ConLecheX86.Prove.Kept.LeqvGet
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Kept.RuleGet
+import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Kept.Direct
 import ConLecheX86.Compose.Bridge.WalkFuelK
 import ConLecheX86.Prove.F11.Nest.ContKey
@@ -78,6 +73,7 @@ import ConLecheX86.Prove.F9.UcShape
 import ConLecheX86.M4a.Walks
 import ConLecheX86.Prove.F9.LpModel
 import ConLecheX86.Prove.Env.FindLemmas
+import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86.M4a.Names
 import ConLecheX86.M4a.ResWalk
@@ -116,6 +112,8 @@ import ConLecheX86.Compose.Bridge.KeptLbv
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.View.LitView
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Prove.F7 (cStackSlack)

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.G7aSpec
 import ConLecheX86.Prove.F7.IotaB
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F7.IotaB (IsName BufOK BufCells BufAcc hs)

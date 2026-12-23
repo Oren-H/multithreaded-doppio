@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Lvl.LeqModel
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Store.Facts2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link
 open ConLecheX86.F2.Prove.Lvl.LeqModel (rc taken isParam ir_r3 ir_r4 ir_r5 ir_r6)

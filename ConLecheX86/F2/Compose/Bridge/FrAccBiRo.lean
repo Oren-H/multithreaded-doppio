@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Isa.RoImage
 import ConLecheX86.Isa.DirImageBytes
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Roots.TieRodata
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
@@ -14,7 +16,7 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-open ConLecheX86.Text.Version9 (rodata)
+open ConLecheX86.Text.Version14 (rodata)
 
 /-- The byte length of a directive's image (it does not depend on the address). -/
 def dirLen : Directive → Nat
@@ -22,6 +24,9 @@ def dirLen : Directive → Nat
   | Kraken.Directive.label _ => 0
   | Kraken.Directive.byteArray arr => arr.data.size
   | Kraken.Directive.word n _ => n
+  | Kraken.Directive.align _ _ => 0
+  | Kraken.Directive.nop _ => 0
+  | Kraken.Directive.nops _ => 0
 
 theorem dirImage_length [Kraken.Labels] (d : Directive) (a : Int64) : (dirImage d a).length = dirLen d := by
   cases d with
@@ -29,6 +34,9 @@ theorem dirImage_length [Kraken.Labels] (d : Directive) (a : Int64) : (dirImage 
   | byteArray arr => rw [dirImage_byteArray_length]; rfl
   | instr i => rw [dirImage_instr]; rfl
   | label l => rw [dirImage_label]; rfl
+  | align _ _ => rfl
+  | nop _ => rfl
+  | nops _ => rfl
 
 /-- **A run's image has the summed lengths of its directives**, at every address map. -/
 theorem runBytes_length [Kraken.Labels] (addr : Nat → Int64) :

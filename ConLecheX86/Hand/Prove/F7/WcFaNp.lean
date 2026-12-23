@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.WcR4
 import ConLecheX86.F2.Prove.F7.IotaRecBase
 import ConLecheX86.Prove.F7.WcLoopAux
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -12,18 +14,19 @@ namespace ConLecheX86.Hand.Prove.F7.WcFaNp
 
 open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 /-! ## The model -/
 
 section Model
 
-variable {L : Lim2} {K : EnvV → Nat → Bool → KnotH} {fe : EnvV} {e : Bool} {d : Nat} {σ : RState}
+variable {L : WcL} {K : EnvV → Nat → Bool → KnotH} {fe : EnvV} {e : Bool} {d : Nat} {σ : RState}
 
 /-- The cheap `whnfCore` of a projection whose scrutinee's spine head is a constant that is neither a constructor
 nor a recursor: the projection itself, the state unchanged. -/
 theorem proj_model
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopPF2 L fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
     {f : Nat} {hh sn ix pe ph cn us : Handle} (hwf : σ.store.WF)
     (hvh : σ.store.viewE? hh = some (.proj sn ix pe)) (hpl : (σ.store.viewE? pe).isSome)
     (hfp : Red.appFnS σ.store pe = some ph) (hvp : σ.store.viewE? ph = some (.const cn us))
@@ -43,7 +46,7 @@ theorem proj_model
 state unchanged. -/
 theorem app_model
     (hKC : ∀ fe f e c d i, (K fe (f + 1) e).whnfCore c d i =
-      whnfCoreLoopPF2 L fe e (K fe f e) d c whnfCoreLoopFuel [] i)
+      whnfCoreLoopWF2 L.lim L.C fe e (K fe f e) d c whnfCoreLoopFuel [] i)
     {f : Nat} {i a0 b0 hh sn ix pe ph cn us : Handle} (hwf : σ.store.WF)
     (hvi : σ.store.viewE? i = some (.app a0 b0)) (hfh : Red.appFnS σ.store i = some hh)
     (hvh : σ.store.viewE? hh = some (.proj sn ix pe)) (hpl : (σ.store.viewE? pe).isSome)

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Flush.SideEmpty
 import ConLecheX86.F2.Prove.Kept.PwmPutProbe
 import ConLecheX86.Hand.Prove.F0.PwmLayout
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.F2.Prove.Kept.MemoTable (FlushKeep)

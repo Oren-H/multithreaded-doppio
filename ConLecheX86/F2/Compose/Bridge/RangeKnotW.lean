@@ -20,6 +20,8 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.View

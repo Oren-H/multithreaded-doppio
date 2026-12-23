@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -102,13 +104,13 @@ theorem dn_buf {r q : BitVec 64} {nm c : Nat} {v0 v1 v2 v3 v4 : BitVec 64} {fw s
   exact SepProp.entails_trans (sepConj_mono_left hs) j1
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (P : Handle) (pw : BitVec 64)
 
 theorem bmem_ret {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : SepProp} {ra : Int64} {t : MachineData}
     {xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)} {φc : Nat} {r q : BitVec 64} {pi : Bool} {nm : Nat} {fw sw : List (BitVec 32)}
     {w24 w16 : BitVec 64} (hr : r.toNat + cOf nm + 88 = t.regs.rsp.toBitVec.toNat) (hq : q = r + 48#64)
     (hlo : y.lo.toNat ≤ r.toNat) (hfw : fw.length = nm) (hsw : sw.length = nm) (hc : 48 + 8 * nm ≤ cOf nm) :
-    BMem W y R ra t xc φc r q pi nm fw sw w24 w16 ⊢ RetMem W y R ra t xc φc := by
+    BMem W pw y R ra t xc φc r q pi nm fw sw w24 w16 ⊢ RetMem W y R ra t xc φc := by
   have ht := t.regs.rsp.toBitVec.isLt
   have hb := dn_buf (v0 := BitVec.ofNat 64 (cOf nm)) (v1 := BitVec.ofNat 64 nm) (v2 := BitVec.ofNat 64 (armTag pi))
     (v3 := w24) (v4 := w16) hq hfw hsw hc (by omega)
@@ -121,10 +123,12 @@ theorem bmem_ret {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     omega
-  refine dn_frame (F := ?f1) hb ?e1 ?_
-  case e1 =>
+  refine dn_frame (F := ?f0) (pointsTo64_memRegion (r + 40#64) pw) ?e0 ?_
+  case e0 =>
     simp only [BMem]
     xent
+  refine dn_frame (F := ?f1) hb ?e1 ?_
+  case e1 => xent
   refine dn_frame (F := ?f2) hj ?e2 ?_
   case e2 => xent
   simp only [RetMem, bKCells_eq]
@@ -134,10 +138,11 @@ theorem bmem_ret {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : 
 buffer and the stack area below it fold back into `memRegion lo (t.rsp - 88 - lo)`, the locals into `BFrame`. -/
 theorem r_done {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
-    (hret : RetGoal W K n y R ra t)
-    (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm v : Nat) (fw sw : List (BitVec 32)) (w24 w16 : BitVec 64) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
-      (.done σc xc φc nm v fw sw w24 w16) := by
+    (hret : RetGoalW L W K pi P n y R ra t)
+    (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm v : Nat) (fl : Bool) (fw sw : List (BitVec 32))
+    (w24 w16 : BitVec 64) :
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t)
+      (.done σc xc φc nm v fl fw sw w24 w16) := by
   xenter hk
   obtain ⟨⟨hsz, hrbp, hlimr⟩, ⟨hdf, hkept, h14, h15, h12, hent, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx,
     hmod, hl, hfw, hsw, hn1, hnF⟩ := hpre
@@ -155,13 +160,13 @@ theorem r_done {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   have hrbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 48 := by
     rw [hrbp]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
   have hv32 : v < 2 ^ 32 := hl.lt32 hrep.1.wf
-  have hfold := bmem_ret W (y := y) (R := R) (ra := ra) (xc := xc) (φc := φc) (pi := pi) (w24 := w24) (w16 := w16)
+  have hfold := bmem_ret W pw (y := y) (R := R) (ra := ra) (xc := xc) (φc := φc) (pi := pi) (w24 := w24) (w16 := w16)
     hsz hrbp (by omega) hfw hsw hc48
   simp only [BMem] at hfold ⊢
   xrun hk stops ["infer_body__ret"]
   have h0 : (s.regs.rbp.toBitVec - 48#64 - s.regs.rsp.toBitVec).toNat = 0 := by
     rw [hrbp]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  refine exit_runs (fun m hm' => runs_trans (hret v σc xc φc _ ?_ m (SepProp.Satisfies.mono hfold hm'))
+  refine exit_runs (fun m hm' => runs_trans (hret (v, fl) σc xc φc _ ?_ m (SepProp.Satisfies.mono hfold hm'))
     (fun st hst => Runs.done (Or.inl hst)))
   refine ⟨?_, by first | rfl | exact hdf, hkept, h14, h15, ?_, ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64,
     hi32⟩, hmod, hl, hrep, hG, hX, hφ, hX_pk⟩
@@ -171,9 +176,7 @@ theorem r_done {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
     omega
-  · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = v
-    simp only [BitVec.toNat_setWidth]
-    omega
+  · exact hbx
 
 end
 

@@ -29,6 +29,8 @@ import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.F5.MkAppNC2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store

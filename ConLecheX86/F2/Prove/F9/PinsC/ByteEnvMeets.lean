@@ -1,8 +1,11 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.F2.Prove.Env.NameTestText
 import ConLecheX86.F2.Prove.Env.TestModelSlots
 import ConLecheX86.F2.Prove.F9.PinsC.ByteEnvIface
 import ConLecheX86.F2.Prove.F9.PinsC.NatOpGuardBase
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -189,7 +192,7 @@ theorem byteTowerC_of_eC (h : byteTowerEC.Meets 0 entry) : (byteTowerC T).Meets 
 
 /-! ## At the pinned text -/
 
-open ConLecheX86.Text.Version9
+open ConLecheX86.Text.Version14
 
 variable {k ks kp kl ke ki kz : Nat}
 

@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Iota.BlockReadsDecl113
 import ConLecheX86.Prove.F11.Drv.OpenPisDeclKeep
 import ConLecheX86.Prove.F11.Drv.BlockDeclKeepShared
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 
@@ -62,9 +64,6 @@ scoped macro_rules | `(tactic| dkA_known) => `(tactic| apply dk_ihParts')
 theorem dkA_instPisWith (args : List Handle) (e : Handle) : DK (@instPisWith RState T.I args e) :=
   ConLecheX86.Prove.F11.Drv.DeclKeepShared.dk_instPisWith T args e
 
-/-- **`prefixBinders` keeps the three declaration numbers, with no premise at all.** The row
-`post:declkeep:genRecCheck>prefixBinders`, closed: no tier law, no callee hypothesis, nothing for a caller to
-discharge. -/
 theorem dk_prefixBinders_closed (g : ClassGen) : DK (@ClassGen.prefixBinders RState T.I g) :=
   dk_prefixBinders_ipw T (dkA_instPisWith T) g
 

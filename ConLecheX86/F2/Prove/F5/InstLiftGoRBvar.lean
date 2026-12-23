@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F5.InstLiftGoRBvar
 import ConLecheX86.F2.Prove.F5.InstLiftGoRNotapp
 import ConLecheX86.F2.Store.WordsAt2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -45,6 +47,15 @@ theorem ig_loose_lower {P : BitVec 64 → BitVec 32 → Prop} {g : Gens} {ws ws'
 
 /-! ## Helpers -/
 
+/-- A stored variable's index has 16 bits. -/
+theorem bvar_lt16 {st : Store} (hwf : st.WF) {h : Handle} {i : Nat} (hv : st.viewE? h = some (.bvar i)) : i < 2 ^ 16 := by
+  have hn := ConLecheX86.Link.node?_of_viewE hv
+  simp only [Store.node?, Option.map_eq_some_iff] at hn
+  obtain ⟨ent, he, hent⟩ := hn
+  have hf := hwf.fits h ent he
+  rw [hent] at hf
+  simpa [Node.fits] using hf
+
 /-- The kind-4 memo survives a run that keeps kind 4 live and grows the store. -/
 theorem ig_memo_keep {vs : Array Handle} {st st' : Store} {gen gen' : BitVec 32} {ws ws' : List (BitVec 64)}
     (hm : MemoOK (ILiftP vs st) ilKind gen ws) (hl : LiveFrom ilKind gen ws gen' ws') (hwf : st.WF)
@@ -64,7 +75,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   obtain ⟨-, hvok, -, -, -, -, -, -, hwl, -, hmo, hsl, -, -⟩ := id hargs
   obtain ⟨-, hvacc, -, -⟩ := id hacc0
   obtain ⟨htop, hk32⟩ := htop
-  obtain ⟨hcj, hj16⟩ := bvar_lt hiok.wf hv hcut hc
+  have hj16 : j < 2 ^ 16 := bvar_lt16 hiok.wf hv
   obtain ⟨-, hfw, hnl, -⟩ := Walk.LiftGo.node_words hiok hv
   have hws : x.img.us.length ≤ 2 ^ 32 := hiok.arena.len ▸ hiok.wf2.cap_le
   have hnl' : t.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := hnl
@@ -78,7 +89,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   rw [ht, ← h14, ← h15]
   rw [← hdi] at hfw'
   have hrd := il_ret_rd (ht ▸ hstk : StackAt dd s.regs.rsp.toBitVec)
-  simp only [cOf, satLbr] at hcj hc
+  simp only [cOf, satLbr] at hc
   have hc16 : t.regs.rsi.toBitVec.toNat < 2 ^ 16 := by omega
   have hlen64 : x.cs.length < 2 ^ 62 := by have := x.top.isLt; omega
   have hK : BitVec.setWidth 64 (BitVec.ofNat 32 x.cs.length) = BitVec.ofNat 64 x.cs.length := by
@@ -90,6 +101,12 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   as_aux_lemma =>
     xrun hk
     ·
+      have hcj : t.regs.rsi.toBitVec.toNat ≤ j := by
+        have h0 : BitVec.ult (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)) s.regs.rsi.toBitVec = false := by assumption
+        rw [hfw', hsi] at h0
+        simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h0
+        rw [Nat.mod_eq_of_lt (by omega)] at h0
+        exact h0
       have h1 : BitVec.ult (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - s.regs.rsi.toBitVec)
           (BitVec.setWidth 64 K) = true := by assumption
       rw [hK, hfw', hsi] at h1
@@ -203,14 +220,36 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           simp only [StoreCells2, HotCellsApp2, HotCells, ILCells, ILRange] at hm ⊢
           xsep hm
     ·
-      exfalso
       have h1 : (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)).ult s.regs.rsi.toBitVec = true := by
         assumption
       rw [hfw', hsi] at h1
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h1
       rw [Nat.mod_eq_of_lt (by omega)] at h1
-      omega
+      have hself := il_bvar_self (vs := x.vs) (c := cOf t) hv h1
+      xend
+      refine il_go_ret (by show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64; rw [ht])
+        hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) ?_
+      rw [ht]
+      refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
+        (SepProp.sepConj_mono_left (il_post_of x.st x.img x.vi x.gen x.ws
+          ⟨?_, hiok, hvok, hvacc, Grow2.refl _, hwl, hmo, hsl, fun k _ _ _ => LiveFrom.refl k x.gen.walk x.ws⟩)))) ?_
+      · show ilw x.vs t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.st =
+          some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, x.st)
+        rw [hdi]
+        simp only [BitVec.toNat_setWidth]
+        rw [Nat.mod_eq_of_lt hh32, Nat.mod_eq_of_lt (by omega)]
+        exact hself
+      · rw [← h14, ← h15]
+        rw [hKd] at hm
+        simp only [StoreCells2, HotCellsApp2, HotCells, ILCells, ILRange]
+        xsep hm
     ·
+      have hcj : t.regs.rsi.toBitVec.toNat ≤ j := by
+        have h0 : BitVec.ult (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)) s.regs.rsi.toBitVec = false := by assumption
+        rw [hfw', hsi] at h0
+        simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h0
+        rw [Nat.mod_eq_of_lt (by omega)] at h0
+        exact h0
       have h1 : BitVec.ult (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - s.regs.rsi.toBitVec)
           (BitVec.setWidth 64 K) = false := by assumption
       rw [hK, hfw', hsi] at h1

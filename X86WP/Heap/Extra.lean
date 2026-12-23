@@ -2,6 +2,8 @@ module
 
 public import X86WP.Heap.Region
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap
@@ -257,6 +259,10 @@ def unpack16 (w : BitVec 16) : List (BitVec 8) :=
 
 @[simp]
 theorem unpack16_length (w : BitVec 16) : (unpack16 w).length = 2 := rfl
+
+theorem pointsTo16_eq_pointsToBytes (a : BitVec 64) (w : BitVec 16) :
+    (a ↦₁₆ w) = (a ↦ₛ unpack16 w) :=
+  pointsTo16_eq a w
 
 /-! ## Packing bytes into words -/
 

@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Drv.BlockDeclKeepShared
 import ConLecheX86.Prove.F11.Blk.InstallDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

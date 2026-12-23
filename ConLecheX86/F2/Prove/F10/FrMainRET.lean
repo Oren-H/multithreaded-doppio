@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F1.PgView
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin ConLecheX86.Model.Prep
@@ -41,14 +43,14 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
     (hk : XInfixAt code k) (D dr dp : Nat) (hD : D + 16 < 2 ^ 64) (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D)
     (hbi : ∀ lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC T lr).Meets 48 (Kraken.Labels.label! "bi_init"))
     (hrs : (ConLecheX86.F2.Compose.Supply.ResetTwin.frResetTC (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))
-    (hpa : (ConLecheX86.F2.Prove.Twin.frParseCT (frV T) (F.view #[]) room).Meets dp (Kraken.Labels.label! "fr_parse"))
+    (hpa : (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.Twin.frParseCT (frV T) (F.view #[]) room)).Meets dp (Kraken.Labels.label! "fr_parse"))
     (hstream : StreamOK room)
     (x : Args T F H) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cutsT room preB D x R ra t).Region ((frMainCT T F room H preB HK).Outcome (D + 16) x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc, hstk⟩ := hpre
   obtain ⟨hbok, hbfl, hroom, hd0, ⟨hlit, hF0⟩, hpl, hil, hoc, hneeds⟩ := hargs
-  obtain ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha⟩ := hacc
+  obtain ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab, hrd⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   rw [frMainC_pre]
   simp only [body, BiCells, HCells, RoCells, Fixed, IdCells, DeclCells, OrderCells, StoreCells2, F.cells_lit]
@@ -131,7 +133,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
       xcallHe hpa with (⟨p, ⟨img2, vi2, ids2, x.wi⟩, ConLecheX86.Prove.F10.FrMainC16.preA, preB, x.tb, x.pb, x.hpb⟩ : FrArgs (frV T) (F.view #[])) (frame := F3)
       case hd => omega
       case hmem =>
-        simp only [ConLecheX86.F2.Prove.Twin.frParseCT, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, F.cells_lit, callEntry, afterCall,
+        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.Twin.frParseCT, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, F.cells_lit, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64]
         try rw [e1]
         xent
@@ -143,7 +145,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
           rw [hdecl0]; exact hd0
       case hacc =>
         have hS := hda.1
-        refine ⟨hpra, ?_, ?_, htr, htw, hnil, hsa2, hva2, hia2, hda, hfa⟩
+        refine ⟨⟨hpra, ?_, ?_, htr, htw, hnil, hsa2, hva2, hia2, hda, hfa⟩, hrd⟩
         · show RdOK (s.regs.r14.toBitVec + 744#64) 8
           xacc
         · show RdOK (s.regs.r14.toBitVec + 2168#64) 8
@@ -160,7 +162,8 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
           | replace hm' := any_absorb hm')
       case hret =>
         intro s3 _
-        simp only [ConLecheX86.F2.Prove.Twin.frParseCT]
+        simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.Twin.frParseCT]
+        refine ConLecheX86.F2.Prove.F10.FrMainC16.fm_openL ?_
         refine ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun p1 => ConLecheX86.Prove.F10.FrMainC16.fm_openE (fun q1 => ConLecheX86.Prove.F10.FrMainC16.fm_openP (fun hφ => ?_)))
         obtain ⟨hst1, hpok1, hpacc1, hgr1, hkp1, hidk1⟩ := hφ
         simp only [PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
@@ -183,7 +186,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
           xcut (.key ⟨rN, p, p1, q1.img, q1.vi, q1.ids, q1.wi, hs1⟩)
           · refine ⟨⟨?_, ?_, ⟨hbx, hbp, h12, h13, h14, h15⟩, rfl, hkept, ?_, ?_,
               ⟨hbok, hbfl, hroom, hd0, ⟨hlit, hF0⟩, hpl, hil, hoc, hneeds⟩,
-              ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha⟩, hD⟩,
+              ⟨hbacc, hia, hda, hfa, htr, htw, hnil, hpra, hprl, hina, hoa, hha, hpnl, htab, hrd⟩, hD⟩,
               ⟨hrun, hst0, hst1, hpok1, hpacc1, hhr, hn5, hsz5, hdec1, hnm1, hkp1,
                 hgeo.trans ((ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr2).trans (ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr1)),
                 ConLecheX86.Prove.Twin.IdKeep.trans' hidk2 hidk1⟩, ?_, ?_, ?_, ?_⟩

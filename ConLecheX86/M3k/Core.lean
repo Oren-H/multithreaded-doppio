@@ -28,6 +28,7 @@ def knotCore (mkB : EnvV → Bodies) : CoreI where
   store := RState.store
   withStore := fun s st => { s with store := st }
   infer := fun V d h => (knotH V (mkB V) knotFuel false).infer d h
+  inferW := fun V d h p => (mkB V).inferW false (knotH V (mkB V) knotFuel false) d h p
   ensureSort := fun V d h => ensureSortK (knotH V (mkB V) knotFuel false) d h
   defeq := fun V d a b => (knotH V (mkB V) knotFuel false).defeq d a b
   whnf := fun V d h => (knotH V (mkB V) knotFuel false).whnf d h
@@ -60,6 +61,17 @@ theorem knotCore_infer (hA : ArmsOK mkB) {P env : Env} {s s' : RState} {V : EnvV
       ∃ v, s'.store.decodeE r = some v ∧ Expr.WScoped d v ∧
         (pureOps .verified).inferType env d e = .ok v :=
   triple_iff_run.mp ((knotCore_spec_entry hA henv).infer s d h e hk hd hw) r s' hr
+
+theorem knotCore_inferW (hA : ArmsOK mkB) {P env : Env} {s s' : RState} {V : EnvV} {d : Nat}
+    {h p r : Handle} {b : Bool} {e ep : Expr} (henv : EnvWF env)
+    (hk : KOKL P env V s) (hd : s.store.decodeE h = some e) (hdp : s.store.decodeE p = some ep)
+    (hw : Expr.WScoped d e) (hwp : Expr.WScoped d ep)
+    (hr : (knotCore mkB).inferW V d h p s = .ok ((r, b), s')) :
+    KOKL P env V s' ∧ s.store.Ext s'.store ∧
+      ∃ T, Expr.WScoped d T ∧ (pureOps .verified).inferType env d e = .ok T ∧
+        (b = false → s'.store.decodeE r = some T) ∧
+        (b = true → r = p ∧ (pureOps .verified).isDefEq env d T ep = .ok true) :=
+  triple_iff_run.mp ((hA henv).inferW false _ (knotCore_spec_entry hA henv) s d h p e ep hk hd hdp hw hwp) (r, b) s' hr
 
 theorem knotCore_whnf (hA : ArmsOK mkB) {P env : Env} {s s' : RState} {V : EnvV} {d : Nat}
     {h r : Handle} {e : Expr} (henv : EnvWF env)
@@ -145,18 +157,19 @@ theorem knotCore_grow {P env : Env} {V : EnvV} {s : RState} {st' : Store} (hk : 
 
 theorem knotCore_boundary {pins : List NatOpPinSet} {ds : List Declaration} {P P' : Env} {V V' : EnvV}
     {s : RState} (hk : KOK P P V s) (hS : Kept.StoredFactsT P) (hrun : PureRun pins ds P P')
-    (hb : EnvOK s.store V'.base P') (hv : EnvOKV s.store V' P') : KOK P' P' V' s :=
-  Kept.KOK.boundary hk hS hrun hb hv
+    (hb : EnvOK s.store V'.base P') (hv : EnvOKV s.store V' P') (hT : HeadEnv P') : KOK P' P' V' s :=
+  Kept.KOK.boundary hk hS hrun hb hv hT
 
 theorem knotCore_spec (hA : ArmsOK mkB) : CoreSpec (knotCore mkB) KOKL where
   infer := fun henv hk hd hw hr => knotCore_infer hA henv hk hd hw hr
+  inferW := fun henv hk hd hdp hw hwp hr => knotCore_inferW hA henv hk hd hdp hw hwp hr
   ensureSort := fun henv hk hd hw hr => knotCore_ensureSort hA henv hk hd hw hr
   defeq := fun henv hk ha hb hwa hwb hr => knotCore_defeq hA henv hk ha hb hwa hwb hr
   whnf := fun henv hk hd hw hr => knotCore_whnf hA henv hk hd hw hr
   isEquivL := fun hk hu hv hr => knotCore_isEquivL hk hu hv hr
   leqL := fun hk hu hv hr => knotCore_leqL hk hu hv hr
-  phase := fun hk h₁ h₂ hb hv =>
-    { toKOK := { (Kept.KOK.phase hk.toKOK h₁ h₂ hb hv) with }, lok := hk.lok.bump hv }
+  phase := fun hk h₁ h₂ hb hv hr =>
+    { toKOK := { (Kept.KOK.phase hk.toKOK h₁ h₂ hb hv hr) with }, lok := hk.lok.bump hv }
   store_with := fun _ _ => rfl
   with_with := fun _ _ _ => rfl
   store_bump := fun _ => rfl
@@ -165,9 +178,10 @@ theorem knotCore_spec (hA : ArmsOK mkB) : CoreSpec (knotCore mkB) KOKL where
   base := fun hk => hk.base
   view := fun hk => hk.view
   res := fun hk => hk.res
+  recs := fun hk => hk.tabC.recs
   grow := fun hk hg hwf => knotCore_grow hk hg hwf
-  install := fun hk hov he hm hR hb hv =>
-    { toKOK := Kept.KOK.installMeta hk.toKOK he hm hR hb hv
+  install := fun hk hov he hm hR hb hv hT =>
+    { toKOK := Kept.KOK.installMeta hk.toKOK he hm hR hb hv hT
       lok := LOK.of_stale hv (fun i w hget =>
         ⟨fun l hl => Nat.lt_of_le_of_ne ((hk.lok.stamps i w hget).1 l hl) ((hk.lok.boundary hov i w hget).1 l hl),
          fun l hl => Nat.lt_of_le_of_ne ((hk.lok.stamps i w hget).2 l hl) ((hk.lok.boundary hov i w hget).2 l hl)⟩)

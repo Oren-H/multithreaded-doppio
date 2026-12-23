@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.Lvl.Equiv
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -11,6 +12,8 @@ import ConLecheX86.F2.Prove.F11.G0.Contracts2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -142,7 +145,7 @@ theorem eqv_meets_code {k : Nat} (hk : XInfixAt eqvCode k) (V : Tables2)
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, rfl, rfl⟩ hmem
 
 theorem lvl_equiv_meets {V : Tables2} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_equiv k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_equiv k)
     (hget : leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get"))
     (hput : leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put"))
     (hsimp : (ConLecheX86.F2.Prove.Lvl.LvlC.simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))

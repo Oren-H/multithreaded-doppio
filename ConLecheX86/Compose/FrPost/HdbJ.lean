@@ -8,6 +8,8 @@ import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.HalfM
 import ConLecheX86.Compose.FrPost.FrontGrows
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse
 open ConLecheX86.Check (CallArgs)

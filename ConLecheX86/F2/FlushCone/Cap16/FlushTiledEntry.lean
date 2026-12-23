@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLawCM
 import ConLecheX86.F2.FlushCone.Cap16.FrontEnv
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierLawSm
@@ -14,6 +15,9 @@ import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
 import ConLecheX86.Hand.F2.Model2.CopyR
+import ConLecheX86.F2.Prove.Head.KnotLinkB
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model

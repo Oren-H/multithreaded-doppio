@@ -3,6 +3,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.Prove.Store.GenView
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store
@@ -45,18 +47,14 @@ theorem gen_intern2_old {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF)
   · exact hw
   · exact (ConLecheX86.Link.addNode2_ext hwf v).node? hw
 
-/-- An `intern2` of a node T_GEN does not hold keeps `GenOK` (the table's image unchanged). -/
-theorem GenOK.of_intern2_nonGen {st st' : Store} {t : GenImg} {v : Node} {h : Handle}
-    (hg : GenOK st t) (hwf : st.WF) (hv : inGen v = false) (hi : st.intern2 v = some (h, st')) :
-    GenOK st' t := by
-  refine ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, ?_, ?_, hg.lg_ge3, hg.al8, hg.nowrap⟩
-  · intro i hi' hs
-    obtain ⟨w, hw, hin, hsw⟩ := hg.sound i hi' hs
-    exact ⟨w, gen_intern2_old hwf hi hw, hin, hsw⟩
-  · intro g w hw hin
-    rcases gen_intern2_live hi hw with ⟨-, rfl⟩ | hw0
-    · rw [hv] at hin; cases hin
-    · exact hg.complete g w hw0 hin
+/-- An `intern2` of a node T_GEN does not hold keeps `GenOKx` (the table's image unchanged). -/
+theorem GenOKx.of_intern2_nonGen {st st' : Store} {t : GenImg} {v : Node} {h : Handle}
+    (hg : GenOKx st t) (hwf : st.WF) (hv : inGen v = false) (hi : st.intern2 v = some (h, st')) :
+    GenOKx st' t := by
+  refine hg.add_other (fun g w hw => gen_intern2_old hwf hi hw) (fun g w hw => ?_)
+  rcases gen_intern2_live hi hw with ⟨-, rfl⟩ | hw0
+  · exact Or.inr (Or.inl hv)
+  · exact Or.inl hw0
 
 /-- A node T_GEN holds is not a 12-byte node, so it has `2 * words` units (at least 4). -/
 theorem gen_units_of_inGen {w : Node} (hin : inGen w = true) : w.units = 2 * w.words := by

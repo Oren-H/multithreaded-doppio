@@ -31,7 +31,6 @@ theorem add_zero_fold {n : Nat} (x z : BitVec n) (h : z = 0#n) : x + z = x := by
 theorem sub_zero_fold {n : Nat} (x z : BitVec n) (h : z = 0#n) : x - z = x := by
   rw [h, BitVec.sub_zero]
 
-/-- A masked shift count is below the width (`(cl.take 8).toNat &&& 63 < 64`; w-sem, w-g36). -/
 theorem land_lt (x m k : Nat) (h : m < k) : x &&& m < k := Nat.lt_of_le_of_lt Nat.and_le_right h
 
 end X86WP.Fold

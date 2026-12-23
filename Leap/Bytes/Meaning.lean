@@ -2,6 +2,8 @@ module
 
 public import Leap.Bytes.Walk
 
+open Kraken.X64
+
 /-!
 # `resolve` keeps the meaning of an instruction
 
@@ -80,11 +82,19 @@ theorem numOperation_interp [AddressSize] {w : Width} (op op' : Operation w) (h 
   case imul d s1 s2 =>
     cases h
     cases d <;> simp only [Operation.interp, numOperand_interp, numRM_interp, numRM_set, Option.map]
+  case xchg d r =>
+    cases d with
+    | reg _ => cases h; rfl
+    | mem _ => cases h; rfl
   case shl d c =>
     cases h
     simp only [Operation.interp, numRM_interp, numRM_set, ShiftCountExpr.interpMasked, numCount_interp]
     rfl
   case shr d c =>
+    cases h
+    simp only [Operation.interp, numRM_interp, numRM_set, ShiftCountExpr.interpMasked, numCount_interp]
+    rfl
+  case sar d c =>
     cases h
     simp only [Operation.interp, numRM_interp, numRM_set, ShiftCountExpr.interpMasked, numCount_interp]
     rfl

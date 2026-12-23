@@ -1,6 +1,8 @@
 import ConLecheX86.Compose.FrPost.Assemble
 import ConLecheX86.Prove.F10.HoistPM
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Prep ConLecheX86.Model.Parse
 open ConLecheX86.Prove.F1.Decl (DeclsOK)

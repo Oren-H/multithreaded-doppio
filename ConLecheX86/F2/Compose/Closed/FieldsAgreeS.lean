@@ -17,6 +17,8 @@ import ConLecheX86.F2.Compose.Bridge.SatWalk
 import ConLecheX86.F2.Prove.F11.DabsKnot152M
 import ConLecheX86.F2.Prove.F11.G4.P1TmajAtEMeets
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Mech

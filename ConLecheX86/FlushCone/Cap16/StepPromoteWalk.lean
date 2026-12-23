@@ -44,8 +44,6 @@ theorem decodeB_none (hv : st.viewB? h = none) : st.decodeB h = none := by
 
 /-! ## The decoders of the other kinds agree, for each kind of node -/
 
-/-- An EXPRESSION node: the other decoders are `none` at both handles, so the expression decode is all
-that has to be shown. -/
 theorem agree_e {v v' : NodeE} (hn : src.node? h = some (.e v)) (hn' : tgt.node? h' = some (.e v'))
     (hE : tgt.decodeE h' = src.decodeE h) : denoteAgree src tgt h h' := by
   refine ⟨hE, ?_, ?_, ?_, ?_, ?_⟩

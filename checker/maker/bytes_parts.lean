@@ -26,7 +26,7 @@ import Leap.Bytes.Binary.Data
 import Leap.Bytes.Binary.Symbols
 import Leap.Bytes.Binary.Texts
 
-open Lean Meta Leap.Bytes
+open Lean Meta Kraken.X64 Leap.Bytes
 
 namespace BytesParts
 

@@ -52,6 +52,8 @@ import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Hand.Own.PinCells
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Prove.F9.Top (FrontOut FrontGhost TopModel)
@@ -106,9 +108,9 @@ def postCellsJ {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : Ho
     (((S + 1416#64) ↦₆₄ ConLecheX86.Hand.Own.Weak.pnA) ∗
       ((S + 1424#64) ↦₆₄ BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen) ∗
       ((S + 848#64) ↦₆₄ 0#64) ∗ ((S + 856#64) ↦₆₄ 0#64)) ∗
-    ConLecheX86.Prove.F1.Rn.TabCells S g.tabs
+    ConLecheX86.Prove.F1.Rn.TabCells S g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem S
 
-/-- **The capped post's cells without the renumbering tables**: what the fold's view reads. -/
+/-- **The capped post's cells without the renumbering tables and the line reader's memory**: what the fold's view reads. -/
 def postCellsJ0 {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} (preB : List (BitVec 8))
     (x : Args T F H) (g : Out T F H) (S B : BitVec 64) : SepProp :=
   BiCells T B S g.img g.vi g.hs (boolW g.hs 67) (boolW g.hs 68) x.bi.ws x.bi.bs ∗
@@ -121,19 +123,19 @@ def postCellsJ0 {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : H
       ((S + 1424#64) ↦₆₄ BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen) ∗
       ((S + 848#64) ↦₆₄ 0#64) ∗ ((S + 856#64) ↦₆₄ 0#64))
 
-/-- The capped post's cells are those of `postCellsJ0` and the renumbering tables. -/
+/-- The capped post's cells are those of `postCellsJ0`, the renumbering tables and the line reader's memory. -/
 theorem postCellsJ_eq {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} (preB : List (BitVec 8))
     (x : Args T F H) (g : Out T F H) (S B : BitVec 64) :
-    postCellsJ preB x g S B = (postCellsJ0 preB x g S B ∗ ConLecheX86.Prove.F1.Rn.TabCells S g.tabs) := by
+    postCellsJ preB x g S B = (postCellsJ0 preB x g S B ∗ (ConLecheX86.Prove.F1.Rn.TabCells S g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem S)) := by
   unfold postCellsJ postCellsJ0
   simp only [sepConj_assoc]
 
-/-- **The renumbering tables go with what nothing reads after the parse.** -/
+/-- **The renumbering tables and the line reader's memory go with what nothing reads after the parse.** -/
 theorem cells_drop {T : BiTabs} {F : ConLecheX86.F2.Prove.F1.PgView.RestFam} {H : HoistSpec} {preB : List (BitVec 8)}
     {x : Args T F H} {g : Out T F H} {S B : BitVec 64} {Fr G : SepProp}
     (h : postCellsJ0 preB x g S B ∗ Fr ⊢ G ∗ anyHeap) : postCellsJ preB x g S B ∗ Fr ⊢ G ∗ anyHeap := by
-  rw [postCellsJ_eq, show (postCellsJ0 preB x g S B ∗ ConLecheX86.Prove.F1.Rn.TabCells S g.tabs) ∗ Fr =
-    (postCellsJ0 preB x g S B ∗ Fr) ∗ ConLecheX86.Prove.F1.Rn.TabCells S g.tabs by ac_rfl]
+  rw [postCellsJ_eq, show (postCellsJ0 preB x g S B ∗ (ConLecheX86.Prove.F1.Rn.TabCells S g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem S)) ∗ Fr =
+    (postCellsJ0 preB x g S B ∗ Fr) ∗ (ConLecheX86.Prove.F1.Rn.TabCells S g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem S) by ac_rfl]
   refine entails_trans (sepConj_mono h (entails_anyHeap _)) ?_
   rw [sepConj_assoc]
   exact sepConj_mono_right (entails_anyHeap _)

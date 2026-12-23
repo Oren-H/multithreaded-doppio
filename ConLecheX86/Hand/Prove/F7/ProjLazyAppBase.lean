@@ -14,6 +14,8 @@ import ConLecheX86.Hand.Prove.F7.ProjLazyLemmas
 import ConLecheX86.F2.Store.Facts2
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -57,10 +59,10 @@ theorem ap_numArgs {σ : RState} {e n : Nat} (hn : Red.numArgsS σ.store e 0 = s
   ap_readS (f := fun st => Red.numArgsS st e 0) hn
 
 /-- `plTail` at a body whose head is the constant `kk`: its two tests. -/
-theorem ap_tail {L : Lim2} {fe : EnvV} {eg : Bool} {sn i pe na b f kh kk us' : Nat} {σ : RState}
+theorem ap_tail {L : Lim2} {fe : EnvV} {eg : Bool} {sn i pe hh na b f kh kk us' : Nat} {σ : RState}
     (hfn : Red.appFnS σ.store b = some kh) (hv : σ.store.viewE? kh = some (.const kk us')) :
-    plTail L fe eg sn i pe na b f σ = (if M3c.wkIs fe kk .natSuccName ∨ opNameH fe kk then pure none
-      else if na = 0 then pure (some f) else plSeen L fe eg sn i pe na b f) σ := by
+    plTail L fe eg sn i pe hh na b f σ = (if M3c.wkIs fe kk .natSuccName ∨ opNameH fe kk then pure none
+      else if na = 0 then plClosed fe hh f else plSeen L fe eg sn i pe hh na b f) σ := by
   unfold plTail
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ap_appFn hfn), ConLecheX86.Prove.F7.RM.bind_ok (ap_view hv)]
 

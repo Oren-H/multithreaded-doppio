@@ -14,6 +14,8 @@ import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Prove.F7.MajorC
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 (LiveE KnotWords)

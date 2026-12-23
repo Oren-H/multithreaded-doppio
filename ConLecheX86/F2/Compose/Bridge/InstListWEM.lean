@@ -13,6 +13,8 @@ import ConLecheX86.Tactic.XentU2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Prove.Store
@@ -107,7 +109,7 @@ theorem instListWC_of_rangeC_EM (T : TierI) (M : ConLecheX86.F2.Prove.F0.LayoutM
       ConLecheX86.F2.Compose.Bridge.KeptTblB.memRest t.noMem.regs.r14.toBitVec (KeptW.mem y.wi.x.kept)) ∗
     (ConLecheX86.Prove.F7.FuelCell t.noMem.regs.r14.toBitVec y.wi.φ ∗
       ConLecheX86.Prove.F7.TowerCell t.noMem.regs.r14.toBitVec false),
-    ?_, ⟨⟨hso, ⟨⟨⟨⟨htok, rfl, rfl, rfl⟩, hdw⟩, FreshFrom.refl _ _⟩, ConLecheX86.F2.Compose.Bridge.KeptTblB.ok_of hkept.2.mem, ConLecheX86.F2.Prove.Kept.MemoTable.TblSame.refl _⟩,
+    ?_, ⟨⟨hso, ⟨⟨⟨⟨htok, rfl, rfl, rfl⟩, hdw⟩, FreshFrom.refl _ _⟩, ConLecheX86.F2.Compose.Bridge.KeptTblB.ok_of hkept.2.mem, ConLecheX86.F2.Prove.Kept.MemoTable.TblKeep.refl _⟩,
       argsDec_of hvs, hrdx, hrsi4, hrdi,
       hE, hwl, hkept.2.wfit, hkept.1.stamps, h48, h16dd, h16, hlimr⟩, hlodd⟩,
     ⟨⟨hsa0, ⟨hta, ConLecheX86.F2.Compose.Bridge.KeptTblB.keptAccWM_mem hkaW⟩, hwa', hrd'⟩, hsa⟩, ?_, fun _ _ => trivial, fun _ _ he => ⟨Or.inr (Or.inr he.1), he.2⟩⟩
@@ -147,12 +149,12 @@ theorem instListWC_of_rangeC_EM (T : TierI) (M : ConLecheX86.F2.Prove.F0.LayoutM
           (y.vs.map fun v => v.toNat).toArray.reverse 0) hrun1
     have hk1 : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img' y.wi.x.kept { σ0 with store := st' } :=
       ConLecheX86.F2.Prove.View.WholeM.kept_stepM M L (σ := { σ0 with store := I.store y.s }) hkept hso hext hstep
-    have hts : ConLecheX86.F2.Prove.Kept.MemoTable.TblSame (KeptW.mem y.wi.x.kept) vi'.2 := hvo'.2.2
+    have hts : ConLecheX86.F2.Prove.Kept.MemoTable.TblKeep (KeptW.mem y.wi.x.kept) vi'.2 := hvo'.2.2
     let k' : KeptW := { (y.wi.x.kept : KeptW) with
       gen := gen', walk := ws', irTop := tp, irK := kk, irK48 := c',
       mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.memAfter (KeptW.mem y.wi.x.kept) vi'.2 }
     have hkept' : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img' k' { σ0 with store := st' } :=
-      ⟨{ hk1.1 with walkLen := hwl', stamps := hst' }, { hk1.2 with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1.2.mem hvo'.2.1 }⟩
+      ⟨{ hk1.1 with walkLen := hwl', stamps := hst' }, { hk1.2 with mem := ConLecheX86.F2.Compose.Bridge.KeptTblB.more_after hk1.2.mem hvo'.2.1 hts rfl }⟩
     let x' : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) := ⟨img', vi'.1, y.wi.x.env, k', y.wi.x.hs⟩
     have hkg : KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.wi.x x' :=
       ⟨grow_geom hgr, hvo'.1.1.1.2, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,

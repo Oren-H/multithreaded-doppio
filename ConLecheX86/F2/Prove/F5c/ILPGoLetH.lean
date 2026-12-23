@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F5c.LPModelG
 import ConLecheX86.Prove.F5c.ILPGoLet
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -196,7 +198,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
     obtain ⟨img', hmm⟩ := ConLecheX86.Prove.F5c.ILPGo.Let.open_post hmm
     obtain ⟨vi', hmm⟩ := ConLecheX86.Prove.F5c.ILPGo.Let.open_post hmm
     obtain ⟨ws', hmm⟩ := ConLecheX86.Prove.F5c.ILPGo.Let.open_post hmm
-    obtain ⟨⟨hrun, hok', hvok', hvacc', hstep', hlen', hsl', htab'⟩, hmm⟩ :=
+    obtain ⟨⟨hrun, hok', hvok', hvacc', hstep', hlen', hsl', htab', hlv'⟩, hmm⟩ :=
       ConLecheX86.Prove.F5c.ILPGo.Let.open_pure hmm
     have hrun' : instLPGoTF2 x.L.ksL x.L.vsL s.regs.rdi.toBitVec.toNat (LS.ms x ls) =
         some ((afterCall s s').regs.rax.toBitVec.toNat, LS.ms x ⟨st', img', vi', ws'⟩) := hrun
@@ -206,7 +208,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
     have hdec'' : (st'.decodeE (afterCall s s').regs.rax.toBitVec.toNat).isSome := hdec'
     have hvacc'' : V.acc s.regs.r14.toBitVec vi' := hvacc'
     rw [h14] at hvacc''
-    have hls' := LS.OK.ofGo (ws' := ws') hls hext'' hok' hvok' hvacc'' hstep' hlen' hsl' htab'
+    have hls' := LS.OK.ofGo (ws' := ws') hls hext'' hok' hvok' hvacc'' hstep' hlen' hsl' htab' hlv'
     refine hret s' ⟨st', img', vi', ws'⟩ ⟨?_, (kid_facts2 hok' hdec'').2.2, hls', hdec''⟩ hext'' mm ?_
     · show instLPEnterTF2 x.L.ksL x.L.vsL s.regs.rdi.toBitVec.toNat (LS.ms x ls) = _
       rw [enter_go hlp]; exact hrun'

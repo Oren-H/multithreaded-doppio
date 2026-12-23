@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Store.GenVar
@@ -60,7 +62,7 @@ theorem tag_of_live2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us)
 /-- An occupied slot whose low half is `hash32 v` and whose node has the candidate's first tag holds a chunk of
 `v`'s kind, live, inside the arena below the top (in units), with its key part in place. -/
 theorem occ_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v : Node}
-    (hg : GenOK st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
+    (hg : GenOKx st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
     (hv : genVar v = true) {i : Nat} (hi : i < t.n) (hs : t.slot i ≠ 0#64)
     (hh : (t.slot i).toNat % 2 ^ 32 = hash32 v)
     (htag : fld (hdrAt us (t.hdl i)) 0 8 = fld (hdrAt us c) 0 8) :
@@ -81,8 +83,8 @@ theorem occ_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v :
     hp.key2 _ _ hw hvw⟩
 
 /-- A HIT: the slot's hash, the node's first tag and every key word are the candidate's, so the slot holds `v`. -/
-theorem GenOK.hit_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v : Node}
-    (hg : GenOK st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
+theorem GenOKx.hit_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v : Node}
+    (hg : GenOKx st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
     (hv : genVar v = true) (hfit : v.fits = true) (hbv : VarBounds v) {i : Nat} (hi : i < t.n)
     (hs : t.slot i ≠ 0#64) (hh : (t.slot i).toNat % 2 ^ 32 = hash32 v)
     (htag : fld (hdrAt us (t.hdl i)) 0 8 = fld (hdrAt us c) 0 8)
@@ -113,8 +115,8 @@ theorem GenOK.hit_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat
   exact hw
 
 /-- A NEXT: one of the compares failed, so the slot does not hold `v`. -/
-theorem GenOK.next_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v : Node}
-    (hg : GenOK st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
+theorem GenOKx.next_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v : Node}
+    (hg : GenOKx st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
     (hv : genVar v = true) {i : Nat} (hi : i < t.n) (hs : t.slot i ≠ 0#64)
     (hne : (t.slot i).toNat % 2 ^ 32 ≠ hash32 v ∨ fld (hdrAt us (t.hdl i)) 0 8 ≠ fld (hdrAt us c) 0 8 ∨
       ∃ j, j < (genKeyWords v).length ∧
@@ -134,7 +136,7 @@ theorem GenOK.next_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Na
 /-- The compare loop reads inside the node: the two units of word `o + 1 + j` of the node at the slot are below the
 top, when it is the length word (`j = 0`) or the length words are equal. -/
 theorem cmp_bound {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v : Node}
-    (hg : GenOK st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
+    (hg : GenOKx st t) (hwf : st.WF2) (har : ArenaOK2 st us) (hp : PayloadOK2 st us) (hc : CandOK st us c v)
     (hv : genVar v = true) (hfit : v.fits = true) {i : Nat} (hi : i < t.n)
     (hs : t.slot i ≠ 0#64) (hh : (t.slot i).toNat % 2 ^ 32 = hash32 v)
     (htag : fld (hdrAt us (t.hdl i)) 0 8 = fld (hdrAt us c) 0 8) {j : Nat}
@@ -363,13 +365,13 @@ theorem PayloadOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2
       exact hp.natBit2 g v' hv'
 
 theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img)
-    (hg : GenOK st t) (hp : PayloadOK2 st img.us) {v : Node} (hv : genVar v = true) (hkids : st.KidsOK v)
+    (hg : GenOKx st t) (hp : PayloadOK2 st img.us) {v : Node} (hv : genVar v = true) (hkids : st.KidsOK v)
     (hfit : v.fits = true) (hc : CandOK st img.us img.top v) (he : img.top % 2 = 0)
     (habs : ∀ h, st.node? h ≠ some v) (hroom : st.top + v.units ≤ st.cap) (y : BitVec 32)
     {d : Nat} (hd : d < t.n) (hz : t.slot (t.walk (t.home v) d) = 0#64)
     (hnz : ∀ e, e < d → t.slot (t.walk (t.home v) e) ≠ 0#64) (hlim : t.count < t.limit) :
     ∃ st', st.intern2 v = some (st.top, st') ∧ StoreImgOK2 st' (varImg2 img v y) ∧
-      GenOK st' (t.put (t.walk (t.home v) d) (slotWord v st.top)) ∧ PayloadOK2 st' (varImg2 img v y).us := by
+      GenOKx st' (t.put (t.walk (t.home v) d) (slotWord v st.top)) ∧ PayloadOK2 st' (varImg2 img v y).us := by
   have hwf2 := hok.wf2
   have hwf := hok.wf
   have htopimg := hok.top
@@ -430,7 +432,7 @@ theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : 
   have hbv := varBounds_of_kids hwf hkids
   have hu := Node.units_pos v
   refine ⟨_, hi, ?_, ?_, ?_⟩
-  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hwf', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · show ArenaOK2 _ (img.us.set (img.top + 1) y)
       rw [htopimg]
       rw [htopimg] at hc
@@ -439,10 +441,13 @@ theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : 
       rw [htopimg, hplace]
     · show img.limit = st.cap
       exact hok.limit
-    · exact HotOK.add_other hok.tapp hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
-    · exact HotOK.add_other hok.tlam hold (hnew keyLam kL)
-    · exact HotOK.add_other hok.tpi hold (hnew keyPi kP)
-  · exact GenOK.put_fix hg hwf hin hnode' (by omega) hd hz hnz hlim
+    · exact hok.tapp.add_other hold (hnew _ (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL_none kA))
+    · exact hok.tlam.add_other hold (hnew keyLam kL)
+    · exact hok.tpi.add_other hold (hnew keyPi kP)
+    · refine BehindOK.add hwf2 hok.behind (v0 := v) (by rw [hplace]; exact hnode') rfl
+        (by rw [hplace, hok.arena.len]; omega) (Grow2.var img v y).len (fun m hm => ?_) (by rw [hplace]; omega)
+      exact (Grow2.var img v y).old m (by rw [htopimg]; exact hm)
+  · exact GenOKx.put_fix hg hwf hin hnode' (by omega) hd hz hnz hlim
   · show PayloadOK2 _ (img.us.set (img.top + 1) y)
     rw [htopimg]
     rw [htopimg] at hc

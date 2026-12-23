@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Compose.Bridge.B11Gen
 import ConLecheX86Text.F2
@@ -37,6 +37,8 @@ import ConLecheX86.F2.Prove.Store.MkLet2
 import ConLecheX86.F2.Prove.Store.MkProj2
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Prove.Store.GenFix0Proof2
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -90,17 +92,17 @@ theorem rfv_top_at_rfvV_closed {code ro : Program} [ConLecheX86.Compose.HostOf c
       (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC W dm dd).Meets (dd + 32) (Kraken.Labels.label! "ib_replace_fvars"))
     (P_ib_replace_fvars : ConLecheX86.Text.F2.fn.ib_replace_fvars <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version9.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version9.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version9.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version9.fn.st_mk_let <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version9.fn.st_mk_proj <:+: code)
-    (P_st_mk_sort : ConLecheX86.Text.Version9.fn.st_mk_sort <:+: code)
-    (P_st_mk_const : ConLecheX86.Text.Version9.fn.st_mk_const <:+: code)
-    (P_st_mk_fvar : ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: code)
-    (P_st_mk_lzero : ConLecheX86.Text.Version9.fn.st_mk_lzero <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code)
-    (P_mk_app_n : ConLecheX86.Text.Version9.fn.mk_app_n <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code)
+    (P_st_mk_sort : ConLecheX86.Text.Version14.fn.st_mk_sort <:+: code)
+    (P_st_mk_const : ConLecheX86.Text.Version14.fn.st_mk_const <:+: code)
+    (P_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code)
+    (P_st_mk_lzero : ConLecheX86.Text.Version14.fn.st_mk_lzero <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
+    (P_mk_app_n : ConLecheX86.Text.Version14.fn.mk_app_n <:+: code)
     {dg : Nat} (hdm : 80 + (dg + 32) ≤ ConLecheX86.Prove.F7.cStackSlack) :
     ∀ (vi0 : StoreTImg) (st0 : Store) (dd : Nat),
       (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV vi0 st0) (dg + 32) dd).Meets

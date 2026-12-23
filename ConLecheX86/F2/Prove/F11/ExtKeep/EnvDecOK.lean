@@ -41,6 +41,8 @@ import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.F2.Prove.Lvl.Zeroness
 import ConLecheX86.F2.Prove.Store.MakersVC
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

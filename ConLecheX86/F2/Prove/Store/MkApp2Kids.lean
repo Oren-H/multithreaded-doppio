@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.F2.Store.HotLemmas2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
@@ -40,7 +42,8 @@ theorem slot_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (h
   omega
 
 /-- The probe meets an empty slot within `n` steps: if `d + 1` slots were occupied, `d + 1 < n`. -/
-theorem next_lt {st : Store} {t : HotImg} {kf : Node → Option (BitVec 64)} (ht : HotOK kf st t) {x d : Nat}
+theorem next_lt {st : Store} {t : HotImg} {kf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop}
+    (ht : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx kf Ex st t) {x d : Nat}
     (hb : ∀ e, e < d + 1 → t.slot (t.walk x e) ≠ 0) : d + 1 < t.n := by
   refine Nat.lt_of_not_le fun hc => ?_
   obtain ⟨de, hde, hz⟩ := ht.exists_empty x
@@ -113,6 +116,6 @@ theorem hit_facts {x : Args} (hok : StoreImgOK2 x.st x.img) {j : Nat} (hj : j < 
     have := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hf32, Nat.zero_mod] at this
     omega
-  exact mkApp2_hit hok.wf (hok.tapp.hit_app2 hok.wf hok.arena hj hnz hf32 ha32 h1 h2)
+  exact mkApp2_hit hok.wf (HotOKx.hit_app2 hok.wf hok.arena hok.tapp hj hnz hf32 ha32 h1 h2)
 
 end ConLecheX86.F2.Prove.Store.MkApp

@@ -1,6 +1,8 @@
 import ConLecheX86.FlushCone.Cap16.PromoteBvarCM
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStage
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.Store
 open ConLecheX86.Prove.View (wT)

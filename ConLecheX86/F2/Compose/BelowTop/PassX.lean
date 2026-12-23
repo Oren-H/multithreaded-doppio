@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.BelowTop.Leaves
 import ConLecheX86.Prove.F11.BelowKeep.IndRoute2
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

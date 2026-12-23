@@ -4,6 +4,8 @@ import ConLecheX86.F2.Flush.FlushWF2
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

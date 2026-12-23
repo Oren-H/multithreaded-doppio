@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.DmatchLvls
 import ConLecheX86.Prove.F11.KCallees
 import ConLecheX86.Prove.F11.DabsSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 

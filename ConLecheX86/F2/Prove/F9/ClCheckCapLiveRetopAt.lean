@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F9.ClCheckCapLiveRetop
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open X86WP (XHost)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG RecLiveW)
@@ -67,14 +69,6 @@ theorem liveRetopAt_the (M : LMap) (rd : ConLecheX86.Model.Parse.LineReader)
   show h < (BitVec.ofNat 64 g.w.img.top).toNat
   rw [BitVec.toNat_ofNat, hso.top, hrt, Nat.mod_eq_of_lt h64]
   exact hlt
-
-end
-
-/-! ## The instances at the untwinned init -/
-
-section
-variable [XHost] {M : LMap} {L2 : Lim2} {rd : ConLecheX86.Model.Parse.LineReader}
-  {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray} {F11 Front : Outer L2} {Ln : Nat}
 
 end
 

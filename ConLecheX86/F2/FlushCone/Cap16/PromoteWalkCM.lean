@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteWalk
 import ConLecheX86.F2.FlushCone.Cap16.PromoLawsCMT
 
+open Kraken.X64
+
 open X86WP (XHost WrOK)
 open X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept

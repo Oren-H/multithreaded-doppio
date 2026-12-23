@@ -5,6 +5,8 @@ import ConLecheX86.Prove.Env.Laid
 import ConLecheX86.Prove.Env.InstallQuot
 import ConLecheX86.Prove.Env.Fit
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvRep CRecOK crecSize kindOf u32At installImg AgreeBelow)
 open ConLecheX86.Prove.Cap16.EnvFrame (TailsIn TileAgree WAgree)

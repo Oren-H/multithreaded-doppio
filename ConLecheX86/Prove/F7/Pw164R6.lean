@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Env.Base
 import ConLecheX86.Prove.Env.TableLemmas
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.Env
@@ -323,9 +325,6 @@ section Outer
 
 variable [XHost]
 
-/-- **The exit of an inner region to a cut of the function's table.** The inner table's end `post` is the
-outer region's target `C.Tgt post n`, so the outer cut `j` is reached by `Or.inl` of the inner target and
-`Or.inr` of the outer one: what is to be shown is what the outer cut asks, as `exit_cut` asks it. -/
 theorem exit_outer {ι ι' : Type} {C : Cuts ι} {C' : Cuts ι'} {post : MachineState → Prop} {n n' : Nat}
     (j : ι) {l : String} (hl : C.lab j = l) {s : MachineData} {M : DataMem → Prop}
     (h : ∀ m, M m → C.pre j { s with dmem := m } ∧ C.mem j { s with dmem := m } m ∧

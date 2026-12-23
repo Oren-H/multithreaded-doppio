@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Own.TopStrong
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Heap.SepProp
 open Kraken.X64.SysV Kraken.X64.Stack
 

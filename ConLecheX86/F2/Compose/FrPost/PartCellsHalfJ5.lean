@@ -66,6 +66,8 @@ import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.Compose.FrPost.PostJ
 import ConLecheX86.Compose.FrPost.FrameJ5
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.Top (FrontGhost TopModel)

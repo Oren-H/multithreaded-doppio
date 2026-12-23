@@ -29,6 +29,8 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.NestCycleN
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open_if_ns ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7

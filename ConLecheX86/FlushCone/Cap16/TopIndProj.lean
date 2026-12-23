@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.TopIndMem
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

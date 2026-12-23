@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.PromoteStepCM
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 open ConLecheX86.Prove.F9.IfaceWhole (St Outer DG IfaceWholeLaws)

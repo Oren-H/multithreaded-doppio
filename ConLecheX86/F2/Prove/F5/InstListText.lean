@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F5.InstList
 import ConLecheX86.F2.Prove.F5.InstListModel
 import ConLecheX86.F2.Prove.Walk.RangeM
@@ -7,6 +7,8 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Walk.Inst1N
 import ConLecheX86.Compose.Bridge.Room
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F5.InstList
 
 open X86WP ConLecheX86.Model ConLeche
@@ -14,7 +16,7 @@ open X86WP ConLecheX86.Model ConLeche
 variable [XHost]
 
 theorem inst_list_meets_text {k k' : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.inst_list k)
-    (hr : XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k') {V : ConLecheX86.Prove.Store.Tables2} {dm : Nat}
+    (hr : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k') {V : ConLecheX86.Prove.Store.Tables2} {dm : Nat}
     (cal : ConLecheX86.F2.Prove.Walk.CalleesM V dm)
     (hgo : ∀ dd', (ConLecheX86.F2.Prove.Walk.goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m") ∧
       (ConLecheX86.F2.Prove.Walk.goMC V dm false dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_p"))

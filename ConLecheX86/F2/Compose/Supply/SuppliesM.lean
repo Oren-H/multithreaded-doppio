@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.KnotArmsM
 import ConLecheX86.F2.Prove.View.HFacts
 import ConLecheX86.Prove.View.HFacts
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model
 

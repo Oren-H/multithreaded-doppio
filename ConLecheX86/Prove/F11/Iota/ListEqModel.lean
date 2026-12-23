@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Iota.Model
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 
 namespace ConLecheX86.Prove.F11.Iota.ListEq

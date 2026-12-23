@@ -19,6 +19,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Spine
 import ConLecheX86.F2.Store.InternC2Core
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.M3c
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -221,31 +223,6 @@ theorem kExtKeep_reduceNatH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (depth :
     · exact kExtKeep_pure _
   · exact kExtKeep_pure _
 
-theorem kExtKeep_whnfLoopH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
-    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (depth : Nat) :
-    ∀ (n : Nat) (e : H), KExtKeep (whnfLoopHF2 K fe depth n e)
-  | 0, _ => by rw [whnfLoopHF2.eq_1]; exact kExtKeep_throw _
-  | n + 1, e => by
-    rw [whnfLoopHF2.eq_2]
-    refine kExtKeep_bind (hK.whnfCore false depth e) (fun e1 => ?_)
-    refine kExtKeep_bind (kExtKeep_reduceNatH hK fe depth e1) (fun o => ?_)
-    split
-    · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun b => ?_)
-      split
-      · exact kExtKeep_pure _
-      · exact kExtKeep_whnfLoopH hK fe hinst depth n _
-    · refine kExtKeep_bind (kExtKeep_unfoldDefinitionH fe hinst e1) (fun o2 => ?_)
-      split
-      · exact kExtKeep_whnfLoopH hK fe hinst depth n _
-      · exact kExtKeep_pure _
-
-/-- **The M3c `whnf` body declares nothing**, given the knot one level down. -/
-theorem kExtKeep_whnfBodyH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV)
-    (hinst : ∀ ks us v, KExtKeep (instLevelParamsHF2 ks us v)) (eager : Bool)
-    (depth : Nat) (e : H) : KExtKeep (whnfBodyHF2 fe eager K depth e) := by
-  unfold whnfBodyHF2
-  exact kExtKeep_whnfLoopH hK fe hinst depth _ e
-
 theorem instRevEnter_of {u : MemoPolicy} {args : Array Handle} {n k : Nat} {c : Handle}
     (hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS),
       instRevGoF2 u args n k c d s = some (r, s') → ExtTop s.st s'.st)
@@ -255,6 +232,17 @@ theorem instRevEnter_of {u : MemoPolicy} {args : Array Handle} {n k : Nat} {c : 
   split at he
   · wcloseX he
   · exact hgo _ _ _ _ he
+
+/-- A binder's body: through `enter` below the saturation, as it is from there on. -/
+theorem instRevBody_of {u : MemoPolicy} {args : Array Handle} {n k : Nat} {c : Handle}
+    (hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS),
+      instRevGoF2 u args n k c d s = some (r, s') → ExtTop s.st s'.st)
+    {d : Nat} {s : WS} {r : Handle} {s' : WS}
+    (he : (if d < satLbr then instRevEnterF2 u args n k c (d + 1) s else some (c, s)) = some (r, s')) :
+    ExtTop s.st s'.st := by
+  split at he
+  · exact instRevEnter_of hgo he
+  · wcloseX he
 
 theorem instRevGo_decl (u : MemoPolicy) (args : Array Handle) (n : Nat) :
     ∀ (k h d : Nat) (s : WS) (r : Handle) (s' : WS),
@@ -273,7 +261,7 @@ theorem instRevGo_decl (u : MemoPolicy) (args : Array Handle) (n : Nat) :
     fwd [ihk _ (by assumption) _ _ _ _ _, ws_internX,
       ws_withMemoX (fun _ _ hk => by
         repeat' split at hk
-        all_goals fwd [instRevEnter_of (ihh _ (by assumption)), ws_internX]
+        all_goals fwd [instRevEnter_of (ihh _ (by assumption)), instRevBody_of (ihh _ (by assumption)), ws_internX]
         all_goals wcloseX hk)]
   all_goals wcloseX hg
 

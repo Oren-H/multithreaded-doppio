@@ -8,6 +8,8 @@ import ConLecheX86.Prove.Nat.Cells
 import ConLecheX86.Prove.Nat.F3bSpecs
 import ConLecheX86.Prove.Nat.ShrCode
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)
 

@@ -149,6 +149,8 @@ import ConLecheX86.Compose.Bridge.MentAnyI
 import ConLecheX86.Compose.Bridge.MakerKnot
 import ConLecheX86.Compose.Bridge.WalkFuelK
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.Part84
 open_if_ns ConLecheX86.Compose.F11Edges.Part84
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.F11Edges

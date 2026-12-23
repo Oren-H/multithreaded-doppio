@@ -1,8 +1,10 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PiObj
 import ConLecheX86.Prove.F1.PiObjlist
 import ConLecheX86.Prove.F1.PiDesc
 import ConLecheX86.Prove.F1.PgInd
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 
@@ -13,8 +15,8 @@ open ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.Obj ConLecheX86.Prove.F1.Desc
 variable [XHost]
 
 /-- **The knot**: `pi_obj`'s and `pi_objlist`'s contracts at every rank bound `r ≤ 2`. -/
-theorem obj_knot {k1 k2 : Nat} (h1 : XInfixAt ConLecheX86.Text.Version9.fn.pi_obj k1)
-    (h2 : XInfixAt ConLecheX86.Text.Version9.fn.pi_objlist k2)
+theorem obj_knot {k1 k2 : Nat} (h1 : XInfixAt ConLecheX86.Text.Version14.fn.pi_obj k1)
+    (h2 : XInfixAt ConLecheX86.Text.Version14.fn.pi_objlist k2)
     (hdesc : descC.Meets 0 (Kraken.Labels.label! "pi_desc"))
     (hws : SkipWs.skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws"))
     (hkey : Key.keyC.Meets 0 (Kraken.Labels.label! "pi_key"))

@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.Kept.XPutFind
 
+open Kraken.X64
+
 open ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 
 namespace ConLecheX86.F2.Prove.Kept

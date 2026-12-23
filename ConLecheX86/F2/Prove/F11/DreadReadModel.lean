@@ -19,6 +19,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Prove.F11.RappsCode
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Model.Store
 open ConLecheX86.Prove.F11.G4T.MinorSlot (u32s)

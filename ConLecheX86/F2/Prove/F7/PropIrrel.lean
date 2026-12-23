@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Prove.F7.ProofIrrel
 import ConLecheX86.F2.Prove.F7.G7aSpec
 import ConLecheX86.F2.Prove.F7.G7eCode
-import ConLecheX86.F2.Prove.F7.G7eText
+import ConLecheX86.F2.Prove.F7.G7eIrrelText
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KCall
@@ -15,6 +15,8 @@ import ConLecheX86Text.F2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

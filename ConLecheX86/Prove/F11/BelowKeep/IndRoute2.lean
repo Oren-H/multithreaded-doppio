@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.Blk.IndDeclModel
 import ConLecheX86.M4b.BlockInstall
 import ConLecheX86.M4b.GenRec
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000

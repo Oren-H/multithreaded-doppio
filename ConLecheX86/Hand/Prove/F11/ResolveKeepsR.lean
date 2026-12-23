@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Model.ResolveMark
 import ConLecheX86.Prove.F11.BelowKeep.Base
 import ConLecheX86.Prove.F11.ExtKeep.Base
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

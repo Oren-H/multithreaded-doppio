@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -59,7 +61,7 @@ def Frame {V : Tables2} (m dd : Nat) (x : AbsArgs V) (t : MachineData) (n : Nat)
   t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
   t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat ∧ 48 + m ≤ x.lim.toNat ∧
   t.regs.r13.toBitVec.toNat = x.d + x.k * 2 ^ 32 ∧ x.d < 2 ^ 32 ∧ x.k < 2 ^ 32 ∧
-  t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ t.regs.rsi.toBitVec.toNat < satLbr ∧
+  t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ t.regs.rsi.toBitVec.toNat < absLim ∧
   (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
   fvCut x.st t.regs.rdi.toBitVec.toNat = false ∧
   StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ WrOK x.wbase (8 * aWords) ∧
@@ -188,7 +190,7 @@ def cuts (V : Tables2) (m dd : Nat) (x : AbsArgs V) (R : SepProp) (ra : Int64) (
         LS.OK x t.regs.r14.toBitVec ls
     | .binB ty b ty' st1 ls => fun s => Arm m dd x t s ∧
         (x.st.viewE? (hOf t) = some (.lam ty b) ∨ x.st.viewE? (hOf t) = some (.forallE ty b)) ∧
-        cOf t + 1 < satLbr ∧
+        cOf t + 1 < absLim ∧
         awrE x.d x.k ty (cOf t) x.st = some (ty', st1) ∧ s.regs.r12.toBitVec.toNat = ty' ∧
         awrE x.d x.k b (cOf t + 1) st1 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
@@ -203,7 +205,7 @@ def cuts (V : Tables2) (m dd : Nat) (x : AbsArgs V) (R : SepProp) (ra : Int64) (
         awrE x.d x.k v (cOf t) st1 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
         Ext st1 ls.st ∧ (ls.st.decodeE ty').isSome ∧ LS.OK x t.regs.r14.toBitVec ls
     | .letB ty v b ty' v' st1 st2 ls => fun s => Arm m dd x t s ∧ x.st.viewE? (hOf t) = some (.letE ty v b) ∧
-        cOf t + 1 < satLbr ∧
+        cOf t + 1 < absLim ∧
         awrE x.d x.k ty (cOf t) x.st = some (ty', st1) ∧ awrE x.d x.k v (cOf t) st1 = some (v', st2) ∧
         s.regs.r12.toBitVec.toNat = ty' + v' * 2 ^ 32 ∧
         awrE x.d x.k b (cOf t + 1) st2 = some (s.regs.rdi.toBitVec.toNat, ls.st) ∧ s.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧

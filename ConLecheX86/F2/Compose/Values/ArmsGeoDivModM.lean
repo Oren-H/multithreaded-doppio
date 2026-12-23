@@ -5,6 +5,8 @@ import ConLecheX86.Hand.F2.Compose.Values.ArmsGeoR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Values.ArmsGeoDivModM
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

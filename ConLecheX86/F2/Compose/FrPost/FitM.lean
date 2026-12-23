@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.FrPost.FrameM
 import ConLecheX86.Prove.Env.Fit
 
+open Kraken.X64
+
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.Env (EnvFit)
 open ConLecheX86.F2.Prove.F0.LayoutMap (small smArenaWords)

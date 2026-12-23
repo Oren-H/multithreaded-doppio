@@ -2,6 +2,8 @@ import ConLecheX86.Compose.LinkF8.Rule
 import ConLecheX86.Prove.Kept.LeqvPut
 import ConLecheX86.Prove.Lvl.EquivN
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 open ConLecheX86.Prove.Lvl.EquivN (SlotRel LeqvRel)
 

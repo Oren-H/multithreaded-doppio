@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.G2.EnvForms
 
+open Kraken.X64
+
 @[expose] public section
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

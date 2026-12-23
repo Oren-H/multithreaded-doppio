@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.F11.DabsSpec
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -24,8 +26,9 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB Con
 /-- The slot of kind 12 of the key `e`. -/
 abbrev slotJ (e : Nat) : Nat := kslot leafKind (slotOf (BitVec.ofNat 64 e))
 
-/-- The area after the miss's put. -/
-def wsP (x : GoArgs) : List (BitVec 64) := wPut x.mws (slotJ x.e) (BitVec.ofNat 64 x.e) x.gen 1#32
+/-- The area after the miss's put: the slot's key and generation are written, the upper half of its second word stays. -/
+def wsP (x : GoArgs) : List (BitVec 64) :=
+  wPut x.mws (slotJ x.e) (BitVec.ofNat 64 x.e) x.gen (wRes x.mws (slotJ x.e))
 
 /-- The fv bit of a header word: bit 8 of the low half. -/
 theorem bit8_set {w : BitVec 64} :
@@ -90,7 +93,7 @@ theorem slot_join' (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A =
   rw [show 16 * j / 16 = j by omega] at this
   rw [← this, hA]
 
-/-! ## The cut table -/
+/-! ## The facts and the memory at the cuts -/
 
 variable [XHost]
 
@@ -99,7 +102,7 @@ entry). -/
 abbrev ArmRegs (x : GoArgs) (t s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 8#64 ∧ s.regs.rbx.toBitVec.toNat = x.e ∧
     s.regs.rbp = t.regs.rbp ∧ s.regs.r12 = t.regs.r12 ∧ s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧
-    s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s
+    s.regs.r15 = t.regs.r15 ∧ s.regs.r10 = t.regs.r10 ∧ s.regs.r11 = t.regs.r11 ∧ s.df = false ∧ Kept t s
 
 /-- The facts of the call that every cut after the entry keeps. -/
 abbrev Static (N : Nat) (x : GoArgs) (t : MachineData) : Prop :=
@@ -135,12 +138,13 @@ theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R
 theorem go_ret {N : Nat} {x : GoArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (b' : Blk)
     (ws' : List (BitVec 64))
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hφ : GoPost x b' ws')
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (h10 : st.regs.r10 = t.regs.r10)
+    (h11 : st.regs.r11 = t.regs.r11) (hφ : GoPost x b' ws')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (GoMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rbp.toBitVec t.regs.rsp.toBitVec ws' b' ∗ R)) :
     (leafGoC N).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine ConLecheX86.Prove.Kept.leaf_ret (P := (leafGoC N).post x t.noMem st.noMem) rfl hrsp hdf hsaved hkept
-    trivial ?_
+    ⟨h10, h11⟩ ?_
   rw [memRegion_zero, SepProp.emp_sepConj]
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right (b', ws') (SepProp.pure_intro hφ)

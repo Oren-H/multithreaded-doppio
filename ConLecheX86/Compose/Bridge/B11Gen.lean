@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.StoreTables
 import ConLecheX86.Prove.Store.FixMakers
 import X86WP.Mech.Conseq
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

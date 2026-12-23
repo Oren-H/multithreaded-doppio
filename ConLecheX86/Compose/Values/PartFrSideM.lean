@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F9.ClPartsEL
 import ConLecheX86.Prove.F9.ClPartsELM
 import ConLecheX86.Prove.F9.ClEnvGeomM
 
+open Kraken.X64
+
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Model.Layout (W_STACK_LO C_STACK_SLACK W_SMALL_MIN)
 open ConLecheX86.Prove.F0.LayoutMap

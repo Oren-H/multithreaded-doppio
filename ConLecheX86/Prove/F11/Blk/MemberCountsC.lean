@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.M4b.BlockShape
 import X86WP.Mech.Contract
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F11 (lo32 hi32)

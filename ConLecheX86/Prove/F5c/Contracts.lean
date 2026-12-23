@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.M3a.LevelInst
 import ConLecheX86.M3a.RM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Exit (GiveUpAt)

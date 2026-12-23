@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.PaLam
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Model2.Copy1
@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.Acc2
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche.Frontend ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
@@ -20,7 +22,7 @@ open ConLecheX86.Prove.F1.Apply (IdCells IdAcc wpS_open2 drop3 any_absorb StackA
 namespace ConLecheX86.F2.Prove.F1.PaLam
 open_if_ns ConLecheX86.Prove.F1.PaLam
 
-theorem code_eq_text : ConLecheX86.Prove.F1.PaLam.code = ConLecheX86.Text.Version9.fn.pa_lam := by rfl
+theorem code_eq_text : ConLecheX86.Prove.F1.PaLam.code = ConLecheX86.Text.Version14.fn.pa_lam := by rfl
 
 variable [XHost]
 

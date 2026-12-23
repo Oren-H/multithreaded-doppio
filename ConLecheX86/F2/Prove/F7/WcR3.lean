@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.WcR3Aux
 import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.HideBV
@@ -7,12 +7,15 @@ import ConLecheX86.Hand.Prove.F7.WcFill
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.Hand.Prove.Env.FindInline
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLeche
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore
 
@@ -21,7 +24,7 @@ open ConLecheX86.Prove.F7.WhnfCore.R3Aux hiding ls_word node_lt ls_len_lt findV_
   stuck_iota_none stuck_iota_some crec_split3 live_facts3 wpS_callSpineFillR r3_kat_free com_re
 open ConLecheX86.F2.Prove.F7.WhnfCore.R3Aux
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- A measure `φ' * 2 ^ 66 + r` with `φ' ≤ φ` and `r ≤ 2 ^ 65` is below any `n0` above `φ * 2 ^ 66 + 2 ^ 65`. -/
 theorem app_k_meas {φ φ' r n0 : Nat} (hφ : φ' ≤ φ) (hr : r ≤ 2 ^ 65) (hn0 : φ * 2 ^ 66 + 2 ^ 65 < n0) :

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Iota.Contracts
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.F11.Iota

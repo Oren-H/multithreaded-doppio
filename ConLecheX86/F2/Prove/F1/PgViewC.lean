@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PgViewC
 import ConLecheX86.F2.Prove.F1.PgView
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLeche.Frontend (ExprRec)

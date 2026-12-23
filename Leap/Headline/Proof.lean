@@ -8,6 +8,8 @@ public import Leap.Start.Whole
 public import Leap.Model
 import all Leap.Start.Text
 
+open Kraken.X64
+
 /-!
 # The process of the binary, from its entry to its exit
 
@@ -55,6 +57,9 @@ theorem data_end {L : Labels} {s : Section} : ∀ {ds : Program} {o o' : Nat},
     | byteArray arr => obtain ⟨rfl, -⟩ := @step_byteArray L s _ _ _ h1; rw [ih]; show _ = _ + (arr.size + _); omega
     | instr _ => exact nomatch hd1
     | word _ _ => exact nomatch hd1
+    | align _ _ => exact nomatch hd1
+    | nop _ => exact nomatch hd1
+    | nops _ => exact nomatch hd1
 
 namespace Layer
 
@@ -131,7 +136,7 @@ theorem no_step_at {K : Nat} (hK : PartAt Λ.labels (Start.code ++ Λ.tail) (Λ.
     exact Option.some.inj (hat.symm.trans (hK.seg.label hK.addr h1))
   obtain ⟨msg, hmsg⟩ := step_data hp2 hz d
   intro h
-  unfold _root_.step1 at h
+  unfold _root_.Kraken.X64.step1 at h
   rw [ha, hmsg] at h
   exact h
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Prove.Lpu.TopSpec
 import ConLecheX86.Hand.Prove.Lpu.Call
 import ConLecheX86.Hand.Prove.Lpu.SubsetC
@@ -12,6 +12,8 @@ import ConLecheX86.Prove.F9.LpModel
 import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.F0.GiveUp
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -888,7 +890,7 @@ theorem allLPU2_meets_code {k : Nat} (hk : XInfixAt TopCode.codeTop k)
 
 /-- **`all_lparams_defined` meets `allLPU2`** at every placement `k` of the reader's text of its file, given the
 same callee contracts. -/
-theorem allLPU2_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.all_lparams_defined k)
+theorem allLPU2_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.all_lparams_defined k)
     (hw : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (hlp : ∀ ans, (lpGoC ans).Meets 0 (Kraken.Labels.label! "lp_go"))
     (hset : lpuSetC.Meets 0 (Kraken.Labels.label! "lpu_go_set"))

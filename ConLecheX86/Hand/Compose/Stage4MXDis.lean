@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Compose.Stage4MX
 import ConLecheX86.Hand.Lx.LiftX2M
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost)
 

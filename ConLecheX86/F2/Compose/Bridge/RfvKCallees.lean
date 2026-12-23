@@ -15,6 +15,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.F2.Compose.Bridge (freshT wTg dwT freshT_keep dwT_keep wTg_keep mkVC_fresh mkVC_dw dw_internE

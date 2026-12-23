@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F11.RfvC
 import ConLecheX86.F2.Roots.Prove.F11.HoleMStable
 import ConLecheX86.Prove.F11.HoleMStable
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM
 
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Link

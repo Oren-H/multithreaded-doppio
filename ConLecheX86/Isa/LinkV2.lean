@@ -1,6 +1,9 @@
 import ConLecheX86.Check.Statement2
 import ConLecheX86.Isa.Statement2Bridge
+import ConLecheX86.Isa.FirstReturnV2
 import X86WP.Mech.Contract
+
+open Kraken.X64
 
 namespace ConLecheX86.Engine
 
@@ -28,6 +31,7 @@ theorem allC_iff (post : MachineState → Prop) : ∀ e : Effects,
   | .unaligned_sp .. => Iff.rfl
   | .nonmem_load .. => Iff.rfl
   | .nonmem_store .. => Iff.rfl
+  | .nonmem_rmw .. => Iff.rfl
   | @Kraken.Effects.undefined _ _ _ cont => by
       simp only [Kraken.Effects.AllC, V2.AllP]
       exact forall_congr' fun v => allC_iff post (cont v)
@@ -41,18 +45,20 @@ theorem allC_iff (post : MachineState → Prop) : ∀ e : Effects,
       simp only [Kraken.Effects.AllC, V2.AllP]
       exact and_congr Iff.rfl (allC_iff post (cont ()))
 
-/-- **The library's checked step on the call's host is the statement's step.** -/
-theorem step1C_iff (s : MachineState) (post : MachineState → Prop) :
-    @step1C (xhostOf code ro k0 k1 a t) Host.exe s post ↔ V2.callStep code ro k0 k1 a t s post :=
-  allC_iff code ro k0 k1 a t post _
+/-- **The library's checked step on the call's host is the statement's step, made in the text.** -/
+theorem stepIn_of_step1C (s : MachineState) (post : MachineState → Prop)
+    (h : @step1C (xhostOf code ro k0 k1 a t) Host.exe s post) :
+    V2.FirstReturn.StepIn code k0 (V2.callStep code ro k0 k1 a t) s post := by
+  obtain ⟨⟨b, hb⟩, hs⟩ := h
+  exact ⟨V2.FirstReturn.inText_of_execIn hb, (allC_iff code ro k0 k1 a t post _).mp hs⟩
 
 variable {code ro k0 k1 a t}
 
 /-- A run proved with the library on the call's host is a run of the statement. -/
-theorem callStep_of_step1C {P : MachineState → Prop} {s : MachineState}
+theorem callStepIn_of_step1C {P : MachineState → Prop} {s : MachineState}
     (h : Eventually (@step1C (xhostOf code ro k0 k1 a t) Host.exe) P s) :
-    Eventually (V2.callStep code ro k0 k1 a t) P s :=
-  V2.eventually_of_trans (fun s q hs => (step1C_iff code ro k0 k1 a t s q).mp hs) h
+    Eventually (V2.FirstReturn.StepIn code k0 (V2.callStep code ro k0 k1 a t)) P s :=
+  V2.eventually_of_trans (fun s q hs => stepIn_of_step1C code ro k0 k1 a t s q hs) h
 
 /-! ## The access facts at the call -/
 

@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Prove.F9.FoldFLink
@@ -28,6 +29,8 @@ import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 import ConLecheX86.Hand.F2.Prove.F9.RetopLinkR
 import ConLecheX86.Hand.F2.Model2.CopyR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer IfaceWholeLaws IfaceWholeLawsR)
@@ -39,7 +42,7 @@ open_if_ns ConLecheX86.Prove.F9.ClCheckCap
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.ClCheckCap
 
 /-- The working model's boundary invariant at a whole-view state (`theViews`' `Inv`). -/
-abbrev InvW {L2 : Lim2} (σ : St L2) : Prop := ∃ P, BInv (knotCoreF2 L2 (m3BodiesU5F2 L2)) KOKL σ P
+abbrev InvW {L2 : Lim2} (σ : St L2) : Prop := ∃ P, BInv (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL σ P
 
 /-- The environment a whole-view state's table decodes to (`theViews`' `envOf`). -/
 abbrev envW {L2 : Lim2} (σ : St L2) : Env := (σ.env.decode σ.core.store).getD Env.empty
@@ -73,7 +76,7 @@ theorem retopSt_keep (hW : M.arenaWords ≤ 2 ^ 32) {σ : St L2}
   obtain ⟨P, hB⟩ := hI
   have hwf : σ.core.store.WF := hB.kok.wf
   have ht : σ.core.store.top ≤ ConLecheX86.F2.Flush.Tiers.scrBase σ.core.store.top := Nat.le_add_right _ _
-  have hB' : BInv (knotCoreF2 L2 (m3BodiesU5F2 L2)) KOKL
+  have hB' : BInv (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL
       (ConLecheX86.F2.Link.Kept.retopDS (ConLecheX86.F2.Flush.Tiers.scrBase σ.core.store.top) M.arenaWords σ) P :=
     ConLecheX86.F2.Link.Kept.BInv.retop hB ht hscr hW
   refine ⟨⟨P, hB'⟩, ?_, fun x => ?_⟩

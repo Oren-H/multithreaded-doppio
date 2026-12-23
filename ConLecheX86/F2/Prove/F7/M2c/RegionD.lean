@@ -61,6 +61,8 @@ import ConLecheX86.F2.Prove.F5.ReadC2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Link
@@ -1403,8 +1405,6 @@ theorem g2ok_ext {σ σ1 : RState} (hx : σ.store.Ext σ1.store) {g : G1} {mode 
   obtain ⟨h1, h2, h3, ⟨hd, h4, h5⟩, h6⟩ := h
   exact ⟨LiveE.ext hx h1, numArgsS_ext hx _ h2, appArgsAccS_ext hx _ h3, ⟨hd, appFnS_ext hx _ h4, hx.viewE? h5⟩, h6⟩
 
-/-- D10: an arena entry's header holds the loose-bvar range at bits 16..31; `RANGE_SAT` is
-M1's `satLbr`. -/
 theorem d10 : ∀ (st : Store) (img : StoreImg2), StoreImgOK2 st img →
     (∀ (h : Handle) (ent : Entry), st.nodes[h]? = some ent → fld (hdrAt img.us h) 16 16 = ent.hdr.lbr) ∧
       satLbr = 0xFFFF :=

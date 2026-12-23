@@ -12,6 +12,8 @@ import ConLecheX86.F2.Prove.F11.Drv.PassMonoPL
 import ConLecheX86.F2.Prove.F11.Blk.RecsNodup
 import ConLecheX86.F2.Prove.F11.Blk.PassElim110
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

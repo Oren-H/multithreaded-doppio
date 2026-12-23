@@ -3,6 +3,8 @@ import X86WP.Core
 import ConLecheX86.Prove.Env.InstallQuotCode
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.Env.InstallQuot

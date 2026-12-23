@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.Lvl.LeqCode
 import ConLecheX86.F2.Prove.F5c.Contracts
 import ConLecheX86.F2.Flush.Below.Levels2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Lvl.LvlC

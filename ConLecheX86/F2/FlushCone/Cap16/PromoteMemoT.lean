@@ -5,6 +5,8 @@ import ConLecheX86.FlushCone.Cap16.PromoteRename
 import ConLecheX86.Prove.F5c.Contracts
 import ConLecheX86.Prove.Walk.Memo
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F5c (kILP WalkCells)

@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.F7.WcSlow
 import ConLecheX86.Hand.Prove.F7.WcEprojL
 import ConLecheX86.Hand.Prove.F7.WcSkip
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -14,7 +16,7 @@ open ConLecheX86.Prove.F7 (HFD TowerCell cStackSlack fuelTop)
 open ConLecheX86.Prove.F7.WhnfCore (Needs)
 open ConLecheX86.Hand.Prove.F7.WcFast (FaMem)
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- The light path's entry memory is the walk's. -/
 theorem emem_eq (y : KArgs (KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :

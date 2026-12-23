@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.OuterKeep
 import ConLecheX86.F2.Prove.PinsC16.Compose.Values.PinsVIGeo
 import ConLecheX86.F2.Compose.Values.ArmsGeo
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Model (Lim2)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St)

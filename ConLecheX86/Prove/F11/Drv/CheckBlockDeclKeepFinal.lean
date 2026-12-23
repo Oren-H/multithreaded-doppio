@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F11.Drv.PositivityDeclKeep
 import ConLecheX86.Prove.F11.Drv.ReplaceDeclKeep
 import ConLecheX86.Prove.F11.Drv.NestWalkDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

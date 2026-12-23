@@ -24,6 +24,8 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVarLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -557,7 +559,6 @@ theorem ib_close_tele_meetsRK [XHost] (T : TierI) {k : Nat}
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, StackOK.ret hstk (by decide)⟩
     hmem
 
-/-- **`ib_close_tele` meets the G4 callers' contract** `G4.closeTeleIC T nd` (the domains read-only), through B70. -/
 theorem ib_close_tele_meetsIC [XHost] (T : TierI) {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_close_tele k)
     (c nd : Nat) (hnd : 40 ≤ nd) (hc : c + 64 ≤ cStackSlack)

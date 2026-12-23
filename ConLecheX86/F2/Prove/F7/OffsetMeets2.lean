@@ -1,9 +1,11 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.Offset
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -791,7 +793,7 @@ theorem defeq_offset_meets_code {k : Nat} (hk : XInfixAt ocode k) {n : Nat} (hS 
       | .out v σ y φ => r_out V K hk x R ra t v σ y φ)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
-theorem defeq_offset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq_offset k) {n : Nat}
+theorem defeq_offset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_offset k) {n : Nat}
     (hS : HSlots V) (hK : KnotMeets V K n) {nd : Nat} (hnd : nd + 32 ≤ cStackSlack)
     (hnp : (natPredC V nd).Meets 0 (Kraken.Labels.label! "nat_pred")) :
     (offsetC V K n).Meets 0 (Kraken.Labels.label! "defeq_offset") :=

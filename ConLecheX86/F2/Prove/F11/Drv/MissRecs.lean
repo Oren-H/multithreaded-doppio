@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.Drv.FreshCtors33
 import ConLecheX86.F2.Prove.F11.Drv.CheckBlockModel
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

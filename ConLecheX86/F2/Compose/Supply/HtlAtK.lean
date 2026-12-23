@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.HtlAt
 import ConLecheX86.F2.Compose.Supply.HpsAtP
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Compose.Closed.FieldSortsC3
 import ConLecheX86.F2.Compose.Closed.F4Levels
 import ConLecheX86.F2.Compose.Closed.lvl_leq
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -23,16 +25,16 @@ open ConLecheX86.F2.Compose.ValueM (MapAt)
 namespace ConLecheX86.F2.Compose.Supply.HtlAtK
 
 theorem knotFns_K
-    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata] (P : MapAt) (n : Nat),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (P : MapAt) (n : Nat),
       ConLecheX86.F2.Compose.KnotM.KnotFnsM P.M (ConLecheX86.F2.Compose.ValueM.viewsAt P.M P.Lw P.is n).WL := by
   intro _ _ P n
   exact hc3 P.M P.is (ConLecheX86.F2.Compose.ValueM.viewsAt P.M P.Lw P.is n)
 
 theorem fieldSorts_K :
-    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
       (T : ConLecheX86.F2.Prove.F11.TierI) (_hTV : T.V = ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
       (c nd : Nat) (_hnd : 80 + c ≤ nd) (_h48 : 48 ≤ c)
@@ -45,17 +47,17 @@ theorem fieldSorts_K :
     M V T hTV c nd hnd h48 hin hes
 
 theorem ctors_at_K
-    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (ctors_closedM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    (ctors_closedM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
           (ConLecheX86.F2.Prove.F11.G2.ctorsC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
             (Kraken.Labels.label! "ib_check_ctors")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata] (P : MapAt) (n : Nat)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata] (P : MapAt) (n : Nat)
       {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
       ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
         (ConLecheX86.F2.Prove.F11.G2.ctorsC
@@ -66,17 +68,17 @@ theorem ctors_at_K
 /-- **`∀ P n, HTlAt P n` from `hc3`**, relative to `ctors_closedM`, `tailField_atM`
 and `gen_rec_check_atM`, each typed as its consumer takes it. -/
 theorem htl_atK
-    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (ctors_closedM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    (ctors_closedM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
           (ConLecheX86.F2.Prove.F11.G2.ctorsC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
             (Kraken.Labels.label! "ib_check_ctors"))
-    (tailField_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+    (tailField_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
@@ -116,7 +118,7 @@ theorem htl_atK
         ∀ (FAp : FlagsView),
         (ConLecheX86.F2.Prove.F11.Drv.tailEC W K I hI hN (PassRecG FAp) TailPL TabsQV BK nd).Meets 0
           (Kraken.Labels.label! "ib_check_block_tail"))
-    (gen_rec_check_atM : ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+    (gen_rec_check_atM : ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →

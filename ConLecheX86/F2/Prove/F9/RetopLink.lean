@@ -12,6 +12,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.RetopLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Arms ConLecheX86.Link
 open_if_ns ConLecheX86.F2.Model ConLecheX86.F2.Link
 

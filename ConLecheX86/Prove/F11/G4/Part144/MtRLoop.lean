@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.G4.Part144.MtRConclB
 import ConLecheX86.Prove.F11.G4.Part144.MtRLoopB
 import ConLecheX86.Prove.F11.G4.Part144.MtIhsStep153
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -126,11 +128,6 @@ theorem recsOf_getElem_of_recursive {x : ClassCtor} {i t tele : Nat} (hi : i < x
   rfl
 
 omit [XHost] in
-/-- **The six scratch slots of the frame, as six regions at their own addresses.** `LoopSlots` ends in the
-aggregate `cellsDown (rsp+56) 6` and the stepper writes into a region, not into the
-aggregate. This is ONE equation, so the aggregate is opened by a `rw` of this one factor: a
-`simp only [cellsDown]` over the block's whole assertion does not finish in 95 s, because the assertion here
-also carries the CCT's cells and the KIND array's `take`/`drop` split and simp traverses all of it. -/
 theorem cellsDown6 (q : BitVec 64) :
     cellsDown q 6 = (memRegion q 8 ∗ memRegion (q + 8#64) 8 ∗ memRegion (q + 16#64) 8 ∗
       memRegion (q + 24#64) 8 ∗ memRegion (q + 32#64) 8 ∗ memRegion (q + 40#64) 8) := by

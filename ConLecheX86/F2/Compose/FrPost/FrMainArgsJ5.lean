@@ -18,6 +18,8 @@ import ConLecheX86.Prove.F10.BiInit.RoKeep249
 import ConLecheX86.Compose.Bridge.FrAccBiRo
 import ConLecheX86.Prove.View.HSlots
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin

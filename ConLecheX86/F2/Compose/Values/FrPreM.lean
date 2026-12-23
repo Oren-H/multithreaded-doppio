@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F10.PrepC
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.Prove.F10.PartOrder
 
+open Kraken.X64
+
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.Prove.F10.Prep (OrderImg)
 

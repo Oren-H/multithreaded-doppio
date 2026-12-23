@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.Tag2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -16,7 +18,7 @@ open_if_ns ConLecheX86.Prove.F7.Infer.Guard ConLecheX86.Prove.F7.Infer ConLecheX
 
 open ConLecheX86.Prove.F7.Infer
 
-/-! ## The machine side: the cut table (built in preparation: the entry and the pi walk) -/
+/-! ## The machine side: the cut table -/
 
 section Machine
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)

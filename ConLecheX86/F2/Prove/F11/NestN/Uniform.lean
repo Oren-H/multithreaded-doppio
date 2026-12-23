@@ -36,6 +36,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -302,6 +304,7 @@ theorem min_sel {x y : BitVec 64} : (if x.ult y = true then x else y).toNat = mi
   split <;> rename_i h <;> simp only [BitVec.ult, decide_eq_true_eq, Bool.not_eq_true, decide_eq_false_iff_not,
     Nat.not_lt] at h <;> omega
 
+/-- The room's spent bytes, joined at a later top. -/
 theorem room_join3 (r0 r1 r2 : BitVec 64) (h01 : r0.toNat ≤ r1.toNat) (h12 : r1.toNat ≤ r2.toNat) :
     memRegion r0 (r2.toNat - r0.toNat) = memRegion r0 (r1.toNat - r0.toNat) ∗ memRegion r1 (r2.toNat - r1.toNat) := by
   have e : r2.toNat - r0.toNat = (r1.toNat - r0.toNat) + (r2.toNat - r1.toNat) := by omega
@@ -314,6 +317,7 @@ theorem room_join3 (r0 r1 r2 : BitVec 64) (h01 : r0.toNat ≤ r1.toNat) (h12 : r
   have := r2.isLt
   rw [e, memRegion_split r0 _ _ (by omega), e2]
 
+/-- `ret_ent` with the room's spent bytes `M` beside the room. -/
 theorem ret_entM {r lo ra w1 w2 w3 : BitVec 64} {KC KW IR M XO XC R : SepProp} (hx : XO ⊢ XC)
     (h : lo.toNat + 24 ≤ (r + 24#64).toNat) :
     ((r + 24#64) ↦₆₄ ra) ∗ ((r + 16#64) ↦₆₄ w1) ∗ ((r + 8#64) ↦₆₄ w2) ∗ (r ↦₆₄ w3) ∗ KC ∗ KW ∗ IR ∗ M ∗ XO ∗
@@ -331,8 +335,7 @@ theorem ret_entM {r lo ra w1 w2 w3 : BitVec 64} {KC KW IR M XO XC R : SepProp} (
 variable [XHost] (T : TierI)
 
 /-- The ghost of the loop head after `i` constructors: the model state, the image, the fuel word, the NCTX's
-words and the CS array's words (fixed: the views opened at the entry), the room's top (B106: the canon crest
-grows the room). -/
+words and the CS array's words (fixed: the views opened at the entry), the room's top. -/
 structure G where
   i : Nat
   σ : RState

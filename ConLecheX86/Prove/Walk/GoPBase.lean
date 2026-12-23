@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Store.StoreLemmas
 import X86WP.Loop.Tactic
 import X86WP.Mech.CallRoom
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 

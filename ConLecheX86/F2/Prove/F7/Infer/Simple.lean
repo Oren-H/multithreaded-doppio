@@ -27,6 +27,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -209,7 +211,7 @@ theorem sim_big_size {v : Nat} (h : 2 ^ 64 ≤ v) : ConLeche.Cached.natSizeBytes
 
 section Model
 
-variable (K : EnvV → Nat → Bool → KnotH)
+variable (L : Lim2) (K : EnvV → Nat → Bool → KnotH)
 
 theorem sim_viewE {σ : RState} {i : Nat} {v : NodeE} (hv : σ.store.viewE? i = some v) :
     viewE i σ = .ok (v, σ) :=
@@ -218,7 +220,8 @@ theorem sim_viewE {σ : RState} {i : Nat} {v : NodeE} (hv : σ.store.viewE? i = 
 /-- The `sort` clause. -/
 theorem bm_sort {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {u : Nat}
     (hv : σ.store.viewE? x.i = some (.sort u)) :
-    bodyM K n x fe e σ = (do let su ← mkLF2 (.succ u); mkEF2 (.sort su)) σ := by
+    bodyM L K n x fe e σ = (do let su ← mkLF2 (.succ u); mkEF2 (.sort su)) σ := by
+  rw [bodyM_other hv (by simp [tagOf])]
   obtain ⟨i, f, d⟩ := x
   have h1 := sim_viewE hv
   cases f
@@ -232,8 +235,9 @@ theorem bm_sort {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {u : Na
 /-- The `fvar` clause. -/
 theorem bm_fvar {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {idx ty : Nat}
     (hv : σ.store.viewE? x.i = some (.fvar idx ty)) :
-    bodyM K n x fe e σ =
+    bodyM L K n x fe e σ =
       (if idx < x.d then pure ty else failE (.invalid "free variable out of scope") : RM Handle) σ := by
+  rw [bodyM_other hv (by simp [tagOf])]
   obtain ⟨i, f, d⟩ := x
   have h1 := sim_viewE hv
   cases f
@@ -246,7 +250,8 @@ theorem bm_fvar {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {idx ty
 
 /-- The clause of a literal of bytes, at both grades: `litTypeH` at the node's word 1. -/
 theorem bm_strLit {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {w : Nat}
-    (hv : σ.store.viewE? x.i = some (.strLit w)) : bodyM K n x fe e σ = litTypeHF2 fe w σ := by
+    (hv : σ.store.viewE? x.i = some (.strLit w)) : bodyM L K n x fe e σ = litTypeHF2 fe w σ := by
+  rw [bodyM_other hv (by simp [tagOf])]
   obtain ⟨i, f, d⟩ := x
   have h1 := sim_viewE hv
   cases f
@@ -289,11 +294,12 @@ theorem ib_natLitS (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ1 σ2 : RState} {v 
   exact htail
 
 theorem bm_simple {n : Nat} {x : HFD} {fe : EnvV} {e : Bool} {σ : RState} {v : NodeE} {r : Nat} {σ' : RState}
-    (hv : σ.store.viewE? x.i = some v)
+    (hv : σ.store.viewE? x.i = some v) (hn : tagOf (.e v) ≠ 5)
     (hio : x.f = true → inferBodyIOHF2 (K fe n e) fe x.d x.i σ = inferBodyHF2 (K fe n e).ioView fe x.d x.i σ)
     (hS : ∀ k, inferBodySHF2 k fe x.d x.i σ = .ok (r, σ'))
-    (h : ∀ k, inferBodyHF2 k fe x.d x.i σ = .ok (r, σ')) :
-    bodyM K n x fe e σ = .ok (r, σ') := by
+    (h : ∀ k, inferBodyHF2 k fe x.d x.i σ = .ok (r, σ')) (hn8 : tagOf (.e v) ≠ 8 := by simp [tagOf]) :
+    bodyM L K n x fe e σ = .ok (r, σ') := by
+  rw [bodyM_other hv hn hn8]
   obtain ⟨i, f, d⟩ := x
   cases f
   · show inferBodySHF2 (K fe n e) fe d i σ = _
@@ -322,7 +328,7 @@ end Model
 
 section Arms
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- The one cut of an arm. -/
 inductive ACut where
@@ -371,11 +377,11 @@ theorem sim_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R
 /-- The jump to `infer_body__ret`, closed by `body_ret`. -/
 theorem to_ret {k : Nat} (hk : XInfixAt InferBody.code k) {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : SepProp}
     {ra : Int64} {t : MachineData} {post : MachineState → Prop}
-    (hpost : ∀ st, (bodyC W K n).Outcome 0 y R ra t st → post st)
+    (hpost : ∀ st, (bodyC L W K n).Outcome 0 y R ra t st → post st)
     {s' : MachineData} {M : DataMem → Prop} (v : Handle) (σ' : RState) (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ' : Nat)
-    (hpre : RetPre W K n y t v σ' x' φ' s') (hm : ∀ m, M m → m ⊨ RetMem W y R ra t x' φ') :
+    (hpre : RetPre L W K n y t v σ' x' φ' s') (hm : ∀ m, M m → m ⊨ RetMem W y R ra t x' φ') :
     ExitS (fun a s' => Runs a s' post) (Kraken.Labels.label! "infer_body__ret") s' M :=
-  exit_runs fun m hmm => Runs.mono (body_ret W K hk n y R ra t v σ' x' φ' s' hpre m (hm m hmm)) hpost
+  exit_runs fun m hmm => Runs.mono (body_ret L W K hk n y R ra t v σ' x' φ' s' hpre m (hm m hmm)) hpost
 
 /-! ## `infer_body__sort`: `st_mk_lsucc(u)`, `st_mk_sort(su)` -/
 
@@ -384,7 +390,7 @@ theorem sort_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
     (hms : (mkSortK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd2).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hn1 : nd1 + 512 ≤ cStackSlack) (hn2 : nd2 + 512 ≤ cStackSlack)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (u : Nat) :
-    (acuts W "infer_body__sort" n y R ra t (.sort u)).Region ((bodyC W K n).Outcome 0 y R ra t) .arm := by
+    (acuts W "infer_body__sort" n y R ra t (.sort u)).Region ((bodyC L W K n).Outcome 0 y R ra t) .arm := by
   xenter hk
   have hpre' := hpre
   obtain ⟨hb, ht88, hsn, hlo', hal0, harea8, hS, hB⟩ := arm_facts W hpre
@@ -461,8 +467,8 @@ theorem sort_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
       have hφ2' : φ2 ≤ φ1 := hφ2
       obtain ⟨hr2, hl2⟩ := hres2
       xrun hk stops ["infer_body__ret"]
-      refine to_ret W K hk (fun _ h => Or.inl h) v2 σ2 x2 φ2
-        ⟨hsp, rfl, hkept, h14, h15, hr2, hentry, (bm_sort K hview).trans ((RM.bind_ok hm1').trans hm2'), hl2,
+      refine to_ret L W K hk (fun _ h => Or.inl h) v2 σ2 x2 φ2
+        ⟨hsp, rfl, hkept, h14, h15, hr2, hentry, (bm_sort L K hview).trans ((RM.bind_ok hm1').trans hm2'), hl2,
           hrep2, hgeo1.trans hgeo2, hext1.trans hext2, by omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)⟩ ?_
       intro m hm
       simp only [RetMem]
@@ -476,16 +482,16 @@ theorem sort_arm {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
     (hms : (mkSortK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd2).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hn1 : nd1 + 512 ≤ cStackSlack) (hn2 : nd2 + 512 ≤ cStackSlack)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (u : Nat) :
-    ArmGoal W K "infer_body__sort" n y R ra t (.sort u) := by
+    ArmGoal L W K "infer_body__sort" n y R ra t (.sort u) := by
   intro s hpre m hm
   exact (acuts W "infer_body__sort" n y R ra t (.sort u)).runs_label
-    (fun | .arm => sort_region W K hk hls hms hn1 hn2 n y R ra t u) .arm rfl (s := { s with dmem := m }) hpre hm
+    (fun | .arm => sort_region L W K hk hls hms hn1 hn2 n y R ra t u) .arm rfl (s := { s with dmem := m }) hpre hm
 
 /-! ## `infer_body__fvar`: the index against the depth, the type -/
 
 theorem fvar_region {k : Nat} (hk : XInfixAt InferBody.code k)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (idx ty : Nat) :
-    (acuts W "infer_body__fvar" n y R ra t (.fvar idx ty)).Region ((bodyC W K n).Outcome 0 y R ra t) .arm := by
+    (acuts W "infer_body__fvar" n y R ra t (.fvar idx ty)).Region ((bodyC L W K n).Outcome 0 y R ra t) .arm := by
   xenter hk
   obtain ⟨hb, ht88, hsn, hlo', hal0, harea8, hS, hB⟩ := arm_facts W hpre
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hentry, hview, hrep, hacc⟩ := hpre
@@ -512,8 +518,8 @@ theorem fvar_region {k : Nat} (hk : XInfixAt InferBody.code k)
     rw [sim_unit_val hu2 hidx32, h12] at hc
     have hrax : (BitVec.setWidth 64 (y.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = ty := by
       rw [hbx]; exact sim_unit_val hu3 hty32
-    refine to_ret W K hk (fun _ h => Or.inl h) ty y.σ y.x y.φ
-      ⟨hsp, hdf, hkept, h14, h15, hrax, hentry, (bm_fvar K hview).trans (by rw [ite_cond_eq_true _ _ (eq_true hc)]; rfl), hty,
+    refine to_ret L W K hk (fun _ h => Or.inl h) ty y.σ y.x y.φ
+      ⟨hsp, hdf, hkept, h14, h15, hrax, hentry, (bm_fvar L K hview).trans (by rw [ite_cond_eq_true _ _ (eq_true hc)]; rfl), hty,
         hrep, ConLecheX86.F2.Prove.F7.KGeom.refl y.x, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ ?_
     intro m hm
     simp only [RetMem]
@@ -525,10 +531,10 @@ theorem fvar_region {k : Nat} (hk : XInfixAt InferBody.code k)
 /-- **`infer_body__fvar` meets its interface** (`ArmGoal`). -/
 theorem fvar_arm {k : Nat} (hk : XInfixAt InferBody.code k)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (idx ty : Nat) :
-    ArmGoal W K "infer_body__fvar" n y R ra t (.fvar idx ty) := by
+    ArmGoal L W K "infer_body__fvar" n y R ra t (.fvar idx ty) := by
   intro s hpre m hm
   exact (acuts W "infer_body__fvar" n y R ra t (.fvar idx ty)).runs_label
-    (fun | .arm => fvar_region W K hk n y R ra t idx ty) .arm rfl (s := { s with dmem := m }) hpre hm
+    (fun | .arm => fvar_region L W K hk n y R ra t idx ty) .arm rfl (s := { s with dmem := m }) hpre hm
 
 /-- `lit_ok`'s model `litOkM` at the `Nat` mask (M3a's `Red.natLitH`, lookups of the interned names) runs, at a state
 the image stands for, as M3b's basis test `fe.natLitH` (M4a's lookups by the well-known handles `fe.wk`): the same
@@ -555,7 +561,7 @@ theorem strlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     (hlt : (litTypeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "lit_type"))
     (hnd : nd + 512 ≤ cStackSlack)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (sx : Nat) :
-    (acuts W "infer_body__strlit" n y R ra t (.strLit sx)).Region ((bodyC W K n).Outcome 0 y R ra t) .arm := by
+    (acuts W "infer_body__strlit" n y R ra t (.strLit sx)).Region ((bodyC L W K n).Outcome 0 y R ra t) .arm := by
   xenter hk
   obtain ⟨hb, ht88, hsn, hlo', hal0, harea8, hS, hB⟩ := arm_facts W hpre
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hentry, hview, hrep, hacc⟩ := hpre
@@ -590,8 +596,8 @@ theorem strlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     simp only [KAt, KCells]
     rw [hS]
     xrun hk stops ["infer_body__ret"]
-    refine to_ret W K hk (fun _ h => Or.inl h) v1 σ1 x1 φ1
-      ⟨hsp, rfl, hkept, h14, h15, hres1.1, hentry, (bm_strLit K hview).trans hm1, hres1.2, hrep1, hgeo1, hext1, hφ1,
+    refine to_ret L W K hk (fun _ h => Or.inl h) v1 σ1 x1 φ1
+      ⟨hsp, rfl, hkept, h14, h15, hres1.1, hentry, (bm_strLit L K hview).trans hm1, hres1.2, hrep1, hgeo1, hext1, hφ1,
         hext1_pk⟩ ?_
     intro m hm
     simp only [RetMem]
@@ -605,10 +611,10 @@ theorem strlit_arm {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     (hlt : (litTypeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "lit_type"))
     (hnd : nd + 512 ≤ cStackSlack)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (sx : Nat) :
-    ArmGoal W K "infer_body__strlit" n y R ra t (.strLit sx) := by
+    ArmGoal L W K "infer_body__strlit" n y R ra t (.strLit sx) := by
   intro s hpre m hm
   exact (acuts W "infer_body__strlit" n y R ra t (.strLit sx)).runs_label
-    (fun | .arm => strlit_region W K hk hlt hnd n y R ra t sx) .arm rfl (s := { s with dmem := m }) hpre hm
+    (fun | .arm => strlit_region L W K hk hlt hnd n y R ra t sx) .arm rfl (s := { s with dmem := m }) hpre hm
 
 /-! ## `infer_body__natlit`, `infer_body__natres`: `lit_ok(1)`, the size bound, then `BI_NAT` -/
 
@@ -640,7 +646,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     (hHl : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → 83 ≤ x.hs.length)
     (hmx : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : Nat) :
-    (acuts W "infer_body__natlit" n y R ra t (.natLit v)).Region ((bodyC W K n).Outcome 0 y R ra t) .arm := by
+    (acuts W "infer_body__natlit" n y R ra t (.natLit v)).Region ((bodyC L W K n).Outcome 0 y R ra t) .arm := by
   xenter hk
   obtain ⟨hb, ht88, hsn, hlo', hal0, harea8, hS, hB⟩ := arm_facts W hpre
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hentry, hview, hrep, hacc⟩ := hpre
@@ -727,9 +733,9 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
           rw [sim_big_size hbig, hmx1]
           show ¬ 8 * limbs v > 134217728
           omega
-        refine to_ret W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
+        refine to_ret L W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
           ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by omega), hentry,
-            bm_simple K hview (fun _ => io_natLit hview) (fun k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
+            bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
               (fun k => ib_natLit k hview hm1' hsz (hIH.nat σ1 rfl)),
             hIH.liveNat, hrep1, hgeo1, hext1, hφ1', hext1_pk⟩ ?_
         intro m hm
@@ -756,9 +762,9 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         subst hb1
         have hsz : ¬ ConLeche.Cached.natSizeBytes v > σ1.maxNatSize := by
           rw [sim_small_size hsmall, hmx1]; decide
-        refine to_ret W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
+        refine to_ret L W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
           ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by omega), hentry,
-            bm_simple K hview (fun _ => io_natLit hview) (fun k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
+            bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
               (fun k => ib_natLit k hview hm1' hsz (hIH.nat σ1 rfl)),
             hIH.liveNat, hrep1, hgeo1, hext1, hφ1', hext1_pk⟩ ?_
         intro m hm
@@ -776,10 +782,10 @@ theorem natlit_arm {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     (hHl : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → 83 ≤ x.hs.length)
     (hmx : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault)
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (v : Nat) :
-    ArmGoal W K "infer_body__natlit" n y R ra t (.natLit v) := by
+    ArmGoal L W K "infer_body__natlit" n y R ra t (.natLit v) := by
   intro s hpre m hm
   exact (acuts W "infer_body__natlit" n y R ra t (.natLit v)).runs_label
-    (fun | .arm => natlit_region W K hk hlo_ hlq hnd hH hHl hmx n y R ra t v) .arm rfl (s := { s with dmem := m })
+    (fun | .arm => natlit_region L W K hk hlo_ hlq hnd hH hHl hmx n y R ra t v) .arm rfl (s := { s with dmem := m })
     hpre hm
 
 end Arms

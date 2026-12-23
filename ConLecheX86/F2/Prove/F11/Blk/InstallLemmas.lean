@@ -30,6 +30,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.Prove.F11.Blk.InstallLemmas
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Env.Block
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Prove.Env.Block
@@ -60,6 +62,7 @@ theorem envRep_frame_ews {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} 
   eb_geom := by show 0 < e.eb.toNat ∧ e.eb.toNat + 8 * ws.length ≤ 2 ^ 64; rw [hl]; exact h.eb_geom
   rb_geom := h.rb_geom
   ob_geom := h.ob_geom
+  rb_eb := h.rb_eb
   ows_len := h.ows_len
   mws_len := h.mws_len
   rws_len := h.rws_len

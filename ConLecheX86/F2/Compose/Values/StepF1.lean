@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F1.PgMetaProof
 import ConLecheX86.Prove.F1.PaLps
@@ -8,6 +8,8 @@ import ConLecheX86.Prove.F1.PaDecl
 import ConLecheX86.Prove.F1.PaIndRes
 import ConLecheX86.Prove.F1.PaIndBuild
 import ConLecheX86Text.F2
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.Values.StepF1
 
@@ -25,7 +27,7 @@ theorem tie_pa_ind_build : ConLecheX86.Text.F2.fn.pa_ind_build = ConLecheX86.Tex
 
 variable {code ro : Program}
 
-theorem f1_pa_lps_of : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.pa_lps k →
+theorem f1_pa_lps_of : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pa_lps k →
     PaLps.lpsC.Meets 0 (Kraken.Labels.label! "pa_lps") :=
   fun hk => PaLps.pa_lps_meets hk
 
@@ -33,9 +35,9 @@ theorem f1_pa_push_of : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLech
     PaPush.pushC.Meets 0 (Kraken.Labels.label! "pa_push") :=
   fun hk => PaPush.pa_push_meets (tie_pa_push ▸ hk)
 
-theorem f1_pa_decl_of (hlps : ConLecheX86.Text.Version9.fn.pa_lps <:+: code)
+theorem f1_pa_decl_of (hlps : ConLecheX86.Text.Version14.fn.pa_lps <:+: code)
     (hpush : ConLecheX86.Text.F2.fn.pa_push <:+: code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.pa_decl k →
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pa_decl k →
       PaDecl.declC.Meets 48 (Kraken.Labels.label! "pa_decl") := by
   intro _ _ k hk
   obtain ⟨_, hplps⟩ := HostOf.placed (ro := ro) hlps
@@ -43,8 +45,8 @@ theorem f1_pa_decl_of (hlps : ConLecheX86.Text.Version9.fn.pa_lps <:+: code)
   exact PaDecl.pa_decl_meets hk (PaLps.pa_lps_meets hplps)
     (PaPush.pa_push_meets (tie_pa_push ▸ hppush))
 
-theorem f1_pa_ind_res_of (hrl : ConLecheX86.Text.Version9.fn.pa_rlist <:+: code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.pa_ind_res k →
+theorem f1_pa_ind_res_of (hrl : ConLecheX86.Text.Version14.fn.pa_rlist <:+: code) :
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pa_ind_res k →
       PaIndRes.iresC.Meets 32 (Kraken.Labels.label! "pa_ind_res") := by
   intro _ _ k hk
   obtain ⟨_, hprl⟩ := HostOf.placed (ro := ro) hrl
@@ -57,7 +59,7 @@ theorem f1_pa_ind_build_of : ∀ [XHost] [HostOf code ro] {k : Nat},
     PaIndBuild.buildC.Meets 48 (Kraken.Labels.label! "pa_ind_build") :=
   fun hk hlps hpush => PaIndBuild.pa_ind_build_meets (tie_pa_ind_build ▸ hk) hlps hpush
 
-theorem f1_pg_meta_of : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.pg_meta k →
+theorem f1_pg_meta_of : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.pg_meta k →
     SkipWs.skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws") →
     PgMeta.metaC.Meets 48 (Kraken.Labels.label! "pg_meta") :=
   fun hk hws => PgMeta.pg_meta_meets hk hws

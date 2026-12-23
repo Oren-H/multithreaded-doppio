@@ -9,6 +9,8 @@ import ConLecheX86.Compose.FrPost.FrameJ5
 import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.FrontGrows
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model

@@ -6,6 +6,8 @@ import ConLecheX86.F2.Roots.R5Intern
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.M1.LinkHC
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -191,7 +193,7 @@ theorem limb_ex (S L : BitVec 64) (l : List (BitVec 64)) :
 
 omit [XHost] in
 theorem made_self {st : Store} {img : StoreImg2} {g : GenImg} {t s : MachineData} {h n : Nat}
-    (hok : StoreImgOK2 st img) (hgok : GenOK st g) (hpok : PayloadOK2 st img.us)
+    (hok : StoreImgOK2 st img) (hgok : GenOKx st g) (hpok : PayloadOK2 st img.us)
     (hm : st.mkNatLitC2 n = some (h, st)) (htop : h < img.top) (hrax : s.regs.rax.toBitVec.toNat = h) :
     StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img ∗ GenCells t.regs.r14.toBitVec g ⊢
       GenMadePost2 (st.mkNatLitC2 n) img g [2] s.regs.rax.toBitVec.toNat t s := by

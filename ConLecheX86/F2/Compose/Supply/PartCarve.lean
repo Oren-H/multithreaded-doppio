@@ -78,6 +78,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.Compose.Supply.PartCarve
 import ConLecheX86.F2.Compose.Supply.TopRoom
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Compose.FrPostM.HalfMT (XT)

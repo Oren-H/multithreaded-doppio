@@ -1,6 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Prove.F7.DomMatch.Meets
 import ConLecheX86.Hand.Prove.F7.DomMatch.Go0Meets
+import ConLecheX86.Hand.Prove.F7.DomMatch.Code0Text
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
@@ -72,12 +75,12 @@ theorem domMatchGoK_of_go0C {V : KView} {nd : Nat}
 
 /-- **`dom_match_go0` meets `domMatchGoK V nd`** (reservation 0), for every view and every stack need, on every
 host that holds the texts of `dom_match.s` and `dom_match_go0.s`. -/
-theorem domMatchGo0K_meets {k k0 : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.dom_match k)
-    (hk0 : XInfixAt ConLecheX86.Text.Version9.fn.dom_match_go0 k0) (V : KView) {nd : Nat} :
+theorem domMatchGo0K_meets {k k0 : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.dom_match k)
+    (hk0 : XInfixAt ConLecheX86.Text.Version14.fn.dom_match_go0 k0) (V : KView) {nd : Nat} :
     (domMatchGoK V nd).Meets 0 (Kraken.Labels.label! "dom_match_go0") := by
-  have hk' : XInfixAt codeG k := by rw [show codeG = ConLecheX86.Text.Version9.fn.dom_match from code_eq_text]; exact hk
+  have hk' : XInfixAt codeG k := by rw [show codeG = ConLecheX86.Text.Version14.fn.dom_match from code_eq_text]; exact hk
   have hk0' : XInfixAt code0 k0 := by
-    rw [show code0 = ConLecheX86.Text.Version9.fn.dom_match_go0 from code0_eq_text]; exact hk0
+    rw [show code0 = ConLecheX86.Text.Version14.fn.dom_match_go0 from code0_eq_text]; exact hk0
   exact domMatchGoK_of_go0C (go0C_meets_code hk0' (goC_meets_code hk' (armsOK hk')))
 
 end ConLecheX86.Hand.Prove.F7.DomMatch

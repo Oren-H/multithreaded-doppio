@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Isa.RoImage
 import ConLecheX86.Isa.DirImageBytes
 import ConLecheX86Text.F2
@@ -6,6 +6,8 @@ import ConLecheX86.F2.Roots.TieRodata
 import ConLecheX86.F2.Prove.F10.HoistSpec
 import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
@@ -15,7 +17,7 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-open ConLecheX86.Text.Version9 (rodata)
+open ConLecheX86.Text.Version14 (rodata)
 
 /-- The 120 directives after the label. -/
 abbrev depsRun : Program := (rodata.drop 4893).take 120

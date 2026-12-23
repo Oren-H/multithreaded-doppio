@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DgenDeclKeepA
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

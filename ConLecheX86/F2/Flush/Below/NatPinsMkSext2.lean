@@ -2,6 +2,8 @@ import ConLecheX86.F2.Model2.U5
 import ConLecheX86.Prove.F11.BelowKeep.NatPins.Walk
 import ConLecheX86.F2.Flush.Below.Intern2Below
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLeche

@@ -119,7 +119,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -150,6 +149,8 @@ import ConLecheX86.F2.Compose.Bridge.FrPreIdsM
 import ConLecheX86.F2.Compose.Bridge.FrPreJ
 import ConLecheX86.F2.Compose.Values.FrPreDeclM
 import ConLecheX86.F2.Prove.F1.PgViewC
+
+open Kraken.X64
 
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.F2.Model.Layout (W_STACK_LO C_BIH)

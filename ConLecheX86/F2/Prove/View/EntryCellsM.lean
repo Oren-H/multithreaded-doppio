@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F0.LayoutFactsM
 import ConLecheX86.F2.Prove.F0.LayoutCellsM
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Model.Layout

@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.F5c.ILPXTop2Cuts
 import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.F5c.ILPGoConst
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -21,10 +23,10 @@ variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in the arena. -/
-theorem r_idl_aa {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {q' : Nat}
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .arena q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -67,7 +69,8 @@ theorem r_idl_aa {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -184,10 +187,10 @@ theorem r_idl_aa {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in the caller's extra word list. -/
-theorem r_idl_ae {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {q' : Nat}
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .ext q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -230,7 +233,8 @@ theorem r_idl_ae {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -347,11 +351,11 @@ theorem r_idl_ae {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in a read-only word list of its own. -/
-theorem r_idl_ar {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {va : BitVec 64}
     {vws : List (BitVec 64)} {q' : Nat}
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .ro va vws q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -394,7 +398,8 @@ theorem r_idl_ar {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -511,11 +516,11 @@ theorem r_idl_ar {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in a caller's buffer of u32 cells. -/
-theorem r_idl_ab {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {va : BitVec 64}
     {vcs : List (BitVec 32)}
     (hksl : x.L.ks = .arena q) (hvsl : x.L.vs = .buf va vcs) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -558,7 +563,8 @@ theorem r_idl_ab {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -675,10 +681,10 @@ theorem r_idl_ab {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in the arena. -/
-theorem r_idl_ea {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {q' : Nat}
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .arena q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -721,7 +727,8 @@ theorem r_idl_ea {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -838,10 +845,10 @@ theorem r_idl_ea {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in the caller's extra word list. -/
-theorem r_idl_ee {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {q' : Nat}
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .ext q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -884,7 +891,8 @@ theorem r_idl_ee {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1001,11 +1009,11 @@ theorem r_idl_ee {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in a read-only word list of its own. -/
-theorem r_idl_er {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {va : BitVec 64}
     {vws : List (BitVec 64)} {q' : Nat}
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .ro va vws q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -1048,7 +1056,8 @@ theorem r_idl_er {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1165,11 +1174,11 @@ theorem r_idl_er {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in a caller's buffer of u32 cells. -/
-theorem r_idl_eb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {q : Nat} {va : BitVec 64}
     {vcs : List (BitVec 32)}
     (hksl : x.L.ks = .ext q) (hvsl : x.L.vs = .buf va vcs) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -1212,7 +1221,8 @@ theorem r_idl_eb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1329,11 +1339,11 @@ theorem r_idl_eb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in the arena. -/
-theorem r_idl_ra {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kws : List (BitVec 64)}
     {q : Nat} {q' : Nat}
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .arena q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -1376,7 +1386,8 @@ theorem r_idl_ra {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1493,11 +1504,11 @@ theorem r_idl_ra {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in the caller's extra word list. -/
-theorem r_idl_re {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kws : List (BitVec 64)}
     {q : Nat} {q' : Nat}
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .ext q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -1540,7 +1551,8 @@ theorem r_idl_re {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1657,11 +1669,11 @@ theorem r_idl_re {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in a read-only word list of its own. -/
-theorem r_idl_rr {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kws : List (BitVec 64)}
     {q : Nat} {va : BitVec 64} {vws : List (BitVec 64)} {q' : Nat}
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .ro va vws q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -1704,7 +1716,8 @@ theorem r_idl_rr {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1821,11 +1834,11 @@ theorem r_idl_rr {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in a caller's buffer of u32 cells. -/
-theorem r_idl_rb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kws : List (BitVec 64)}
     {q : Nat} {va : BitVec 64} {vcs : List (BitVec 32)}
     (hksl : x.L.ks = .ro ka kws q) (hvsl : x.L.vs = .buf va vcs) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -1868,7 +1881,8 @@ theorem r_idl_rb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -1985,11 +1999,11 @@ theorem r_idl_rb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in the arena. -/
-theorem r_idl_ba {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kcs : List (BitVec 32)}
     {q' : Nat}
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .arena q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -2032,7 +2046,8 @@ theorem r_idl_ba {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -2149,11 +2164,11 @@ theorem r_idl_ba {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in the caller's extra word list. -/
-theorem r_idl_be {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kcs : List (BitVec 32)}
     {q' : Nat}
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .ext q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -2196,7 +2211,8 @@ theorem r_idl_be {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -2313,11 +2329,11 @@ theorem r_idl_be {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in a read-only word list of its own. -/
-theorem r_idl_br {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kcs : List (BitVec 32)}
     {va : BitVec 64} {vws : List (BitVec 64)} {q' : Nat}
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .ro va vws q') :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -2360,7 +2376,8 @@ theorem r_idl_br {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -2477,11 +2494,11 @@ theorem r_idl_br {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in a caller's buffer of u32 cells. -/
-theorem r_idl_bb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) {ka : BitVec 64} {kcs : List (BitVec 32)}
     {va : BitVec 64} {vcs : List (BitVec 32)}
     (hksl : x.L.ks = .buf ka kcs) (hvsl : x.L.vs = .buf va vcs) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0⟩, hr8, hin, hall⟩ := hpre
   obtain ⟨hdf0, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks0, hvs0, hn⟩, hcx32, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb,
@@ -2524,7 +2541,8 @@ theorem r_idl_bb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
-      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+      ⟨?_, hok, hvok, hVA, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+        fun _ => LiveFrom.refl _ _ _⟩ ?_
     · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
       rw [hsp]
     · rw [wt_id_min hnm (fun j hj => hall j (hieq ▸ hj))]
@@ -2640,9 +2658,9 @@ theorem r_idl_bb {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F
         · omega
 
 /-- `inst_lparams_x__idl` meets its cut, wherever the two lists lie. -/
-theorem r_idl {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_idl {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.idl i) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.idl i) := by
   rcases uloc_cases x.L.ks with ⟨q, hksl⟩ | ⟨q, hksl⟩ | ⟨ka, kws, q, hksl⟩ | ⟨ka, kcs, hksl⟩ <;>
     rcases uloc_cases x.L.vs with ⟨q', hvsl⟩ | ⟨q', hvsl⟩ | ⟨va, vws, q', hvsl⟩ | ⟨va, vcs, hvsl⟩
   · exact r_idl_aa hk x R ra t i hksl hvsl

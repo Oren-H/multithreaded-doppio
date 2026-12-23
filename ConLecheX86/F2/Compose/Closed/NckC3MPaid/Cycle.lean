@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F11.Nest.ContH2
 import ConLecheX86.F2.Prove.F11.Nest.PosMeetsClosed
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open Kraken.X64.Parser

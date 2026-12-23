@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Bridge.MakerLeaf
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
@@ -47,6 +47,8 @@ import ConLecheX86.F2.Prove.F11.DreadMinor
 import ConLecheX86.F2.Prove.F11.DreadReadProof
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.F2.Compose.TierF11MR
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -140,13 +142,13 @@ theorem edge_ib_class_read_slots__inst1M
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
     (ni : Nat) (hni : 32 ≤ ni)
     {k_ir k_app k_lam k_pi k_bvar k_let k_proj k_wrap : Nat}
-    (p_inst_rev_m : XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m k_ir)
-    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app k_app)
-    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam k_lam)
-    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi k_pi)
+    (p_inst_rev_m : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m k_ir)
+    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app k_app)
+    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam k_lam)
+    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi k_pi)
     (p_st_mk_bvar : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bvar)
-    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let k_let)
-    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj k_proj)
+    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let k_let)
+    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj k_proj)
     (p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap) :
     (ConLecheX86.F2.Prove.F11.Dread.inst1C T ni).Meets 0 (Kraken.Labels.label! "inst1_m") :=
   ConLecheX86.F2.Compose.Bridge.L38.inst1C_plainM_of_callees (dm := 0) hM L T hV
@@ -227,12 +229,12 @@ open ConLecheX86.F2.Compose.Closed
 
 def OpenPisWholeM : Prop :=
   ∀ [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro],
-    ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: code → ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code →
-    ConLecheX86.Text.Version9.fn.st_mk_app <:+: code → ConLecheX86.Text.Version9.fn.st_mk_lam <:+: code →
-    ConLecheX86.Text.Version9.fn.st_mk_pi <:+: code → ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code →
-    ConLecheX86.Text.Version9.fn.st_mk_let <:+: code → ConLecheX86.Text.Version9.fn.st_mk_proj <:+: code →
+    ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code → ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code →
+    ConLecheX86.Text.Version14.fn.st_mk_app <:+: code → ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code →
+    ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code → ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code →
+    ConLecheX86.Text.Version14.fn.st_mk_let <:+: code → ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code →
     ConLecheX86.Text.F2.fn.walk_wrap <:+: code → ConLecheX86.Text.F2.fn.ib_open_pis <:+: code →
-    ConLecheX86.Text.F2.fn.inst_list <:+: code → ConLecheX86.Text.Version9.fn.inst_rev_m <:+: code →
+    ConLecheX86.Text.F2.fn.inst_list <:+: code → ConLecheX86.Text.Version14.fn.inst_rev_m <:+: code →
     ∀ (M : LMap) {L2 : Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW → ConLecheX86.F2.Compose.Bridge.TGen T.V →
       (ConLecheX86.F2.Prove.F11.Dread.openPisC T 80).Meets 0 (Kraken.Labels.label! "ib_open_pis")
@@ -274,7 +276,9 @@ theorem open_pis_wholeM : OpenPisWholeM := by
     have cal := ConLecheX86.F2.Compose.Bridge.walkCallees_wk i0 st0 (st_mk_app_closed h_app) (st_mk_lam_closed h_lam)
       (st_mk_pi_closed h_pi) (st_mk_bvar_closed h_bv) (st_mk_let_closed h_let) (st_mk_proj_closed h_pj)
       (walk_wrap_closed h_ww) (Nat.two_pow_pos 32)
-    { appSwk := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_swk_meets_f2 h_app
+    { app := cal.app
+      appSwk := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_swk_meets_f2 h_app
+      appNew := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_new_meets_f2 h_app
       lam := cal.lam, pi := cal.pi, keep := cal.keep, bvar := cal.bvar, letE := cal.letE, proj := cal.proj,
       wrap := cal.wrap, decl := cal.decl, dm_lt := Nat.two_pow_pos 64 }
   exact ConLecheX86.F2.Compose.Bridge.openPisDC_of_openPisC T (nw := 32) (by omega) (fun fe σ0 x0 φ0 lim =>
@@ -302,23 +306,23 @@ theorem ib_class_read_slots_ofM [XHost] {code ro : Program} [ConLecheX86.Compose
     (P_spine : ConLecheX86.Text.F2.fn.spine <:+: code)
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (P_env_find : ConLecheX86.Text.F2.fn.env_find <:+: code)
-    (P_st_mk_fvar : ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version9.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version9.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version9.fn.st_mk_pi <:+: code)
+    (P_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code)
     (P_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version9.fn.st_mk_let <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version9.fn.st_mk_proj <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
     (P_ib_class_read_minor : ConLecheX86.Text.F2.fn.ib_class_read_minor <:+: code)
     (P_ib_open_pis : ConLecheX86.Text.F2.fn.ib_open_pis <:+: code)
     (P_inst_list : ConLecheX86.Text.F2.fn.inst_list <:+: code)
-    (P_inst_rev_m : ConLecheX86.Text.Version9.fn.inst_rev_m <:+: code)
+    (P_inst_rev_m : ConLecheX86.Text.Version14.fn.inst_rev_m <:+: code)
     (M : LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW) (G : ConLecheX86.F2.Compose.Bridge.TGen T.V)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_class_read_slots k)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_class_read_slots k)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) {nm ni nf nd : Nat}
     (hnm : nm + 144 ≤ nd) (hni : ni + 144 ≤ nd) (hnf : nf + 144 ≤ nd) (hni32 : 32 ≤ ni) (hnm176 : 176 ≤ nm) :
     (ConLecheX86.F2.Prove.F11.Dread.slotsC T nd).Meets 0 (Kraken.Labels.label! "ib_class_read_slots") := by
@@ -355,20 +359,20 @@ theorem ib_class_read_ofM [XHost] {code ro : Program} [ConLecheX86.Compose.HostO
     (P_spine : ConLecheX86.Text.F2.fn.spine <:+: code)
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (P_env_find : ConLecheX86.Text.F2.fn.env_find <:+: code)
-    (P_st_mk_fvar : ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version9.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version9.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version9.fn.st_mk_pi <:+: code)
+    (P_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: code)
     (P_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version9.fn.st_mk_let <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version9.fn.st_mk_proj <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
     (P_ib_class_read_minor : ConLecheX86.Text.F2.fn.ib_class_read_minor <:+: code)
     (P_ib_open_pis : ConLecheX86.Text.F2.fn.ib_open_pis <:+: code)
     (P_inst_list : ConLecheX86.Text.F2.fn.inst_list <:+: code)
-    (P_inst_rev_m : ConLecheX86.Text.Version9.fn.inst_rev_m <:+: code)
-    (P_ib_class_read_slots : ConLecheX86.Text.Version9.fn.ib_class_read_slots <:+: code)
+    (P_inst_rev_m : ConLecheX86.Text.Version14.fn.inst_rev_m <:+: code)
+    (P_ib_class_read_slots : ConLecheX86.Text.Version14.fn.ib_class_read_slots <:+: code)
     (M : LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW) (G : ConLecheX86.F2.Compose.Bridge.TGen T.V)
@@ -390,46 +394,46 @@ theorem ib_class_read_ofM [XHost] {code ro : Program} [ConLecheX86.Compose.HostO
     (ib_alloc_closed h_al)
     (ib_class_of_motive_var_closed h_mi)
 
-theorem p16_spine : ConLecheX86.Text.F2.fn.spine <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_spine : ConLecheX86.Text.F2.fn.spine <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_spine
-theorem p16_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_ib_alloc
-theorem p16_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_env_find
-theorem p16_st_mk_fvar : ConLecheX86.Text.Version9.fn.st_mk_fvar <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_fvar : ConLecheX86.Text.Version14.fn.st_mk_fvar <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
-theorem p16_st_gen_fix : ConLecheX86.Text.Version9.fn.st_gen_fix <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_gen_fix : ConLecheX86.Text.Version14.fn.st_gen_fix <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-theorem p16_st_mk_app : ConLecheX86.Text.Version9.fn.st_mk_app <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_app : ConLecheX86.Text.Version14.fn.st_mk_app <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-theorem p16_st_mk_lam : ConLecheX86.Text.Version9.fn.st_mk_lam <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_lam : ConLecheX86.Text.Version14.fn.st_mk_lam <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-theorem p16_st_mk_pi : ConLecheX86.Text.Version9.fn.st_mk_pi <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_pi : ConLecheX86.Text.Version14.fn.st_mk_pi <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-theorem p16_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
-theorem p16_st_mk_let : ConLecheX86.Text.Version9.fn.st_mk_let <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_let : ConLecheX86.Text.Version14.fn.st_mk_let <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_let
-theorem p16_st_mk_proj : ConLecheX86.Text.Version9.fn.st_mk_proj <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_st_mk_proj : ConLecheX86.Text.Version14.fn.st_mk_proj <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
-theorem p16_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
-theorem p16_ib_class_read_minor : ConLecheX86.Text.F2.fn.ib_class_read_minor <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_ib_class_read_minor : ConLecheX86.Text.F2.fn.ib_class_read_minor <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_ib_class_read_minor
-theorem p16_ib_open_pis : ConLecheX86.Text.F2.fn.ib_open_pis <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_ib_open_pis : ConLecheX86.Text.F2.fn.ib_open_pis <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_ib_open_pis
-theorem p16_inst_list : ConLecheX86.Text.F2.fn.inst_list <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_inst_list : ConLecheX86.Text.F2.fn.inst_list <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_inst_list
-theorem p16_inst_rev_m : ConLecheX86.Text.Version9.fn.inst_rev_m <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_inst_rev_m : ConLecheX86.Text.Version14.fn.inst_rev_m <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_inst_rev_m
-theorem p16_ib_class_read_slots : ConLecheX86.Text.Version9.fn.ib_class_read_slots <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_ib_class_read_slots : ConLecheX86.Text.Version14.fn.ib_class_read_slots <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_ib_class_read_slots
-theorem p16_ib_class_read : ConLecheX86.Text.F2.fn.ib_class_read <:+: ConLecheX86.Text.Version9.code :=
+theorem p16_ib_class_read : ConLecheX86.Text.F2.fn.ib_class_read <:+: ConLecheX86.Text.Version14.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_ib_class_read
 
 theorem ib_class_read_closed_c16 {ro : Program}
     (h_open_pis : OpenPisWholeM) (minor_meets : MinorMeets) (read_meets : ReadMeets) :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
       (M : LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2}
       (LW : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW → ConLecheX86.F2.Compose.Bridge.TGen T.V →
@@ -439,14 +443,14 @@ theorem ib_class_read_closed_c16 {ro : Program}
       (ConLecheX86.F2.Prove.F11.Dread.readC T nd).Meets 0 (Kraken.Labels.label! "ib_class_read") := by
   intro _ _ M Lb hM L2 LW T hV G L ns nm ni nf nd hns hno hnm hni hnf hni32 hnm176
   obtain ⟨k, hk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) p16_ib_class_read
-  exact ib_class_read_ofM (code := ConLecheX86.Text.Version9.code) (ro := ro) (@h_open_pis) minor_meets read_meets
+  exact ib_class_read_ofM (code := ConLecheX86.Text.Version14.code) (ro := ro) (@h_open_pis) minor_meets read_meets
     p16_spine p16_ib_alloc p16_env_find p16_st_mk_fvar p16_st_gen_fix p16_st_mk_app p16_st_mk_lam
     p16_st_mk_pi p16_st_mk_bvar p16_st_mk_let p16_st_mk_proj p16_walk_wrap p16_ib_class_read_minor p16_ib_open_pis
     p16_inst_list p16_inst_rev_m p16_ib_class_read_slots M hM LW T hV G hk L hns hno hnm hni hnf hni32 hnm176
 
 theorem ib_class_read_tierM_of {ro : Program} {V : ConLecheX86.F2.Compose.Views}
     (h_open_pis : OpenPisWholeM) (minor_meets : MinorMeets) (read_meets : ReadMeets) :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
       (M : LMap) {Lb : Nat}, M.Is Lb →
       ConLecheX86.F2.Compose.Bridge.TGen (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) →
       ∀ {nd : Nat}, 432 ≤ nd →
@@ -461,7 +465,7 @@ theorem ib_class_read_tierM_of {ro : Program} {V : ConLecheX86.F2.Compose.Views}
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 theorem ib_class_read_tierM_of_closed {ro : Program} {V : ConLecheX86.F2.Compose.Views} :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
       (M : LMap) {Lb : Nat}, M.Is Lb →
       ConLecheX86.F2.Compose.Bridge.TGen (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) →
       ∀ {nd : Nat}, 432 ≤ nd →

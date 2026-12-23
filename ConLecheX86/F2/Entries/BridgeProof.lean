@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Entries.InvariantH
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs bytesOf textImage imageFrom dirImage)
 open ConLecheX86.Check.V2 (InBlock ImageSet ImageAt)

@@ -8,6 +8,8 @@ import ConLecheX86.F2.Model2.U5
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.DefeqArms
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.F7
@@ -74,12 +76,12 @@ theorem HeadZ.ext {σ σ' : RState} {a : Handle} {r : BitVec 64} (hx : σ.store.
     HeadZ σ' a r :=
   h.imp id (HeadR.ext hx)
 
-/-- `lazy_delta`'s answer: `resLazy`'s, and on `.unknown a b` also `r8` the spine head of `a` and `r9` that of `b`
+/-- `lazy_delta`'s answer: a verdict in `rax`, or `rax = 2` and the pair `a`, `b` in `rdi`, `rdx`, with `r8` the spine head of `a` and `r9` that of `b`
 (`lazy_delta__stop` loads them from the step's slots 0 and 8). -/
 def resLazyH (v : LazyResH) (σ' : RState) (s : MachineData) : Prop :=
   match v with
   | .verdict b => s.regs.rax.toBitVec.toNat = b.toNat
-  | .unknown a b => s.regs.rax.toBitVec.toNat = 2 ∧ s.regs.rdx.toBitVec.toNat = a + b * 2 ^ 32 ∧ a < 2 ^ 32 ∧
+  | .unknown a b => s.regs.rax.toBitVec.toNat = 2 ∧ s.regs.rdi.toBitVec.toNat = a ∧ s.regs.rdx.toBitVec.toNat = b ∧ a < 2 ^ 32 ∧
       b < 2 ^ 32 ∧ LiveE σ'.store a ∧ LiveE σ'.store b ∧ HeadR σ' a s.regs.r8.toBitVec ∧
       HeadR σ' b s.regs.r9.toBitVec
 

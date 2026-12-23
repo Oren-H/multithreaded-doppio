@@ -14,6 +14,8 @@ import ConLecheX86.Prove.F7.ReduceNatBase
 import X86WP.Loop.Tactic
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLeche.Cached
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store

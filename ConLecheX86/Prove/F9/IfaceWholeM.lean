@@ -4,6 +4,8 @@ import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.M1.Layout
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model

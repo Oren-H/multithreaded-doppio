@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.Hand.Lx.Contracts
 
+open Kraken.X64
+
 open ConLecheX86.Hand.Lx
 
 namespace ConLecheX86.Hand.Prove.F5c.GxFacts

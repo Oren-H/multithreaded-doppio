@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Store.BinLemmas
 import ConLecheX86.Prove.Store.TabsZero
 import ConLecheX86.Prove.Store.GenLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store

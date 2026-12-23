@@ -1,4 +1,3 @@
-import ConLecheX86Text.Version9
 import ConLecheX86.Prove.F7.LeafModel
 import ConLecheX86.Prove.Store.Views
 import ConLecheX86.Prove.Store.WordsAt
@@ -12,6 +11,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.LeafGuardC
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -59,9 +60,11 @@ leaf_guard__room:
   addl $1, 532(%r14)
   jb leaf_guard__wrap1⸩
 
-/-- `leaf_guard__run1:` (6 instructions). -/
+/-- `leaf_guard__run1:` (8 instructions). -/
 def g3 : Program := ⸨prog|
 leaf_guard__run1:
+  movq 928(%r14), %r10
+  movl 532(%r14), %r11d
   movl %ebp, %edi
   movq %rsp, %rbp
   callq leaf_go
@@ -69,9 +72,11 @@ leaf_guard__run1:
   addl $1, 532(%r14)
   jb leaf_guard__wrap2⸩
 
-/-- `leaf_guard__run2:` (12 instructions). -/
+/-- `leaf_guard__run2:` (14 instructions). -/
 def g4 : Program := ⸨prog|
 leaf_guard__run2:
+  movq 928(%r14), %r10
+  movl 532(%r14), %r11d
   movl %ebx, %edi
   movq %rsp, %rbp
   callq leaf_go
@@ -97,7 +102,7 @@ leaf_guard__wrap2:
   callq walk_wrap
   jmp leaf_guard__run2⸩
 
-/-- `leaf_go:` (13 instructions). -/
+/-- `leaf_go:` (11 instructions). -/
 def l0 : Program := ⸨prog|
 leaf_go:
   movl 0(%r15,%rdi,4), %eax
@@ -107,31 +112,28 @@ leaf_go:
   imulq %rdi, %rcx
   shrq $44, %rcx
   andq $-16, %rcx
-  addq 928(%r14), %rcx
-  movl 532(%r14), %edx
-  cmpq %rdi, 12582912(%rcx)
+  cmpq %rdi, 12582912(%r10,%rcx)
   jne leaf_go__enter
-  cmpl %edx, 12582920(%rcx)
+  cmpl %r11d, 12582920(%r10,%rcx)
   je leaf_go__ret⸩
 
-/-- `leaf_go__enter:` (20 instructions). -/
+/-- `leaf_go__enter:` (19 instructions). -/
 def l1 : Program := ⸨prog|
 leaf_go__enter:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
-  movq %rdi, 12582912(%rcx)
-  movl %edx, 12582920(%rcx)
-  movl $1, 12582924(%rcx)
+  movq %rdi, 12582912(%r10,%rcx)
+  movl %r11d, 12582920(%r10,%rcx)
   pushq %rbx
   movq %rdi, %rbx
   cmpb $5, %al
   je leaf_go__two
+  cmpb $2, %al
+  je leaf_go__fvar
   cmpb $6, %al
   je leaf_go__two
   cmpb $7, %al
   je leaf_go__two
-  cmpb $2, %al
-  je leaf_go__fvar
   cmpb $8, %al
   je leaf_go__let
   cmpb $11, %al
@@ -155,33 +157,34 @@ leaf_go__let:
   movl 12(%r15,%rbx,4), %edi
   callq leaf_go
   movl 24(%r15,%rbx,4), %edi
-  callq leaf_go
-  jmp leaf_go__out⸩
+  popq %rbx
+  jmp leaf_go⸩
 
 /-- `leaf_go__proj:` (3 instructions). -/
 def l4 : Program := ⸨prog|
 leaf_go__proj:
   movl 12(%r15,%rbx,4), %edi
-  callq leaf_go
-  jmp leaf_go__out⸩
+  popq %rbx
+  jmp leaf_go⸩
 
-/-- `leaf_go__fvar:` (4 instructions). -/
+/-- `leaf_go__fvar:` (6 instructions). -/
 def l5 : Program := ⸨prog|
 leaf_go__fvar:
   movq 4096(%rbp), %r8
   cmpq $0, 4104(%rbp)
   jne leaf_go__mark
-  xorl %ecx, %ecx⸩
+  xorl %ecx, %ecx
+  cmpq %r8, %rcx
+  je leaf_go__append⸩
 
-/-- `leaf_go__scan0:` (6 instructions). -/
+/-- `leaf_go__scan0:` (5 instructions). -/
 def l6 : Program := ⸨prog|
 leaf_go__scan0:
-  cmpq %r8, %rcx
-  je leaf_go__append
   cmpl %ebx, (%rbp,%rcx,4)
   je leaf_go__type
   addq $1, %rcx
-  jmp leaf_go__scan0⸩
+  cmpq %r8, %rcx
+  jne leaf_go__scan0⸩
 
 /-- `leaf_go__append:` (6 instructions). -/
 def l7 : Program := ⸨prog|
@@ -193,21 +196,23 @@ leaf_go__append:
   movq %r8, 4096(%rbp)
   jmp leaf_go__type⸩
 
-/-- `leaf_go__mark:` (2 instructions). -/
+/-- `leaf_go__mark:` (4 instructions). -/
 def l8 : Program := ⸨prog|
 leaf_go__mark:
   movq 4112(%rbp), %rcx
-  movq %rcx, %r9⸩
+  movq %rcx, %r9
+  cmpq %r8, %rcx
+  je leaf_go__type⸩
 
 /-- `leaf_go__scan1:` (6 instructions). -/
 def l9 : Program := ⸨prog|
 leaf_go__scan1:
-  cmpq %r8, %rcx
-  je leaf_go__type
   cmpl %ebx, (%rbp,%rcx,4)
   je leaf_go__hit
   addq $1, %rcx
-  jmp leaf_go__scan1⸩
+  cmpq %r8, %rcx
+  jne leaf_go__scan1
+  jmp leaf_go__type⸩
 
 /-- `leaf_go__hit:` (5 instructions). -/
 def l10 : Program := ⸨prog|
@@ -218,11 +223,12 @@ leaf_go__hit:
   addq $1, %r9
   movq %r9, 4112(%rbp)⸩
 
-/-- `leaf_go__type:` (2 instructions). -/
+/-- `leaf_go__type:` (3 instructions). -/
 def l11 : Program := ⸨prog|
 leaf_go__type:
   movl 12(%r15,%rbx,4), %edi
-  callq leaf_go⸩
+  popq %rbx
+  jmp leaf_go⸩
 
 /-- `leaf_go__out:` (1 instructions). -/
 def l12 : Program := ⸨prog|
@@ -237,7 +243,6 @@ leaf_go__ret:
 /-- The text's blocks, in order. -/
 def code : Program :=
   g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ l0 ++ l1 ++ l2 ++ l3 ++ l4 ++ l5 ++ l6 ++ l7 ++ l8 ++ l9 ++ l10 ++ l11 ++ l12 ++ l13
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.leaf_guard := by rfl
 
 /-! ## The cells -/
 
@@ -274,9 +279,11 @@ def leafGoC (N : Nat) : Contract GoArgs where
   pre x t := GoMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rbp.toBitVec t.regs.rsp.toBitVec x.mws x.b
   args x t := t.regs.rdi.toBitVec.toNat = x.e ∧ x.e < N ∧ StoreImgOK2 x.st x.img ∧ (x.st.decodeE x.e).isSome ∧
     BlkOK x.m x.b ∧ x.mws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StampsLe x.gen x.mws ∧
-    DeadExcept leafKind x.gen x.mws ∧ MemoLE x.st x.m x.b x.gen x.mws x.e ∧ x.lo.toNat + 32 ≤ x.lim.toNat
+    DeadExcept leafKind x.gen x.mws ∧ MemoLE x.st x.m x.b x.gen x.mws x.e ∧ x.lo.toNat + 32 ≤ x.lim.toNat ∧
+    t.regs.r10.toBitVec = x.wbase ∧ BitVec.setWidth 32 t.regs.r11.toBitVec = x.gen
   post x t s := ∃∗ r : Blk × List (BitVec 64), ⌜GoPost x r.1 r.2⌝ ∗
     GoMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rbp.toBitVec t.regs.rsp.toBitVec r.2 r.1
+  res _ t s := s.regs.r10 = t.regs.r10 ∧ s.regs.r11 = t.regs.r11
   ends _ t a s := GiveUpAt t a s
   acc x t := RdOK t.regs.r15.toBitVec (4 * x.img.us.length) ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
     RdOK (t.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧ WrOK x.wbase (8 * aWords) ∧

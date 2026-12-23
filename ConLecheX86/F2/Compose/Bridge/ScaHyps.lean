@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Bridge.B11Makers
 import ConLecheX86.F2.Prove.F9.PinsC.QStepAll
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model
 

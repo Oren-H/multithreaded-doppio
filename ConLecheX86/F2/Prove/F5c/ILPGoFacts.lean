@@ -7,6 +7,8 @@ import ConLecheX86.F2.Roots.Prove.View.RBitsIntern
 import ConLecheX86.F2.Roots.R02Intern
 import ConLecheX86.Prove.F5c.ILPGoFacts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F7 (StoreStep2 cacheWords2)

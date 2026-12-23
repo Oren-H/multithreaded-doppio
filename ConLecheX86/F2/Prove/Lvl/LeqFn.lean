@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.Lvl.LeqFacts
 import ConLecheX86Text.Lvl1
 import X86WP.Loop.Tactic
@@ -6,6 +6,8 @@ import Kraken.X64.Parser
 import ConLecheX86.Prove.Lvl.LeqSplit
 import ConLecheX86.F2.Prove.Lvl.LeqExit
 import ConLecheX86.F2.Prove.Lvl.LeqFacts
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -337,18 +339,18 @@ theorem leq_meets_code {k : Nat} (hk : XInfixAt code k) {V : Tables2}
 
 /-! ## The forms over the pinned text -/
 
-theorem code_at {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_leq k) : XInfixAt code k :=
+theorem code_at {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) : XInfixAt code k :=
   code_eq_text ▸ hk
 
 /-- **`lvl_leq_core` meets `leqCoreC`**, for the code read from the pinned text of `lvl_leq.s`, given the
 regions of its cut table. -/
-theorem lvl_leq_core_meets_of {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_leq k) {V : Tables2}
+theorem lvl_leq_core_meets_of {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) {V : Tables2}
     (hreg : Regions V) : (leqCoreC V).Meets 0 (Kraken.Labels.label! "lvl_leq_core") :=
   core_meets hreg
 
 /-- **`lvl_leq` meets `leqC`**, for the code read from the pinned text, given `lvl_simplify`'s and `lvl_leq_split`'s
 contracts. -/
-theorem lvl_leq_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.lvl_leq k) {V : Tables2}
+theorem lvl_leq_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.lvl_leq k) {V : Tables2}
     (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
     (hsplit : (splitC V).Meets 0 (Kraken.Labels.label! "lvl_leq_split")) :
     (leqC V).Meets 0 (Kraken.Labels.label! "lvl_leq") :=

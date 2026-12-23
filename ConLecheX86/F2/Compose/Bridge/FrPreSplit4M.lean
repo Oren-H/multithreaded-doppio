@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F0.LayoutSpecM
 import ConLecheX86.F2.Store.StoreTables2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.Store (BvarCells GenCells GenImg.n StoreTImg storeT2)

@@ -5,6 +5,8 @@ import X86WP.Loop.Tactic
 import X86WP.Heap.LendContract
 import ConLecheX86.Prove.F5c.LPLend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Exit (GiveUpAt)

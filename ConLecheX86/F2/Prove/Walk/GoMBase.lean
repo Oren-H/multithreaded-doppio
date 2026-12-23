@@ -18,6 +18,8 @@ import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
@@ -76,6 +78,40 @@ theorem nocut_of_jbe {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
     (hd : st.decodeE c = some E) {d : Nat} (hdl : d < satLbr) {r : BitVec 64} (hr : r.toNat = d)
     (h : (r.setWidth 16).ult ((img.us.getD c 0#32 >>> 16).setWidth 16) = true) :
     lbrCut st c d = false := GoP.nocut_of_jbe hok hd hdl hr h
+
+theorem cut_of_ne {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Nat} {E : Expr}
+    (hd : st.decodeE c = some E) (h : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 ≠ 65535) :
+    lbrCut st c satLbr = true := by
+  have hl : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 = st.lbr c := hdr_lbr hok hd
+  have h' : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 < 2 ^ 16 := Nat.mod_lt _ (by decide)
+  rw [hl] at h h'
+  have h1 : st.lbr c < satLbr := by show st.lbr c < 65535; omega
+  unfold lbrCut
+  rw [decide_eq_true h1, decide_eq_true (Nat.le_of_lt h1)]; rfl
+
+/-- Equal: the range is not known, the child is walked at the saturated depth. -/
+theorem nocut_of_eq {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Nat} {E : Expr}
+    (hd : st.decodeE c = some E) (h : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 = 65535) :
+    lbrCut st c satLbr = false := by
+  have hl : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 = st.lbr c := hdr_lbr hok hd
+  rw [hl] at h
+  have h1 : ¬ st.lbr c < satLbr := by show ¬ st.lbr c < 65535; omega
+  unfold lbrCut
+  rw [decide_eq_false h1]; rfl
+
+/-- The range field of a header unit as `movzwl 2(..), %eax` reads it. -/
+theorem range_word (u : BitVec 32) :
+    (BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16))).toNat = u.toNat / 2 ^ 16 % 2 ^ 16 := by
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
+  omega
+
+theorem eq_of_range {u : BitVec 32} (h : u.toNat / 2 ^ 16 % 2 ^ 16 = 65535) :
+    BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16)) = 65535#32 :=
+  BitVec.eq_of_toNat_eq (by rw [range_word, h]; rfl)
+
+theorem range_of_eq {u : BitVec 32} (h : BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16)) = 65535#32) :
+    u.toNat / 2 ^ 16 % 2 ^ 16 = 65535 := by
+  rw [← range_word, h]; rfl
 
 /-- The units of a node are the same in every grown image. -/
 theorem stage_word {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img) (hgr : Grow2 img img')
@@ -157,6 +193,137 @@ theorem kids_letE {st : Store} {h ty v b : Nat} {E : Expr} (hd : st.decodeE h = 
       · simp [h1, h2, h3] at hd
     · simp [h1, h2] at hd
   · simp [h1] at hd
+
+theorem kids_proj {st : Store} {h sn e : Nat} {i : Nat} {E : Expr} (hd : st.decodeE h = some E)
+    (hv : st.viewE? h = some (.proj sn i e)) : e < h ∧ (∃ x, st.decodeE e = some x) := by
+  rw [decodeE.eq_def] at hd
+  simp only [hv] at hd
+  by_cases h1 : e < h
+  · simp only [dif_pos h1, opt2_eq_some] at hd
+    obtain ⟨x, y, -, hy, -⟩ := hd
+    exact ⟨h1, ⟨y, hy⟩⟩
+  · simp [h1] at hd
+
+/-- The children of a node that the walk visits. -/
+def Kid : NodeE → Nat → Prop
+  | .app f a, c => c = f ∨ c = a
+  | .lam ty b, c => c = ty ∨ c = b
+  | .forallE ty b, c => c = ty ∨ c = b
+  | .letE ty v b, c => c = ty ∨ c = v ∨ c = b
+  | .proj _ _ e, c => c = e
+  | _, _ => False
+
+/-- **A child of a node without level names has none.** -/
+theorem kid_noLP {st : Store} {h c : Nat} {v : NodeE} {E Ec : Expr} (hd : st.decodeE h = some E)
+    (hv : st.viewE? h = some v) (hk : Kid v c) (hc : st.decodeE c = some Ec) (hE : E.hasLevelParam = false) :
+    Ec.hasLevelParam = false := by
+  rw [decodeE.eq_def] at hd
+  cases v with
+  | app f a =>
+    simp only [hv] at hd
+    by_cases h1 : f < h
+    · by_cases h2 : a < h
+      · simp only [dif_pos h1, dif_pos h2, opt2_eq_some] at hd
+        obtain ⟨x, y, hx, hy, rfl⟩ := hd
+        simp only [Expr.hasLevelParam, Bool.or_eq_false_iff] at hE
+        rcases hk with rfl | rfl
+        · rw [hc] at hx; cases hx; exact hE.1
+        · rw [hc] at hy; cases hy; exact hE.2
+      · simp [h1, h2] at hd
+    · simp [h1] at hd
+  | lam ty b =>
+    simp only [hv] at hd
+    by_cases h1 : ty < h
+    · by_cases h2 : b < h
+      · simp only [dif_pos h1, dif_pos h2, opt2_eq_some] at hd
+        obtain ⟨x, y, hx, hy, rfl⟩ := hd
+        simp only [Expr.hasLevelParam, Bool.or_eq_false_iff] at hE
+        rcases hk with rfl | rfl
+        · rw [hc] at hx; cases hx; exact hE.1
+        · rw [hc] at hy; cases hy; exact hE.2
+      · simp [h1, h2] at hd
+    · simp [h1] at hd
+  | forallE ty b =>
+    simp only [hv] at hd
+    by_cases h1 : ty < h
+    · by_cases h2 : b < h
+      · simp only [dif_pos h1, dif_pos h2, opt2_eq_some] at hd
+        obtain ⟨x, y, hx, hy, rfl⟩ := hd
+        simp only [Expr.hasLevelParam, Bool.or_eq_false_iff] at hE
+        rcases hk with rfl | rfl
+        · rw [hc] at hx; cases hx; exact hE.1
+        · rw [hc] at hy; cases hy; exact hE.2
+      · simp [h1, h2] at hd
+    · simp [h1] at hd
+  | letE ty w b =>
+    simp only [hv] at hd
+    by_cases h1 : ty < h
+    · by_cases h2 : w < h
+      · by_cases h3 : b < h
+        · simp only [dif_pos h1, dif_pos h2, dif_pos h3, opt3_eq_some] at hd
+          obtain ⟨x, y, z, hx, hy, hz, rfl⟩ := hd
+          simp only [Expr.hasLevelParam, Bool.or_eq_false_iff] at hE
+          rcases hk with rfl | rfl | rfl
+          · rw [hc] at hx; cases hx; exact hE.1.1
+          · rw [hc] at hy; cases hy; exact hE.1.2
+          · rw [hc] at hz; cases hz; exact hE.2
+        · simp [h1, h2, h3] at hd
+      · simp [h1, h2] at hd
+    · simp [h1] at hd
+  | proj sn i e =>
+    simp only [hv] at hd
+    by_cases h1 : e < h
+    · simp only [dif_pos h1, opt2_eq_some] at hd
+      obtain ⟨x, y, -, hy, rfl⟩ := hd
+      simp only [Expr.hasLevelParam] at hE
+      obtain rfl : c = e := hk
+      rw [hc] at hy; cases hy; exact hE
+    · simp [h1] at hd
+  | _ => exact hk.elim
+
+theorem kid_binL (lam : Bool) (ty b : Nat) : Kid (binNode lam ty b) ty := by cases lam <;> exact Or.inl rfl
+
+theorem kid_binR (lam : Bool) (ty b : Nat) : Kid (binNode lam ty b) b := by cases lam <;> exact Or.inr rfl
+
+/-- A bound variable has no level names. -/
+theorem bvar_noLP {st : Store} {h i : Nat} {E : Expr} (hd : st.decodeE h = some E) (hv : st.viewE? h = some (.bvar i)) :
+    E.hasLevelParam = false := by
+  rw [decodeE.eq_def] at hd
+  simp only [hv, Option.some.injEq] at hd
+  rw [← hd]; rfl
+
+/-- The cut at depth 0 is the cut at every depth. -/
+theorem lbrCut_zero {st : Store} {h : Nat} (d : Nat) (hc : lbrCut st h 0 = true) : lbrCut st h d = true := by
+  simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq] at hc ⊢
+  exact ⟨hc.1, by omega⟩
+
+/-- What a memo that is shared asks of a call goes with the store and to any node without level names. -/
+theorem RestOK.at {q : Rest} {memo : Bool} {st st' : Store} {E E' : Expr} {args : Array Handle} {As : Array Expr}
+    (h : RestOK q memo st E args) (ha : ArgsDec st args As) (hx : Ext st st')
+    (hE : q.on = true → E'.hasLevelParam = false) : RestOK q true st' E' args := by
+  refine ⟨fun h => absurd h (by decide), fun hq => ⟨hE hq, fun j w hj => ?_⟩⟩
+  obtain ⟨hs, hd⟩ := ha
+  have hj' : j < args.size := by
+    rcases Nat.lt_or_ge j args.size with h | h
+    · exact h
+    · rw [Array.getElem?_eq_none h] at hj; cases hj
+  have hw : args[j] = w := by rw [Array.getElem?_eq_getElem hj'] at hj; exact Option.some.inj hj
+  have hdw : st.decodeE w = some As[j] := hw ▸ hd j hj' (hs ▸ hj')
+  rcases (h.2 hq).2 j w hj with hc | hc
+  · exact Or.inl (by rw [lbrCut_ext hx hdw]; exact hc)
+  · refine Or.inr fun A hA => ?_
+    rw [decodeE_ext hx hdw] at hA
+    cases hA
+    exact hc _ hdw
+
+/-- An argument that a walk visits again has no level names when the memo is shared. -/
+theorem RestOK.arg {q : Rest} {memo : Bool} {st : Store} {E A : Expr} {args : Array Handle} {j w d : Nat}
+    (h : RestOK q memo st E args) (hj : args[j]? = some w) (hc : lbrCut st w d = false) (hd : st.decodeE w = some A) :
+    q.on = true → A.hasLevelParam = false := by
+  intro hq
+  rcases (h.2 hq).2 j w hj with h0 | h0
+  · rw [lbrCut_zero d h0] at hc; cases hc
+  · exact h0 A hd
 
 /-- The views of the tags the text dispatches on. -/
 theorem view_tag5 {v : NodeE} (ht : tagOf (.e v) = 5) : ∃ f a : Nat, v = .app f a := by
@@ -298,7 +465,7 @@ theorem go_ret [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {R : SepProp}
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right c.st (Entails.sepExists_right c.img (Entails.sepExists_right c.vi
     (Entails.sepExists_right x.gen (Entails.sepExists_right c.ws (Entails.sepExists_right x.c48 (SepProp.pure_intro
-      ⟨hrun, hc.ok, hc.vok, hc.vacc, hc.grow, hc.wlen, fun _ => hc.memo, hc.stamps, rfl, fun _ => rfl⟩))))))
+      ⟨hrun, hc.ok, hc.vok, hc.vacc, hc.grow, hc.wlen, fun _ => hc.memo, hc.stamps, rfl, fun _ => rfl, fun h => absurd h (by decide)⟩))))))
 
 /-! ## The stages -/
 
@@ -308,22 +475,33 @@ theorem args_size {V : Tables2} (x : GoMArgs V) : x.args.size = x.vs.length := b
 /-- The entry's stage. -/
 theorem StOK.init [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData} {S : BitVec 64}
     (hx : (goMC V dm true dd).args x t) (hva : V.acc S x.vi) : StOK x S (St.init x) := by
-  obtain ⟨hok, hvok, hAD, -, -, -, -, -, -, -, -, hwl, -, hmi1, hmi2, hsl, -, -⟩ := hx
+  obtain ⟨hok, hvok, hAD, -, -, -, -, -, -, -, -, hwl, -, hmi1, hmi2, hsl, -, -, -⟩ := hx
   exact ⟨hok, hvok, hva, Grow2.refl _, hwl, hmi2 (hmi1 rfl), hsl, Ext.refl _, hAD⟩
 
 /-- A stage after a recursive call on a walked child: the callee's post gives the next stage, and the child's
 model run in the `instRevEnter` form. -/
-theorem StOK.kid {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} (hc : StOK x S c) {ch d r : Nat}
+theorem StOK.kidE {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} (hc : StOK x S c) {ch d r : Nat}
     {E : Expr} {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : List (BitVec 64)}
-    (hkn : x.k ≤ x.vs.length) (hdl : d < satLbr) (hcut : lbrCut c.st ch d = false) (hdec : c.st.decodeE ch = some E)
+    (hkn : x.k ≤ x.vs.length) (hcut : lbrCut c.st ch d = false) (hdec : c.st.decodeE ch = some E)
     (hrun : instRevGoF2 memoNever x.args x.vs.length x.k ch d { st := c.st } = some (r, { st := st' }))
     (hok' : StoreImgOK2 st' img') (hvok' : V.ok st' img' vi') (hva' : V.acc S vi') (hgr : Grow2 c.img img')
-    (hwl' : ws'.length = aWords) (hm' : MemoInv x.args x.vs.length st' x.gen ws') (hsl' : StampsLe x.gen ws') :
+    (hwl' : ws'.length = aWords) (hm' : MemoInv x.q x.args x.vs.length st' x.gen ws') (hsl' : StampsLe x.gen ws') :
     StOK x S ⟨st', img', vi', x.gen, ws'⟩ ∧ Enter x ch d c.st r st' ∧ (∃ E', st'.decodeE r = some E') ∧
       Ext c.st st' := by
-  obtain ⟨-, hx, ha', hr⟩ := run_spec (args_size x ▸ Nat.le_refl _) hkn hdl hcut hc.ok.wf hc.args hdec hrun
+  obtain ⟨-, hx, ha', hr⟩ := run_specE (args_size x ▸ Nat.le_refl _) hkn hc.ok.wf hc.args hdec hrun
   exact ⟨⟨hok', hvok', hva', grow_trans hc.grow hgr, hwl', hm', hsl', Ext.trans hc.ext hx, ha'⟩,
     by rw [Enter, enter_go hcut]; exact hrun, ⟨_, hr⟩, hx⟩
+
+/-- The same below the saturation. -/
+theorem StOK.kid {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} (hc : StOK x S c) {ch d r : Nat}
+    {E : Expr} {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : List (BitVec 64)}
+    (hkn : x.k ≤ x.vs.length) (_ : d < satLbr) (hcut : lbrCut c.st ch d = false) (hdec : c.st.decodeE ch = some E)
+    (hrun : instRevGoF2 memoNever x.args x.vs.length x.k ch d { st := c.st } = some (r, { st := st' }))
+    (hok' : StoreImgOK2 st' img') (hvok' : V.ok st' img' vi') (hva' : V.acc S vi') (hgr : Grow2 c.img img')
+    (hwl' : ws'.length = aWords) (hm' : MemoInv x.q x.args x.vs.length st' x.gen ws') (hsl' : StampsLe x.gen ws') :
+    StOK x S ⟨st', img', vi', x.gen, ws'⟩ ∧ Enter x ch d c.st r st' ∧ (∃ E', st'.decodeE r = some E') ∧
+      Ext c.st st' :=
+  hc.kidE hkn hcut hdec hrun hok' hvok' hva' hgr hwl' hm' hsl'
 
 /-- A stage after a maker (the store and its image change; the tables' image may change). -/
 theorem StOK.maker {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} (hc : StOK x S c) {st' : Store}
@@ -331,8 +509,19 @@ theorem StOK.maker {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} (hc 
     (hgr : Grow2 c.img img') (hx : Ext c.st st') :
     StOK x S ⟨st', img', vi', c.gen, c.ws⟩ :=
   ⟨hok', hvok', hva', grow_trans hc.grow hgr, hc.wlen,
-    memoInv_ext (args_size x ▸ Nat.le_refl _) hc.memo hc.ok.wf hc.args hok'.wf hx, hc.stamps, Ext.trans hc.ext hx,
+    memoInv_ext (args_size x ▸ Nat.le_refl _) hc.memo hc.ok.wf2 hc.args hok'.wf2 hx, hc.stamps, Ext.trans hc.ext hx,
     ArgsDec.ext hc.args hx⟩
+
+/-- **A child of the visited node has no level names when the memo is shared**, at any stage. -/
+theorem StOK.noLP [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData} {S : BitVec 64} {c : St V}
+    (hc : StOK x S c) (hx : (goMC V dm true dd).args x t) {v : NodeE}
+    (hv : x.st.viewE? t.regs.rdi.toBitVec.toNat = some v) {ch : Nat} (hk : Kid v ch) {e0 E : Expr}
+    (h0 : x.st.decodeE ch = some e0) (hE : c.st.decodeE ch = some E) : x.q.on = true → E.hasLevelParam = false := by
+  intro hq
+  obtain ⟨-, -, -, -, -, -, -, -, hdec, -, -, -, -, -, -, -, -, -, -, hr⟩ := hx
+  rw [decodeE_ext hc.ext h0] at hE
+  cases hE
+  exact kid_noLP hdec hv hk h0 (hr.2 hq).1
 
 /-! ## A recursive call of the walk from the compound frame -/
 
@@ -346,17 +535,17 @@ macro "kd_r13" : tactic => `(tactic| first | assumption | exact h13 | exact hsav
 /-- The callee's arguments at a stage. -/
 theorem kid_args [XHost] {V : Tables2} {dm dd dd' : Nat} {x : GoMArgs V} {t t' : MachineData} {S : BitVec 64}
     {c : St V} {E : Expr} (hx : (goMC V dm true dd).args x t) (hc : StOK x S c)
-    (hbp' : t'.regs.rbp = t.regs.rbp) (hdi : t'.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : c.st.decodeE t'.regs.rdi.toBitVec.toNat = some E)
+    (hlp : x.q.on = true → E.hasLevelParam = false) (hbp' : t'.regs.rbp = t.regs.rbp) (hdi : t'.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : c.st.decodeE t'.regs.rdi.toBitVec.toNat = some E)
     (hsi : t'.regs.rbp.toBitVec.toNat < satLbr)
     (hcut : lbrCut c.st t'.regs.rdi.toBitVec.toNat t'.regs.rbp.toBitVec.toNat = false)
     (hrsp : x.lim.toNat ≤ t'.regs.rsp.toBitVec.toNat → t'.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd' + x.lim.toNat)
     (h13 : t'.regs.r13 = t.regs.r13 := by kd_r13) :
     (goMC V dm true dd').args (kidArgs x c E) t' := by
-  obtain ⟨-, -, -, hkn, hk16, hc48, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, hr13⟩ := hx
+  obtain ⟨-, -, hAD, hkn, hk16, hc48, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, hr13, hr⟩ := hx
   exact ⟨hc.ok, hc.vok, hc.args, hkn, hk16,
     fun h => by show x.c48 = kd48 x.k t'.regs.rbp.toBitVec.toNat; rw [hbp']; exact hc48 h,
     htop, hdi, hdec, hsi, hcut, hc.wlen, hwb, fun _ => rfl, fun _ => hc.memo, hc.stamps, hlim, hrsp,
-    fun h => by rw [h13]; exact hr13 h⟩
+    fun h => by rw [h13]; exact hr13 h, RestOK.at hr hAD hc.ext hlp⟩
 
 /-- The callee's access facts at a stage. -/
 theorem kid_acc [XHost] {V : Tables2} {dm dd dd' : Nat} {memo : Bool} {x : GoMArgs V} {t t' : MachineData}
@@ -429,7 +618,7 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       instRevGoF2 memoNever x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
           { st := c.st } = some (s'.regs.rax.toBitVec.toNat, { st := st' }) →
       StoreImgOK2 st' img' → V.ok st' img' vi' → V.acc s.regs.r14.toBitVec vi' → Grow2 c.img img' →
-      ws'.length = aWords → MemoInv x.args x.vs.length st' x.gen ws' → StampsLe x.gen ws' →
+      ws'.length = aWords → MemoInv x.q x.args x.vs.length st' x.gen ws' → StampsLe x.gen ws' →
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
@@ -439,7 +628,7 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ
     subst hc'
-    obtain rfl : gen' = x.gen := hg' rfl
+    obtain rfl : gen' = x.gen := hg'.1 rfl
     exact hret s' st' img' vi' x.gen ws' hrun hok' hvok' hva' hgr hwl' (hm' rfl) hsl'
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
@@ -468,7 +657,7 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       instRevGoF2 memoNever x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
           { st := c.st } = some (s'.regs.rax.toBitVec.toNat, { st := st' }) →
       StoreImgOK2 st' img' → V.ok st' img' vi' → V.acc s.regs.r14.toBitVec vi' → Grow2 c.img img' →
-      ws'.length = aWords → MemoInv x.args x.vs.length st' x.gen ws' → StampsLe x.gen ws' →
+      ws'.length = aWords → MemoInv x.q x.args x.vs.length st' x.gen ws' → StampsLe x.gen ws' →
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
@@ -478,7 +667,7 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ
     subst hc'
-    obtain rfl : gen' = x.gen := hg' rfl
+    obtain rfl : gen' = x.gen := hg'.1 rfl
     exact hret s' st' img' vi' x.gen ws' hrun hok' hvok' hva' hgr hwl' (hm' rfl) hsl'
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
@@ -497,15 +686,15 @@ def cellsAtW {V : Tables2} (x : GoMArgs V) (B S : BitVec 64) (c : St V) (cw : Bi
 /-- The callee's arguments on a body child: the cell holds `kd48 k` of the callee's depth. -/
 theorem kid_argsB [XHost] {V : Tables2} {dm dd dd' : Nat} {x : GoMArgs V} {t t' : MachineData} {S : BitVec 64}
     {c : St V} {E : Expr} (hx : (goMC V dm true dd).args x t) (hc : StOK x S c)
-    (hdi : t'.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : c.st.decodeE t'.regs.rdi.toBitVec.toNat = some E)
+    (hlp : x.q.on = true → E.hasLevelParam = false) (hdi : t'.regs.rdi.toBitVec.toNat < 2 ^ 32) (hdec : c.st.decodeE t'.regs.rdi.toBitVec.toNat = some E)
     (hsi : t'.regs.rbp.toBitVec.toNat < satLbr)
     (hcut : lbrCut c.st t'.regs.rdi.toBitVec.toNat t'.regs.rbp.toBitVec.toNat = false)
     (hrsp : x.lim.toNat ≤ t'.regs.rsp.toBitVec.toNat → t'.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd' + x.lim.toNat)
     (h13 : t'.regs.r13 = t.regs.r13 := by kd_r13) :
     (goMC V dm true dd').args (kidArgsW x c E (kd48 x.k t'.regs.rbp.toBitVec.toNat)) t' := by
-  obtain ⟨-, -, -, hkn, hk16, -, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, hr13⟩ := hx
+  obtain ⟨-, -, hAD, hkn, hk16, -, htop, -, -, -, -, -, hwb, -, -, -, hlim, -, hr13, hr⟩ := hx
   exact ⟨hc.ok, hc.vok, hc.args, hkn, hk16, fun _ => rfl, htop, hdi, hdec, hsi, hcut, hc.wlen, hwb, fun _ => rfl,
-    fun _ => hc.memo, hc.stamps, hlim, hrsp, fun h => by rw [h13]; exact hr13 h⟩
+    fun _ => hc.memo, hc.stamps, hlim, hrsp, fun h => by rw [h13]; exact hr13 h, RestOK.at hr hAD hc.ext hlp⟩
 
 /-- The callee's access facts on a body child (the access facts do not name the cell's value). -/
 theorem kid_accW [XHost] {V : Tables2} {dm dd dd' : Nat} {memo : Bool} {x : GoMArgs V} {t t' : MachineData}
@@ -536,7 +725,7 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       instRevGoF2 memoNever x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
           { st := c.st } = some (s'.regs.rax.toBitVec.toNat, { st := st' }) →
       StoreImgOK2 st' img' → V.ok st' img' vi' → V.acc s.regs.r14.toBitVec vi' → Grow2 c.img img' →
-      ws'.length = aWords → MemoInv x.args x.vs.length st' x.gen ws' → StampsLe x.gen ws' →
+      ws'.length = aWords → MemoInv x.q x.args x.vs.length st' x.gen ws' → StampsLe x.gen ws' →
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
@@ -546,7 +735,7 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ
     subst hc'
-    obtain rfl : gen' = x.gen := hg' rfl
+    obtain rfl : gen' = x.gen := hg'.1 rfl
     exact hret s' st' img' vi' x.gen ws' hrun hok' hvok' hva' hgr hwl' (hm' rfl) hsl'
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
@@ -644,9 +833,10 @@ theorem hot_call [XHost] {mk : Store → Handle → Handle → Option (Handle ×
 or the argument cut at `d`): the child's run is the argument, the store unchanged. -/
 theorem enter_bvar_arg {args : Array Handle} {n k : Nat} {st : Store} {ch w : Handle} {i d : Nat}
     (hcut : lbrCut st ch d = false) (hv : st.viewE? ch = some (.bvar i)) (hj : i - d < k) (hkn : k ≤ n)
-    (hn : n ≤ args.size) (hw : args[n - 1 - (i - d)]? = some w) (hc : i - d = 0 ∨ lbrCut st w d = true) :
+    (hn : n ≤ args.size) (hw : args[n - 1 - (i - d)]? = some w) (hc : i - d = 0 ∨ lbrCut st w d = true)
+    (hdi : d ≤ i := by omega) :
     instRevEnterF2 memoNever args n k ch d { st := st } = some (w, { st := st }) := by
   rw [ConLecheX86.F2.Prove.Walk.enter_go hcut]
-  exact ConLecheX86.F2.Prove.Walk.go_bvar_arg hv hj hkn hn hw hc
+  exact ConLecheX86.F2.Prove.Walk.go_bvar_arg hv hj hkn hn hw hc hdi
 
 end ConLecheX86.F2.Prove.Walk.GoM

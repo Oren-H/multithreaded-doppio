@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2Cuts
 import ConLecheX86.Prove.F9.Words32RO
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -144,9 +146,9 @@ theorem npRegs_kept {V : Tables2} {x : LXArgs V} {t u s : MachineData} (h : NpRe
   exact ⟨by rw [hsp]; exact h1, hdi.trans h2, hsi.trans h3, hdx.trans h4, hcx.trans h5, hbp.trans h6,
     h12.trans h7, h13.trans h8, h14.trans h9, h15.trans h10, hdf.trans h11, rest⟩
 
-theorem r_nh {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_nh {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) .nh := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) .nh := by
   intro s hpre m hmem
   obtain ⟨hnp, -, hr9, -, -⟩ := hpre
   have hnp' := hnp

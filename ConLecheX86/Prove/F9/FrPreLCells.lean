@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PgView
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Prove.F9.ClPartsEL
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store
 open ConLecheX86.Model.Layout

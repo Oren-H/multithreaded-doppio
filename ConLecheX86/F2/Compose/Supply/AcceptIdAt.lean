@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Compose.Supply.TwinModelAt
 import ConLecheX86.F2.Compose.Supply.InitAtEntry
@@ -9,6 +10,8 @@ import ConLecheX86.Hand.Own.PreludeBytes
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
@@ -27,9 +30,9 @@ variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : 
 
 theorem acceptTAtIdAt_theFlushCMAt (DF : DeclFacts2 L2) (DFA : DeclFacts2At M L2)
     (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 ≤ cap) (h2 : cap ≤ 2 ^ 32)
-    (hinitS : ∀ n st, (knotCoreF2 L2 (m3BodiesU5F2 L2)).store
+    (hinitS : ∀ n st, (knotCoreF2 L2 (knotBodiesF2 L2)).store
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M n st) = st)
-    (hinit : InitOK (knotCoreF2 L2 (m3BodiesU5F2 L2)) KOKL (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
+    (hinit : InitOK (knotCoreF2 L2 (knotBodiesF2 L2)) KOKL (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)) :
     ConLecheX86.Hand.Own.OwnF2.AcceptTAtIdAtOwn M (theOuterCM F11 Front M Lw) L
       (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf M)
       (ConLecheX86.F2.Prove.F9.FlushInst.theFlushCMAt M F11 Front Lw L DFA) :=
@@ -69,9 +72,9 @@ theorem lmAcceptAt_id (DF : ∀ a : CallArgs, DeclFacts2 ((mapAtOf a).M.lim2 a.b
     ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).Lw
     (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).LR (DF a) (DFA a)
     ConLecheX86.Link.Renum.rdRen_links (capAt_range a).1 (capAt_range a).2
-    (ConLecheX86.F2.Link.initAt_store_eq ((mapAtOf a).M.lim2 a.b.size) (m3BodiesU5F2 ((mapAtOf a).M.lim2 a.b.size))
+    (ConLecheX86.F2.Link.initAt_store_eq ((mapAtOf a).M.lim2 a.b.size) (knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size))
       (mapAtOf a).M)
-    (ConLecheX86.F2.Link.initAt_initOKL ((mapAtOf a).M.lim2 a.b.size) (m3BodiesU5F2 ((mapAtOf a).M.lim2 a.b.size))
+    (ConLecheX86.F2.Link.initAt_initOKL ((mapAtOf a).M.lim2 a.b.size) (knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size))
       (mapAtOf a).M)
 
 theorem acceptT_fullAt (DF : ∀ a : CallArgs, DeclFacts2 ((mapAtOf a).M.lim2 a.b.size))

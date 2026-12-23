@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F9.ArmsIface2
 import ConLecheX86.Hand.Model.ResolveMark
 import ConLecheX86.Hand.F2.Model2.CopyR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 
 open X86WP (XHost XInfixAt)
@@ -281,6 +283,18 @@ def inferCR : Contract (AArgsR A Handle) :=
         t.regs.rdx.toBitVec = 0#64 ∧ LiveER A x.σ x.a
       res := resHER A, need := 0 }
     (fun x => liftC A.C (A.C.infer (fvxR A x) 0 x.a) x.σ)
+
+/-- The result of the inference with a wanted type: `rax` holds the handle in its lower half and the flag in bit 32. -/
+def resHEWR (v : Handle × Bool) (σ' : DS A.C) (s : MachineData) : Prop :=
+  s.regs.rax.toBitVec.toNat = v.1 + v.2.toNat * 2 ^ 32 ∧ LiveER A σ' v.1
+
+/-- `infer_body(rdi e, rsi P * 2^32, rdx 0) -> rax` at a lambda `e` with the wanted type `P`: `C.inferW`. -/
+def inferWCR : Contract (AArgsR A (Handle × Handle)) :=
+  amCR A
+    { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.1 ∧ t.regs.rsi.toBitVec.toNat = x.a.2 * 2 ^ 32 ∧
+        t.regs.rdx.toBitVec = 0#64 ∧ isLamH (stOR A x.σ) x.a.1 = true ∧ LiveER A x.σ x.a.1 ∧ LiveER A x.σ x.a.2
+      res := resHEWR A, need := calleeNeed }
+    (fun x => liftC A.C (A.C.inferW (fvxR A x) 0 x.a.1 x.a.2) x.σ)
 
 /-- R copy of `ensureSortC` (the marking resolve step). -/
 def ensureSortCR : Contract (AArgsR A Handle) :=

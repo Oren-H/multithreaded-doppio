@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version9
+import ConLecheX86.F2.Prove.Head.KnotB
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Compose.Views
@@ -16,6 +17,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.ViewsR
 import ConLecheX86.Hand.F2.Prove.F11.Blk.ArmBridgeR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -31,9 +34,9 @@ abbrev WM [X86WP.XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLec
 
 noncomputable abbrev KnM [X86WP.XHost] (L2 : Lim2) :
     ConLecheX86.Model.EnvV → Nat → Bool → ConLecheX86.Model.KnotH :=
-  ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.m3BodiesU5F2 L2)
+  ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)
 
-noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
     (G : ConLecheX86.F2.Prove.F11.Blk.IndGlue (ConLecheX86.F2.Compose.TierM.tierOfMR M V) ConLecheX86.Prove.F11.Drv.TabsQV ConLecheX86.Prove.F11.Blk.GlueCb.bkW ConLecheX86.Prove.F11.Blk.GlueCb.faW ConLecheX86.Prove.F11.Blk.GlueCb.psW ConLecheX86.Prove.F11.Blk.CR0)

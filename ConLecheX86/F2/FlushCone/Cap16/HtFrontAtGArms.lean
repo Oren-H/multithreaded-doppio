@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.FlushCone.Cap16.HtFrontAtG
 import ConLecheX86.Carry.Tie
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
@@ -7,6 +7,8 @@ import ConLecheX86.F2.Compose.TblF2
 import ConLecheX86.F2.Compose.ClosedF2
 import ConLecheX86.Hand.Own.Top
 import ConLecheX86.Hand.Own.Claim
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Prove.Cap16.HtFrontAtGArms
 
@@ -26,13 +28,13 @@ open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 
 variable [X86WP.XHost]
 
-theorem hT_smallAt
+theorem hT_smallAt {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (MMi a).I.P.St → (MMi a).I.G → X86WP.Heap.SepProp}
     (L : ∀ a : CallArgs, FlushI (MMi a).I) (TIs : ∀ a : CallArgs, TierI (MMi a).I)
     (smallLawAt : ∀ (a : CallArgs), ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
       TierLaw (MMi a).I (TIs a)
         (retopSt (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords)
         (tierOkSm (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords)
-        (L a).LiveF (topRoom (mapAtOf a).M))
+        (L a).LiveF (XtO a))
     (hTi : ∀ a : CallArgs, ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
       ∀ s g, TiledW (capViewCM (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M)
         ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw) s g → (L a).Tiled s g)

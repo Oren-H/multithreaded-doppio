@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2Lend
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -121,7 +123,7 @@ theorem gx_pairs {V : Tables2} {x : LXArgs V} {pb : BitVec 64} {tws pws0 pws : L
 
 /-- The return of `inst_lparams_x` at `npok`: LX's words are the table the walk leaves followed by the pool, the
 area's lower part, the return slot and the three words the walk pushed. -/
-theorem npok_ret {V : Tables2} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {pb : BitVec 64}
+theorem npok_ret {V : Tables2} {p : Prop} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {pb : BitVec 64}
     (hpb : poolBase x.lxb = pb) (st' : Store) (img' : StoreImg2) (vi' : V.Img) (tws' pws : List (BitVec 64))
     (a b c : BitVec 64) (hfit : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
@@ -139,13 +141,13 @@ theorem npok_ret {V : Tables2} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st :
             (StackCells x.lo (t.regs.rsp.toBitVec - 32#64) ∗ (memRegion (t.regs.rsp.toBitVec - 32#64) 8 ∗
               (((t.regs.rsp.toBitVec - 24#64) ↦₆₄ a) ∗ (((t.regs.rsp.toBitVec - 16#64) ↦₆₄ b) ∗
                 ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ c)))))))))))) ∗ R)) :
-    (ilpXC V).Outcome 0 x R ra t ⟨st, ra⟩ := by
+    (ilpXPC V p).Outcome 0 x R ra t ⟨st, ra⟩ := by
   subst hpb
   have htl : tws'.length = lxTblWordsN := hsh.1
   have hlen' : (tws' ++ pws).length = 4194304 := by rw [List.length_append, htl, hpl]; rfl
   refine top_retX st' img' vi' x.gen x.ws (tws' ++ pws) hrsp hdf hsaved hkept
     ⟨hres.1, hres.2.1, hres.2.2.1, hres.2.2.2.1, hres.2.2.2.2, hlen, hsl,
-      ConLecheX86.Hand.Lx.LxOK.ofParts hpl hsh hpok hall⟩ (Satisfies.mono ?_ hm)
+      ConLecheX86.Hand.Lx.LxOK.ofParts hpl hsh hpok hall, fun _ => LiveFrom.refl _ _ _⟩ (Satisfies.mono ?_ hm)
   rw [lxCells_eq, ConLecheX86.Hand.Lx.lxCells_split _ hlen', ConLecheX86.Hand.Lx.tblWs_append htl,
     ConLecheX86.Hand.Lx.poolWs_append htl, lpMem_eq]
   exact sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
@@ -154,11 +156,11 @@ theorem npok_ret {V : Tables2} {x : LXArgs V} {R : SepProp} {ra : Int64} {t st :
 
 set_option maxHeartbeats 4000000 in
 /-- `r_npok` with the pool base `pb` and the table's words `tws` as variables. -/
-theorem r_npok_at {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_npok_at {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (hgx : (ilpGXC V).Meets 0 (Kraken.Labels.label! "inst_lparams_gx"))
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (pws : List (BitVec 64)) (pa : Nat)
     (pb : BitVec 64) (tws : List (BitVec 64)) (hpb : poolBase x.lxb = pb) (htws : tblWs x.lxws = tws) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.npok pws pa) := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.npok pws pa) := by
   xenter hk
   obtain ⟨⟨hrsp, hrdi, hrsi, hrdx, hrcx, hbp, h12, h13, h14, h15, hdfs, hF, hl, hov0, hne⟩, hgot, hbx⟩ := hpre
   obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov⟩,
@@ -273,10 +275,10 @@ theorem r_npok_at {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.
       simp only [oOvlN, oLxBase]
       xsep hm
 
-theorem r_npok {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+theorem r_npok {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (hgx : (ilpGXC V).Meets 0 (Kraken.Labels.label! "inst_lparams_gx"))
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (pws : List (BitVec 64)) (pa : Nat) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) (.npok pws pa) :=
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) (.npok pws pa) :=
   r_npok_at hk hgx x R ra t pws pa (poolBase x.lxb) (tblWs x.lxws) rfl rfl
 
 end ConLecheX86.Hand.Prove.F5c.ILPXTop2

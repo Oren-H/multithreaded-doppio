@@ -2,6 +2,8 @@ module
 
 public import Kraken.X64.Syntax
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace AsmRead

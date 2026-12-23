@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F11.G4.P0bCode
 import X86WP.Compose
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP
 
 namespace ConLecheX86.F2.Prove.F11.G4.P0bCuts

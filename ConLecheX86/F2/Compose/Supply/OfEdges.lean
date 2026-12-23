@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.G4T.ClassesCtorsOpenEnv
 import ConLecheX86.F2.Prove.F11.G4T.NSpec
 import ConLecheX86.F2.Prove.F11.Nest.EForm
@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.Prove.F11.View
 import ConLecheX86.Compose.HostOf
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.Supply.OfEdges
 
@@ -40,7 +42,7 @@ theorem fieldsOfEC_of_infix {code ro : Program} [XHost] [ConLecheX86.Compose.Hos
   exact H_rok_ec T hk nd ndN hnd hal hno hpb
 
 theorem fieldsOfEC_placed3 {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ro]
     (H_rok_ec : RokEC) (T : ConLecheX86.F2.Prove.F11.TierI)
     (nd ndN : Nat) (hnd : 96 + ndN ≤ nd)
     (hal : ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))

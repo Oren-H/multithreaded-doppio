@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.F11.G0.Contracts
 import ConLecheX86.F2.Prove.F11.StreamClosedK
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F11
@@ -48,7 +50,7 @@ variable (T : TierI) (G : TGen T.V) (fe : EnvV) (σ0 : RState) (x0 : KImg T.V) (
 theorem wkE_made (B S lo : BitVec 64) (st st' : Store) (wi : WkImg T.V) (v : Node) (h : Handle) (img' : StoreImg2)
     (g' : GenImg) (hok : (WkE T fe σ0 x0 φ0 lim nw).ok st wi) (hwa : (WkE T fe σ0 x0 φ0 lim nw).acc B S wi)
     (hlok : (WkE T fe σ0 x0 φ0 lim nw).lok wi lo) (hint : st.internC2 v = some (h, st'))
-    (hso : StoreImgOK2 st' img') (hgo : GenOK st' g') (hpo : PayloadOK2 st' img'.us) (hgr : Grow2 wi.x.img img')
+    (hso : StoreImgOK2 st' img') (hgo : GenOKx st' g') (hpo : PayloadOK2 st' img'.us) (hgr : Grow2 wi.x.img img')
     (hgb : g'.base = (G.gen wi.x.tv).base) (hgl : g'.lg = (G.gen wi.x.tv).lg)
     (hv : inGen v = true) (hfix : v.chunk2 = false) (hk : st.KidsOK v)
     (hf : ∀ w ∈ ConLecheX86.Prove.F7.cacheWords v, Fresh02 wi.x.img img' h w)

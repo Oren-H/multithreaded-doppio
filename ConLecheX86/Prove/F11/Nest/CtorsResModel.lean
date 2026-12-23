@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.DreadRead
 import ConLecheX86.Prove.F11.WalkArena
 import ConLecheX86.M3a.RedBase
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind
 
 namespace ConLecheX86.Prove.F11.Nest.CtorsResM

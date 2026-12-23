@@ -2,6 +2,8 @@ import ConLecheX86.F2.Walk.Text
 import ConLecheX86.F2.Compose.SketchC
 import ConLecheX86.Isa.LinkTopHeap
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -238,7 +240,7 @@ theorem r_fold {k : Nat} (hk : XInfixAt codeF k) {code' ro : Program} {k0 k1 : N
     case hargs => exact P.ct_args x _ (by rw [hWofE] <;> rfl) rfl rfl hok hboot hsW
     case hacc =>
       exact P.ct_acc2 x _ (by rw [hWofE] <;> rfl) rfl rfl hok hboot hsW
-        (hWofE ▸ wr_at hwF 0 4096 (by omega) (addr_zero _))
+        (by show WrOK (x.work + padOf x.work) (x.wlen - (padOf x.work).toNat); rw [← hw8]; exact hwF)
     case hstk =>
       have h0 : WrOK (P.top x - 8#64 - 0#64) (0 + 8) := by simpa using hw8t
       exact ⟨RdOK.of_wr h0, h0⟩

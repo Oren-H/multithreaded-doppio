@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.Blk.ReadBlockTailDefs2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F11

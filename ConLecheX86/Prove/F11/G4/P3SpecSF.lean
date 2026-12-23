@@ -7,6 +7,8 @@ import ConLecheX86.Prove.F11.RoomRegain
 import ConLecheX86.Prove.F11.Nest.EnvKeep
 import ConLecheX86.Prove.F11.Nest.EForm
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Exit ConLecheX86.Prove.F7
@@ -55,8 +57,6 @@ def msSeedRO (a : BitVec 64) : List TargetMajor → SepProp
 /-- The cells read, handed back: the NCTX, the holes, the classes (as the text reads them, `msSeedRO`). -/
 def cells (a : Args) : SepProp := NctxRO a.cA a.cw a.ctx ∗ HsRO a.hA a.holes ∗ msSeedRO a.msA a.ms
 
-/-- The registers and what the callees ask of the inputs; the last conjunct: the context's parameters and the
-holes live, the handles of `ib_replace_fvars`'s key map (`FvMapOK` of `.keyMap ctx.params holes`, B80). -/
 def regs (σ : RState) (a : Args) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = a.cA ∧ t.regs.rsi.toBitVec = a.hA ∧ t.regs.rdx.toBitVec.toNat = a.holes.length ∧
     t.regs.rcx.toBitVec = a.msA ∧ t.regs.r8.toBitVec.toNat = a.ms.length ∧ a.ms.length < 2 ^ 32 ∧

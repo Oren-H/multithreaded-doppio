@@ -4,12 +4,12 @@ public import Leap.Bytes.Fast
 public import Leap.Bytes.Binary.Data
 public import Leap.Bytes.Binary.Symbols
 public import Leap.Bytes.Binary.Texts
-import all ConLecheX86Text.Version9
+import all ConLecheX86Text.Version14
 
 /-!
 # A text over the bytes of its section: Code01
 
-The parts from 12 on, before 22, of the 458 parts of `Leap.Bytes.Binary.checkerCode`, laid over the section `text`.
+The parts from 13 on, before 26, of the 483 parts of `Leap.Bytes.Binary.checkerCode`, laid over the section `text`.
 Lean's kernel checks each theorem by evaluation.
 
 Written by `checker/maker/bytes_parts.lean`; not to be edited.
@@ -19,34 +19,43 @@ public section
 
 namespace Leap.Bytes.Binary
 
-theorem code12 : Laid false labels text 4680 ConLecheX86.Text.Version9.fn.consts_resolve 5323 :=
+theorem code13 : Laid false labels text 5403 ConLecheX86.Text.Version14.fn.decl_arms.seg0 6185 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code13 : Laid false labels text 5323 ConLecheX86.Text.Version9.fn.decl_arms.seg0 6106 :=
+theorem code14 : Laid false labels text 6185 ConLecheX86.Text.Version14.fn.decl_arms.seg1 6429 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code14 : Laid false labels text 6106 ConLecheX86.Text.Version9.fn.decl_arms.seg1 6326 :=
+theorem code15 : Laid false labels text 6429 ConLecheX86.Text.Version14.fn.decl_kind 6504 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code15 : Laid false labels text 6326 ConLecheX86.Text.Version9.fn.decl_kind 6401 :=
+theorem code16 : Laid false labels text 6504 ConLecheX86.Text.Version14.fn.decl_step 6564 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code16 : Laid false labels text 6401 ConLecheX86.Text.Version9.fn.decl_step 6461 :=
+theorem code17 : Laid false labels text 6564 ConLecheX86.Text.Version14.fn.defeq.seg0 7357 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code17 : Laid false labels text 6461 ConLecheX86.Text.Version9.fn.defeq.seg0 7324 :=
+theorem code18 : Laid false labels text 7357 ConLecheX86.Text.Version14.fn.defeq.seg1 8284 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code18 : Laid false labels text 7324 ConLecheX86.Text.Version9.fn.defeq.seg1 7826 :=
+theorem code19 : Laid false labels text 8284 ConLecheX86.Text.Version14.fn.defeq.seg2 8408 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code19 : Laid false labels text 7826 ConLecheX86.Text.Version9.fn.defeq_binders 8336 :=
+theorem code20 : Laid false labels text 8408 ConLecheX86.Text.Version14.fn.defeq_binders 8927 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code20 : Laid false labels text 8336 ConLecheX86.Text.Version9.fn.defeq_list 8445 :=
+theorem code21 : Laid false labels text 8927 ConLecheX86.Text.Version14.fn.defeq_list 9036 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code21 : Laid false labels text 8445 ConLecheX86.Text.Version9.fn.defeq_offset 8837 :=
+theorem code22 : Laid false labels text 9036 ConLecheX86.Text.Version14.fn.defeq_offset 9428 :=
+  .of_fast binary_wf (by decide +kernel)
+
+theorem code23 : Laid false labels text 9428 ConLecheX86.Text.Version14.fn.defeq_proj_pair 9517 :=
+  .of_fast binary_wf (by decide +kernel)
+
+theorem code24 : Laid false labels text 9517 ConLecheX86.Text.Version14.fn.defeq_spine 9706 :=
+  .of_fast binary_wf (by decide +kernel)
+
+theorem code25 : Laid false labels text 9706 ConLecheX86.Text.Version14.fn.defeq_stuck 10282 :=
   .of_fast binary_wf (by decide +kernel)
 
 end Leap.Bytes.Binary

@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.Views
 import X86WP.Heap.Field
 import X86WP.Policy
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap SepProp ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept
@@ -133,9 +135,10 @@ def key (a b : Nat) : BitVec 64 := BitVec.ofNat 64 (a + 2 ^ 32 * b)
 def set (p : PairImg) (a b : Nat) : Nat := (HC * key a b).toNat / 2 ^ (64 - p.lg)
 def word (p : PairImg) (j : Nat) : BitVec 64 := p.ws.getD j 0#64
 
-/-- One way's answer: its value byte if its key is `key a b` and its tower byte is `e`. -/
+/-- One way's answer: its value byte plus 1 if its key is `key a b` and its tower byte is `e`. -/
 def wayRead (p : PairImg) (o : Nat) (e : Bool) (a b : Nat) : Option Nat :=
-  if p.word o = key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = e.toNat then some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8)
+  if p.word o = key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = e.toNat then
+    some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 + 1)
   else none
 
 /-- **`pm_get`'s answer**: way 0, else way 1, of the key's set; `0` = no entry. -/
@@ -146,11 +149,11 @@ def get (p : PairImg) (e : Bool) (a b : Nat) : Nat :=
     | some v => v
     | none => 0
 
-/-- One way's answer in a phase: its value byte if its key is `key a b`, its tower byte `2 + e` and its upper half the
+/-- One way's answer in a phase: its value byte plus 1 if its key is `key a b`, its tower byte `2 + e` and its upper half the
 generation `g`. -/
 def wayReadP (p : PairImg) (o : Nat) (e : Bool) (g a b : Nat) : Option Nat :=
   if p.word o = key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = 2 + e.toNat ∧ hi32 (p.word (o + 1)) = g then
-    some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8)
+    some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 + 1)
   else none
 
 /-- **The phase probe's answer**: way 0, else way 1, of the key's set; `0` = no entry of the generation `g`. -/

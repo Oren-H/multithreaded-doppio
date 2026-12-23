@@ -1,6 +1,8 @@
 import Kraken.X64.Parser
 import ConLecheX86Text.G7c1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F7.WhnfCore

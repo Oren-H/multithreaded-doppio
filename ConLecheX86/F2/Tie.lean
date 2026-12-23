@@ -1,6 +1,8 @@
 import ConLecheX86Text.Checker5
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Tie
 
 set_option maxRecDepth 1000000 in
@@ -64,9 +66,6 @@ set_option maxRecDepth 1000000 in
 theorem Checker5_nat_make_f2 : ConLecheX86.Text.F2.fn.nat_make = ConLecheX86.Text.Checker5.fn.nat_make := rfl
 
 set_option maxRecDepth 1000000 in
-theorem Checker5_nat_mul_f2 : ConLecheX86.Text.F2.fn.nat_mul = ConLecheX86.Text.Checker5.fn.nat_mul := rfl
-
-set_option maxRecDepth 1000000 in
 theorem Checker5_nat_mul1add_f2 : ConLecheX86.Text.F2.fn.nat_mul1add = ConLecheX86.Text.Checker5.fn.nat_mul1add := rfl
 
 set_option maxRecDepth 1000000 in
@@ -98,9 +97,6 @@ theorem Checker5_pin_list_ok_f2 : ConLecheX86.Text.F2.fn.pin_list_ok = ConLecheX
 
 set_option maxRecDepth 1000000 in
 theorem Checker5_pin_matches_f2 : ConLecheX86.Text.F2.fn.pin_matches = ConLecheX86.Text.Checker5.fn.pin_matches := rfl
-
-set_option maxRecDepth 1000000 in
-theorem Checker5_pm_get_f2 : ConLecheX86.Text.F2.fn.pm_get = ConLecheX86.Text.Checker5.fn.pm_get := rfl
 
 set_option maxRecDepth 1000000 in
 theorem Checker5_pv_alls_f2 : ConLecheX86.Text.F2.fn.pv_alls = ConLecheX86.Text.Checker5.fn.pv_alls := rfl

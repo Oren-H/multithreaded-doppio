@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.StreamRecs32Meets77
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -23,7 +25,7 @@ open ConLecheX86.Compose (HostOf)
 
 /-- **`ib_stream_recs_check` meets `recsCheckIC32 (tierOfM M V) fireFR32 nd` at the map**, from its three
 tier-reading callee contracts at the map's tier. -/
-theorem ib_stream_recs_check32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version9.code ro]
+theorem ib_stream_recs_check32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version14.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hN : (ConLecheX86.F2.Prove.F11.nestedOkIC32 (ConLecheX86.F2.Compose.TierM.tierOfMR M V) fireFR32 128).Meets 0
       (Kraken.Labels.label! "ib_stream_nested_ok"))

@@ -2,6 +2,8 @@ module
 
 public import ConLecheX86.Check.Statement2
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace ConLecheX86.Check.V2

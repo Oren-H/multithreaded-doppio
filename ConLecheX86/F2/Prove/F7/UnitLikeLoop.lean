@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F7.FormerSortLoop
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -24,6 +24,8 @@ import ConLecheX86.F2.Prove.F7.G7aCode
 import ConLecheX86.F2.Prove.F7.G7aText
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -436,7 +438,7 @@ theorem unit_like_loop_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
       | .loop fc dc σc xc φc cur => r_loop W K hk n f nd hnd hK hfv hin hus x R ra t fc dc σc xc φc cur)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem unit_like_loop_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.unit_like_loop k) (n f nd : Nat)
+theorem unit_like_loop_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.unit_like_loop k) (n f nd : Nat)
     (hnd : nd ≤ 65536) (hK : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hfv : (mkFVarK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
     (hin : (inst1K (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "inst1_m"))

@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.View
 import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.M4b.GenRec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F9 (pointsToWords32RO)

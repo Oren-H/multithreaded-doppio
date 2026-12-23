@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F7.QuickDefeq
 import ConLecheX86.F2.Prove.F7.DefeqArms
+import ConLecheX86.F2.Prove.F7.LoopC
 import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KFacts
@@ -10,6 +11,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -132,7 +135,7 @@ end Model
 
 section PairProof
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : Loop.UnfoldM)
 
 namespace Pair
 
@@ -142,7 +145,7 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
   lab | .entry => "defeq_proj_pair"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        (pairC V K n).args x s ∧ (pairC V K n).acc x s ∧ Kraken.X64.Stack.EntryAligned s
+        (Loop.pairUC V K UW n).args x s ∧ (Loop.pairUC V K UW n).acc x s ∧ Kraken.X64.Stack.EntryAligned s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
@@ -237,7 +240,7 @@ def resOH (v : Option Handle) (σ' : RState) (s : MachineData) : Prop :=
 
 section ProjProof
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH) (UW : Loop.UnfoldM)
 
 /-- **`reduce_proj`**: M3a's `reduceProjCoreH fe sn i c` at rank `n`. It asks nothing of the knot: `_K` is there for the
 form of its neighbours. -/
@@ -246,7 +249,7 @@ def rpC (_K : EnvV → Nat → Bool → KnotH) (n : Nat) : Contract (KArgs V RPA
 
 /-- The three callees of `lazy_delta_proj` at rank `n`. -/
 structure ProjCallees (n : Nat) : Prop where
-  step : (stepC V K n).Meets 0 (Kraken.Labels.label! "lazy_delta_step")
+  step : (Loop.stepUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_step")
   rp : (rpC V K n).Meets 0 (Kraken.Labels.label! "reduce_proj")
   defeq : (F2.Prove.F7.defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")
 
@@ -266,7 +269,7 @@ inductive Cut | entry | iter (g : LG V)
 /-- The model's run of the whole call. -/
 noncomputable abbrev mdl (n : Nat) (x : KArgs V PArgs) (m : Nat) (a b : Handle) (σ : RState) :
     Except Stop (Bool × RState) :=
-  lazyDeltaProjReductionGHF2 (K x.fe n x.e) x.fe (lazyDeltaStepFHF2 x.e (K x.fe n x.e) x.fe) x.a.d x.a.sn x.a.i m
+  lazyDeltaProjReductionGHF2 (K x.fe n x.e) x.fe (lazyDeltaStepUHF2 x.e (K x.fe n x.e) x.fe (UW x.e (K x.fe n x.e) x.fe)) x.a.d x.a.sn x.a.i m
     a b σ
 
 /-- What holds at the loop head besides the registers of the pair. -/
@@ -282,7 +285,7 @@ def IterPre (n : Nat) (x : KArgs V PArgs) (t : MachineData) (g : LG V) (s : Mach
   KRep V x.fe g.x g.σ ∧ KGeom V x.x g.x ∧ x.σ.store.Ext g.σ.store ∧ LiveE g.σ.store g.a ∧ LiveE g.σ.store g.b ∧
   (g.σ.store.decodeN x.a.sn).isSome ∧ g.φ ≤ x.φ ∧
   ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store g.σ.store x.x.img g.x.img ∧ g.φ ≤ g.m ∧
-  mdl V K n x defeqLoopFuel x.a.a x.a.b x.σ = mdl V K n x g.m g.a g.b g.σ
+  mdl V K UW n x defeqLoopFuel x.a.a x.a.b x.σ = mdl V K UW n x g.m g.a g.b g.σ
 
 /-- The memory at the loop head: the return cell, the four saved words, two free slots, the index slot, the
 reduction state at the image `g.x` and fuel `g.φ`, the stack area below `rsp`, the caller's frame. -/
@@ -300,8 +303,8 @@ def cuts (n : Nat) (x : KArgs V PArgs) (R : SepProp) (ra : Int64) (t : MachineDa
   lab | .entry => "lazy_delta_proj" | .iter _ => "lazy_delta_proj__iter"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        (projC V K n).args x s ∧ (projC V K n).acc x s ∧ Kraken.X64.Stack.EntryAligned s
-    | .iter g => fun s => IterPre V K n x t g s
+        (Loop.projUC V K UW n).args x s ∧ (Loop.projUC V K UW n).acc x s ∧ Kraken.X64.Stack.EntryAligned s
+    | .iter g => fun s => IterPre V K UW n x t g s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
@@ -343,14 +346,14 @@ theorem p_ret {n : Nat} {x : KArgs V PArgs} {R : SepProp} {ra : Int64} {t st : M
     (ht8 : t.regs.rsp.toBitVec.toNat + 8 ≤ 2 ^ 64)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hM : mdl V K n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v, σ'))
+    (hM : mdl V K UW n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v, σ'))
     (hrax : st.regs.rax.toBitVec.toNat = v.toNat)
     (hrep : KRep V x.fe x' σ') (hgeo : KGeom V x.x x') (hext : x.σ.store.Ext σ'.store) (hφ : φ' ≤ x.φ) (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img x'.img)
     (hm : st.dmem ⊨ KCells V x.S x.B x' ∗ ((x.S + 56#64) ↦₆₄ x.lim ∗ (x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ' ∗
         (x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat) ∗ memRegion x.lo (q.toNat - x.lo.toNat) ∗
         ((q + 56#64) ↦₆₄ ra.toBitVec) ∗ ((q + 48#64) ↦₆₄ w1) ∗ ((q + 40#64) ↦₆₄ w2) ∗ ((q + 32#64) ↦₆₄ w3) ∗
         ((q + 24#64) ↦₆₄ w4) ∗ memRegion (q + 8#64) 16 ∗ (q ↦₆₄ w0) ∗ R) :
-    (projC V K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
+    (Loop.projUC V K UW n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ' x' φ' hrsp hdf hsaved hkept ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   have htq : t.regs.rsp.toBitVec = q + 56#64 := by rw [hq]; bv_omega
   have hq1 : q.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hq]; bv_omega
@@ -378,15 +381,15 @@ theorem p_ret2 {n : Nat} {x : KArgs V PArgs} {R : SepProp} {ra : Int64} {t st : 
     (ht8 : t.regs.rsp.toBitVec.toNat + 8 ≤ 2 ^ 64)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
-    (hM : mdl V K n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v, σ'))
+    (hM : mdl V K UW n x defeqLoopFuel x.a.a x.a.b x.σ = .ok (v, σ'))
     (hrax : st.regs.rax.toBitVec.toNat = v.toNat)
     (hrep : KRep V x.fe x' σ') (hgeo : KGeom V x.x x') (hext : x.σ.store.Ext σ'.store) (hφ : φ' ≤ x.φ) (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ'.store x.x.img x'.img)
     (hm : st.dmem ⊨ KCells V x.S x.B x' ∗ ((x.S + 56#64) ↦₆₄ x.lim ∗ (x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ' ∗
         (x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat) ∗ memRegion x.lo (q.toNat - x.lo.toNat) ∗
         ((q + 56#64) ↦₆₄ ra.toBitVec) ∗ ((q + 48#64) ↦₆₄ w1) ∗ ((q + 40#64) ↦₆₄ w2) ∗ ((q + 32#64) ↦₆₄ w3) ∗
         ((q + 24#64) ↦₆₄ w4) ∗ ((q + 8#64) ↦₆₄ w5) ∗ memRegion (q + 16#64) 8 ∗ (q ↦₆₄ w0) ∗ R) :
-    (projC V K n).Outcome 0 x R ra t ⟨st, ra⟩ :=
-  p_ret V K v σ' x' φ' hq hlo ht8 hrsp hdf hsaved hkept hM hrax hrep hgeo hext hφ hext_pk
+    (Loop.projUC V K UW n).Outcome 0 x R ra t ⟨st, ra⟩ :=
+  p_ret V K UW v σ' x' φ' hq hlo ht8 hrsp hdf hsaved hkept hM hrax hrep hgeo hext hφ hext_pk
     (Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
       (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
         (slot_merge q w5 _))))))))) hm)

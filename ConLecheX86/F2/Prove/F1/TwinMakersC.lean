@@ -1,10 +1,12 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F1.PaLet
 import ConLecheX86.F2.Prove.F1.PaNNum
 import ConLecheX86.F2.Prove.F1.PaNStr
 import ConLecheX86.F2.Prove.F1.PaNatVal
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 section
 open Kraken.X64.Parser
@@ -150,7 +152,7 @@ theorem paLet_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg : N
   exact (cuts V dg x R ra t).runs_label (fun | .entry => r_entryT hk V dg hdg hmk x hx R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_let_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_let k) (V : Tables2)
+theorem pa_let_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_let k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets dg (Kraken.Labels.label! "st_mk_let")) :
     (paLetCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_let") :=
   paLet_meets_codeT (code_eq_text ▸ hk) V hdg hmk
@@ -284,7 +286,7 @@ theorem paNNum_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg : 
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc, hstk⟩ hmem
 
-theorem pa_nnum_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_nnum k) (V : Tables2)
+theorem pa_nnum_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_nnum k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkNNumVC V).Meets dg (Kraken.Labels.label! "st_mk_nnum")) :
     (paNNumCT V).Meets (dg + 16) (Kraken.Labels.label! "pa_nnum") :=
   paNNum_meets_codeT (code_eq_text ▸ hk) V hdg hmk
@@ -494,7 +496,7 @@ theorem paNStr_meets_codeT {k : Nat} (hk : XInfixAt code k) (V : Tables2) {dg : 
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hal,
       ⟨hok, hvok, hdi, by rw [hx] at hrg ⊢; exact hrg⟩, hacc', hstk⟩ hmem
 
-theorem pa_nstr_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_nstr k) (V : Tables2)
+theorem pa_nstr_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_nstr k) (V : Tables2)
     {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hin : ∀ x : String, (ConLecheX86.F2.Prove.Store.internStrVC V x).Meets dg
       (Kraken.Labels.label! "st_intern_str"))
@@ -887,7 +889,7 @@ theorem paNatVal_meets_codeT {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F1.PaNat
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hal,
       ⟨hok, hvok, hdi, hrg, hinv⟩, hacc, hstk⟩ hmem
 
-theorem pa_natval_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pa_natval k) (V : Tables2)
+theorem pa_natval_meetsT {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pa_natval k) (V : Tables2)
     (lr : BitVec 64) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : (ConLecheX86.F2.Prove.Store.mkNatLitVC V lr).Meets dg (Kraken.Labels.label! "st_mk_natlit"))
     (hfd : ∀ ds, (ConLecheX86.F2.Prove.F1.PaNatVal.fromDecVC V lr ds).Meets dg

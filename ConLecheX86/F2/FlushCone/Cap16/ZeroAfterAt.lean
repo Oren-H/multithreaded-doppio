@@ -6,6 +6,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PartZavEnv
 import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterK2Pre
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Cap16.ZeroAfter
 
 open X86WP (XHost)
@@ -58,7 +60,7 @@ theorem pureW_after_at
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B
       (szOf M F11 Front Lw L S B d s' g' w) (gzOf M F11 Front Lw L S B d s' g' w gw aw) := by
   obtain ⟨a1, a2, a3, a4, a5⟩ := ha S B d s' g' w gw aw hpre
-  obtain ⟨h1, h2, h3⟩ := hh S B d s' g' w gw aw hpre
+  obtain ⟨h1, h2, h3, h4⟩ := hh S B d s' g' w gw aw hpre
   obtain ⟨b1, b2⟩ := hb S B d s' g' w gw aw hpre
   obtain ⟨c1, c2, c3⟩ := hc S B d s' g' w gw aw hpre
   obtain ⟨e1, e2⟩ := he
@@ -67,7 +69,7 @@ theorem pureW_after_at
   have hg : g' = ConLecheX86.F2.Prove.Cap16.PartStep.afterG w.g
       (ConLecheX86.F2.Prove.Cap16.DataCM.wOfCM M F11 Front Lw S B w.s w.g w.img2 w.vi2 w.e2 w.st2) w.st2.top :=
     congrArg Prod.snd hpre.2.2.1.2.1
-  refine ⟨⟨⟨a1, a2, a3, a4, h1, h2, h3⟩, b1, c1, c2, e1⟩, fun hA => ⟨a5 hA, b2 hA, c3 hA, e2 hA⟩, ?_, ?_,
+  refine ⟨⟨⟨a1, a2, a3, a4, h1, h2, h3, h4⟩, b1, c1, c2, e1⟩, fun hA => ⟨a5 hA, b2 hA, c3 hA, e2 hA⟩, ?_, ?_,
     hd S B d s' g' w gw aw hpre⟩
   · subst hg; exact hVQ.1.2.2.1
   · subst hg; exact hVQ.1.2.2.2.1
@@ -86,7 +88,7 @@ theorem zavAfter_at
       (szOf M F11 Front Lw L S B d s' g' w) (gzOf M F11 Front Lw L S B d s' g' w gw aw) :=
   pureW_after_at M F11 Front Lw L W DF scan
     (ConLecheX86.F2.Prove.Cap16.ZeroAfterArena.zavArena M F11 Front Lw L W DF scan)
-    (zavHot M F11 Front Lw L W DF scan)
+    (zavHot M F11 Front Lw L W DF scan (fun _ _ h => h.sb_room))
     (ConLecheX86.F2.Prove.Cap16.ZeroAfterT.zavT M F11 Front Lw L W DF scan)
     (ConLecheX86.F2.Prove.Cap16.PartZavEnv.zavEnv M F11 Front Lw L W DF scan hB)
     (ConLecheX86.F2.Prove.Cap16.ZeroAfterTabs.zavTabs M F11 Front Lw L W DF scan)

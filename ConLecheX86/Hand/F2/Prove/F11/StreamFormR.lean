@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Env.FactsLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 
 namespace ConLecheX86.Prove.Env.FactsOk

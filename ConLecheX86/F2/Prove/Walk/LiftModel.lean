@@ -8,6 +8,8 @@ import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 
@@ -39,35 +41,35 @@ def lw (amount : Nat) (h : Handle) (c : Nat) (st : Store) : Option (Handle × St
         | some (a', st) => st.internE2 (.app f' a')
     else none else none
   | some (.lam ty b) =>
-    if ht : ty < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then
         match lwE amount ty c st with
         | none => none
         | some (ty', st) =>
-        match lwE amount b (c + 1) st with
+        match (if c < satLbr then lwE amount b (c + 1) st else some (b, st)) with
         | none => none
         | some (b', st) => st.internE2 (.lam ty' b')
-    else none else none else none
+    else none else none
   | some (.forallE ty b) =>
-    if ht : ty < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then
         match lwE amount ty c st with
         | none => none
         | some (ty', st) =>
-        match lwE amount b (c + 1) st with
+        match (if c < satLbr then lwE amount b (c + 1) st else some (b, st)) with
         | none => none
         | some (b', st) => st.internE2 (.forallE ty' b')
-    else none else none else none
+    else none else none
   | some (.letE ty x b) =>
-    if ht : ty < h then if hx : x < h then if hb : b < h then if c + 1 < satLbr then
+    if ht : ty < h then if hx : x < h then if hb : b < h then
         match lwE amount ty c st with
         | none => none
         | some (ty', st) =>
         match lwE amount x c st with
         | none => none
         | some (x', st) =>
-        match lwE amount b (c + 1) st with
+        match (if c < satLbr then lwE amount b (c + 1) st else some (b, st)) with
         | none => none
         | some (b', st) => st.internE2 (.letE ty' x' b')
-    else none else none else none else none
+    else none else none else none
   | some (.proj sn i e) =>
     if he : e < h then
         match lwE amount e c st with
@@ -163,6 +165,12 @@ theorem lw_grows (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : H
     split at hrun
     · cases hrun; exact GrowsTo.refl hwf hd
     · exact ih x hx c st r st1 hwf hd hrun
+  have hbody : ∀ x, x < h → ∀ (c : Nat) (st : Store) (r : Handle) (st1 : Store), st.WF → (st.decodeE x).isSome →
+      (if c < satLbr then lwE amount x (c + 1) st else some (x, st)) = some (r, st1) → GrowsTo st r st1 := by
+    intro x hx c st r st1 hwf hd hrun
+    split at hrun
+    · exact henter x hx (c + 1) st r st1 hwf hd hrun
+    · cases hrun; exact GrowsTo.refl hwf hd
   intro c st r st1 hwf hd hrun
   obtain ⟨v, hv⟩ := view_of_isSome hd
   rw [lw, hv] at hrun
@@ -209,24 +217,22 @@ theorem lw_grows (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : H
     · rename_i ht
       split at hrun
       · rename_i hb
-        split at hrun
-        · cases h1 : lwE amount t c st with
-          | none => rw [h1] at hrun; cases hrun
-          | some p1 =>
-            obtain ⟨t', st₁⟩ := p1
-            rw [h1] at hrun
+        cases h1 : lwE amount t c st with
+        | none => rw [h1] at hrun; cases hrun
+        | some p1 =>
+          obtain ⟨t', st₁⟩ := p1
+          rw [h1] at hrun
+          simp only at hrun
+          obtain ⟨w1, x1, d1⟩ := henter t ht c st t' st₁ hwf kt h1
+          cases h2 : (if c < satLbr then lwE amount b (c + 1) st₁ else some (b, st₁)) with
+          | none => rw [h2] at hrun; cases hrun
+          | some p2 =>
+            obtain ⟨b', st₂⟩ := p2
+            rw [h2] at hrun
             simp only at hrun
-            obtain ⟨w1, x1, d1⟩ := henter t ht c st t' st₁ hwf kt h1
-            cases h2 : lwE amount b (c + 1) st₁ with
-            | none => rw [h2] at hrun; cases hrun
-            | some p2 =>
-              obtain ⟨b', st₂⟩ := p2
-              rw [h2] at hrun
-              simp only at hrun
-              obtain ⟨w2, x2, d2⟩ := henter b hb (c + 1) st₁ b' st₂ w1 (isSome_ext x1 kb) h2
-              obtain ⟨w3, x3, d3⟩ := GrowsTo.intern w2 hrun ⟨isSome_ext x2 d1, d2⟩
-              exact ⟨w3, (x1.trans x2).trans x3, d3⟩
-        · cases hrun
+            obtain ⟨w2, x2, d2⟩ := hbody b hb c st₁ b' st₂ w1 (isSome_ext x1 kb) h2
+            obtain ⟨w3, x3, d3⟩ := GrowsTo.intern w2 hrun ⟨isSome_ext x2 d1, d2⟩
+            exact ⟨w3, (x1.trans x2).trans x3, d3⟩
       · cases hrun
     · cases hrun
   | forallE t b =>
@@ -236,24 +242,22 @@ theorem lw_grows (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : H
     · rename_i ht
       split at hrun
       · rename_i hb
-        split at hrun
-        · cases h1 : lwE amount t c st with
-          | none => rw [h1] at hrun; cases hrun
-          | some p1 =>
-            obtain ⟨t', st₁⟩ := p1
-            rw [h1] at hrun
+        cases h1 : lwE amount t c st with
+        | none => rw [h1] at hrun; cases hrun
+        | some p1 =>
+          obtain ⟨t', st₁⟩ := p1
+          rw [h1] at hrun
+          simp only at hrun
+          obtain ⟨w1, x1, d1⟩ := henter t ht c st t' st₁ hwf kt h1
+          cases h2 : (if c < satLbr then lwE amount b (c + 1) st₁ else some (b, st₁)) with
+          | none => rw [h2] at hrun; cases hrun
+          | some p2 =>
+            obtain ⟨b', st₂⟩ := p2
+            rw [h2] at hrun
             simp only at hrun
-            obtain ⟨w1, x1, d1⟩ := henter t ht c st t' st₁ hwf kt h1
-            cases h2 : lwE amount b (c + 1) st₁ with
-            | none => rw [h2] at hrun; cases hrun
-            | some p2 =>
-              obtain ⟨b', st₂⟩ := p2
-              rw [h2] at hrun
-              simp only at hrun
-              obtain ⟨w2, x2, d2⟩ := henter b hb (c + 1) st₁ b' st₂ w1 (isSome_ext x1 kb) h2
-              obtain ⟨w3, x3, d3⟩ := GrowsTo.intern w2 hrun ⟨isSome_ext x2 d1, d2⟩
-              exact ⟨w3, (x1.trans x2).trans x3, d3⟩
-        · cases hrun
+            obtain ⟨w2, x2, d2⟩ := hbody b hb c st₁ b' st₂ w1 (isSome_ext x1 kb) h2
+            obtain ⟨w3, x3, d3⟩ := GrowsTo.intern w2 hrun ⟨isSome_ext x2 d1, d2⟩
+            exact ⟨w3, (x1.trans x2).trans x3, d3⟩
       · cases hrun
     · cases hrun
   | letE t x b =>
@@ -265,32 +269,30 @@ theorem lw_grows (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : H
       · rename_i hx
         split at hrun
         · rename_i hb
-          split at hrun
-          · cases h1 : lwE amount t c st with
-            | none => rw [h1] at hrun; cases hrun
-            | some p1 =>
-              obtain ⟨t', st₁⟩ := p1
-              rw [h1] at hrun
+          cases h1 : lwE amount t c st with
+          | none => rw [h1] at hrun; cases hrun
+          | some p1 =>
+            obtain ⟨t', st₁⟩ := p1
+            rw [h1] at hrun
+            simp only at hrun
+            obtain ⟨w1, x1, d1⟩ := henter t ht c st t' st₁ hwf kt h1
+            cases h2 : lwE amount x c st₁ with
+            | none => rw [h2] at hrun; cases hrun
+            | some p2 =>
+              obtain ⟨x', st₂⟩ := p2
+              rw [h2] at hrun
               simp only at hrun
-              obtain ⟨w1, x1, d1⟩ := henter t ht c st t' st₁ hwf kt h1
-              cases h2 : lwE amount x c st₁ with
-              | none => rw [h2] at hrun; cases hrun
-              | some p2 =>
-                obtain ⟨x', st₂⟩ := p2
-                rw [h2] at hrun
+              obtain ⟨w2, x2, d2⟩ := henter x hx c st₁ x' st₂ w1 (isSome_ext x1 kx) h2
+              cases h3 : (if c < satLbr then lwE amount b (c + 1) st₂ else some (b, st₂)) with
+              | none => rw [h3] at hrun; cases hrun
+              | some p3 =>
+                obtain ⟨b', st₃⟩ := p3
+                rw [h3] at hrun
                 simp only at hrun
-                obtain ⟨w2, x2, d2⟩ := henter x hx c st₁ x' st₂ w1 (isSome_ext x1 kx) h2
-                cases h3 : lwE amount b (c + 1) st₂ with
-                | none => rw [h3] at hrun; cases hrun
-                | some p3 =>
-                  obtain ⟨b', st₃⟩ := p3
-                  rw [h3] at hrun
-                  simp only at hrun
-                  obtain ⟨w3, x3, d3⟩ := henter b hb (c + 1) st₂ b' st₃ w2 (isSome_ext (x1.trans x2) kb) h3
-                  obtain ⟨w4, x4, d4⟩ := GrowsTo.intern w3 hrun
-                    ⟨isSome_ext (x2.trans x3) d1, isSome_ext x3 d2, d3⟩
-                  exact ⟨w4, ((x1.trans x2).trans x3).trans x4, d4⟩
-          · cases hrun
+                obtain ⟨w3, x3, d3⟩ := hbody b hb c st₂ b' st₃ w2 (isSome_ext (x1.trans x2) kb) h3
+                obtain ⟨w4, x4, d4⟩ := GrowsTo.intern w3 hrun
+                  ⟨isSome_ext (x2.trans x3) d1, isSome_ext x3 d2, d3⟩
+                exact ⟨w4, ((x1.trans x2).trans x3).trans x4, d4⟩
         · cases hrun
       · cases hrun
     · cases hrun
@@ -317,6 +319,14 @@ theorem lwE_grows (amount : Nat) {x : Handle} {c : Nat} {st : Store} {r : Handle
   split at hrun
   · cases hrun; exact GrowsTo.refl hwf hd
   · exact lw_grows amount x c st r st1 hwf hd hrun
+
+/-- The step into a binder's body keeps `WF`, grows the store and its result decodes. -/
+theorem lwB_grows (amount : Nat) {x : Handle} {c : Nat} {st : Store} {r : Handle} {st1 : Store}
+    (hwf : st.WF) (hd : (st.decodeE x).isSome)
+    (hrun : (if c < satLbr then lwE amount x (c + 1) st else some (x, st)) = some (r, st1)) : GrowsTo st r st1 := by
+  split at hrun
+  · exact lwE_grows amount hwf hd hrun
+  · cases hrun; exact GrowsTo.refl hwf hd
 
 /-- The node an intern leaves at its result (found or added; no `KidsOK` needed). -/
 theorem internE_node {st st' : Store} {v : NodeE} {r : Handle} (hwf : st.WF)
@@ -354,6 +364,14 @@ theorem lw_rewalk (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : 
       have hg := lw_grows amount x c st r st1 hwf hd hrun
       rw [lbrCut_ext_view (hg.2.1.trans hx2) hv, if_neg hcut]
       exact ih x hx c st r st1 hwf hd hrun st2 hx2 hwf2
+  have hbody : ∀ x, x < h → ∀ (c : Nat) (st : Store) (r : Handle) (st1 : Store),
+      st.WF → (st.decodeE x).isSome → (if c < satLbr then lwE amount x (c + 1) st else some (x, st)) = some (r, st1) →
+      ∀ st2 : Store, Ext st1 st2 → st2.WF →
+        (if c < satLbr then lwE amount x (c + 1) st2 else some (x, st2)) = some (r, st2) := by
+    intro x hx c st r st1 hwf hd hrun st2 hx2 hwf2
+    split at hrun
+    · rename_i hc; rw [if_pos hc]; exact henter x hx (c + 1) st r st1 hwf hd hrun st2 hx2 hwf2
+    · rename_i hc; cases hrun; rw [if_neg hc]
   intro c st r st1 hwf hd hrun st2 hx2 hwf2
   have hg := lw_grows amount h c st r st1 hwf hd hrun
   have hx02 : Ext st st2 := hg.2.1.trans hx2
@@ -413,30 +431,27 @@ theorem lw_rewalk (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : 
     · rename_i ht
       split at hrun
       · rename_i hb
-        split at hrun
-        · rename_i hc
-          rw [dif_pos ht, dif_pos hb, if_pos hc]
-          cases h1 : lwE amount t c st with
-          | none => rw [h1] at hrun; cases hrun
-          | some p1 =>
-            obtain ⟨t', st₁⟩ := p1
-            rw [h1] at hrun
+        rw [dif_pos ht, dif_pos hb]
+        cases h1 : lwE amount t c st with
+        | none => rw [h1] at hrun; cases hrun
+        | some p1 =>
+          obtain ⟨t', st₁⟩ := p1
+          rw [h1] at hrun
+          simp only at hrun
+          have g1 := lwE_grows amount hwf kt h1
+          cases h2 : (if c < satLbr then lwE amount b (c + 1) st₁ else some (b, st₁)) with
+          | none => rw [h2] at hrun; cases hrun
+          | some p2 =>
+            obtain ⟨b', st₂⟩ := p2
+            rw [h2] at hrun
             simp only at hrun
-            have g1 := lwE_grows amount hwf kt h1
-            cases h2 : lwE amount b (c + 1) st₁ with
-            | none => rw [h2] at hrun; cases hrun
-            | some p2 =>
-              obtain ⟨b', st₂⟩ := p2
-              rw [h2] at hrun
-              simp only at hrun
-              have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kb) h2
-              have x3 := internE_ext g2.1 hrun
-              rw [henter t ht c st t' st₁ hwf kt h1 st2 ((g2.2.1.trans x3).trans hx2) hwf2]
-              simp only
-              rw [henter b hb (c + 1) st₁ b' st₂ g1.1 (isSome_ext g1.2.1 kb) h2 st2 (x3.trans hx2) hwf2]
-              simp only
-              exact internE_found hwf2 hx2 (internE_node g2.1 hrun)
-        · cases hrun
+            have g2 := lwB_grows amount g1.1 (isSome_ext g1.2.1 kb) h2
+            have x3 := internE_ext g2.1 hrun
+            rw [henter t ht c st t' st₁ hwf kt h1 st2 ((g2.2.1.trans x3).trans hx2) hwf2]
+            simp only
+            rw [hbody b hb c st₁ b' st₂ g1.1 (isSome_ext g1.2.1 kb) h2 st2 (x3.trans hx2) hwf2]
+            simp only
+            exact internE_found hwf2 hx2 (internE_node g2.1 hrun)
       · cases hrun
     · cases hrun
   | forallE t b =>
@@ -446,30 +461,27 @@ theorem lw_rewalk (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : 
     · rename_i ht
       split at hrun
       · rename_i hb
-        split at hrun
-        · rename_i hc
-          rw [dif_pos ht, dif_pos hb, if_pos hc]
-          cases h1 : lwE amount t c st with
-          | none => rw [h1] at hrun; cases hrun
-          | some p1 =>
-            obtain ⟨t', st₁⟩ := p1
-            rw [h1] at hrun
+        rw [dif_pos ht, dif_pos hb]
+        cases h1 : lwE amount t c st with
+        | none => rw [h1] at hrun; cases hrun
+        | some p1 =>
+          obtain ⟨t', st₁⟩ := p1
+          rw [h1] at hrun
+          simp only at hrun
+          have g1 := lwE_grows amount hwf kt h1
+          cases h2 : (if c < satLbr then lwE amount b (c + 1) st₁ else some (b, st₁)) with
+          | none => rw [h2] at hrun; cases hrun
+          | some p2 =>
+            obtain ⟨b', st₂⟩ := p2
+            rw [h2] at hrun
             simp only at hrun
-            have g1 := lwE_grows amount hwf kt h1
-            cases h2 : lwE amount b (c + 1) st₁ with
-            | none => rw [h2] at hrun; cases hrun
-            | some p2 =>
-              obtain ⟨b', st₂⟩ := p2
-              rw [h2] at hrun
-              simp only at hrun
-              have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kb) h2
-              have x3 := internE_ext g2.1 hrun
-              rw [henter t ht c st t' st₁ hwf kt h1 st2 ((g2.2.1.trans x3).trans hx2) hwf2]
-              simp only
-              rw [henter b hb (c + 1) st₁ b' st₂ g1.1 (isSome_ext g1.2.1 kb) h2 st2 (x3.trans hx2) hwf2]
-              simp only
-              exact internE_found hwf2 hx2 (internE_node g2.1 hrun)
-        · cases hrun
+            have g2 := lwB_grows amount g1.1 (isSome_ext g1.2.1 kb) h2
+            have x3 := internE_ext g2.1 hrun
+            rw [henter t ht c st t' st₁ hwf kt h1 st2 ((g2.2.1.trans x3).trans hx2) hwf2]
+            simp only
+            rw [hbody b hb c st₁ b' st₂ g1.1 (isSome_ext g1.2.1 kb) h2 st2 (x3.trans hx2) hwf2]
+            simp only
+            exact internE_found hwf2 hx2 (internE_node g2.1 hrun)
       · cases hrun
     · cases hrun
   | letE t x b =>
@@ -481,42 +493,39 @@ theorem lw_rewalk (amount : Nat) : ∀ (h : Handle) (c : Nat) (st : Store) (r : 
       · rename_i hx
         split at hrun
         · rename_i hb
-          split at hrun
-          · rename_i hc
-            rw [dif_pos ht, dif_pos hx, dif_pos hb, if_pos hc]
-            cases h1 : lwE amount t c st with
-            | none => rw [h1] at hrun; cases hrun
-            | some p1 =>
-              obtain ⟨t', st₁⟩ := p1
-              rw [h1] at hrun
+          rw [dif_pos ht, dif_pos hx, dif_pos hb]
+          cases h1 : lwE amount t c st with
+          | none => rw [h1] at hrun; cases hrun
+          | some p1 =>
+            obtain ⟨t', st₁⟩ := p1
+            rw [h1] at hrun
+            simp only at hrun
+            have g1 := lwE_grows amount hwf kt h1
+            cases h2 : lwE amount x c st₁ with
+            | none => rw [h2] at hrun; cases hrun
+            | some p2 =>
+              obtain ⟨x', st₂⟩ := p2
+              rw [h2] at hrun
               simp only at hrun
-              have g1 := lwE_grows amount hwf kt h1
-              cases h2 : lwE amount x c st₁ with
-              | none => rw [h2] at hrun; cases hrun
-              | some p2 =>
-                obtain ⟨x', st₂⟩ := p2
-                rw [h2] at hrun
+              have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kx) h2
+              cases h3 : (if c < satLbr then lwE amount b (c + 1) st₂ else some (b, st₂)) with
+              | none => rw [h3] at hrun; cases hrun
+              | some p3 =>
+                obtain ⟨b', st₃⟩ := p3
+                rw [h3] at hrun
                 simp only at hrun
-                have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kx) h2
-                cases h3 : lwE amount b (c + 1) st₂ with
-                | none => rw [h3] at hrun; cases hrun
-                | some p3 =>
-                  obtain ⟨b', st₃⟩ := p3
-                  rw [h3] at hrun
-                  simp only at hrun
-                  have g3 := lwE_grows amount g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) h3
-                  have x4 := internE_ext g3.1 hrun
-                  rw [henter t ht c st t' st₁ hwf kt h1 st2
-                    (((g2.2.1.trans g3.2.1).trans x4).trans hx2) hwf2]
-                  simp only
-                  rw [henter x hx c st₁ x' st₂ g1.1 (isSome_ext g1.2.1 kx) h2 st2
-                    ((g3.2.1.trans x4).trans hx2) hwf2]
-                  simp only
-                  rw [henter b hb (c + 1) st₂ b' st₃ g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) h3 st2
-                    (x4.trans hx2) hwf2]
-                  simp only
-                  exact internE_found hwf2 hx2 (internE_node g3.1 hrun)
-          · cases hrun
+                have g3 := lwB_grows amount g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) h3
+                have x4 := internE_ext g3.1 hrun
+                rw [henter t ht c st t' st₁ hwf kt h1 st2
+                  (((g2.2.1.trans g3.2.1).trans x4).trans hx2) hwf2]
+                simp only
+                rw [henter x hx c st₁ x' st₂ g1.1 (isSome_ext g1.2.1 kx) h2 st2
+                  ((g3.2.1.trans x4).trans hx2) hwf2]
+                simp only
+                rw [hbody b hb c st₂ b' st₃ g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) h3 st2
+                  (x4.trans hx2) hwf2]
+                simp only
+                exact internE_found hwf2 hx2 (internE_node g3.1 hrun)
         · cases hrun
       · cases hrun
     · cases hrun
@@ -660,6 +669,13 @@ theorem liftGo_policy (p : MemoPolicy) (amount : Nat) : ∀ (h : Handle) (c : Na
     split
     · exact ⟨rfl, fun r s' he => by cases he; exact hm⟩
     · exact ih x hx c s hwf hd hm
+  have hbody : ∀ x, x < h → ∀ (c : Nat) (s : WS), s.st.WF → (s.st.decodeE x).isSome → MValid amount s →
+      PolOK amount (if c < satLbr then liftEnterF2 p amount x (c + 1) s else some (x, s))
+        (if c < satLbr then lwE amount x (c + 1) s.st else some (x, s.st)) := by
+    intro x hx c s hwf hd hm
+    split
+    · exact henter x hx (c + 1) s hwf hd hm
+    · exact ⟨rfl, fun r s' he => by cases he; exact hm⟩
   intro c s hwf hd hm
   obtain ⟨v, hv⟩ := view_of_isSome hd
   have leaf : PolOK amount (some (h, s)) (some (h, s.st)) := ⟨rfl, fun r s' he => by cases he; exact hm⟩
@@ -710,30 +726,27 @@ theorem liftGo_policy (p : MemoPolicy) (amount : Nat) : ∀ (h : Handle) (c : Na
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : c + 1 < satLbr
-        · rw [dif_pos ht, dif_pos hb, if_pos hc]
-          refine withMemo_pol hwf hd hm ?_
-          rw [lw, hv]; simp only; rw [dif_pos ht, dif_pos hb, if_pos hc]
-          have e1 := henter t ht c s hwf kt hm
-          cases h1 : liftEnterF2 p amount t c s with
-          | none => simp only; rw [e1.none_iff h1]; exact nn
-          | some q1 =>
-            obtain ⟨t', s1⟩ := q1
-            obtain ⟨l12, m1⟩ := e1.some_eq h1
-            simp only; rw [l12]; simp only
-            have g1 := lwE_grows amount hwf kt l12
-            have e2 := henter b hb (c + 1) s1 g1.1 (isSome_ext g1.2.1 kb) m1
-            cases h2 : liftEnterF2 p amount b (c + 1) s1 with
-            | none => simp only; rw [e2.none_iff h2]; exact nn
-            | some q2 =>
-              obtain ⟨b', s2⟩ := q2
-              obtain ⟨l2, m2⟩ := e2.some_eq h2
-              simp only; rw [l2]; simp only
-              have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kb) l2
-              exact pol_intern rfl m2 g2.1
-                (fun r st' hi => (GrowsTo.intern g2.1 hi ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩).1)
-        · rw [dif_pos ht, dif_pos hb, if_neg hc, lw, hv]; simp only; rw [dif_pos ht, dif_pos hb, if_neg hc]
-          exact nn
+      · rw [dif_pos ht, dif_pos hb]
+        refine withMemo_pol hwf hd hm ?_
+        rw [lw, hv]; simp only; rw [dif_pos ht, dif_pos hb]
+        have e1 := henter t ht c s hwf kt hm
+        cases h1 : liftEnterF2 p amount t c s with
+        | none => simp only; rw [e1.none_iff h1]; exact nn
+        | some q1 =>
+          obtain ⟨t', s1⟩ := q1
+          obtain ⟨l12, m1⟩ := e1.some_eq h1
+          simp only; rw [l12]; simp only
+          have g1 := lwE_grows amount hwf kt l12
+          have e2 := hbody b hb c s1 g1.1 (isSome_ext g1.2.1 kb) m1
+          cases h2 : (if c < satLbr then liftEnterF2 p amount b (c + 1) s1 else some (b, s1)) with
+          | none => simp only; rw [e2.none_iff h2]; exact nn
+          | some q2 =>
+            obtain ⟨b', s2⟩ := q2
+            obtain ⟨l2, m2⟩ := e2.some_eq h2
+            simp only; rw [l2]; simp only
+            have g2 := lwB_grows amount g1.1 (isSome_ext g1.2.1 kb) l2
+            exact pol_intern rfl m2 g2.1
+              (fun r st' hi => (GrowsTo.intern g2.1 hi ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩).1)
       · rw [dif_pos ht, dif_neg hb, lw, hv]; simp only; rw [dif_pos ht, dif_neg hb]; exact nn
     · rw [dif_neg ht, lw, hv]; simp only; rw [dif_neg ht]; exact nn
   | forallE t b =>
@@ -741,30 +754,27 @@ theorem liftGo_policy (p : MemoPolicy) (amount : Nat) : ∀ (h : Handle) (c : Na
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : c + 1 < satLbr
-        · rw [dif_pos ht, dif_pos hb, if_pos hc]
-          refine withMemo_pol hwf hd hm ?_
-          rw [lw, hv]; simp only; rw [dif_pos ht, dif_pos hb, if_pos hc]
-          have e1 := henter t ht c s hwf kt hm
-          cases h1 : liftEnterF2 p amount t c s with
-          | none => simp only; rw [e1.none_iff h1]; exact nn
-          | some q1 =>
-            obtain ⟨t', s1⟩ := q1
-            obtain ⟨l12, m1⟩ := e1.some_eq h1
-            simp only; rw [l12]; simp only
-            have g1 := lwE_grows amount hwf kt l12
-            have e2 := henter b hb (c + 1) s1 g1.1 (isSome_ext g1.2.1 kb) m1
-            cases h2 : liftEnterF2 p amount b (c + 1) s1 with
-            | none => simp only; rw [e2.none_iff h2]; exact nn
-            | some q2 =>
-              obtain ⟨b', s2⟩ := q2
-              obtain ⟨l2, m2⟩ := e2.some_eq h2
-              simp only; rw [l2]; simp only
-              have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kb) l2
-              exact pol_intern rfl m2 g2.1
-                (fun r st' hi => (GrowsTo.intern g2.1 hi ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩).1)
-        · rw [dif_pos ht, dif_pos hb, if_neg hc, lw, hv]; simp only; rw [dif_pos ht, dif_pos hb, if_neg hc]
-          exact nn
+      · rw [dif_pos ht, dif_pos hb]
+        refine withMemo_pol hwf hd hm ?_
+        rw [lw, hv]; simp only; rw [dif_pos ht, dif_pos hb]
+        have e1 := henter t ht c s hwf kt hm
+        cases h1 : liftEnterF2 p amount t c s with
+        | none => simp only; rw [e1.none_iff h1]; exact nn
+        | some q1 =>
+          obtain ⟨t', s1⟩ := q1
+          obtain ⟨l12, m1⟩ := e1.some_eq h1
+          simp only; rw [l12]; simp only
+          have g1 := lwE_grows amount hwf kt l12
+          have e2 := hbody b hb c s1 g1.1 (isSome_ext g1.2.1 kb) m1
+          cases h2 : (if c < satLbr then liftEnterF2 p amount b (c + 1) s1 else some (b, s1)) with
+          | none => simp only; rw [e2.none_iff h2]; exact nn
+          | some q2 =>
+            obtain ⟨b', s2⟩ := q2
+            obtain ⟨l2, m2⟩ := e2.some_eq h2
+            simp only; rw [l2]; simp only
+            have g2 := lwB_grows amount g1.1 (isSome_ext g1.2.1 kb) l2
+            exact pol_intern rfl m2 g2.1
+              (fun r st' hi => (GrowsTo.intern g2.1 hi ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩).1)
       · rw [dif_pos ht, dif_neg hb, lw, hv]; simp only; rw [dif_pos ht, dif_neg hb]; exact nn
     · rw [dif_neg ht, lw, hv]; simp only; rw [dif_neg ht]; exact nn
   | letE t x b =>
@@ -773,38 +783,35 @@ theorem liftGo_policy (p : MemoPolicy) (amount : Nat) : ∀ (h : Handle) (c : Na
     by_cases ht : t < h
     · by_cases hx : x < h
       · by_cases hb : b < h
-        · by_cases hc : c + 1 < satLbr
-          · rw [dif_pos ht, dif_pos hx, dif_pos hb, if_pos hc]
-            refine withMemo_pol hwf hd hm ?_
-            rw [lw, hv]; simp only; rw [dif_pos ht, dif_pos hx, dif_pos hb, if_pos hc]
-            have e1 := henter t ht c s hwf kt hm
-            cases h1 : liftEnterF2 p amount t c s with
-            | none => simp only; rw [e1.none_iff h1]; exact nn
-            | some q1 =>
-              obtain ⟨t', s1⟩ := q1
-              obtain ⟨l12, m1⟩ := e1.some_eq h1
-              simp only; rw [l12]; simp only
-              have g1 := lwE_grows amount hwf kt l12
-              have e2 := henter x hx c s1 g1.1 (isSome_ext g1.2.1 kx) m1
-              cases h2 : liftEnterF2 p amount x c s1 with
-              | none => simp only; rw [e2.none_iff h2]; exact nn
-              | some q2 =>
-                obtain ⟨x', s2⟩ := q2
-                obtain ⟨l2, m2⟩ := e2.some_eq h2
-                simp only; rw [l2]; simp only
-                have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kx) l2
-                have e3 := henter b hb (c + 1) s2 g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) m2
-                cases h3 : liftEnterF2 p amount b (c + 1) s2 with
-                | none => simp only; rw [e3.none_iff h3]; exact nn
-                | some q3 =>
-                  obtain ⟨b', s3⟩ := q3
-                  obtain ⟨l3, m3⟩ := e3.some_eq h3
-                  simp only; rw [l3]; simp only
-                  have g3 := lwE_grows amount g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) l3
-                  exact pol_intern rfl m3 g3.1 (fun r st' hi => (GrowsTo.intern g3.1 hi
-                    ⟨isSome_ext (g2.2.1.trans g3.2.1) g1.2.2, isSome_ext g3.2.1 g2.2.2, g3.2.2⟩).1)
-          · rw [dif_pos ht, dif_pos hx, dif_pos hb, if_neg hc, lw, hv]; simp only
-            rw [dif_pos ht, dif_pos hx, dif_pos hb, if_neg hc]; exact nn
+        · rw [dif_pos ht, dif_pos hx, dif_pos hb]
+          refine withMemo_pol hwf hd hm ?_
+          rw [lw, hv]; simp only; rw [dif_pos ht, dif_pos hx, dif_pos hb]
+          have e1 := henter t ht c s hwf kt hm
+          cases h1 : liftEnterF2 p amount t c s with
+          | none => simp only; rw [e1.none_iff h1]; exact nn
+          | some q1 =>
+            obtain ⟨t', s1⟩ := q1
+            obtain ⟨l12, m1⟩ := e1.some_eq h1
+            simp only; rw [l12]; simp only
+            have g1 := lwE_grows amount hwf kt l12
+            have e2 := henter x hx c s1 g1.1 (isSome_ext g1.2.1 kx) m1
+            cases h2 : liftEnterF2 p amount x c s1 with
+            | none => simp only; rw [e2.none_iff h2]; exact nn
+            | some q2 =>
+              obtain ⟨x', s2⟩ := q2
+              obtain ⟨l2, m2⟩ := e2.some_eq h2
+              simp only; rw [l2]; simp only
+              have g2 := lwE_grows amount g1.1 (isSome_ext g1.2.1 kx) l2
+              have e3 := hbody b hb c s2 g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) m2
+              cases h3 : (if c < satLbr then liftEnterF2 p amount b (c + 1) s2 else some (b, s2)) with
+              | none => simp only; rw [e3.none_iff h3]; exact nn
+              | some q3 =>
+                obtain ⟨b', s3⟩ := q3
+                obtain ⟨l3, m3⟩ := e3.some_eq h3
+                simp only; rw [l3]; simp only
+                have g3 := lwB_grows amount g2.1 (isSome_ext (g1.2.1.trans g2.2.1) kb) l3
+                exact pol_intern rfl m3 g3.1 (fun r st' hi => (GrowsTo.intern g3.1 hi
+                  ⟨isSome_ext (g2.2.1.trans g3.2.1) g1.2.2, isSome_ext g3.2.1 g2.2.2, g3.2.2⟩).1)
         · rw [dif_pos ht, dif_pos hx, dif_neg hb, lw, hv]; simp only; rw [dif_pos ht, dif_pos hx, dif_neg hb]
           exact nn
       · rw [dif_pos ht, dif_neg hx, lw, hv]; simp only; rw [dif_pos ht, dif_neg hx]; exact nn

@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Bridge.FrPreSplit3H
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Hand.Prove.F0.BindIdx
 
+open Kraken.X64
+
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Compose.Bridge.FrPreSplit3H (oOffs)
 

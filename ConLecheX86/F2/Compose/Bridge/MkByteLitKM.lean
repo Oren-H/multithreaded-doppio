@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.MkNatLitKM
 import ConLecheX86.F2.Prove.Store.GenMkByteLit2
 import ConLecheX86.F2.Prove.F7.ByteLit.Callees
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp X86WP.Mech
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept

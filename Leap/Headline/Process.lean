@@ -5,6 +5,8 @@ public import Leap.Bytes.Decode
 public import Leap.Start.CommandLine
 public import Kraken.X64.OmniSemantics
 
+open Kraken.X64
+
 /-!
 # The process: how the bytes of a program run, and where a run begins and ends
 

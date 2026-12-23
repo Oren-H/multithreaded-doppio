@@ -21,6 +21,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -113,7 +115,7 @@ theorem sort_unit {us : List (BitVec 32)} {h u : Nat} (hw : u64At us (h + 2) = p
     Nat.mod_eq_of_lt hu]
 
 section
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH) (P : Handle) (pw : BitVec 64)
 
 set_option maxHeartbeats 4000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
@@ -125,7 +127,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
     (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm p tp : Nat) (fvs ss : List Handle)
     (gf gs : List (BitVec 32)) (w24 w16 : BitVec 64) :
-    (cuts W K n y R ra t pi ty b).Region ((bodyC W K n).Outcome 0 y R ra t)
+    (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t)
       (.loop σc xc φc nm p tp fvs ss gf gs w24 w16) := by
   xenter hk
   obtain ⟨⟨hsz, hbp, hlimr⟩, ⟨hdf, hkept, h14, h15, h12, hent, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx,
@@ -193,7 +195,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
         hi32⟩, hf, hd32, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, by rw [h13, hpn'], ?_, by omega, by omega, hfvs, hfo,
         hss, hstop.1, by omega, hnF⟩
       rw [hmod, hpn']
-      exact tele_leaf hstop (by omega) hnF
+      exact teleW_leaf hstop (by omega) hnF
     case mem =>
       delta BMem
       rw [← hBs, e8, e16, e24, e32]
@@ -462,7 +464,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       refine ⟨⟨hsz, hbp, hlimr⟩, ⟨by first | rfl | exact hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea,
         hslack, hφn, hφt, hd64, hi32⟩, hf, hd32, hview, hacc⟩, ⟨hrep4, hG4, hX4, by omega, hX4_pk⟩, hrbx, hr13, ?_, hf4,
         by rw [List.length_append, hsl]; rfl, hgf', hgs', hfvs4, hfo4, ?_, hpe'.ext hXc4, by omega, by omega, hnF⟩
-      · rw [hmod, show peelFuel - (p - 1) = peelFuel - p + 1 by omega, tele_step hvt hm1' hm2 hm3 hu hm4,
+      · rw [hmod, show peelFuel - (p - 1) = peelFuel - p + 1 by omega, teleW_step hvt hm1' hm2 hm3 hu hm4,
           Nat.add_sub_cancel, ← cons_rev]
         try rfl
       · intro v hv
@@ -486,7 +488,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       refine ⟨⟨hsz, hbp, hlimr⟩, ⟨by first | rfl | exact hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea,
         hslack, hφn, hφt, hd64, hi32⟩, hf, hd32, hview, hacc⟩, ⟨hrep4, hG4, hX4, by omega, hX4_pk⟩, hrbx, hr13, ?_, hf4,
         by rw [List.length_append, hsl]; rfl, hgf', hgs', hfvs4, hfo4, ?_, hpe'.ext hXc4, by omega, by omega, hnF⟩
-      · rw [hmod, show peelFuel - (p - 1) = peelFuel - p + 1 by omega, tele_step hvt hm1' hm2 hm3 hu hm4,
+      · rw [hmod, show peelFuel - (p - 1) = peelFuel - p + 1 by omega, teleW_step hvt hm1' hm2 hm3 hu hm4,
           Nat.add_sub_cancel, ← cons_rev]
         try rfl
       · intro v hv

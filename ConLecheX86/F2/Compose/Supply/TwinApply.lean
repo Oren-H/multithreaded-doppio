@@ -35,6 +35,8 @@ import ConLecheX86.FlushCone.Cap16.PartEnvFacts
 import ConLecheX86.FlushCone.Cap16.PartRetopEntry
 import ConLecheX86.Hand.F2.Compose.ViewsR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.Flush (FlushI)
@@ -64,7 +66,7 @@ noncomputable def memoAt (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((m
 noncomputable def fullLawAtL (DFA : ∀ a : CallArgs, DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
     (a : CallArgs) (h : ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) :
     TierLaw (MMi a).I (tiAtF a) (fun σ => σ) (fun _ => True) (LAt DFA a).LiveF
-      (ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M) :=
+      (ConLecheX86.F2.Compose.Supply.S5LawsAt.roomZAt a) :=
   ConLecheX86.F2.Compose.Supply.S5LawsAt.fullLawAt (LAt DFA) a h
     (fun _σ _g _rs _r _hfr _hr hl hq =>
       ConLecheX86.F2.Prove.F9.ClCheckJoin.liveFW_of_QFull (f11At a)

@@ -238,8 +238,6 @@ theorem decodeE_of_pinEqE {st : Store} (hw : st.WF) {h : Handle} {e : Expr}
   obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp (decodeE_isSome_of_view hw hw')
   rw [hx, (pinEqE_iff e hx).mp hp]
 
-/-- **The pin hit, read apart**: the form `b`, the decoded level names `ps`, the name and the type of the
-record are the pin's at `ps`. -/
 theorem hit_parts {st : Store} (hw : st.WF) {k : QuotKind} {cv : CValH}
     (hhit : quotPinHitH st k cv = some true) :
     ∃ b ps, quotLiftedH st k cv = some b ∧ st.decNs cv.lps = some ps ∧

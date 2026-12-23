@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KCallX
 import ConLecheX86.F2.Prove.F7.KEnv
@@ -23,6 +23,8 @@ import ConLecheX86.F2.Model2.Memo3
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WhnfCoreBase
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -30,6 +32,7 @@ open ConLecheX86.Model ConLecheX86.Model.WhnfCoreH ConLecheX86.Prove.Store ConLe
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env
 
 open ConLecheX86.Hand.Model.ProjLazy
+open ConLecheX86.Link.Head (whnfCoreLoopWF2 whnfCoreStepWF2 wmProjHF2 wmPm WmFns)
 
 namespace ConLecheX86.F2.Prove.F7.WhnfCore
 open_if_ns ConLecheX86.Prove.F7.WhnfCore
@@ -82,7 +85,7 @@ end Forms
 
 section Model
 
-variable (L : Lim2) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool)
+variable (L : WcL) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool)
 
 /-- The run of a β peel to its end, then the loop. -/
 noncomputable def peelRest (m : Nat) (P : List Handle) (cur t : Handle) (args : Array Handle) (i : Nat) : RM Handle := do
@@ -155,7 +158,7 @@ def fuelOf {V : KView} : Cut V → Nat
 
 section Cuts
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 def Com (n f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (σ : RState) (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (φ : Nat) (P : List Handle) (sp : BitVec 64) (rest : RM Handle) (s : MachineData) : Prop :=
@@ -173,7 +176,7 @@ def Com (n f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t
   KAcc (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x ∧ (∀ p ∈ P, LiveE σ.store p) ∧ (y.a.f = true → P = [])
 
 noncomputable abbrev ML (f : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) : Nat → List Handle → Handle → RM Handle :=
-  whnfCoreLoopPF2 L y.fe y.e (K y.fe f y.e) y.a.d y.a.f
+  whnfCoreLoopWF2 L.lim L.C y.fe y.e (K y.fe f y.e) y.a.d y.a.f
 
 /-- The cut table. -/
 def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :

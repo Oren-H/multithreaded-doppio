@@ -3,6 +3,8 @@ import ConLecheX86.FlushCone.Cap16.ListFrame
 import ConLecheX86.FlushCone.Cap16.RecFrame
 import ConLecheX86.FlushCone.Cap16.PromoteRun
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 set_option linter.unusedSimpArgs false

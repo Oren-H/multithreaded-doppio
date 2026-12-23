@@ -2,6 +2,8 @@ import ConLecheX86.F2.M4a.IfaceWholeFacts
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 open ConLecheX86.F2.Prove.F9.IfaceWhole

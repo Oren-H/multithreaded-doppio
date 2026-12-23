@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.DefeqIface
 import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Supply

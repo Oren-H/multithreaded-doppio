@@ -47,6 +47,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model
@@ -60,7 +62,6 @@ open_if_ns ConLecheX86.F2.Prove.F11
 
 variable (T : TierI) [XHost]
 
-/-- v7's `genRecC`: the `ibC` form the chain proves (V8-WIRE). -/
 noncomputable abbrev genRecC0 (nd : Nat) : Contract (IArgs T GenA) :=
   ibC T (genSig nd) (genModel T)
 

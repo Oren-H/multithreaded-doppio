@@ -1,9 +1,11 @@
 module
 
 public import Kraken.X64.OmniSemantics
-public import Kraken.X64.WP.Host
+public import ConLecheStatement.KrakenWP.Host
 public import Kraken.X64.LabelSet
 public import ConLecheStatement.Heap
+
+open Kraken.X64
 
 /-!
 # The written text: its placement, its image in memory, and what "closed" means
@@ -36,10 +38,11 @@ open X86WP.Heap
 /-- The fragment `c` sits at index `k` of the host program. -/
 abbrev Code [Host] (c : Program) (k : Nat) : Prop := c.IsInfixAt Host.prog k
 
-/-- A directive is an instruction. -/
+/-- A directive is an instruction, or one of the directives that fill code (`.align`, `.nop n`, `.nops`), whose bytes
+Kraken does not give. -/
 def isInstrDir : Directive → Bool
-  | .instr _ => true
-  | _ => false
+  | .instr _ | .align .. | .nop _ | .nops _ => true
+  | .label _ | .byteArray _ | .word .. => false
 
 /-- The fewest bytes a directive can take in a layout: an instruction at least one, a label none, a data directive
 its own size (Kraken's `Layout.size` with every instruction one byte long). -/
@@ -48,6 +51,9 @@ def minSize : Directive → Nat
   | .label _ => 0
   | .byteArray arr => arr.size
   | .word n _ => n
+  | .align .. => 0
+  | .nop _ => 1
+  | .nops n => n
 
 /-- **The labels of the text are closed**: every label any of its directives uses (a jump, a call, an address, a
 data word) is a label of the text itself, and no label is defined twice; its `.rodata` holds data only (labels, data
@@ -203,6 +209,12 @@ def opNeeds {w : Width} (op : Operation w) : List Feature :=
   | .tzcnt .. => [.bmi1]
   | .lzcnt .. => [.lzcnt]
   | .bsr .. => []
+  | .bsf .. => []
+  | .bt .. => []
+  | .bts .. => []
+  | .btr .. => []
+  | .jrcxz .. => []
+  | .loop .. => []
   | .popcnt .. => [.popcnt]
   | .btc .. => []
   | .xchg .. => []
@@ -219,7 +231,6 @@ def opNeeds {w : Width} (op : Operation w) : List Feature :=
   | .call .. => []
   | .ret .. => []
   | .nop .. => []
-  | .nopalign .. => [.fill]
   | .prefetch .. => []
 
 /-- A legacy SSE form: its features at 128 bits; none of its encodings is wider. -/
@@ -256,7 +267,15 @@ def avxNeeds {w : AvxWidth} (op : AvxOperation w) : List Feature :=
   | .addps .. => legacyAt w []
   | .movdqu .. => legacyAt w []
   | .movdqa .. => legacyAt w []
-  | .paddd .. => legacyAt w []
+  | .padd .. => legacyAt w []
+  | .pand .. => legacyAt w []
+  | .pandn .. => legacyAt w []
+  | .por .. => legacyAt w []
+  | .pxor .. => legacyAt w []
+  | .psll .. => legacyAt w []
+  | .psrl .. => legacyAt w []
+  | .punpckl .. => legacyAt w []
+  | .punpckh .. => legacyAt w []
   | .pshufb .. => legacyAt w [.ssse3]
   | .pshufd .. => legacyAt w []
   | .palignr .. => legacyAt w [.ssse3]
@@ -271,14 +290,21 @@ def avxNeeds {w : AvxWidth} (op : AvxOperation w) : List Feature :=
   | .sha256msg2 .. => [.sha]
   | .vmovdqu32 .. => [.avx512]
   | .vmovdqa32 .. => [.avx512]
-  | .vpaddd .. => [.avx512]
-  | .vprord .. => [.avx512]
-  | .vpsrld .. => [.avx512]
+  | .vpadd .. => vexIntAt w
+  | .vpsll .. => vexIntAt w
+  | .vpsrl .. => vexIntAt w
+  | .vpand .. => vexIntAt w
+  | .vpandn .. => vexIntAt w
+  | .vpor .. => vexIntAt w
+  | .vpxor .. => vexIntAt w
+  | .vpunpckl .. => vexIntAt w
+  | .vpunpckh .. => vexIntAt w
+  | .vpror .. => [.avx512]
+  | .vperm2i128 .. => [.avx2]
   | .vpternlogd .. => [.avx512]
   | .vpshufb .. => vexIntAt w
   | .vshufps .. => vexAt w
-  | .vpermi2q .. => [.avx512]
-  | .vpermi2d .. => [.avx512]
+  | .vpermi2 .. => [.avx512]
   | .vinserti64x4 .. => [.avx512]
 
 /-- The register is one of `%xmm16` to `%xmm31` (or its `ymm` or `zmm` form). -/
@@ -300,6 +326,11 @@ def rmHigh {w : AvxWidth} : AvxRegOrMem w → Bool
   | .avx r => regHigh r
   | .mem _ => false
 
+/-- A shift count that is read from an upper register. -/
+def countHigh : AvxShiftCount → Bool
+  | .regOrMem rm => rmHigh rm
+  | .imm8 _ => false
+
 /-- **The form names a vector register numbered 16 to 31**, in any operand: one arm per constructor of Kraken's
 `AvxOperation`. The processor has these registers only in the EVEX encoding (AVX-512), and a legacy SSE form has no
 encoding that names one. -/
@@ -314,7 +345,15 @@ def avxNamesHigh {w : AvxWidth} (op : AvxOperation w) : Bool :=
   | .addps a0 a1 => rmHigh a0 || rmHigh a1
   | .movdqu a0 a1 => rmHigh a0 || rmHigh a1
   | .movdqa a0 a1 => rmHigh a0 || rmHigh a1
-  | .paddd a0 a1 => rmHigh a0 || rmHigh a1
+  | .padd _ a0 a1 => rmHigh a0 || rmHigh a1
+  | .pand a0 a1 => rmHigh a0 || rmHigh a1
+  | .pandn a0 a1 => rmHigh a0 || rmHigh a1
+  | .por a0 a1 => rmHigh a0 || rmHigh a1
+  | .pxor a0 a1 => rmHigh a0 || rmHigh a1
+  | .psll _ a0 c => rmHigh a0 || countHigh c
+  | .psrl _ a0 c => rmHigh a0 || countHigh c
+  | .punpckl _ a0 a1 => rmHigh a0 || rmHigh a1
+  | .punpckh _ a0 a1 => rmHigh a0 || rmHigh a1
   | .pshufb a0 a1 => rmHigh a0 || rmHigh a1
   | .pshufd a0 a1 _ => rmHigh a0 || rmHigh a1
   | .palignr a0 a1 _ => rmHigh a0 || rmHigh a1
@@ -329,14 +368,21 @@ def avxNamesHigh {w : AvxWidth} (op : AvxOperation w) : Bool :=
   | .sha256msg2 a0 a1 => rmHigh a0 || rmHigh a1
   | .vmovdqu32 a0 a1 => rmHigh a0 || rmHigh a1
   | .vmovdqa32 a0 a1 => rmHigh a0 || rmHigh a1
-  | .vpaddd a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
-  | .vprord a0 a1 _ => rmHigh a0 || rmHigh a1
-  | .vpsrld a0 a1 _ => rmHigh a0 || rmHigh a1
+  | .vpadd _ a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpsll _ a0 a1 c => rmHigh a0 || rmHigh a1 || countHigh c
+  | .vpsrl _ a0 a1 c => rmHigh a0 || rmHigh a1 || countHigh c
+  | .vpand a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpandn a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpor a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpxor a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpunpckl _ a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpunpckh _ a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpror _ a0 a1 _ => rmHigh a0 || rmHigh a1
+  | .vperm2i128 a0 a1 a2 _ => rmHigh a0 || rmHigh a1 || rmHigh a2
   | .vpternlogd a0 a1 a2 _ => rmHigh a0 || rmHigh a1 || rmHigh a2
   | .vpshufb a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
   | .vshufps a0 a1 a2 _ => rmHigh a0 || rmHigh a1 || rmHigh a2
-  | .vpermi2q a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
-  | .vpermi2d a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
+  | .vpermi2 _ a0 a1 a2 => rmHigh a0 || rmHigh a1 || rmHigh a2
   | .vinserti64x4 a0 a1 a2 _ => rmHigh a0 || rmHigh a1 || rmHigh a2
 
 /-- The features the operands of a vector form add: AVX-512 when one is an upper register. -/
@@ -389,6 +435,12 @@ def opFloat {w : Width} (op : Operation w) : Bool :=
   | .tzcnt .. => false
   | .lzcnt .. => false
   | .bsr .. => false
+  | .bsf .. => false
+  | .bt .. => false
+  | .bts .. => false
+  | .btr .. => false
+  | .jrcxz .. => false
+  | .loop .. => false
   | .popcnt .. => false
   | .btc .. => false
   | .xchg .. => false
@@ -405,7 +457,6 @@ def opFloat {w : Width} (op : Operation w) : Bool :=
   | .call .. => false
   | .ret .. => false
   | .nop .. => false
-  | .nopalign .. => false
   | .prefetch .. => false
 
 /-- **A vector form is a floating-point form**: its meaning in Kraken goes through Lean's `Float32`. One arm per
@@ -421,7 +472,15 @@ def avxFloat {w : AvxWidth} (op : AvxOperation w) : Bool :=
   | .addps .. => true
   | .movdqu .. => false
   | .movdqa .. => false
-  | .paddd .. => false
+  | .padd .. => false
+  | .pand .. => false
+  | .pandn .. => false
+  | .por .. => false
+  | .pxor .. => false
+  | .psll .. => false
+  | .psrl .. => false
+  | .punpckl .. => false
+  | .punpckh .. => false
   | .pshufb .. => false
   | .pshufd .. => false
   | .palignr .. => false
@@ -436,14 +495,21 @@ def avxFloat {w : AvxWidth} (op : AvxOperation w) : Bool :=
   | .sha256msg2 .. => false
   | .vmovdqu32 .. => false
   | .vmovdqa32 .. => false
-  | .vpaddd .. => false
-  | .vprord .. => false
-  | .vpsrld .. => false
+  | .vpadd .. => false
+  | .vpsll .. => false
+  | .vpsrl .. => false
+  | .vpand .. => false
+  | .vpandn .. => false
+  | .vpor .. => false
+  | .vpxor .. => false
+  | .vpunpckl .. => false
+  | .vpunpckh .. => false
+  | .vpror .. => false
+  | .vperm2i128 .. => false
   | .vpternlogd .. => false
   | .vpshufb .. => false
   | .vshufps .. => false
-  | .vpermi2q .. => false
-  | .vpermi2d .. => false
+  | .vpermi2 .. => false
   | .vinserti64x4 .. => false
 
 /-- The token a floating-point form adds. -/
@@ -461,7 +527,8 @@ vector register numbered 16 to 31, no floating-point form and no alignment direc
 def formsNamedB (code : Program) : Bool :=
   code.all fun d => match d with
     | .instr i => (instrNeeds i).all Feature.named
-    | _ => true
+    | .align .. | .nop _ | .nops _ => Feature.named .fill
+    | .label _ | .byteArray _ | .word .. => true
 
 /-- **The text is closed**: its labels are closed, its `.rodata` holds data only and it can be placed
 (`Check.ClosedText`), and every instruction of its `.text` is a form of the x86-64 base set (`formsNamedB`). -/

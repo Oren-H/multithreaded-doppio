@@ -1,7 +1,7 @@
 module
 
 public import Kraken.X64.Syntax
-public import ConLecheX86Text.Version9
+public import ConLecheX86Text.Version14
 public import Leap.Start.Text
 
 /-!
@@ -16,11 +16,13 @@ Written by `checker/maker/bytes_layer.py`; not to be edited.
 
 namespace Leap.Bytes.Binary
 
+open Kraken.X64
+
 /-- The checker's code. -/
-noncomputable abbrev checkerCode : Program := ConLecheX86.Text.Version9.code
+noncomputable abbrev checkerCode : Program := ConLecheX86.Text.Version14.code
 
 /-- The checker's tables. -/
-noncomputable abbrev checkerRodata : Program := ConLecheX86.Text.Version9.rodata
+noncomputable abbrev checkerRodata : Program := ConLecheX86.Text.Version14.rodata
 
 /-- The start code. -/
 noncomputable abbrev startCode : Program := ConLecheX86.Text.Start.code

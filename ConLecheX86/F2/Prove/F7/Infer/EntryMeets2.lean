@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F7.Infer.PutInlineDef
 import ConLecheX86.F2.Prove.F7.Infer.PutAt
 import ConLecheX86.F2.Prove.Kept.PutLemmas
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -18,7 +20,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer
 
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
-variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] {L : Lim2} (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-! ## Small lemmas -/
 
@@ -96,7 +98,7 @@ is not 12 bytes (nonzero: the answer; zero: through the stack guard at `infer__g
 theorem r_entry {k : Nat} (hk : XInfixAt InferE.code k)
     (probeT : EnvV → Bool → Handle → RM (Option Handle)) (putT : EnvV → Bool → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodySHF2 (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
     (hT1 : T1Inline V probeT)
     (n : Nat) (y : KArgs V HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V K probeT n y R ra t).Region ((inferC V K n).Outcome 0 y R ra t) .entry := by
@@ -237,7 +239,7 @@ empty slot or the slot of `h` with memo `0` (each through the stack guard at `in
 theorem r_probe {k : Nat} (hk : XInfixAt InferE.code k)
     (probeT : EnvV → Bool → Handle → RM (Option Handle)) (putT : EnvV → Bool → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodySHF2 (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
     (n : Nat) (y : KArgs V HFD) (R : SepProp) (ra : Int64) (t : MachineData)
     (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (d : Nat) :
     (cuts V K probeT n y R ra t).Region ((inferC V K n).Outcome 0 y R ra t) (.probe a Fr d) := by
@@ -409,10 +411,10 @@ one push, the call of `infer_body` (the probe's answer is `none`), the put, the 
 theorem r_miss {k : Nat} (hk : XInfixAt InferE.code k)
     (probeT : EnvV → Bool → Handle → RM (Option Handle)) (putT : EnvV → Bool → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodySHF2 (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
     {np : Nat} (hnp : np + 512 ≤ cStackSlack)
     (hput : (typePutK V putT np).Meets 0 (Kraken.Labels.label! "kr_type_put")) (hPI : T1PutInline V putT)
-    (n : Nat) (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K f).Meets 0 (Kraken.Labels.label! "infer_body"))
+    (n : Nat) (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K L f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hbelow : KnotBelow V K n) (y : KArgs V HFD) (R : SepProp) (ra : Int64) (t : MachineData)
     (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) :
     (cuts V K probeT n y R ra t).Region ((inferC V K n).Outcome 0 y R ra t) (.miss a Fr) := by
@@ -488,7 +490,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt InferE.code k)
     have hG2 : KGeom V y.x x2 := hgeo2
     have hX2 : y.σ.store.Ext σ2.store := hext2
     have hX2_pk := hext2_pk
-    have hb2 : inferBodySHF2 (K y.fe f y.e) y.fe y.a.d y.a.i y.σ = .ok (v2, σ2) := hm2
+    have hb2 : inferBodyWHF2 L y.e (K y.fe f y.e) y.fe y.a.d y.a.i y.σ = .ok (v2, σ2) := hm2
     obtain ⟨hv2, hl2⟩ := hres2
     obtain ⟨-, -, -, -, hv32⟩ := live_facts hrep2.1 hl2
     obtain ⟨us, mT, Fp, hcells, hh2, hh5, hul, hmok, hBw, hMw, hpost⟩ :=
@@ -666,11 +668,11 @@ on a miss the body and the put (the earlier entry after the fuel step). -/
 theorem r_slow {k : Nat} (hk : XInfixAt InferE.code k)
     (probeT : EnvV → Bool → Handle → RM (Option Handle)) (putT : EnvV → Bool → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodySHF2 (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
     {ng np : Nat} (hng : ng + 512 ≤ cStackSlack) (hnp : np + 512 ≤ cStackSlack)
     (hget : (typeGetK V probeT ng).Meets 0 (Kraken.Labels.label! "kr_type_get"))
     (hput : (typePutK V putT np).Meets 0 (Kraken.Labels.label! "kr_type_put"))
-    (n : Nat) (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K f).Meets 0 (Kraken.Labels.label! "infer_body"))
+    (n : Nat) (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K L f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hbelow : KnotBelow V K n) (y : KArgs V HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V K probeT n y R ra t).Region ((inferC V K n).Outcome 0 y R ra t) .slow := by
   xenter hk
@@ -787,7 +789,7 @@ theorem r_slow {k : Nat} (hk : XInfixAt InferE.code k)
       have hG2 : KGeom V y.x x2 := hG1.trans hgeo2
       have hX2 : y.σ.store.Ext σ2.store := hX1.trans hext2
       have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hext2 hX1_pk hext2_pk)
-      have hb2 : inferBodySHF2 (K y.fe f y.e) y.fe y.a.d y.a.i σ1 = .ok (v2, σ2) := hm2
+      have hb2 : inferBodyWHF2 L y.e (K y.fe f y.e) y.fe y.a.d y.a.i σ1 = .ok (v2, σ2) := hm2
       obtain ⟨hv2, hl2⟩ := hres2
       obtain ⟨-, -, -, -, hv32⟩ := live_facts hrep2.1 hl2
       xrun hk
@@ -839,7 +841,7 @@ theorem r_io {k : Nat} (hk : XInfixAt InferE.code k)
     {ng np : Nat} (hng : ng + 512 ≤ cStackSlack) (hnp : np + 512 ≤ cStackSlack)
     (hget : (xGetK V probeX ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hput : (xPutK V putX np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
-    (n : Nat) (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K f).Meets 0 (Kraken.Labels.label! "infer_body"))
+    (n : Nat) (hbody : ∀ f, f < n → KnotBelow V K (f + 1) → (bodyR V K L f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hbelow : KnotBelow V K n) (y : KArgs V HFD) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V K probeT n y R ra t).Region ((inferC V K n).Outcome 0 y R ra t) .io := by
   xenter hk
@@ -1010,7 +1012,7 @@ theorem infer_meets_code_any {k : Nat} (hk : XInfixAt InferE.code k)
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodySHF2 (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
     (hKio : ∀ fe f e d i, (K fe (f + 1) e).inferIO d i =
       slotI (probeX fe e 1) (putX fe e 1) (fun i => inferBodyIOHF2 (K fe f e) fe d i) i)
     {ngt npt ngx npx : Nat} (hngt : ngt + 512 ≤ cStackSlack) (hnpt : npt + 512 ≤ cStackSlack)
@@ -1020,7 +1022,7 @@ theorem infer_meets_code_any {k : Nat} (hk : XInfixAt InferE.code k)
     (htp : (typePutK V putT npt).Meets 0 (Kraken.Labels.label! "kr_type_put")) (hPI : T1PutInline V putT)
     (hxg : (xGetK V probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK V putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
-    (hbody : ∀ f, KnotBelow V K (f + 1) → (bodyR V K f).Meets 0 (Kraken.Labels.label! "infer_body"))
+    (hbody : ∀ f, KnotBelow V K (f + 1) → (bodyR V K L f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (n : Nat) (hbelow : KnotBelow V K n) :
     (inferC V K n).Meets 0 (Kraken.Labels.label! "infer") := by
   intro y R ra t hcall hargs hacc _
@@ -1043,7 +1045,7 @@ theorem infer_meets_code {k : Nat} (hk : XInfixAt InferE.code k) (W : KView)
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
-      slotI (probeT fe e) (putT fe e) (fun i => inferBodySHF2 (K fe f e) fe d i) i)
+      slotI (probeT fe e) (putT fe e) (fun i => inferBodyWHF2 L e (K fe f e) fe d i) i)
     (hKio : ∀ fe f e d i, (K fe (f + 1) e).inferIO d i =
       slotI (probeX fe e 1) (putX fe e 1) (fun i => inferBodyIOHF2 (K fe f e) fe d i) i)
     {ngt npt ngx npx : Nat} (hngt : ngt + 512 ≤ cStackSlack) (hnpt : npt + 512 ≤ cStackSlack)
@@ -1055,14 +1057,14 @@ theorem infer_meets_code {k : Nat} (hk : XInfixAt InferE.code k) (W : KView)
     (hxg : (xGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK (ConLecheX86.F2.Prove.F7.KView.withEnv W) putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (hbody : ∀ f, KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K (f + 1) →
-      (bodyC W K f).Meets 0 (Kraken.Labels.label! "infer_body"))
+      (bodyC L W K f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (n : Nat) (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n) :
     (inferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "infer") :=
   infer_meets_code_any (ConLecheX86.F2.Prove.F7.KView.withEnv W) K hk probeT putT probeX putX hK hKio hngt hnpt hngx hnpx
-    htg hT1 htp hPI hxg hxp (fun f hb => bodyC_eq K W f ▸ hbody f hb) n hbelow
+    htg hT1 htp hPI hxg hxp (fun f hb => bodyC_eq K L W f ▸ hbody f hb) n hbelow
 
 theorem infer_meets_today {k : Nat} (hk : XInfixAt InferE.code k) (W : KView) (L : Lim2) (mkB : EnvV → Bodies)
-    (hB : ∀ fe, (mkB fe).infer = inferSBF2 fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
+    (hB : ∀ fe, (mkB fe).infer = inferSWBF2 L fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))
     (putX : EnvV → Bool → Nat → Handle → Handle → RM Unit)
     (hpx : ∀ fe e, probeX fe e 1 = probeU fe e .inferIO) (hux : ∀ fe e, putX fe e 1 = ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e .inferIO)
@@ -1078,7 +1080,7 @@ theorem infer_meets_today {k : Nat} (hk : XInfixAt InferE.code k) (W : KView) (L
     (hxg : (xGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeX ngx).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hxp : (xPutK (ConLecheX86.F2.Prove.F7.KView.withEnv W) putX npx).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (hbody : ∀ f, KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) (f + 1) →
-      (bodyC W (ConLecheX86.F2.Prove.F7.theKnot L mkB) f).Meets 0 (Kraken.Labels.label! "infer_body"))
+      (bodyC L W (ConLecheX86.F2.Prove.F7.theKnot L mkB) f).Meets 0 (Kraken.Labels.label! "infer_body"))
     (n : Nat) (hbelow : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) n) :
     (inferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) (ConLecheX86.F2.Prove.F7.theKnot L mkB) n).Meets 0 (Kraken.Labels.label! "infer") :=
   infer_meets_code (ConLecheX86.F2.Prove.F7.theKnot L mkB) hk W (fun fe e => probeU fe e .infer) (fun fe e => ConLecheX86.F2.Prove.F7.Infer.Entry.putKept L fe e .infer) probeX putX

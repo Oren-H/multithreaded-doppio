@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import ConLecheX86.F2.Prove.F9.FlushInstWF
 import ConLecheX86.F2.Prove.F9.IfaceWholeAt
@@ -6,6 +7,8 @@ import ConLecheX86.Hand.F2.Prove.F9.DeclStepInlR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeAtR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.M3RU5R
+
+open Kraken.X64
 
 open X86WP (XHost)
 open ConLeche ConLeche.Verify ConLecheX86.Model ConLecheX86.Model.Store

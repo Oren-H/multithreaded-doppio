@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.Prove.Env.Push
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -113,7 +115,7 @@ theorem flags_at_promoted (scan : BitVec 64 → BitVec 64 → St L2 → DG (theO
   simp only at hs'
   subst hs'
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hnode, -, -, -, -, himgok, h3, -,
-    h4⟩ := hPost
+    h4, -⟩ := hPost
   refine flags_of_post (st := W.store w.s) (stc := cutTo (W.store w.s) (RV.pt S B w.s w.g))
     (us0 := (RV.img S B w.s w.g).us) (us1 := w.img'.us) (P := RV.pt S B w.s w.g)
     ?_ ?_ rfl ?_ ?_ ?_ ?_ hM2.2.1.decl hnode himgok.wf2 h3 h4

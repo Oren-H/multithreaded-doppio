@@ -21,6 +21,8 @@ import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -255,10 +257,6 @@ def G2.ok (σ : RState) (g : G1) (mode : Nat) (tb? : Option ProjTableH) (g2 : G2
     (mode = 0 → g2.extra = 0 ∧ g.cnP ≤ g2.margs.length) ∧
     (mode = 1 → ∃ tbl, tb? = some tbl ∧ g2.extra = tbl.numFields)
 
-/-- **What holds at every cut after the entry**: the entry's facts (the call `t`: the argument registers, the
-image facts, the stack area), the frame's registers (`rbp = fb t`, `r14`, `r15`, DF, `Kept`), and the model: the
-run of `majorToCtorH` from the entry state equals `rest` on the cut's state `σ`, whose image is `x` (`KRep`), with
-the image's geometry kept, the store grown, `S_FUEL` not risen. -/
 def Com (n : Nat) (y : KArgs VW MTA) (t : MachineData) (σ : RState) (x : KImg VW) (φ : Nat)
     (rest : RM MajorViewH) (s : MachineData) : Prop :=
   t.regs.r14.toBitVec = y.S ∧ t.regs.r15.toBitVec = y.B ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧

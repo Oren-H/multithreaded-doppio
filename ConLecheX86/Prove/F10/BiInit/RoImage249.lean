@@ -1,6 +1,8 @@
 import ConLecheX86.Isa.RoImage
 import ConLecheX86.Prove.F10.BiInit.Defs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Heap.SepProp
 open ConLecheX86.Check ConLecheX86.Engine.RoImage
 

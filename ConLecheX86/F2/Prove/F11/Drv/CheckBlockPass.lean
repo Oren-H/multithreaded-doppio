@@ -79,6 +79,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Prove.F9.PinListPass2Spec
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open Kraken.X64.Parser

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.M1.LinkInternAux
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Store

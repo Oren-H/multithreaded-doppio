@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.DeclStepNames
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Cap16.Names
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms

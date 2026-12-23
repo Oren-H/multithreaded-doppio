@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.PadBin
 import ConLecheX86.FlushCone.Prove.Cap16.RehashHot
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -115,7 +117,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
     (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.app img g h v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, hrsi, ht⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hlt, ⟨hnrc, hnb⟩, hrsi, ht⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -146,7 +148,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   xrun hk
   xcut (Cut2.aprobe img g h 3 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hv, hu3, hlt,
-      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_,
+      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_, apart := hnb,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
     · have hlim : img.tapp.limit ≤ img.tapp.n := Nat.le_of_lt hinv.tables.tapp.limit_lt
       first
@@ -168,7 +170,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
     (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.lam img g h v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, hrsi, ht⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hlt, ⟨hnrc, hnb⟩, hrsi, ht⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -199,7 +201,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   xrun hk
   xcut (Cut2.lprobe img g h 3 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hv, hu3, hlt,
-      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_,
+      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_, apart := hnb,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
     · rw [hotKey2_eq, shamt hlgp hlgl, key_eq_append, hrdi, home_rax _ _ hlgp hlgl, walk_zero _ _ hlgp hlgl]
       all_goals rfl
@@ -215,7 +217,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
     (img : StoreImg2) (g : GenImg) (h : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.pi img g h v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, hrsi, ht⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hlt, ⟨hnrc, hnb⟩, hrsi, ht⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -246,7 +248,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   xrun hk
   xcut (Cut2.pprobe img g h 3 0 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hv, hu3, hlt,
-      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_,
+      { rax := ?_, r11 := ?_, rsi := hrsi, lt := Nat.two_pow_pos _, key := ?_, apart := hnb,
         miss := fun e he => absurd he (Nat.not_lt_zero e) }⟩
     · rw [hotKey2_eq, shamt hlgp hlgl, key_eq_append, hrdi, home_rax _ _ hlgp hlgl, walk_zero _ _ hlgp hlgl]
       all_goals rfl

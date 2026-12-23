@@ -4,6 +4,8 @@ import X86WP.Heap.FldSimp
 import X86WP.Loop.Tactic
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -33,9 +35,9 @@ pm_get_l:
   jne pm_get_l__way1
   movq 8(%rax), %r10
   subq %r9, %r10
-  cmpq $2, %r10
+  cmpq $1, %r10
   ja pm_get_l__way1
-  movl %r10d, %eax
+  leal 1(%r10), %eax
   retq⸩
 
 def b1 : Program := ⸨prog|
@@ -44,9 +46,9 @@ pm_get_l__way1:
   jne pm_get_l__miss
   movq 24(%rax), %r10
   subq %r9, %r10
-  cmpq $2, %r10
+  cmpq $1, %r10
   ja pm_get_l__miss
-  movl %r10d, %eax
+  leal 1(%r10), %eax
   retq⸩
 
 def b2 : Program := ⸨prog|
@@ -69,12 +71,12 @@ theorem base9_eq {e : Bool} {g : Nat} (_hg : g < 2 ^ 32) :
     Nat.shiftLeft_eq]
   omega
 
-/-- **The text's test of a way in use**: the value qword less `base9` is at most 2 exactly when the tower byte and the
+/-- **The text's test of a way in use**: the value qword less `base9` is at most 1 exactly when the tower byte and the
 upper half are the phase's, and then it is the value byte. -/
 theorem probe {w : BitVec 64} {e : Bool} {g : Nat} (hg : g < 2 ^ 32)
-    (hv : X86WP.Heap.fld w.toNat 0 8 = 1 ∨ X86WP.Heap.fld w.toNat 0 8 = 2) (hm : X86WP.Heap.fld w.toNat 16 16 = 0) :
-    ((w - base9 e g).toNat ≤ 2 ↔ X86WP.Heap.fld w.toNat 8 8 = 2 + e.toNat ∧ hi32 w = g) ∧
-      ((w - base9 e g).toNat ≤ 2 → (w - base9 e g).toNat = X86WP.Heap.fld w.toNat 0 8) := by
+    (hv : X86WP.Heap.fld w.toNat 0 8 = 0 ∨ X86WP.Heap.fld w.toNat 0 8 = 1) (hm : X86WP.Heap.fld w.toNat 16 16 = 0) :
+    ((w - base9 e g).toNat ≤ 1 ↔ X86WP.Heap.fld w.toNat 8 8 = 2 + e.toNat ∧ hi32 w = g) ∧
+      ((w - base9 e g).toNat ≤ 1 → (w - base9 e g).toNat = X86WP.Heap.fld w.toNat 0 8) := by
   have he := Bool.toNat_le e
   have hw := w.isLt
   simp only [X86WP.Heap.fld, hi32, base9, BitVec.toNat_sub, BitVec.toNat_ofNat] at *
@@ -90,24 +92,24 @@ theorem key_ne {a b : Nat} (h1 : 1 ≤ a) (ha : a < 2 ^ 32) (_hb : b < 2 ^ 32) :
 
 theorem ways_def (p : PairImg) (o : Nat) (e : Bool) (g a b : Nat) : p.wayReadP o e g a b =
     if p.word o = PairImg.key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = 2 + e.toNat ∧ hi32 (p.word (o + 1)) = g
-    then some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8) else none := rfl
+    then some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 + 1) else none := rfl
 
 /-- A way whose key differs answers nothing. -/
 theorem wayP_missK {p : PairImg} {o : Nat} {e : Bool} {g a b : Nat} (hk : p.word o ≠ PairImg.key a b) :
     p.wayReadP o e g a b = none := by
   rw [ways_def, ite_eq_right (fun h => hk h.1)]
 
-/-- A way with the key whose value qword passes the test answers its value byte. -/
+/-- A way with the key whose value qword passes the test answers its value byte plus 1. -/
 theorem wayP_hit {p : PairImg} {o : Nat} {e : Bool} {g a b : Nat} (hg : g < 2 ^ 32) (hk : p.word o = PairImg.key a b)
-    (hv : X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 1 ∨ X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 2)
-    (hm : X86WP.Heap.fld (p.word (o + 1)).toNat 16 16 = 0) (ht : (p.word (o + 1) - base9 e g).toNat ≤ 2) :
-    p.wayReadP o e g a b = some (p.word (o + 1) - base9 e g).toNat := by
+    (hv : X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 0 ∨ X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 1)
+    (hm : X86WP.Heap.fld (p.word (o + 1)).toNat 16 16 = 0) (ht : (p.word (o + 1) - base9 e g).toNat ≤ 1) :
+    p.wayReadP o e g a b = some ((p.word (o + 1) - base9 e g).toNat + 1) := by
   rw [ways_def, ite_eq_left ⟨hk, (probe hg hv hm).1.mp ht⟩, (probe hg hv hm).2 ht]
 
 /-- A way with the key whose value qword fails the test answers nothing. -/
 theorem wayP_missV {p : PairImg} {o : Nat} {e : Bool} {g a b : Nat} (hg : g < 2 ^ 32)
-    (hv : X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 1 ∨ X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 2)
-    (hm : X86WP.Heap.fld (p.word (o + 1)).toNat 16 16 = 0) (ht : ¬ (p.word (o + 1) - base9 e g).toNat ≤ 2) :
+    (hv : X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 0 ∨ X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 = 1)
+    (hm : X86WP.Heap.fld (p.word (o + 1)).toNat 16 16 = 0) (ht : ¬ (p.word (o + 1) - base9 e g).toNat ≤ 1) :
     p.wayReadP o e g a b = none := by
   rw [ways_def, ite_eq_right (fun h => ht ((probe hg hv hm).1.mpr h.2))]
 
@@ -123,14 +125,15 @@ theorem getP_miss {p : PairImg} {e : Bool} {g a b : Nat} (h0 : p.wayReadP (4 * p
     (h1 : p.wayReadP (4 * p.set a b + 2) e g a b = none) : p.getP e g a b = 0 := by
   unfold PairImg.getP; rw [h0, h1]
 
-/-- The low half of a small word. -/
-theorem lo_small {w : BitVec 64} (h : w.toNat ≤ 2) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = w.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+/-- The low half of a small word plus 1. -/
+theorem lo_small {w : BitVec 64} (h : w.toNat ≤ 1) :
+    (BitVec.setWidth 64 (BitVec.setWidth 32 (w + 1#64))).toNat = w.toNat + 1 := by
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
 
-theorem le2_of {w : BitVec 64} (h : (2#64).ult w = false) : w.toNat ≤ 2 := by
+theorem le1_of {w : BitVec 64} (h : (1#64).ult w = false) : w.toNat ≤ 1 := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h; omega
 
-theorem gt2_of {w : BitVec 64} (h : (2#64).ult w = true) : ¬ w.toNat ≤ 2 := by
+theorem gt1_of {w : BitVec 64} (h : (1#64).ult w = true) : ¬ w.toNat ≤ 1 := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h; omega
 
 variable [XHost]
@@ -216,30 +219,30 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     xrun hk
     ·
       have k0 : x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t0 : (2#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = false := by assumption
+      have t0 : (1#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = false := by assumption
       rw [i0] at k0
       rw [i8] at t0
-      have h0 := wayP_hit (p := x.p) (e := x.e) hg k0 (v0 k0).1 (v0 k0).2 (le2_of t0)
+      have h0 := wayP_hit (p := x.p) (e := x.e) hg k0 (v0 k0).1 (v0 k0).2 (le1_of t0)
       xend
       refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
       · show (BitVec.setWidth 64 (BitVec.setWidth 32
-          (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g))).toNat = _
-        rw [i8, lo_small (le2_of t0), hans, getP_w0 h0]; rfl
+          (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g + 1#64))).toNat = _
+        rw [i8, lo_small (le1_of t0), hans, getP_w0 h0]; rfl
       · rw [hsp, h14] at hm; simp only [PairCells, TowerCell, OvlWords]; xsep hm
     ·
       have k0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by assumption
       rw [i0] at k0
       have h0 := wayP_missK (p := x.p) (e := x.e) (g := x.g) (ne_of_beq k0)
       have k1 : x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t1 : (2#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = false := by assumption
+      have t1 : (1#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = false := by assumption
       rw [i16] at k1
       rw [i24] at t1
-      have h1 := wayP_hit (p := x.p) (e := x.e) hg k1 (v1 k1).1 (v1 k1).2 (le2_of t1)
+      have h1 := wayP_hit (p := x.p) (e := x.e) hg k1 (v1 k1).1 (v1 k1).2 (le1_of t1)
       xend
       refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
       · show (BitVec.setWidth 64 (BitVec.setWidth 32
-          (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g))).toNat = _
-        rw [i24, lo_small (le2_of t1), hans, getP_w1 h0 h1]; rfl
+          (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g + 1#64))).toNat = _
+        rw [i24, lo_small (le1_of t1), hans, getP_w1 h0 h1]; rfl
       · rw [hsp, h14] at hm; simp only [PairCells, TowerCell, OvlWords]; xsep hm
     ·
       have k0 : (x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by assumption
@@ -258,10 +261,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [i0] at k0
       have h0 := wayP_missK (p := x.p) (e := x.e) (g := x.g) (ne_of_beq k0)
       have k1 : x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t1 : (2#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
+      have t1 : (1#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
       rw [i16] at k1
       rw [i24] at t1
-      have h1 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v1 k1).1 (v1 k1).2 (gt2_of t1)
+      have h1 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v1 k1).1 (v1 k1).2 (gt1_of t1)
       xend
       refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
       · show (0#64 : BitVec 64).toNat = _
@@ -269,27 +272,27 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       · rw [hsp, h14] at hm; simp only [PairCells, TowerCell, OvlWords]; xsep hm
     ·
       have k0 : x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t0 : (2#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
+      have t0 : (1#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
       rw [i0] at k0
       rw [i8] at t0
-      have h0 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v0 k0).1 (v0 k0).2 (gt2_of t0)
+      have h0 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v0 k0).1 (v0 k0).2 (gt1_of t0)
       have k1 : x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t1 : (2#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = false := by assumption
+      have t1 : (1#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = false := by assumption
       rw [i16] at k1
       rw [i24] at t1
-      have h1 := wayP_hit (p := x.p) (e := x.e) hg k1 (v1 k1).1 (v1 k1).2 (le2_of t1)
+      have h1 := wayP_hit (p := x.p) (e := x.e) hg k1 (v1 k1).1 (v1 k1).2 (le1_of t1)
       xend
       refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
       · show (BitVec.setWidth 64 (BitVec.setWidth 32
-          (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g))).toNat = _
-        rw [i24, lo_small (le2_of t1), hans, getP_w1 h0 h1]; rfl
+          (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g + 1#64))).toNat = _
+        rw [i24, lo_small (le1_of t1), hans, getP_w1 h0 h1]; rfl
       · rw [hsp, h14] at hm; simp only [PairCells, TowerCell, OvlWords]; xsep hm
     ·
       have k0 : x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t0 : (2#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
+      have t0 : (1#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
       rw [i0] at k0
       rw [i8] at t0
-      have h0 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v0 k0).1 (v0 k0).2 (gt2_of t0)
+      have h0 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v0 k0).1 (v0 k0).2 (gt1_of t0)
       have k1 : (x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 == PairImg.key x.a x.b) = false := by assumption
       rw [i16] at k1
       have h1 := wayP_missK (p := x.p) (e := x.e) (g := x.g) (ne_of_beq k1)
@@ -300,15 +303,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       · rw [hsp, h14] at hm; simp only [PairCells, TowerCell, OvlWords]; xsep hm
     ·
       have k0 : x.p.ws.getD ((r - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t0 : (2#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
+      have t0 : (1#64).ult (x.p.ws.getD ((r + 8#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
       rw [i0] at k0
       rw [i8] at t0
-      have h0 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v0 k0).1 (v0 k0).2 (gt2_of t0)
+      have h0 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v0 k0).1 (v0 k0).2 (gt1_of t0)
       have k1 : x.p.ws.getD ((r + 16#64 - x.p.base).toNat / 8) 0#64 = PairImg.key x.a x.b := by assumption
-      have t1 : (2#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
+      have t1 : (1#64).ult (x.p.ws.getD ((r + 24#64 - x.p.base).toNat / 8) 0#64 - base9 x.e x.g) = true := by assumption
       rw [i16] at k1
       rw [i24] at t1
-      have h1 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v1 k1).1 (v1 k1).2 (gt2_of t1)
+      have h1 := wayP_missV (p := x.p) (e := x.e) (a := x.a) (b := x.b) hg (v1 k1).1 (v1 k1).2 (gt1_of t1)
       xend
       refine pg_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
       · show (0#64 : BitVec 64).toNat = _

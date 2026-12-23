@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Store.StoreTables
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeMR
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.View (wT)

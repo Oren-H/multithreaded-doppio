@@ -12,6 +12,8 @@ import ConLecheX86.Prove.F10.BiInit.Whole
 import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.Bridge.FrontT
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model.Layout
 open ConLecheX86.Model.Pins

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -21,6 +21,8 @@ import ConLecheX86.F2.Compose.Closed.walk_wrap
 import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.F11.NestOccGo
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
@@ -34,11 +36,11 @@ theorem nativeNestOcc_c3 {ro : Program}
       ConLecheX86.Text.F2.fn.lps_has <:+: code → ConLecheX86.Text.F2.fn.walk_wrap <:+: code →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_nest_occ k →
         ConLecheX86.F2.Prove.F11.nestOccK.Meets 0 (Kraken.Labels.label! "ib_nest_occ")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro],
       ConLecheX86.F2.Prove.F11.nestOccK.Meets 0 (Kraken.Labels.label! "ib_nest_occ") := by
   intro _ _
   obtain ⟨_, h_no⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_nest_occ
-  exact ib_nest_occ_closed (code := ConLecheX86.Text.Version9.code) (ro := ro)
+  exact ib_nest_occ_closed (code := ConLecheX86.Text.Version14.code) (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3_lps_has ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap h_no
 
 end ConLecheX86.F2.Compose.Closed.G4TPremsC3

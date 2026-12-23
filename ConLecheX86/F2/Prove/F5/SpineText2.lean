@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 set_option maxRecDepth 8192
 
 open X86WP X86WP.Mech

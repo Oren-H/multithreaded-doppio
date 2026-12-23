@@ -40,6 +40,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Shared
 import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.WhnfCore
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.BelowKeep.Drv.BlockTablesKeep
 open ConLecheX86.Prove.F11.BelowKeep.ArmsKeep
 open ConLecheX86.Prove.F11.BelowKeep

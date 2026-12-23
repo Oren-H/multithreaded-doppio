@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Values.PinsCIGeo
 import ConLecheX86.F2.Compose.OuterKeep
 import ConLecheX86.F2.Prove.PinsC16.Compose.Values.PinsVIGeo
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F9.IfaceWhole (Outer DG)
 

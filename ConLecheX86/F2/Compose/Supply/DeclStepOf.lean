@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.SgGatesAt
 import ConLecheX86.F2.Compose.Closed.HkindIMc
 import ConLecheX86.F2.Compose.Supply.SuppliedC16
@@ -9,6 +10,8 @@ import ConLecheX86.F2.Compose.Supply.NatOpAt
 import ConLecheX86.F2.Compose.Supply.ByteOpAt
 import ConLecheX86.F2.Compose.Supply.ReducePinAt
 import ConLecheX86.F2.Compose.Supply.DivModAtE
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -24,8 +27,8 @@ namespace ConLecheX86.F2.Compose.Supply.DeclStepOf
 theorem hkind_of
     (hkeep : ∀ [XHost] (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Prove.F9.Arms.KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
-    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code RO],
+    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code RO],
       (ConLecheX86.Prove.F9.ArmX.kindXC (ConLecheX86.F2.Compose.ValueM.IMc a) none).Meets 0
         (Kraken.Labels.label! "decl_kind") :=
   ConLecheX86.F2.Compose.Closed.HkindIMc.hkind_IMc
@@ -46,8 +49,8 @@ theorem hkind_of
 theorem hgate_of
     (hkeep : ∀ [XHost] (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Prove.F9.Arms.KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
-    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata],
+    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata],
       (ConLecheX86.Prove.F9.ArmX.gateXC (ConLecheX86.F2.Compose.ValueM.IMc a)).Meets 0
         (Kraken.Labels.label! "decl_gate") := fun a _ _ =>
   SgGatesAt.declGate_IMc (ro := RO) a (g a).hI (g a).hD (hkind_of hkeep g a)

@@ -1,5 +1,8 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Blk.InstallIBBumpRecs
 import ConLecheX86.M4b.Proof.Install
+
+open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind
 open ConLecheX86.Link.Rerun

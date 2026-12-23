@@ -3,6 +3,8 @@ module
 public import Leap.Bytes.Place
 public import Leap.Binary.Machine
 
+open Kraken.X64
+
 /-!
 # A run of Kraken's program is a run of the bytes
 
@@ -21,11 +23,12 @@ open Kraken (Labels label? label! Layout WellFormedLayout)
 open ConLecheX86.Check
 open Leap.Machine
 
-/-- **The program is placed over the code sections `secs`**: its labels are among the labels `L`, and every
-instruction of it is an instruction of a part that a section of `secs` holds (`Seg`), inside the section, and names
-only labels of the program. -/
+/-- **The program is placed over the code sections `secs`**: its labels are among the labels `L`, it has no filling
+directive (`isFill`), and every instruction of it is an instruction of a part that a section of `secs` holds (`Seg`),
+inside the section, and names only labels of the program. -/
 structure Placed (L : Labels) (prog : Program) [W : WellFormedLayout prog] (secs : List Section) : Prop where
   sub : prog.toExecutable.labels ⊆ L
+  noFill : ∀ (k : Nat) (d : Directive), prog[k]? = some d → isFill d = false
   code : ∀ k inst, prog[k]? = some (.instr inst) →
     (∀ lbl ∈ inst.usedLabels, (prog.toExecutable.labels.label? lbl).isSome) ∧
     ∃ s, s ∈ secs ∧ ∃ K o ds o', Seg L prog W.toLayout s K o ds o' ∧
@@ -68,6 +71,7 @@ theorem allP_mono {Rd Rd' Wr Wr' : Nat → Prop} {Ex Ex' : Std.Rco Int64 → Pro
   | unaligned_sp _ => exact id
   | nonmem_load _ _ _ _ _ => exact id
   | nonmem_store _ _ _ _ _ => exact id
+  | nonmem_rmw _ _ _ _ _ _ => exact id
   | undefined cont ih => exact fun h v => ih v (h v)
   | require_read_access r cont ih => exact fun h => ⟨spanIn_mono hR h.1, ih () h.2⟩
   | require_write_access r cont ih => exact fun h => ⟨spanIn_mono hW h.1, ih () h.2⟩
@@ -121,6 +125,9 @@ theorem Placed.step_cases (P : Placed L prog secs) (s : MachineState) :
         (Kraken.Program.directivesAtAddress_addrOf prog hd hz)]
       simp only [Directives.interp, Directive.interp]
       exact ⟨_, rfl⟩
+    | align _ _ => exact nomatch P.noFill k _ hd
+    | nop _ => exact nomatch P.noFill k _ hd
+    | nops _ => exact nomatch P.noFill k _ hd
   · refine .inr (.inl ?_)
     have hall0 : Kraken.ZeroSizePrefix (prog.toExecutable.directivesAtAddress pc) [] := by
       refine ⟨prog.toExecutable.directivesAtAddress pc, by simp, fun c hc => ?_⟩
@@ -178,8 +185,8 @@ theorem Placed.step1P (P : Placed L prog secs) {Rd Rd' Wr Wr' : Nat → Prop} {E
 
 /-- **A step of Kraken's program is a step of the bytes, or no step** (no access checked). -/
 theorem Placed.step1 (P : Placed L prog secs) {s : MachineState} {mid : MachineState → Prop}
-    (h : _root_.step1 prog.toExecutable s mid) : mid s ∨ stepAll secs s mid := by
-  unfold _root_.step1 at h
+    (h : _root_.Kraken.X64.step1 prog.toExecutable s mid) : mid s ∨ stepAll secs s mid := by
+  unfold _root_.Kraken.X64.step1 at h
   rcases P.step_cases s with ⟨dd, next, hf, e⟩ | e | ⟨msg, e⟩
   · rw [e] at h
     exact .inr ⟨dd, next, hf, h⟩
@@ -205,7 +212,7 @@ theorem Placed.eventually (P : Placed L prog secs) {Rd Rd' Wr Wr' : Nat → Prop
 
 /-- **A run of Kraken's program is a run of the bytes** (no access checked). -/
 theorem Placed.eventuallyAll (P : Placed L prog secs) {Q : MachineState → Prop} {s : MachineState}
-    (h : Eventually (_root_.step1 prog.toExecutable) Q s) : Eventually (stepAll secs) Q s := by
+    (h : Eventually (_root_.Kraken.X64.step1 prog.toExecutable) Q s) : Eventually (stepAll secs) Q s := by
   induction h with
   | done s hq => exact .done s hq
   | step s mid ht _ ih =>

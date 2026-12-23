@@ -65,6 +65,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -117,10 +119,6 @@ theorem set10_get10 (l : List (BitVec 64)) (h : l.length = 11) (v : BitVec 64) :
 
 /-! ## A callee's answer to the front -/
 
-/-- **The `∃∗` and the pure part of a callee's `out`, read where `IAt` puts it** (the fourth factor, to the right
-of the records lent back), without normalising the assertion: `simp` with `sepConj_assoc` and
-`sepConj_pure_left_comm` on a thirty-factor frame is what made this module time out, and the factors here are
-matched, not rewritten. -/
 theorem out_front {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {A1 A2 A3 A4 A5 : SepProp} {ψ : α → Prop} {Z : α → SepProp}
     (h : ∀ y, ψ y → wpS p Q E s (Satisfies (A1 ∗ A2 ∗ A3 ∗ (A4 ∗ Z y) ∗ A5))) :

@@ -4,6 +4,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.TierKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

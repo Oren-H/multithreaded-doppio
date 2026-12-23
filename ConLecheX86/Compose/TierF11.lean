@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.StreamForm
 import ConLecheX86.M4a.Real
 import ConLecheX86.Compose.Views
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Prove.View
 

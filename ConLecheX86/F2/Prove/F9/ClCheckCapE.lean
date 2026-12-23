@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.ClCheckCap
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.ClCheckCapE
@@ -7,6 +7,8 @@ import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Isa.Statement2Bridge
 import ConLecheX86.Hand.Own.PinCells
 import ConLecheX86.F2.Entries.ClCheckPrefix
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -108,7 +110,7 @@ structure PartsCE (code ro : Program) (k0 k1 : Nat) where
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen → ctC.args (ctx a) e
   ct_acc : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →
-    WrOK (Wof a) 4096 → GrantAcc code ro k0 k1 a → ctC.acc (ctx a) e
+    WrOK (Wof a) (ConLecheX86.Prove.F9.ClCheck.Lof a) → GrantAcc code ro k0 k1 a → ctC.acc (ctx a) e
   ct_ends : ∀ a (e : MachineData) a' s, ctC.ends (ctx a) e a' s → GiveUpAt e a' s
   ct_post : ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen →

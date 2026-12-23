@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Put2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashProbe
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -17,7 +19,7 @@ theorem r_aprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.aprobe img g h sz d v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrsi, hd, hkey, hmiss⟩⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrsi, hd, hkey, hnb, hmiss⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -73,7 +75,7 @@ theorem r_aprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         exact hnz' hzz
     xcut (Cut2.aprobe img g h sz (d + 1) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
-        hv, hwords, hlt, { rax := ?_, r11 := hr11, rsi := hrsi, lt := hd1, key := hkey, miss := ?_ }⟩
+        hv, hwords, hlt, { rax := ?_, r11 := hr11, rsi := hrsi, lt := hd1, key := hkey, apart := hnb, miss := ?_ }⟩
       · show ((s.regs.rax.toBitVec + 4#64) &&& BitVec.ofNat 64 ((img.tapp.n - 1) * 4)).toNat =
           4 * img.tapp.walk (img.tapp.home (rangeKey img.tapp (hotKey2 img h))) (d + 1)
         rw [wrap_toNat img.tapp hrax hwl hlgl, HotImg.walk_succ]
@@ -102,12 +104,10 @@ theorem r_aprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hwfc : (cutTo x.st h).WF :=
       cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
     have hkeyv : keyApp v = some (hotKey2 img h) := hkey
-    have hcount : kindCount x.st (h + sz) keyApp = kindCount x.st h keyApp + 1 := by
-      have hstep := nodeCount_step2 (p := fun w => (keyApp w).isSome) hok.1.wf2 hentv (by rw [hnodev, hwords])
-      rw [kindCount, kindCount, hstep, hnodev, hkeyv]
-      rfl
-    have hmono : kindCount x.st (h + sz) keyApp ≤ kindCount x.st x.P keyApp :=
-      nodeCount_mono hspan
+    have hcount : enterCount x.st (h + sz) keyApp = enterCount x.st h keyApp + 1 :=
+      enterCount_one hok.1.wf2 hentv (by rw [hnodev, hwords]) (by rw [hnodev]; exact hkeyv) (by rw [hnodev]; exact hnb)
+    have hmono : enterCount x.st (h + sz) keyApp ≤ enterCount x.st x.P keyApp :=
+      enterCount_mono hspan
     have hroomc : img.tapp.count < img.tapp.limit := by
       have hc := hinv.room.count_app
       have hl := hinv.room.limit_app
@@ -134,10 +134,10 @@ theorem r_aprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro v' hv'
       rw [hat] at hv'
       exact (Option.some.inj hv').symm
-    have hput : HotOK (keyAppL img.tapp) (cutTo x.st (h + sz))
+    have hput : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (keyAppL img.tapp) (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo x.st (h + sz))
         (img.tapp.put (img.tapp.walk (img.tapp.home (rangeKey img.tapp (hotKey2 img h))) d) h) := by
-      refine HotOK.put_at hinv.tables.tapp hwfc (keyAppL_eq hkeyv) ?_ (by rw [cutTo_top]; omega) hd hz0
-        (fun e he => hmiss e he) hroomc
+      refine ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.put hwfc hinv.tables.tapp (keyAppL_eq hkeyv) ?_ (by rw [cutTo_top]; omega) (HotImg.walk_lt _ _ _) hz0
+        hroomc (Or.inr ⟨d, hd, rfl, fun e he => hmiss e he⟩) (fun _ _ _ hx => hx)
       intro q
       rw [cutTo_top]
       by_cases hq : (q : Nat) = h
@@ -146,22 +146,16 @@ theorem r_aprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         exact hat
       · rw [if_neg hq]
         exact hagree q hq
-    have hcl : kindCount x.st (h + sz) keyLam = kindCount x.st h keyLam := by
-      have hstep := nodeCount_step2 (p := fun w => (keyLam w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hklamv]
-      rfl
-    have hcp : kindCount x.st (h + sz) keyPi = kindCount x.st h keyPi := by
-      have hstep := nodeCount_step2 (p := fun w => (keyPi w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hkpiv]
-      rfl
-    have hcg : genCount x.st (h + sz) = genCount x.st h := by
-      have hstep := nodeCount_step2 (p := inGen) hok.1.wf2 hentv hszn
-      rw [genCount, genCount, hstep, hnodev, hgenv]
-      rfl
+    have hcl : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hklamv)
+    have hcp : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkpiv)
+    have hcg : genEnterCount x.st (h + sz) = genEnterCount x.st h :=
+      genEnterCount_other hok.1.wf2 hentv hszn (Or.inl (by rw [hnodev]; exact hgenv))
     have hroom : RoomOK2 x.st (h + sz) x.img
         { img with tapp := img.tapp.put (img.tapp.walk (img.tapp.home (rangeKey img.tapp (hotKey2 img h))) d) h } x.g g :=
       { count_app := by
-          show img.tapp.count + 1 = kindCount x.st (h + sz) keyApp
+          show img.tapp.count + 1 = enterCount x.st (h + sz) keyApp
           rw [hcount, hinv.room.count_app]
         count_lam := by rw [hcl]; exact hinv.room.count_lam
         count_pi := by rw [hcp]; exact hinv.room.count_pi
@@ -175,9 +169,9 @@ theorem r_aprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         ?_, (by rw [← hszn]; exact hrestv), hsz1, hrsi, hlt⟩
       refine ScanInv2.step_tabled hinv hok.1.wf2 hok.1.arena hentv hszn rfl rfl rfl rfl hput
-        (HotOK.grow hinv.tables.tlam hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hklamv))
-        (HotOK.grow hinv.tables.tpi hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hkpiv))
-        (GenOK.grow hinv.tables.tgen hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hgenv))
+        (hinv.tables.tlam.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hklamv)))
+        (hinv.tables.tpi.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hkpiv)))
+        (GenOKx.grow hinv.tables.tgen hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hgenv)))
         ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ?_ ?_ ?_ ?_ hroom
       · intro hx
         rw [hfixn] at hx
@@ -206,7 +200,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.lprobe img g h sz d v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrsi, hd, hkey, hmiss⟩⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrsi, hd, hkey, hnb, hmiss⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -262,7 +256,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         exact hnz' hzz
     xcut (Cut2.lprobe img g h sz (d + 1) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
-        hv, hwords, hlt, { rax := ?_, r11 := hr11, rsi := hrsi, lt := hd1, key := hkey, miss := ?_ }⟩
+        hv, hwords, hlt, { rax := ?_, r11 := hr11, rsi := hrsi, lt := hd1, key := hkey, apart := hnb, miss := ?_ }⟩
       · show ((s.regs.rax.toBitVec + 4#64) &&& BitVec.ofNat 64 ((img.tlam.n - 1) * 4)).toNat =
           4 * img.tlam.walk (img.tlam.home (hotKey2 img h)) (d + 1)
         rw [wrap_toNat img.tlam hrax hwl hlgl, HotImg.walk_succ]
@@ -291,12 +285,10 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hwfc : (cutTo x.st h).WF :=
       cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
     have hkeyv : keyLam v = some (hotKey2 img h) := hkey
-    have hcount : kindCount x.st (h + sz) keyLam = kindCount x.st h keyLam + 1 := by
-      have hstep := nodeCount_step2 (p := fun w => (keyLam w).isSome) hok.1.wf2 hentv (by rw [hnodev, hwords])
-      rw [kindCount, kindCount, hstep, hnodev, hkeyv]
-      rfl
-    have hmono : kindCount x.st (h + sz) keyLam ≤ kindCount x.st x.P keyLam :=
-      nodeCount_mono hspan
+    have hcount : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam + 1 :=
+      enterCount_one hok.1.wf2 hentv (by rw [hnodev, hwords]) (by rw [hnodev]; exact hkeyv) (by rw [hnodev]; exact hnb)
+    have hmono : enterCount x.st (h + sz) keyLam ≤ enterCount x.st x.P keyLam :=
+      enterCount_mono hspan
     have hroomc : img.tlam.count < img.tlam.limit := by
       have hc := hinv.room.count_lam
       have hl := hinv.room.limit_lam
@@ -323,10 +315,10 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro v' hv'
       rw [hat] at hv'
       exact (Option.some.inj hv').symm
-    have hput : HotOK keyLam (cutTo x.st (h + sz))
+    have hput : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo x.st (h + sz))
         (img.tlam.put (img.tlam.walk (img.tlam.home (hotKey2 img h)) d) h) := by
-      refine HotOK.put_at hinv.tables.tlam hwfc hkeyv ?_ (by rw [cutTo_top]; omega) hd hz0
-        (fun e he => hmiss e he) hroomc
+      refine ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.put hwfc hinv.tables.tlam hkeyv ?_ (by rw [cutTo_top]; omega) (HotImg.walk_lt _ _ _) hz0
+        hroomc (Or.inr ⟨d, hd, rfl, fun e he => hmiss e he⟩) (fun _ _ _ hx => hx)
       intro q
       rw [cutTo_top]
       by_cases hq : (q : Nat) = h
@@ -335,22 +327,16 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         exact hat
       · rw [if_neg hq]
         exact hagree q hq
-    have hcl : kindCount x.st (h + sz) keyApp = kindCount x.st h keyApp := by
-      have hstep := nodeCount_step2 (p := fun w => (keyApp w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hkappv]
-      rfl
-    have hcp : kindCount x.st (h + sz) keyPi = kindCount x.st h keyPi := by
-      have hstep := nodeCount_step2 (p := fun w => (keyPi w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hkpiv]
-      rfl
-    have hcg : genCount x.st (h + sz) = genCount x.st h := by
-      have hstep := nodeCount_step2 (p := inGen) hok.1.wf2 hentv hszn
-      rw [genCount, genCount, hstep, hnodev, hgenv]
-      rfl
+    have hcl : enterCount x.st (h + sz) keyApp = enterCount x.st h keyApp :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkappv)
+    have hcp : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkpiv)
+    have hcg : genEnterCount x.st (h + sz) = genEnterCount x.st h :=
+      genEnterCount_other hok.1.wf2 hentv hszn (Or.inl (by rw [hnodev]; exact hgenv))
     have hroom : RoomOK2 x.st (h + sz) x.img
         { img with tlam := img.tlam.put (img.tlam.walk (img.tlam.home (hotKey2 img h)) d) h } x.g g :=
       { count_lam := by
-          show img.tlam.count + 1 = kindCount x.st (h + sz) keyLam
+          show img.tlam.count + 1 = enterCount x.st (h + sz) keyLam
           rw [hcount, hinv.room.count_lam]
         count_app := by rw [hcl]; exact hinv.room.count_app
         count_pi := by rw [hcp]; exact hinv.room.count_pi
@@ -364,10 +350,10 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         ?_, (by rw [← hszn]; exact hrestv), hsz1, hrsi, hlt⟩
       refine ScanInv2.step_tabled hinv hok.1.wf2 hok.1.arena hentv hszn rfl rfl rfl rfl
-        (HotOK.grow hinv.tables.tapp hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact keyAppL_none hkappv))
+        (hinv.tables.tapp.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact keyAppL_none hkappv)))
         hput
-        (HotOK.grow hinv.tables.tpi hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hkpiv))
-        (GenOK.grow hinv.tables.tgen hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hgenv))
+        (hinv.tables.tpi.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hkpiv)))
+        (GenOKx.grow hinv.tables.tgen hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hgenv)))
         ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ?_ ?_ ?_ ?_ hroom
       · intro hx
         rw [hfixn] at hx
@@ -396,7 +382,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     (img : StoreImg2) (g : GenImg) (h sz d : Nat) (v : Node) :
     (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.pprobe img g h sz d v) := by
   xenter hk
-  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrsi, hd, hkey, hmiss⟩⟩ := hpre
+  obtain ⟨hregs, hinv, hv, hwords, hlt, ⟨hrax, hr11, hrsi, hd, hkey, hnb, hmiss⟩⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   have hargsF := hargs
   have haccF := hacc
@@ -452,7 +438,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         exact hnz' hzz
     xcut (Cut2.pprobe img g h sz (d + 1) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
-        hv, hwords, hlt, { rax := ?_, r11 := hr11, rsi := hrsi, lt := hd1, key := hkey, miss := ?_ }⟩
+        hv, hwords, hlt, { rax := ?_, r11 := hr11, rsi := hrsi, lt := hd1, key := hkey, apart := hnb, miss := ?_ }⟩
       · show ((s.regs.rax.toBitVec + 4#64) &&& BitVec.ofNat 64 ((img.tpi.n - 1) * 4)).toNat =
           4 * img.tpi.walk (img.tpi.home (hotKey2 img h)) (d + 1)
         rw [wrap_toNat img.tpi hrax hwl hlgl, HotImg.walk_succ]
@@ -481,12 +467,10 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hwfc : (cutTo x.st h).WF :=
       cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
     have hkeyv : keyPi v = some (hotKey2 img h) := hkey
-    have hcount : kindCount x.st (h + sz) keyPi = kindCount x.st h keyPi + 1 := by
-      have hstep := nodeCount_step2 (p := fun w => (keyPi w).isSome) hok.1.wf2 hentv (by rw [hnodev, hwords])
-      rw [kindCount, kindCount, hstep, hnodev, hkeyv]
-      rfl
-    have hmono : kindCount x.st (h + sz) keyPi ≤ kindCount x.st x.P keyPi :=
-      nodeCount_mono hspan
+    have hcount : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi + 1 :=
+      enterCount_one hok.1.wf2 hentv (by rw [hnodev, hwords]) (by rw [hnodev]; exact hkeyv) (by rw [hnodev]; exact hnb)
+    have hmono : enterCount x.st (h + sz) keyPi ≤ enterCount x.st x.P keyPi :=
+      enterCount_mono hspan
     have hroomc : img.tpi.count < img.tpi.limit := by
       have hc := hinv.room.count_pi
       have hl := hinv.room.limit_pi
@@ -513,10 +497,10 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro v' hv'
       rw [hat] at hv'
       exact (Option.some.inj hv').symm
-    have hput : HotOK keyPi (cutTo x.st (h + sz))
+    have hput : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo x.st (h + sz))
         (img.tpi.put (img.tpi.walk (img.tpi.home (hotKey2 img h)) d) h) := by
-      refine HotOK.put_at hinv.tables.tpi hwfc hkeyv ?_ (by rw [cutTo_top]; omega) hd hz0
-        (fun e he => hmiss e he) hroomc
+      refine ConLecheX86.Hand.Prove.Store.HotNear.HotOKx.put hwfc hinv.tables.tpi hkeyv ?_ (by rw [cutTo_top]; omega) (HotImg.walk_lt _ _ _) hz0
+        hroomc (Or.inr ⟨d, hd, rfl, fun e he => hmiss e he⟩) (fun _ _ _ hx => hx)
       intro q
       rw [cutTo_top]
       by_cases hq : (q : Nat) = h
@@ -525,22 +509,16 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         exact hat
       · rw [if_neg hq]
         exact hagree q hq
-    have hcl : kindCount x.st (h + sz) keyLam = kindCount x.st h keyLam := by
-      have hstep := nodeCount_step2 (p := fun w => (keyLam w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hklamv]
-      rfl
-    have hcp : kindCount x.st (h + sz) keyApp = kindCount x.st h keyApp := by
-      have hstep := nodeCount_step2 (p := fun w => (keyApp w).isSome) hok.1.wf2 hentv hszn
-      rw [kindCount, kindCount, hstep, hnodev, hkappv]
-      rfl
-    have hcg : genCount x.st (h + sz) = genCount x.st h := by
-      have hstep := nodeCount_step2 (p := inGen) hok.1.wf2 hentv hszn
-      rw [genCount, genCount, hstep, hnodev, hgenv]
-      rfl
+    have hcl : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hklamv)
+    have hcp : enterCount x.st (h + sz) keyApp = enterCount x.st h keyApp :=
+      enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkappv)
+    have hcg : genEnterCount x.st (h + sz) = genEnterCount x.st h :=
+      genEnterCount_other hok.1.wf2 hentv hszn (Or.inl (by rw [hnodev]; exact hgenv))
     have hroom : RoomOK2 x.st (h + sz) x.img
         { img with tpi := img.tpi.put (img.tpi.walk (img.tpi.home (hotKey2 img h)) d) h } x.g g :=
       { count_pi := by
-          show img.tpi.count + 1 = kindCount x.st (h + sz) keyPi
+          show img.tpi.count + 1 = enterCount x.st (h + sz) keyPi
           rw [hcount, hinv.room.count_pi]
         count_lam := by rw [hcl]; exact hinv.room.count_lam
         count_app := by rw [hcp]; exact hinv.room.count_app
@@ -554,10 +532,10 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         ?_, (by rw [← hszn]; exact hrestv), hsz1, hrsi, hlt⟩
       refine ScanInv2.step_tabled hinv hok.1.wf2 hok.1.arena hentv hszn rfl rfl rfl rfl
-        (HotOK.grow hinv.tables.tapp hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact keyAppL_none hkappv))
-        (HotOK.grow hinv.tables.tlam hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hklamv))
+        (hinv.tables.tapp.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact keyAppL_none hkappv)))
+        (hinv.tables.tlam.grow hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hklamv)))
         hput
-        (GenOK.grow hinv.tables.tgen hagree hnone (fun v' hv' => by rw [hsame v' hv']; exact hgenv))
+        (GenOKx.grow hinv.tables.tgen hagree hnone (fun v' hv' => Or.inl (by rw [hsame v' hv']; exact hgenv)))
         ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩ ?_ ?_ ?_ ?_ hroom
       · intro hx
         rw [hfixn] at hx

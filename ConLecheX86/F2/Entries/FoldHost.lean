@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Entries.Invariant
 import ConLecheX86.Compose.HostOf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Check.V2 (InBlock WriteSet ReadSet ImageSet ExecIn step1P callStep)

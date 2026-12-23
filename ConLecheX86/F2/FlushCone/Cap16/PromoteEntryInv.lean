@@ -3,6 +3,8 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteTopEntry
 import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store

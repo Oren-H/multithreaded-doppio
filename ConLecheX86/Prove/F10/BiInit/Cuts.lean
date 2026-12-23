@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F10.BiInit.Code
 import X86WP.Loop.Tactic
 import X86WP.Heap.Extra
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link ConLecheX86.Prove.Store

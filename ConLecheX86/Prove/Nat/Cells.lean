@@ -1,6 +1,8 @@
 import X86WP.Heap.Extra
 import ConLecheX86.Pilot.WordArrays
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Nat.Cells

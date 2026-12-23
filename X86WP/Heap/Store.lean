@@ -5,6 +5,8 @@ public import X86WP.Rules.Window
 public meta import X86WP.Attr
 public import X86WP.Attr
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Heap

@@ -3,6 +3,8 @@ import ConLecheX86.M3a.Abstract
 import ConLecheX86.Prove.Walk.AbsC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 

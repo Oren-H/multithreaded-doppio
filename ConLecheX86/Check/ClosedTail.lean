@@ -3,6 +3,8 @@ module
 public import ConLecheX86.Check.ClosedCheck
 public meta import Lean.Data.Name
 
+open Kraken.X64
+
 /-!
 # The closed-text clause of a text whose read-only list ends with a block
 

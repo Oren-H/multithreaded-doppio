@@ -6,6 +6,8 @@ import ConLecheX86.M1.LinkIntern
 import X86WP.Mech.Contract
 import ConLecheX86.Prove.F0.GiveUp
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Model.Layout
@@ -139,7 +141,7 @@ def bv0 (W : BitVec 64) : BvarImg := ⟨at' W W_BVAR, List.replicate 65536 0⟩
 variable [XHost]
 
 def otherAreas : List (Nat × Nat) :=
-  [(W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (W_STACK_LO, W_STACK_HI - W_STACK_LO), (W_XSTK, C_XSTK), (W_LIMB, C_LIMB),
    (W_RULET, 16 * 2 ^ C_SIDE_MAXLOG), (W_LEQV, 16 * 2 ^ C_SIDE_MAXLOG), (W_INST, 16 * 2 ^ C_SIDE_MAXLOG),
    (W_WALK, C_WALK_KINDS * C_WALK_BYTES), (W_PAIR, 32 * 2 ^ C_PAIR_MAXLOG),

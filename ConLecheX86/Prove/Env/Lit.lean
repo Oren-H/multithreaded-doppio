@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Store.GenMakers
 import ConLecheX86.M4a.Names
 import ConLecheX86.M1.LinkBase
 
+open Kraken.X64
+
 open X86WP.Heap
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 

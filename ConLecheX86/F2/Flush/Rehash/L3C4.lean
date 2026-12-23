@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Rehash.Edisp2
 import ConLecheX86.FlushCone.Prove.Cap16.RehashL3
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Cap16
@@ -21,7 +23,7 @@ theorem r_l3 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   xrun hk
   xcut (Cut2.fix img g h 6 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, hv, hu, hlt, ?_, hnrc, ?_, hfixed⟩
+      hinv, ⟨hv, letBehindB_tag (by omega)⟩, hu, hlt, ?_, hnrc, ?_, hfixed⟩
     · rw [hw3]
     · first | rfl | decide | simp
   · exact hm
@@ -39,7 +41,7 @@ theorem r_c4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   xrun hk
   xcut (Cut2.fix img g h 8 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, hv, hu, hlt, ?_, hnrc, ?_, hfixed⟩
+      hinv, ⟨hv, letBehindB_tag (by omega)⟩, hu, hlt, ?_, hnrc, ?_, hfixed⟩
     · rw [hw3]
     · first | rfl | decide | simp
   · exact hm

@@ -9,6 +9,8 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.FlushCone.Cap16.PartPromoteEntryInv
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 
@@ -53,7 +55,6 @@ structure EntryArgs {V : Tables2} (x : PromoArgs2 V) : Prop where
   lit : LitResOK x.stc x.lr
   vok : V.ok (zoneSt x) (zoneImg x) x.vi
   rep : EnvRep x.stc ⟨x.fe.base, [], x.fe.wk⟩ (zoneImg x) x.e
-  /-- G-E4: the cut keeps every ENTRY (node and header) below `P`, as `Store.restrict` does. -/
   nodes_below : ∀ h : Handle, h < x.P → x.stc.nodes[h]? = x.st.nodes[h]?
   packed : Packed2 x.stc x.img.us
   top : x.stc.top = x.P
@@ -63,7 +64,7 @@ structure EntryArgs {V : Tables2} (x : PromoArgs2 V) : Prop where
 theorem envRep_cap {st : Store} {V : ConLecheX86.Model.EnvV} {img : StoreImg2} {e : EnvImg}
     (hR : EnvRep st V img e) (c : Nat) : EnvRep { st with cap := c } V img e :=
   { et_pos := hR.et_pos, et_le := hR.et_le, ews_cap := hR.ews_cap, rt_le := hR.rt_le, eb_geom := hR.eb_geom,
-    rb_geom := hR.rb_geom, ob_geom := hR.ob_geom,
+    rb_geom := hR.rb_geom, ob_geom := hR.ob_geom, rb_eb := hR.rb_eb,
     ows_len := hR.ows_len, mws_len := hR.mws_len, rws_len := hR.rws_len, off_len := hR.off_len,
     off_pos := hR.off_pos, off_mono := hR.off_mono, crec := hR.crec, word := hR.word, decl_name := hR.decl_name,
     own_decl := hR.own_decl, name := hR.name, tile := hR.tile, own := hR.own, tables := hR.tables,

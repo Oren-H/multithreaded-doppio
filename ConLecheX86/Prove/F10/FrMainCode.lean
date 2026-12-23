@@ -1,6 +1,8 @@
 import ConLecheX86Text.FrMain2
 import Kraken.X64.Parser
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F10.FrMain

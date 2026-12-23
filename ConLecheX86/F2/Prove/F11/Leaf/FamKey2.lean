@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.Leaf.FamKeyCode2
 import ConLecheX86.F2.Prove.F11.Leaf.FamKeyModel2
@@ -18,6 +18,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -1335,7 +1337,7 @@ theorem fam_key_meets_code {k : Nat} (hk : XInfixAt FamKeyCode.code k)
   xnormt
   xsep hm
 
-theorem ib_family_key_checks_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_family_key_checks k)
+theorem ib_family_key_checks_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_family_key_checks k)
     (L : EnvLink T.V) (c nd : Nat) (hnd : 96 + c ≤ nd)
     (hTy : ∀ fe st img e, T.V.envOK fe st img e → ∀ n ci, fe.findV st n = some ci →
       (st.decodeE ci.cv.type).isSome)

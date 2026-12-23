@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.LeafGoEntry
 import ConLecheX86.F2.Prove.F7.LeafGoEnter
 import ConLecheX86.F2.Prove.F7.LeafGoOut
@@ -6,10 +6,13 @@ import ConLecheX86.F2.Prove.F7.LeafGoArmsA
 import ConLecheX86.F2.Prove.F7.LeafGoArmsB
 import ConLecheX86.F2.Prove.F7.LeafGoScan0
 import ConLecheX86.F2.Prove.F7.LeafGoScan1
+import ConLecheX86.F2.Prove.F7.LeafGuardText
 import ConLecheX86.F2.Prove.F11.WalkArena
 import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -44,12 +47,14 @@ theorem leafGo_meets_code {k : Nat} (hk : XInfixAt code k) :
       | .fvar i ty => r_fvar hk (N + 1) x R ra t i ty
       | .scan0 i ty j => r_scan0 hk (N + 1) x R ra t i ty j
       | .scan1 i ty j => r_scan1 hk (N + 1) x R ra t i ty j
+      | .app i ty => r_append hk (N + 1) x R ra t i ty
       | .type i ty b1 => r_type hk N ih x R ra t i ty b1
       | .out b' ws' => r_out hk (N + 1) x R ra t b' ws')
-      .entry rfl ⟨rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩
+      .entry rfl ⟨rfl, rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩
       hmem
 
-theorem leaf_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.leaf_guard k) (N : Nat) :
+/-- **`leaf_go` meets `leafGoC N`** on the text of `leaf_guard.s`. -/
+theorem leaf_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.leaf_guard k) (N : Nat) :
     (ConLecheX86.F2.Prove.F7.IotaB.Leaf.leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go") :=
   leafGo_meets_code (code_eq_text ▸ hk) N
 

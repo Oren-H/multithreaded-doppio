@@ -43,6 +43,8 @@ import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.G2.BoundE
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.PartBound
 
 open X86WP (XHost XInfixAt)

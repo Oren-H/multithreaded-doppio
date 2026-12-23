@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.PiObjlist
 import ConLecheX86.Prove.F1.Line
 import ConLecheX86.Prove.F1.IndLRec
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLeche ConLeche.Frontend

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.HoleMLib
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 

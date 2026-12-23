@@ -53,6 +53,8 @@ import ConLecheX86.F2.Model2.Copy2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
@@ -142,15 +144,10 @@ theorem entry_prog (a : IArgs T GA) {σ1 σ2 : RState} {cv : List CValH}
     rw [RM.bind_ok hF, RM.bind_ok hE, RM.bind_ok hP]
     exact hR
 
-/-! ## The laws the entry region needs (to be supplied from `genRecC` and DgenModel by the assembly) -/
-
 section Machine
 
 variable [XHost]
 
-/-- **What `r_entry` needs beyond the cuts** (the placeholder `Ph` puts no law on `sig`, `made`): the callees'
-signatures `ps` (ib_target_pins) and `ss` (ib_class_stream_recs) at their ghosts `pA`, `sA`. Each field names the
-instruction that needs it. -/
 structure LawsE (P : Ph T) (a : IArgs T GA) {PA SA : Type} (ps : ISig PA Unit) (pA : PA)
     (ss : ISig SA (List CValH)) (sA : SA) : Prop where
   /-- [6-12]: the argument registers. -/

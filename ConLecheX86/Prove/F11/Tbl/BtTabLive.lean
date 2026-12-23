@@ -1,7 +1,10 @@
+-- Holds text of con-leche (https://github.com/leanprover/con-leche; Apache License 2.0: LICENSES/con-leche-LICENSE), changed.
 import ConLecheX86.Prove.F11.Tbl.Contracts
 import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.M1.LinkBase
 import ConLecheX86.Prove.F11.Blk.InstallForms
+
+open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.Leaf (LiveNm)

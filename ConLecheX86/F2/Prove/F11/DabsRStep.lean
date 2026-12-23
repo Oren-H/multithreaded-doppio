@@ -15,6 +15,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Walk.LiftModel
 import ConLecheX86.F2.Roots.Prove.View.RBitsIntern
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 

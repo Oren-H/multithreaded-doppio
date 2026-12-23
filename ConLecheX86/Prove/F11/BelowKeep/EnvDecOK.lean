@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Prove.F7

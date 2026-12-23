@@ -1,6 +1,8 @@
 import ConLecheX86.Cap16.DrvFoldF
 import ConLecheX86.M4a.TopLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Link
 open ConLecheX86.Prove.F9.Decl (Iface)
 

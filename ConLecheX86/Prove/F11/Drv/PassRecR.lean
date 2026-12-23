@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Drv.PassRec
 import ConLecheX86.Prove.F11.Drv.PassRoomSpan
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

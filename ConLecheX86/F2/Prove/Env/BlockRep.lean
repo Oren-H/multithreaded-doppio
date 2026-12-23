@@ -6,6 +6,9 @@ import ConLecheX86.F2.Store.StoreLemmas2
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.BlockRep
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
@@ -91,6 +94,21 @@ theorem arenaOK2_nwFold {st : Store} (hwf : st.WF2) (ews : List (BitVec 64)) :
     obtain ⟨v, hv⟩ := hn o (by simp)
     have h1 := ConLecheX86.F2.Prove.Env.ArenaOK2.setNW hwf h hv o 0 0
     exact arenaOK2_nwFold hwf ews offs _ (arenaOK2_congr h1 rfl rfl rfl) (fun o' ho' => hn o' (by simp [ho']))
+
+/-- The names' words lie inside the names: nothing behind a node of three units is written. -/
+theorem behindOK_nwFold {st : Store} (hwf : st.WF2) (ews : List (BitVec 64)) :
+    ∀ (offs : List Nat) (us : List (BitVec 32)), BehindOK st us →
+      (∀ o ∈ offs, ∃ v, st.node? (nameAt ews o) = some (.n v)) → BehindOK st (nwFold ews us offs)
+  | [], _, h, _ => h
+  | o :: offs, us, h, hn => by
+    show BehindOK st (nwFold ews (ConLecheX86.F2.Prove.Env.Block.setNW us (nameAt ews o) o) offs)
+    refine behindOK_nwFold hwf ews offs _ ?_ (fun o' ho' => hn o' (by simp [ho']))
+    obtain ⟨v, hv⟩ := hn o (by simp)
+    obtain ⟨en, hen, he⟩ := node?_eq_some hv
+    refine h.write_in hwf (ConLecheX86.F2.Prove.Env.Block.setNW_length ..) (j := nameAt ews o + 4)
+      ⟨nameAt ews o, en, hen, Nat.lt_add_of_pos_right (by decide), ?_⟩ (fun m hm => getD_set_ne2 (Ne.symm hm))
+    have h6 : 6 ≤ en.node.units := by rw [he]; cases v <;> simp [Node.units, Node.small, Node.words]
+    exact Nat.add_lt_add_left (by omega) _
 
 /-! ## The theorem -/
 
@@ -223,11 +241,12 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     rw [heq] at hw
     omega
   refine ⟨⟨hwf', arenaOK2_congr (arenaOK2_nwFold hok.wf2 e.ews offs img.us hok.arena hnames) hnodes hres hcap,
-    ?_, ?_, hotOK_congr hnode hok.tapp, hotOK_congr hnode hok.tlam, hotOK_congr hnode hok.tpi⟩, ?_⟩
+    ?_, ?_, hok.tapp.congr hnode, hok.tlam.congr hnode, hok.tpi.congr hnode, ?_⟩, ?_⟩
   · show img.top = st'.top
     rw [htop]; exact hok.top
   · show img.limit = st'.cap
     rw [hcap]; exact hok.limit
+  · exact (behindOK_nwFold hok.wf2 e.ews _ img.us hok.behind hnames).congr hnode htop rfl (fun _ _ => rfl)
   refine
     { et_pos := by show 1 ≤ e.et; omega
       et_le := het
@@ -236,6 +255,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
       eb_geom := hR.eb_geom
       rb_geom := hR.rb_geom
       ob_geom := hR.ob_geom
+      rb_eb := hR.rb_eb
       ows_len := hR.ows_len
       mws_len := hR.mws_len
       rws_len := hR.rws_len

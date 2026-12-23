@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.FrPost.FrSideKeepVWPay
 import ConLecheX86.F2.Compose.PinsF2MFrPost2E
 import ConLecheX86.F2.Compose.Values.HpaPluggedB
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs Code)

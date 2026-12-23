@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Replace
 import ConLecheX86.Prove.F11.BelowKeep.NestWalk
 import ConLecheX86.Prove.F11.Blk.IndRuleCtorSrc
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

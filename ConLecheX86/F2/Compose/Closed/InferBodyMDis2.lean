@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Closed.InferBodyM
 import ConLecheX86.F2.Compose.Closed.InferBodyMDis
 import ConLecheX86.F2.Compose.Supply.SuppliesM
@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import ConLecheX86.F2.Prove.F7.Infer.GuardTop
 import ConLecheX86.F2.Prove.F7.PropIrrel
 import ConLecheX86.F2.Prove.F7.Infer.Entry
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

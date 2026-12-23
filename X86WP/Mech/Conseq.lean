@@ -4,6 +4,8 @@ public import X86WP.Mech.Frame
 public import X86WP.Heap.Bridge
 import all Kraken.Separation
 
+open Kraken.X64
+
 @[expose] public section
 
 namespace X86WP.Mech
@@ -54,6 +56,8 @@ theorem reserve_split_low {d d' : Nat} (hdd : d ≤ d') (hd' : d' < 2 ^ 64) (r :
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
   omega
 
+/-- **A larger stack reservation**: a contract met with
+reservation `d` is met with every reservation `d' ≥ d` below `2^64`. -/
 theorem Contract.Meets.mono_room [XHost] {c : Contract α} {d d' : Nat} {entry : Int64}
     (h : c.Meets d entry) (hdd : d ≤ d') (hd' : d' < 2 ^ 64) : c.Meets d' entry := by
   intro x R ra t hcall hargs hacc hstk
@@ -118,8 +122,6 @@ theorem Contract.Meets.of_large [XHost] {c : Contract α} {d : Nat} (hd : 2 ^ 64
   intro x R ra t hcall _
   exact absurd hcall (not_call_of_large hd)
 
-/-- **The reservation at an entry is below `2^64`**, read from the entry memory (w-g49's request: the bound a
-proof needs for `sysv_call_heap` when the reservation grows with a depth). The proof of the examples' `reserve_lt`, taken into the layer. -/
 theorem reserve_lt {m : Mem 64} {ra : Int64} {r : BitVec 64} {d : Nat} {R : MemP}
     (h : m =⋆ Kraken.X64.Stack.RetCell ra r ⋆ (Kraken.Stack.Reserve d r ⋆ R)) : d < 2 ^ 64 := by
   refine Nat.lt_of_not_le fun hd => ?_

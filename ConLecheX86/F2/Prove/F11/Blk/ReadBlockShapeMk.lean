@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Blk.ElimLive110
 import ConLecheX86.Prove.F11.Blk.RecsRules110
 import ConLecheX86.F2.Models.AliasBlk
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

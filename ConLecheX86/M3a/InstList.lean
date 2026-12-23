@@ -22,6 +22,7 @@ def instListGo (useMemo : MemoPolicy) (args : Array Handle) (k : Nat) (h : Handl
   match s.st.viewE? h with
   | none => none
   | some (.bvar i) =>
+    if i < d then some (h, s) else
     let j := i - d
     if hj : j < k then
       if hlt : j < args.size then
@@ -46,27 +47,27 @@ def instListGo (useMemo : MemoPolicy) (args : Array Handle) (k : Nat) (h : Handl
         | some (a', s) => s.intern (.app f' a')
     else none else none
   | some (.lam ty b) =>
-    if ht : ty < h then if hb : b < h then if d + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then
       withMemo useMemo h d s fun s =>
         match instListEnter useMemo args k ty d s with
         | none => none
         | some (ty', s) =>
-        match instListEnter useMemo args k b (d + 1) s with
+        match (if d < satLbr then instListEnter useMemo args k b (d + 1) s else some (b, s)) with
         | none => none
         | some (b', s) => s.intern (.lam ty' b')
-    else none else none else none
+    else none else none
   | some (.forallE ty b) =>
-    if ht : ty < h then if hb : b < h then if d + 1 < satLbr then
+    if ht : ty < h then if hb : b < h then
       withMemo useMemo h d s fun s =>
         match instListEnter useMemo args k ty d s with
         | none => none
         | some (ty', s) =>
-        match instListEnter useMemo args k b (d + 1) s with
+        match (if d < satLbr then instListEnter useMemo args k b (d + 1) s else some (b, s)) with
         | none => none
         | some (b', s) => s.intern (.forallE ty' b')
-    else none else none else none
+    else none else none
   | some (.letE ty x b) =>
-    if ht : ty < h then if hx : x < h then if hb : b < h then if d + 1 < satLbr then
+    if ht : ty < h then if hx : x < h then if hb : b < h then
       withMemo useMemo h d s fun s =>
         match instListEnter useMemo args k ty d s with
         | none => none
@@ -74,10 +75,10 @@ def instListGo (useMemo : MemoPolicy) (args : Array Handle) (k : Nat) (h : Handl
         match instListEnter useMemo args k x d s with
         | none => none
         | some (x', s) =>
-        match instListEnter useMemo args k b (d + 1) s with
+        match (if d < satLbr then instListEnter useMemo args k b (d + 1) s else some (b, s)) with
         | none => none
         | some (b', s) => s.intern (.letE ty' x' b')
-    else none else none else none else none
+    else none else none else none
   | some (.proj sn i e) =>
     if he : e < h then
       withMemo useMemo h d s fun s =>

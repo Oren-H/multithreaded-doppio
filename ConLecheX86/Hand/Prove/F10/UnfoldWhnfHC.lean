@@ -1,4 +1,10 @@
-import ConLecheX86.F2.Prove.F10.UnfoldWhnfC2
+import ConLecheX86Text.Version14
+import ConLecheX86.F2.Prove.F7.Knot
+import ConLecheX86.Prove.F7.OffCycle
+import ConLecheX86.F2.Models.Fused
+import ConLecheX86.F2.Model2.U5
+import ConLecheX86.F2.Prove.F7.WhnfCoreModel
+import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F7.KCall
 import ConLecheX86.F2.Prove.F7.KOut
 import ConLecheX86.Prove.F7.KFacts
@@ -6,6 +12,8 @@ import ConLecheX86.M3b.Runs
 import ConLecheX86.M3a.RedLink
 import ConLecheX86.M3c.DefeqRead
 import ConLecheX86.Prove.F7.WcR5Aux
+
+open Kraken.X64
 
 open ConLeche
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -103,13 +111,6 @@ end Form
 section Contract
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
-
-def UnfoldableAt (fe : EnvV) (σ : RState) (x : HD) : Prop :=
-  M3c.unfoldableHeadH fe x.i σ = .ok (true, σ)
-
-def uwhC (n nu : Nat) : Contract (KArgs V HD) :=
-  rmCF V { regs := ConLecheX86.F2.Prove.F7.UnfoldWhnf.uwcRegs, res := ConLecheX86.Prove.F7.resOH, need := nu }
-    UnfoldableAt (fun x fe e => M3c.unfoldWhnfCHF2 (K fe n e) fe x.d x.i) n
 
 end Contract
 

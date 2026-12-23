@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Walk.AbsGoEnds
 import ConLecheX86.F2.Prove.Walk.AbsGoEnds
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
@@ -15,7 +17,7 @@ variable [XHost]
 omit [XHost] in
 /-- The facts of the post at `abs_go__out2`: the memo entry just written is stable at the final store. -/
 theorem out_facts {V : Tables2} {x : AbsArgs V} {t : MachineData} {r : Nat} {ls : LS V} {S : BitVec 64}
-    (hiok : StoreImgOK2 x.st x.img) (hh32 : (hOf t) < 2 ^ 32) (hc : cOf t < satLbr)
+    (hiok : StoreImgOK2 x.st x.img) (hh32 : (hOf t) < 2 ^ 32) (hc : cOf t < absLim)
     (hhd : (x.st.decodeE (hOf t)).isSome) (hrun : awr x.d x.k (hOf t) (cOf t) x.st = some (r, ls.st))
     (hr32 : r < 2 ^ 32) (hls : LS.OK x S ls) :
     let res : BitVec 32 := BitVec.ofNat 32 r
@@ -30,7 +32,7 @@ theorem out_facts {V : Tables2} {x : AbsArgs V} {t : MachineData} {r : Nat} {ls 
   refine ⟨memo_put hls.memo hls.len (by decide) hs ?_, stamps_put hls.stamps _ hj _ _,
     by rw [length_wPut, hls.len], fun k hk hne => (hls.live k hk hne).put_ne hne hs _ _ _⟩
   intro e c he hc' hk
-  have hc16 : cOf t < 2 ^ 16 := by simp only [satLbr] at hc; omega
+  have hc16 : cOf t < 2 ^ 31 := by simp only [absLim] at hc; omega
   obtain ⟨rfl, rfl⟩ := absKey_inj hh32 hc16 he hc' hk
   have hres : res.toNat = r := by simp only [res, BitVec.toNat_ofNat]; omega
   rw [hres]

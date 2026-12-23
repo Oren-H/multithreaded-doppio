@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F11.StreamForm
 import ConLecheX86.Prove.F11.G4T.Code.IbClassesCtors
 import X86WP.Loop.Cuts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7

@@ -17,6 +17,8 @@ import ConLecheX86.Hand.F2.Prove.Kept.ResWalkX
 import ConLecheX86.F2.Prove.Kept.FreshMeets
 import ConLecheX86.F2.Prove.F5c.LiftGap
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -171,7 +173,7 @@ theorem args_fresh {x : CArgs} {t : MachineData} {vis' : HSet} {us' : List (BitV
       (ConLecheX86.Prove.F7.LitOk.slotsOf 2) := fun p hp =>
     ConLecheX86.Link.decodeN_ext (st := x.st) (st' := { x.st with res := vis' })
       ⟨fun _ _ h => h, Nat.le_refl _, rfl⟩ (hhn.2.1 p hp)
-  exact ⟨h14, h15, hdi, ConLecheX86.F2.Prove.Kept.Fresh.StoreImgOK2_res hok vis' us' har,
+  exact ⟨h14, h15, hdi, ConLecheX86.F2.Prove.Kept.Fresh.StoreImgOK2_res hok vis' us' har hfw,
     ConLecheX86.F2.Prove.F5c.Lift.Facts.EnvRep.step hrep
       (ConLecheX86.F2.Prove.F5c.Lift.Facts.WStep.of_fresh (k := 0) hok.wf2 hfw) vis',
     hnode, ⟨hhn.1, fun p hp => hn p hp,
@@ -335,7 +337,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
           refine cv_ret (st' := { x.st with res := vis1 }) (img' := { x.img with us := us1 })
             (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl
             ⟨hbx, hbp, h12, h13, h14', h15'⟩ hkept
-            ⟨hmark, ConLecheX86.F2.Prove.Kept.Fresh.StoreImgOK2_res hok vis1 us1 har1', ⟨rfl, hfw1'⟩, hlen,
+            ⟨hmark, ConLecheX86.F2.Prove.Kept.Fresh.StoreImgOK2_res hok vis1 us1 har1' hfw1', ⟨rfl, hfw1'⟩, hlen,
               hstamps, Nat.le_refl _⟩ ?_
           rw [← hsp]
           refine SepProp.Satisfies.mono (ret_mem (x := cxM x vis1 us1) (gen' := x.gen) (aws' := x.aws) (f' := x.f)

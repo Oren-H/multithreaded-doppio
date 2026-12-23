@@ -1,4 +1,4 @@
--- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27) in part.
+-- Follows con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE) in part.
 module
 
 @[expose] public section
@@ -1274,11 +1274,11 @@ def C_XMAP_MAXLOG_SM : Nat := 24
 def W_XREC_SM : Nat := 6509559808
 /-- small map: X-record indices (2^23 records of 32 B = 256 MiB; index 0 = none) -/
 def C_XREC_SM : Nat := 8388608
-/-- small map: LOCAL memo T15 (2.9375 GiB, the X-records' rev-1 small place): at most 2^C_LOCAL_MAXLOG sets of 32 B = 128 MiB, up to W_TLAM_SM [JOIN] -/
+/-- small map: LOCAL memo T15 (2.9375 GiB, the X-records' rev-1 small place): at most 2^C_LOCAL_MAXLOG sets of 32 B = 128 MiB, up to W_TLAM_SM -/
 def W_LOCAL_SM : Nat := 3154116608
-/-- small map: LBV (6.3125 GiB): C_LBV_BYTES, up to W_ARENA_SM [JOIN] -/
+/-- small map: LBV (6.3125 GiB): C_LBV_BYTES, up to W_ARENA_SM -/
 def W_LBV_SM : Nat := 6777995264
-/-- LBV bytes (2^22 slots of 16 B = 64 MiB; LBV_IDX_SHIFT 38 gives 26 bits of offset): cap_zero_side empties LBV at every flush [JOIN] -/
+/-- LBV bytes (2^22 slots of 16 B = 64 MiB; LBV_IDX_SHIFT 38 gives 26 bits of offset): cap_zero_side empties LBV at every flush -/
 def C_LBV_BYTES : Nat := 67108864
 /-- small map: T_LAM (3.0625 GiB) -/
 def W_TLAM_SM : Nat := 3288334336
@@ -1296,7 +1296,7 @@ def C_TLAM_MAXLOG_SM : Nat := 26
 def C_TPI_MAXLOG_SM : Nat := 26
 /-- small map: T_GEN largest (2^26 slots of 8 B) -/
 def C_TGEN_MAXLOG_SM : Nat := 26
-/-- small map: the node arena to the region's end [JOIN] -/
+/-- small map: the node arena to the region's end -/
 def W_ARENA_SM : Nat := 6845104128
 /-- small map: entries per id map (2^27; the three maps lie at the arena's top end during the parse) -/
 def C_IDMAP_SM : Nat := 134217728

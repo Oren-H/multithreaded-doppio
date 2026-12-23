@@ -10,6 +10,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.CcvTierR
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -635,7 +637,7 @@ theorem r_lit {k : Nat} (hk : XInfixAt code k)
     have hr0 := ValueCheck.range_zero32 (u := w3) ‹_›
     xcut (.fv g3)
     · exact ⟨body_step T hbody rfl rfl rfl rfl rfl rfl rfl rfl hkept (T.grows_trans hg2 hg3), hF,
-        ⟨hlitT, hnd, hH3.1 hr0⟩, hH3.2.2.2⟩
+        ⟨hlitT, hnd, hH3.1 hr0⟩, hH3.2.2.2.1⟩
     · simp only [BMem]
       rw [h48v] at hm
       xsep hm
@@ -689,7 +691,7 @@ theorem r_lit {k : Nat} (hk : XInfixAt code k)
   xrun hk
   xcut (.fv g4)
   · refine ⟨body_step T hbody rfl rfl rfl rfl rfl rfl rfl rfl hkept
-      (T.grows_trans hg2 (T.grows_trans hg3 hg4)), hF, ⟨hlitT, hnd, ?_⟩, hH4.2.2.2⟩
+      (T.grows_trans hg2 (T.grows_trans hg3 hg4)), hF, ⟨hlitT, hnd, ?_⟩, hH4.2.2.2.1⟩
     rw [hH3.2.2.1 hsat, hhlb]; rfl
   · simp only [BMem]
     rw [h48v] at hm

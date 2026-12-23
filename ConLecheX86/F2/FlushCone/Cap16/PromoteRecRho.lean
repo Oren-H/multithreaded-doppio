@@ -3,6 +3,8 @@ import ConLecheX86.F2.FlushCone.Cap16.TopValueInv
 import ConLecheX86.F2.Flush.PromoteGo2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open ConLecheX86.Model

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Nest.Contracts
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.Nest
 
 open ConLecheX86.Prove.Env

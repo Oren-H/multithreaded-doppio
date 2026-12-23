@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Compose.Placed3.GenVarLs
 import ConLecheX86.F2.Compose.Closed.GenRecMClose
 import ConLecheX86.F2.Compose.Supply.G2LeafishM
@@ -42,6 +42,8 @@ import ConLecheX86.F2.Compose.Closed.st_mk_lmax
 import ConLecheX86.F2.Compose.Closed.st_mk_limax
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
@@ -53,7 +55,7 @@ namespace ConLecheX86.F2.Compose.Supply.HtlAtKGen
 
 theorem genRec_K
     (h_fieldsAgree : fieldsAgree_S) :
-    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →

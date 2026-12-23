@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Supply.TwinModelAt
 import ConLecheX86.F2.Prove.F9.ClCheckCapSmall
 import ConLecheX86.F2.Prove.F9.ClCheckCapTierLaw
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Prove.F9.ClCheckCap (TierI TierLaw)
@@ -52,14 +54,15 @@ theorem armTIAt_small {TIs TIf : ∀ a : CallArgs, TierI (MMi a).I} {a : CallArg
 section Arms
 
 variable (L : ∀ a : CallArgs, FlushI (MMi a).I) (TIs TIf : ∀ a : CallArgs, TierI (MMi a).I)
+  {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (MMi a).I.P.St → (MMi a).I.G → X86WP.Heap.SepProp}
   (smallLawAt : ∀ (a : CallArgs), ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
     TierLaw (MMi a).I (TIs a)
       (ConLecheX86.F2.Prove.F9.ClCheckCap.retopSt (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords)
       (ConLecheX86.F2.Prove.F9.ClCheckCap.tierOkSm (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords)
-      (L a).LiveF (ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M))
+      (L a).LiveF (XtO a))
   (fullLawAt : ∀ (a : CallArgs), ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
     TierLaw (MMi a).I (TIf a) (fun σ => σ) (fun _ => True) (L a).LiveF
-      (ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M))
+      (XtO a))
 
 /-- **`GtR` per call, by arm**, named apart from the law so that `hT` can read it back. -/
 noncomputable def armGtRAt (a : CallArgs) : BitVec 64 → BitVec 64 →
@@ -88,7 +91,7 @@ theorem armFpAt_small {a : CallArgs} (h : ¬ ConLecheX86.F2.Model.Layout.W_END �
 /-- **The tier law per call, by arm**, with `GtR := armGtRAt` in both arms so that `hT` can read it back. -/
 noncomputable def armLawAt (a : CallArgs) :
     TierLaw (MMi a).I (armTIAt TIs TIf a) (armTierAt a) (armOkAt a) (L a).LiveF
-      (ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M) where
+      (XtO a) where
   GtR := armGtRAt L TIs TIf smallLawAt fullLawAt a
   Fp := armFpAt L TIs TIf smallLawAt fullLawAt a
   v_out := by

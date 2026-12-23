@@ -4,9 +4,11 @@ import X86WP.Heap.FldSimp
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.GenView2
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.LitRes
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop
@@ -115,7 +117,7 @@ env_lit_res__store:
 def code : Program := b0 ++ b1 ++ b2
 
 /-- The blocks above are the text of `env_lit_res`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.env_lit_res := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.env_lit_res := by rfl
 
 /-! ## What the code computes -/
 
@@ -497,7 +499,7 @@ theorem env_lit_res_meets_code {k : Nat} (hk : XInfixAt code k) :
 `n < 2^32`, every arena and H area whose fifteen literal slots name handles inside the arena, every caller's frame and
 return address, the call returns with the System V registers and `rax rsi rdi r8 .. r11` kept, the arena and the H area
 unchanged, and the word at `S + 704` equal to `litWord`. -/
-theorem env_lit_res_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.env_lit_res k) :
+theorem env_lit_res_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.env_lit_res k) :
     litResC.Meets 0 (Kraken.Labels.label! "env_lit_res") :=
   env_lit_res_meets_code (code_eq_text ▸ hk)
 

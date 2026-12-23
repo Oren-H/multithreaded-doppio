@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F5c.LPModelG
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
 open ConLecheX86.Prove.F5c (isSomeL_ext lp_hasLP_ext lp_ls_kids)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Walk

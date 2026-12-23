@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Supply.S5LawsAt
 import ConLecheX86.F2.Compose.Supply.PartOuterRetopAt
 import ConLecheX86.F2.Prove.F0.LayoutMapInit
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
@@ -15,7 +17,7 @@ open ConLecheX86.F2.Prove.F9.ClCheckCap (TierI TierLaw GtRSmAt v_outSmAt retopSt
   liveRetopAt_the pureRetop_smallAt)
 open ConLecheX86.F2.Compose.ValueM (mapAtOf)
 open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
-open ConLecheX86.F2.Compose.Supply.S5LawsAt (f11At vAt cvAt tiCMAt)
+open ConLecheX86.F2.Compose.Supply.S5LawsAt (f11At vAt cvAt tiCMAt roomZAt)
 
 namespace ConLecheX86.F2.Compose.Supply.SmallLawAt
 
@@ -30,7 +32,7 @@ noncomputable def smallLawAt_the (a : CallArgs)
     (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) :
     TierLaw (MMi a).I (tiCMAt a) (retopSt (mapAtOf a).M.arenaWords)
       (tierOkSm (mapAtOf a).M.arenaWords)
-      (ConLecheX86.F2.Prove.F9.FlushInst.LiveFW (cvAt a)) (topRoom (mapAtOf a).M) where
+      (ConLecheX86.F2.Prove.F9.FlushInst.LiveFW (cvAt a)) (roomZAt a) where
   GtR := GtRSmAt (mapAtOf a).M _ (vAt a).rd (vAt a).room (vAt a).cap (vAt a).preB
     (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M) (f11At a)
     ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).Lw
@@ -66,7 +68,7 @@ noncomputable def smallLawAt (a : CallArgs)
       ConLecheX86.F2.Prove.F9.FlushInst.LiveFW (cvAt a) (retopSt (mapAtOf a).M.arenaWords σ) g' r →
         (L a).LiveF (retopSt (mapAtOf a).M.arenaWords σ) g' r) :
     TierLaw (MMi a).I (tiCMAt a) (retopSt (mapAtOf a).M.arenaWords)
-      (tierOkSm (mapAtOf a).M.arenaWords) (L a).LiveF (topRoom (mapAtOf a).M) where
+      (tierOkSm (mapAtOf a).M.arenaWords) (L a).LiveF (roomZAt a) where
   GtR := GtRSmAt (mapAtOf a).M _ (vAt a).rd (vAt a).room (vAt a).cap (vAt a).preB
     (ConLecheX86.F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M) (f11At a)
     ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).Lw

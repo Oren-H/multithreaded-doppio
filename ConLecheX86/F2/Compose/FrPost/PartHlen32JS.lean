@@ -89,7 +89,6 @@ import ConLecheX86.F2.Prove.F7.LeafGuardC
 import ConLecheX86.F2.Prove.F7.LitK
 import ConLecheX86.F2.Prove.F7.OffCycle
 import ConLecheX86.F2.Prove.F7.ReduceNatC
-import ConLecheX86.F2.Prove.F7.UnfoldDefC
 import ConLecheX86.F2.Prove.F7.Whnf
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.WhnfCoreCode
@@ -131,6 +130,8 @@ import ConLecheX86.Compose.FrPost.FrameJ5
 import ConLecheX86.Prove.View.EntryLogs
 import ConLecheX86.Compose.FrPost.HalfM
 import ConLecheX86.Compose.FrPost.FrontGrows
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.FrPost.PartHlen32JS
 open_if_ns ConLecheX86.Compose.FrPost.PartHlen32JS

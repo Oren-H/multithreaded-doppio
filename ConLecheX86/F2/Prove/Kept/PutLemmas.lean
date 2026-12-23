@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.Kept.PutView
 import ConLecheX86.Prove.Kept.PutLemmas
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Kept
 
 /-- The guard's test is the `F_NRES` bit of the header unit: the zero flag is set iff `nres` is false. -/

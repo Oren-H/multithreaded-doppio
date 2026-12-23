@@ -2,6 +2,8 @@ import X86WP.Mech.Contract
 import ConLecheX86.Prove.F11.View
 import ConLecheX86.Prove.F9.Words32RO
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.F9 (pointsToWords32RO)

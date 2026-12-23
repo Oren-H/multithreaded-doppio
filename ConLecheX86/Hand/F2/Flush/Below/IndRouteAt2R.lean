@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.F2.Flush.Below.DeclStepBelow2R
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Arms

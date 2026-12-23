@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.NestState.Freeze
 import ConLecheX86.Prove.F11.RoomRegainRO
 import ConLecheX86.Prove.F11.RoomLend
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP X86WP.Heap X86WP.Mech SepProp

@@ -3,6 +3,8 @@ import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.walk_wrap
 import ConLecheX86.F2.Prove.F11.RfvRow
 
+open Kraken.X64
+
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store

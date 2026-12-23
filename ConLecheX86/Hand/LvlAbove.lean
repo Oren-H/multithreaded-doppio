@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.LlqReplay
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.Hand.LlqReplay (LvInv LvAbove LvL.ext bind_ok simplify_rep leqSplit_above isEquivList_above)
 

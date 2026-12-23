@@ -8,6 +8,8 @@ import ConLecheX86.Prove.Store.Bits
 import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -31,7 +33,7 @@ def hdrBVar (r : BitVec 64) : BitVec 64 :=
   BitVec.setWidth 64 (BitVec.setWidth 32 (if (65535#64).ult (r + 1#64) = true then 65535#64 else r + 1#64) <<< 16 |||
     4097#32)
 
-/-- The range part of the header: `min (i + 1) 65535` (D10: RANGE_SAT). -/
+/-- The range part of the header: `min (i + 1) 65535`. -/
 theorem rng_toNat {r : BitVec 64} (h : r.toNat < 65536) :
     (if (65535#64).ult (r + 1#64) = true then 65535#64 else r + 1#64).toNat = min (r.toNat + 1) 65535 := by
   have h1 : (r + 1#64).toNat = r.toNat + 1 := by rw [BitVec.toNat_add]; simp; omega

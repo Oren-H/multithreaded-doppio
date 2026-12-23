@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.SidePut
 import ConLecheX86.F2.Model2.Memo2
 import ConLecheX86.Prove.Kept.XView
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 
 namespace ConLecheX86.F2.Prove.Kept.SideViewPut

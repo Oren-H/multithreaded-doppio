@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F5c.ILPTopCuts
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -15,38 +17,38 @@ namespace ConLecheX86.F2.Prove.F5c.ILPTop
 variable [XHost]
 
 /-- `top_ret` with the area as its lower part, the return slot and the three words the entry pushed. -/
-theorem top_ret2 {V : Tables2} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem top_ret2 {V : Tables2} {p : Prop} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32) (ws' : List (BitVec 64)) (a b c : BitVec 64)
     (hfit : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hres : instLPWTF2 memoAlways x.st x.L.ksL x.L.vsL t.regs.rcx.toBitVec.toNat = some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ StoreStep2 x.st st' x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws')
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ (p → LiveFrom 0 x.gen x.ws gen' ws'))
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗ x.L.cells ∗
         LimitCell t.regs.r14.toBitVec x.lim ∗ WalkCells t.regs.r14.toBitVec gen' x.wbase ws' ∗
         (StackCells x.lo (t.regs.rsp.toBitVec - 32#64) ∗ (memRegion (t.regs.rsp.toBitVec - 32#64) 8 ∗
           (((t.regs.rsp.toBitVec - 24#64) ↦₆₄ a) ∗ (((t.regs.rsp.toBitVec - 16#64) ↦₆₄ b) ∗
             ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ c)))))) ∗ R)) :
-    (ilpC V).Outcome 0 x R ra t ⟨st, ra⟩ := by
+    (ilpPC V p).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine top_ret st' img' vi' gen' ws' hrsp hdf hsaved hkept hres (Satisfies.mono ?_ hm)
   rw [lpMem_eq]
   exact sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
     (sepConj_mono_right (sepConj_mono_right (ConLecheX86.Prove.F5c.ILPTop.stack_close hfit a b c)))))))
 
 /-- A give-up of the walk. -/
-theorem top_exh {V : Tables2} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64}
+theorem top_exh {V : Tables2} {p : Prop} {x : LPArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64}
     (hg : GiveUp a) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
     (hkept : Kept t st) (hm : st.dmem ⊨ anyHeap ∗ R) :
-    (ilpC V).Outcome 0 x R ra t ⟨st, a⟩ :=
+    (ilpPC V p).Outcome 0 x R ra t ⟨st, a⟩ :=
   Or.inr ⟨⟨hg, h14, h15, hdf, hkept⟩, hm⟩
 
 set_option maxHeartbeats 4000000 in
-theorem r_walk {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
+theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ILPCode.code k)
     (hw : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V x R ra t).Region ((ilpC V).Outcome 0 x R ra t) .walk := by
+    (cuts V x R ra t).Region ((ilpPC V p).Outcome 0 x R ra t) .walk := by
   xenter hk
   obtain ⟨⟨hrsp, hrdi, hrsi, hrdx, hrcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdfs, hkept, hF, -, hl⟩, hne⟩ := hpre
   obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, hlim, hfit⟩,
@@ -67,7 +69,7 @@ theorem r_walk {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
     have hb := memo_bump hsl hnc
     xcut (.begun (x.gen + 1#32) x.ws)
     · exact ⟨by rw [← hrsp] <;> rfl, hrdi, hrsi, hrdx, hrcx, h13, h14, h15, hdfs, hkept, hF, hl, hlen,
-        hb.1 _ kILP (by decide), hb.2.1, hne⟩
+        hb.1 _ kILP (by decide), hb.2.1, LiveFrom.bump (by decide) hsl hnc, hne⟩
     · rw [pushed3_eq, tCells_eq, ConLecheX86.Prove.F5c.ILPTop.walkCells_eq, ← hrsp, ← hbx, ← hbp, ← h12, ← h14,
         ← h15]
       simp only [StoreCells2]
@@ -104,18 +106,19 @@ theorem r_walk {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
       xrun hk
       xcut (.begun 1#32 (clearStamps x.ws))
       · exact ⟨by rw [← hrsp] <;> rfl, hrdi, hrsi, hrdx, hcx'.trans hrcx, h13, h14, h15, rfl, hkept, hF, hl,
-          (length_clearStamps _).trans hlen, hwr.1 _ kILP (by decide), hwr.2.1, hne⟩
+          (length_clearStamps _).trans hlen, hwr.1 _ kILP (by decide), hwr.2.1,
+          LiveFrom.wrap (by decide) hlen, hne⟩
       · rw [pushed3_eq, tCells_eq, ConLecheX86.Prove.F5c.ILPTop.walkCells_eq, ← hrsp, ← hbx, ← hbp, ← h12, ← h14,
           ← h15]
         xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem r_begun {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
-    (hgo : (ilpGoC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go"))
+theorem r_begun {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ILPCode.code k)
+    (hgo : (ilpGoPC V p).Meets 0 (Kraken.Labels.label! "inst_lparams_go"))
     (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (g : BitVec 32) (ws : List (BitVec 64)) :
-    (cuts V x R ra t).Region ((ilpC V).Outcome 0 x R ra t) (.begun g ws) := by
+    (cuts V x R ra t).Region ((ilpPC V p).Outcome 0 x R ra t) (.begun g ws) := by
   xenter hk
-  obtain ⟨hsp, hbx, hbp, h12, hcx, h13, h14, h15, hdf, hkept, hF, hl, hwl, hmemo, hsg, hne⟩ := hpre
+  obtain ⟨hsp, hbx, hbp, h12, hcx, h13, h14, h15, hdf, hkept, hF, hl, hwl, hmemo, hsg, hlv, hne⟩ := hpre
   obtain ⟨hdft, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcxt, ⟨E, hE⟩, hlim, hfit⟩,
     ⟨hacc, hvacc, hLacc, hwacc, harea⟩, hal⟩ := id hF
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 32) hfit
@@ -178,11 +181,11 @@ theorem r_begun {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
       (ConLecheX86.Prove.F5c.ILPTop.kept_trans hkept hk') hm'))
   case hret =>
     intro s' _
-    simp only [ilpGoC]
+    simp only [ilpGoPC]
     refine ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun st' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun img' =>
       ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun vi' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun ws' =>
       ConLecheX86.Prove.F5c.ILPTop.wpS_pure1 fun hφ => ?_
-    obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', -⟩ := hφ
+    obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', -, hlv'⟩ := hφ
     have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
     have hr8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := hsr.within (by rw [hsp]; bv_omega)
     have hr16 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := hsr.within (by rw [hsp]; bv_omega)
@@ -192,7 +195,8 @@ theorem r_begun {V : Tables2} {k : Nat} (hk : XInfixAt ILPCode.code k)
     have e : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = t.regs.rcx.toBitVec.toNat := by
       rw [hcx]; exact zext32 hcxt
     refine top_ret2 st' img' vi' g ws' t.regs.r12.toBitVec t.regs.rbp.toBitVec t.regs.rbx.toBitVec hfit ?_ rfl
-      ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept ⟨?_, hok', hvok', by rw [← h14]; exact hvacc', hstep, hlen', hsl'⟩ ?_
+      ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept ⟨?_, hok', hvok', by rw [← h14]; exact hvacc', hstep, hlen', hsl',
+        fun hp => hlv.trans (hlv' hp)⟩ ?_
     · show s.regs.rsp.toBitVec + 32#64 = _
       rw [ht]; bv_omega
     · exact wt_of_go_min (ws' := ws') hl hLok.1 hne hmemo (by rw [← e]; exact hrun)

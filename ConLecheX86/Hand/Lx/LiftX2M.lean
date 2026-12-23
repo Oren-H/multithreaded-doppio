@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F5c.IlpM
 import ConLecheX86.Hand.Lx.LiftX2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F5c
@@ -37,7 +39,7 @@ def ilFrameX (S : BitVec 64) (x : F7.KImg (VW M L)) (φ : Nat) (e : Bool) : SepP
     T1MCells S x.kept.t1m ∗ T2MCells S x.kept.t2m ∗ ((S + 3840#64) ↦₆₄ x.kept.irK48) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S x.kept.mem ∗ ((S + 640#64) ↦₆₄ x.kept.mem.zmask) ∗
     FrLpu.cells S x.kept.mem.fr.lpu ∗ FrWsc.cells S x.kept.mem.fr.wsc ∗ FrLlq.cells S x.kept.mem.fr.llq ∗
-    FrPwm.cells S x.kept.mem.fr.pwm
+    FrPwm.cells S x.kept.mem.fr.pwm ∗ FrXs.cells S x.kept.mem.fr.xs
 
 /-- **The memory**: `S + 536` read-only, the lent cells and the knot's rest are the native memory of
 `inst_lparams_x` (at the view `NV.tv P`) and the frame. -/
@@ -127,7 +129,7 @@ theorem lift_coreX (a : F7.KArgs (VW M L) ILA) (hrep : F7.KRep (VW M L) a.fe a.x
   exact ⟨⟨gl, gt, gtabs⟩, hG, rfl, rfl,
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hwl.trans hk'.walkLen.symm, rfl, rfl, rfl, rfl, rfl,
       rfl, rfl, ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, FrLpu.Same.refl _, trivial, FrWsc.Same.refl _,
-        FrLlq.Same.refl _, FrPwm.Same.refl _⟩⟩⟩
+        FrLlq.Same.refl _, FrPwm.Same.refl _, FrXs.Same.refl _⟩⟩⟩
 
 /-! ## The contracts of the steps -/
 

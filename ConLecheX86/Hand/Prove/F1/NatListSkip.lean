@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Prove.F1.NatList
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP.Heap X86WP.Mech X86WP.Loop
@@ -665,9 +667,9 @@ theorem natList_meets_code {k : Nat} (hk : XInfixAt code k)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.pi_natlist := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.pi_natlist := by rfl
 
-theorem pi_natlist_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.pi_natlist k)
+theorem pi_natlist_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.pi_natlist k)
     (hws : SkipWs.skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws"))
     (hn : PsNat.psNatC.Meets 0 (Kraken.Labels.label! "ps_nat")) :
     natListC.Meets 32 (Kraken.Labels.label! "pi_natlist") :=

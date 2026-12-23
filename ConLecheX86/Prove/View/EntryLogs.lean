@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F0.LayoutSpec
 import ConLecheX86.M3k.Model
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Model.Layout
 open ConLecheX86.Prove.F0.Layout

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Store.HotLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store

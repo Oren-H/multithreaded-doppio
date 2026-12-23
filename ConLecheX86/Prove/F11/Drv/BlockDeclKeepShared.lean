@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F11.Blk.ReadBlockDecl
 import ConLecheX86.Prove.F11.Drv.PrefixBindersDeclKeep
 import ConLecheX86.Prove.F11.Drv.OpenPisDeclKeep
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 
@@ -224,6 +226,13 @@ theorem instList_keepsDecl (p : MemoPolicy) (args : Array Handle) : ∀ (k : Nat
   have ihh' : ∀ {m d s r s' D}, instListEnter p args k m d s = some (r, s') → m < h →
       flags s.st = D → flags s'.st = D :=
     fun hr hm hD => (ihh _ hm).2 _ _ _ _ _ hr hD
+  have ihb : ∀ {m d s r s' D},
+      (if d < satLbr then instListEnter p args k m (d + 1) s else some (m, s)) = some (r, s') → m < h →
+      flags s.st = D → flags s'.st = D := by
+    intro m d s r s' D hr hm hD
+    split at hr
+    · exact ihh' hr hm hD
+    · cases hr; exact hD
   have hgo : ∀ (d : Nat) (s : WS) (r : Handle) (s' : WS) (D : Flags),
       instListGo p args k h d s = some (r, s') → flags s.st = D → flags s'.st = D := by
     intro d s r s' D hr hD

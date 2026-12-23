@@ -8,6 +8,8 @@ import ConLecheX86.F2.Prove.Store.GenMakersVC
 import ConLecheX86.F2.Prove.Store.GenByteMakersVC
 import ConLecheX86.F2.Prove.F1.PaNatVal
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.F10.FrMain (FlagsOK frV)
 open ConLecheX86.F2.Prove.F10.BiInit (BiTabs)

@@ -9,6 +9,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.F2.Compose.ViewsR
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

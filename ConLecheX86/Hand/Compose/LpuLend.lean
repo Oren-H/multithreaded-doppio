@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP
 import ConLecheX86.Hand.Prove.Lpu2.Top
 import ConLecheX86.Hand.Compose.LpuKept
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.Prove.F0.LayoutSpecM
 import ConLecheX86.Prove.F0.LayoutFacts
 
+open Kraken.X64
+
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small)
 
 namespace ConLecheX86.Hand.Prove.F0.MemoLayout
@@ -17,6 +19,12 @@ def S_IM_MASK : Nat := 3592
 
 /-- The second table's byte mask of a 64-byte slot (`half - 64`). -/
 def S_IM_MASK2 : Nat := 3600
+
+/-- The number of the first table's places less 1: `S_IM_MASK >> 5` (the place of a key's tag byte). -/
+def S_IM_IDX : Nat := 3616
+
+/-- The number of the second table's places less 1: `S_IM_MASK2 >> 6`. -/
+def S_IM_IDX2 : Nat := 3624
 
 /-- The second table's base (`S_INST_BASE`'s value plus `half`). -/
 def S_IM_BASE2 : Nat := 3608

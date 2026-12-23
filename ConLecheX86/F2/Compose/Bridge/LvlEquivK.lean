@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.KArm
 import ConLecheX86.F2.Prove.F7.KnotRefine
 import ConLecheX86.F2.Prove.Lvl.EquivC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Prove.Store

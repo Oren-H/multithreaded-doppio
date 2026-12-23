@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockShape
 import ConLecheX86.Prove.F11.Blk.GlueCbG
 import ConLecheX86.Prove.F11.Blk.TailZShape
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7

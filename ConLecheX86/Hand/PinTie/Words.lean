@@ -3,6 +3,8 @@ import ConLecheX86.Hand.PinTie.GridOkb
 import ConLecheX86.Hand.PinTie.GridOkc
 import ConLecheX86.Hand.PinTie.GridOkd
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.PinTie
 
 /-! The chunks of the pin words are, as bytes, the chunks of the pin grid. -/

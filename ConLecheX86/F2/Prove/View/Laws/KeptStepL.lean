@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.View.Laws.KeptStep
 import ConLecheX86.F2.Prove.Lvl.LvlC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.Kept
 
@@ -163,7 +165,8 @@ theorem keptOKW_of_lstep {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k k' : 
     (hllog : σ'.localLog = σ.localLog := by first | rfl | assumption)
     (hkm : k'.mem = k.mem := by first | rfl | assumption)
     (hgeom : KeptGeomOK k'.x k'.p k'.rule k'.leqv k'.l k'.lbvB k'.wb k'.t1m k'.t2m := by assumption)
-    (hlsg : ∀ u v, σ.lsimp.get? u = some v → σ'.lsimp.get? u = some v := by assumption) :
+    (hlsg : ∀ u v, σ.lsimp.get? u = some v → σ'.lsimp.get? u = some v := by assumption)
+    (hhm : σ'.hm = σ.hm := by first | rfl | assumption) :
     keptOKW L2 fe img' k' σ' := by
   have hEold : ∀ h, IsE σ.store h → σ.store.smallAt h = false →
       img'.us.getD (h + 4) 0#32 = img.us.getD (h + 4) 0#32 ∧
@@ -257,7 +260,7 @@ theorem keptOKW_of_lstep {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k k' : 
        mem := by
          rw [hkm]
          have hm := hk.2.mem.ext hok.wf hx hfl.1
-         exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 hlsg⟩ }⟩
+         exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 hlsg hhm⟩ }⟩
   · rw [hkx, hkp, hkt1m, hkt2m]
     exact ConLecheX86.F2.Prove.Kept.KRel.grow hk.1.krel ht1 ht2 hc1 hc2 hxr hxl hpr hpl hx hEold hEnew hxq
   · intro key
@@ -304,7 +307,7 @@ theorem keptOKW_of_leqv_step {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k k
     ⟨by rw [hkeq], by rw [hkeq], by rw [hkeq]⟩ hside hvals (by rw [hkeq]) hfl hR
     (by rw [hkeq]) (by rw [hkeq]) (by rw [honly])
     (hkl := by rw [hkeq]) (hklbB := by rw [hkeq]) (hklbv := by rw [hkeq])
-    (hloc := by rw [honly]) (hlgen := by rw [honly]) (hllog := by rw [honly]) (hkm := by rw [hkeq])
+    (hloc := by rw [honly]) (hlgen := by rw [honly]) (hllog := by rw [honly]) (hkm := by rw [hkeq]) (hhm := by rw [honly])
     (hgeom := by
       have h := KeptGeomOK.of_side hk.1.geom ⟨rfl, rfl, rfl⟩ hgq
       rw [show k'.x = k.x from by rw [hkeq], show k'.p = k.p from by rw [hkeq],

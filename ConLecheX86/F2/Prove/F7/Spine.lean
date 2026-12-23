@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqArms
 import ConLecheX86.Prove.F7.QuickDefeq
 import ConLecheX86.Prove.Store.WordsAt
@@ -21,6 +21,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -126,7 +128,7 @@ defeq_spine__call:
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8
 
 /-- The hand-written blocks are the reader's reading of the pinned text's `defeq_spine.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.defeq_spine := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.defeq_spine := by rfl
 
 section Model
 
@@ -490,6 +492,11 @@ theorem live32 {st : Store} {h : Nat} (hwf : st.WF) (hl : LiveE st h) : h < 2 ^ 
 /-- A measure step stated over `Nat` (`omega` does not read `Handle`-typed goals). -/
 theorem meas_lt {a b h : Nat} (hab : a + 2 ^ 32 ≤ b) (hh : h < 2 ^ 32) : a + h < b := by omega
 
+theorem zext32 {v : BitVec 64} {n : Nat} (h : v.toNat = n) (hn : n < 2 ^ 32) :
+    (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = n := by
+  simp only [BitVec.toNat_setWidth]
+  omega
+
 theorem sub40_toNat {r : BitVec 64} (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   omega
@@ -691,6 +698,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs V HHD) (R 
     · exact meas_lt (by omega) ha32
 
 /-! ## Word facts (stated over `Nat`; `pack` and `tagOf` read through `rfl` lemmas of this file) -/
+
+theorem tag_app {v : NodeE} (h : BitVec.ofNat 32 (tagOf (.e v)) = 5#32) : ∃ f y, v = .app f y := by
+  cases v <;> first | exact ⟨_, _, rfl⟩ | exact absurd h (ne_of_beq_false rfl)
+
+theorem tag_not_app {v : NodeE} (h : (BitVec.ofNat 32 (tagOf (.e v)) == 5#32) = false) : ∀ f y, v ≠ .app f y := by
+  rintro f y rfl; exact absurd (h.symm.trans rfl) Bool.false_ne_true
+
+theorem tag_const {v : NodeE} (h : BitVec.ofNat 32 (tagOf (.e v)) = 4#32) : ∃ n us, v = .const n us := by
+  cases v <;> first | exact ⟨_, _, rfl⟩ | exact absurd h (ne_of_beq_false rfl)
+
+theorem tag_not_const {v : NodeE} (h : (BitVec.ofNat 32 (tagOf (.e v)) == 4#32) = false) :
+    ∀ n us, v ≠ .const n us := by
+  rintro n us rfl; exact absurd (h.symm.trans rfl) Bool.false_ne_true
 
 /-- Every node takes at least 3 units (a 12-byte node 3, any other twice its words, at least 2). -/
 theorem units3 (v : Node) : 3 ≤ v.units := by
@@ -1374,7 +1394,7 @@ theorem defeq_spine_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hK : 
       | .next σc xc φc A B hA f g LA LB => r_next V K hk n y R ra t σc xc φc A B hA f g LA LB) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem'
 
-theorem defeq_spine_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq_spine k) {n : Nat}
+theorem defeq_spine_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_spine k) {n : Nat}
     (hK : KnotMeets V K n)
     (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
     (hlel : (lelC V).Meets 0 (Kraken.Labels.label! "lvl_equiv_list")) :

@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.Kept.RulePutC
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.Compose.LinkF8.Rule
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Kept ConLecheX86.Prove.View
 
 namespace ConLecheX86.F2.Compose.LinkF8.Rule

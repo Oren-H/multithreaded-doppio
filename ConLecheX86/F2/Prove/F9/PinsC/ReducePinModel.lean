@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.NatPins ConLecheX86.Link ConLecheX86.Prove.F9.Pin
 open ConLecheX86.Prove.Env (ckOf)
 open ConLecheX86.Prove.Store (Tables2)

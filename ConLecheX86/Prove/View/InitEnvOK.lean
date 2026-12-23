@@ -2,6 +2,8 @@ import ConLecheX86.Prove.View.InitWhole
 import ConLecheX86.M6.BuiltinLink
 import ConLecheX86.M4a.NamesLink
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.F7
 open ConLecheX86.Link (wkN_mem_all natOpNamesH_iff natDivModNamesH_iff byteOpNamesH_iff ofListGateNamesH_iff wkN_natOpNames_name
   wkN_natDivModNames_name wkN_byteOpNames_name wkN_ofListGateNames_name nameIs_iff)

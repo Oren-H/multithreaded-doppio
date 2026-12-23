@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F9.M3RU5
 import X86WP.Heap.Extra
 import ConLecheX86.F2.Prove.View.Whole
@@ -21,6 +22,8 @@ import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.IfaceWhole
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model
@@ -37,7 +40,7 @@ open_if_ns ConLecheX86.Prove.F9.IfaceWhole
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9
 
 /-- The core the checker runs (`theCheckerM3R`'s). -/
-noncomputable abbrev CW (L2 : Lim2) : CoreI := knotCoreF2 L2 (m3BodiesU5F2 L2)
+noncomputable abbrev CW (L2 : Lim2) : CoreI := knotCoreF2 L2 (knotBodiesF2 L2)
 
 /-- The declaration level's state of the checker (M4a's `DS` over the knot's core). -/
 abbrev St (L2 : Lim2) : Type := DS (CW L2)

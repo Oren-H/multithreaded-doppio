@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.WhnfMeets2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WcLoopAux
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -13,7 +15,7 @@ namespace ConLecheX86.F2.Prove.F7.WhnfCore.LoopAux
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Env ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.WhnfCore
 open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- The memory entries of the cut table behind a constant. -/
 def memS (n : Nat) (y : KArgs (KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) :

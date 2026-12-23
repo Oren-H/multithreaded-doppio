@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F10.HoistSpec
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Prep ConLecheX86.Prove.Store ConLecheX86.Prove.F10.Prep
 
 namespace ConLecheX86.Prove.F10.Hoist

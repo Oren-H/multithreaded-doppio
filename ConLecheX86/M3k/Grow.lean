@@ -37,6 +37,8 @@ parts that read more than decodes are given. -/
 theorem KOK.withStore {s : RState} {st' : Store} (h : KOK P env fe s) (hwf : st'.WF)
     (hx : s.store.Ext st') (hres : st'.ResOK P) (hbase : EnvOK st' fe.base P)
     (hview : EnvOKV st' fe env) : KOK P env fe { s with store := st' } where
+  tabP := h.tabP
+  tabC := h.tabC
   wf := hwf
   base := hbase
   view := hview
@@ -47,8 +49,8 @@ theorem KOK.withStore {s : RState} {st' : Store} (h : KOK P env fe s) (hwf : st'
     obtain ⟨n, us, ci, hk, hr, hf, hi⟩ := h.constTy k i hki
     exact ⟨n, us, ci, decodeE_ext hx hk, hr, hf, decodeE_ext hx hi⟩
   constVal := fun k i hki => by
-    obtain ⟨n, us, cv, v, hint, hk, hr, hf, hi⟩ := h.constVal k i hki
-    exact ⟨n, us, cv, v, hint, decodeE_ext hx hk, hr, hf, decodeE_ext hx hi⟩
+    obtain ⟨n, us, cv, v, hint, hk, hr, hf, hi, hl⟩ := h.constVal k i hki
+    exact ⟨n, us, cv, v, hint, decodeE_ext hx hk, hr, hf, decodeE_ext hx hi, hl⟩
   ruleBody := fun c j ls i hki => by
     obtain ⟨nc, nj, us, cv, mI, rP, isK, rules, rl, hc, hj, hls, hP, hf, hrl, hi⟩ :=
       h.ruleBody c j ls i hki

@@ -4,6 +4,8 @@ import ConLecheX86.Compose.Bridge.InstListW
 import ConLecheX86.Prove.F9.ClCheckCapSmall
 import ConLecheX86.Prove.F10.BiInit.Acc246
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model.Layout (W_STACK_LO W_STACK_HI_SM)
 open ConLecheX86.Check (Code CallArgs SliceOk)

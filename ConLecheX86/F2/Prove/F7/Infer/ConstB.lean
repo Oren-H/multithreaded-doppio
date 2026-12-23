@@ -27,6 +27,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.Infer.ConstB
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -241,7 +243,7 @@ theorem ib_constS (k : KnotH) {fe : EnvV} {d i : Nat} {σ σ2 : RState} {c us r 
 
 section Arm
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
+variable [XHost] (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
@@ -250,7 +252,7 @@ theorem const_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hct : (F2.Prove.F5c.constTyAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_ty_at"))
     (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (c us : Nat) :
-    (acuts W "infer_body__const" n y R ra t (.const c us)).Region ((bodyC W K n).Outcome 0 y R ra t) .arm := by
+    (acuts W "infer_body__const" n y R ra t (.const c us)).Region ((bodyC L W K n).Outcome 0 y R ra t) .arm := by
   xenter hk
   obtain ⟨hb, ht88, hsn, hlo', hal0, harea8, hS, hB⟩ := arm_facts W hpre
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, h12, h13, hax, hentry, hview, hrep, hacc⟩ := hpre
@@ -386,12 +388,12 @@ theorem const_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
             obtain ⟨hr2, hl2⟩ := hres2
             have htail : constTyAtFH y.fe (fun _ => constTyOfHF2 y.fe c us) y.a.i y.σ = .ok (v2', σ2) :=
               (cb_constTyAtFH_compute_eq hview hf).symm.trans hm2'
-            have hmod : bodyM K n y.a y.fe y.e y.σ = .ok (v2', σ2) :=
-              bm_simple K hview (fun _ => io_const hview) (fun k => ib_constS k hview hf hll htail)
+            have hmod : bodyM L K n y.a y.fe y.e y.σ = .ok (v2', σ2) :=
+              bm_simple L K hview (by simp [tagOf]) (fun _ => io_const hview) (fun k => ib_constS k hview hf hll htail)
                 (fun k => ib_const k hview hf hll htail)
             clear hm2 hm2'
             xrun hk stops ["infer_body__ret"]
-            refine to_ret W K hk (fun _ h => Or.inl h) v2' σ2 x2 φ2
+            refine to_ret L W K hk (fun _ h => Or.inl h) v2' σ2 x2 φ2
               ⟨hsp, rfl, hkept, h14, h15, hr2, hentry, hmod, hl2, hrep2, hgeo2, hext2, by omega, hext2_pk⟩ ?_
             intro m hm
             simp only [RetMem]
@@ -403,14 +405,14 @@ theorem const_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
 end Arm
 
 /-- **`infer_body__const` meets its interface** (`ArmGoal`; `infer_body__unknown` is its not-found tail). -/
-theorem const_arm [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (W : KView) (K : EnvV → Nat → Bool → KnotH)
+theorem const_arm [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (L : Lim2) (W : KView) (K : EnvV → Nat → Bool → KnotH)
     (n : Nat) (hL : ∀ fe x σ, KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) fe x σ → 83 ≤ x.hs.length)
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hct : (F2.Prove.F5c.constTyAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_ty_at")) :
     ∀ (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (c us : Nat),
-      ArmGoal W K "infer_body__const" n y R ra t (.const c us) := by
+      ArmGoal L W K "infer_body__const" n y R ra t (.const c us) := by
   intro y R ra t c us s hpre m hm
   exact (acuts W "infer_body__const" n y R ra t (.const c us)).runs_label
-    (fun | .arm => const_region W K hk hL hef hct n y R ra t c us) .arm rfl (s := { s with dmem := m }) hpre hm
+    (fun | .arm => const_region L W K hk hL hef hct n y R ra t c us) .arm rfl (s := { s with dmem := m }) hpre hm
 
 end ConLecheX86.F2.Prove.F7.Infer.Body.ConstB

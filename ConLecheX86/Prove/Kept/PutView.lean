@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Kept.View
 import X86WP.Heap.Store
 
+open Kraken.X64
+
 open X86WP.Heap
 
 namespace ConLecheX86.Prove.Kept
@@ -49,16 +51,16 @@ end XImg
 
 namespace PairImg
 
-/-- The value qword of a PAIR way: `(r + 1) + 256 * tower`. -/
-def val (e r : Bool) : BitVec 64 := BitVec.ofNat 64 (r.toNat + 1 + 256 * e.toNat)
+/-- The value qword of a PAIR way: `r + 256 * tower`. -/
+def val (e r : Bool) : BitVec 64 := BitVec.ofNat 64 (r.toNat + 256 * e.toNat)
 
 /-- **`pm_put`'s effect** (after its guards): way 0 of the key's set moves to way 1; way 0 := key, value. -/
 def put (p : PairImg) (e : Bool) (a b : Nat) (r : Bool) : PairImg :=
   let j := 4 * p.set a b
   { p with ws := (((p.ws.set (j + 2) (p.word j)).set (j + 3) (p.word (j + 1))).set j (key a b)).set (j + 1) (val e r) }
 
-/-- The value qword of a phase entry: `(r + 1) + 256 * (2 + tower) + 2^32 * generation`. -/
-def valP (e r : Bool) (g : Nat) : BitVec 64 := BitVec.ofNat 64 (r.toNat + 1 + 256 * (2 + e.toNat) + 2 ^ 32 * g)
+/-- The value qword of a phase entry: `r + 256 * (2 + tower) + 2^32 * generation`. -/
+def valP (e r : Bool) (g : Nat) : BitVec 64 := BitVec.ofNat 64 (r.toNat + 256 * (2 + e.toNat) + 2 ^ 32 * g)
 
 /-- **`pm_put`'s effect in a phase** at the generation `g`: the same shift, the phase entry in way 0. -/
 def putP (p : PairImg) (e : Bool) (a b : Nat) (r : Bool) (g : Nat) : PairImg :=

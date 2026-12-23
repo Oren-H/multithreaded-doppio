@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 
@@ -851,17 +853,96 @@ theorem ref_intern {v : Handle} {s s2 : WS} {h : Handle} {orig new : NodeE}
     rfl
   · rw [if_neg heq]; exact hin
 
+/-- **A term whose bound variables all lie below the cursor is unchanged**, handle and store: the rebuild finds no
+child changed. -/
+theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.decodeE h = some E)
+    (hb : E.bvarBound ≤ d) : i1 v h d st = some (h, st) := by
+  induction E generalizing h d with
+  | bvar i =>
+    have hv := decodeE_bvar_inv hE
+    simp only [Expr.bvarBound] at hb
+    rw [i1]
+    split
+    · rfl
+    · simp only [hv]
+      rw [if_neg (by omega), if_neg (by omega)]
+  | fvar idx T =>
+    obtain ⟨ty, hv, -, -⟩ := decodeE_fvar_inv hE
+    rw [i1]; split <;> simp only [hv]
+  | sort u =>
+    obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hE
+    rw [i1]; split <;> simp only [hv]
+  | const nm us =>
+    obtain ⟨nh, ush, hv, -, -, -, -⟩ := decodeE_const_inv hE
+    rw [i1]; split <;> simp only [hv]
+  | lit l =>
+    cases l with
+    | natVal w =>
+      have hv := decodeE_natLit_inv hE
+      rw [i1]; split <;> simp only [hv]
+    | strVal x =>
+      obtain ⟨sh, hv, -, -⟩ := decodeE_strLit_inv hE
+      rw [i1]; split <;> simp only [hv]
+    | byteArrayVal x =>
+      obtain ⟨sh, hv, -, -, -⟩ := decodeE_byteLit_inv hE
+      rw [i1]; split <;> simp only [hv]
+  | app F A ihF ihA =>
+    obtain ⟨f, a, hv, hfl, hal, hf, ha⟩ := decodeE_app_inv hE
+    simp only [Expr.bvarBound] at hb
+    rw [i1]
+    split
+    · rfl
+    · have h1 := ihF (d := d) hf (by omega)
+      have h2 := ihA (d := d) ha (by omega)
+      simp only [hv, dif_pos hfl, dif_pos hal, h1, h2, rb, if_true]
+  | lam T B ihT ihB =>
+    obtain ⟨ty, b, hv, htl, hbl, ht, hbd⟩ := decodeE_lam_inv hE
+    simp only [Expr.bvarBound] at hb
+    rw [i1]
+    split
+    · rfl
+    · have h1 := ihT (d := d) ht (by omega)
+      have h2 := ihB (d := d + 1) hbd (by omega)
+      simp only [hv, dif_pos htl, dif_pos hbl, h1, h2, rb, if_true]
+  | forallE T B ihT ihB =>
+    obtain ⟨ty, b, hv, htl, hbl, ht, hbd⟩ := decodeE_forallE_inv hE
+    simp only [Expr.bvarBound] at hb
+    rw [i1]
+    split
+    · rfl
+    · have h1 := ihT (d := d) ht (by omega)
+      have h2 := ihB (d := d + 1) hbd (by omega)
+      simp only [hv, dif_pos htl, dif_pos hbl, h1, h2, rb, if_true]
+  | letE T X B ihT ihX ihB =>
+    obtain ⟨ty, x, b, hv, htl, hxl, hbl, ht, hx, hbd⟩ := decodeE_letE_inv hE
+    simp only [Expr.bvarBound] at hb
+    rw [i1]
+    split
+    · rfl
+    · have h1 := ihT (d := d) ht (by omega)
+      have h2 := ihX (d := d) hx (by omega)
+      have h3 := ihB (d := d + 1) hbd (by omega)
+      simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl, h1, h2, h3, rb, if_true]
+  | proj N i X ihX =>
+    obtain ⟨nh, eh, hv, -, hel, -, he⟩ := decodeE_proj_inv hE
+    simp only [Expr.bvarBound] at hb
+    rw [i1]
+    split
+    · rfl
+    · have h1 := ihX (d := d) he (by omega)
+      simp only [hv, dif_pos hel, h1, rb, if_true]
+
 theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : Nat) (s : WS),
     s.st.WF → (s.st.decodeE h).isSome → (s.st.decodeE v).isSome → MOK v s →
-    lbrCut s.st h d = false → d < satLbr →
+    lbrCut s.st h d = false →
     ROK v (instRevGoF2 p #[v] 1 1 h d s) (i1 v h d s.st) := by
   intro h
   induction h using Nat.strongRecOn with
   | _ h ih =>
   have henter : ∀ x, x < h → ∀ (d : Nat) (s : WS), s.st.WF → (s.st.decodeE x).isSome →
-      (s.st.decodeE v).isSome → MOK v s → d < satLbr →
+      (s.st.decodeE v).isSome → MOK v s →
       ROK v (instRevEnterF2 p #[v] 1 1 x d s) (i1 v x d s.st) := by
-    intro x hx d s hwf hd hvd hm hdl
+    intro x hx d s hwf hd hvd hm
     rw [instRevEnterF2]
     by_cases hcut : lbrCut s.st x d = true
     · rw [if_pos hcut]
@@ -869,17 +950,34 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
       cases he
       exact ⟨by rw [i1, if_pos hcut], hm⟩
     · rw [if_neg hcut]
-      exact ih x hx d s hwf hd hvd hm (by simpa using hcut) hdl
-  intro d s hwf hd hvd hm hcut hdl
+      exact ih x hx d s hwf hd hvd hm (by simpa using hcut)
+  have hbody : ∀ x, x < h → ∀ (d : Nat) (s : WS), s.st.WF → (s.st.decodeE x).isSome →
+      (s.st.decodeE v).isSome → MOK v s →
+      ROK v (if d < satLbr then instRevEnterF2 p #[v] 1 1 x (d + 1) s else some (x, s)) (i1 v x (d + 1) s.st) := by
+    intro x hx d s hwf hd hvd hm
+    by_cases hdl : d < satLbr
+    · rw [if_pos hdl]
+      exact henter x hx (d + 1) s hwf hd hvd hm
+    · rw [if_neg hdl]
+      intro r s' he
+      cases he
+      obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hd
+      have hle := decodeE_bvarBound_le hwf hE
+      exact ⟨i1_closed hE (by omega), hm⟩
+  intro d s hwf hd hvd hm hcut
   have hcut' : ¬ (lbrCut s.st h d = true) := by rw [hcut]; decide
   obtain ⟨w, hw⟩ := view_of_isSome hd
   have leaf : ROK v (some (h, s)) (some (h, s.st)) := fun r s' he => by cases he; exact ⟨rfl, hm⟩
   rw [instRevGoF2, hw]
   cases w with
   | bvar i =>
-    have hdi : d ≤ i := not_cut_bvar hwf hw hcut hdl
     rw [i1, if_neg hcut', hw]
     simp only
+    by_cases hb : i < d
+    · rw [if_pos hb, if_neg (by omega), if_neg (by omega)]
+      exact leaf
+    rw [if_neg hb]
+    have hdi : d ≤ i := Nat.le_of_not_lt hb
     by_cases hj : i - d < 1
     · have hid : i = d := by omega
       have hlt : i - d < 1 ∧ 1 ≤ (#[v] : Array Handle).size := ⟨hj, by simp⟩
@@ -910,7 +1008,7 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
       · rw [dif_pos hf, dif_pos ha]
         refine withMemo_ref hwf hd hvd hm ?_
         rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos hf, dif_pos ha]
-        have e1 := henter f hf d s hwf kf hvd hm hdl
+        have e1 := henter f hf d s hwf kf hvd hm
         cases h1 : instRevEnterF2 p #[v] 1 1 f d s with
         | none => exact ROK.none _ _
         | some q1 =>
@@ -918,7 +1016,7 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
           obtain ⟨l12, m1⟩ := e1 f' s1 h1
           simp only; rw [l12]; simp only
           have g1 := i1_grows v f d s.st f' s1.st hwf kf hvd l12
-          have e2 := henter a ha d s1 g1.1 (isSome_ext g1.2.1 ka) (isSome_ext g1.2.1 hvd) m1 hdl
+          have e2 := henter a ha d s1 g1.1 (isSome_ext g1.2.1 ka) (isSome_ext g1.2.1 hvd) m1
           cases h2 : instRevEnterF2 p #[v] 1 1 a d s1 with
           | none => exact ROK.none _ _
           | some q2 =>
@@ -935,30 +1033,28 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : d + 1 < satLbr
-        · rw [dif_pos ht, dif_pos hb, if_pos hc]
-          refine withMemo_ref hwf hd hvd hm ?_
-          rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos ht, dif_pos hb]
-          have e1 := henter t ht d s hwf kt hvd hm hdl
-          cases h1 : instRevEnterF2 p #[v] 1 1 t d s with
+      · rw [dif_pos ht, dif_pos hb]
+        refine withMemo_ref hwf hd hvd hm ?_
+        rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos ht, dif_pos hb]
+        have e1 := henter t ht d s hwf kt hvd hm
+        cases h1 : instRevEnterF2 p #[v] 1 1 t d s with
+        | none => exact ROK.none _ _
+        | some q1 =>
+          obtain ⟨t', s1⟩ := q1
+          obtain ⟨l12, m1⟩ := e1 t' s1 h1
+          simp only; rw [l12]; simp only
+          have g1 := i1_grows v t d s.st t' s1.st hwf kt hvd l12
+          have e2 := hbody b hb d s1 g1.1 (isSome_ext g1.2.1 kb) (isSome_ext g1.2.1 hvd) m1
+          cases h2 : (if d < satLbr then instRevEnterF2 p #[v] 1 1 b (d + 1) s1 else some (b, s1)) with
           | none => exact ROK.none _ _
-          | some q1 =>
-            obtain ⟨t', s1⟩ := q1
-            obtain ⟨l12, m1⟩ := e1 t' s1 h1
-            simp only; rw [l12]; simp only
-            have g1 := i1_grows v t d s.st t' s1.st hwf kt hvd l12
-            have e2 := henter b hb (d + 1) s1 g1.1 (isSome_ext g1.2.1 kb) (isSome_ext g1.2.1 hvd) m1 hc
-            cases h2 : instRevEnterF2 p #[v] 1 1 b (d + 1) s1 with
-            | none => exact ROK.none _ _
-            | some q2 =>
-              obtain ⟨b', s2⟩ := q2
-              obtain ⟨l2, m2⟩ := e2 b' s2 h2
-              simp only; rw [l2]; simp only
-              have g2 := i1_grows v b (d + 1) s1.st b' s2.st g1.1 (isSome_ext g1.2.1 kb)
-                (isSome_ext g1.2.1 hvd) l2
-              have x12 := g1.2.1.trans g2.2.1
-              exact ref_intern hw g2.1 x12 (isSome_ext x12 hvd) m2 ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩
-        · rw [dif_pos ht, dif_pos hb, if_neg hc]; exact ROK.none _ _
+          | some q2 =>
+            obtain ⟨b', s2⟩ := q2
+            obtain ⟨l2, m2⟩ := e2 b' s2 h2
+            simp only; rw [l2]; simp only
+            have g2 := i1_grows v b (d + 1) s1.st b' s2.st g1.1 (isSome_ext g1.2.1 kb)
+              (isSome_ext g1.2.1 hvd) l2
+            have x12 := g1.2.1.trans g2.2.1
+            exact ref_intern hw g2.1 x12 (isSome_ext x12 hvd) m2 ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩
       · rw [dif_pos ht, dif_neg hb]; exact ROK.none _ _
     · rw [dif_neg ht]; exact ROK.none _ _
   | forallE t b =>
@@ -966,30 +1062,28 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
     simp only
     by_cases ht : t < h
     · by_cases hb : b < h
-      · by_cases hc : d + 1 < satLbr
-        · rw [dif_pos ht, dif_pos hb, if_pos hc]
-          refine withMemo_ref hwf hd hvd hm ?_
-          rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos ht, dif_pos hb]
-          have e1 := henter t ht d s hwf kt hvd hm hdl
-          cases h1 : instRevEnterF2 p #[v] 1 1 t d s with
+      · rw [dif_pos ht, dif_pos hb]
+        refine withMemo_ref hwf hd hvd hm ?_
+        rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos ht, dif_pos hb]
+        have e1 := henter t ht d s hwf kt hvd hm
+        cases h1 : instRevEnterF2 p #[v] 1 1 t d s with
+        | none => exact ROK.none _ _
+        | some q1 =>
+          obtain ⟨t', s1⟩ := q1
+          obtain ⟨l12, m1⟩ := e1 t' s1 h1
+          simp only; rw [l12]; simp only
+          have g1 := i1_grows v t d s.st t' s1.st hwf kt hvd l12
+          have e2 := hbody b hb d s1 g1.1 (isSome_ext g1.2.1 kb) (isSome_ext g1.2.1 hvd) m1
+          cases h2 : (if d < satLbr then instRevEnterF2 p #[v] 1 1 b (d + 1) s1 else some (b, s1)) with
           | none => exact ROK.none _ _
-          | some q1 =>
-            obtain ⟨t', s1⟩ := q1
-            obtain ⟨l12, m1⟩ := e1 t' s1 h1
-            simp only; rw [l12]; simp only
-            have g1 := i1_grows v t d s.st t' s1.st hwf kt hvd l12
-            have e2 := henter b hb (d + 1) s1 g1.1 (isSome_ext g1.2.1 kb) (isSome_ext g1.2.1 hvd) m1 hc
-            cases h2 : instRevEnterF2 p #[v] 1 1 b (d + 1) s1 with
-            | none => exact ROK.none _ _
-            | some q2 =>
-              obtain ⟨b', s2⟩ := q2
-              obtain ⟨l2, m2⟩ := e2 b' s2 h2
-              simp only; rw [l2]; simp only
-              have g2 := i1_grows v b (d + 1) s1.st b' s2.st g1.1 (isSome_ext g1.2.1 kb)
-                (isSome_ext g1.2.1 hvd) l2
-              have x12 := g1.2.1.trans g2.2.1
-              exact ref_intern hw g2.1 x12 (isSome_ext x12 hvd) m2 ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩
-        · rw [dif_pos ht, dif_pos hb, if_neg hc]; exact ROK.none _ _
+          | some q2 =>
+            obtain ⟨b', s2⟩ := q2
+            obtain ⟨l2, m2⟩ := e2 b' s2 h2
+            simp only; rw [l2]; simp only
+            have g2 := i1_grows v b (d + 1) s1.st b' s2.st g1.1 (isSome_ext g1.2.1 kb)
+              (isSome_ext g1.2.1 hvd) l2
+            have x12 := g1.2.1.trans g2.2.1
+            exact ref_intern hw g2.1 x12 (isSome_ext x12 hvd) m2 ⟨isSome_ext g2.2.1 g1.2.2, g2.2.2⟩
       · rw [dif_pos ht, dif_neg hb]; exact ROK.none _ _
     · rw [dif_neg ht]; exact ROK.none _ _
   | letE t x b =>
@@ -998,39 +1092,37 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
     by_cases ht : t < h
     · by_cases hx : x < h
       · by_cases hb : b < h
-        · by_cases hc : d + 1 < satLbr
-          · rw [dif_pos ht, dif_pos hx, dif_pos hb, if_pos hc]
-            refine withMemo_ref hwf hd hvd hm ?_
-            rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos ht, dif_pos hx, dif_pos hb]
-            have e1 := henter t ht d s hwf kt hvd hm hdl
-            cases h1 : instRevEnterF2 p #[v] 1 1 t d s with
+        · rw [dif_pos ht, dif_pos hx, dif_pos hb]
+          refine withMemo_ref hwf hd hvd hm ?_
+          rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos ht, dif_pos hx, dif_pos hb]
+          have e1 := henter t ht d s hwf kt hvd hm
+          cases h1 : instRevEnterF2 p #[v] 1 1 t d s with
+          | none => exact ROK.none _ _
+          | some q1 =>
+            obtain ⟨t', s1⟩ := q1
+            obtain ⟨l12, m1⟩ := e1 t' s1 h1
+            simp only; rw [l12]; simp only
+            have g1 := i1_grows v t d s.st t' s1.st hwf kt hvd l12
+            have e2 := henter x hx d s1 g1.1 (isSome_ext g1.2.1 kx) (isSome_ext g1.2.1 hvd) m1
+            cases h2 : instRevEnterF2 p #[v] 1 1 x d s1 with
             | none => exact ROK.none _ _
-            | some q1 =>
-              obtain ⟨t', s1⟩ := q1
-              obtain ⟨l12, m1⟩ := e1 t' s1 h1
-              simp only; rw [l12]; simp only
-              have g1 := i1_grows v t d s.st t' s1.st hwf kt hvd l12
-              have e2 := henter x hx d s1 g1.1 (isSome_ext g1.2.1 kx) (isSome_ext g1.2.1 hvd) m1 hdl
-              cases h2 : instRevEnterF2 p #[v] 1 1 x d s1 with
+            | some q2 =>
+              obtain ⟨x', s2⟩ := q2
+              obtain ⟨l2, m2⟩ := e2 x' s2 h2
+              simp only; rw [l2]; simp only
+              have g2 := i1_grows v x d s1.st x' s2.st g1.1 (isSome_ext g1.2.1 kx) (isSome_ext g1.2.1 hvd) l2
+              have x12 := g1.2.1.trans g2.2.1
+              have e3 := hbody b hb d s2 g2.1 (isSome_ext x12 kb) (isSome_ext x12 hvd) m2
+              cases h3 : (if d < satLbr then instRevEnterF2 p #[v] 1 1 b (d + 1) s2 else some (b, s2)) with
               | none => exact ROK.none _ _
-              | some q2 =>
-                obtain ⟨x', s2⟩ := q2
-                obtain ⟨l2, m2⟩ := e2 x' s2 h2
-                simp only; rw [l2]; simp only
-                have g2 := i1_grows v x d s1.st x' s2.st g1.1 (isSome_ext g1.2.1 kx) (isSome_ext g1.2.1 hvd) l2
-                have x12 := g1.2.1.trans g2.2.1
-                have e3 := henter b hb (d + 1) s2 g2.1 (isSome_ext x12 kb) (isSome_ext x12 hvd) m2 hc
-                cases h3 : instRevEnterF2 p #[v] 1 1 b (d + 1) s2 with
-                | none => exact ROK.none _ _
-                | some q3 =>
-                  obtain ⟨b', s3⟩ := q3
-                  obtain ⟨l3, m3⟩ := e3 b' s3 h3
-                  simp only; rw [l3]; simp only
-                  have g3 := i1_grows v b (d + 1) s2.st b' s3.st g2.1 (isSome_ext x12 kb) (isSome_ext x12 hvd) l3
-                  have x13 := x12.trans g3.2.1
-                  exact ref_intern hw g3.1 x13 (isSome_ext x13 hvd) m3
-                    ⟨isSome_ext (g2.2.1.trans g3.2.1) g1.2.2, isSome_ext g3.2.1 g2.2.2, g3.2.2⟩
-          · rw [dif_pos ht, dif_pos hx, dif_pos hb, if_neg hc]; exact ROK.none _ _
+              | some q3 =>
+                obtain ⟨b', s3⟩ := q3
+                obtain ⟨l3, m3⟩ := e3 b' s3 h3
+                simp only; rw [l3]; simp only
+                have g3 := i1_grows v b (d + 1) s2.st b' s3.st g2.1 (isSome_ext x12 kb) (isSome_ext x12 hvd) l3
+                have x13 := x12.trans g3.2.1
+                exact ref_intern hw g3.1 x13 (isSome_ext x13 hvd) m3
+                  ⟨isSome_ext (g2.2.1.trans g3.2.1) g1.2.2, isSome_ext g3.2.1 g2.2.2, g3.2.2⟩
         · rw [dif_pos ht, dif_pos hx, dif_neg hb]; exact ROK.none _ _
       · rw [dif_pos ht, dif_neg hx]; exact ROK.none _ _
     · rw [dif_neg ht]; exact ROK.none _ _
@@ -1041,7 +1133,7 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
     · rw [dif_pos he]
       refine withMemo_ref hwf hd hvd hm ?_
       rw [i1, if_neg hcut', hw]; simp only; rw [dif_pos he]
-      have e1 := henter e he d s hwf ke hvd hm hdl
+      have e1 := henter e he d s hwf ke hvd hm
       cases h1 : instRevEnterF2 p #[v] 1 1 e d s with
       | none => exact ROK.none _ _
       | some q1 =>
@@ -1089,7 +1181,7 @@ theorem inst1W_of_instRev (p : MemoPolicy) {st : Store} (hwf : st.WF) {e v : Han
         rw [hg] at H
         simp only at H
         cases H
-        exact (instRevGo_refines p v e d { st := st } hwf hd hv (MOK.empty v st) (by simpa using hcut) hdl
+        exact (instRevGo_refines p v e d { st := st } hwf hd hv (MOK.empty v st) (by simpa using hcut)
           _ w hg).1
     · rw [if_neg hdl] at H; cases H
 

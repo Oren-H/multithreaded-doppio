@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F1.PvRecs
 import ConLecheX86.Prove.F1.PvRecsStr
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Prove.F1.PvRecs

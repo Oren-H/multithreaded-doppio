@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.F9.FrPreLCellsM
 import ConLecheX86.F2.Compose.FrPost.PartCellsHalfJ5
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutMapInit
@@ -17,6 +18,8 @@ import ConLecheX86.F2.Prove.View.InitWholeM
 import ConLecheX86.F2.Prove.Store.TabsZero
 import ConLecheX86.F2.Prove.F1.PgViewC
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.FrPost.PureTopJ5
 
@@ -90,7 +93,7 @@ theorem flagWord_of_halvesJ5 {us : List (BitVec 32)} {j f : Nat} (hf : f < 2 ^ 3
 
 /-- **`hpure` at a free map**: `PureW` of the map's whole view at the map's junction ghost `g0OfM`, at any
 model state `σ` whose reduction state is the map's entry state (`hrs`), and at any image `mi` of the kept memo tables
-whose two tables are zero words (`hmz`, `hmz2`) with their geometry (`hmg`), whose free range's tenants are at their
+whose three tables are zero words (`hmz`, `hmz2`, `hmz3`) with their geometry (`hmg`), whose free range's tenants are at their
 entry image (`hmf`), and with the field's access facts (`hmi`). -/
 theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.Is L)
     (hR : ConLecheX86.F2.Prove.ViewM.KeptOKWEntryM M)
@@ -128,7 +131,9 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
     (hw1 : (at' (Wof a) M.t1m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M a.b.size < 2 ^ 64)
     (hw2 : (at' (Wof a) M.t2m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M a.b.size < 2 ^ 64)
     (hmz : mi.ws = List.replicate mi.ws.length 0) (hmz2 : mi.ws2 = List.replicate mi.ws2.length 0)
-    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm))
+    (hmz3 : mi.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
+    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm) (at' (Wof a) M.xstk)
+      (at' (Wof a) (M.xstk + M.cXstk)))
     (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc (Wof a) mi) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (ConLecheX86.F2.Compose.FrPostM.OFM M L) M (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ
@@ -146,7 +151,7 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
   have hst : g.p3.st.strRes = (false, false) :=
     ConLecheX86.Compose.FrPost.Grows.strRes_p3 hP3 (hgr.2.strRes.trans rfl)
   obtain ⟨env, hokE, hresE⟩ := ConLecheX86.F2.Compose.FrPost.biStore_env_of_grows wk (hgr.2.trans hP3)
-  have hgok : ConLecheX86.Prove.Store.GenOK g.p3.st g.vi.1.gen := hview.1.1.2.1
+  have hgok : ConLecheX86.Prove.Store.GenOKx g.p3.st g.vi.1.gen := hview.1.1.2.1
   have hz0 : ConLecheX86.Prove.Store.TabsZeroOK2 g.img g.vi.1.gen :=
     ConLecheX86.Prove.Store.TabsZeroOK2.of_geom_gen hzE hgm.tabs hgok.lg_ge3 hgok.al8 hgok.nowrap
   have hphi : g.wi.c.fuel.toNat ≤ ConLecheX86.Prove.F7.fuelTop := Nat.le_trans hkeep.1.2.2 hfuel
@@ -176,7 +181,8 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
       (halbv := halbv) (hlg1 := hlg1) (hlg2 := hlg2) (hlim1 := hlim1) (hlim2 := hlim2) (hal1 := hal1)
       (hal2 := hal2) (hw1 := hw1) (hw2' := hw2)
       (hbools := hbl) (hnat := hnt) (hstr := hst) (hok := hokE) (hres := hresE)
-      (hmz := hmz) (hmz2 := hmz2) (hmg := hmg) (hmf := hmf) (hpb := hpbJ5)
+      (hmz := hmz) (hmz2 := hmz2) (hmz3 := hmz3) (hmg := hmg) (hmf := hmf) (hpb := hpbJ5)
+      (hxsz := ConLecheX86.F2.Prove.F9.FrPreLCellsM.xstk_size hM (Wof a) hW)
   · intro _
     exact ConLecheX86.F2.Compose.FrPostM.wholeAcc_entry_at rfl hWr hM hW hlWr hliacc hmi hsa hta.1
 
@@ -260,7 +266,9 @@ theorem pureW_topJ5_lim2 {M : LMap} {L : Nat} (hM : M.Is L)
     (hW : (Wof a).toNat + M.endB ≤ 2 ^ 64) (hal : (Wof a).toNat % 8 = 0) (hWr : WrOK (Wof a) L)
     (hgeo : GeomJ5 M a g.p3.st)
     (hmz : mi.ws = List.replicate mi.ws.length 0) (hmz2 : mi.ws2 = List.replicate mi.ws2.length 0)
-    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm))
+    (hmz3 : mi.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
+    (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom mi) (hmf : mi.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' (Wof a) M.pwm) (at' (Wof a) M.xstk)
+      (at' (Wof a) (M.xstk + M.cXstk)))
     (hmi : ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc (Wof a) mi) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (ConLecheX86.F2.Compose.FrPostM.OFM M L) M (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) σ
@@ -268,6 +276,6 @@ theorem pureW_topJ5_lim2 {M : LMap} {L : Nat} (hM : M.Is L)
         (lZ M a) (liZ M a) mi cg) := by
   obtain ⟨hlg1, hlg2, hal1, hal2, hw1, hw2⟩ := t12_of_is hM (Wof a) a.b.size hW hal
   exact pureW_topJ5 hM hR a x g σ wk pins cg mi hrs hfv hg hgr hh hwk hbl0 hzE hfuel hW hal hWr hgeo
-    hlg1 hlg2 rfl rfl hal1 hal2 hw1 hw2 hmz hmz2 hmg hmf hmi
+    hlg1 hlg2 rfl rfl hal1 hal2 hw1 hw2 hmz hmz2 hmz3 hmg hmf hmi
 
 end ConLecheX86.F2.Compose.FrPost.PureTopJ5

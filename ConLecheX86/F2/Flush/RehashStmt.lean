@@ -1,6 +1,9 @@
 import ConLecheX86.FlushCone.Prove.Cap16.RehashStage
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.GenView2
+import ConLecheX86.F2.Flush.Rehash.Enter2
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
@@ -80,10 +83,11 @@ structure ArenaCut2 (st : Store) (P sb : Nat) (us us' : List (BitVec 32)) : Prop
 /-! ## What the four tables hold afterwards -/
 
 structure TablesCut2 (st' : Store) (img img' : StoreImg2) (g g' : GenImg) : Prop where
-  tapp : HotOK (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img'.tapp) st' img'.tapp
-  tlam : HotOK keyLam st' img'.tlam
-  tpi : HotOK keyPi st' img'.tpi
-  tgen : GenOK st' g'
+  tapp : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx (ConLecheX86.Hand.Prove.Store.HomeRange.keyAppL img'.tapp)
+    (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tapp
+  tlam : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tlam
+  tpi : ConLecheX86.Hand.Prove.Store.HotNear.HotOKx keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) st' img'.tpi
+  tgen : GenOKx st' g'
   base_app : img'.tapp.base = img.tapp.base ∧ img'.tapp.lg = img.tapp.lg
   base_lam : img'.tlam.base = img.tlam.base ∧ img'.tlam.lg = img.tlam.lg
   base_pi : img'.tpi.base = img.tpi.base ∧ img'.tpi.lg = img.tpi.lg
@@ -112,8 +116,8 @@ def capRehashC2 : Contract Args2 where
     GenCells t.regs.r14.toBitVec x.g ∗ TierCells t.regs.r14.toBitVec x.P x.sb
   args x _ := GenImgsOK2 x.st x.img x.g ∧ CutAt x.st x.P x.st' ∧ TiledTo2 x.st x.img.us x.P ∧
     ZeroOK2 x.img x.g ∧ x.P ≤ x.sb ∧ x.P ≤ x.img.top ∧ x.sb < 2 ^ 64 ∧ 2 ≤ x.P ∧
-    kindCount x.st x.P keyApp ≤ x.img.tapp.limit ∧ kindCount x.st x.P keyLam ≤ x.img.tlam.limit ∧
-    kindCount x.st x.P keyPi ≤ x.img.tpi.limit ∧ genCount x.st x.P ≤ x.g.limit
+    enterCount x.st x.P keyApp ≤ x.img.tapp.limit ∧ enterCount x.st x.P keyLam ≤ x.img.tlam.limit ∧
+    enterCount x.st x.P keyPi ≤ x.img.tpi.limit ∧ genEnterCount x.st x.P ≤ x.g.limit
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ GenAcc x.g
   post x t _s := ∃∗ img' : StoreImg2, ∃∗ g' : GenImg,
     ⌜TablesCut2 x.st' x.img img' x.g g' ∧ ArenaCut2 x.st' x.P x.sb x.img.us img'.us ∧

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Prove.F9.LpSecond
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp ConLecheX86.Prove.Walk
 open ConLecheX86.F2.Prove.F9.LpCode

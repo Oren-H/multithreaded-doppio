@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.TopIndArgs
 import ConLecheX86.FlushCone.Cap16.TopIndArgs
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.Env (EnvRep)

@@ -3,6 +3,8 @@ import ConLecheX86.Compose.FrPost.FrameJ5
 import ConLecheX86.Compose.FrPost.HalfMT
 import ConLecheX86.Compose.FrPost.FrontOutEOf
 
+open Kraken.X64
+
 open Kraken.X64.Parser X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Check (CallArgs SliceOk)
 open ConLecheX86.Prove.F9.Decl (Iface Cells OrderCells StackCells AccD DeclShape RecsV)

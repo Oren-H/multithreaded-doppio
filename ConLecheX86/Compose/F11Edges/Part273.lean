@@ -60,6 +60,8 @@ import ConLecheX86.Prove.F11.G4.P3SpecSF
 import ConLecheX86.Prove.F11.Nest.EForm
 import ConLecheX86.Prove.F11.TierKeep
 
+open Kraken.X64
+
 namespace ConLecheX86.Compose.F11Edges.Part273
 
 open Kraken.X64.Parser X86WP X86WP.Mech

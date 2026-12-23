@@ -8,6 +8,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsBase2R
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -19,16 +21,17 @@ open ConLecheX86.Prove.F1.Decl (DeclAcc)
 namespace ConLecheX86.F2.Prove.F9.Arms.ValueCheck
 open_if_ns ConLecheX86.Prove.F9.Arms.ValueCheck ConLecheX86.Prove.F9.Arms ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-/-- `value_check`'s three blocks. -/
-def code : Program := Code.b_value_check ++ Code.b_value_check__fv ++ Code.b_value_check__range
+/-- `value_check`'s blocks. -/
+def code : Program := Code.b_value_check ++ Code.b_value_check__fv ++ Code.b_value_check__inf ++ Code.b_value_check__cmp ++
+  Code.b_value_check__range
 
 /-! ## The model side: the checks compose to `valueM` -/
 
-theorem valueM_of {C : CoreI} {K : ColdI C} {cv : CValH} {v vt : Handle} {σ : DS C} {c1 c2 c3 : C.CS}
+theorem valueM_of {C : CoreI} {K : ColdI C} {cv : CValH} {v vt : Handle} {fl : Bool} {σ : DS C} {c1 c2 c3 : C.CS}
     (hcl : K.closedH (C.store σ.core) v = some true) (hfv : K.hasFvarH (C.store σ.core) v = false)
     (hlp : K.allLPDefinedH (C.store σ.core) cv.lps v = some true)
     (hr : resolveAtR C K (view σ) v σ.core = .ok ((), c1))
-    (hi : C.infer (view σ) 0 v c1 = .ok (vt, c2))
+    (hi : C.inferVal (view σ) 0 v cv.type c1 = .ok ((vt, fl), c2))
     (hd : C.defeq (view σ) 0 vt cv.type c2 = .ok (true, c3)) :
     valueMR C K cv v σ = .ok ((), { σ with core := c3 }) := by
   delta valueMR
@@ -46,11 +49,11 @@ theorem valueM_of {C : CoreI} {K : ColdI C} {cv : CValH} {v vt : Handle} {σ : D
   rw [hd]
 
 /-- The four calls' model steps compose to `valueM` (the shapes of the callees' contracts). -/
-theorem valueM_calls {C : CoreI} {K : ColdI C} {cv : CValH} {v vt : Handle} {σ σ1 σ2 σ3 σ4 : DS C}
+theorem valueM_calls {C : CoreI} {K : ColdI C} {cv : CValH} {v vt : Handle} {fl : Bool} {σ σ1 σ2 σ3 σ4 : DS C}
     (hcl : K.closedH (C.store σ.core) v = some true) (hfv : K.hasFvarH (C.store σ.core) v = false)
     (h1 : pureChk (K.allLPDefinedH (C.store σ.core) cv.lps v) σ = .ok (true, σ1))
     (h2 : liftC C (resolveAtR C K (view σ1) v) σ1 = .ok ((), σ2))
-    (h3 : liftC C (C.infer (view σ2) 0 v) σ2 = .ok (vt, σ3))
+    (h3 : liftC C (C.inferVal (view σ2) 0 v cv.type) σ2 = .ok ((vt, fl), σ3))
     (h4 : liftC C (C.defeq (view σ3) 0 vt cv.type) σ3 = .ok (true, σ4)) :
     valueMR C K cv v σ = .ok ((), σ4) := by
   obtain ⟨hl, rfl⟩ := ConLecheX86.F2.Prove.F9.Arms.pureChk_ok h1
@@ -62,11 +65,28 @@ theorem valueM_calls {C : CoreI} {K : ColdI C} {cv : CValH} {v vt : Handle} {σ 
   obtain ⟨c4, rfl⟩ : ∃ c, σ4 = { σ1 with core := c } := ⟨_, hs4⟩
   exact valueM_of hcl hfv hl e2 e3 e4
 
+/-- `inferVal` at a lambda. -/
+theorem inferVal_lam {C : CoreI} {V : EnvV} {v p : Handle} {q : Handle × Bool} {σ σ' : DS C}
+    (hl : isLamH (C.store σ.core) v = true) (h : liftC C (C.inferW V 0 v p) σ = .ok (q, σ')) :
+    liftC C (C.inferVal V 0 v p) σ = .ok (q, σ') := by
+  rw [← h]; unfold liftC CoreI.inferVal; rw [if_pos hl]
+
+/-- `inferVal` at any other term. -/
+theorem inferVal_other {C : CoreI} {V : EnvV} {v p r : Handle} {σ σ' : DS C}
+    (hl : isLamH (C.store σ.core) v = false) (h : liftC C (C.infer V 0 v) σ = .ok (r, σ')) :
+    liftC C (C.inferVal V 0 v p) σ = .ok ((r, false), σ') := by
+  obtain ⟨e, hs⟩ := ConLecheX86.F2.Prove.F9.Arms.liftC_ok h
+  unfold liftC CoreI.inferVal
+  rw [if_neg (by rw [hl]; exact Bool.false_ne_true), e]
+  exact congrArg (fun z => Except.ok ((r, false), z)) hs.symm
+
 /-! ## The machine side -/
 
 variable [XHost] (A : ArmsIR)
 
-inductive Cut | entry | fv
+/-- The cuts: the entry; the test of the free-variable bit; the comparison, at the state `p` that the inference left, of the
+handle `vt` in `eax`; and before it, the inference of a value that is no lambda. -/
+inductive Cut | entry | fv | inf (p : DS A.C × A.G) | cmp (p : DS A.C × A.G) (vt : Handle)
 
 /-- At `value_check__fv` (`rsp` = the entry's `rsp - 24`, three words pushed): `rbx` the list, `rbp` the type, `r12`
 the value, `rax` a header word of the value whose bit 8 is its free-variable bit; the value is closed; the model state
@@ -82,12 +102,42 @@ def FvRegs (x : AArgsR A VcArgs) (t s : MachineData) : Prop :=
   A.LoOK x.g x.lo ∧ x.lo.toNat + vcNeed ≤ t.regs.rsp.toBitVec.toNat ∧
   (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec
 
-def cuts (x : AArgsR A VcArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
-  lab | .entry => "value_check" | .fv => "value_check__fv"
+/-- At `value_check__inf`: the arguments of `infer`, the value no lambda; what the inference and the comparison still have to say
+for the whole check to accept. -/
+def InfRegs (x : AArgsR A VcArgs) (p : DS A.C × A.G) (t s : MachineData) : Prop :=
+  t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 ∧
+  s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
+  s.regs.r14.toBitVec = x.S ∧ s.regs.r15.toBitVec = x.B ∧ s.regs.rbp.toBitVec.toNat = x.a.cv.type ∧
+  s.regs.rdi.toBitVec.toNat = x.a.v ∧ s.regs.rsi.toBitVec = 0#64 ∧ s.regs.rdx.toBitVec = 0#64 ∧
+  LiveER A p.1 x.a.v ∧ LiveER A p.1 x.a.cv.type ∧
+  A.LoOK p.2 x.lo ∧ x.lo.toNat + vcNeed ≤ t.regs.rsp.toBitVec.toNat ∧
+  (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec ∧ A.Grows x.σ x.g p.1 p.2 ∧
+  ∀ vt σ3 σ4, liftC A.C (A.C.infer (view p.1) 0 x.a.v) p.1 = .ok (vt, σ3) →
+    liftC A.C (A.C.defeq (view σ3) 0 vt x.a.cv.type) σ3 = .ok (true, σ4) →
+    valueMR A.C A.K x.a.cv x.a.v x.σ = .ok ((), σ4)
+
+/-- At `value_check__cmp`: `rbp` the declared type, `eax` the handle to compare with it; what the comparison still has to say for
+the whole check to accept. -/
+def CmpRegs (x : AArgsR A VcArgs) (p : DS A.C × A.G) (vt : Handle) (t s : MachineData) : Prop :=
+  t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 ∧
+  s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
+  s.regs.r14.toBitVec = x.S ∧ s.regs.r15.toBitVec = x.B ∧ s.regs.rbp.toBitVec.toNat = x.a.cv.type ∧
+  s.regs.rax.toBitVec.toNat % 2 ^ 32 = vt ∧ LiveER A p.1 vt ∧ LiveER A p.1 x.a.cv.type ∧
+  A.LoOK p.2 x.lo ∧ x.lo.toNat + vcNeed ≤ t.regs.rsp.toBitVec.toNat ∧
+  (A.Acc x.S x.B ∧ DeclAcc x.S x.d) ∧ StackArea x.lo t.regs.rsp.toBitVec ∧ A.Grows x.σ x.g p.1 p.2 ∧
+  ∀ σ4, liftC A.C (A.C.defeq (view p.1) 0 vt x.a.cv.type) p.1 = .ok (true, σ4) →
+    valueMR A.C A.K x.a.cv x.a.v x.σ = .ok ((), σ4)
+
+def cuts (x : AArgsR A VcArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut A) where
+  lab
+    | .entry => "value_check" | .fv => "value_check__fv" | .inf .. => "value_check__inf"
+    | .cmp .. => "value_check__cmp"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (vcCR A).args x s ∧ (vcCR A).acc x s
     | .fv => fun s => FvRegs A x t s
+    | .inf p => fun s => InfRegs A x p t s
+    | .cmp p vt => fun s => CmpRegs A x p vt t s
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((vcCR A).pre x t.noMem ∗ R))
@@ -97,9 +147,17 @@ def cuts (x : AArgsR A VcArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cu
         (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8)) ∗
         ((∃∗ g' : A.G, ⌜A.Grows x.σ x.g x.σ g'⌝ ∗ (ACellsR A x.S x.B x.d x.σ g' ∗
           memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat))) ∗ R))
+    | .inf p | .cmp p _ => fun s => SepProp.Satisfies (((((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗
+        ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+        ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+        (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8)) ∗
+        ((ACellsR A x.S x.B x.d p.1 p.2 ∗
+          memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R))
   meas
-    | .entry => fun _ => 1
-    | .fv => fun _ => 0
+    | .entry => fun _ => 3
+    | .fv => fun _ => 2
+    | .inf .. => fun _ => 1
+    | .cmp .. => fun _ => 0
 
 omit [XHost] in
 /-- A handle below `2^32` survives `movl`. -/
@@ -108,6 +166,28 @@ theorem zext32 {w : BitVec 64} {h : Nat} (hw : w.toNat = h) (hh : h < 2 ^ 32) :
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hw]
   have h1 : h % 2 ^ 32 = h := Nat.mod_eq_of_lt hh
   rw [h1]; exact Nat.mod_eq_of_lt (by omega)
+
+omit [XHost] in
+/-- `cmpb $6, 0(%r15,%r12,4)`: the tag byte of the header unit. -/
+theorem tag8 {u : BitVec 32} (h : (u.setWidth 64).toNat % 256 = 6) : BitVec.setWidth 8 u = 6#8 := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h ⊢
+  have := u.isLt
+  omega
+
+omit [XHost] in
+theorem tag8' {u : BitVec 32} (h : BitVec.setWidth 8 u = 6#8) : (u.setWidth 64).toNat % 256 = 6 := by
+  have h1 := congrArg BitVec.toNat h
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
+  have := u.isLt
+  omega
+
+omit [XHost] in
+/-- `movl %ebp, %esi; shlq $32, %rsi`: a handle in the upper half. -/
+theorem shl32 {w : BitVec 64} {h : Nat} (hw : w.toNat = h) (hh : h < 2 ^ 32) :
+    (BitVec.setWidth 64 (BitVec.setWidth 32 w) <<< 32).toNat = h * 2 ^ 32 := by
+  rw [BitVec.toNat_shiftLeft, zext32 hw hh, Nat.shiftLeft_eq]
+  exact Nat.mod_eq_of_lt (by omega)
 
 omit [XHost] in
 /-- Four 8-byte cells below `r` as one 32-byte region. -/
@@ -254,7 +334,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     · refine ⟨by show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 24#64 + 24#64; rw [← hsp]; bv_omega,
         by show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega,
         hsaved.2.2.2.1, h14', h15', hdf, hkept, h14, h15, hdi, zext32 hsi htl, zext32 hdx hvl,
-        hhdr.2.2.2, hhdr.1 hr0, hlps, hlt, hlv, hlo,
+        hhdr.2.2.2.1, hhdr.1 hr0, hlps, hlt, hlv, hlo,
         by rw [← hsp]; simp only [vcNeed, calleeNeed]; omega, ⟨hacc, hdacc⟩, by rw [← hsp]; exact hsa⟩
     · obtain ⟨hbx, hbp, h12, -, -, -⟩ := hsaved
       rw [← hbx, ← hbp, ← h12]
@@ -317,7 +397,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       · refine ⟨by show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 24#64 + 24#64; rw [← hsp]; bv_omega,
           by show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega,
           hsaved.2.2.2.1, h14', h15', rfl, hkept, h14, h15, hdi, zext32 hsi htl, zext32 hdx hvl,
-          hhdr'.2.2.2, hcl, hlps, hlt, hlv, hlo,
+          hhdr'.2.2.2.1, hcl, hlps, hlt, hlv, hlo,
           by rw [← hsp]; simp only [vcNeed, calleeNeed]; omega, ⟨hacc, hdacc⟩, by rw [← hsp]; exact hsa⟩
       · obtain ⟨hbx, hbp, h12, -, -, -⟩ := hsaved
         rw [← hbx, ← hbp, ← h12]
@@ -350,8 +430,7 @@ set_option maxHeartbeats 4000000 in
 theorem r_fv {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
     (hA : (allLPCR A).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hR : (resolveCR A).Meets 0 (Kraken.Labels.label! "cv_resolve"))
-    (hI : (inferCR A).Meets 0 (Kraken.Labels.label! "infer"))
-    (hD : (defeqCR A).Meets 0 (Kraken.Labels.label! "defeq"))
+    (hW : (inferWCR A).Meets 0 (Kraken.Labels.label! "infer_body"))
     (x : AArgsR A VcArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts A x R ra t).Region ((vcCR A).Outcome 0 x R ra t) .fv := by
   xenter hk
@@ -435,17 +514,98 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   have hlo2 := A.lo_grows _ _ _ _ _ hg2 hlo1
   have hlv2 := LiveER.grows A hg2 hlv
   have hlt2 := LiveER.grows A hg2 hlt
+  simp only [fvxR] at hm2
+  rw [hfv] at hm2
+  refine wpS_mem_intro (fun m2 hmem2 => ?_)
+  obtain ⟨w, Fh, hV, hhdr, hrdh⟩ :=
+    A.hdr x.S x.B p2.1 p2.2 x.a.v hlv2 ⟨m2, _, Satisfies.mono (by simp only [ACellsR]; xent) hmem2⟩
+  have hea : x.B + BitVec.ofNat 64 (4 * x.a.v) = s.regs.r15.toBitVec + s.regs.r12.toBitVec * 4#64 := by
+    rw [X86WP.Heap.WordList.ix4_addr0, h12, h15]
+  have hrd0 : RdOK (s.regs.r15.toBitVec + s.regs.r12.toBitVec * 4#64) 4 := hea ▸ hrdh hacc
+  simp only [ACellsR]
+  rw [hV, hea]
+  have hg02 := A.grows_trans hg0 (A.grows_trans hg1 hg2)
+  xrun hk
+  ·
+    have hnl : isLamH (stOR A p2.1) x.a.v = false := by
+      cases hc : isLamH (stOR A p2.1) x.a.v with
+      | false => rfl
+      | true => exact absurd (tag8 (hhdr.2.2.2.2.mp hc)) (by simpa using ‹(BitVec.setWidth 8 w == 6#8) = false›)
+    xcut (.inf p2)
+    · exact ⟨hsp, hal, h13, h14', h15', rfl, hkept, h14, h15, hbp, zext32 h12 hvl, rfl, rfl, hlv2, hlt2, hlo2,
+        by simp only [vcNeed, calleeNeed]; omega, ⟨hacc, hdacc⟩, hsa, hg02,
+        fun vt σ3 σ4 h3 h4 => valueM_calls hcl hnf hm1 hm2 (inferVal_other hnl h3) h4⟩
+    · simp only [ACellsR] at hm ⊢
+      rw [hV, hea]
+      xsep hm
+  ·
+    have hl : isLamH (stOR A p2.1) x.a.v = true := by
+      exact hhdr.2.2.2.2.mpr (tag8' ‹BitVec.setWidth 8 w = 6#8›)
+    xcallHe hW with (⟨x.S, x.B, x.d, p2.1, p2.2, x.lo, (x.a.v, x.a.cv.type)⟩ : AArgsR A (Handle × Handle)) (frame := F3)
+    case hd => decide
+    case hmem =>
+      simp only [inferWCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, ACellsR]
+      rw [memRegion_zero, hV, hea]; xnormt; xent
+    case hal => dsimp only; bv_omega
+    case hdf => rfl
+    case hargs =>
+      simp only [inferWCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8]
+      exact ⟨h14, h15, ⟨zext32 h12 hvl, shl32 hbp htl, by decide, hl, hlv2, hlt2⟩, hlo2, by simp only [calleeNeed]; omega⟩
+    case hacc =>
+      simp only [inferWCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8]
+      exact ⟨⟨hacc, hdacc⟩, hsa8⟩
+    case hstk => simp only [Reg64s.get64, h8]; exact hstk8
+    case hend =>
+      intro ra' a' s' hends hm'
+      exact Runs.done (Or.inl (Or.inr ⟨hends.trans h14' h15' hkept, by xdrop hm'⟩))
+    case hret =>
+    intro s3 _
+    simp only [inferWCR, amCR]
+    refine wpS_open2 (fun q p3 hp => ?_)
+    obtain ⟨hm3, ⟨hrax3, hlvt3⟩, hg3⟩ := hp
+    obtain ⟨vt, fl⟩ := q
+    have hvt := A.live_lt hlvt3.1
+    simp only [fvxR] at hm3
+    rw [hfv] at hm3
+    simp only [afterCall] at hrax3
+    xrun hk
+    xcut (.cmp p3 vt)
+    · refine ⟨hsp, hal, h13, h14', h15', rfl, hkept, h14, h15, hbp, ?_, hlvt3, LiveER.grows A hg3 hlt2,
+        A.lo_grows _ _ _ _ _ hg3 hlo2, by simp only [vcNeed, calleeNeed]; omega, ⟨hacc, hdacc⟩, hsa,
+        A.grows_trans hg02 hg3, fun σ4 h4 => valueM_calls hcl hnf hm1 hm2 (inferVal_lam hl hm3) h4⟩
+      exact (congrArg (· % 2 ^ 32) hrax3).trans ((Nat.add_mul_mod_self_right ..).trans (Nat.mod_eq_of_lt hvt))
+    · simp only [ACellsR] at hm ⊢
+      xsep hm
+
+set_option maxHeartbeats 4000000 in
+/-- **The region of `value_check__inf`**: the inference of a value that is no lambda. -/
+theorem r_inf {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
+    (hI : (inferCR A).Meets 0 (Kraken.Labels.label! "infer"))
+    (x : AArgsR A VcArgs) (R : SepProp) (ra : Int64) (t : MachineData) (p2 : DS A.C × A.G) :
+    (cuts A x R ra t).Region ((vcCR A).Outcome 0 x R ra t) (.inf p2) := by
+  xenter hk
+  obtain ⟨hsp, hal, h13, h14', h15', hdf, hkept, h14, h15, hbp, hdi, hsi, hdx, hlv2, hlt2, hlo2, hneed, ⟨hacc, hdacc⟩, hsa,
+    hg02, hval0⟩ := hpre
+  simp only [vcNeed, calleeNeed] at hneed
+  have hts : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 24 := by
+    rw [hsp] at hneed ⊢; bv_omega
+  have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by bv_omega
+  have h8 : s.regs.rsp.toBitVec - 8 = s.regs.rsp.toBitVec - 8#64 := rfl
+  have e8 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp]; bv_omega
+  have hsa8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
+    rw [← e8]; exact hsa.below (n := 32) (by omega)
+  have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) := hsa8.guard (by omega)
   xrun hk
   xcallHe hI with (⟨x.S, x.B, x.d, p2.1, p2.2, x.lo, x.a.v⟩ : AArgsR A Handle) (frame := F3)
   case hd => decide
   case hmem =>
     simp only [inferCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero]; xnormt; xent
-  case hal => dsimp only; bv_omega
-  case hdf => rfl
+  case hal => bv_omega
+  case hdf => exact hdf
   case hargs =>
     simp only [inferCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8]
-    exact ⟨h14, h15, ⟨zext32 h12 hvl, by decide, by decide, hlv2⟩, hlo2, by omega⟩
+    exact ⟨h14, h15, ⟨hdi, hsi, hdx, hlv2⟩, hlo2, by omega⟩
   case hacc =>
     simp only [inferCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8]
     exact ⟨⟨hacc, hdacc⟩, hsa8⟩
@@ -459,8 +619,39 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   refine wpS_open2 (fun vt p3 hp => ?_)
   obtain ⟨hm3, ⟨hrax3, hlvt3⟩, hg3⟩ := hp
   have hvt := A.live_lt hlvt3.1
-  have hlo3 := A.lo_grows _ _ _ _ _ hg3 hlo2
-  have hlt3 := LiveER.grows A hg3 hlt2
+  simp only [fvxR] at hm3
+  rw [hfv] at hm3
+  xrun hk
+  xcut (.cmp p3 vt)
+  · refine ⟨hsp, hal, h13, h14', h15', rfl, hkept, h14, h15, hbp, ?_, hlvt3, LiveER.grows A hg3 hlt2,
+      A.lo_grows _ _ _ _ _ hg3 hlo2, by simp only [vcNeed, calleeNeed]; omega, ⟨hacc, hdacc⟩, hsa,
+      A.grows_trans hg02 hg3, fun σ4 h4 => hval0 vt _ σ4 hm3 h4⟩
+    exact (congrArg (· % 2 ^ 32) hrax3).trans (Nat.mod_eq_of_lt hvt)
+  · simp only [callEntry, Reg64s.get64, Reg64s.set64, h8, memRegion_zero] at hm ⊢
+    xsep hm
+
+set_option maxHeartbeats 4000000 in
+/-- **The region of `value_check__cmp`**: the comparison with the declared type, the epilogue. -/
+theorem r_cmp {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
+    (hD : (defeqCR A).Meets 0 (Kraken.Labels.label! "defeq"))
+    (x : AArgsR A VcArgs) (R : SepProp) (ra : Int64) (t : MachineData) (p3 : DS A.C × A.G) (vt : Handle) :
+    (cuts A x R ra t).Region ((vcCR A).Outcome 0 x R ra t) (.cmp p3 vt) := by
+  xenter hk
+  obtain ⟨hsp, hal, h13, h14', h15', hdf, hkept, h14, h15, hbp, hrax3, hlvt3, hlt3, hlo3, hneed, ⟨hacc, hdacc⟩, hsa, hg03,
+    hval0⟩ := hpre
+  simp only [vcNeed, calleeNeed] at hneed
+  have hts : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 24 := by
+    rw [hsp] at hneed ⊢; bv_omega
+  have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by bv_omega
+  have h8 : s.regs.rsp.toBitVec - 8 = s.regs.rsp.toBitVec - 8#64 := rfl
+  have e8 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp]; bv_omega
+  have hsa8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
+    rw [← e8]; exact hsa.below (n := 32) (by omega)
+  have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) := hsa8.guard (by omega)
+  have htl := A.live_lt hlt3.1
+  have hvt := A.live_lt hlvt3.1
+  have hedi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = vt := by
+    simp only [BitVec.toNat_setWidth]; rw [hrax3]; exact Nat.mod_eq_of_lt (Nat.lt_trans hvt (by decide))
   xrun hk
   xcallHe hD with (⟨x.S, x.B, x.d, p3.1, p3.2, x.lo, (vt, x.a.cv.type)⟩ : AArgsR A (Handle × Handle))
     (frame := F4)
@@ -469,11 +660,10 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
     simp only [defeqCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero]; xnormt; xent
   case hal => dsimp only; bv_omega
-  case hdf => rfl
+  case hdf => exact hdf
   case hargs =>
-    simp only [defeqCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8, afterCall]
-      at hrax3 ⊢
-    exact ⟨h14, h15, ⟨zext32 hrax3 hvt, zext32 hbp htl, by decide, hlvt3, hlt3⟩, hlo3, by omega⟩
+    simp only [defeqCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8]
+    exact ⟨h14, h15, ⟨hedi, zext32 hbp htl, by decide, hlvt3, hlt3⟩, hlo3, by omega⟩
   case hacc =>
     simp only [defeqCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, h8]
     exact ⟨⟨hacc, hdacc⟩, hsa8⟩
@@ -498,9 +688,9 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   xend
   have hb4 : b4 = true := hr4.mp (ne_of_beq_false (a := BitVec.setWidth 32 s4.regs.rax.toBitVec) ‹_›)
   subst hb4
-  simp only [fvxR] at hm2 hm3 hm4
-  rw [hfv] at hm2 hm3 hm4
-  have hval : valueMR A.C A.K x.a.cv x.a.v x.σ = .ok ((), p4.1) := valueM_calls hcl hnf hm1 hm2 hm3 hm4
+  simp only [fvxR] at hm4
+  rw [hfv] at hm4
+  have hval : valueMR A.C A.K x.a.cv x.a.v x.σ = .ok ((), p4.1) := hval0 _ hm4
   refine amC_retR A (x := x)
     (sig := { regs := (fun x t => t.regs.rdi.toBitVec = x.a.L ∧
         t.regs.rsi.toBitVec.toNat = x.a.cv.type ∧ t.regs.rdx.toBitVec.toNat = x.a.v ∧
@@ -514,7 +704,7 @@ theorem r_fv {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   · exact hkept
   · exact hval
   · trivial
-  · exact A.grows_trans hg0 (A.grows_trans hg1 (A.grows_trans hg2 (A.grows_trans hg3 hg4)))
+  · exact A.grows_trans hg03 hg4
   have hn32 : x.lo.toNat + 32 ≤ (s.regs.rsp.toBitVec + 24#64).toNat := by rw [← hsp]; omega
   rw [hsp, stack_fv x.lo s.regs.rsp.toBitVec hn32]
   have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right
@@ -530,6 +720,7 @@ theorem valueCheck_meets_code {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
     (hA : (allLPCR A).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hR : (resolveCR A).Meets 0 (Kraken.Labels.label! "cv_resolve"))
     (hI : (inferCR A).Meets 0 (Kraken.Labels.label! "infer"))
+    (hW : (inferWCR A).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hD : (defeqCR A).Meets 0 (Kraken.Labels.label! "defeq"))
     (hH : (hlbCR A).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")) :
     (vcCR A).Meets 0 (Kraken.Labels.label! "value_check") := by
@@ -537,17 +728,22 @@ theorem valueCheck_meets_code {k : Nat} (hk : XInfixAt code k) (hfv : AtDeclR A)
   have hmem := sysv_call_heap (by omega) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts A x R ra t).runs_label
-    (fun | .entry => r_entry A hk hH x R ra t | .fv => r_fv A hk hfv hA hR hI hD x R ra t) .entry rfl
+    (fun
+      | .entry => r_entry A hk hH x R ra t
+      | .fv => r_fv A hk hfv hA hR hW x R ra t
+      | .inf p => r_inf A hk hfv hI x R ra t p
+      | .cmp p vt => r_cmp A hk hfv hD x R ra t p vt) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 theorem value_check_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k) (hfv : AtDeclR A)
     (hA : (allLPCR A).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hR : (resolveCR A).Meets 0 (Kraken.Labels.label! "cv_resolve"))
     (hI : (inferCR A).Meets 0 (Kraken.Labels.label! "infer"))
+    (hW : (inferWCR A).Meets 0 (Kraken.Labels.label! "infer_body"))
     (hD : (defeqCR A).Meets 0 (Kraken.Labels.label! "defeq"))
     (hH : (hlbCR A).Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")) :
     (vcCR A).Meets 0 (Kraken.Labels.label! "value_check") :=
   let ⟨_, hk'⟩ := Code.fnValue_infix hk
-  valueCheck_meets_code A hk' hfv hA hR hI hD hH
+  valueCheck_meets_code A hk' hfv hA hR hI hW hD hH
 
 end ConLecheX86.F2.Prove.F9.Arms.ValueCheck

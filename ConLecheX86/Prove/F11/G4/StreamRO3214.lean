@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.RbLoopsLib
 import ConLecheX86.Prove.F11.DgenSpec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F11.Dgen (RO32 ROCells32 ROAcc32 InRO32)
 

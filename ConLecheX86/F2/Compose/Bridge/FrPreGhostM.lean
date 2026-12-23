@@ -32,6 +32,8 @@ import ConLecheX86.F2.Prove.F9.ClPartsELM
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Check (CallArgs bytesOf)
 open ConLecheX86.Prove.F9.ClCheck (Wof)

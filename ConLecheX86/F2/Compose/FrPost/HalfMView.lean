@@ -5,6 +5,8 @@ import ConLecheX86.F2.Prove.F0.LayoutMapInit
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')

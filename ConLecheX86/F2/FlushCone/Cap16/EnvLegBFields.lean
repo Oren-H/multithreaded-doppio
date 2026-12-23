@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.FlushCone.Cap16.PromoteEnvD5
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.F2.Prove.Cap16.EnvFields

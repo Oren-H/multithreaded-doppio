@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.View.WholeLaws
 import ConLecheX86.Hand.F2.Flush.Below.DeclStepBelow2R
 import ConLecheX86.Hand.F2.Compose.TierF11R
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open X86WP (XHost)

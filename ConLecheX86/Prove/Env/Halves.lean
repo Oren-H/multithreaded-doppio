@@ -1,6 +1,8 @@
 import X86WP.Heap.FldSimp
 import X86WP.Heap.Words
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.Env.Halves

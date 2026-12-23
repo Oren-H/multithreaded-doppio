@@ -3,7 +3,7 @@ import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Bridge.FrPreIdsM
 import ConLecheX86.F2.Compose.Bridge.FrPreHcellsC16
 import ConLecheX86.F2.Prove.F10.PartPrepTwinC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.F2.Compose.Bridge.FreshFromDef
 import ConLecheX86.F2.Compose.Outer
@@ -78,8 +78,10 @@ import ConLecheX86.Compose.Supply.PartCarve
 import ConLecheX86.Compose.Bridge.FrPreIdsM
 import ConLecheX86.Compose.Bridge.FrPreHcellsC16
 import ConLecheX86.Prove.F10.PartPrepTwinC16
-import ConLecheX86.Prove.F10.TwinC
+import ConLecheX86.Prove.F10.PartTwinC
 import ConLecheX86.F2.Compose.FrPost.HalfMT
+
+open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout

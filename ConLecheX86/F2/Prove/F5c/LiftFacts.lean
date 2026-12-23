@@ -42,6 +42,9 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.Prove.F5c.LiftFacts
+import ConLecheX86.F2.Store.BehindKeep
+
+open Kraken.X64
 
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
@@ -213,7 +216,8 @@ theorem StoreImgOK2.put3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
     omega
   refine ⟨hwf, ⟨?_, ?_, ?_, fun (h : Nat) ent hent => ?_,
     fun g eg hg => fvr_frame hwf.toWF hoff hg (hok.arena.fvr g eg hg)⟩, hok.top, hok.limit, hok.tapp, hok.tlam,
-    hok.tpi⟩
+    hok.tpi, hok.behind.write_in hwf (by rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set])
+      ⟨k, ek, hek, by simp only [Handle] at *; omega, by simp only [Handle] at *; omega⟩ hother⟩
   · rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set]; exact hok.arena.len
   · rw [hother 0 (by omega)]; exact hok.arena.unit0
   · rw [hother 1 (by omega)]; exact hok.arena.unit1
@@ -242,7 +246,7 @@ theorem StoreImgOK2.put3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
 
 /-! ## The other tables of the store -/
 
-theorem GenOK.res {st : Store} {g : GenImg} (hg : GenOK st g) (r : HSet) : GenOK { st with res := r } g :=
+theorem GenOKx.res {st : Store} {g : GenImg} (hg : GenOKx st g) (r : HSet) : GenOKx { st with res := r } g :=
   ⟨hg.lg_pos, hg.lg_le, hg.len, hg.count, hg.limit, hg.limit_lt, hg.sound, hg.complete, hg.lg_ge3, hg.al8,
     hg.nowrap⟩
 
@@ -428,7 +432,7 @@ theorem keptMore_step {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.View.KeptW} {σ
     (hfl : σ'.store.decl = σ.store.decl ∧ σ'.store.natRes = σ.store.natRes ∧ σ'.store.strRes = σ.store.strRes)
     (hR : ConLecheX86.Prove.View.RBase σ'.store fe) (hwf : σ.store.WF)
     (hmm : kp'.mem = kp.mem := by first | rfl | assumption)
-    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) :
+    (hloc : σ'.loc = σ.loc := by first | rfl | assumption) (hhm : σ'.hm = σ.hm := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.View.KeptMore fe kp' σ' where
   live e sl key v h := ConLecheX86.Prove.F7.LiveE.ext hx (hk.live e sl key v (by rw [← hm e]; exact h))
   wfit := by rw [hwb]; exact hk.wfit
@@ -455,7 +459,7 @@ theorem keptMore_step {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.View.KeptW} {σ
   mem := by
     rw [hmm]
     have hm := hk.mem.ext hwf hx hfl.1
-    exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 (fun u v h => by rw [hls]; exact h)⟩
+    exact ⟨hm.1, ConLecheX86.F2.Prove.Kept.MemoTable.FrOK.lsUp hm.2 (fun u v h => by rw [hls]; exact h) hhm⟩
 
 /-! ## The model's runs -/
 

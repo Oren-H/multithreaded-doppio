@@ -2,6 +2,9 @@ module
 
 public import ConLecheX86.Check.StatementTwoStep
 public import ConLecheX86.Hand.Own.Claim
+public import ConLecheX86.Isa.FirstReturnV2
+
+open Kraken.X64
 
 @[expose] public section
 
@@ -48,6 +51,25 @@ def TwoStepGW (CI : ∀ [Kraken.Labels], CallArgs → MachineData → Prop) (Cla
     ∃ Q : CallArgs → List (BitVec 8) → Prop,
       ParseStepAtW CI (V2.ParseConcl Q code ro) code ro k0 k1 ∧
       FoldStepAtW CI Q (V2.FoldConcl Claim code ro) code ro k0 k1
+
+/-- `V2.ParseConcl` with every step made in the text. -/
+def ParseConclIn (P : CallArgs → List (BitVec 8) → Prop) (code ro : Program) [Host] (k0 k1 : Nat) (a : CallArgs)
+    (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
+  Eventually (V2.FirstReturn.StepIn code k0 (V2.callStep code ro k0 k1 a t)) (V2.ReturnedParse P code ro k0 k1 a R ra t)
+    ⟨t, Kraken.Labels.label! V2.PARSE_ENTRY⟩
+
+/-- `V2.FoldConcl` with every step made in the text. -/
+def FoldConclIn (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) [Host] (k0 k1 : Nat) (a : CallArgs)
+    (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
+  Eventually (V2.FirstReturn.StepIn code k0 (V2.foldStep code ro k0 k1 a t)) (V2.ReturnedFold Claim code ro k0 k1 a R ra t)
+    ⟨t, Kraken.Labels.label! V2.FOLD_ENTRY⟩
+
+/-- `TwoStepGW` with every step made in the text: what the proofs about the routines give. -/
+def TwoStepGWIn (CI : ∀ [Kraken.Labels], CallArgs → MachineData → Prop) (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) : Prop :=
+  System.Platform.numBits = 64 → ∀ [Host] (k0 k1 : Nat), Code code k0 → Code ro k1 →
+    ∃ Q : CallArgs → List (BitVec 8) → Prop,
+      ParseStepAtW CI (ParseConclIn Q code ro) code ro k0 k1 ∧
+      FoldStepAtW CI Q (FoldConclIn Claim code ro) code ro k0 k1
 
 /-- `V2.TwoStepGFirst` with the call predicate `CI` in the place of `CallIn`. -/
 def TwoStepGFirstW (CI : ∀ [Kraken.Labels], CallArgs → MachineData → Prop) (Claim : CallArgs → BitVec 64 → Prop) (code ro : Program) : Prop :=

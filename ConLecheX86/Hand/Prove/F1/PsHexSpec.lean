@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.PsStrC16
 import ConLeche.Verify.Scan.Spec.Schema
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open ConLeche.Frontend
 

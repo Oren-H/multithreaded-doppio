@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F9.PinsC.SubstAllLemmas
 import ConLecheX86.Prove.Store.AccGrow
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.View.Laws.PutLaws
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.View.WholeM
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.Bridge.PutLawsWM
 
 open ConLecheX86.F2.Prove.F7 (KView)

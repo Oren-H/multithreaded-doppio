@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import Kraken.X64.Parser
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -271,6 +273,6 @@ def codeG : Program := g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 
 def code : Program := codeG
 
 /-- The blocks are the reader's reading of the pinned text's `dom_match.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.dom_match := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.dom_match := by rfl
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Code

@@ -12,6 +12,8 @@ import ConLecheX86.F2.Store.PadsN2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.PinsC16.Spec
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model
 open_if_ns ConLecheX86.Model.Pins

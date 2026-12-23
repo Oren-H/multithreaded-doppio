@@ -6,6 +6,8 @@ import ConLecheX86.Prove.F11.KCallees
 import ConLecheX86.M3a.LiftLink
 import ConLecheX86.Compose.Bridge.RefineRes
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.Compose.Bridge.CcvHlb278

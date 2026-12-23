@@ -33,6 +33,8 @@ import ConLecheX86.Prove.Env.FindLemmas
 import ConLecheX86.Prove.F7.Infer.Sig
 import ConLecheX86.Prove.Store.WordsAt
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)

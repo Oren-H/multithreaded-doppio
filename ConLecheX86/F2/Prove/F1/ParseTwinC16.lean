@@ -3,7 +3,7 @@ import ConLecheX86.F2.Prove.F1.Lines
 import ConLecheX86.F2.Prove.F1.FrParseHeadC16
 import ConLecheX86.F2.Prove.F1.FrParseCopyC16
 import ConLecheX86.F2.Prove.F1.FrParseCallsC16
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import X86WP.Mech.Conseq
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
@@ -14,6 +14,8 @@ import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

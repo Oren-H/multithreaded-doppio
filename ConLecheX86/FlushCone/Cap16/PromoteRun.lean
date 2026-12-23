@@ -4,6 +4,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.Prove.Env.Step
 import ConLecheX86.FlushCone.Cap16.PromoteLeafHelp
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 

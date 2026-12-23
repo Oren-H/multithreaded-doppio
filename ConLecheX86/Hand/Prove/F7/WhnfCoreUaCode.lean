@@ -1,7 +1,9 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import Kraken.X64.Parser
 import X86WP.Core
 import X86WP.Policy
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -138,11 +140,45 @@ unfold_def__ef0:
   je unfold_def__none
   jmp unfold_def__ef_k⸩
 
-/-- `whnf_core_ua:` (15 instructions). -/
+/-- `whnf_core_ua:` (6 instructions). -/
 def u_entry : Program := ⸨prog|
 whnf_core_ua:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
+  movl %edi, %r8d
+  xorl %r9d, %r9d
+  cmpb $5, (%r15,%r8,4)
+  jne whnf_core_ua__sl_done⸩
+
+/-- `whnf_core_ua__sl_loop:` (7 instructions). -/
+def u_sl_loop : Program := ⸨prog|
+whnf_core_ua__sl_loop:
+  movl 4(%r15,%r8,4), %r8d
+  cmpb $5, (%r15,%r8,4)
+  jne whnf_core_ua__sl_one
+  movl 4(%r15,%r8,4), %r8d
+  addq $2, %r9
+  cmpb $5, (%r15,%r8,4)
+  je whnf_core_ua__sl_loop⸩
+
+/-- `whnf_core_ua__sl_done:` (26 instructions). -/
+def u_sl_done : Program := ⸨prog|
+whnf_core_ua__sl_done:
+  cmpb $4, (%r15,%r8,4)
+  jne whnf_core_ua__none0
+  movl 8(%r15,%r8,4), %ecx
+  movl 16(%r15,%rcx,4), %eax
+  testl %eax, %eax
+  je whnf_core_ua__ef0
+  movq 1248(%r14), %r10
+  leaq (%r10,%rax,8), %rax
+  cmpb $2, (%rax)
+  jne whnf_core_ua__none0
+  movl 12(%r15,%r8,4), %ecx
+  movl 12(%rax), %esi
+  movl (%r10,%rsi,8), %esi
+  cmpq %rsi, 8(%r15,%rcx,4)
+  jne whnf_core_ua__none0
   pushq %rbx
   pushq %rbp
   pushq %r12
@@ -152,45 +188,12 @@ whnf_core_ua:
   movq %rdx, 0(%rbp)
   movq $0, 8(%rbp)
   movl %edi, %ebx
-  movl %edi, %edx
-  xorl %r12d, %r12d
-  cmpb $5, 0(%r15,%rdx,4)
-  jne whnf_core_ua__sl_done⸩
+  movq %r9, %r12
+  movl %r8d, %r13d⸩
 
-/-- `whnf_core_ua__sl_loop:` (7 instructions). -/
-def u_sl_loop : Program := ⸨prog|
-whnf_core_ua__sl_loop:
-  movl 4(%r15,%rdx,4), %edx
-  cmpb $5, 0(%r15,%rdx,4)
-  jne whnf_core_ua__sl_one
-  movl 4(%r15,%rdx,4), %edx
-  addq $2, %r12
-  cmpb $5, 0(%r15,%rdx,4)
-  je whnf_core_ua__sl_loop⸩
-
-/-- `whnf_core_ua__sl_done:` (9 instructions). -/
-def u_sl_done : Program := ⸨prog|
-whnf_core_ua__sl_done:
-  cmpb $4, (%r15,%rdx,4)
-  jne whnf_core_ua__none
-  movl %edx, %r13d
-  movl 8(%r15,%rdx,4), %edi
-  movl 16(%r15,%rdi,4), %eax
-  testl %eax, %eax
-  je whnf_core_ua__ef0
-  movq 1248(%r14), %rdx
-  leaq (%rdx,%rax,8), %rax⸩
-
-/-- `whnf_core_ua__ef_k:` (12 instructions). -/
-def u_ef_k : Program := ⸨prog|
-whnf_core_ua__ef_k:
-  cmpb $2, 0(%rax)
-  jne whnf_core_ua__none
-  movl 12(%r15,%r13,4), %ecx
-  movl 12(%rax), %esi
-  movl (%rdx,%rsi,8), %esi
-  cmpq %rsi, 8(%r15,%rcx,4)
-  jne whnf_core_ua__none
+/-- `whnf_core_ua__fr_k:` (5 instructions). -/
+def u_fr_k : Program := ⸨prog|
+whnf_core_ua__fr_k:
   movl %r13d, %edi
   movl 28(%r15,%rdi,4), %eax
   testl %eax, %eax
@@ -222,7 +225,7 @@ whnf_core_ua__buf:
   movq %r13, %rsi
   movq %r12, %rdx⸩
 
-/-- `whnf_core_ua__wm:` (7 instructions). -/
+/-- `whnf_core_ua__wm:` (16 instructions). -/
 def u_wm : Program := ⸨prog|
 whnf_core_ua__wm:
   movl 8(%r15,%rcx,4), %eax
@@ -230,98 +233,51 @@ whnf_core_ua__wm:
   movl %eax, -4(%rsi,%rdx,4)
   subq $1, %rdx
   jne whnf_core_ua__wm
-  movl 32(%rbp), %eax
-  xorl %ebx, %ebx⸩
-
-/-- `whnf_core_ua__mk:` (23 instructions). -/
-def u_mk : Program := ⸨prog|
-whnf_core_ua__mk:
-  movl %eax, %edi
-  movl (%r13,%rbx,4), %esi
-  callq st_mk_app
-  addq $1, %rbx
-  cmpq 16(%rbp), %rbx
-  jb whnf_core_ua__mk
-  movl %eax, %ebx
-  xorl %r12d, %r12d
   movq 32(%rbp), %rdi
   cmpb $6, (%r15,%rdi,4)
   jne whnf_core_ua__nl
-  subq $3, 64(%r14)
+  subq $4, 64(%r14)
   jb cl_exhausted
-  movl %ebx, %edi
-  cmpb $0, 1240(%r14)
-  jne whnf_core_ua__kw_call
-  movzbl 0(%r15,%rdi,4), %eax
-  subl $5, %eax
-  cmpl $2, %eax
-  jbe whnf_core_ua__kw_t2m
-  movl 20(%r15,%rdi,4), %eax
-  testl %eax, %eax
-  jne whnf_core_ua__kw_hit⸩
+  movl 8(%r15,%rdi,4), %edi
+  movl $1, %esi
+  cmpq %r12, %rsi
+  je whnf_core_ua__peel_end
+  cmpb $6, (%r15,%rdi,4)
+  jne whnf_core_ua__peel_end⸩
 
-/-- `whnf_core_ua__kw_miss:` (2 instructions). -/
-def u_kw_miss : Program := ⸨prog|
-whnf_core_ua__kw_miss:
-  cmpq $0, 536(%r14)
-  je whnf_core_ua__go⸩
+/-- `whnf_core_ua__peel_l:` (6 instructions). -/
+def u_peel_l : Program := ⸨prog|
+whnf_core_ua__peel_l:
+  movl 8(%r15,%rdi,4), %edi
+  addq $1, %rsi
+  cmpq %r12, %rsi
+  je whnf_core_ua__peel_end
+  cmpb $6, (%r15,%rdi,4)
+  je whnf_core_ua__peel_l⸩
 
-/-- `whnf_core_ua__kw_call:` (3 instructions). -/
-def u_kw_call : Program := ⸨prog|
-whnf_core_ua__kw_call:
-  callq kr_wcore_get
-  testl %eax, %eax
-  je whnf_core_ua__go⸩
+/-- `whnf_core_ua__peel_end:` (12 instructions). -/
+def u_peel_end : Program := ⸨prog|
+whnf_core_ua__peel_end:
+  movq %rsi, %rbx
+  movq %rsi, %rdx
+  leaq (%r13,%rsi,4), %rsi
+  xorl %ecx, %ecx
+  callq inst_rev_range_m
+  cmpq %r12, %rbx
+  je whnf_core_ua__peel_done
+  movl %eax, %edi
+  movq %r13, %rsi
+  movq %rbx, %rdx
+  movq %r12, %rcx
+  callq mk_app_n⸩
 
-/-- `whnf_core_ua__kw_hit:` (3 instructions). -/
-def u_kw_hit : Program := ⸨prog|
-whnf_core_ua__kw_hit:
+/-- `whnf_core_ua__peel_done:` (4 instructions). -/
+def u_peel_done : Program := ⸨prog|
+whnf_core_ua__peel_done:
   addq 24(%rbp), %rsp
-  movl %eax, %r13d
-  jmp whnf_core__finish⸩
-
-/-- `whnf_core_ua__kw_t2m:` (6 instructions). -/
-def u_kw_t2m : Program := ⸨prog|
-whnf_core_ua__kw_t2m:
-  movabsq $11400714819323198485, %rax
-  imulq %rdi, %rax
-  movzbl 1512(%r14), %ecx
-  shrq %cl, %rax
-  andq $-8, %rax
-  movq 1496(%r14), %rcx⸩
-
-/-- `whnf_core_ua__kw_probe:` (8 instructions). -/
-def u_kw_probe : Program := ⸨prog|
-whnf_core_ua__kw_probe:
-  movq (%rcx,%rax), %rdx
-  testq %rdx, %rdx
-  je whnf_core_ua__kw_t2miss
-  cmpl %edi, %edx
-  je whnf_core_ua__kw_t2hit
-  addq $8, %rax
-  andq 1504(%r14), %rax
-  jmp whnf_core_ua__kw_probe⸩
-
-/-- `whnf_core_ua__kw_t2hit:` (5 instructions). -/
-def u_kw_t2hit : Program := ⸨prog|
-whnf_core_ua__kw_t2hit:
-  shrq $32, %rdx
-  movl %edx, %eax
-  testl %eax, %eax
-  jne whnf_core_ua__kw_hit
-  jmp whnf_core_ua__kw_miss⸩
-
-/-- `whnf_core_ua__kw_t2miss:` (2 instructions). -/
-def u_kw_t2miss : Program := ⸨prog|
-whnf_core_ua__kw_t2miss:
-  xorl %eax, %eax
-  jmp whnf_core_ua__kw_miss⸩
-
-/-- `whnf_core_ua__go:` (2 instructions). -/
-def u_go : Program := ⸨prog|
-whnf_core_ua__go:
-  movq 32(%rbp), %rdi
-  jmp whnf_core__ns_lam⸩
+  movl %eax, %ebx
+  xorl %r12d, %r12d
+  jmp whnf_core__loop⸩
 
 /-- `whnf_core_ua__k0:` (2 instructions). -/
 def u_k0 : Program := ⸨prog|
@@ -329,11 +285,15 @@ whnf_core_ua__k0:
   movl %eax, %edi
   jmp whnf_core_ua__tail⸩
 
-/-- `whnf_core_ua__nl:` (2 instructions). -/
+/-- `whnf_core_ua__nl:` (6 instructions). -/
 def u_nl : Program := ⸨prog|
 whnf_core_ua__nl:
+  movq %r13, %rsi
+  xorl %edx, %edx
+  movq %r12, %rcx
+  callq mk_app_n
   addq 24(%rbp), %rsp
-  movl %ebx, %edi⸩
+  movl %eax, %edi⸩
 
 /-- `whnf_core_ua__tail:` (10 instructions). -/
 def u_tail : Program := ⸨prog|
@@ -360,41 +320,59 @@ whnf_core_ua__none:
   popq %rbx
   retq⸩
 
+/-- `whnf_core_ua__none0:` (2 instructions). -/
+def u_none0 : Program := ⸨prog|
+whnf_core_ua__none0:
+  xorl %eax, %eax
+  retq⸩
+
 /-- `whnf_core_ua__sl_one:` (2 instructions). -/
 def u_sl_one : Program := ⸨prog|
 whnf_core_ua__sl_one:
-  addq $1, %r12
+  addq $1, %r9
   jmp whnf_core_ua__sl_done⸩
 
-/-- `whnf_core_ua__ef0:` (4 instructions). -/
+/-- `whnf_core_ua__ef0:` (23 instructions). -/
 def u_ef0 : Program := ⸨prog|
 whnf_core_ua__ef0:
+  pushq %rbx
+  pushq %rbp
+  pushq %r12
+  pushq %r13
+  subq $88, %rsp
+  movq %rsp, %rbp
+  movq %rdx, (%rbp)
+  movq $0, 8(%rbp)
+  movl %edi, %ebx
+  movq %r9, %r12
+  movl %r8d, %r13d
+  movl %ecx, %edi
   callq env_find
   testq %rax, %rax
   je whnf_core_ua__none
-  jmp whnf_core_ua__ef_k⸩
+  cmpb $2, (%rax)
+  jne whnf_core_ua__none
+  movl 12(%r15,%r13,4), %ecx
+  movl 12(%rax), %esi
+  movl (%rdx,%rsi,8), %esi
+  cmpq %rsi, 8(%r15,%rcx,4)
+  jne whnf_core_ua__none
+  jmp whnf_core_ua__fr_k⸩
 
-/-- The entry of `whnf_core_ua` to the end of `whnf_core_ua__mk`'s block. -/
-def uaPre : Program := u_entry ++ u_sl_loop ++ u_sl_done ++ u_ef_k ++ u_cv_k ++ u_buf ++ u_wm ++ u_mk
+/-- The entry of `whnf_core_ua` to the end of `whnf_core_ua__peel_l`'s block. -/
+def uaPre : Program := u_entry ++ u_sl_loop ++ u_sl_done ++ u_fr_k ++ u_cv_k ++ u_buf ++ u_wm ++ u_peel_l
 
-/-- `whnf_core_ua__kw_miss`'s and `whnf_core_ua__kw_call`'s blocks. -/
-def uaKw : Program := u_kw_miss ++ u_kw_call
+/-- The peel's end: the substitution, the arguments left, the way on into `whnf_core`'s loop. -/
+def uaPeel : Program := u_peel_end ++ u_peel_done
 
-/-- `whnf_core_ua__kw_hit`'s block. -/
-def uaHit : Program := u_kw_hit
+def uaExits : Program := u_k0 ++ u_nl ++ u_tail ++ u_none ++ u_none0
 
-/-- The probe of the second memo form: `whnf_core_ua__kw_t2m` to `whnf_core_ua__kw_t2miss`. -/
-def uaT2 : Program := u_kw_t2m ++ u_kw_probe ++ u_kw_t2hit ++ u_kw_t2miss
-
-def uaExits : Program := u_go ++ u_k0 ++ u_nl ++ u_tail ++ u_none
-
-/-- The odd exit of the walk and the out-of-line call of `env_find`. -/
 def uaPost : Program := u_sl_one ++ u_ef0
 
 /-- `unfold_def`'s blocks. -/
 def codeUD : Program := d_entry ++ d_sl_loop ++ d_sl_done ++ d_ef_k ++ d_cv_k ++ d_buf ++ d_wm2f0l ++ d_mk ++ d_none ++ d_ret ++ d_sl_one ++ d_ef0
 
 /-- `whnf_core_ua`'s blocks. -/
-def codeUA : Program := uaPre ++ uaKw ++ uaHit ++ uaT2 ++ uaExits ++ uaPost
+def codeUA : Program := uaPre ++ uaPeel ++ uaExits ++ uaPost
 
 end ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode

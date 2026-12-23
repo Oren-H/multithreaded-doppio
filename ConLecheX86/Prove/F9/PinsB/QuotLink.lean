@@ -10,6 +10,8 @@ import ConLecheX86.M4a.PinnedLink
 import X86WP.Loop.Tactic
 import ConLecheX86.M4a.Walks
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Link
 open ConLecheX86.Prove.F9.Pin
 

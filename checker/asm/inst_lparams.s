@@ -78,9 +78,17 @@ inst_lparams_go__app_f:
     je inst_lparams_go__app_a
     callq inst_lparams_go
 inst_lparams_go__app_a:
+    movl %eax, %ecx
+    cmpl %r13d, %ecx
+    cmovbl %r13d, %ecx
     shlq $32, %rax
-    orq %r13, %rax
-    movq %rax, %r9
+    leaq (%rax,%r13), %r9
+    leaq 3(%rcx), %rcx
+    cmpq 72(%r14), %rcx
+    je inst_lparams_go__nnew
+    cmpq %r9, 4(%r15,%rcx,4)
+    je inst_lparams_go__nbeh
+inst_lparams_go__ntab:
     movabsq $11400714819323198485, %rax
     imulq %r9, %rax
     mulq 2320(%r14)
@@ -98,6 +106,18 @@ inst_lparams_go__out:
     movl %r9d, 14680072(%rcx)
     movl %eax, 14680076(%rcx)
     retq
+inst_lparams_go__nbeh:
+    movzbl -12(%r15,%rcx,4), %eax
+    subl $5, %eax
+    cmpl $2, %eax
+    ja inst_lparams_go__ntab
+    cmpb $5, 0(%r15,%rcx,4)
+    jne inst_lparams_go__ntab
+    movl %ecx, %eax
+    jmp inst_lparams_go__out
+inst_lparams_go__nnew:
+    callq st_mk_app_new
+    jmp inst_lparams_go__out
 inst_lparams_go__app_fs:
     movl %edi, %eax
     jmp inst_lparams_go__app_f

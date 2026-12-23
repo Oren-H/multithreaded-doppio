@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Store.Acc
 import ConLecheX86.Prove.F9.FlushIface
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.Store
 

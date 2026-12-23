@@ -2,6 +2,8 @@ import ConLecheX86.F2.Store.TiledS2
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.PadKeep2
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Model.Store

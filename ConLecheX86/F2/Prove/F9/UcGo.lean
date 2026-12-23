@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.UcCuts
 import ConLecheX86.F2.Prove.F9.UcOut
 import ConLecheX86.F2.Prove.F9.UcCall
@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.F9.Lp
 import ConLecheX86.F2.Prove.F9.UcCode
 import ConLecheX86.F2.Prove.F9.UcSpec
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp

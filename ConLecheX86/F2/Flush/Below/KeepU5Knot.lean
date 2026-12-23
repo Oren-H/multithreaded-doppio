@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Flush.Below.KeepU5
 import ConLecheX86.F2.Flush.Below.KeepU5Defeq
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model

@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.NestC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Prove.F7
 

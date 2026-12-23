@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Roots.Prove.PinsC16.MkWhole
 import ConLecheX86.F2.Store.InternC2Core
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Compose.Bridge (mkVC_dwl mkVC_dwlN dlT)

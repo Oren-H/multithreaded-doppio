@@ -3,6 +3,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.PinsC.BridgeR
 import ConLecheX86.Hand.F2.Prove.PinsC16.F9.PinsC.PinsVR
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store

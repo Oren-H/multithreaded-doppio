@@ -4,6 +4,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86Text.Checker3C16
 import ConLecheX86.Compose.Placed3.Base
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt nb)

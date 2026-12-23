@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F1.TwinMakersD
 import ConLecheX86.F2.Prove.F1.TwinMakersC
 import ConLecheX86.F2.Prove.F1.TwinMakersB
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply

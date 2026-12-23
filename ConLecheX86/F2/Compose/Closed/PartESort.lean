@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F9.EnsureSort
 import ConLecheX86.Compose.HostOf
@@ -26,6 +26,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -38,8 +40,6 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Closed
 
 open ConLecheX86.Compose (HostOf)
 
-/-- **`ensure_sort`'s closing theorem** at the pinned text G9C-ES-1: the one placement, and `whnf` at the same
-rank left to the composition. -/
 theorem ensure_sort_closed : ∀ [XHost] {k : Nat} (V : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (n : Nat),
     XInfixAt ConLecheX86.Text.F2.fn.ensure_sort k →
     (F2.Prove.F7.whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf") →
@@ -48,7 +48,7 @@ theorem ensure_sort_closed : ∀ [XHost] {k : Nat} (V : ConLecheX86.F2.Prove.F7.
   exact F2.Prove.F9.ESort.ensure_sort_meets_text V K hw hk
 
 theorem ensure_sort_closed_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version9.code ro] (V : ConLecheX86.F2.Prove.F7.KView)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version14.code ro] (V : ConLecheX86.F2.Prove.F7.KView)
       (K : EnvV → Nat → Bool → KnotH) (n : Nat),
       (F2.Prove.F7.whnfC V K n).Meets 0 (Kraken.Labels.label! "whnf") →
       (F2.Prove.F9.ESort.ensureSortC V K n).Meets 0 (Kraken.Labels.label! "ensure_sort") := by

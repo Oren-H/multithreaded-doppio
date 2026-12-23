@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.Words32RO
 
+open Kraken.X64
+
 open X86WP.Heap SepProp
 
 namespace ConLecheX86.Prove.F9.Lp

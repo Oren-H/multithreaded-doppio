@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.M3a.Iota
 import ConLecheX86.M3c.Iface
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 

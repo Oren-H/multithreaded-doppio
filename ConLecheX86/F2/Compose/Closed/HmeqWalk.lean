@@ -11,6 +11,8 @@ import ConLecheX86.Hand.F2.Prove.F9.ResolveCR
 import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.Hand.Model.ResolveMark
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.F2.Compose.Closed.HmeqWalk

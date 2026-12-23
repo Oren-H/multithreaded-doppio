@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F11.DmatchLvls
 import ConLecheX86.F2.Prove.F11.Blk.RbCsFlat2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind
 
 open X86WP X86WP.Heap SepProp

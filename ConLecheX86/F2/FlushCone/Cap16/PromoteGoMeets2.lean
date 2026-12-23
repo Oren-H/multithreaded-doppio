@@ -1,6 +1,8 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTable2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open Kraken.X64.Parser

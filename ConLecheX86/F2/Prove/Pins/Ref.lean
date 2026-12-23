@@ -20,6 +20,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.Whole2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Prove.F1 ConLecheX86.Prove.Pins ConLecheX86.Model.Pins
@@ -377,7 +379,7 @@ the images grew, the bvar table is kept. -/
 theorem mk_inline {x : Args} {v : Node} {h rax : Nat} {B S : BitVec 64} {st' : Store} {img' : StoreImg2}
     {g' : GenImg} (hi : x.st.intern2 v = some (h, x.st)) (hstore : StoreOK x.st x.w x.anonH x.lzH)
     (hwacc : WholeAcc2 B S x.w) (h1 : x.st.intern2 v = some (rax, st')) (h2 : StoreImgOK2 st' img')
-    (h3 : GenOK st' g') (h4 : PayloadOK2 st' img'.us) (h5 : Grow2 x.w.img img') (h6 : g'.base = x.w.g.base)
+    (h3 : GenOKx st' g') (h4 : PayloadOK2 st' img'.us) (h5 : Grow2 x.w.img img') (h6 : g'.base = x.w.g.base)
     (h7 : g'.lg = x.w.g.lg) :
     rax = h ∧ StoreOK x.st ⟨img', g', x.w.bv⟩ x.anonH x.lzH ∧ WGrow2 x.w ⟨img', g', x.w.bv⟩ ∧
       WholeAcc2 B S ⟨img', g', x.w.bv⟩ := by

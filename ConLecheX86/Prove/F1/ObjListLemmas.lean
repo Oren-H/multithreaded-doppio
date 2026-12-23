@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F1.NatListLemmas
 import X86WP.Heap.Narrow
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F1.ObjList
 
 open ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.NatList

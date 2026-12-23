@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Lvl.LvlLemmas
 import ConLecheX86.F2.Prove.F5.MkAppNTables2
 import ConLecheX86.F2.Store.InternC2Core
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Link
 

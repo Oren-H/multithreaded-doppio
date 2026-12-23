@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -28,6 +28,8 @@ import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -81,13 +83,13 @@ def Inst1KOfNativePlainM : Prop :=
 theorem inst1K_of_textsM (hL18M : Inst1KOfNativePlainM) (M : LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {kim kap kla kpi kbv kle kpr kwr : Nat}
-    (p_im : XInfixAt ConLecheX86.Text.Version9.fn.inst_rev_m kim)
-    (p_ap : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app kap)
-    (p_la : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kla)
-    (p_pi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kpi)
+    (p_im : XInfixAt ConLecheX86.Text.Version14.fn.inst_rev_m kim)
+    (p_ap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
+    (p_la : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
+    (p_pi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
     (p_bv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (p_le : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let kle)
-    (p_pr : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kpr)
+    (p_le : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
+    (p_pr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
     (p_wr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) (nd : Nat) (h32 : 32 ≤ nd) :
     (ConLecheX86.F2.Prove.F7.inst1K (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) nd).Meets 0
       (Kraken.Labels.label! "inst1_m") :=
@@ -98,14 +100,14 @@ theorem inst1K_of_textsM (hL18M : Inst1KOfNativePlainM) (M : LMap) {Lb : Nat} (h
 
 /-- **`abs1` at the map's view, from the pinned text**. -/
 theorem abs1_supplyM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {k : Nat} (nd : Nat)
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.abs_range k) (h32 : 32 ≤ nd)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.abs_range k) (h32 : 32 ≤ nd)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version9.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version14.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     (ConLecheX86.F2.Prove.F7.Infer.abs1I (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) nd).Meets 0
       (Kraken.Labels.label! "abs1") :=
@@ -115,30 +117,30 @@ theorem abs1_supplyM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.Whole
       ConLecheX86.F2.Compose.Supply.Abs.abs1_native hk hap hla hpi hbv hle hpr hwr st0 vi0 dd)
 
 theorem recEtaTeleOut_c3M
-    [HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (hL18M : Inst1KOfNativePlainM) (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : Views) :
     RecEtaTeleOutM M V := by
-  obtain ⟨_, p_fv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_fv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.fv
-  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.gf
-  obtain ⟨_, p_ap⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_ap⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.ap
-  obtain ⟨_, p_la⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_la⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.la
-  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.pi
-  obtain ⟨_, p_bv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_bv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.bv
-  obtain ⟨_, p_le⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_le⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.le
-  obtain ⟨_, p_pr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_pr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.pr
-  obtain ⟨_, p_wr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_wr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.wr
-  obtain ⟨_, p_im⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, p_im⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.im
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version9.rodata)
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version14.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3t_F5B1_abs_range
   exact ⟨65536, by omega,
     ConLecheX86.F2.Compose.Bridge.MakerKnotM.mkFVarK_of_mkFVarCM M V.WL

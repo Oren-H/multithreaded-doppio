@@ -15,7 +15,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 2
 read -r -a lake <<< "${LAKE:-lake}"
-py=${PYTHON:-python3} cases=${1:-100} seed=${2:-1} k=$(ls -d kraken/*/ | head -n 1)
+py=${PYTHON:-python3} cases=${1:-100} seed=${2:-1} k=$(sed -n 's/^path = "\(kraken\/[^"]*\)"$/\1/p' lakefile.toml)
 out=${3:-$(mktemp -d "${TMPDIR:-/tmp}/leap-forms.XXXXXX")}
 mkdir -p "$out/lines" "$out/tmp" && out=$(realpath "$out") || exit 2
 export PYTHONDONTWRITEBYTECODE=1

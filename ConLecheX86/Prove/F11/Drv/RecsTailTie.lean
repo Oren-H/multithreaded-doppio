@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F11.Drv.FreshCtors33
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 namespace ConLecheX86.Prove.F11.Drv.RecsTailTie

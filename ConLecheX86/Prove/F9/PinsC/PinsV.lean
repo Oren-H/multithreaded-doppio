@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F9.PinsC.SubstAllIface
 import ConLecheX86.Prove.Pins.Spec
 import ConLecheX86.M6.PinsLink
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Env

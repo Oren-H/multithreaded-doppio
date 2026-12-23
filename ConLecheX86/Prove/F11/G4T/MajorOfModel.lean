@@ -4,6 +4,8 @@ import ConLecheX86.M3a.RedBase
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F5.Spine
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7
 
 namespace ConLecheX86.Prove.F11.G4T.IbTargetMajorOf

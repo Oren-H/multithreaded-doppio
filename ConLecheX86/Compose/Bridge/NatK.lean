@@ -5,6 +5,8 @@ import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.F7.ReduceNatC
 import ConLecheX86.Prove.Nat.NatEntries
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Prove.Store ConLecheX86.Prove.F7
 open ConLecheX86.Prove.Nat (Node.succC Node.binopC Node.EntryCells Node.NodeCells Node.MadePost Node.NodePost

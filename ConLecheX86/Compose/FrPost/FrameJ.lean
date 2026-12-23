@@ -2,6 +2,8 @@ import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.Compose.FrPost.FrameM
 import ConLecheX86.Prove.F9.ClPartsELJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Model.Layout
@@ -21,7 +23,7 @@ def frWordOffsJ : List Nat := FrPost.frWordOffs ++ [S_XREC_LIMIT] ++ memoFrOffs
 /-- **The frame's fifteen areas** over the map, in `otherAreasM`'s order: `FrameM.frAreasM`'s thirteen with T15
 (`32 * 2 ^ C_LOCAL_MAXLOG` bytes at `M.lmemo`) and LBV (`C_LBV_BYTES` at `M.lbv`) after WALK. -/
 def frAreasJ (M : LMap) : List (Nat × Nat) :=
-  [(W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (M.limb, M.cLimb), (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog),
    (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG), (M.lbv, C_LBV_BYTES),
    (M.pair, 32 * 2 ^ M.pairMaxLog),

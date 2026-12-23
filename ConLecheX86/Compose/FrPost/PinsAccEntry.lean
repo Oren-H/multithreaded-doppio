@@ -2,6 +2,8 @@ import ConLecheX86.Compose.FrPost.Cells
 import ConLecheX86.Compose.OuterPins
 import ConLecheX86.Compose.Values.PartFrAcc
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)

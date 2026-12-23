@@ -30,6 +30,8 @@ import ConLecheX86.F2.Prove.Store.GenView
 import ConLecheX86.F2.Prove.Store.MakerC
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Prove.F9.Pin (halves halves_length halves_getD)
 open ConLecheX86.Prove.F11.G0 (cells32)

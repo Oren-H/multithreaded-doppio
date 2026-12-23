@@ -7,6 +7,8 @@ import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.Prove.F10.PrepWords
 import X86WP.Loop.Tactic
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open X86WP.Loop

@@ -1,6 +1,8 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Supply.KnotC3Open3
 import ConLecheX86.F2.Compose.Knot.PlugIBDis
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 
@@ -10,14 +12,16 @@ open ConLecheX86.F2.Compose.Supply.KnotC3
 
 /-- **`hc3` relative to `hiota` and `oA`.** -/
 theorem knotFns_c3_open4 [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version9.code ConLecheX86.Text.Version9.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version14.code ConLecheX86.Text.Version14.rodata]
     (hiota : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Knot.PlugIR.IotaCalleesAt M V)
+    (oWR : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
+      ∀ V : ConLecheX86.F2.Compose.Views, WmRunAt M V)
     (oA : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
       ∀ g : Nat, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (g + 1) → ConLecheX86.F2.Compose.DefeqArmsOutM M V.WL g) :
     Hc3 :=
   ConLecheX86.F2.Compose.Supply.KnotC3Open3.knotFns_c3_open3 hiota
-    ConLecheX86.F2.Compose.Knot.PlugIBDis.inferBodyCalleesAt_closed oA
+    ConLecheX86.F2.Compose.Knot.PlugIBDis.inferBodyCalleesAt_closed oWR oA
 
 end ConLecheX86.F2.Compose.Supply.KnotC3Open4

@@ -21,6 +21,8 @@ import ConLecheX86.F2.Prove.F11.G4.P7Spec
 import ConLecheX86.F2.Prove.F11.G4.P7Stated
 import ConLecheX86.F2.Compose.Bridge.Alloc
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Compose.F11Edges.Part277
 
 open X86WP (XHost XInfixAt)

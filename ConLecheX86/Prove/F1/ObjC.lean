@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F1.ObjView
 import ConLecheX86.Prove.F1.ObjFresh
 import ConLeche.Verify.Scan.Proof.JsonParse
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open ConLeche ConLeche.Frontend
 

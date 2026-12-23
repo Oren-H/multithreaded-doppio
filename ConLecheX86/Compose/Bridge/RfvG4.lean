@@ -2,6 +2,8 @@ import ConLecheX86.Compose.Bridge.RfvK
 import ConLecheX86.Prove.F11.G4.Calls
 import ConLecheX86.Prove.F11.Leaf.CloseTeleRK
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
   ConLecheX86.Prove.F7 ConLecheX86.Prove.View ConLecheX86.Prove.Kept ConLecheX86.Prove.Walk
@@ -13,8 +15,6 @@ namespace ConLecheX86.Compose.Bridge.RfvG4
 
 /-! ## The callers' registers with the map's liveness -/
 
-/-- **`G4.RfA.regs` with `FvMapOK` as its last conjunct**: `rdi` the
-record, `rsi` the term (zero-extended, live), every handle the map hands out decodes. -/
 def RfA.regsF (σ : RState) (x : G4.RfA) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec = x.mA ∧ t.regs.rsi.toBitVec.toNat = x.e ∧ LiveE σ.store x.e ∧ Replace.FvMapOK σ.store x.f
 

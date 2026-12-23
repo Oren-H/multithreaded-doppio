@@ -1,6 +1,8 @@
 import ConLecheX86Text.F2
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 
@@ -99,13 +101,24 @@ cap_promote__next:
   addq %rax, %r12
   jmp cap_promote__crec⸩
 
-/-- `cap_promote__done:` (10 instructions). -/
+/-- `cap_promote__done:` (11 instructions). -/
 def b_cap_promote__done : Program := ⸨prog|
 cap_promote__done:
   movq 1256(%r14), %rax
   movq %rax, 1272(%r14)
   movq 72(%r14), %rax
   movq %rax, 2104(%r14)
+  cmpq 2112(%r14), %rax
+  jae cap_promote__full
+  movl $0, (%r15,%rax,4)
+  addq $1, %rax
+  cmpq 2112(%r14), %rax
+  jae cap_promote__full
+  movl $0, (%r15,%rax,4)⸩
+
+/-- `cap_promote__full:` (6 instructions). -/
+def b_cap_promote__full : Program := ⸨prog|
+cap_promote__full:
   addq $8, %rsp
   popq %r13
   popq %r12
@@ -840,7 +853,8 @@ cap_promote_go__ret:
 
 def code_cap_promote : Program :=
   b_cap_promote ++ b_cap_promote__gen ++ b_cap_promote__crec ++ b_cap_promote__value ++ b_cap_promote__induct ++ b_cap_promote__ind ++
-    b_cap_promote__rec ++ b_cap_promote__next ++ b_cap_promote__done ++ b_cap_promote__wrap
+    b_cap_promote__rec ++ b_cap_promote__next ++ b_cap_promote__done ++ b_cap_promote__full ++
+    b_cap_promote__wrap
 
 def code_cap_promote_field : Program :=
   b_cap_promote_field ++ b_cap_promote_field__ret
@@ -882,6 +896,6 @@ def code : Program :=
 
 set_option maxRecDepth 100000 in
 /-- The blocks above are the reader's reading of the frozen text's `cap_promote.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.cap_promote := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.cap_promote := by rfl
 
 end ConLecheX86.F2.Prove.Cap16.Code

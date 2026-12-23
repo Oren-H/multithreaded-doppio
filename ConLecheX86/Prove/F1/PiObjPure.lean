@@ -4,6 +4,8 @@ import ConLecheX86.Prove.F1.PiObjFrNl
 import ConLecheX86.Prove.F1.PiObjFrOl
 import ConLecheX86.Prove.F1.PiObjFrClose
 
+open Kraken.X64
+
 open ConLeche ConLeche.Frontend
 
 namespace ConLecheX86.Prove.F1.PiObj

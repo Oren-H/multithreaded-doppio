@@ -2,6 +2,8 @@ import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86Text.F11Stream1
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.Prove.F11.StreamRulesCheckCode

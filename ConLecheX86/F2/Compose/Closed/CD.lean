@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.Prove.F11.Blk.CrecMakeAnyForms
@@ -80,6 +80,8 @@ import ConLecheX86.F2.Prove.F11.G4.Calls
 import ConLecheX86.F2.Prove.F11.StreamForm
 import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 set_option autoImplicit false
 

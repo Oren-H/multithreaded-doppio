@@ -2,6 +2,7 @@ import ConLecheX86.F2.Prove.F10.FrMainCode
 import ConLecheX86.F2.Prove.F10.BiInit.Defs
 import ConLecheX86.F2.Prove.F10.BiInit.LitT
 import ConLecheX86.F2.Prove.F1.Rn.ParseC
+import ConLecheX86.F2.Prove.F1.RdLend
 import ConLecheX86.F2.Prove.F10.ResetIds
 import ConLecheX86.F2.Prove.F10.PrepC
 import ConLecheX86.F2.Prove.F10.PrepCC16
@@ -21,6 +22,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F10.FrMainCC16
 import ConLecheX86.F2.Prove.F1.Lines
 import ConLecheX86.Hand.Own.PinConst
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Builtin ConLecheX86.Model.Prep
@@ -159,7 +162,8 @@ def frMainC (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Lis
     (OrderCells t.regs.r14.toBitVec x.o ∗ H.cells t.regs.r14.toBitVec x.hi) ∗
     (((t.regs.r14.toBitVec + 1416#64) ↦₆₄ x.pa) ∗ ((t.regs.r14.toBitVec + 1424#64) ↦₆₄ x.pl) ∗
       ((t.regs.r14.toBitVec + 848#64) ↦₆₄ x.c0) ∗ ((t.regs.r14.toBitVec + 856#64) ↦₆₄ x.d0)) ∗
-    ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec ConLecheX86.F2.Prove.F1.Rn.zeroTabs
+    ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec ConLecheX86.F2.Prove.F1.Rn.zeroTabs ∗
+    ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec
   args x _ :=
     ConLecheX86.F2.Prove.F10.BiInit.ArgsOK x.bi ∧ BiFlags x.bi ∧ IdsRoom x.ids ∧ DeclsOK #[] (F.d x.wi) ∧
     (LitResOK x.bi.st (F.lit x.wi) ∧
@@ -172,7 +176,8 @@ def frMainC (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Lis
     ConLecheX86.F2.Prove.F10.BiInit.ArgsAcc x.bi t ∧ IdAcc x.ids ∧ DeclAcc t.regs.r14.toBitVec (F.d x.wi) ∧ F.acc t.regs.r14.toBitVec x.wi ∧
     RdOK x.tb x.pb ∧ WrOK x.tb x.pb ∧ RdOK ConLecheX86.Prove.F1.PfNat.nilAddr 16 ∧ RdOK ConLecheX86.Prove.F10.FrMainC16.preA preB.length ∧ RdOK ConLecheX86.Prove.F10.FrMainC16.preLenA 8 ∧
     RdOK x.inA x.inB.length ∧ OrderAcc x.o ∧ H.acc t.regs.r14.toBitVec x.hi ∧
-    RdOK ConLecheX86.Hand.Own.PinConst.pnLenA 8 ∧ ConLecheX86.Prove.F1.Rn.TabAcc t.regs.r14.toBitVec
+    RdOK ConLecheX86.Hand.Own.PinConst.pnLenA 8 ∧ ConLecheX86.Prove.F1.Rn.TabAcc t.regs.r14.toBitVec ∧
+    ConLecheX86.F2.Prove.F1.PsLines2.RdMemAcc t.regs.r14.toBitVec
   post x t _ := ∃∗ g : Out T F H,
     ⌜runStepsF2 x.bi.bs x.bi.mws x.bi.r0 = some g.rN ∧
       startMF2 g.rN.st = .ok g.p0 ∧ ConLecheX86.F2.Prove.F1.Lines.streamM room g.p0 (splitLines (bytesU preB)) = .ok g.p1 ∧
@@ -192,7 +197,7 @@ def frMainC (T : BiTabs) (F : RestFam) (room : Room) (H : HoistSpec) (preB : Lis
       (((t.regs.r14.toBitVec + 1416#64) ↦₆₄ ConLecheX86.Hand.Own.Weak.pnA) ∗
         ((t.regs.r14.toBitVec + 1424#64) ↦₆₄ BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen) ∗
         ((t.regs.r14.toBitVec + 848#64) ↦₆₄ 0#64) ∗ ((t.regs.r14.toBitVec + 856#64) ↦₆₄ 0#64)) ∗
-      ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec g.tabs)
+      ConLecheX86.Prove.F1.Rn.TabCells t.regs.r14.toBitVec g.tabs ∗ ConLecheX86.F2.Prove.F1.PsLines2.RdMem t.regs.r14.toBitVec)
   ends _ t a s := GiveUpAt t a s
 
 end ConLecheX86.F2.Prove.F10.FrMainC16

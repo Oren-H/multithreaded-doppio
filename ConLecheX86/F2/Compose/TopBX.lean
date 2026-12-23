@@ -10,6 +10,8 @@ import ConLecheX86.Hand.Own.Top
 import ConLecheX86.Hand.Own.Weak
 import ConLecheX86.Hand.Own.PinCells
 
+open Kraken.X64
+
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
 open ConLecheX86.Check.V2 (InBlock)
@@ -66,7 +68,7 @@ theorem sketchS (S : ∀ (k0 k1 : Nat) [XHost] [HostOf C R], Code C k0 → Code 
 
 theorem parseStep_of_conclS (S : ∀ (k0 k1 : Nat) [XHost] [HostOf C R], Code C k0 → Code R k1 → PartsF2 C R k0 k1)
     (hC : ConclS S) [Host] (k0 k1 : Nat) (hc : Code C k0) (hr : Code R k1) :
-    ConLecheX86.Hand.Own.Weak.ParseStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (V2.ParseConcl (fun a w => InvOfH C R k0 k1 (JC S k0 k1) a w) C R) C R k0 k1 :=
+    ConLecheX86.Hand.Own.Weak.ParseStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (ConLecheX86.Hand.Own.Weak.ParseConclIn (fun a w => InvOfH C R k0 k1 (JC S k0 k1) a w) C R) C R k0 k1 :=
   ConLecheX86.F2.Compose.LinkB.parseStep_of_goal
     (fun a t a' => SupportedIn (RegionCell C R k0 k1 a')
       (@JC S k0 k1 (ConLecheX86.Engine.xhostOf C R k0 k1 a t) a'))
@@ -75,7 +77,7 @@ theorem parseStep_of_conclS (S : ∀ (k0 k1 : Nat) [XHost] [HostOf C R], Code C 
 theorem foldSteps_of_conclS (S : ∀ (k0 k1 : Nat) [XHost] [HostOf C R], Code C k0 → Code R k1 → PartsF2 C R k0 k1)
     (hC : ConclS S) :
     ∀ [Host] (k0 k1 : Nat), Code C k0 → Code R k1 →
-      ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (InvOfH C R k0 k1 (JC S k0 k1)) (V2.FoldConcl ConLecheX86.Hand.Own.Claim.ClaimOwn C R) C R k0 k1 ∧
+      ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (InvOfH C R k0 k1 (JC S k0 k1)) (ConLecheX86.Hand.Own.Weak.FoldConclIn ConLecheX86.Hand.Own.Claim.ClaimOwn C R) C R k0 k1 ∧
       ConLecheX86.Hand.Own.Weak.FoldStepAtW @ConLecheX86.Hand.Own.PinCells.CallInE (InvOfH C R k0 k1 (JC S k0 k1)) (V2.FoldConclFirst ConLecheX86.Hand.Own.Claim.ClaimOwn C R) C R k0 k1 := by
   intro _ k0 k1 hc hr
   exact ConLecheX86.F2.Entries.FoldLink.foldSteps_of_goalFold (hC k0 k1 hc hr).2.2

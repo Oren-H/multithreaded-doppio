@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F1.PsLinesNext
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
 open ConLecheX86.Prove.F1.Lines ConLecheX86.Prove.F1.PsView
@@ -145,13 +147,5 @@ theorem wpS_open4 {α β γ δ : Type} {pr : Program} {Q : MachineData → Prop}
 /-! ## The loop's facts after a call -/
 
 /-! ## A load inside the memory assertion of a WP goal -/
-
-/-- A load from read-only bytes inside the memory assertion of a WP goal (the assertion read from the goal). -/
-theorem wpS_rd {pr : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
-    {M F : SepProp} {a addr : BitVec 64} {L : List (BitVec 8)} (o : Nat) (w : Width)
-    (hM : M ⊢ (a ↦ᵣ L) ∗ F) (hb : o + w.bytes ≤ L.length) (haddr : addr = a + BitVec.ofNat 64 o)
-    (h : X86WP.MemRd (Satisfies M) addr w (wordOfBytes w ((L.drop o).take w.bytes)) →
-      wpS pr Q E s (Satisfies M)) :
-    wpS pr Q E s (Satisfies M) := h (rd_at o w hM hb haddr)
 
 end ConLecheX86.Prove.F1.PsLines

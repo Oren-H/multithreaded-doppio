@@ -8,6 +8,8 @@ import X86WP.Loop.Tactic
 import ConLecheX86.F2.Store.HotLemmas2
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 
@@ -62,7 +64,7 @@ theorem aw1_eq_awr (d : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), aw1 d h 
       · rw [dite_eq_left ht, dite_eq_left ht]
         by_cases hb : b < h
         · rw [dite_eq_left hb, dite_eq_left hb]
-          by_cases hs : c + 1 < satLbr
+          by_cases hs : c + 1 < absLim
           · rw [ite_eq_left hs, ite_eq_left hs]
             simp only [henter t ht, henter b hb]
           · rw [ite_eq_right hs, ite_eq_right hs]
@@ -74,7 +76,7 @@ theorem aw1_eq_awr (d : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), aw1 d h 
       · rw [dite_eq_left ht, dite_eq_left ht]
         by_cases hb : b < h
         · rw [dite_eq_left hb, dite_eq_left hb]
-          by_cases hs : c + 1 < satLbr
+          by_cases hs : c + 1 < absLim
           · rw [ite_eq_left hs, ite_eq_left hs]
             simp only [henter t ht, henter b hb]
           · rw [ite_eq_right hs, ite_eq_right hs]
@@ -88,7 +90,7 @@ theorem aw1_eq_awr (d : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), aw1 d h 
         · rw [dite_eq_left hx, dite_eq_left hx]
           by_cases hb : b < h
           · rw [dite_eq_left hb, dite_eq_left hb]
-            by_cases hs : c + 1 < satLbr
+            by_cases hs : c + 1 < absLim
             · rw [ite_eq_left hs, ite_eq_left hs]
               simp only [henter t ht, henter x hx, henter b hb]
             · rw [ite_eq_right hs, ite_eq_right hs]

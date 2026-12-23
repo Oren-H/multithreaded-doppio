@@ -3,6 +3,8 @@ import ConLecheX86.F2.Prove.F7.WcallK2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open Kraken.X64.Parser
@@ -282,7 +284,7 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
       xcut (.level ⟨lg.L, lg.i + 1, B1, B2, σ1, x1, φ1 - 1, lg.cs ++ [BitVec.ofNat 32 v1]⟩)
       · refine ⟨⟨hfix1 _ rfl rfl rfl rfl hkept, hsp, hbz, hlb, h12, hlen, hL, hrep1, hgeo.trans hgeo1,
           hext.trans hext1, by show φ1 - 1 + (lg.i + 1) ≤ x.φ; omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hlive', by show x.a.d + (lg.i + 1) < 2 ^ 64; omega⟩,
-          ?_, by show lg.i + 1 < lg.L; omega, t1, b1, t2, b2, hX.viewE? hw1, hX.viewE? hw2, Rest.ext hX hR', ?_⟩
+          ?_, by first | trivial | omega, by show lg.i + 1 < lg.L; omega, t1, b1, t2, b2, hX.viewE? hw1, hX.viewE? hw2, Rest.ext hX hR', ?_⟩
         · show (s.regs.r13.toBitVec + 1#64).toNat = lg.i + 1
           rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; omega
         · have h4 : binderPairH? g.lam B1 B2 σ1 = .ok (some (t1, b1, t2, b2), σ1) := by

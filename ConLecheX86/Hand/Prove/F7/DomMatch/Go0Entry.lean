@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F7.DomMatch.Go0
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store
@@ -59,65 +61,57 @@ theorem r0_go {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Labels
     simp only [GoCells]
     rw [hsp, h14, h15] at hm
     xsep hm
-  xstep 2
-  xstep 1
-  · xend
-    exact out_exh (n := n) h14 h15 hdf hkept (any_of (by xent) hm)
-  · have hg : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      have h := ‹s.regs.rsp.toBitVec.ult x.lim = false›
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
-      exact h
-    xrun hk stops ["dom_match_go"]
-    all_goals first
-      | (
-         have hz : BitVec.setWidth 16 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 >>> 16) = 0#16 := by
-           first | assumption | (apply beq_iff_eq.mp; assumption)
-         have hcut : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = true := by
-           rw [← hc0]; simp only [beq_iff_eq]; exact hz
-         xend
-         refine hret (by rw [hsp]) hdf hsv hp10 hp11 ?_ (hmem_ret hm)
-         rw [sete_eq h32 h32t]
-         simp only [goModel]; rw [hd0, dm_cut hcut])
-      | (
-         have h5tn : (BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) == 5#8) = false := by
-           assumption
-         have hnc : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = false := by
-           rw [← hc0]; assumption
-         have h5e : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 5#8 := by
-           first | assumption | (apply beq_iff_eq.mp; assumption)
-         have h5 := tag8_is (c := 5) h5e
-         have h5t := tag8_ne (c := 5) h5tn
-         rw [htag] at h5
-         rw [htagt] at h5t
-         have hne : tagOf (.e v) ≠ tagOf (.e vt) := by rw [h5]; exact fun e => h5t e.symm
-         xend
-         refine hret (by rw [hsp]) hdf hsv hp10 hp11 ?_ (hmem_ret hm)
-         simp only [goModel]; rw [hd0, dm_ntag hnc hv hvt hne (by rw [h5]; decide)]; rfl)
-      | (
-         have h5te : BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = 5#8 := by
-           first | assumption | (apply beq_iff_eq.mp; assumption)
-         have h5e : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 5#8 := by
-           first | assumption | (apply beq_iff_eq.mp; assumption)
-         have hnc : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = false := by
-           rw [← hc0]; assumption
-         have h5 := tag8_is (c := 5) h5e
-         have h5t := tag8_is (c := 5) h5te
-         rw [htag] at h5
-         rw [htagt] at h5t
-         obtain ⟨f, a, rfl⟩ : ∃ f a, v = .app f a := by cases v <;> simp_all [tagOf]
-         obtain ⟨g, b, rfl⟩ : ∃ g b, vt = .app g b := by cases vt <;> simp_all [tagOf]
-         xcut .app
-         · exact ⟨hAt, hd0, ⟨hg, by rw [hd0]; exact hnc⟩, f, a, g, b, hv, hvt⟩
-         · exact hmem_at hm
-         · omega)
-      | (
-         have h5n : (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == 5#8) = false := by
-           assumption
-         refine tail_go hc ?_ hsp hal hdf hsv hp10 hp11 ⟨hok, hlim, hbx, hbp, htop, hde, hdt, hd, hcs⟩
-           ⟨hrB, hrS, hrA, hsa⟩ hstk hmod
-         intro m hm
-         simp only [GoCells]
-         rw [← hsp] at hm
-         first | exact hm | xsep hm)
+  xrun hk stops ["dom_match_go"]
+  all_goals first
+    | (
+       have hz : BitVec.setWidth 16 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 >>> 16) = 0#16 := by
+         first | assumption | (apply beq_iff_eq.mp; assumption)
+       have hcut : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = true := by
+         rw [← hc0]; simp only [beq_iff_eq]; exact hz
+       xend
+       refine hret (by rw [hsp]) hdf hsv hp10 hp11 ?_ (hmem_ret hm)
+       rw [sete_eq h32 h32t]
+       simp only [goModel]; rw [hd0, dm_cut hcut])
+    | (
+       have h5tn : (BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) == 5#8) = false := by
+         assumption
+       have hnc : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = false := by
+         rw [← hc0]; assumption
+       have h5e : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 5#8 := by
+         first | assumption | (apply beq_iff_eq.mp; assumption)
+       have h5 := tag8_is (c := 5) h5e
+       have h5t := tag8_ne (c := 5) h5tn
+       rw [htag] at h5
+       rw [htagt] at h5t
+       have hne : tagOf (.e v) ≠ tagOf (.e vt) := by rw [h5]; exact fun e => h5t e.symm
+       xend
+       refine hret (by rw [hsp]) hdf hsv hp10 hp11 ?_ (hmem_ret hm)
+       simp only [goModel]; rw [hd0, dm_ntag hnc hv hvt hne (by rw [h5]; decide)]; rfl)
+    | (
+       have h5te : BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = 5#8 := by
+         first | assumption | (apply beq_iff_eq.mp; assumption)
+       have h5e : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 5#8 := by
+         first | assumption | (apply beq_iff_eq.mp; assumption)
+       have hnc : lbrCut x.st s.regs.rdi.toBitVec.toNat 0 = false := by
+         rw [← hc0]; assumption
+       have h5 := tag8_is (c := 5) h5e
+       have h5t := tag8_is (c := 5) h5te
+       rw [htag] at h5
+       rw [htagt] at h5t
+       obtain ⟨f, a, rfl⟩ : ∃ f a, v = .app f a := by cases v <;> simp_all [tagOf]
+       obtain ⟨g, b, rfl⟩ : ∃ g b, vt = .app g b := by cases vt <;> simp_all [tagOf]
+       xcut .app
+       · exact ⟨hAt, hd0, by rw [hd0]; exact hnc, f, a, g, b, hv, hvt⟩
+       · exact hmem_at hm
+       · omega)
+    | (
+       have h5n : (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == 5#8) = false := by
+         assumption
+       refine tail_go hc ?_ hsp hal hdf hsv hp10 hp11 ⟨hok, hlim, hbx, hbp, htop, hde, hdt, hd, hcs⟩
+         ⟨hrB, hrS, hrA, hsa⟩ hstk hmod
+       intro m hm
+       simp only [GoCells]
+       rw [← hsp] at hm
+       first | exact hm | xsep hm)
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Go

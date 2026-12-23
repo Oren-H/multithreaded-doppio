@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F9.FlushIface
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open X86WP (XHost)
 open ConLecheX86.Prove.Exit (GiveUpAt)

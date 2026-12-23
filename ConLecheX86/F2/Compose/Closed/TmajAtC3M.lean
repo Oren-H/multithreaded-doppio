@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.Hand.Compose.Placed3.GenVarLs
 import ConLecheX86.Hand.Prove.Store.GenVarLsProof
 import ConLecheX86.Compose.HostOf
@@ -27,6 +27,8 @@ import ConLecheX86.F2.Compose.Bridge.MakerKM
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
@@ -38,13 +40,13 @@ open ConLecheX86.Compose (HostOf)
 variable [XHost]
 
 def MkLListKG4TextM : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version9.fn.st_mk_llist k →
+  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version14.fn.st_mk_llist k →
     ConLecheX86.Hand.Prove.Store.GenVarLs.genVarLsC.Meets 0 (Kraken.Labels.label! "st_gen_var_ls") →
     ∀ (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.G4.mkLListK T nd).Meets 0 (Kraken.Labels.label! "st_mk_llist")
 
-theorem nanonK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro] (M : LMap) {L2 : Lim2}
+theorem nanonK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro] (M : LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nm : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkNAnonK T nm).Meets 0 (Kraken.Labels.label! "st_mk_nanon") := by
@@ -54,7 +56,7 @@ theorem nanonK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro] (M 
     ConLecheX86.Prove.F11.G4.resNm (fun _ _ _ h1 h2 => ⟨h1, h2⟩) nm (Nat.zero_le nm)
     (ConLecheX86.F2.Prove.F10.Mk0.st_mk_nanon_meets_full_f2 hk hkf)
 
-theorem llistK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+theorem llistK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
     (mkLListK_g4_of_textM : MkLListKG4TextM) (M : LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nm : Nat) :

@@ -1,7 +1,9 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.SketchB
 import ConLecheX86.F2.Entries.BridgeProof
+
+open Kraken.X64
 
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
@@ -29,21 +31,21 @@ theorem htbl2_of_htbl [XHost] {code ro : Program} {k0 k1 : Nat}
   exact h (noInput a)
 
 set_option maxRecDepth 100000 in
-theorem f2_cl_reject_infix : ConLecheX86.Text.F2.fn.cl_reject <:+: ConLecheX86.Text.Version9.code := by
+theorem f2_cl_reject_infix : ConLecheX86.Text.F2.fn.cl_reject <:+: ConLecheX86.Text.Version14.code := by
   rw [← ConLecheX86.Carry.Tie.cl_reject]
-  delta ConLecheX86.Text.Version9.code
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem f2_cl_decline_infix : ConLecheX86.Text.F2.fn.cl_decline <:+: ConLecheX86.Text.Version9.code := by
+theorem f2_cl_decline_infix : ConLecheX86.Text.F2.fn.cl_decline <:+: ConLecheX86.Text.Version14.code := by
   rw [← ConLecheX86.Carry.Tie.cl_decline]
-  delta ConLecheX86.Text.Version9.code
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem f2_cl_exhausted_infix : ConLecheX86.Text.F2.fn.cl_exhausted <:+: ConLecheX86.Text.Version9.code := by
+theorem f2_cl_exhausted_infix : ConLecheX86.Text.F2.fn.cl_exhausted <:+: ConLecheX86.Text.Version14.code := by
   rw [← ConLecheX86.Carry.Tie.cl_exhausted]
-  delta ConLecheX86.Text.Version9.code
+  delta ConLecheX86.Text.Version14.code
   infix_tree
 
 end ConLecheX86.F2.Compose.B

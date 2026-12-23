@@ -2,9 +2,11 @@ import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.M3c.Whnf
 import ConLecheX86.M3b.Ops
 import ConLecheX86.F2.Model2.Copy1
-import ConLecheX86.F2.Model2.Memo3
+import ConLecheX86.F2.Model2.U5
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F7.WhnfModel
+
+open Kraken.X64
 
 open ConLecheX86.Model ConLeche
 
@@ -12,10 +14,10 @@ namespace ConLecheX86.F2.Prove.F7.Whnf
 open_if_ns ConLecheX86.Prove.F7.Whnf
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
-theorem today_slot (L : Lim2) (fe : EnvV) (B : Bodies) (hB : B.whnf = M3c.whnfBodyHF2 fe) (f : Nat) (e : Bool) (d : Nat)
+theorem today_slot (L : Lim2) (fe : EnvV) (B : Bodies) (hB : B.whnf = M3c.whnfBodyFHF2 fe) (f : Nat) (e : Bool) (d : Nat)
     (i : Handle) :
     (knotHF2 L fe B (f + 1) e).whnf d i =
-      ConLecheX86.Prove.F7.Whnf.slotH (probeU fe e .whnf) (putUMF2 L fe e .whnf) (fun i => M3c.whnfLoopHF2 (knotHF2 L fe B f e) fe d whnfLoopFuel i) i := by
+      ConLecheX86.Prove.F7.Whnf.slotH (probeU fe e .whnf) (putUMF2 L fe e .whnf) (fun i => M3c.whnfLoopFHF2 (knotHF2 L fe B f e) fe d whnfLoopFuel i) i := by
   obtain ⟨wc, w, inf, infIO, dq⟩ := B
   change w = _ at hB
   subst hB
@@ -30,58 +32,58 @@ section Loop
 variable {k : KnotH} {fe : EnvV} {d mf : Nat} {cur e₁ r : Handle} {σ σ₁ σ₂ σ₃ : RState}
 
 /-- Fuel 0 stops. -/
-theorem loop_zero : M3c.whnfLoopHF2 k fe d 0 cur σ = .error .exhausted := rfl
+theorem loop_zero : M3c.whnfLoopFHF2 k fe d 0 cur σ = .error .exhausted := rfl
 
 /-- A computed literal is the answer. -/
 theorem loop_lit (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
     (h2 : M3c.reduceNatHMkF2 k fe d e₁ σ₁ = .ok (some r, σ₂)) (h3 : M3c.isLitH r σ₂ = .ok (true, σ₂)) :
-    M3c.whnfLoopHF2 k fe d (mf + 1) cur σ = .ok (r, σ₂) := by
-  simp [M3c.whnfLoopHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
+    M3c.whnfLoopFHF2 k fe d (mf + 1) cur σ = .ok (r, σ₂) := by
+  simp [M3c.whnfLoopFHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
 
 /-- A computed non-literal goes on. -/
 theorem loop_nat (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
     (h2 : M3c.reduceNatHMkF2 k fe d e₁ σ₁ = .ok (some r, σ₂)) (h3 : M3c.isLitH r σ₂ = .ok (false, σ₂)) :
-    M3c.whnfLoopHF2 k fe d (mf + 1) cur σ = M3c.whnfLoopHF2 k fe d mf r σ₂ := by
-  simp [M3c.whnfLoopHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
+    M3c.whnfLoopFHF2 k fe d (mf + 1) cur σ = M3c.whnfLoopFHF2 k fe d mf r σ₂ := by
+  simp [M3c.whnfLoopFHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
 
 /-- One delta unfolding goes on. -/
 theorem loop_unfold (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
     (h2 : M3c.reduceNatHMkF2 k fe d e₁ σ₁ = .ok (none, σ₂))
-    (h3 : M3c.unfoldDefinitionHF2 fe e₁ σ₂ = .ok (some r, σ₃)) :
-    M3c.whnfLoopHF2 k fe d (mf + 1) cur σ = M3c.whnfLoopHF2 k fe d mf r σ₃ := by
-  simp [M3c.whnfLoopHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
+    (h3 : M3c.unfoldFusedHF2 fe e₁ σ₂ = .ok (some r, σ₃)) :
+    M3c.whnfLoopFHF2 k fe d (mf + 1) cur σ = M3c.whnfLoopFHF2 k fe d mf r σ₃ := by
+  simp [M3c.whnfLoopFHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
 
 /-- No step: the whnfCore answer is the answer. -/
 theorem loop_stuck (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
     (h2 : M3c.reduceNatHMkF2 k fe d e₁ σ₁ = .ok (none, σ₂))
-    (h3 : M3c.unfoldDefinitionHF2 fe e₁ σ₂ = .ok (none, σ₃)) :
-    M3c.whnfLoopHF2 k fe d (mf + 1) cur σ = .ok (e₁, σ₃) := by
-  simp [M3c.whnfLoopHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
+    (h3 : M3c.unfoldFusedHF2 fe e₁ σ₂ = .ok (none, σ₃)) :
+    M3c.whnfLoopFHF2 k fe d (mf + 1) cur σ = .ok (e₁, σ₃) := by
+  simp [M3c.whnfLoopFHF2, h1, h2, h3, bind, StateT.bind, pure, StateT.pure, Except.pure, Except.bind]
 
 end Loop
 
 /-- The rest of the whnf slot's run from the loop head: the loop from `cur` with fuel `mf`, then the put. -/
 noncomputable def tailH (k : KnotH) (fe : EnvV) (d : Nat) (put : Handle → Handle → RM Unit) (i : Handle) (mf : Nat)
     (cur : Handle) : RM Handle := do
-  let r ← M3c.whnfLoopHF2 k fe d mf cur
+  let r ← M3c.whnfLoopFHF2 k fe d mf cur
   put i r
   pure r
 
 theorem slot_miss_tail {probe : Handle → RM (Option Handle)} {put : Handle → Handle → RM Unit} {k : KnotH}
     {fe : EnvV} {d : Nat} {i : Handle} {σ σ₁ : RState} (h : σ.store.isWhnfEasy i = false)
     (hp : probe i σ = .ok (none, σ₁)) :
-    ConLecheX86.Prove.F7.Whnf.slotH probe put (fun i => M3c.whnfLoopHF2 k fe d whnfLoopFuel i) i σ = tailH k fe d put i whnfLoopFuel i σ₁ := by
+    ConLecheX86.Prove.F7.Whnf.slotH probe put (fun i => M3c.whnfLoopFHF2 k fe d whnfLoopFuel i) i σ = tailH k fe d put i whnfLoopFuel i σ₁ := by
   simp [ConLecheX86.Prove.F7.Whnf.slotH, h, hp, tailH, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure, StateT.pure,
     Except.pure, Except.bind]
 
 theorem tailH_eq {k : KnotH} {fe : EnvV} {d : Nat} {put : Handle → Handle → RM Unit} {i : Handle} {mf : Nat}
     {cur : Handle} {σ : RState} :
     tailH k fe d put i mf cur σ =
-      (match M3c.whnfLoopHF2 k fe d mf cur σ with
+      (match M3c.whnfLoopFHF2 k fe d mf cur σ with
        | .ok (r, σ') => ConLecheX86.Prove.F7.Whnf.putRet put i r σ'
        | .error e => .error e) := by
   simp only [tailH, ConLecheX86.Prove.F7.Whnf.putRet, bind, StateT.bind, Except.bind]
-  rcases M3c.whnfLoopHF2 k fe d mf cur σ with _ | ⟨r, σ'⟩ <;> rfl
+  rcases M3c.whnfLoopFHF2 k fe d mf cur σ with _ | ⟨r, σ'⟩ <;> rfl
 
 section Tail
 
@@ -100,13 +102,13 @@ theorem tail_lit (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
 
 theorem tail_unfold (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
     (h2 : M3c.reduceNatHMkF2 k fe d e₁ σ₁ = .ok (none, σ₂))
-    (h3 : M3c.unfoldDefinitionHF2 fe e₁ σ₂ = .ok (some r, σ₃)) :
+    (h3 : M3c.unfoldFusedHF2 fe e₁ σ₂ = .ok (some r, σ₃)) :
     tailH k fe d put i (mf + 1) cur σ = tailH k fe d put i mf r σ₃ := by
   rw [tailH_eq, tailH_eq, loop_unfold h1 h2 h3]
 
 theorem tail_stuck (h1 : k.whnfCore false d cur σ = .ok (e₁, σ₁))
     (h2 : M3c.reduceNatHMkF2 k fe d e₁ σ₁ = .ok (none, σ₂))
-    (h3 : M3c.unfoldDefinitionHF2 fe e₁ σ₂ = .ok (none, σ₃)) :
+    (h3 : M3c.unfoldFusedHF2 fe e₁ σ₂ = .ok (none, σ₃)) :
     tailH k fe d put i (mf + 1) cur σ = ConLecheX86.Prove.F7.Whnf.putRet put i e₁ σ₃ := by
   rw [tailH_eq, loop_stuck h1 h2 h3]
 

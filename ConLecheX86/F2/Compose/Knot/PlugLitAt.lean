@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Knot.PlugLitDefs
 import ConLecheX86.F2.Compose.Bridge.TestsKnotM
 import ConLecheX86.F2.Compose.Bridge.LitStoredKM
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Prove.F7.ByteLit.LitProj.Meets
 import ConLecheX86.F2.Prove.F7.ByteLit.ByteData.Meets
 import ConLecheX86.F2.Prove.F7.ByteLit.ReduceByte.Placed
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
@@ -27,21 +29,21 @@ namespace ConLecheX86.F2.Compose.Knot.PlugLit
 theorem byte_lit_text :
     ConLecheX86.F2.Prove.F7.LitC.Stored.code ++ (ConLecheX86.F2.Prove.F7.LitType.code ++
       (ConLecheX86.F2.Prove.F7.LitProj.code ++ ConLecheX86.F2.Prove.F7.ByteData.code)) =
-      ConLecheX86.Text.Version9.fn.byte_lit := by rfl
+      ConLecheX86.Text.Version14.fn.byte_lit := by rfl
 
 /-- `lit_ok.s` is `lit_ok`. -/
-theorem lit_ok_text : ConLecheX86.F2.Prove.F7.LitOk.code = ConLecheX86.Text.Version9.fn.lit_ok := by rfl
+theorem lit_ok_text : ConLecheX86.F2.Prove.F7.LitOk.code = ConLecheX86.Text.Version14.fn.lit_ok := by rfl
 
 /-! ## What is taken -/
 
 /-- The places of the files and the contracts of the makers and of `env_find`. -/
 structure Parts [XHost] : Prop where
-  byteLit : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.byte_lit k
-  byteEnv : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.byte_env k
-  reduceByte : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.reduce_byte k
-  mkByteLit : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.st_mk_bytelit k
-  litOk : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.lit_ok k
-  findProj : ∃ k, XInfixAt ConLecheX86.Text.Version9.fn.env_find_proj k
+  byteLit : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.byte_lit k
+  byteEnv : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.byte_env k
+  reduceByte : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.reduce_byte k
+  mkByteLit : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.st_mk_bytelit k
+  litOk : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.lit_ok k
+  findProj : ∃ k, XInfixAt ConLecheX86.Text.Version14.fn.env_find_proj k
   find : ConLecheX86.F2.Prove.Env.envFindX.Meets 0 (Kraken.Labels.label! "env_find")
   genFix : ConLecheX86.F2.Prove.Store.GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix")
   natLit : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit")

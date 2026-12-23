@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.Store.GenView
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Store
 
 structure TabsZeroOK (img : StoreImg) (g : GenImg) : Prop where

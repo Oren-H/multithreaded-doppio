@@ -3,6 +3,8 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.ClCheckCapTierLawSm
 import ConLecheX86.M4a.ModelAt
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG fvW)

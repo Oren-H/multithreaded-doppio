@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.F11.TierLend
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.View
 

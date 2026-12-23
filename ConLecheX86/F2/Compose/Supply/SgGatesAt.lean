@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Compose.Values.SgGatesM
 import ConLecheX86.F2.Compose.Values.PinsVICapM
 import ConLecheX86.F2.Compose.Supply.DivModAtE
@@ -11,6 +12,8 @@ import ConLecheX86.F2.Prove.F9.Sg.Text
 import ConLecheX86.F2.Prove.Env.TestText
 import ConLecheX86.F2.Prove.Env.NameTestText
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeROClosed
+
+open Kraken.X64
 
 open X86WP X86WP.Mech
 open X86WP (XHost XInfixAt)
@@ -27,7 +30,7 @@ open ConLecheX86.Prove.F9.ArmX (kindXC gateXC)
 
 namespace ConLecheX86.F2.Compose.Supply.SgGatesAt
 
-variable [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version9.code ro]
+variable [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version14.code ro]
 
 include ro in
 /-- The places of the gates' own code. -/
@@ -113,7 +116,7 @@ theorem ofListCR_at :
   rw [ConLecheX86.F2.Compose.Supply.ByteOpAt.ofListCR_eq (armsAt P n) (fun _ _ _ _ _ _ => rfl)]
   exact ofListGate_at (ro := ro) P n hI hD
 
-omit [HostOf ConLecheX86.Text.Version9.code ro] in
+omit [HostOf ConLecheX86.Text.Version14.code ro] in
 /-- The two gates of the parts are the string gates' own. -/
 theorem gateModel_at : GateModel (armsAt P n) := gateModel_of (fun _ _ => rfl) (fun _ _ => rfl)
 

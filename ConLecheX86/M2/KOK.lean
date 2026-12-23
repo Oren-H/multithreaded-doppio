@@ -54,21 +54,31 @@ theorem MemoSetOK.kept {P P' env env' : Env} {eager : Bool} {st : Store} {ms : M
     rw [defeq_ext h₂ eager hra hrb d, ← defeq_ext h₁ eager hra hrb d]
     exact hop d hda' hdb'
 
+/-- A view over the prefix's table has the prefix's projection tables. -/
+theorem view_tables {st : Store} {fe : EnvV} {P env : Env} (hb : EnvOK st fe.base P) (hv : EnvOKV st fe env) :
+    env.tables = P.tables := by
+  have h := hv.decode
+  simp only [EnvV.decode, hb.decode, Option.bind_eq_bind, Option.bind_some, Option.bind_eq_some_iff, Option.pure_def,
+    Option.some.injEq] at h
+  obtain ⟨os, -, rfl⟩ := h
+  rfl
+
 /-- **THE KEPT STEP ON HANDLES**: the knot's invariant at the prefix `P` and the environment `env` gives it
 at a later prefix `P'` and any environment `env'` extending `P`, on the same state. -/
 theorem KOK.kept {P P' env env' : Env} {fe fe' : EnvV} {s : RState} (h : KOK P env fe s)
     (hP : EnvExtT P P') (h₁ : EnvExtT P env) (h₂ : EnvExtT P env')
-    (hb : EnvOK s.store fe'.base P') (hv : EnvOKV s.store fe' env') : KOK P' env' fe' s := by
+    (hb : EnvOK s.store fe'.base P') (hv : EnvOKV s.store fe' env') (hT : HeadEnv P') (hT' : ViewEnv P' env') :
+    KOK P' env' fe' s := by
   refine ⟨h.wf, hb, hv, ResOK.ext h.res hP, MemoSetOK.kept h.plain hP h₁ h₂, MemoSetOK.kept h.eagerM hP h₁ h₂,
-    fun k i hk => ?_, fun k i hk => ?_, fun c j ls i hk => ?_, h.lsimp, h.lnz, h.eqv, h.inst⟩
+    fun k i hk => ?_, fun k i hk => ?_, fun c j ls i hk => ?_, h.lsimp, h.lnz, h.eqv, h.inst, hT, hT'⟩
   · obtain ⟨n, us, ci, hd, hres, hf, hi⟩ := h.constTy k i hk
     have hn : (P.find? n).isSome = true := by
       simp only [ResT, resolves] at hres; exact hres
     exact ⟨n, us, ci, hd, res_ext hP hres, find_ext h₁ h₂ hn hf, hi⟩
-  · obtain ⟨n, us, cv, v, hint, hd, hres, hf, hi⟩ := h.constVal k i hk
+  · obtain ⟨n, us, cv, v, hint, hd, hres, hf, hi, hl⟩ := h.constVal k i hk
     have hn : (P.find? n).isSome = true := by
       simp only [ResT, resolves] at hres; exact hres
-    exact ⟨n, us, cv, v, hint, hd, res_ext hP hres, find_ext h₁ h₂ hn hf, hi⟩
+    exact ⟨n, us, cv, v, hint, hd, res_ext hP hres, find_ext h₁ h₂ hn hf, hi, hl⟩
   · obtain ⟨nc, nj, us, cv, mI, rP, isK, rules, rl, hc, hj, hls, hPc, hf, hrl, hi⟩ :=
       h.ruleBody c j ls i hk
     have hP'c : (P'.find? nc).isSome = true := by
@@ -80,8 +90,8 @@ theorem KOK.kept {P P' env env' : Env} {fe fe' : EnvV} {s : RState} (h : KOK P e
 invariant at the environment after an accepted segment (computing there). -/
 theorem KOK.boundary {pins : List NatOpPinSet} {ds : List Declaration} {P P' : Env} {fe fe' : EnvV}
     {s : RState} (h : KOK P P fe s) (hS : StoredFactsT P) (hrun : PureRun pins ds P P')
-    (hb : EnvOK s.store fe'.base P') (hv : EnvOKV s.store fe' P') : KOK P' P' fe' s :=
+    (hb : EnvOK s.store fe'.base P') (hv : EnvOKV s.store fe' P') (hT : HeadEnv P') : KOK P' P' fe' s :=
   have hx := envExt_of_run hS hrun
-  KOK.kept h hx (envExt_refl hS) hx hb hv
+  KOK.kept h hx (envExt_refl hS) hx hb hv hT hT.view
 
 end ConLecheX86.Link.Kept

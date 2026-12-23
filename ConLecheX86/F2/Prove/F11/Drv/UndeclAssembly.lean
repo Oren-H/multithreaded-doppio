@@ -3,6 +3,8 @@ import ConLecheX86.F2.Copies.DKXF11
 import ConLecheX86.F2.Prove.F11.Drv.MissRecs
 import ConLecheX86.Prove.F11.Drv.UndeclAssembly
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

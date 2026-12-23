@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.ReduceProjText
 import ConLecheX86.F2.Prove.F7.ReduceProjEntry
 import ConLecheX86.F2.Prove.F7.ReduceProjWalk
@@ -21,6 +21,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.ReduceProjStep
 import ConLecheX86.F2.Prove.F7.ProjLit
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -64,7 +66,7 @@ theorem reduce_proj_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat)
 /-- **`reduce_proj` meets `rpC`.** The code the reader reads from the pinned text of `reduce_proj`, placed
 anywhere in any host program, meets `rpC (KView.withEnv W) K n` whenever `lit_proj` meets `litProjK` and `env_find` its
 native contract (the code reads the projection table in place). -/
-theorem reduce_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.reduce_proj k) (n : Nat)
+theorem reduce_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.reduce_proj k) (n : Nat)
     {nd : Nat} (hnd : nd ≤ cStackSlack)
     (hlp : (litProjK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "lit_proj"))
     (hf : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :

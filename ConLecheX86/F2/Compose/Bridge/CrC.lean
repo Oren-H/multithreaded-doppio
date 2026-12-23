@@ -18,6 +18,8 @@ import ConLecheX86.F2.Prove.F7.LitIface
 import ConLecheX86.Prove.View.LitView
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.F2.Prove.F9.PinsC

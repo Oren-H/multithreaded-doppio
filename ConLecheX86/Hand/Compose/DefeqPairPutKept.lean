@@ -6,6 +6,8 @@ import ConLecheX86.F2.Prove.Kept.ModelLink
 import ConLecheX86.F2.Compose.Bridge.KeptWholeViewM
 import ConLecheX86.F2.Prove.View.Laws.InstancesM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept ConLecheX86.Prove.F7
 open ConLecheX86.F2.Prove.Kept.Fresh (FArgs)

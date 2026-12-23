@@ -5,6 +5,8 @@ import ConLecheX86.M4a.NamesLink
 import ConLecheX86.M3k.Iface
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind
 open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.WalkPureAux
 

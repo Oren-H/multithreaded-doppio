@@ -3,6 +3,8 @@ module
 public import ConLecheX86.Check.TwoStepLemmas
 public import ConLecheX86.Check.StatementTwoStep
 
+open Kraken.X64
+
 @[expose] public section
 
 open X86WP.Heap
@@ -32,6 +34,7 @@ theorem allP_rd_mono {Rd Rd' Wr : Nat → Prop} {Ex : Std.Rco Int64 → Prop} {p
   | unaligned_sp _ => exact h.elim
   | nonmem_load _ _ _ _ _ => exact h.elim
   | nonmem_store _ _ _ _ _ => exact h.elim
+  | nonmem_rmw => exact h.elim
   | undefined _ ih => exact fun v => ih v (h v)
   | require_read_access _ _ ih => exact ⟨spanIn_mono hm h.1, ih () h.2⟩
   | require_write_access _ _ ih => exact ⟨h.1, ih () h.2⟩

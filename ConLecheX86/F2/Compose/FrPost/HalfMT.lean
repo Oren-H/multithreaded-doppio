@@ -72,6 +72,8 @@ import ConLecheX86.F2.Compose.FrPost.CellsM
 import ConLecheX86.F2.Compose.FrPost.FrameM
 import ConLecheX86.F2.Prove.View.EntryCellsM
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLecheX86.F2.Model.Layout
 open ConLecheX86.Prove.F0.Layout (cellsAt zeroAreas at')

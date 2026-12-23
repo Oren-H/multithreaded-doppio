@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Kept.CtPut
 import ConLecheX86.M3k.Fresh
 import ConLecheX86.Prove.View.Whole
 
+open Kraken.X64
+
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept
 open ConLecheX86.Prove.Kept.Fresh (freshStore FreshWords FreshW)

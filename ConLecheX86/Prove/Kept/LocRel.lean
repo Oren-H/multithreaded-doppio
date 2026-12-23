@@ -1,6 +1,8 @@
 import ConLecheX86.M3k.Model
 import ConLecheX86.Prove.Kept.LmPutC
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.Kept
 
 open ConLecheX86.Model (LWay RState)

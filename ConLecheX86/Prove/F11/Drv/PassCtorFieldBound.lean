@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.DgenNIdx
 import ConLecheX86.M4b.BlockInstall
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

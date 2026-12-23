@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.Prove.F7.WcR1EAux
 import ConLecheX86.Hand.Prove.F7.WcFaNp
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -15,7 +17,7 @@ open ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.WhnfCore
 open ConLecheX86.Prove.F7 (HFD TowerCell cStackSlack fuelTop)
 open ConLecheX86.Prove.F7.WhnfCore (Needs)
 
-variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : Lim2)
+variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL)
 
 /-- The memory on the walk: the fuel word counted down twice, the return cell, the limit word, the arena's units,
 the rest of the store's and the environment's cells, the tower cell, the stack below the return cell, the caller's

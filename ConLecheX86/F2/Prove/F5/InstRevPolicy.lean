@@ -94,12 +94,12 @@ theorem PolOK.bind {args : Array Handle} {n k₁ k : Nat} {o l : Option (Handle 
 /-- The claim at `(k, h)`: from a state with a valid memo, the walk with policy `p` gives the handle and the
 store of the memo-free walk from every state on the same store, and leaves a valid memo. -/
 def GoPolAt (p : MemoPolicy) (As : Array Expr) (args : Array Handle) (n k : Nat) (h : Handle) : Prop :=
-  ∀ (d : Nat) (s : WS) (E : Expr), d < satLbr → lbrCut s.st h d = false → s.st.WF → ArgsDec s.st args As →
+  ∀ (d : Nat) (s : WS) (E : Expr), s.st.WF → ArgsDec s.st args As →
     s.st.decodeE h = some E → MValid args n k s →
     ∀ t : WS, t.st = s.st → PolOK args n k (instRevGoF2 p args n k h d s) (instRevGoF2 memoNever args n k h d t)
 
 theorem enter_pol {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Handle}
-    (hgo : GoPolAt p As args n k c) {d : Nat} {s : WS} {C : Expr} (hdl : d < satLbr) (hwf : s.st.WF)
+    (hgo : GoPolAt p As args n k c) {d : Nat} {s : WS} {C : Expr} (hwf : s.st.WF)
     (ha : ArgsDec s.st args As) (hc : s.st.decodeE c = some C) (hm : MValid args n k s) {t : WS}
     (hts : t.st = s.st) :
     PolOK args n k (instRevEnterF2 p args n k c d s) (instRevEnterF2 memoNever args n k c d t) := by
@@ -107,17 +107,42 @@ theorem enter_pol {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k 
   by_cases hcut : lbrCut s.st c d = true
   · rw [if_pos hcut, if_pos hcut]; exact PolOK.leaf hm hts c
   · rw [if_neg hcut, if_neg hcut]
-    exact hgo d s C hdl (by simpa using hcut) hwf ha hc hm t hts
+    exact hgo d s C hwf ha hc hm t hts
+
+/-- A binder's body: through `enter` below the saturation, as it is from there on. -/
+theorem body_pol {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Handle}
+    (hgo : GoPolAt p As args n k c) {d : Nat} {s : WS} {C : Expr} (hwf : s.st.WF)
+    (ha : ArgsDec s.st args As) (hc : s.st.decodeE c = some C) (hm : MValid args n k s) {t : WS}
+    (hts : t.st = s.st) :
+    PolOK args n k (if d < satLbr then instRevEnterF2 p args n k c (d + 1) s else some (c, s))
+      (if d < satLbr then instRevEnterF2 memoNever args n k c (d + 1) t else some (c, t)) := by
+  by_cases hdl : d < satLbr
+  · rw [if_pos hdl, if_pos hdl]; exact enter_pol hgo hwf ha hc hm hts
+  · rw [if_neg hdl, if_neg hdl]; exact PolOK.leaf hm hts c
 
 /-- The facts of a `p`-step of `enter`, read off the memo-free step. -/
 theorem enter_facts {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Handle}
     (hgo : GoPolAt p As args n k c) (hsp : GoSpecAtF2 memoNever As args n k c) {d : Nat} {s : WS} {C : Expr}
-    (hdl : d < satLbr) (hwf : s.st.WF) (ha : ArgsDec s.st args As) (hc : s.st.decodeE c = some C)
+    (hwf : s.st.WF) (ha : ArgsDec s.st args As) (hc : s.st.decodeE c = some C)
     (hm : MValid args n k s) {r : Handle} {s₁ : WS} (h1 : instRevEnterF2 p args n k c d s = some (r, s₁)) :
     s₁.st.WF ∧ Kept.Grows s.st s₁.st ∧ ArgsDec s₁.st args As ∧
       s₁.st.decodeE r = some (C.instantiateList (vsOf As n k) d) := by
-  obtain ⟨t₁, hl, hst, -⟩ := (enter_pol hgo hdl hwf ha hc hm (t := { st := s.st }) rfl).some_eq h1
-  obtain ⟨hi₁, hx₁, hr⟩ := enter_specF2 (s := { st := s.st }) hsp hdl ⟨hwf, ha, MemoOK.empty _ _⟩ hc hl
+  obtain ⟨t₁, hl, hst, -⟩ := (enter_pol hgo hwf ha hc hm (t := { st := s.st }) rfl).some_eq h1
+  obtain ⟨hi₁, hx₁, hr⟩ := enter_specF2 (s := { st := s.st }) hsp ⟨hwf, ha, MemoOK.empty _ _⟩ hc hl
+  obtain ⟨hwf', hargs', -⟩ := hi₁
+  rw [hst] at hwf' hargs' hx₁ hr
+  exact ⟨hwf', hx₁, hargs', hr⟩
+
+/-- The facts of a `p`-step of a binder's body. -/
+theorem body_facts {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k : Nat} {c : Handle}
+    (hgo : GoPolAt p As args n k c) (hsp : GoSpecAtF2 memoNever As args n k c) {d : Nat} {s : WS} {C : Expr}
+    (hwf : s.st.WF) (ha : ArgsDec s.st args As) (hc : s.st.decodeE c = some C)
+    (hm : MValid args n k s) {r : Handle} {s₁ : WS}
+    (h1 : (if d < satLbr then instRevEnterF2 p args n k c (d + 1) s else some (c, s)) = some (r, s₁)) :
+    s₁.st.WF ∧ Kept.Grows s.st s₁.st ∧ ArgsDec s₁.st args As ∧
+      s₁.st.decodeE r = some (C.instantiateList (vsOf As n k) (d + 1)) := by
+  obtain ⟨t₁, hl, hst, -⟩ := (body_pol hgo hwf ha hc hm (t := { st := s.st }) rfl).some_eq h1
+  obtain ⟨hi₁, hx₁, hr⟩ := body_specF2 (s := { st := s.st }) hsp ⟨hwf, ha, MemoOK.empty _ _⟩ hc hl
   obtain ⟨hwf', hargs', -⟩ := hi₁
   rw [hst] at hwf' hargs' hx₁ hr
   exact ⟨hwf', hx₁, hargs', hr⟩
@@ -125,12 +150,12 @@ theorem enter_facts {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n 
 /-- The facts of a `p`-step of the walk, read off the memo-free step. -/
 theorem go_facts {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k : Nat} {h : Handle}
     (hn : n ≤ args.size) (hkn : k ≤ n) (hgo : GoPolAt p As args n k h) {d : Nat} {s : WS} {E : Expr}
-    (hdl : d < satLbr) (hcut : lbrCut s.st h d = false) (hwf : s.st.WF) (ha : ArgsDec s.st args As)
+    (hwf : s.st.WF) (ha : ArgsDec s.st args As)
     (hd : s.st.decodeE h = some E) (hm : MValid args n k s) {r : Handle} {s₁ : WS}
     (h1 : instRevGoF2 p args n k h d s = some (r, s₁)) :
     s₁.st.WF ∧ Kept.Grows s.st s₁.st ∧ ArgsDec s₁.st args As := by
-  obtain ⟨t₁, hl, hst, -⟩ := (hgo d s E hdl hcut hwf ha hd hm { st := s.st } rfl).some_eq h1
-  obtain ⟨hi₁, hx₁, -⟩ := instRevGo_specF2 (useMemo := memoNever) hn k hkn h d { st := s.st } E r t₁ hdl hcut
+  obtain ⟨t₁, hl, hst, -⟩ := (hgo d s E hwf ha hd hm { st := s.st } rfl).some_eq h1
+  obtain ⟨hi₁, hx₁, -⟩ := instRevGo_specF2 (useMemo := memoNever) hn k hkn h d { st := s.st } E r t₁
     ⟨hwf, ha, MemoOK.empty _ _⟩ hd hl
   obtain ⟨hwf', hargs', -⟩ := hi₁
   rw [hst] at hwf' hargs' hx₁
@@ -140,7 +165,7 @@ theorem go_facts {p : MemoPolicy} {As : Array Expr} {args : Array Handle} {n k :
 (`instRevGo_stable`). -/
 theorem memo_step (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n k : Nat} (hn : n ≤ args.size)
     (hkn : k ≤ n) {h : Handle} {d : Nat} {s : WS} {E : Expr} {body : WS → Option (Handle × WS)}
-    (hdl : d < satLbr) (hcut : lbrCut s.st h d = false) (hwf : s.st.WF) (ha : ArgsDec s.st args As)
+    (hwf : s.st.WF) (ha : ArgsDec s.st args As)
     (hd : s.st.decodeE h = some E) (hm : MValid args n k s)
     (hb : ∀ t : WS, t.st = s.st → PolOK args n k (body s) (instRevGoF2 memoNever args n k h d t))
     (t : WS) (hts : t.st = s.st) :
@@ -165,7 +190,7 @@ theorem memo_step (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n k 
         refine ⟨by rw [h1]; rfl, fun r' s' he => ?_⟩
         cases he
         obtain ⟨w, hw, hwst, -⟩ := hb0.some_eq hbs
-        have hstab := instRevGo_stable hn k hkn h d { st := s.st } E r w hdl hcut ⟨hwf, ha, MemoOK.empty _ _⟩
+        have hstab := instRevGo_stable hn k hkn h d { st := s.st } E r w ⟨hwf, ha, MemoOK.empty _ _⟩
           hd hw
         intro h' c' r' hk
         simp only [WS.record, Std.HashMap.getElem?_insert] at hk
@@ -187,7 +212,7 @@ theorem go_pol (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n : Nat
   intro hkn h
   induction h using Nat.strongRecOn with
   | _ h ihh =>
-  intro d s E hdl hcut hwf ha hd hm t hts
+  intro d s E hwf ha hd hm t hts
   have hnA : n ≤ As.size := ha.1 ▸ hn
   have hsp : ∀ c, GoSpecAtF2 memoNever As args n k c := instRevGo_specF2 hn k hkn
   cases E with
@@ -195,21 +220,25 @@ theorem go_pol (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n : Nat
     obtain ⟨f, a, hv, hfl, hal, hf, hA⟩ := decodeE_app_inv hd
     rw [instRevGoF2]
     simp only [hv, dif_pos hfl, dif_pos hal]
-    refine memo_step p hn hkn hdl hcut hwf ha hd hm ?_ t hts
+    refine memo_step p hn hkn hwf ha hd hm ?_ t hts
     intro t hts
     rw [instRevGoF2]
     simp only [hts, hv, dif_pos hfl, dif_pos hal, withMemo_never]
-    refine PolOK.bind (enter_pol (ihh f hfl) hdl hwf ha hf hm hts) ?_
+    refine PolOK.bind (enter_pol (ihh f hfl) hwf ha hf hm hts) ?_
     intro f' s₁ t₁ h1 hst₁ hm₁
-    obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh f hfl) (hsp f) hdl hwf ha hf hm h1
-    refine PolOK.bind (enter_pol (ihh a hal) hdl hwf₁ ha₁ (decodeE_ext hx₁.ext hA) hm₁ hst₁) ?_
+    obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh f hfl) (hsp f) hwf ha hf hm h1
+    refine PolOK.bind (enter_pol (ihh a hal) hwf₁ ha₁ (decodeE_ext hx₁.ext hA) hm₁ hst₁) ?_
     intro a' s₂ t₂ h2 hst₂ hm₂
-    obtain ⟨hwf₂, -, -, -⟩ := enter_facts (ihh a hal) (hsp a) hdl hwf₁ ha₁ (decodeE_ext hx₁.ext hA) hm₁ h2
+    obtain ⟨hwf₂, -, -, -⟩ := enter_facts (ihh a hal) (hsp a) hwf₁ ha₁ (decodeE_ext hx₁.ext hA) hm₁ h2
     exact PolOK.intern hm₂ hwf₂ hst₂ _
   | bvar i =>
     have hv := decodeE_bvar_inv hd
     rw [instRevGoF2, instRevGoF2]
     simp only [hts, hv]
+    by_cases hb : i < d
+    · rw [if_pos hb, if_pos hb]
+      exact PolOK.leaf hm hts h
+    rw [if_neg hb, if_neg hb]
     by_cases hj : i - d < k
     · have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
       simp only [dif_pos hj, dif_pos hlt]
@@ -217,13 +246,12 @@ theorem go_pol (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n : Nat
       split
       · exact PolOK.leaf hm hts _
       · rename_i hc
-        simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, Bool.not_eq_true] at hc
         have hgoj := ihk (i - d) hj (by omega) (args[n - 1 - (i - d)]'(by omega))
-        have hre := hgoj d { s with memo := {} } _ hdl hc.2 hwf ha hw (MValid.empty _ _ _ _)
+        have hre := hgoj d { s with memo := {} } _ hwf ha hw (MValid.empty _ _ _ _)
           { s with memo := {} } rfl
         refine PolOK.bind hre ?_
         intro r s₁ t₁ h1 hst₁ _
-        obtain ⟨-, hx₁, -⟩ := go_facts (s := { s with memo := {} }) hn (by omega) hgoj hdl hc.2 hwf ha hw
+        obtain ⟨-, hx₁, -⟩ := go_facts (s := { s with memo := {} }) hn (by omega) hgoj hwf ha hw
           (MValid.empty _ _ _ _) h1
         exact ⟨by simp [hst₁], fun r' s' he => by cases he; exact hm.of_le rfl hx₁.ext⟩
     · simp only [dif_neg hj]
@@ -264,77 +292,62 @@ theorem go_pol (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n : Nat
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_lam_inv hd
     rw [instRevGoF2]
     simp only [hv, dif_pos htl, dif_pos hbl]
-    by_cases hdl' : d + 1 < satLbr
-    · rw [if_pos hdl']
-      refine memo_step p hn hkn hdl hcut hwf ha hd hm ?_ t hts
-      intro t hts
-      rw [instRevGoF2]
-      simp only [hts, hv, dif_pos htl, dif_pos hbl, if_pos hdl', withMemo_never]
-      refine PolOK.bind (enter_pol (ihh ty htl) hdl hwf ha ht hm hts) ?_
-      intro ty' s₁ t₁ h1 hst₁ hm₁
-      obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh ty htl) (hsp ty) hdl hwf ha ht hm h1
-      refine PolOK.bind (enter_pol (ihh b hbl) hdl' hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ hst₁) ?_
-      intro b' s₂ t₂ h2 hst₂ hm₂
-      obtain ⟨hwf₂, -, -, -⟩ := enter_facts (ihh b hbl) (hsp b) hdl' hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ h2
-      exact PolOK.intern hm₂ hwf₂ hst₂ _
-    · rw [if_neg hdl', instRevGoF2]
-      simp only [hts, hv, dif_pos htl, dif_pos hbl, if_neg hdl']
-      exact PolOK.nn
+    refine memo_step p hn hkn hwf ha hd hm ?_ t hts
+    intro t hts
+    rw [instRevGoF2]
+    simp only [hts, hv, dif_pos htl, dif_pos hbl, withMemo_never]
+    refine PolOK.bind (enter_pol (ihh ty htl) hwf ha ht hm hts) ?_
+    intro ty' s₁ t₁ h1 hst₁ hm₁
+    obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh ty htl) (hsp ty) hwf ha ht hm h1
+    refine PolOK.bind (body_pol (ihh b hbl) hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ hst₁) ?_
+    intro b' s₂ t₂ h2 hst₂ hm₂
+    obtain ⟨hwf₂, -, -, -⟩ := body_facts (ihh b hbl) (hsp b) hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ h2
+    exact PolOK.intern hm₂ hwf₂ hst₂ _
   | forallE T B =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hb⟩ := decodeE_forallE_inv hd
     rw [instRevGoF2]
     simp only [hv, dif_pos htl, dif_pos hbl]
-    by_cases hdl' : d + 1 < satLbr
-    · rw [if_pos hdl']
-      refine memo_step p hn hkn hdl hcut hwf ha hd hm ?_ t hts
-      intro t hts
-      rw [instRevGoF2]
-      simp only [hts, hv, dif_pos htl, dif_pos hbl, if_pos hdl', withMemo_never]
-      refine PolOK.bind (enter_pol (ihh ty htl) hdl hwf ha ht hm hts) ?_
-      intro ty' s₁ t₁ h1 hst₁ hm₁
-      obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh ty htl) (hsp ty) hdl hwf ha ht hm h1
-      refine PolOK.bind (enter_pol (ihh b hbl) hdl' hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ hst₁) ?_
-      intro b' s₂ t₂ h2 hst₂ hm₂
-      obtain ⟨hwf₂, -, -, -⟩ := enter_facts (ihh b hbl) (hsp b) hdl' hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ h2
-      exact PolOK.intern hm₂ hwf₂ hst₂ _
-    · rw [if_neg hdl', instRevGoF2]
-      simp only [hts, hv, dif_pos htl, dif_pos hbl, if_neg hdl']
-      exact PolOK.nn
+    refine memo_step p hn hkn hwf ha hd hm ?_ t hts
+    intro t hts
+    rw [instRevGoF2]
+    simp only [hts, hv, dif_pos htl, dif_pos hbl, withMemo_never]
+    refine PolOK.bind (enter_pol (ihh ty htl) hwf ha ht hm hts) ?_
+    intro ty' s₁ t₁ h1 hst₁ hm₁
+    obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh ty htl) (hsp ty) hwf ha ht hm h1
+    refine PolOK.bind (body_pol (ihh b hbl) hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ hst₁) ?_
+    intro b' s₂ t₂ h2 hst₂ hm₂
+    obtain ⟨hwf₂, -, -, -⟩ := body_facts (ihh b hbl) (hsp b) hwf₁ ha₁ (decodeE_ext hx₁.ext hb) hm₁ h2
+    exact PolOK.intern hm₂ hwf₂ hst₂ _
   | letE T X B =>
     obtain ⟨ty, x, b, hv, htl, hxl, hbl, ht, hx, hb⟩ := decodeE_letE_inv hd
     rw [instRevGoF2]
     simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl]
-    by_cases hdl' : d + 1 < satLbr
-    · rw [if_pos hdl']
-      refine memo_step p hn hkn hdl hcut hwf ha hd hm ?_ t hts
-      intro t hts
-      rw [instRevGoF2]
-      simp only [hts, hv, dif_pos htl, dif_pos hxl, dif_pos hbl, if_pos hdl', withMemo_never]
-      refine PolOK.bind (enter_pol (ihh ty htl) hdl hwf ha ht hm hts) ?_
-      intro ty' s₁ t₁ h1 hst₁ hm₁
-      obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh ty htl) (hsp ty) hdl hwf ha ht hm h1
-      refine PolOK.bind (enter_pol (ihh x hxl) hdl hwf₁ ha₁ (decodeE_ext hx₁.ext hx) hm₁ hst₁) ?_
-      intro x' s₂ t₂ h2 hst₂ hm₂
-      obtain ⟨hwf₂, hx₂, ha₂, -⟩ := enter_facts (ihh x hxl) (hsp x) hdl hwf₁ ha₁ (decodeE_ext hx₁.ext hx) hm₁ h2
-      have hb₂ := decodeE_ext (Kept.Grows.trans hx₁ hx₂).ext hb
-      refine PolOK.bind (enter_pol (ihh b hbl) hdl' hwf₂ ha₂ hb₂ hm₂ hst₂) ?_
-      intro b' s₃ t₃ h3 hst₃ hm₃
-      obtain ⟨hwf₃, -, -, -⟩ := enter_facts (ihh b hbl) (hsp b) hdl' hwf₂ ha₂ hb₂ hm₂ h3
-      exact PolOK.intern hm₃ hwf₃ hst₃ _
-    · rw [if_neg hdl', instRevGoF2]
-      simp only [hts, hv, dif_pos htl, dif_pos hxl, dif_pos hbl, if_neg hdl']
-      exact PolOK.nn
+    refine memo_step p hn hkn hwf ha hd hm ?_ t hts
+    intro t hts
+    rw [instRevGoF2]
+    simp only [hts, hv, dif_pos htl, dif_pos hxl, dif_pos hbl, withMemo_never]
+    refine PolOK.bind (enter_pol (ihh ty htl) hwf ha ht hm hts) ?_
+    intro ty' s₁ t₁ h1 hst₁ hm₁
+    obtain ⟨hwf₁, hx₁, ha₁, -⟩ := enter_facts (ihh ty htl) (hsp ty) hwf ha ht hm h1
+    refine PolOK.bind (enter_pol (ihh x hxl) hwf₁ ha₁ (decodeE_ext hx₁.ext hx) hm₁ hst₁) ?_
+    intro x' s₂ t₂ h2 hst₂ hm₂
+    obtain ⟨hwf₂, hx₂, ha₂, -⟩ := enter_facts (ihh x hxl) (hsp x) hwf₁ ha₁ (decodeE_ext hx₁.ext hx) hm₁ h2
+    have hb₂ := decodeE_ext (Kept.Grows.trans hx₁ hx₂).ext hb
+    refine PolOK.bind (body_pol (ihh b hbl) hwf₂ ha₂ hb₂ hm₂ hst₂) ?_
+    intro b' s₃ t₃ h3 hst₃ hm₃
+    obtain ⟨hwf₃, -, -, -⟩ := body_facts (ihh b hbl) (hsp b) hwf₂ ha₂ hb₂ hm₂ h3
+    exact PolOK.intern hm₃ hwf₃ hst₃ _
   | proj N i X =>
     obtain ⟨nh, eh, hv, -, hel, -, he⟩ := decodeE_proj_inv hd
     rw [instRevGoF2]
     simp only [hv, dif_pos hel]
-    refine memo_step p hn hkn hdl hcut hwf ha hd hm ?_ t hts
+    refine memo_step p hn hkn hwf ha hd hm ?_ t hts
     intro t hts
     rw [instRevGoF2]
     simp only [hts, hv, dif_pos hel, withMemo_never]
-    refine PolOK.bind (enter_pol (ihh eh hel) hdl hwf ha he hm hts) ?_
+    refine PolOK.bind (enter_pol (ihh eh hel) hwf ha he hm hts) ?_
     intro e' s₁ t₁ h1 hst₁ hm₁
-    obtain ⟨hwf₁, -, -, -⟩ := enter_facts (ihh eh hel) (hsp eh) hdl hwf ha he hm h1
+    obtain ⟨hwf₁, -, -, -⟩ := enter_facts (ihh eh hel) (hsp eh) hwf ha he hm h1
     exact PolOK.intern hm₁ hwf₁ hst₁ _
 
 /-! ## The results -/
@@ -368,7 +381,7 @@ theorem instRevRangeW_policy (p : MemoPolicy) {st : Store} {e : Handle} {args : 
       simp only [hv]
     | some E =>
       have h1 := (go_pol p (Nat.min_le_right n args.size) (min n args.size - s) (Nat.sub_le _ _) e d { st := st }
-        E hdl (by simpa using hcut) hwf ha hE (MValid.empty _ _ _ _) { st := st } rfl).1
+        E hwf ha hE (MValid.empty _ _ _ _) { st := st } rfl).1
       generalize instRevGoF2 p args (min n args.size) (min n args.size - s) e d { st := st } = P at h1 ⊢
       generalize instRevGoF2 memoNever args (min n args.size) (min n args.size - s) e d { st := st } = Q at h1 ⊢
       rcases P with _ | ⟨r, w⟩ <;> rcases Q with _ | ⟨r', w'⟩ <;> simp_all

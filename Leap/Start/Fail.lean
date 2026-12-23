@@ -5,6 +5,8 @@ import all Leap.Start.Text
 import Kraken.Tactics
 import Kraken.X64.Sep
 
+open Kraken.X64
+
 /-!
 # The two ends of the start code
 

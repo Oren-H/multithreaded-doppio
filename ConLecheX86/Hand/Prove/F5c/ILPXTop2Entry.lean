@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2Cuts
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -9,24 +11,24 @@ open ConLecheX86.Prove.F7 (cStackSlack LimitCell)
 open ConLecheX86.F2.Prove.F7 (StoreStep2)
 open ConLecheX86.Prove.F5c (LPLists ULoc u32Of StackCells StackFit WalkCells kILP)
 open ConLecheX86.F2.Prove.F5c (LPArgs LPMem LPPre LPAcc ilpC ilpGoC)
-open ConLecheX86.F2.Prove.F5c.ILPTop (IdPair lpMem_eq zext32)
+open ConLecheX86.F2.Prove.F5c.ILPTop (IdPair lpMem_eq zext32 ilpPC)
 open ConLecheX86.Hand.Lx (LXArgs ilpXC ilpGXC LxOK LxCells LxPairs LxAcc oOvlN oLxBase keyW lxWordsN)
 
 namespace ConLecheX86.Hand.Prove.F5c.ILPXTop2
 
 variable [XHost]
 
-theorem ilpC_pre' (V : Tables2) (x : LPArgs V) (t : MachineData) :
-    (ilpC V).pre x t = LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi
+theorem ilpC_pre' (V : Tables2) (p : Prop) (x : LPArgs V) (t : MachineData) :
+    (ilpPC V p).pre x t = LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi
       x.gen x.ws := rfl
 
 theorem area_eq {lo a b : BitVec 64} (h : StackArea lo a) (e : a = b) : StackArea lo b := e ▸ h
 
 set_option maxHeartbeats 4000000 in
-theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
-    (hilp : (ilpC V).Meets 0 (Kraken.Labels.label! "inst_lparams"))
+theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
+    (hilp : (ilpPC V p).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V x R ra t).Region ((ilpXC V).Outcome 0 x R ra t) .entry := by
+    (cuts V x R ra t).Region ((ilpXPC V p).Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hst, hF⟩ := hpre
   subst hst
@@ -80,11 +82,11 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
         (ConLecheX86.Prove.F5c.ILPTop.kept_trans ⟨rfl, rfl, rfl, rfl⟩ hk') hm'))
     case hret =>
       intro s' _
-      simp only [ilpC]
+      simp only [ilpPC]
       refine ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun st' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun img' =>
         ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun vi' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun gen' =>
         ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun ws' => ConLecheX86.Prove.F5c.ILPTop.wpS_pure1 fun hφ => ?_
-      obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl'⟩ := hφ
+      obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlv'⟩ := hφ
       have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by bv_omega)
       have hgr : ConLecheX86.Hand.Lx.Grown x.st st' :=
         ⟨hok.wf2, hok'.wf2, (ConLecheX86.F2.Prove.F5c.instLPWTF2_grows hok.wf2
@@ -93,7 +95,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
       xend
       refine top_retX st' img' vi' gen' ws' x.lxws ?_ (by first | rfl | exact hdf)
         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-        ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlx.grow hgr⟩ ?_
+        ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlx.grow hgr, hlv'⟩ ?_
       · bv_omega
       · rw [lpMem_eq, stack2 h16]
         simp only [lpMem_eq, StoreCells2] at hm
@@ -119,7 +121,8 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
         have h2 := hlp; rw [h1] at h2; simpa using h2
       xend
       refine top_retX x.st x.img x.vi x.gen x.ws x.lxws rfl hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-        ⟨?_, hok, hvok, hvacc, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx⟩ ?_
+        ⟨?_, hok, hvok, hvacc, ConLecheX86.F2.Prove.F5c.ILPGo.StoreStep.refl _ _, hlen, hsl, hlx,
+          fun _ => LiveFrom.refl _ _ _⟩ ?_
       · rw [ConLecheX86.F2.Prove.F5c.ILPTop.wt_cut hl]
         show some (s.regs.rcx.toBitVec.toNat, x.st) =
           some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat, x.st)

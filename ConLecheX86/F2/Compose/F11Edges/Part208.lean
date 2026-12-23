@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.LargeElim
 import ConLecheX86.F2.Prove.F11.G0.FormerShape
 import ConLecheX86.F2.Prove.Lvl.ZeronessMeets
@@ -22,6 +22,8 @@ import ConLecheX86.F2.Compose.BridgeF4
 import ConLecheX86.F2.Prove.F11.NestN.PosFinal47
 import ConLecheX86Text.F2
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
+
+open Kraken.X64
 
 namespace ConLecheX86.F2.Compose.F11Edges.Part208
 

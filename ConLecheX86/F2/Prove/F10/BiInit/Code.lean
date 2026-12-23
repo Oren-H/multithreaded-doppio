@@ -1,5 +1,7 @@
 import ConLecheX86.Prove.F10.BiInit.Code
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F10.BiInit

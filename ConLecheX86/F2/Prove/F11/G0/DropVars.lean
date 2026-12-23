@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F11.G0.Contracts2
 import ConLecheX86.F2.Prove.F11.G0.Code2
 import ConLecheX86Text.F2
@@ -15,6 +15,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Link2WF2
 import ConLecheX86.F2.M3a.Inst1LinkWF2
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
@@ -387,7 +389,7 @@ theorem dv_meets_code (σ : Type) [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ] (
     hmem
 
 theorem ib_drop_vars_meets_of {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ] (W : SView) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_drop_vars k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_drop_vars k)
     (hlz : (lzeroWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : (sortWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (inst1WC σ W).Meets 0 (Kraken.Labels.label! "inst1_m")) (hI1 : Inst1WF2) :
@@ -397,7 +399,7 @@ theorem ib_drop_vars_meets_of {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndL
 theorem inst1WF2_holds : Inst1WF2 := ConLecheX86.F2.M3a.Inst1LinkWF2.inst1W_spec_ext_WF2
 
 theorem ib_drop_vars_meets {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ] (W : SView) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.ib_drop_vars k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.ib_drop_vars k)
     (hlz : (lzeroWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : (sortWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (inst1WC σ W).Meets 0 (Kraken.Labels.label! "inst1_m")) :

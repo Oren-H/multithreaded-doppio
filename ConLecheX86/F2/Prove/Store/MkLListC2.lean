@@ -6,6 +6,8 @@ import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.Prove.Store.FixMakers
 import ConLecheX86.Prove.Store.WordsAt
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

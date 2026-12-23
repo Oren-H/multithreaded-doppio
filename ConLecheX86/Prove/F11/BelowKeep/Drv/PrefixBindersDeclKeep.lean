@@ -35,6 +35,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Shared
 import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.WhnfCore
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option linter.unusedVariables false
 

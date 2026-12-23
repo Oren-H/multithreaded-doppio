@@ -33,6 +33,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Compose.Bridge.KeptTblInst
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env ConLecheX86.Prove.View
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Prove.View
@@ -63,13 +65,9 @@ theorem gk_bvarOK {st st' : Store} {b : BvarImg} (h : ∀ x, st'.node? x = st.no
   ⟨hb.len, fun i hi hs => by rw [h]; exact hb.sound i hi hs,
     fun g i hg => hb.complete g i (by rw [h] at hg; exact hg)⟩
 
-theorem gk_genOK {st st' : Store} {t : GenImg} (h : ∀ x, st'.node? x = st.node? x) (hg : GenOK st t) :
-    GenOK st' t :=
-  { lg_pos := hg.lg_pos, lg_le := hg.lg_le, len := hg.len, count := hg.count, limit := hg.limit,
-    limit_lt := hg.limit_lt
-    sound := fun i hi hs => by rw [h]; exact hg.sound i hi hs
-    complete := fun g v hv hin => hg.complete g v (by rw [h] at hv; exact hv) hin
-    lg_ge3 := hg.lg_ge3, al8 := hg.al8, nowrap := hg.nowrap }
+theorem gk_genOK {st st' : Store} {t : GenImg} (h : ∀ x, st'.node? x = st.node? x) (hg : GenOKx st t) :
+    GenOKx st' t :=
+  hg.congr h
 
 theorem gk_payloadOK {st st' : Store} {us : List (BitVec 32)} (h : ∀ x, st'.node? x = st.node? x)
     (hp : PayloadOK2 st us) : PayloadOK2 st' us :=
@@ -99,10 +97,10 @@ theorem wTok_install {st : Store} {img : StoreImg2} {vi : StoreTImg} {E : EnvT} 
     (hn : st.node? c.cv.name = some (.n v)) (o : Nat) :
     ConLecheX86.F2.Prove.View.wT.ok (Block.instStep wk (st, E) c).1
       (ConLecheX86.F2.Prove.Env.nameImg img c.cv.name o) vi := by
-  have hT' : BvarOK st vi.bv ∧ GenOK st vi.gen ∧ PayloadOK2 st img.us := hT
+  have hT' : BvarOK st vi.bv ∧ GenOKx st vi.gen ∧ PayloadOK2 st img.us := hT
   obtain ⟨hb, hg, hp⟩ := hT'
   have hnd := gk_node? wk st E c
-  show BvarOK _ vi.bv ∧ GenOK _ vi.gen ∧ PayloadOK2 _ (ConLecheX86.F2.Prove.Env.setNW img.us c.cv.name o)
+  show BvarOK _ vi.bv ∧ GenOKx _ vi.gen ∧ PayloadOK2 _ (ConLecheX86.F2.Prove.Env.setNW img.us c.cv.name o)
   exact ⟨gk_bvarOK hnd hb, gk_genOK hnd hg, gk_payloadOK hnd (gk_payload_setNW hok.wf2 hp hn o)⟩
 
 /-- **The H area across the install** (the well-known names are the same, the store's nodes are the same). -/

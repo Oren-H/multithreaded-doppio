@@ -4,6 +4,8 @@ import ConLecheX86.F2.Compose.Bridge.B11Makers
 import ConLecheX86.F2.Compose.Bridge.B11Zero
 import ConLecheX86.F2.Compose.Bridge.B11ChunkH2
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 

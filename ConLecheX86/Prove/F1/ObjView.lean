@@ -5,6 +5,8 @@ import ConLeche.Json.Text
 import ConLeche.Verify.Scan.Spec.Line
 import ConLecheX86.Prove.F1.LineSchema
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open ConLeche ConLeche.Frontend
 

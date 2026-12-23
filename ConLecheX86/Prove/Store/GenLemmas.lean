@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Store.GenView
 import ConLecheX86.Prove.Store.HotLemmas
 import ConLecheX86.M1.Link
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Store
@@ -38,33 +40,6 @@ theorem GenImg.put_slot_ne (t : GenImg) {i j : Nat} {w : BitVec 64} (hij : j ≠
     (t.put i w).slot j = t.slot j := by
   unfold GenImg.slot GenImg.put
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hij)]
-
-/-- Every probe sequence meets an empty slot within `n` steps (the count is below the capacity). -/
-theorem GenOK.exists_empty {t : GenImg} (hg : GenOK st t) (x : Nat) :
-    ∃ d, d < t.n ∧ t.slot (t.walk x d) = 0#64 := by
-  have hn : 0 < t.n := Nat.two_pow_pos _
-  obtain ⟨i, hi, hk⟩ : ∃ i, i < t.n ∧ t.slot i = 0#64 := by
-    apply Classical.byContradiction
-    intro hno
-    have hall : ∀ i, i < t.n → (t.slot i != 0#64) = true := by
-      intro i hi
-      have : t.slot i ≠ 0#64 := fun h0 => hno ⟨i, hi, h0⟩
-      simpa using this
-    have hocc : t.occ = t.n := filter_range_all hall
-    have h1 := hg.count
-    have h2 := hg.limit
-    have h3 := hg.limit_lt
-    omega
-  refine ⟨(i + t.n - x % t.n) % t.n, Nat.mod_lt _ hn, ?_⟩
-  unfold GenImg.walk
-  rw [Nat.add_mod_mod]
-  have e : x + (i + t.n - x % t.n) = i + t.n * (x / t.n + 1) := by
-    rw [Nat.mul_add, Nat.mul_one]
-    have := Nat.div_add_mod x t.n
-    have := Nat.mod_lt x hn
-    omega
-  rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
-  exact hk
 
 /-! ## Slot words -/
 
@@ -105,19 +80,6 @@ theorem slotWord_ne_zero {v : Node} {h : Nat} (h1 : 1 ≤ h) (hh : h < 2 ^ 32) :
   rw [slotWord_toNat hh] at e
   simp only [BitVec.toNat_ofNat] at e
   omega
-
-/-- An occupied slot: a live T_GEN node at a handle in `[1, 2^32)`, its low half the node's `hash32`. -/
-theorem GenOK.occupied {t : GenImg} (hg : GenOK st t) (hwf : st.WF) {i : Nat} (hi : i < t.n)
-    (hs : t.slot i ≠ 0#64) :
-    ∃ v, st.node? (t.hdl i) = some v ∧ inGen v = true ∧ 1 ≤ t.hdl i ∧ t.hdl i < 2 ^ 32 ∧
-      t.hdl i + v.words ≤ st.top ∧ (t.slot i).toNat % 2 ^ 32 = hash32 v := by
-  obtain ⟨v, hv, hin, hsw⟩ := hg.sound i hi hs
-  have hb := handle_bounds hwf hv
-  have hsp := gen_span hwf hv
-  simp only [Handle] at hb
-  refine ⟨v, hv, hin, hb.1, hb.2, hsp.2, ?_⟩
-  rw [hsw]
-  exact slotWord_low hb.2
 
 /-! ## Fixed nodes: the key words decide the node -/
 
@@ -231,28 +193,6 @@ theorem genKey3_of_tag {v v' : Node} (hf : genFixed v' = true) (htag : tagOf v' 
 
 /-! ## The probe of a fixed node: hit, next, miss -/
 
-/-- A MISS: the probe met an empty slot after slots that hold other nodes, so `v` is not in the store. -/
-theorem GenOK.absent {t : GenImg} (hg : GenOK st t) (hwf : st.WF) {v : Node} (hin : inGen v = true) {d : Nat}
-    (hz : t.slot (t.walk (t.home v) d) = 0#64)
-    (hprev : ∀ e, e < d → st.node? (t.hdl (t.walk (t.home v) e)) ≠ some v) :
-    ∀ h, st.node? h ≠ some v := by
-  intro h hv
-  obtain ⟨d', -, hsl, hpre⟩ := hg.complete h v hv hin
-  have hb := handle_bounds hwf hv
-  simp only [Handle] at hb
-  rcases Nat.lt_trichotomy d' d with hlt | heq | hgt
-  · apply hprev d' hlt
-    have e : t.hdl (t.walk (t.home v) d') = h := by
-      unfold GenImg.hdl
-      rw [hsl]
-      exact slotWord_hdl hb.2
-    rw [e]
-    exact hv
-  · subst heq
-    rw [hsl] at hz
-    exact slotWord_ne_zero hb.1 hb.2 hz
-  · exact hpre d hgt hz
-
 /-- The arena words after the miss path of `st_gen_fix` at `c` (header, word 1, cache word 0, word 3). -/
 def fixWs (ws : List (BitVec 64)) (c : Nat) (v : Node) (w : BitVec 64) : List (BitVec 64) :=
   let l := ((ws.set c w).set (c + 1) (genW1 v)).set (c + 2) 0#64
@@ -303,79 +243,5 @@ theorem NatBitOK.or_high {w : BitVec 64} {v : Node} (hlt : w.toNat < 2 ^ 32) (h 
 theorem keys_none_of_fixed {v : Node} (hf : genFixed v = true) :
     keyApp v = none ∧ keyLam v = none ∧ keyPi v = none := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|_|_|_|_) <;> simp_all [genFixed, keyApp, keyLam, keyPi]
-
-/-- (helper) T_GEN after the miss path: the empty slot the probe reached holds the new node. -/
-theorem GenOK.put_fix {t : GenImg} (hg : GenOK st t) (hwf : st.WF) {v : Node} (hin : inGen v = true)
-    {st' : Store} (hnode' : ∀ g, st'.node? g = if g = st.top then some v else st.node? g)
-    (htop : st.top < 2 ^ 32)
-    {d : Nat} (hd : d < t.n) (hz : t.slot (t.walk (t.home v) d) = 0#64)
-    (hnz : ∀ e, e < d → t.slot (t.walk (t.home v) e) ≠ 0#64) (hlim : t.count < t.limit) :
-    GenOK st' (t.put (t.walk (t.home v) d) (slotWord v st.top)) := by
-  obtain ⟨j, hj⟩ : ∃ j, j = t.walk (t.home v) d := ⟨_, rfl⟩
-  rw [← hj] at hz ⊢
-  have hjn : j < t.n := by rw [hj]; exact GenImg.walk_lt _ _ _
-  have hlen := hg.len
-  have hjl : j < t.slots.length := by rw [hlen]; exact hjn
-  have htop1 := hwf.top_pos
-  have hsw0 : slotWord v st.top ≠ 0#64 := slotWord_ne_zero htop1 htop
-  have hself : (t.put j (slotWord v st.top)).slot j = slotWord v st.top := t.put_slot_self hjl
-  have hkeep : ∀ m, t.slot m ≠ 0#64 → (t.put j (slotWord v st.top)).slot m ≠ 0#64 := by
-    intro m hm
-    by_cases hmj : m = j
-    · subst hmj; rw [hself]; exact hsw0
-    · rw [t.put_slot_ne hmj]; exact hm
-  refine ⟨hg.lg_pos, hg.lg_le, ?_, ?_, ?_, hg.limit_lt, ?_, ?_, hg.lg_ge3, hg.al8, hg.nowrap⟩
-  · show (t.slots.set j _).length = t.n
-    rw [List.length_set]; exact hlen
-  · show t.count + 1 =
-      ((List.range t.n).filter (fun i => (t.put j (slotWord v st.top)).slot i != 0#64)).length
-    rw [hg.count]
-    symm
-    apply filter_range_update (j := j)
-    · simp [hz]
-    · simp only [hself, bne_iff_ne, ne_eq]; exact hsw0
-    · intro i hij
-      rw [t.put_slot_ne hij]
-    · exact hjn
-  · show t.count + 1 ≤ t.limit
-    omega
-  · intro i hi hs
-    by_cases hij : i = j
-    · subst hij
-      have hh : (t.put i (slotWord v st.top)).hdl i = st.top := by
-        unfold GenImg.hdl; rw [hself]; exact slotWord_hdl htop
-      rw [hh, hself]
-      refine ⟨v, ?_, hin, rfl⟩
-      rw [hnode', ite_eq_left rfl]
-    · have hs' : t.slot i ≠ 0#64 := by rwa [t.put_slot_ne hij] at hs
-      have hh : (t.put j (slotWord v st.top)).hdl i = t.hdl i := by
-        unfold GenImg.hdl; rw [t.put_slot_ne hij]
-      rw [hh, t.put_slot_ne hij]
-      obtain ⟨v', hv', hin', hsw⟩ := hg.sound i hi hs'
-      refine ⟨v', ?_, hin', hsw⟩
-      have := gen_span hwf hv'
-      have := Node.words_pos v'
-      rw [hnode', ite_eq_right (by simp only [Handle] at *; omega)]
-      exact hv'
-  · intro h v' hv' hin'
-    rw [hnode'] at hv'
-    rw [GenImg.put_walk, GenImg.put_home]
-    by_cases hh : h = st.top
-    · rw [ite_eq_left hh] at hv'
-      obtain rfl := Option.some.inj hv'
-      refine ⟨d, hd, ?_, ?_⟩
-      · rw [← hj, hself, hh]
-      · intro e he; exact hkeep _ (hnz e he)
-    · rw [ite_eq_right hh] at hv'
-      obtain ⟨d', hd', hsl, hpre⟩ := hg.complete h v' hv' hin'
-      have hb := handle_bounds hwf hv'
-      simp only [Handle] at hb
-      have hne : t.walk (t.home v') d' ≠ j := by
-        intro e
-        rw [e, hz] at hsl
-        exact slotWord_ne_zero hb.1 hb.2 hsl.symm
-      refine ⟨d', hd', ?_, ?_⟩
-      · rw [t.put_slot_ne hne]; exact hsl
-      · intro e he; exact hkeep _ (hpre e he)
 
 end ConLecheX86.Prove.Store

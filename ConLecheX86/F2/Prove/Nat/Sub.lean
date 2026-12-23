@@ -2,6 +2,8 @@ import ConLecheX86.Prove.Nat.Sub
 import ConLecheX86.Compose.CutTieC3
 import ConLecheX86.F2.Tie
 
+open Kraken.X64
+
 open X86WP (XHost XInfixAt)
 open X86WP.Heap X86WP.Mech X86WP.Loop
 open ConLecheX86 ConLecheX86.Limbs ConLecheX86.Prove.Nat.Sub

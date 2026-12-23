@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F7.DefeqArms
 import ConLecheX86.F2.Prove.F7.QuickDefeq
 import ConLecheX86.Prove.Store.HotLemmas
@@ -16,6 +16,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
+
+open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
@@ -283,9 +285,9 @@ defeq_list__empty:
 def lcode : Program := lb0 ++ lb1 ++ lb2 ++ lb3 ++ lb4 ++ lb5
 
 /-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem ocode_eq_text : ocode = ConLecheX86.Text.Version9.fn.defeq_offset := by rfl
+theorem ocode_eq_text : ocode = ConLecheX86.Text.Version14.fn.defeq_offset := by rfl
 
-theorem lcode_eq_text : lcode = ConLecheX86.Text.Version9.fn.defeq_list := by rfl
+theorem lcode_eq_text : lcode = ConLecheX86.Text.Version14.fn.defeq_list := by rfl
 
 section Model
 
@@ -1238,7 +1240,7 @@ theorem defeq_list_meets_code {k : Nat} (hk : XInfixAt lcode k) {n : Nat} (hK : 
       | .out v σ y φ i => l_out V K hk x R ra t v σ y φ i)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem
 
-theorem defeq_list_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.defeq_list k) {n : Nat}
+theorem defeq_list_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.defeq_list k) {n : Nat}
     (hK : KnotMeets V K n) (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ)) :
     (listC V K n).Meets 0 (Kraken.Labels.label! "defeq_list") :=
   defeq_list_meets_code V K (lcode_eq_text ▸ hk) hK hrefl

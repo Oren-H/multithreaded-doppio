@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.PinsC.SubstConst0Base
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -13,6 +14,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.HideBV
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -722,7 +725,7 @@ theorem substConst0_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2) (h
 /-- **`subst_const0`, the pinned text**, placed anywhere: it meets
 `substConst0C T` for every view `T` of the other tables that `st_mk_app` keeps and that gives the names' declaration
 words, given the contracts of `st_mk_app` and of `st_mk_proj` over `T`. -/
-theorem subst_const0_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version9.fn.subst_const0 k) (T : Tables2)
+theorem subst_const0_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version14.fn.subst_const0 k) (T : Tables2)
     (hkeep : TablesKeep2 T) (hdecl : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
     (hmk : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :

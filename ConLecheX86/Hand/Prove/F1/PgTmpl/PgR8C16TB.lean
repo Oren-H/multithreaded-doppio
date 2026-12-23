@@ -11,6 +11,8 @@ import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Prove.Store ConLecheX86.Prove.F1.Apply
@@ -375,7 +377,7 @@ theorem r_cls' {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTmplCode.tai
         refine ⟨⟨hsp, hal, h14, h15, (by first | exact hdf | rfl), hkept, hLA, hrL, hstk, hdc⟩, hs16, ?_,
           ⟨⟨hI.st, hI.nm, hI.lv, hI.ex, hI.cap, hI.nmDec, hI.lvDec, hI.exDec⟩, hinv.1.2.1, ?_, ?_⟩,
           ⟨hinv.2.1.1, hinv.2.1.2.1, hinv.2.1.2.2.1, ?_, hinv.2.1.2.2.2.2⟩, Grow2.refl _,
-          ⟨⟨hinv.2.2.2.2.2.2.1.1, hcap'.trans hinv.2.2.2.2.2.2.1.2.1, hbcap.trans hinv.2.2.2.2.2.2.1.2.2⟩,
+          ⟨⟨hinv.2.2.2.2.2.2.1.1, hcap'.trans hinv.2.2.2.2.2.2.1.2.1, hbcap.trans hinv.2.2.2.2.2.2.1.2.2.1, hinv.2.2.2.2.2.2.1.2.2.2⟩,
             hdb.trans hinv.2.2.2.2.2.2.2.1, hbb.trans hinv.2.2.2.2.2.2.2.2.1, hinv.2.2.2.2.2.2.2.2.2⟩,
           IdKeep.refl' _⟩
         · rw [hd] at hrec

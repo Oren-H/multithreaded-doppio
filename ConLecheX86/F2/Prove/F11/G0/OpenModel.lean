@@ -7,6 +7,8 @@ import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.G0.OpenModel
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind
 
 namespace ConLecheX86.F2.Prove.F11.G0.OpenModel

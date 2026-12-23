@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Blk.CrecDecode
 import ConLecheX86.Prove.F11.Blk.CrecLaidFire
 import ConLecheX86.Prove.Env.Laid
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11
 open ConLecheX86.Prove.F11.G2
 open ConLecheX86.Prove.Env (EnvImg CRecOK ListAt listWords crecSize c5Of kindOf tableAt

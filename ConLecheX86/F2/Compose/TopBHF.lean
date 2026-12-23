@@ -5,6 +5,8 @@ import ConLecheX86.F2.Compose.Values.HrnClosed
 import ConLecheX86.Hand.Own.Top
 import ConLecheX86.F2.Prove.F9.FlushIfaceR
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs Code)
 open ConLecheX86.Compose (HostOf)

@@ -4,6 +4,8 @@ import ConLecheX86Text.Checker3C16
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.FlushCone.Cap16.PartTopValue
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

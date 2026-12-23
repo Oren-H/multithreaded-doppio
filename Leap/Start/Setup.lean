@@ -5,6 +5,8 @@ import all Leap.Start.Text
 import Kraken.Tactics
 import Kraken.X64.Sep
 
+open Kraken.X64
+
 /-!
 # From the command line to the first call of the checker: the input is opened and read to its end
 
@@ -412,22 +414,16 @@ theorem open_run (E : @OsEntries (host rest)) (himg : X86WP.Heap.Heap) (hk : Goe
     sym =>
     kstep
     tactic =>
-    rename_i count
-    have hc : count = 30 := rfl
-    clear_value count
-    subst hc
-    simp only [show ((30 : Nat) == 0) = false from rfl, show (30 : Nat) < 64 from by decide,
-      show ((30 : Nat) == 1) = false from rfl, Bool.false_eq_true, ↓reduceIte]
-    sym =>
-    kstep
-    tactic =>
-    rename_i v4 _ v1 _ _
+    rename_i v13 _ _ v4 _ v1 _ _
+    have h13v : v13 = d.regs.r12.toBitVec <<< 30 := by simp (config := { zetaDelta := true })
     have h4 : BitVec.setWidth 64 v4 = 0#64 := by simp (config := { zetaDelta := true })
     have h1 : BitVec.setWidth 64 v1 = 0#64 := by simp (config := { zetaDelta := true })
     have h12a : 1 ≤ d.regs.r12.toBitVec.toNat := h12.1
     have h12b : d.regs.r12.toBitVec.toNat ≤ 65536 := h12.2
     simp only [BitVec.ofNat_toNat, BitVec.setWidth_eq]
     obtain ⟨S, hS⟩ : ∃ S, d.regs.r12.toBitVec <<< 30 = S := ⟨_, rfl⟩
+    clear_value v13
+    subst h13v
     rw [hS]
     have h13 : S.toNat = d.regs.r12.toBitVec.toNat * 2 ^ 30 := by
       rw [← hS, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]

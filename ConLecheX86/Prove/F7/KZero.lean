@@ -4,6 +4,8 @@ import ConLecheX86.Prove.Lvl.Zeroness
 import ConLecheX86.M3a.IotaRead
 import ConLecheX86.M3b.Runs
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLeche

@@ -21,7 +21,6 @@ pm_put__store:
     addq 896(%r14), %rax
     movzbl 1240(%r14), %ecx
     andl $1, %edx
-    addl $1, %edx
     shll $8, %ecx
     orl %ecx, %edx
     orq %r11, %rdx

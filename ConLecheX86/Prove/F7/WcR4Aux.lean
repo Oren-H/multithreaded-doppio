@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F7.WhnfCoreLemmas
 import ConLecheX86.Prove.F5.Spine
 
+open Kraken.X64
+
 open Lean Meta Elab Tactic in
 open X86WP.Loop.Tac in
 /-- `xenter hk`, the memory predicate given explicitly (abstracted over `m`). -/

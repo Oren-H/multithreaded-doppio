@@ -38,6 +38,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Tier
 import ConLecheX86.Prove.F11.BelowKeep.WhnfCore
 import ConLecheX86.Prove.F11.BelowKeep.Drv.ClassRecsRulesDeclKeep
 
+open Kraken.X64
+
 namespace ConLecheX86.Prove.F11.BelowKeep.Drv.StreamRecKeep
 open ConLecheX86.Prove.F11.BelowKeep.ArmsKeep
 open ConLecheX86.Prove.F11.BelowKeep

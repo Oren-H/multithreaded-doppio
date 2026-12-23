@@ -6,6 +6,8 @@ import ConLecheX86.F2.Flush.RehashStmt
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Prove.Env.View
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Env (EnvImg EnvCells EnvAcc EnvGeom kindOf crecSize u32At CRecOK tableOfK tableWords c5Of
@@ -185,7 +187,8 @@ def capPromoteC2 (V : Tables2) : Contract (PromoArgs2 V) where
       StoreImgOK2 st2 img' ∧
       (∀ j, j < x.P → img'.us.getD j 0 = x.img.us.getD j 0) ∧
       (∀ n, n < x.P → st2.declOf n = x.st.declOf n) ∧
-      CacheZero2 st2 img'.us x.P⌝ ∗
+      CacheZero2 st2 img'.us x.P ∧
+      ((st2.top < x.pl → img'.us.getD st2.top 0 = 0) ∧ (st2.top + 1 < x.pl → img'.us.getD (st2.top + 1) 0 = 0))⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗
       V.cells t.regs.r14.toBitVec vi' ∗ LitCell t.regs.r14.toBitVec x.lr ∗
       EnvCells t.regs.r14.toBitVec e' ∗

@@ -2,6 +2,8 @@ import ConLecheX86.F2.Compose.TopBX
 import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.Hand.Own.Top
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Check (CallArgs SliceOk PureAccepts Code)
@@ -33,8 +35,14 @@ structure PartsInM [XHost] [HostOf C R] (k0 k1 : Nat) where
     (∀ r ∈ rs, (L a).LiveF (tier a σ) g0 r) →
     ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldF (MMi a).I (L a).Fl (tier a σ) g0 rs σn gn → ConLecheX86.Hand.Own.Claim.AccPins a.b a.pb
   TI : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierI (MMi a).I
+  XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (MMi a).I.P.St → (MMi a).I.G → SepProp
+  AI : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.ArenaI (MMi a).I (TI a) (XtM a) (XtO a)
+  hE : ∀ a σ g g1 rs, (MMi a).I.P.front a.b a.pb = .ok (σ, rs) → (AI a).Same σ g g1 →
+    ConLecheX86.F2.Compose.PinsM.ERec2 a g → ConLecheX86.F2.Compose.PinsM.ERec2 a g1
+  hAcc : ∀ a, ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a → WrOK (Wof a) (ConLecheX86.Prove.F9.ClCheck.Lof a) →
+    WrOK (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (4 * (AI a).n)
   TL : ∀ a, ConLecheX86.F2.Prove.F9.ClCheckCap.TierLaw (MMi a).I (TI a) (tier a) (TierOk a) (L a).LiveF
-    (XtM a)
+    (XtO a)
   hT : ∀ (a : CallArgs) (q : FrontGhost (MMi a).I),
     frontPure (MMi a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q → ConLecheX86.F2.Compose.PinsM.ERec2 a q.g0 →
@@ -64,7 +72,7 @@ structure PartsInM [XHost] [HostOf C R] (k0 k1 : Nat) where
 
 /-- `partsF2M` at a bundle of its inputs. -/
 noncomputable def PartsInM.parts [XHost] [HostOf C R] {k0 k1 : Nat} (p : PartsInM k0 k1) : PartsF2 C R k0 k1 :=
-  partsF2M p.hEL k0 k1 p.L p.fold p.F p.tier p.TierOk p.acceptT p.TI p.TL p.hT p.hFp p.hfr2
+  partsF2M p.hEL k0 k1 p.L p.fold p.F p.tier p.TierOk p.acceptT p.TI p.XtO p.AI p.hE p.hAcc p.TL p.hT p.hFp p.hfr2
 
 end ConLecheX86.F2.Compose.Supply
 

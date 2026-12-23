@@ -1,6 +1,9 @@
+-- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.Prove.F11.Drv.PassRec
 import ConLecheX86.Prove.F11.NestState
 import ConLecheX86.Prove.F11.NestState.Contracts
+
+open Kraken.X64
 
 set_option autoImplicit false
 

@@ -24,6 +24,8 @@ import ConLecheX86.M1.LinkBase
 import ConLecheX86.M2.MarkS
 import ConLecheX86.M4a.ResWalk
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.F2.Compose.Bridge.KeptMark

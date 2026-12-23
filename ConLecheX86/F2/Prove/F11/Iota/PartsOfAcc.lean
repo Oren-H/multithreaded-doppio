@@ -46,6 +46,8 @@ import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F11.Iota.PartsOfCuts
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open X86WP (XHost XInfixAt)
@@ -97,8 +99,6 @@ private theorem po_chain_toNat {a : IArgs T PO}
   refine ⟨hP, hF, ?_⟩
   simp only [rtF, BitVec.toNat_add, BitVec.toNat_ofNat, hF]; omega
 
-/-- **The parts record is readable and writable, word by word.** Nine 8-byte words at `P0 a` (72 bytes: the
-record the `.fd` geometry reserves between the two `round8 (4 * nFOf a)` lists). -/
 theorem po_rec_acc {a : IArgs T PO} (hacc : IbRoomAcc a.S a.rt a.rl)
     (hgeo : a.rt.toNat + (round8 (4 * nFOf a) + 72 + round8 (4 * nFOf a)) ≤ a.rl.toNat)
     (i : Nat) (hi : i < 9) :

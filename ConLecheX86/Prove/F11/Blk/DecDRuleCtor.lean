@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.Blk.DecDLive
 import ConLecheX86.Prove.F11.Blk.ReadBlockC
 
+open Kraken.X64
+
 set_option autoImplicit false
 
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.F11

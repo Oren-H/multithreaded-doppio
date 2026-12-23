@@ -11,6 +11,8 @@ import ConLecheX86.M3a.LevelInstLink
 import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.Prove.View.LitView
 
+open Kraken.X64
+
 open X86WP X86WP.Heap
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 open ConLecheX86.Prove.Kept

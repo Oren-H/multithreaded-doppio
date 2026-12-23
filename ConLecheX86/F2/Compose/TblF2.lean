@@ -3,6 +3,8 @@ import ConLecheX86.F2.Tables.NatOpCarve
 import ConLecheX86.F2.Tables.TblRd
 import ConLecheX86Text.Checker5
 
+open Kraken.X64
+
 open X86WP X86WP.Mech X86WP.Heap SepProp
 open ConLecheX86.Check
 open ConLecheX86.Compose (HostOf)

@@ -15,6 +15,8 @@ import ConLecheX86.FlushCone.Cap16.PartTopValue
 import ConLecheX86.FlushCone.Cap16.TopInductInv
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

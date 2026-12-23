@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Store.StoreLemmas
 import ConLecheX86.M1.LinkIntern
 
+open Kraken.X64
+
 open ConLecheX86.Model
 
 namespace ConLecheX86.Prove.Store

@@ -34,6 +34,8 @@ import ConLecheX86.Prove.F11.G4.P0bREccLib
 import ConLecheX86.Prove.F11.G4.P0bRCallsMain
 import ConLecheX86.Prove.F11.G4.P0bCLLams150
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)

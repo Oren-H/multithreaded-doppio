@@ -3,6 +3,8 @@ import ConLecheX86.F2.Compose.OuterF11
 import ConLecheX86.F2.Compose.OuterKeep
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer CW)

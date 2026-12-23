@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.BelowKeep.M3c
 import ConLecheX86.M3b.Infer
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -46,7 +48,7 @@ theorem absRangeW_decl {u : MemoPolicy} {st st' : Store} {e r : Handle} {d k c :
     by_cases h2 : absCut st d e
     · rw [ite_eq_left_of_eq_true _ _ (eq_true h2)] at hg; wcloseB hg
     · rw [ite_eq_right_of_eq_false _ _ (eq_false h2)] at hg
-      by_cases h3 : c < satLbr
+      by_cases h3 : c < absLim
       · rw [ite_eq_left_of_eq_true _ _ (eq_true h3)] at hg
         cases hgo : absRangeGo u d k e c { st := st } with
         | none => rw [hgo] at hg; exact nomatch hg

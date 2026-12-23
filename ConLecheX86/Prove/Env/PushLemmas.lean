@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Env.Base
 import ConLecheX86.Prove.Store.StoreLemmas
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Env

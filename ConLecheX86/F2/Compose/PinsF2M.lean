@@ -1,6 +1,8 @@
 import ConLecheX86.F2.Compose.Supply.TwinModelAt
 import ConLecheX86.F2.Compose.FrPost.FrontEnvE
 
+open Kraken.X64
+
 open X86WP (XHost)
 open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.ClCheck (Wof)

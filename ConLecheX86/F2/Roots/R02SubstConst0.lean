@@ -2,6 +2,8 @@ import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.Prove.F9.PinsC.NatOpCertifyModel
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.NatPins ConLecheX86.Link
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify

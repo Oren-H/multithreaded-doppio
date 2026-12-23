@@ -3,6 +3,8 @@ import ConLecheX86.Prove.Kept.CtGet
 import ConLecheX86.Prove.Kept.CtPut
 import ConLecheX86.Prove.Env.Contracts
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Exit (GiveUpAt)

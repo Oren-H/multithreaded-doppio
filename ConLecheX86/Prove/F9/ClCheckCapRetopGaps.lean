@@ -5,6 +5,8 @@ import ConLecheX86.M1.LinkRestrict
 import ConLecheX86.Prove.Env.Step
 import ConLecheX86.Prove.F7.EnvKView
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.Prove.F9.IfaceWhole (St fvW)
 open ConLecheX86.Prove.F7

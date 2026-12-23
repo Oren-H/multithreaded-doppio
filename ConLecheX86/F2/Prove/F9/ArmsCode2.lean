@@ -3,6 +3,8 @@ import Kraken.X64.Parser
 import X86WP.Policy
 import ConLecheX86.F2.Gen.OpenIf
 
+open Kraken.X64
+
 open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F9.Arms.Code
@@ -34,7 +36,19 @@ value_check__fv:
     movl %r12d, %edi
     xorl %esi, %esi
     xorl %edx, %edx
-    callq infer
+    cmpb $6, 0(%r15,%r12,4)
+    jne value_check__inf
+    movl %ebp, %esi
+    shlq $32, %rsi
+    callq infer_body
+    jmp value_check__cmp⸩
+
+def b_value_check__inf : Program := ⸨prog|
+value_check__inf:
+    callq infer⸩
+
+def b_value_check__cmp : Program := ⸨prog|
+value_check__cmp:
     movl %eax, %edi
     movl %ebp, %esi
     xorl %edx, %edx
@@ -478,7 +492,7 @@ check_constant_val__range:
     movl 0(%r15,%r12,4), %eax
     jmp check_constant_val__fv⸩
 
-def declArms : Program := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds
+def declArms : Program := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds
 
 def ccvAll : Program := b_check_constant_val ++ b_check_constant_val__red ++ b_check_constant_val__red1 ++ b_check_constant_val__sorry ++ b_check_constant_val__lit ++ b_check_constant_val__fv ++ b_check_constant_val__range
 
@@ -487,7 +501,7 @@ theorem ccv_eq_text : ccvAll = ConLecheX86.Text.F2.fn.check_constant_val := by r
 
 /-! ## Each function's code, and where it sits in the pinned text -/
 
-def fnValue : Program := b_value_check ++ b_value_check__fv ++ b_value_check__range
+def fnValue : Program := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range
 
 def fnProp : Program := b_prop_check ++ b_prop_check__ok
 
@@ -516,37 +530,37 @@ theorem fnValue_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
 
 theorem fnProp_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnProp k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range) (c := b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range) (c := b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
   simpa only [declArms, fnProp, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem fnDefn_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnDefn k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok) (c := b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok) (c := b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
   simpa only [declArms, fnDefn, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem fnThm_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnThm k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install) (c := b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install) (c := b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
   simpa only [declArms, fnThm, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem fnOpaque_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnOpaque k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val) (c := b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val) (c := b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
   simpa only [declArms, fnOpaque, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem fnAxiom_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnAxiom k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install) (c := b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install) (c := b_check_quot ++ b_quot_arm ++ b_quot_arm__preds) ?_⟩
   simpa only [declArms, fnAxiom, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem fnQuot_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnQuot k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret) (c := b_quot_arm ++ b_quot_arm__preds) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret) (c := b_quot_arm ++ b_quot_arm__preds) ?_⟩
   simpa only [declArms, fnQuot, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem fnQuotArm_infix {k : Nat} (hk : X86WP.XInfixAt declArms k) :
     ∃ k', X86WP.XInfixAt fnQuotArm k' := by
-  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot) (c := []) ?_⟩
+  refine ⟨_, infix_mid (k := k) (a := b_value_check ++ b_value_check__fv ++ b_value_check__inf ++ b_value_check__cmp ++ b_value_check__range ++ b_prop_check ++ b_prop_check__ok ++ b_check_defn_val ++ b_check_defn_val__divmod ++ b_check_defn_val__byteop ++ b_check_defn_val__oflist ++ b_check_defn_val__install ++ b_check_thm_val ++ b_check_opaque_val ++ b_check_opaque_val__pin ++ b_check_opaque_val__install ++ b_check_axiom ++ b_check_axiom__ccv ++ b_check_axiom__ofred ++ b_check_axiom__ofred1 ++ b_check_axiom__rest ++ b_check_axiom__install ++ b_check_axiom__ret ++ b_check_quot) (c := []) ?_⟩
   simpa only [declArms, fnQuotArm, List.append_assoc, List.nil_append, List.append_nil] using hk
 
 theorem ccv_infix {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.F2.fn.check_constant_val k) :

@@ -1,8 +1,11 @@
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.PinRO.Eql2
 import ConLecheX86.F2.Prove.F9.PinRO.Eqll2
 import ConLecheX86.F2.Prove.F9.PinRO.Eqe2
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeRO
 import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
 
 set_option autoImplicit false
 
@@ -19,7 +22,7 @@ theorem pin_eqe_meetsRO_closed_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.f
     (ConLecheX86.F2.Prove.F9.PinEq.RO.Eqll.pin_eqll_meetsX hk (ConLecheX86.F2.Prove.F9.PinEq.RO.Eql.pin_eql_meets_exh hk))
 
 theorem lit_shape_ok_meetsRO_closed_f2 {k k_pin_eq : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.lit_shape_ok k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.lit_shape_ok k)
     (h_pin_eq : XInfixAt ConLecheX86.Text.F2.fn.pin_eq k_pin_eq) :
     ConLecheX86.F2.Prove.F9.PinsB.LitShapeRO.litShapeRC.Meets 0 (Kraken.Labels.label! "lit_shape_ok") :=
   lit_shape_ok_meetsRO_f2 hk (pin_eqe_meetsRO_closed_f2 h_pin_eq)

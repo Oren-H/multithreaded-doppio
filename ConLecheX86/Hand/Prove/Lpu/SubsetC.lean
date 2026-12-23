@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F9.Words32RO
 import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.Hand.Lp.Used
 
+open Kraken.X64
+
 open X86WP.Heap X86WP.Mech
 open X86WP (XHost)
 open ConLecheX86.Prove.F9 (pointsToWords32RO)

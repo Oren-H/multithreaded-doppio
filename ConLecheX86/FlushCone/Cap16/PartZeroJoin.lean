@@ -1,5 +1,7 @@
 import ConLecheX86.FlushCone.Cap16.PromoteMach
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 
 open X86WP X86WP.Heap SepProp

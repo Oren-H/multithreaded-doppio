@@ -1,5 +1,7 @@
-import ConLecheX86Text.Version9
+import ConLecheX86Text.Version14
 import ConLecheX86.F2.Prove.F9.PinsC.ByteOpClosed
+
+open Kraken.X64
 
 open X86WP (XHost XInfixAt)
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Arms ConLecheX86.Prove.Store
@@ -7,11 +9,11 @@ open ConLecheX86.F2.Prove.F9.Arms
 
 namespace ConLecheX86.F2.Prove.F9.PinsC.ByteOpCertify
 
-theorem code_eq_text : code = ConLecheX86.Text.Version9.fn.byte_op_certify := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version14.fn.byte_op_certify := by rfl
 
 /-- `byteOpCertify_meets` at the text's routine. -/
 theorem byte_op_certify_meets [XHost] (A : ArmsIR) {k : Nat} (T : Tables2)
-    (hk : XInfixAt ConLecheX86.Text.Version9.fn.byte_op_certify k)
+    (hk : XInfixAt ConLecheX86.Text.Version14.fn.byte_op_certify k)
     (hK : ∀ wk V ci, A.K.byteOpArmH wk V ci = ByteOps.byteOpArmHF2 A.C V ci ci.cv.name)
     (hP : PinsCIR A T) (hL : ConLecheX86.Prove.F9.PinsC.NatOpCertify.CoreLaws A.C) (hFL : NatOpCertify.FvLiftQ A)
     (hBA : (byteArrC T).Meets 0 (Kraken.Labels.label! "byte_arr_ok"))

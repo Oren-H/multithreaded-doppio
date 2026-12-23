@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86Text.F2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk.Wrap
 
 open X86WP ConLecheX86.Prove.Walk.Wrap

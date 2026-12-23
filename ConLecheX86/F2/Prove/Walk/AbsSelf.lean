@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Walk.AbsModel
 import ConLecheX86.M3a.AbstractLink
 import ConLecheX86.F2.Store.GenHit2
 
+open Kraken.X64
+
 namespace ConLecheX86.F2.Prove.Walk
 
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link
@@ -231,7 +233,7 @@ theorem awrE_go_of {d k : Nat} {x : Handle} {c : Nat} {st : Store} (hwf : st.WF)
   · exact hrun
 
 theorem absRangeW_of_awr (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Handle} (hd : (st.decodeE e).isSome)
-    {d k c : Nat} (h0 : k ≠ 0) (hc : c < satLbr) {q : Handle × Store} (hrun : awr d k e c st = some q) :
+    {d k c : Nat} (h0 : k ≠ 0) (hc : c < absLim) {q : Handle × Store} (hrun : awr d k e c st = some q) :
     absRangeWF2 p st e d k c = some q := by
   rw [absRangeW_eq p hwf hd, ite_eq_right h0]
   split

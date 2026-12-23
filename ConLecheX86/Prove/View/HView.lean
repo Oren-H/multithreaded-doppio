@@ -2,6 +2,8 @@ import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.View.HFacts
 import ConLecheX86.Prove.View.HSlotFacts
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Builtin ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.View

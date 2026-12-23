@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.BelowKeep.Drv.BlockNestCtxDeclKeep
 import ConLecheX86.F2.Flush.Below.IndRouteMk
 import ConLecheX86.F2.Models.AliasBlk
 
+open Kraken.X64
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false

@@ -13,6 +13,8 @@ import X86WP.Mech.Conseq
 import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.F2.Prove.F5c.LiftNV
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.F7 ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F5c

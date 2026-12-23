@@ -8,13 +8,15 @@ import ConLecheX86.Prove.F1.SkipWs
 import ConLecheX86.Prove.F1.PgObj
 import X86WP.Heap.LendContract
 import ConLecheX86.Hand.Prove.F1.PgTmpl.PgCutsC16TB
-import ConLecheX86.F2.Prove.F10.TwinC
+import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Prove.F1.Apply
 import ConLecheX86.F2.Prove.F1.FrViewC16
 import ConLecheX86.F2.Prove.F1.PsView
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Prove.F1.PgTmplCode
+
+open Kraken.X64
 
 open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
@@ -331,7 +333,7 @@ theorem lacc_str_r5 {S : BitVec 64} {wi : LImg} (h : LAccC cap S wi) {w : Nat} (
 unchanged. -/
 theorem linv_wi_r5 {x : RArgs V cap pre} {B S : BitVec 64} {g : LS} (h : LInv V cap pre x B S g) {wi' : LImg}
     (s24 : BitVec 64) (hok : LOKc cap x.p wi') (hacc : LAccC cap S wi') (hd : wi'.d = g.wi.d)
-    (h1 : wd wi'.lr 1 = wd g.wi.lr 1) (hk : LKeepC g.wi wi' := by first | exact LKeepC.refl _ | exact ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl⟩)
+    (h1 : wd wi'.lr 1 = wd g.wi.lr 1) (hk : LKeepC g.wi wi' := by first | exact LKeepC.refl _ | exact ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl, rfl, rfl⟩)
     (hsb : wi'.sbase = g.wi.sbase := by exact rfl) :
     LInv V cap pre x B S { g with wi := wi', s24 := s24 } := by
   obtain ⟨⟨hi, hv, hdo, -⟩, ⟨ha1, ha2, ha3, hda, -⟩, hdl, ⟨hix, hiz⟩, hc, hnl, hkp⟩ := h
@@ -606,7 +608,7 @@ theorem r_oval3' {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.PgTmplCode.t
       ⟨o.k, o.r, o.cv, cv' + n, o.okvs ++ [(descSpell o.k j, .arr (xs.map NatList.numJ))], o.seen ||| 2 ^ j, st',
         o.fresh⟩)
     · refine ⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩,
-        linv_wi_r5 hinv _ (lok_list_r5 hlok _ _ _ _ htop') (lacc_list_r5 hlacc _ _ _ _ htop') rfl ?_ (hk := ⟨⟨rfl, rfl, by show f.toNat ≤ g.wi.c.fuel.toNat; dsimp only at hf; omega⟩, rfl, rfl⟩), h12,
+        linv_wi_r5 hinv _ (lok_list_r5 hlok _ _ _ _ htop') (lacc_list_r5 hlacc _ _ _ _ htop') rfl ?_ (hk := ⟨⟨rfl, rfl, by show f.toNat ≤ g.wi.c.fuel.toNat; dsimp only at hf; omega⟩, rfl, rfl, rfl, rfl⟩), h12,
         obase_step_r5 hob _ _ _ _ _ _ (by omega) (by omega) hnlf' ?_ henc' hdm' hlt'
           (src_step_po hsrc (by omega) hsame') rfl, h13, homem _ _ (by omega) hnL' hnlf' hpv, ?_⟩
       · show wd ((g.wi.lr.set (drowW o.k j) _).set (drowW o.k j + 1) _) 1 = wd g.wi.lr 1

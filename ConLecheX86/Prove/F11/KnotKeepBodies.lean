@@ -1,6 +1,8 @@
 import ConLecheX86.Prove.F11.KnotKeepDefeq
 import ConLecheX86.M4a.Real
 
+open Kraken.X64
+
 open ConLecheX86.Model
 open ConLecheX86.Prove.F11.EnvKeepRead
 open ConLecheX86.Prove.F11.EnvKeepRead.Knot
@@ -19,6 +21,7 @@ theorem bodiesKeep_m3Bodies (fe : EnvV) : BodiesKeep (m3Bodies fe) where
   infer := fun e _ hK d i => kDeclKeep_inferB fe kDeclKeep_instLevelParamsH e hK d i
   inferIO := fun e _ hK d i => kDeclKeep_inferIOB fe kDeclKeep_instLevelParamsH e hK d i
   defeq := fun e _ hK d a b => kDeclKeep_defeqBodyB hK fe e d a b
+  inferW := fun e _ hK d i _ => kDeclKeep_bind (kDeclKeep_inferB fe kDeclKeep_instLevelParamsH e hK d i) (fun _ => kDeclKeep_pure _)
 
 /-- **The knot of the working model declares nothing**, at every level and in both towers. -/
 theorem knotKeeps_m3 (fe : EnvV) (f : Nat) (e : Bool) :

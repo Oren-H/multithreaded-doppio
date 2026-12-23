@@ -3,6 +3,8 @@ module
 public import Leap.Bytes.Walk
 public import Leap.Bytes.Fit
 
+open Kraken.X64
+
 /-!
 # A program laid over a section, checked many bytes at a time
 

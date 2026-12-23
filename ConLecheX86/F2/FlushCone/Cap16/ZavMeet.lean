@@ -2,6 +2,8 @@ import ConLecheX86.F2.FlushCone.Cap16.ZeroAfterK2Pre
 import ConLecheX86.F2.FlushCone.Cap16.ZeroRecordJ
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 
+open Kraken.X64
+
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
 

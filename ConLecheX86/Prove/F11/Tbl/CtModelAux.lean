@@ -3,6 +3,8 @@ import ConLecheX86.Prove.F7.KFacts
 import ConLecheX86.M4b.Proof.StructInstall
 import ConLecheX86.M3b.ProjGuardLink
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLeche
 
 namespace ConLecheX86.Prove.F11.Tbl.CtModelAux

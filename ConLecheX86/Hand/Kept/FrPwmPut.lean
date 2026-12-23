@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Kept.FrPwm
 import ConLecheX86.F2.Prove.Kept.PwmPut
 
+open Kraken.X64
+
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 open ConLecheX86.Prove.Store (SideImg SideOK)
 open ConLecheX86.Prove.Kept

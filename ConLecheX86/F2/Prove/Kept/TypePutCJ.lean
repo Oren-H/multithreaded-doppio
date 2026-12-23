@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.Kept.XPutC
 import ConLecheX86.F2.Prove.Kept.SidePut
 import ConLecheX86.Prove.Kept.TypePutCJ
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Kept
 open ConLecheX86.Prove.Kept.Fresh (freshStore)

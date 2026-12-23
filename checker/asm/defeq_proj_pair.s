@@ -3,8 +3,6 @@
 .globl defeq_proj_pair
 .type defeq_proj_pair, @function
 defeq_proj_pair:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     movzbl 0(%r15,%rdi,4), %eax
     cmpl $11, %eax
     jne defeq_proj_pair__false
@@ -17,6 +15,8 @@ defeq_proj_pair:
     movq 24(%r15,%rdi,4), %r9
     cmpq 24(%r15,%rsi,4), %r9
     jne defeq_proj_pair__false
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
     movq %rdx, %r8
     movl 12(%r15,%rsi,4), %ecx
     movl 12(%r15,%rdi,4), %edx

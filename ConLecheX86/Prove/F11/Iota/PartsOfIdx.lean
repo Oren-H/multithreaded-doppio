@@ -2,6 +2,8 @@ import ConLecheX86.Prove.F11.Iota.PartsOfCuts
 import ConLecheX86.Prove.F11.Iota.PartsOfNone
 import ConLecheX86.Prove.F11.Iota.PartsOfIdxExit198
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.F7

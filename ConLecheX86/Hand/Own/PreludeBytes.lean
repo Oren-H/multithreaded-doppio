@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Own.PreludeChars
 import ConLecheX86.F2.Compose.ValuePrelude
 
+open Kraken.X64
+
 namespace ConLecheX86.Hand.Own.PreludeBytes
 
 set_option maxRecDepth 100000 in

@@ -1,4 +1,7 @@
+import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.F7.KnotWc
+
+open Kraken.X64
 
 open ConLecheX86.Model
 

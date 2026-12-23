@@ -4,6 +4,8 @@ import ConLecheX86.F2.Prove.F10.BiInit.Whole
 import ConLecheX86.F2.Prove.Store.MkBVar2
 import ConLecheX86.F2.Prove.Store.MakerC
 
+open Kraken.X64
+
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Link ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F10.BiInit (rg ac_pre_bv ac_bv_post bvarAcc_of_eq)

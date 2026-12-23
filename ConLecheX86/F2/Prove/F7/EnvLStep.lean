@@ -2,6 +2,8 @@ import ConLecheX86.F2.Prove.F7.EnvKView
 import ConLecheX86.F2.Prove.Lvl.LvlC
 import ConLecheX86.F2.Prove.Env.Step
 
+open Kraken.X64
+
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Env
 
 namespace ConLecheX86.F2.Prove.F7
@@ -88,7 +90,7 @@ theorem envRep_of_lstep {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e : 
   have hold : ∀ h, st.declOf h ≠ 0 → ∃ v, st.node? h = some (.n v) := hr.decl_name
   refine
     { et_pos := hr.et_pos, et_le := hr.et_le, ews_cap := hr.ews_cap, rt_le := hr.rt_le, eb_geom := hr.eb_geom,
-      rb_geom := hr.rb_geom, ob_geom := hr.ob_geom,
+      rb_geom := hr.rb_geom, ob_geom := hr.ob_geom, rb_eb := hr.rb_eb,
       ows_len := hr.ows_len, mws_len := hr.mws_len, rws_len := hr.rws_len, off_len := hr.off_len,
       off_pos := hr.off_pos, off_mono := hr.off_mono, crec := hr.crec, word := ?_, decl_name := ?_,
       own_decl := ?_, name := ?_, tile := hr.tile, own := ?_, tables := hr.tables, tables_in := hr.tables_in,

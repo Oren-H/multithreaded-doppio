@@ -6,6 +6,8 @@ import ConLecheX86.Compose.Values.FrPreDecl
 import ConLecheX86.Prove.F10.PartOrder
 import ConLecheX86.Prove.F0.LayoutSpec
 
+open Kraken.X64
+
 open X86WP
 open ConLecheX86.Check (CallArgs bytesOf)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
