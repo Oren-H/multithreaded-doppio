@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Compose.Supply.PartFields
@@ -27,28 +27,28 @@ namespace ConLecheX86.F2.Compose.Closed.PartC3
 structure Callees : Prop where
   calleesDwT_of_texts : ∀ [XHost] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     {kap kla kpi kso kco kfv kle kpr kll kwr kgf ksu kls klm kli : Nat},
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_sort kso →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_const kco →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar kfv →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_llist kll →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app kap →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kla →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kpi →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort kso →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const kco →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar kfv →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist kll →
     XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix kgf →
-    XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst ksu →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc kls →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax klm →
-    XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax kli →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix kgf →
+    XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst ksu →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc kls →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax klm →
+    XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax kli →
     ∀ i0, ConLecheX86.F2.Prove.F5c.Callees
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) 0
   inst_lparams_meets : ∀ [XHost] {V : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-    XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees V dm →
+    XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees V dm →
     (ConLecheX86.F2.Prove.F5c.ilpC V).Meets 0 (Kraken.Labels.label! "inst_lparams")
   inst_lparams_go_meets : ∀ [XHost] {V : ConLecheX86.Prove.Store.Tables2} {dm k : Nat},
-    XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees V dm →
+    XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees V dm →
     (ConLecheX86.F2.Prove.F5c.ilpGoC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go")
   ilpKW_of_native_dw : ∀ [XHost] {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {nd : Nat}, 32 ≤ nd →
@@ -70,7 +70,7 @@ variable (H : Callees)
 include H
 
 theorem ilp_callees_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (i0 : ConLecheX86.Prove.Store.StoreTImg),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (i0 : ConLecheX86.Prove.Store.StoreTImg),
       ConLecheX86.F2.Prove.F5c.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) 0 := by
   intro _ _ i0
@@ -109,7 +109,7 @@ theorem ilp_callees_c3 {ro : Program} :
     p_gf p_su p_ls p_lm p_li i0
 
 theorem inst_lparams_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (i0 : ConLecheX86.Prove.Store.StoreTImg),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (i0 : ConLecheX86.Prove.Store.StoreTImg),
       (ConLecheX86.F2.Prove.F5c.ilpC
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))).Meets 0
           (Kraken.Labels.label! "inst_lparams") := by

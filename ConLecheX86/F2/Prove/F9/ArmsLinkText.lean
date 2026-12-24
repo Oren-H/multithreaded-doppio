@@ -13,20 +13,20 @@ variable [XHost] (A : ArmsIR)
 variable {A}
 
 /-- `check_constant_val` at the declaration level, from its outside callees. -/
-theorem ccv_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k) (hfv : AtDeclR A)
+theorem ccv_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k) (hfv : AtDeclR A)
     (h : CcvOut A) : (ccvCR A).Meets 0 (Kraken.Labels.label! "check_constant_val") :=
   ConLecheX86.F2.Prove.F9.Arms.CheckConstantVal.ccv_meets_decl A (fvLift_of_atDeclR A hfv) hk h.find h.lit h.nodup h.hlb h.first h.names h.allLP h.resolve h.infer
     h.ensureSort
 
 /-- The same with the answer of `names_pass` in its flags. -/
-theorem ccv_ofK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k) (hfv : AtDeclR A)
+theorem ccv_ofK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k) (hfv : AtDeclR A)
     (h : CcvOut A) : (ccvCK A).Meets 0 (Kraken.Labels.label! "check_constant_val") :=
   ConLecheX86.F2.Prove.F9.Arms.CheckConstantVal.ccv_meets_declK A (fvLift_of_atDeclR A hfv) hk h.find h.lit h.nodup h.hlb h.first h.names h.allLP h.resolve h.infer
     h.ensureSort
 
 /-- **`check_defn_val`** (kind tag 2) relative to its outside callees only. -/
 theorem check_defn_val_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k)
-    (hk' : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k') (hfv : AtDeclR A)
+    (hk' : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k') (hfv : AtDeclR A)
     (hkd : KeepsDeclR A)
     (hN : (namesPassCR A).Meets 0 (Kraken.Labels.label! "names_pass")) (hc : CcvOut A) (hv : VcOut A)
     (hO : (F2.Prove.F9.PinsC.natOpXCR A).Meets 0 (Kraken.Labels.label! "nat_op_certify"))
@@ -39,7 +39,7 @@ theorem check_defn_val_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
 
 /-- **`check_thm_val`** (kind tag 3) relative to its outside callees only. -/
 theorem check_thm_val_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k)
-    (hk' : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k') (hfv : AtDeclR A)
+    (hk' : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k') (hfv : AtDeclR A)
     (hkd : KeepsDeclR A)
     (hN : (namesPassCR A).Meets 0 (Kraken.Labels.label! "names_pass")) (hc : CcvOut A) (hv : VcOut A) (hp : PcOut A)
     (hI : (installCR A 3).Meets 0 (Kraken.Labels.label! "env_install_thm")) :
@@ -48,7 +48,7 @@ theorem check_thm_val_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9
 
 /-- **`check_opaque_val`** (kind tag 4) relative to its outside callees only. -/
 theorem check_opaque_val_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k)
-    (hk' : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k') (hfv : AtDeclR A)
+    (hk' : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k') (hfv : AtDeclR A)
     (hkd : KeepsDeclR A)
     (hN : (namesPassCR A).Meets 0 (Kraken.Labels.label! "names_pass")) (hc : CcvOut A) (hv : VcOut A)
     (hR : (reducePinCR A).Meets 0 (Kraken.Labels.label! "reduce_pin"))
@@ -58,7 +58,7 @@ theorem check_opaque_val_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
 
 /-- **`check_axiom`** (kind tag 1) relative to its outside callees only (`Quot.sound` goes to `quot_arm`). -/
 theorem check_axiom_linked {k k' : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k)
-    (hk' : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k') (hfv : AtDeclR A) (hkd : KeepsDeclR A)
+    (hk' : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k') (hfv : AtDeclR A) (hkd : KeepsDeclR A)
     (hc : CcvOut A) (hq : QaOut A)
     (hS : (stdAxCR A).Meets 0 (Kraken.Labels.label! "std_axiom_ok"))
     (hT : (trustCR A).Meets 0 (Kraken.Labels.label! "trust_compiler_ok"))

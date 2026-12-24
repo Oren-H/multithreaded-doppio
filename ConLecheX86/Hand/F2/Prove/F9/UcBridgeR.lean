@@ -137,6 +137,7 @@ theorem cvResolveDCR_of_cvCR {nd : Nat} (L : UcLink T.V) (hnd : 96 ≤ nd)
       resMarkH σ.store fe (natLitH σ.store fe fe.wk) (litFlagsH σ.store fe fe.wk) h = some (true, st') →
       StoreImgOK2 st' img' → FreshWords σ.store x.img img' →
       KRep T.V fe { x with img := img' } { σ with store := st' })
+    (hres : ∀ (fe : EnvV) (x : KImg T.V) (σ : RState), KRep T.V fe x σ → ConLecheX86.Prove.View.RBase σ.store fe)
     (hC : cvCR.Meets 0 (Kraken.Labels.label! "cv_resolve")) :
     (cvResolveDCR T nd).Meets 0 (Kraken.Labels.label! "cv_resolve") := by
   intro a R ra t hcall hargs hacc hstk
@@ -144,7 +145,7 @@ theorem cvResolveDCR_of_cvCR {nd : Nat} (L : UcLink T.V) (hnd : 96 ≤ nd)
   obtain ⟨hka, -, harea⟩ := hacc
   obtain ⟨hal, hdf, hm⟩ := hcall
   have hargs' : cvCR.args (cOf T L a) t.noMem :=
-    args_of T L hnd a t.noMem h14 h15 hdi hlive hrep hφ hslack hneed hsorry
+    ⟨args_of T L hnd a t.noMem h14 h15 hdi hlive hrep hφ hslack hneed hsorry, hres a.fe a.x a.σ hrep⟩
   have hacc' : cvCR.acc (cOf T L a) t.noMem :=
     acc_of T L a t.noMem hka harea (L.memo a.fe a.x.img a.x.kept a.σ hrep.2.2.2.2).1
   have e1 : (cvResolveDCR T nd).pre a t.noMem ∗ R ⊢

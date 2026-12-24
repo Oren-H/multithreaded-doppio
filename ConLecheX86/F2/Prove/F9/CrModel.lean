@@ -106,10 +106,9 @@ theorem crAns_step {h : Handle} {v : NodeE} (hb : (crBase st V).contains h = fal
   | letE t x b => simp only [KidsBelow] at hk; simp only [hk, dite_true, stepC]
   | proj sn i e => simp only [KidsBelow] at hk; simp only [hk, dite_true, stepC, findB]; rfl
 
-/-- **The one-level equations of the walk hold for `crAns`** (the `CrSpec`): at every live expression
-node, the base (the overlay empty and the R bit set: `true`), else one level of the walk over the children's
-answers. -/
-theorem crAns_spec (hwf : st.WF) : CrSpec st V ln ls (crAns st V ln ls) := by
+theorem crAns_spec (hwf : st.WF) (hmk : ∀ h v, st.node? h = some (.e v) → st.resBit h = true → crAns st V ln ls h = some true) :
+    CrSpec st V ln ls (crAns st V ln ls) := by
+  refine ⟨?_, hmk⟩
   intro h v hv
   rw [← crBase_contains]
   by_cases hb : (crBase st V).contains h = true

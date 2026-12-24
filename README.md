@@ -68,7 +68,7 @@ constant (`constantsOf` in the Lean text below).
 In Lean, the theorem and the definition `Doppio.Soundness` (`Doppio/Headline/Statement.lean`):
 
 ```lean
-theorem sound (h64 : System.Platform.numBits = 64) : Soundness binary 0xf877a403dd1bca48a53d27ff31451cce9faed04693d6d81751a3b515693e5dcc
+theorem sound (h64 : System.Platform.numBits = 64) : Soundness binary 0xdf09bdbc53afcf2b879686e6062595da6fd3d7dbe3d4b8b674f1fc7f8c95506e
 
 def Soundness (f : File) (digest : Nat) : Prop :=
   f.sha256 = digest ∧
@@ -183,7 +183,7 @@ checker/bin/doppio FILE [--work-gib N]
 
 FILE is an export as `leanexport` writes it, a program that comes with Lean; the format is that of the project
 `lean4export`, and Doppio does not look at its version number. FILE may be a pipe. Doppio runs on x86-64 Linux, on one
-thread. The program's own messages still call it `leap`.
+thread.
 
 | Exit status | What the program means by it |
 |---:|---|

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.Head.KnotLaw
 import ConLecheX86.F2.Compose.Supply.FsiBelowM
 import ConLecheX86.F2.Compose.Supply.UnitCertM
@@ -25,16 +25,16 @@ namespace ConLecheX86.F2.Compose.Supply.FsiBelowMDis
 
 variable [XHost]
 
-theorem envFindP_at_call [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
-    (h : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version29.code) :
+theorem envFindP_at_call [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+    (h : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version30.code) :
     ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find") := by
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) h
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) h
   exact ConLecheX86.Hand.Lx.EnvFindP.env_find_meets_p hk
 
-theorem isPropTypeClosedM_holds [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
+theorem isPropTypeClosedM_holds [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] :
     IsPropTypeClosedM := by
   intro V M k n hk hK
-  obtain ⟨_, he⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, he⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_lvl_equiv
   exact ConLecheX86.F2.Compose.KnotM.is_prop_type_closedM M V.WL
     (fun m => ConLecheX86.F2.Compose.Closed.BrdTopM.flk_c3M M V he m) n hk hK
@@ -43,23 +43,23 @@ theorem isPropTypeClosedM_holds [HostOf ConLecheX86.Text.Version29.code ConLeche
 `structUnitCert_ofM`, `env_find_meets`, `env_find_table_meets`, `stuckIrrel_ofM`, `structEtaCert_c3M` and
 `recEtaCert_c3M` given; relative to the rest, in its order. -/
 theorem fsi_slotC3M_belowFree {IotaRecOutM2 : LMap → Views → Prop}
-    (ctxOpen_c3M : CtxOpenC3M ConLecheX86.Text.Version29.rodata)
-    (pairMemo_c3M : PairMemoC3M ConLecheX86.Text.Version29.rodata)
-    (inst1K_c3M : Inst1KC3M ConLecheX86.Text.Version29.rodata)
-    (instLPXK_c3M : InstLPXKC3M ConLecheX86.Text.Version29.rodata)
-    (instRevRangeK_c3M : InstRevRangeKC3M ConLecheX86.Text.Version29.rodata)
-    (iotaRec_c3M : IotaRecC3M ConLecheX86.Text.Version29.rodata IotaRecOutM2)
-    (proofIrrel_c3M : ProofIrrelC3M ConLecheX86.Text.Version29.rodata)
-    (iotaRecOutM_c3 : IotaRecOutMC3 ConLecheX86.Text.Version29.rodata IotaRecOutM2)
-    (prepare_major_belowM : PrepareMajorBelowM ConLecheX86.Text.Version29.rodata)
+    (ctxOpen_c3M : CtxOpenC3M ConLecheX86.Text.Version30.rodata)
+    (pairMemo_c3M : PairMemoC3M ConLecheX86.Text.Version30.rodata)
+    (inst1K_c3M : Inst1KC3M ConLecheX86.Text.Version30.rodata)
+    (instLPXK_c3M : InstLPXKC3M ConLecheX86.Text.Version30.rodata)
+    (instRevRangeK_c3M : InstRevRangeKC3M ConLecheX86.Text.Version30.rodata)
+    (iotaRec_c3M : IotaRecC3M ConLecheX86.Text.Version30.rodata IotaRecOutM2)
+    (proofIrrel_c3M : ProofIrrelC3M ConLecheX86.Text.Version30.rodata)
+    (iotaRecOutM_c3 : IotaRecOutMC3 ConLecheX86.Text.Version30.rodata IotaRecOutM2)
+    (prepare_major_belowM : PrepareMajorBelowM ConLecheX86.Text.Version30.rodata)
     {M : LMap} {Lb : Nat} (hM : M.Is Lb) (V : Views) :
-    ∀ [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] {k : Nat} (n : Nat),
-      XInfixAt ConLecheX86.Text.Version29.fn.stuck_irrel k →
+    ∀ [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] {k : Nat} (n : Nat),
+      XInfixAt ConLecheX86.Text.Version30.fn.stuck_irrel k →
       KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot (n + 1) →
       (armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL) V.Knot ConLecheX86.Model.M3c.stuckIrrelHF2
         n).Meets 0 (Kraken.Labels.label! "stuck_irrel") := by
   intro _ k n hk hB
-  exact FsiBelowM.fsi_slotC3M_belowFree (ro := ConLecheX86.Text.Version29.rodata) (IotaRecOutM2 := IotaRecOutM2)
+  exact FsiBelowM.fsi_slotC3M_belowFree (ro := ConLecheX86.Text.Version30.rodata) (IotaRecOutM2 := IotaRecOutM2)
     isPropTypeClosedM_holds
     (fun V M => ConLecheX86.F2.Compose.structUnitCert_ofMV V M)
     ctxOpen_c3M pairMemo_c3M inst1K_c3M instLPXK_c3M instRevRangeK_c3M

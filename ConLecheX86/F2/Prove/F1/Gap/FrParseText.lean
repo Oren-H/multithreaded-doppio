@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.FrParse
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -22,12 +22,12 @@ namespace ConLecheX86.F2.Prove.F1.Gap
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
 /-- The blocks are the text's. -/
-theorem code_eq_textG : ConLecheX86.Text.Version29.fn.fr_parse = ConLecheX86.Hand.Prove.F1.FrParse.code := by rfl
+theorem code_eq_textG : ConLecheX86.Text.Version30.fn.fr_parse = ConLecheX86.Hand.Prove.F1.FrParse.code := by rfl
 
 variable {V : Tables2} {W : RestView} [XHost]
 
 /-- **`fr_parse` meets `frParseG`** of the text. -/
-theorem fr_parse_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.fr_parse k) (room : Room)
+theorem fr_parse_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.fr_parse k) (room : Room)
     {dc : Nat} (hdc : dc + 56 < 2 ^ 64)
     (hV : ∀ S vi, SepProp.NoRO (V.cells S vi))
     (hpg : (pgLineG V W room).Meets dc (Kraken.Labels.label! "pg_line"))

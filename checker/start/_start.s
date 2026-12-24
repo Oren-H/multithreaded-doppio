@@ -226,8 +226,8 @@ _start__bad_code:
     jmp _start__die
 _start__die:
     movl $2, %edi
-    leaq _start__leap(%rip), %rsi
-    movl $6, %edx
+    leaq _start__doppio(%rip), %rsi
+    movl $8, %edx
     callq os_write
     movl $2, %edi
     movq %r14, %rsi
@@ -235,7 +235,7 @@ _start__die:
     callq os_write
     movl $2, %edi
     leaq _start__usage(%rip), %rsi
-    movl $33, %edx
+    movl $35, %edx
     callq os_write
     movl $125, %edi
     callq os_exit
@@ -243,12 +243,14 @@ _start__die:
 
 # The texts of the lines the start code prints, one byte per line.
 .section .rodata
-# "leap: "
-_start__leap:
-    .byte 108
-    .byte 101
-    .byte 97
+# "doppio: "
+_start__doppio:
+    .byte 100
+    .byte 111
     .byte 112
+    .byte 112
+    .byte 105
+    .byte 111
     .byte 58
     .byte 32
 # "cannot map memory (the input, or a work region this large)"
@@ -661,7 +663,7 @@ _start__why_bad_code:
     .byte 101
     .byte 114
     .byte 115
-# "\nusage: leap FILE [--work-gib N]\n"
+# "\nusage: doppio FILE [--work-gib N]\n"
 _start__usage:
     .byte 10
     .byte 117
@@ -671,10 +673,12 @@ _start__usage:
     .byte 101
     .byte 58
     .byte 32
-    .byte 108
-    .byte 101
-    .byte 97
+    .byte 100
+    .byte 111
     .byte 112
+    .byte 112
+    .byte 105
+    .byte 111
     .byte 32
     .byte 70
     .byte 73

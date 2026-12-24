@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Prove.F9.DeclKind
 import ConLecheX86.Prove.F9.ArmsX141
 import ConLecheX86.Prove.F9.ArmX193
@@ -27,7 +27,7 @@ variable [XHost] (A : ArmsIR)
 /-- **The six arms as one record**, from the five linked theorems and the IND arm's own fact. -/
 theorem arms_of_linked {k k' : Nat}
     (hk : XInfixAt ConLecheX86.F2.Prove.F9.Arms.Code.declArms k)
-    (hk' : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k')
+    (hk' : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k')
     (hfv : AtDeclR A) (hkd : ConLecheX86.F2.Prove.F9.Arms.KeepsDeclR A)
     (hN : (ConLecheX86.F2.Prove.F9.Arms.namesPassCR A).Meets 0 (Kraken.Labels.label! "names_pass"))
     (hc : CcvOut A) (hv : VcOut A) (hp : PcOut A) (hq : QaOut A)
@@ -63,7 +63,7 @@ theorem arms_of_linked {k k' : Nat}
 
 theorem arms_at_call {code ro : Program} [HostOf code ro]
     (hda : ConLecheX86.F2.Prove.F9.Arms.Code.declArms <:+: code)
-    (hccv : ConLecheX86.Text.Version29.fn.check_constant_val <:+: code)
+    (hccv : ConLecheX86.Text.Version30.fn.check_constant_val <:+: code)
     (hfv : AtDeclR A) (hkd : ConLecheX86.F2.Prove.F9.Arms.KeepsDeclR A)
     (hN : (ConLecheX86.F2.Prove.F9.Arms.namesPassCR A).Meets 0 (Kraken.Labels.label! "names_pass"))
     (hc : CcvOut A) (hv : VcOut A) (hp : PcOut A) (hq : QaOut A)

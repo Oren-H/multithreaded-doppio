@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -40,7 +40,7 @@ open ConLecheX86.Prove.F7 (cStackSlack)
 
 variable [XHost]
 
-theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (ib_iota_parts_of_meets : ∀ (T : TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_iota_parts_of k → ∀ (nd : Nat), nd + 64 ≤ cStackSlack →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
@@ -86,7 +86,7 @@ theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version29.c
       (ConLecheX86.F2.Prove.F10.Mk0.st_mk_lzero_meets hklz hgfC0)
       (ConLecheX86.F2.Prove.Store.GenMk.st_mk_sort_meets_f2 hkso hgfC0) hi1)
 
-theorem ib_iota_parts_of_tierM {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem ib_iota_parts_of_tierM {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (ib_iota_parts_of_meets : ∀ (T : TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_iota_parts_of k → ∀ (nd : Nat), nd + 64 ≤ cStackSlack →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →

@@ -30,8 +30,8 @@ open ConLecheX86.F2.Prove.F7.AsksForm (CntW count_Q count_F count_Sh cells_cnt H
 
 namespace ConLecheX86.F2.Compose.Supply.AsksWhole
 
-local notation "CODE" => ConLecheX86.Text.Version29.code
-local notation "RO" => ConLecheX86.Text.Version29.rodata
+local notation "CODE" => ConLecheX86.Text.Version30.code
+local notation "RO" => ConLecheX86.Text.Version30.rodata
 
 section Doors
 variable [XHost]

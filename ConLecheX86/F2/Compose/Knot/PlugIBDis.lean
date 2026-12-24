@@ -7,7 +7,7 @@ import ConLecheX86.F2.Prove.F7.DomMatchLv.DomMeets
 import ConLecheX86.F2.Compose.Knot.ConstWords
 import ConLecheX86.F2.Compose.Supply.InstLrHost
 import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Knot.PlugIB
 import ConLecheX86.F2.Compose.Knot.PlugLit
 import ConLecheX86.F2.Compose.Closed.InferBodyM
@@ -41,46 +41,46 @@ theorem knotSt (L2 : ConLecheX86.Model.Lim2) (fe : ConLecheX86.Model.EnvV) (n : 
   have h := ConLecheX86.F2.Prove.F11.Strict.Knot.st_knotH L2 fe (ConLecheX86.F2.Prove.Head.stBodies_Km L2 fe) n e
   ⟨h.whnfCore, h.whnf, h.infer, h.inferIO, h.defeq, h.defeqE⟩
 
-theorem inferBodyCalleesAt_of [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem inferBodyCalleesAt_of [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
     ConLecheX86.F2.Compose.Knot.PlugIB.InferBodyCalleesAt M V := by
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_infer
-  obtain ⟨_, hkd⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_infer
+  obtain ⟨_, hkd⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.Hand.Compose.Placed3.inf3_dom_match
-  obtain ⟨_, hkd0⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hkd0⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.Hand.Compose.Placed3.inf3_dom_match_go0
-  obtain ⟨_, hkl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_dom_match_lv
+  obtain ⟨_, hkl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_dom_match_lv
   have hdmLv : ConLecheX86.F2.Prove.F7.DomMatchLv.dmLvC.Meets 0 (Kraken.Labels.label! "dom_match_lv") :=
     have hkg := (ConLecheX86.Hand.Prove.F7.DomMatch.Code.code_eq_text ▸ hkd :
       XInfixAt ConLecheX86.Hand.Prove.F7.DomMatch.Code.codeG _)
     ConLecheX86.F2.Prove.F7.DomMatchLv.dom_match_lv_meets hkl
       (ConLecheX86.Hand.Prove.F7.DomMatch.Go.goC_meets_code hkg (ConLecheX86.Hand.Prove.F7.DomMatch.armsOK hkg))
-  have hilp : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
+  have hilp : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
       (ConLecheX86.F2.Prove.F7.instLPK (ConLecheX86.F2.Compose.Closed.InferBodyM.KVm M V.WL) cNeed).Meets 0
         (Kraken.Labels.label! "inst_lparams") := by
     intro _ _
-    exact ConLecheX86.F2.Compose.Supply.Stage4MDis.instLPK_c3M_dis (ro := ConLecheX86.Text.Version29.rodata)
+    exact ConLecheX86.F2.Compose.Supply.Stage4MDis.instLPK_c3M_dis (ro := ConLecheX86.Text.Version30.rodata)
       ConLecheX86.F2.Compose.Closed.C3ClosedDis.part108Callees_closed M V.WL
-  have hrr : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
+  have hrr : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
       (ConLecheX86.F2.Prove.F7.instRevRangeK (ConLecheX86.F2.Compose.Closed.InferBodyM.KVm M V.WL)
         cNeed).Meets 0 (Kraken.Labels.label! "inst_rev_range_m") := by
     intro _ _
     exact ConLecheX86.F2.Compose.Supply.Stage4M.instRevRangeK_c3M
       (by intro Y; exact @ConLecheX86.F2.Compose.Bridge.RangeKnotWM.instRevRangeK_of_rangeCM Y) M V.WL V
-  have hrc : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
+  have hrc : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
       (ConLecheX86.F2.Prove.F7.instRevRangeCK (ConLecheX86.F2.Compose.Closed.InferBodyM.KVm M V.WL)
         4832).Meets 0 (Kraken.Labels.label! "inst_rev_range_c") := by
     intro _ _
-    obtain ⟨_, hkir⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_F5B1_inst_rev_m
-    obtain ⟨_, hka3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_app
-    obtain ⟨_, hkl3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_lam
-    obtain ⟨_, hkp3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_pi
-    obtain ⟨_, hkb3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_bvar
-    obtain ⟨_, hke3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_let
-    obtain ⟨_, hkj3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_proj
-    obtain ⟨_, hkw3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap
+    obtain ⟨_, hkir⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_F5B1_inst_rev_m
+    obtain ⟨_, hka3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_app
+    obtain ⟨_, hkl3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_lam
+    obtain ⟨_, hkp3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_pi
+    obtain ⟨_, hkb3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_bvar
+    obtain ⟨_, hke3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_let
+    obtain ⟨_, hkj3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_st_mk_proj
+    obtain ⟨_, hkw3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap
     exact ConLecheX86.F2.Compose.Supply.WalkRangeM.instRevRangeC_fieldM M V hka3 hkl3 hkp3 hkb3 hke3 hkj3 hkw3 4832 hkir (by lia)
-  have hin : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
+  have hin : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
       (ConLecheX86.F2.Prove.F7.inst1K (ConLecheX86.F2.Compose.Closed.InferBodyM.KVm M V.WL) cNeed).Meets 0
         (Kraken.Labels.label! "inst1_m") := by
     intro _ _
@@ -131,7 +131,7 @@ theorem inferBodyCalleesAt_of [XHost] [HostOf ConLecheX86.Text.Version29.code Co
           cNeed_slack cNeed_slack cNeed_slack cNeed_slack hilp' hfsl hil hfree hco hin' hz hzww hef hbi hbv)
       n hk hKM
 
-theorem inferBodyCalleesAt_closed [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
+theorem inferBodyCalleesAt_closed [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Knot.PlugIB.InferBodyCalleesAt M V :=
   fun M _ hM V => inferBodyCalleesAt_of M hM V

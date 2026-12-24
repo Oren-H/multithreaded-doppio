@@ -18,7 +18,7 @@ variable [XHost]
 
 /-- **`lpu_subset` meets `lpuSubsetC`**: the code the reader reads from the text (the last function of `lpu.s`),
 placed anywhere in any host program, for every input, every caller's frame and return address. -/
-theorem lpu_subset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu k) :
+theorem lpu_subset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu k) :
     lpuSubsetC.Meets 0 (Kraken.Labels.label! "lpu_subset") := by
   rw [ConLecheX86.Hand.Prove.Lpu.Code.code_eq_text] at hk
   exact lpuSubset_meets_code hk.append_left.append_right

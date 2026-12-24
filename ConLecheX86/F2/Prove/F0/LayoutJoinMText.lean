@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.F0.LayoutJoinM
 import ConLecheX86.F2.Prove.F0.EntryLayoutX
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -21,11 +21,11 @@ open ConLecheX86.Hand.Prove.F0.AskWords (askWordsM)
 namespace ConLecheX86.F2.Prove.F0.LayoutJoinM
 
 def EntryLayoutBaseMeets [XHost] : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.entry_layout k →
+  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.entry_layout k →
     entryLayoutBaseC.Meets 0 (Kraken.Labels.label! "entry_layout")
 
 def EntryLayoutJoinMeets [XHost] : Prop :=
-  ∀ {k k2 : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.entry_layout k → XInfixAt EntryLayoutX.code k2 →
+  ∀ {k k2 : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.entry_layout k → XInfixAt EntryLayoutX.code k2 →
     entryLayoutJoinC.Meets 16 (Kraken.Labels.label! "entry_layout_x")
 
 end ConLecheX86.F2.Prove.F0.LayoutJoinM

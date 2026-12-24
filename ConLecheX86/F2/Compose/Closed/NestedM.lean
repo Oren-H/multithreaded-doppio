@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.G4.RecsIC32283
@@ -54,7 +54,7 @@ namespace ConLecheX86.F2.Compose.Closed.NestedM
 
 open ConLecheX86.Compose (HostOf)
 
-theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hNest : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) [XHost] {k : Nat}
       (_hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)

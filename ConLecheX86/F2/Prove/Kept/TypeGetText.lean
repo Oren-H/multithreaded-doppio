@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Kept.TypeGet
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -10,11 +10,11 @@ open ConLecheX86.F2.Prove.Kept (SX smallU)
 
 namespace ConLecheX86.F2.Prove.Kept.TypeGet
 
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.kr_type_get := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.kr_type_get := by rfl
 
 variable [XHost]
 
-theorem kr_type_get_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_type_get k)
+theorem kr_type_get_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_type_get k)
     (hx : XGet.xGetC.Meets 72 (Kraken.Labels.label! "kr_x_get"))
     (hl : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get"))
     (hfar : (KrFarX.farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m")) :

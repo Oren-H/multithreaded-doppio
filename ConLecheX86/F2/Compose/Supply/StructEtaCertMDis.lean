@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Supply.PartStructEtaCertM
 import ConLecheX86.F2.Prove.F7.G7aEtaStated
 import ConLecheX86.F2.Compose.Closed.BrdTopM
@@ -17,7 +17,7 @@ namespace ConLecheX86.F2.Compose.Supply.StructEtaCertMDis
 local notation "KVM" => ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV
 
 theorem structEtaCert_c3M_closed [XHost]
-    [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : Views) (n : Nat)
     (hK : KnotMeets (KVM M V.WL) V.Knot n) :
     (armC (KVM M V.WL) V.Knot ConLecheX86.Model.M3c.structEtaCertHF2 n).Meets 0

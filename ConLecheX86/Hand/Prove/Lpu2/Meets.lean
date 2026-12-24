@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Hand.Prove.Lpu2.Ind
 import ConLecheX86.Hand.Prove.Lpu2.Entry
 import ConLecheX86.Hand.Prove.Lpu2.Miss
@@ -38,12 +38,12 @@ theorem lpu2_regions {k : Nat} (hk : XInfixAt codeGo k) : U2Regions := by
   | .mark v D2 dw2 ws2 => exact r_mark hk x R ra t v D2 dw2 ws2
 
 /-- `lpu2.s`'s code holds `lpu2_go`'s regions. -/
-theorem codeGo_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu2 k) : XInfixAt codeGo k := by
+theorem codeGo_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu2 k) : XInfixAt codeGo k := by
   rw [code_eq_text] at hk
   exact hk.append_left
 
 /-- **`lpu2_go` meets its contract.** -/
-theorem lpu2_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu2 k) :
+theorem lpu2_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu2 k) :
     lpu2C.Meets 0 (Kraken.Labels.label! "lpu2_go") :=
   lpu2_go_of (lpu2_regions (codeGo_infix hk))
 

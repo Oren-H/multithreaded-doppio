@@ -22,21 +22,21 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole (St St.rs Outer DG GrowsW IfaceWholeLaws
 
 set_option maxRecDepth 100000 in
 theorem inf3t_G9c1_all_lparams_defined_c16 :
-    ConLecheX86.Text.Version29.fn.all_lparams_defined <:+: ConLecheX86.Text.Version29.code := by
-  delta ConLecheX86.Text.Version29.code
+    ConLecheX86.Text.Version30.fn.all_lparams_defined <:+: ConLecheX86.Text.Version30.code := by
+  delta ConLecheX86.Text.Version30.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 theorem inf3t_InstRev3_walk_wrap_c16 :
-    ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version29.code := by
+    ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version30.code := by
   rw [← ConLecheX86.Carry.Tie.walk_wrap]
-  delta ConLecheX86.Text.Version29.code
+  delta ConLecheX86.Text.Version30.code
   infix_tree
 
 theorem allLP_c16 [XHost] (M : LMap) {L2 : ConLecheX86.Model.Lim2} (O : ConLecheX86.F2.Prove.F9.IfaceWhole.Outer L2)
     {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat}
     {preB : ByteArray} (L : ConLecheX86.F2.Prove.F9.IfaceWhole.IfaceWholeLawsR L2 rd room cap preB) {ro : Program}
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (hU : allLPU2.Meets 0 (Kraken.Labels.label! "all_lparams_defined")) :
     (ConLecheX86.F2.Prove.F9.Arms.allLPCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).Meets 0
       (Kraken.Labels.label! "all_lparams_defined") :=

@@ -32,13 +32,13 @@ theorem args_of_cr (L : UcLink T.V) {nd : Nat} (hnd : 32 ≤ nd) (a : KArgs T.V 
     (hdi : t.regs.rdi.toBitVec.toNat = a.a.e) (hlive : LiveE a.σ.store a.a.e)
     (hrep : KRep T.V a.fe a.x a.σ) (hφ : a.φ ≤ fuelTop)
     (hslack : a.lo.toNat + cStackSlack ≤ a.lim.toNat)
-    (hneed : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat) :
+    (hneed : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat) (hres : ConLecheX86.Prove.View.RBase a.σ.store a.fe) :
     crTopC.args (cOf T L a) t := by
   obtain ⟨him, -, henv, hh, hkept⟩ := hrep
   obtain ⟨hn, hw, -⟩ := L.hnames a.fe a.x.img a.x.kept a.σ a.x.hs hkept hh
   obtain ⟨hlen, hstp, hroom⟩ := L.memo a.fe a.x.img a.x.kept a.σ hkept
   refine ⟨h14, h15, hdi, him, L.env.ok a.fe a.σ.store a.x.img a.x.env henv, ?_, hn, hw,
-    hlen, hstp, ?_, ?_, hroom, ?_⟩
+    hlen, hstp, ?_, ?_, hroom, ?_, hres⟩
   · obtain ⟨w, hw'⟩ := Option.isSome_iff_exists.1 hlive
     exact ⟨w, ConLecheX86.Link.node?_of_viewE hw'⟩
   · show a.lo.toNat + 64 ≤ a.lim.toNat
@@ -91,6 +91,7 @@ theorem constsResolveDC_of_crTopC {nd : Nat} (L : UcLink T.V) (hnd : 32 ≤ nd)
       KRep T.V fe x σ → LiveE σ.store h →
       constsResolveH σ.store fe (natLitH σ.store fe fe.wk) (litFlagsH σ.store fe fe.wk) h = some b →
       @ConLecheX86.Model.Ind.constsResolveFFastF2 RState T.I fe h σ = .ok (b, σ))
+    (hres : ∀ (fe : EnvV) (x : KImg T.V) (σ : RState), KRep T.V fe x σ → ConLecheX86.Prove.View.RBase σ.store fe)
     (hC : crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve")) :
     (constsResolveDC T nd).Meets 0 (Kraken.Labels.label! "consts_resolve") := by
   intro a R ra t hcall hargs hacc hstk
@@ -98,7 +99,7 @@ theorem constsResolveDC_of_crTopC {nd : Nat} (L : UcLink T.V) (hnd : 32 ≤ nd)
   obtain ⟨hka, -, harea⟩ := hacc
   obtain ⟨hal, hdf, hm⟩ := hcall
   have hargs' : crTopC.args (cOf T L a) t.noMem :=
-    args_of_cr T L hnd a t.noMem h14 h15 hdi hlive hrep hφ hslack hneed
+    args_of_cr T L hnd a t.noMem h14 h15 hdi hlive hrep hφ hslack hneed (hres a.fe a.x a.σ hrep)
   have hacc' : crTopC.acc (cOf T L a) t.noMem :=
     acc_of T L a t.noMem hka harea (L.memo a.fe a.x.img a.x.kept a.σ hrep.2.2.2.2).1
   have e1 : (constsResolveDC T nd).pre a t.noMem ∗ R ⊢
@@ -133,8 +134,9 @@ theorem constsResolveDC_of_crTopX {nd : Nat} (L : UcLink T.V) (hnd : 32 ≤ nd)
       KRep T.V fe x σ → LiveE σ.store h →
       constsResolveH σ.store fe (natLitH σ.store fe fe.wk) (litFlagsH σ.store fe fe.wk) h = some b →
       @ConLecheX86.Model.Ind.constsResolveFFastF2 RState T.I fe h σ = .ok (b, σ))
+    (hres : ∀ (fe : EnvV) (x : KImg T.V) (σ : RState), KRep T.V fe x σ → ConLecheX86.Prove.View.RBase σ.store fe)
     (hC : crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve")) :
     (constsResolveDC T nd).Meets 0 (Kraken.Labels.label! "consts_resolve") :=
-  constsResolveDC_of_crTopC T L hnd hrun (crTopC_of_crTopXE hC)
+  constsResolveDC_of_crTopC T L hnd hrun hres (crTopC_of_crTopXE hC)
 
 end ConLecheX86.F2.Prove.F9.Uc

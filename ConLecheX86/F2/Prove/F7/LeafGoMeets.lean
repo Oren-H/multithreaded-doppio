@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F7.LeafGoEntry
 import ConLecheX86.F2.Prove.F7.LeafGoEnter
 import ConLecheX86.F2.Prove.F7.LeafGoOut
@@ -52,7 +52,7 @@ theorem leafGo_meets_code {k : Nat} (hk : XInfixAt code k) :
       hmem
 
 /-- **`leaf_go` meets `leafGoC N`** on the text of `leaf_guard.s`. -/
-theorem leaf_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.leaf_guard k) (N : Nat) :
+theorem leaf_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.leaf_guard k) (N : Nat) :
     (ConLecheX86.F2.Prove.F7.IotaB.Leaf.leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go") :=
   leafGo_meets_code (code_eq_text ▸ hk) N
 

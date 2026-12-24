@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Placed3.Tied
@@ -36,7 +36,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
 namespace ConLecheX86.F2.Compose.Closed.GenRecM
 
-theorem openPisEC_c3M [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem openPisEC_c3M [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd : Nat} (hnd : 80 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.openPisEC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis") := by
@@ -76,13 +76,13 @@ theorem openPisEC_c3M [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.
       (fun hk => ConLecheX86.F2.Prove.Store.GenMk.st_mk_fvar_meets_d10 hk h_gf)
       M L T hV h_op h_mf h_il h_rm h_app h_lam h_pi h_bv h_let h_pj h_ww fe σ0 x0 φ0 lim)
 
-example : ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (M : LMap) {L2 : Lim2}
+example : ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) {L2 : Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
       (_hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd : Nat} (_hnd : 80 ≤ nd),
       (ConLecheX86.F2.Prove.F11.openPisEC T nd).Meets 0 (Kraken.Labels.label! "ib_open_pis") :=
   @openPisEC_c3M
 
-example : ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+example : ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
     T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {nd : Nat}, 80 ≤ nd →

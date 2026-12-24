@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.Kept.KrFar
 import ConLecheX86.Prove.Kept.LmGet
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Prove.Store.WordsAt
 
 open Kraken.X64
@@ -102,7 +102,7 @@ kr_far_x:
   popq %r8
   retq⸩
 
-theorem code_eq_text : code ++ doorT1M ++ doorT2M ++ doorX = ConLecheX86.Text.Version29.fn.kr_far := by rfl
+theorem code_eq_text : code ++ doorT1M ++ doorT2M ++ doorX = ConLecheX86.Text.Version30.fn.kr_far := by rfl
 
 /-- A call: the table's words, their number `2 ^ m`, the node. -/
 structure Args where
@@ -461,7 +461,7 @@ theorem krFar_meets_code {k : Nat} (hk : XInfixAt code k) : krFarC.Meets 24 (Kra
     .entry rfl rfl hmem
 
 /-- **`kr_far` meets its contract** on every host that holds this text of it, at every placement. -/
-theorem kr_far_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : krFarC.Meets 24 (Kraken.Labels.label! "kr_far") :=
+theorem kr_far_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_far k) : krFarC.Meets 24 (Kraken.Labels.label! "kr_far") :=
   krFar_meets_code (by rw [← code_eq_text] at hk; exact hk.append_left.append_left.append_left)
 
 end ConLecheX86.F2.Prove.Kept.KrFar

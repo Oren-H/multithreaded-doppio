@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MkLListFull2
@@ -11,7 +11,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed
 
 theorem st_mk_llist_closed [XHost] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_llist k) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k) :
     ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist") := by
   exact ConLecheX86.F2.Prove.Store.MkLList.st_mk_llist_meets_full_f2 hk
 

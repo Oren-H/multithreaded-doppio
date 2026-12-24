@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.Store.GenMkLit2
 import ConLecheX86Text.F2
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -16,12 +16,12 @@ set_option linter.unusedSectionVars false
 variable [XHost]
 
 omit [XHost] in
-theorem natlit_eq_text : natlitCode = ConLecheX86.Text.Version29.fn.st_mk_natlit := by rfl
+theorem natlit_eq_text : natlitCode = ConLecheX86.Text.Version30.fn.st_mk_natlit := by rfl
 
 omit [XHost] in
 theorem strlit_eq_text : strlitCode = ConLecheX86.Text.F2.fn.st_mk_strlit := by rfl
 
-theorem st_mk_natlit_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit k)
+theorem st_mk_natlit_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_natlit k)
     (hgf : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit") :=
   natlit_meets_code (natlit_eq_text ▸ hk) hgf

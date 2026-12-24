@@ -23,7 +23,7 @@ structure Sets (H : Host) (image Ow Ar Rd Wr : Nat → Prop) (M0 : DataMem) : Pr
   /-- A byte that was not mapped at the entry is memory the process mapped itself. -/
   fresh : ∀ x : BitVec 64, x ∉ M0 → Ow x.toNat
   /-- The texts that the start code prints are bytes of the image. -/
-  leap : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__leap").toBitVec 6
+  doppio : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__doppio").toBitVec 8
   no_map : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__why_no_map").toBitVec 58
   bad_number : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__why_bad_number").toBitVec 44
   unknown : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__why_unknown").toBitVec 16
@@ -34,7 +34,7 @@ structure Sets (H : Host) (image Ow Ar Rd Wr : Nat → Prop) (M0 : DataMem) : Pr
   parse_accept : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__why_parse_accept").toBitVec 55
   no_give_back : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__why_no_give_back").toBitVec 34
   bad_code : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__why_bad_code").toBitVec 60
-  usage : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__usage").toBitVec 33
+  usage : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__usage").toBitVec 35
   verdict : BlockIn image (@Kraken.Labels.label! (@Host.exe H).labels "_start__verdict").toBitVec 64
 
 /-! ## Blocks -/

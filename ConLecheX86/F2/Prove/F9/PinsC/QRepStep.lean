@@ -101,6 +101,9 @@ theorem QRep.of_mkApp {T : Tables2} (hT : TablesKeep2 T) {x : QX T} (hq : QRep x
   stamps := hq.stamps
   lit := litBasis_of_decl (mkApp_decl hmk) hq.lit
   closed := (mkApp_ext hq.img.wf hmk).ctx.trans hq.closed
+  res := by
+    have hR := storeStepR_internE (v := .app f a) hq.img.wf hok.wf hmk rfl
+    exact hq.res.step (mkApp_ext hq.img.wf hmk) (mkApp_decl hmk) hR.1 hR.2.1 hR.2.2
 
 theorem MakeStep.of_mkApp {T : Tables2} {x : QX T} (hq : QRep x) {f a h : Handle} {st' : Store}
     {img' : StoreImg2} (hmk : x.st.mkApp2 f a = some (h, st')) (hwf' : st'.WF) (hg : Grow2 x.img img') :

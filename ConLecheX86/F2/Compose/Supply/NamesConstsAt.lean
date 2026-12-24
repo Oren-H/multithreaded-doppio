@@ -27,7 +27,7 @@ open ConLecheX86.F2.Compose.Supply.ArmsAtMap (armsAt)
 
 namespace ConLecheX86.F2.Compose.Supply.NamesConstsAt
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
 
 include ro
 

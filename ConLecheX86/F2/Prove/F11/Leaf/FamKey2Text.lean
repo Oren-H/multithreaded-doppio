@@ -24,7 +24,7 @@ section Proof
 
 variable [XHost] (T : TierI)
 
-theorem ib_family_key_checks_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_family_key_checks k)
+theorem ib_family_key_checks_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_family_key_checks k)
     (L : EnvLink T.V) (c nd : Nat) (hnd : 96 + c ≤ nd)
     (hTy : ∀ fe st img e, T.V.envOK fe st img e → ∀ n ci, fe.findV st n = some ci →
       (st.decodeE ci.cv.type).isSome)

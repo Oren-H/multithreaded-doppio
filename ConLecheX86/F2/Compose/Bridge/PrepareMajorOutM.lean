@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
@@ -70,17 +70,17 @@ theorem is_prop_type_closedM
       ConLecheX86.F2.Prove.F7.KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
         (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
       ∀ {ke ks kl ksu kls klm kli klz kg kp kgf : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv ke →
+      XInfixAt ConLecheX86.Text.Version30.fn.lvl_equiv ke →
       XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify ks →
       XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl →
-      XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst ksu →
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc kls →
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax klm →
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax kli →
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero klz →
+      XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst ksu →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc kls →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax klm →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax kli →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lzero klz →
       XInfixAt ConLecheX86.Text.F2.fn.leqv_get kg →
       XInfixAt ConLecheX86.Text.F2.fn.leqv_put kp →
-      XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix kgf →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix kgf →
       (ConLecheX86.F2.Prove.F7.isPropC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
         (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0
         (Kraken.Labels.label! "is_prop_type") := by

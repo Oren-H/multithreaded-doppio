@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Supply.FrAccGhostC16
 import ConLecheX86.F2.Compose.Supply.FrontTAccM
@@ -47,9 +47,9 @@ theorem argsAcc_front_of_whole [XHost] {a : CallArgs} {e : MachineData}
   exact ConLecheX86.F2.Compose.Supply.FrontTAccM.limb_wr_full hb hel hw
 
 theorem hacc_xgJ [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀ : MachineData}
-    (hro : Code ConLecheX86.Text.Version29.rodata k1)
-    (hdata : ∀ d ∈ ConLecheX86.Text.Version29.rodata, isInstrDir d = false)
-    [inst : XHost] {Q : Nat → Prop} (hX : inst = (xhostOf code ConLecheX86.Text.Version29.rodata k0 k1 a₀ t₀).narrow Q)
+    (hro : Code ConLecheX86.Text.Version30.rodata k1)
+    (hdata : ∀ d ∈ ConLecheX86.Text.Version30.rodata, isInstrDir d = false)
+    [inst : XHost] {Q : Nat → Prop} (hX : inst = (xhostOf code ConLecheX86.Text.Version30.rodata k0 k1 a₀ t₀).narrow Q)
     {code' ro' : Program} {k0' k1' : Nat}
     (htab : ConLecheX86.Prove.F1.PgTables.TabAcc)
     (hdesc : ConLecheX86.Prove.F1.Desc.DescAcc)

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.WhnfMeets2
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -17,9 +17,9 @@ variable (V : KView) (K : EnvV → Nat → Bool → KnotH) [XHost]
 
 omit [XHost] in
 /-- The blocks are the reader's reading of the pinned text's `whnf.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.whnf := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.whnf := by rfl
 
-theorem whnf_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.whnf k) (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView V)
+theorem whnf_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.whnf k) (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView V)
     (probeW : EnvV → Bool → Handle → RM (Option Handle)) (putW : EnvV → Bool → BitVec 64 → Handle → Handle → RM Unit)
     (run : EnvV → Bool → KnotH → Nat → Handle → RM (Option (Handle × Bool)))
     (hK : ∀ fe f e d i, (K fe (f + 1) e).whnf d i =

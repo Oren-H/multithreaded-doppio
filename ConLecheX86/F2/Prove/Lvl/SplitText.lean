@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.Split
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -23,10 +23,10 @@ variable [XHost]
 
 set_option maxRecDepth 16384 in
 /-- The blocks are the reader's reading of `lvl_leq_split.s`. -/
-theorem code_eq_text : code ++ Pivot.code = ConLecheX86.Text.Version29.fn.lvl_leq_split := by rfl
+theorem code_eq_text : code ++ Pivot.code = ConLecheX86.Text.Version30.fn.lvl_leq_split := by rfl
 
 /-- `split_meets_file` for the code read from the pinned text. -/
-theorem lvl_leq_split_meets_of {k : Nat} {V : Tables2} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lvl_leq_split k)
+theorem lvl_leq_split_meets_of {k : Nat} {V : Tables2} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lvl_leq_split k)
     (hcore : (leqCoreC V).Meets 0 (Kraken.Labels.label! "lvl_leq_core"))
     (hsimp : (simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))
     (hsubst : (lvlSubstMC V).Meets 0 (Kraken.Labels.label! "lvl_subst_m"))

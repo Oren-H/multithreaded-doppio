@@ -67,7 +67,7 @@ public import Doppio.Bytes.Binary.Parts.Rodata30
 public import Doppio.Bytes.Binary.Parts.Rodata31
 public import Doppio.Bytes.Binary.Parts.Start00
 public import Doppio.Bytes.Binary.Parts.StartRodata00
-import all ConLecheX86Text.Version29
+import all ConLecheX86Text.Version30
 import all ConLecheX86Text.PinData_7dff9c53
 import all Doppio.Start.Text
 
@@ -84,150 +84,150 @@ public section
 
 namespace Doppio.Bytes.Binary
 
-/-! ## `Doppio.Bytes.Binary.checkerCode`: 545 parts, 61870 directives, 225877 bytes -/
+/-! ## `Doppio.Bytes.Binary.checkerCode`: 545 parts, 61912 directives, 226030 bytes -/
 
-theorem codeT0 : Laid false labels text 394 ConLecheX86.Text.Version29.fn.abs_range 1811 :=
+theorem codeT0 : Laid false labels text 394 ConLecheX86.Text.Version30.fn.abs_range 1811 :=
   (.append code1 code2)
 
-theorem codeT1 : Laid false labels text 1811 ConLecheX86.Text.Version29.fn.ctx 3654 :=
+theorem codeT1 : Laid false labels text 1811 ConLecheX86.Text.Version30.fn.ctx 3654 :=
   (.append code3 (.append code4 code5))
 
-theorem codeT2 : Laid false labels text 7091 ConLecheX86.Text.Version29.fn.decl_arms 8423 :=
+theorem codeT2 : Laid false labels text 7091 ConLecheX86.Text.Version30.fn.decl_arms 8423 :=
   (.append code15 code16)
 
-theorem codeT3 : Laid false labels text 8558 ConLecheX86.Text.Version29.fn.defeq 10648 :=
+theorem codeT3 : Laid false labels text 8558 ConLecheX86.Text.Version30.fn.defeq 10648 :=
   (.append code19 (.append code20 code21))
 
-theorem codeT4 : Laid false labels text 14242 ConLecheX86.Text.Version29.fn.entry_layout 19892 :=
+theorem codeT4 : Laid false labels text 14242 ConLecheX86.Text.Version30.fn.entry_layout 19892 :=
   (.append (.append code36 code37) (.append code38 (.append code39 code40)))
 
-theorem codeT5 : Laid false labels text 30485 ConLecheX86.Text.Version29.fn.ib_class_gen_pieces 31251 :=
+theorem codeT5 : Laid false labels text 30485 ConLecheX86.Text.Version30.fn.ib_class_gen_pieces 31251 :=
   (.append code88 code89)
 
-theorem codeT6 : Laid false labels text 31518 ConLecheX86.Text.Version29.fn.ib_class_gen_rule 32467 :=
+theorem codeT6 : Laid false labels text 31518 ConLecheX86.Text.Version30.fn.ib_class_gen_rule 32467 :=
   (.append code91 code92)
 
-theorem codeT7 : Laid false labels text 37865 ConLecheX86.Text.Version29.fn.ib_crec_make 38698 :=
+theorem codeT7 : Laid false labels text 37865 ConLecheX86.Text.Version30.fn.ib_crec_make 38698 :=
   (.append code109 code110)
 
-theorem codeT8 : Laid false labels text 47142 ConLecheX86.Text.Version29.fn.ib_nest_pos 50097 :=
+theorem codeT8 : Laid false labels text 47142 ConLecheX86.Text.Version30.fn.ib_nest_pos 50097 :=
   (.append (.append code142 code143) (.append code144 code145))
 
-theorem codeT9 : Laid false labels text 51816 ConLecheX86.Text.Version29.fn.ib_read_block 52732 :=
+theorem codeT9 : Laid false labels text 51816 ConLecheX86.Text.Version30.fn.ib_read_block 52732 :=
   (.append code154 code155)
 
-theorem codeT10 : Laid false labels text 54545 ConLecheX86.Text.Version29.fn.ib_replace_fvars 55341 :=
+theorem codeT10 : Laid false labels text 54545 ConLecheX86.Text.Version30.fn.ib_replace_fvars 55341 :=
   (.append code162 code163)
 
-theorem codeT11 : Laid false labels text 60436 ConLecheX86.Text.Version29.fn.ib_target_pins 61706 :=
+theorem codeT11 : Laid false labels text 60436 ConLecheX86.Text.Version30.fn.ib_target_pins 61706 :=
   (.append code185 code186)
 
-theorem codeT12 : Laid false labels text 62256 ConLecheX86.Text.Version29.fn.infer 68423 :=
+theorem codeT12 : Laid false labels text 62256 ConLecheX86.Text.Version30.fn.infer 68423 :=
   (.append (.append code190 (.append code191 code192)) (.append (.append code193 code194) (.append code195 code196)))
 
-theorem codeT13 : Laid false labels text 68423 ConLecheX86.Text.Version29.fn.inst_lift 69653 :=
+theorem codeT13 : Laid false labels text 68423 ConLecheX86.Text.Version30.fn.inst_lift 69653 :=
   (.append code197 code198)
 
-theorem codeT14 : Laid false labels text 69658 ConLecheX86.Text.Version29.fn.inst_lparams 70624 :=
+theorem codeT14 : Laid false labels text 69658 ConLecheX86.Text.Version30.fn.inst_lparams 70624 :=
   (.append code200 code201)
 
-theorem codeT15 : Laid false labels text 71241 ConLecheX86.Text.Version29.fn.inst_rev_m 77692 :=
+theorem codeT15 : Laid false labels text 71241 ConLecheX86.Text.Version30.fn.inst_rev_m 77692 :=
   (.append (.append (.append code203 code204) (.append code205 code206)) (.append (.append code207 code208) (.append
   code209 code210)))
 
-theorem codeT16 : Laid false labels text 77692 ConLecheX86.Text.Version29.fn.inst_lr 81426 :=
+theorem codeT16 : Laid false labels text 77692 ConLecheX86.Text.Version30.fn.inst_lr 81426 :=
   (.append (.append code211 code212) (.append code213 code214))
 
-theorem codeT17 : Laid false labels text 82051 ConLecheX86.Text.Version29.fn.iota_rec 83501 :=
+theorem codeT17 : Laid false labels text 82051 ConLecheX86.Text.Version30.fn.iota_rec 83501 :=
   (.append code219 code220)
 
-theorem codeT18 : Laid false labels text 85868 ConLecheX86.Text.Version29.fn.lazy_delta 87846 :=
+theorem codeT18 : Laid false labels text 85868 ConLecheX86.Text.Version30.fn.lazy_delta 87846 :=
   (.append code236 code237)
 
-theorem codeT19 : Laid false labels text 88021 ConLecheX86.Text.Version29.fn.lazy_delta_step 88991 :=
+theorem codeT19 : Laid false labels text 88021 ConLecheX86.Text.Version30.fn.lazy_delta_step 88991 :=
   (.append code239 code240)
 
-theorem codeT20 : Laid false labels text 88991 ConLecheX86.Text.Version29.fn.proj_field 89920 :=
+theorem codeT20 : Laid false labels text 88991 ConLecheX86.Text.Version30.fn.proj_field 89920 :=
   (.append code241 code242)
 
-theorem codeT21 : Laid false labels text 89920 ConLecheX86.Text.Version29.fn.proj_mask 91601 :=
+theorem codeT21 : Laid false labels text 89920 ConLecheX86.Text.Version30.fn.proj_mask 91601 :=
   (.append code243 code244)
 
-theorem codeT22 : Laid false labels text 92584 ConLecheX86.Text.Version29.fn.lift_loose 93537 :=
+theorem codeT22 : Laid false labels text 92584 ConLecheX86.Text.Version30.fn.lift_loose 93537 :=
   (.append code248 code249)
 
-theorem codeT23 : Laid false labels text 96593 ConLecheX86.Text.Version29.fn.lvl_leq 97641 :=
+theorem codeT23 : Laid false labels text 96593 ConLecheX86.Text.Version30.fn.lvl_leq 97641 :=
   (.append code261 code262)
 
-theorem codeT24 : Laid false labels text 98047 ConLecheX86.Text.Version29.fn.lvl_nf 100374 :=
+theorem codeT24 : Laid false labels text 98047 ConLecheX86.Text.Version30.fn.lvl_nf 100374 :=
   (.append code264 (.append code265 code266))
 
-theorem codeT25 : Laid false labels text 105638 ConLecheX86.Text.Version29.fn.nat_big 106575 :=
+theorem codeT25 : Laid false labels text 105638 ConLecheX86.Text.Version30.fn.nat_big 106575 :=
   (.append code282 code283)
 
-theorem codeT26 : Laid false labels text 117335 ConLecheX86.Text.Version29.fn.pg_line 120959 :=
+theorem codeT26 : Laid false labels text 117335 ConLecheX86.Text.Version30.fn.pg_line 120959 :=
   (.append (.append code330 code331) (.append code332 code333))
 
-theorem codeT27 : Laid false labels text 120959 ConLecheX86.Text.Version29.fn.pg_meta 121915 :=
+theorem codeT27 : Laid false labels text 120959 ConLecheX86.Text.Version30.fn.pg_meta 121915 :=
   (.append code334 code335)
 
-theorem codeT28 : Laid false labels text 124405 ConLecheX86.Text.Version29.fn.pin_list_ok 125375 :=
+theorem codeT28 : Laid false labels text 124405 ConLecheX86.Text.Version30.fn.pin_list_ok 125375 :=
   (.append code347 code348)
 
-theorem codeT29 : Laid false labels text 127816 ConLecheX86.Text.Version29.fn.pn_entry 129495 :=
+theorem codeT29 : Laid false labels text 127816 ConLecheX86.Text.Version30.fn.pn_entry 129495 :=
   (.append code357 code358)
 
-theorem codeT30 : Laid false labels text 130914 ConLecheX86.Text.Version29.fn.pr_hoist 133630 :=
+theorem codeT30 : Laid false labels text 130914 ConLecheX86.Text.Version30.fn.pr_hoist 133630 :=
   (.append code367 (.append code368 code369))
 
-theorem codeT31 : Laid false labels text 134643 ConLecheX86.Text.Version29.fn.prop_pw 135848 :=
+theorem codeT31 : Laid false labels text 134643 ConLecheX86.Text.Version30.fn.prop_pw 135848 :=
   (.append code374 code375)
 
-theorem codeT32 : Laid false labels text 135848 ConLecheX86.Text.Version29.fn.ps_plain 155217 :=
+theorem codeT32 : Laid false labels text 135848 ConLecheX86.Text.Version30.fn.ps_plain 155217 :=
   (.append (.append (.append (.append code376 code377) (.append code378 code379)) (.append (.append code380 code381)
   (.append code382 code383))) (.append (.append (.append code384 code385) (.append code386 code387)) (.append
   (.append code388 code389) (.append code390 (.append code391 code392)))))
 
-theorem codeT33 : Laid false labels text 155563 ConLecheX86.Text.Version29.fn.ps_str 156800 :=
+theorem codeT33 : Laid false labels text 155563 ConLecheX86.Text.Version30.fn.ps_str 156800 :=
   (.append code395 code396)
 
-theorem codeT34 : Laid false labels text 160140 ConLecheX86.Text.Version29.fn.reduce_proj 161257 :=
+theorem codeT34 : Laid false labels text 160140 ConLecheX86.Text.Version30.fn.reduce_proj 161257 :=
   (.append code415 code416)
 
-theorem codeT35 : Laid false labels text 171800 ConLecheX86.Text.Version29.fn.unfold_def 173964 :=
+theorem codeT35 : Laid false labels text 171800 ConLecheX86.Text.Version30.fn.unfold_def 173964 :=
   (.append code457 (.append code458 code459))
 
-theorem codeT36 : Laid false labels text 175542 ConLecheX86.Text.Version29.fn.whnf_core 178155 :=
+theorem codeT36 : Laid false labels text 175542 ConLecheX86.Text.Version30.fn.whnf_core 178155 :=
   (.append code464 (.append code465 code466))
 
-theorem codeT37 : Laid false labels text 178155 ConLecheX86.Text.Version29.fn.wm_run 184863 :=
+theorem codeT37 : Laid false labels text 178155 ConLecheX86.Text.Version30.fn.wm_run 184863 :=
   (.append (.append (.append code467 code468) (.append code469 code470)) (.append (.append code471 code472) (.append
   code473 code474)))
 
-theorem codeT38 : Laid false labels text 184863 ConLecheX86.Text.Version29.fn.wm_iota 185867 :=
+theorem codeT38 : Laid false labels text 184863 ConLecheX86.Text.Version30.fn.wm_iota 185867 :=
   (.append code475 code476)
 
-theorem codeT39 : Laid false labels text 186443 ConLecheX86.Text.Version29.fn.cap_promote 188464 :=
+theorem codeT39 : Laid false labels text 186443 ConLecheX86.Text.Version30.fn.cap_promote 188464 :=
   (.append code480 (.append code481 code482))
 
-theorem codeT40 : Laid false labels text 188464 ConLecheX86.Text.Version29.fn.cap_rehash 190146 :=
+theorem codeT40 : Laid false labels text 188464 ConLecheX86.Text.Version30.fn.cap_rehash 190146 :=
   (.append code483 code484)
 
-theorem codeT41 : Laid false labels text 191847 ConLecheX86.Text.Version29.fn.sg_gates 192840 :=
+theorem codeT41 : Laid false labels text 191847 ConLecheX86.Text.Version30.fn.sg_gates 192840 :=
   (.append code495 code496)
 
-theorem codeT42 : Laid false labels text 195208 ConLecheX86.Text.Version29.fn.inst_lparams_x 196873 :=
+theorem codeT42 : Laid false labels text 195208 ConLecheX86.Text.Version30.fn.inst_lparams_x 196873 :=
   (.append code503 code504)
 
-theorem codeT43 : Laid false labels text 199724 ConLecheX86.Text.Version29.fn.cap_again 201410 :=
+theorem codeT43 : Laid false labels text 199724 ConLecheX86.Text.Version30.fn.cap_again 201410 :=
   (.append code512 code513)
 
-theorem codeT44 : Laid false labels text 202984 ConLecheX86.Text.Version29.fn.ps_lines 223666 :=
+theorem codeT44 : Laid false labels text 202984 ConLecheX86.Text.Version30.fn.ps_lines 223666 :=
   (.append (.append (.append (.append code517 code518) (.append code519 code520)) (.append (.append code521 code522)
   (.append code523 (.append code524 code525)))) (.append (.append (.append code526 code527) (.append code528
   code529)) (.append (.append code530 code531) (.append code532 (.append code533 code534)))))
 
-theorem codeT45 : Laid false labels text 0 ConLecheX86.Text.Version29.code 225877 :=
+theorem codeT45 : Laid false labels text 0 ConLecheX86.Text.Version30.code 226030 :=
   (.append (.append (.append (.append (.append (.append (.append (.append code0 (.append codeT0 codeT1)) (.append
   code6 (.append code7 code8))) (.append (.append code9 (.append code10 code11)) (.append (.append code12 code13)
   (.append code14 codeT2)))) (.append (.append (.append code17 (.append code18 codeT3)) (.append (.append code22
@@ -300,7 +300,7 @@ theorem codeT45 : Laid false labels text 0 ConLecheX86.Text.Version29.code 22587
   (.append code515 code516)) (.append (.append codeT44 code535) (.append code536 code537))) (.append (.append
   code538 (.append code539 code540)) (.append (.append code541 code542) (.append code543 code544)))))))))
 
-theorem codeT46 : Laid false labels text 0 Doppio.Bytes.Binary.checkerCode 225877 :=
+theorem codeT46 : Laid false labels text 0 Doppio.Bytes.Binary.checkerCode 226030 :=
   codeT45
 
 theorem checkerCode_laid : Laid false labels text 0 checkerCode textSegment.filesz :=
@@ -308,7 +308,7 @@ theorem checkerCode_laid : Laid false labels text 0 checkerCode textSegment.file
 
 /-! ## `Doppio.Bytes.Binary.checkerRodata`: 2178 parts, 557173 directives, 4442672 bytes -/
 
-theorem rodataT0 : Laid true labels rodata 0 ConLecheX86.Text.Version29.rodataOwn 29515 :=
+theorem rodataT0 : Laid true labels rodata 0 ConLecheX86.Text.Version30.rodataOwn 29515 :=
   (.append (.append (.append (.append rodata0 rodata1) (.append rodata2 (.append rodata3 rodata4))) (.append (.append
   rodata5 (.append rodata6 rodata7)) (.append rodata8 (.append rodata9 rodata10)))) (.append (.append (.append
   rodata11 rodata12) (.append rodata13 (.append rodata14 rodata15))) (.append (.append rodata16 (.append rodata17
@@ -718,7 +718,7 @@ theorem rodataT1 : Laid true labels rodata 29520 ConLecheX86.Text.PinData_7dff9c
   rodata2167 rodata2168))) (.append (.append (.append rodata2169 rodata2170) (.append rodata2171 rodata2172))
   (.append (.append rodata2173 rodata2174) (.append rodata2175 (.append rodata2176 rodata2177))))))))))))
 
-theorem rodataT2 : Laid true labels rodata 0 ConLecheX86.Text.Version29.rodata 4442672 :=
+theorem rodataT2 : Laid true labels rodata 0 ConLecheX86.Text.Version30.rodata 4442672 :=
   (.append rodataT0 (.append rodata22 rodataT1))
 
 theorem rodataT3 : Laid true labels rodata 0 Doppio.Bytes.Binary.checkerRodata 4442672 :=
@@ -738,12 +738,12 @@ theorem startT1 : Laid false labels startText 0 Doppio.Bytes.Binary.startCode 84
 theorem startCode_laid : Laid false labels startText 0 startCode osStart :=
   startT1
 
-/-! ## `Doppio.Bytes.Binary.startTables`: 2 parts, 506 directives, 493 bytes -/
+/-! ## `Doppio.Bytes.Binary.startTables`: 2 parts, 510 directives, 497 bytes -/
 
-theorem startRodataT0 : Laid true labels startRodata 0 ConLecheX86.Text.Start.rodata 493 :=
+theorem startRodataT0 : Laid true labels startRodata 0 ConLecheX86.Text.Start.rodata 497 :=
   (.append startRodata0 startRodata1)
 
-theorem startRodataT1 : Laid true labels startRodata 0 Doppio.Bytes.Binary.startTables 493 :=
+theorem startRodataT1 : Laid true labels startRodata 0 Doppio.Bytes.Binary.startTables 497 :=
   startRodataT0
 
 theorem startTables_laid : Laid true labels startRodata 0 startTables startRodataSegment.filesz :=

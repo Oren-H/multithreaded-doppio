@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F9.CrModel
+import ConLecheX86.F2.Prove.F9.CrMarks
 import ConLecheX86.F2.Prove.F9.CrCall
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.Prove.Walk.Wrap
@@ -161,7 +162,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
     (topCuts x R ra t).Region (crTopX.Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hregs, hdf, hkept, hargsT, haccT, hal16, hretT⟩ := hpre
-  obtain ⟨h14, h15, hdi, hok, hrep, hlive, hnames, hwk, hml, hst, hlim, hlo32, hA, hf⟩ := id hargsT
+  obtain ⟨h14, h15, hdi, hok, hrep, hlive, hnames, hwk, hml, hst, hlim, hlo32, hA, hf, -⟩ := id hargsT
   obtain ⟨hsacc, heacc, hH, h56, h532, h928, hW, hSA⟩ := id haccT
   have hsp : s.regs.rsp = t.regs.rsp := by rw [hregs]
   have hrdi : s.regs.rdi = t.regs.rdi := by rw [hregs]
@@ -276,7 +277,7 @@ theorem r_go {k : Nat} (hk : XInfixAt code k) (x : CArgs)
     (topCuts x R ra t).Region (crTopX.Outcome 0 x R ra t) (.go g aw) := by
   xenter hk
   obtain ⟨⟨hsp, hrdi, hbp, h12, h13, h14, h15, hdf, hkept⟩, hargsT, haccT, hal16, hretT, ⟨hml, hstg, hmo⟩⟩ := hpre
-  obtain ⟨h14t, h15t, hdi, hok, hrep, hlive, hnames, hwk, hml0, hst0, hlim, hlo32, hA, hf⟩ := id hargsT
+  obtain ⟨h14t, h15t, hdi, hok, hrep, hlive, hnames, hwk, hml0, hst0, hlim, hlo32, hA, hf, hres⟩ := id hargsT
   obtain ⟨hsacc, heacc, hH, h56, h532, h928, hW, hSA⟩ := id haccT
   have h14s : s.regs.r14.toBitVec = x.S := by rw [h14]; exact h14t
   have h15s : s.regs.r15.toBitVec = x.B := by rw [h15]; exact h15t
@@ -308,6 +309,11 @@ theorem r_go {k : Nat} (hk : XInfixAt code k) (x : CArgs)
     rw [Nat.mod_eq_of_lt h32, Nat.mod_eq_of_lt (by lia)]
   have hc : (crGoBelowX (ansT x) (x.h + 1)).Meets 0 (Kraken.Labels.label! "cr_go") :=
     fun y R' ra' t' hcall hargs hacc hstk => hgo y R' ra' t' hcall hargs.1 hacc hstk
+  have hmk : ∀ h v, x.st.node? h = some (.e v) → x.st.resBit h = true → crAns x.st x.V (litN x.st x.V x.hs) (litS x.st x.V x.hs) h = some true := by
+    intro h v _ hb
+    have h1 := marks_of_rbase hok.wf hres hb
+    rw [natLitH_eq_litN hwk, litFlagsH_eq_litS hwk] at h1
+    exact h1
   rw [← h14s] at h928
   simp only [GoMem, TopCells]
   rw [e8, e16, e24, e0, ← h14s]
@@ -317,7 +323,7 @@ theorem r_go {k : Nat} (hk : XInfixAt code k) (x : CArgs)
     (F := ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗ (((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
       (((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r12.toBitVec) ∗ (memRegion s.regs.rsp.toBitVec 8 ∗
       (((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.A) ∗ R)))))
-    (by xtgt) hc ?_ h14s h15s ?_ h12 ?_ hok hrep hlive hnames (crAns_spec hok.wf) hml (hmo _ _ (by decide)) hstg
+    (by xtgt) hc ?_ h14s h15s ?_ h12 ?_ hok hrep hlive hnames (crAns_spec hok.wf hmk) hml (hmo _ _ (by decide)) hstg
     hlim hA hf (Nat.lt_succ_self _) hsacc heacc hH h56 h532 hW hneed harea hal0 hdf ?_ ?_
   · simp only [CrCells, goX]
     rw [← h14s]

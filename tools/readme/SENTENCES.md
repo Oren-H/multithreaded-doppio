@@ -120,7 +120,6 @@ repository. Sentences that no program can show are not in the table: who made th
 | FILE is an export as `leanexport` writes it, a program that comes with Lean; the format is that of the project `lean4export`, and Doppio does not look at its version number. | leanexport comes with Lean; the version number of the format is not looked at | `others.leanexport-comes-with-lean` `example.format-version-not-looked-at` `example.leanexport-comes-with-lean` |
 | FILE may be a pipe. | FILE may be a pipe | `example.pipe` `start.tests-pipe` |
 | Doppio runs on x86-64 Linux, on one thread. | x86-64 Linux, one thread | `start.static` `start.one-thread` `page.made-again` |
-| The program's own messages still call it `leap`. | the binary's messages carry the old name | `page.messages-name` |
 | Exit status / What the program means by it | the head of a table | none |
 | 0 / accepted: the theorem applies | status 0 | `example.two-prints-verdict-0` `later.statements-pinned` `example.small-theorem-accepted` `example.verdict-line` |
 | 1 / rejected: a declaration is wrong, or the file is not an export (one exception, very large numbers: "Limits") | status 1: a wrong declaration, no export; the one exception: very large numbers | `limits.wrong-proof` `example.no-export-status-1` `limits.power-too-large` `example.wrong-declaration-status-1` `example.very-large-power-status-1` `limits.numbers-beyond-con-leche` |
@@ -185,7 +184,6 @@ repository. Sentences that no program can show are not in the table: who made th
 | `page.layout` | under every path of the layout lies what its row says | every row |
 | `page.paths` | every path of this repository that the page names is in the tree | 0 missing |
 | `page.one-theorem` | the second theorem stands in one row of the layout and nowhere else | 1 row |
-| `page.messages-name` | the page says that the messages carry the old name if the binary's do, and only then | as the binary prints |
 | `page.short-files` | the files that the page calls short are short | under 500 lines each |
 | `page.four-parts` | each of the four parts of the proof is a theorem in the tree, and the top theorem is put together from them | 4 of 4 |
 | `page.mostly-the-checker` | nearly all of the proof is the checker's | over 90 of 100 Lean lines |

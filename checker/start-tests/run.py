@@ -133,19 +133,21 @@ def traced(group, case, args, opts=(), want=None, want_read=None, stdin=subproce
     if want_path is not None and f["path"] != want_path:
         problems.append("opened %r, wanted %r" % (f["path"], want_path))
     if want_err is not None:
-        got = p.stderr.decode("latin-1").split("\n")[0]
-        if got != want_err:
-            problems.append("said %r, wanted %r" % (got, want_err))
+        got = p.stderr.decode("latin-1")
+        if got != want_err + USAGE:
+            problems.append("said %r, wanted %r" % (got, want_err + USAGE))
     record(group, case, status, f, problems)
     return status, data, f
 
 
-E = {"no_map": "leap: cannot map memory (the input, or a work region this large)",
-     "bad_number": "leap: --work-gib takes a number of GiB, 1 to 65536",
-     "unknown": "leap: unknown argument", "no_file": "leap: no input file",
-     "no_open": "leap: cannot open the input file", "no_read": "leap: cannot read the input file",
-     "too_large": "leap: the input is not smaller than the work region (--work-gib)",
-     "no_give_back": "leap: cannot give the input's pages back"}
+E = {"no_map": "doppio: cannot map memory (the input, or a work region this large)",
+     "bad_number": "doppio: --work-gib takes a number of GiB, 1 to 65536",
+     "unknown": "doppio: unknown argument", "no_file": "doppio: no input file",
+     "no_open": "doppio: cannot open the input file", "no_read": "doppio: cannot read the input file",
+     "too_large": "doppio: the input is not smaller than the work region (--work-gib)",
+     "no_give_back": "doppio: cannot give the input's pages back"}
+# what follows on the standard error after each of them
+USAGE = "\nusage: doppio FILE [--work-gib N]\n"
 
 exports = sorted(f for f in os.listdir(A.exports) if f.endswith(".ndjson"))
 EXP = {f: open(os.path.join(A.exports, f), "rb").read() for f in exports}

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F11.Drv.ReduceMembersEntry
 import ConLecheX86.F2.Prove.F11.Drv.ReduceMembersCopy
 import ConLecheX86.F2.Prove.F11.Drv.ReduceMembersMem
@@ -78,7 +78,7 @@ theorem rm_meets_code {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : N
 the callees meets their contracts at needs `≤ nd` and the tier's pins obey `PinsLaw T`: the call returns with the
 reduced members in the new records (`RMOut`), the argument records untouched, or ends at a give-up. -/
 theorem ib_reduce_members_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_reduce_members k) (nd na nc nw ns np nq : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k) (nd na nc nw ns np nq : Nat)
     (hle : na ≤ nd ∧ nc ≤ nd ∧ nw ≤ nd ∧ nq ≤ nd ∧ ns ≤ nd ∧ np ≤ nd) (hpins : PinsLaw T)
     (hal : (ConLecheX86.F2.Prove.F11.G2.allocIC T na).Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (hpi : (piResultG T np).Meets 0 (Kraken.Labels.label! "ib_pi_result"))

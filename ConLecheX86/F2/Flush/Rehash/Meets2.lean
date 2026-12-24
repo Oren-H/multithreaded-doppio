@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Flush.Rehash.Hash2
 import ConLecheX86.F2.Flush.Rehash.Long2
 import ConLecheX86.F2.Flush.Rehash.Entry2
@@ -98,7 +98,7 @@ theorem capRehash2_meets_of {k : Nat} (hk : XInfixAt code2 k)
     (capRehash2_regions_of hk hzw x R ra t (hnat x R ra t) (hll x R ra t) (hts x R ra t)) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal, hstk⟩ hmem
 
-theorem capRehash2_meets_f2_of {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem capRehash2_meets_f2_of {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (hnat : ∀ {k : Nat}, XInfixAt code2 k → ∀ x R ra t img g h v,
       (cuts2 x R ra t).Region (capRehashC2.Outcome 16 x R ra t) (.natlit img g h v))
     (hll : ∀ {k : Nat}, XInfixAt code2 k → ∀ x R ra t img g h v,

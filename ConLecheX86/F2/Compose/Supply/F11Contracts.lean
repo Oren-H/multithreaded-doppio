@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Values.Inf3
 import ConLecheX86.F2.Compose.Values.PartF2C3
@@ -56,7 +56,7 @@ open Kraken.X64.Parser
 
 theorem supply_st_mk_lparam {code ro : Program}
     (hp : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: code)
-    (hgf : ConLecheX86.Text.Version29.fn.st_gen_fix <:+: code) :
+    (hgf : ConLecheX86.Text.Version30.fn.st_gen_fix <:+: code) :
     ∀ [XHost] [HostOf code ro],
       ConLecheX86.F2.Prove.Store.MkLParam.mkLParamC.Meets 0
         (Kraken.Labels.label! "st_mk_lparam") := by
@@ -68,7 +68,7 @@ theorem supply_st_mk_lparam {code ro : Program}
 
 /-- The maker's contract at the cut, from the two cut facts. -/
 theorem supply_st_mk_lparam_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro],
       ConLecheX86.F2.Prove.Store.MkLParam.mkLParamC.Meets 0
         (Kraken.Labels.label! "st_mk_lparam") :=
   supply_st_mk_lparam (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix

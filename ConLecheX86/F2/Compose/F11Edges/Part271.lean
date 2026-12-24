@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.Store.GenFixProof
 import ConLecheX86.Prove.Store.GenVarProof

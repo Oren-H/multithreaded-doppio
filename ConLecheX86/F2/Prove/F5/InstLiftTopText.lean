@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Prove.F5.InstLift
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5 ConLecheX86.Prove.F5.InstLift
 variable [XHost]
 
-theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k) {V : Tables2} {m dd : Nat}
+theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_lift k) {V : Tables2} {m dd : Nat}
     (hgo : (instLiftGoC V m dd).Meets dd (Kraken.Labels.label! "inst_lift_go"))
     (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (instLiftC V m dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") :=

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Drv.ConsRecsBare
@@ -101,7 +101,7 @@ abbrev DrvG32F2 : Prop :=
 
 /-- **The tail field `ib_check_block_tail` at the map `M`, relative to the driver**, from `h_drv`, with the callee
 contracts that read the view taken at the map's tier. -/
-theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (h_drv : DrvG32F2)
     (bf_meets : ConLecheX86.F2.Compose.Closed.Part293g.BfMeetsF2)
@@ -189,7 +189,7 @@ theorem ib_check_block_tail_atM_rel [XHost] {ro : Program} [HostOf ConLecheX86.T
       · have := hnd.2.2.1; have := hfl.1; lia)
     h_isRec
     (ConLecheX86.F2.Compose.Closed.Part293g.ib_block_flags_check_closed bf_meets
-      (code := ConLecheX86.Text.Version29.code) (ro := ro)
+      (code := ConLecheX86.Text.Version30.code) (ro := ro)
       ConLecheX86.F2.Compose.Placed3.inf3_ib_member_flags_check ConLecheX86.F2.Compose.Placed3.inf3_env_find_table
       ConLecheX86.F2.Compose.Placed3.inf3_lvl_zeroness h_bf)
     (h_bound nB hfl.1) (h_idx nI hfl.2.1) (h_cons nC)
@@ -210,7 +210,7 @@ theorem bfMeetsF2 : ConLecheX86.F2.Compose.Closed.Part293g.BfMeetsF2 := by
   intro σ _ _ k hk hz hm he
   exact ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck.ib_block_flags_check_meets hk hz hm he
 
-theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem ib_check_block_tail_atM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (h_isRec : (ConLecheX86.F2.Prove.F11.G2.isRecKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
       (Kraken.Labels.label! "ib_is_rec"))

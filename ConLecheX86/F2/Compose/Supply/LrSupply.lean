@@ -146,29 +146,29 @@ theorem lifts_allN (st0 : Store) (vi0 : StoreTImg) (g : TblImg) (fe : EnvV) : Li
 
 /-- **Where the text of every routine under `inst_lr` lies.** -/
 structure Places : Prop where
-  lr : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.inst_lr k
+  lr : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_lr k
   lv : ∃ k, XInfixAt ConLecheX86.F2.Prove.Walk.WmLv.code k
-  ilp : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k
-  ilpx : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams_x k
-  subst : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst k
-  app : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k
-  far : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_app_far k
-  low : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.inst_low k
-  lam : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k
-  pi : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k
+  ilp : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k
+  ilpx : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams_x k
+  subst : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst k
+  app : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k
+  far : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_app_far k
+  low : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_low k
+  lam : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam k
+  pi : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k
   bvar : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k
-  letE : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k
-  proj : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k
-  sort : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_sort k
-  const : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_const k
-  fvar : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k
-  llist : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_llist k
-  lsucc : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc k
-  lmax : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax k
-  limax : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax k
-  genFix : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix k
+  letE : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let k
+  proj : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k
+  sort : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k
+  const : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const k
+  fvar : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k
+  llist : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k
+  lsucc : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k
+  lmax : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k
+  limax : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax k
+  genFix : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k
   wrap : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k
-  zero : ∃ k, XInfixAt ConLecheX86.Text.Version29.fn.cap_zero_side k
+  zero : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.cap_zero_side k
 
 /-- **The walk and its entry**, at every view at which what they call meets its contract. -/
 structure Walks : Prop where

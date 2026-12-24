@@ -22,7 +22,7 @@ variable [XHost]
 
 /-- **`lit_shape_ok`, the pinned text**, placed anywhere: it meets `litShapeSC`, given `pin_eqe`'s read-only
 contract. -/
-theorem lit_shape_ok_meetsS {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lit_shape_ok k)
+theorem lit_shape_ok_meetsS {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lit_shape_ok k)
     (hE : ConLecheX86.F2.Prove.F9.PinEq.RO.eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe")) :
     litShapeSC.Meets 0 (Kraken.Labels.label! "lit_shape_ok") :=
   small_meets_code (code_eq_text ▸ hk) hE

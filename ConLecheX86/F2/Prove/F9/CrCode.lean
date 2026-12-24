@@ -47,14 +47,8 @@ cr_go:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
   movl 0(%r15,%rdi,4), %eax
-  testq %r12, %r12
-  je cr_go__nobase
   testl $1024, %eax
-  je cr_go__one⸩
-
-/-- `cr_go__nobase:` (2 instructions). -/
-def b4 : Program := ⸨prog|
-cr_go__nobase:
+  je cr_go__one
   cmpb $5, %al
   je cr_go__c3⸩
 
@@ -164,13 +158,11 @@ cr_go__c3:
   cmpl %edx, 8(%rcx)
   je cr_go__one⸩
 
-/-- `cr_go__m3:` (10 instructions). -/
+/-- `cr_go__m3:` (8 instructions). -/
 def b13 : Program := ⸨prog|
 cr_go__m3:
   pushq %rbp
   movq %rdi, %rbp
-  testq %r12, %r12
-  je cr_go__m3p
   movl 4(%r15,%rbp,4), %edi
   testl $1024, 0(%r15,%rdi,4)
   je cr_go__k1
@@ -178,25 +170,12 @@ cr_go__m3:
   testl %eax, %eax
   je cr_go__pop⸩
 
-/-- `cr_go__k1:` (7 instructions). -/
+/-- `cr_go__k1:` (6 instructions). -/
 def b13k : Program := ⸨prog|
 cr_go__k1:
   movl 8(%r15,%rbp,4), %edi
   testl $1024, 0(%r15,%rdi,4)
   je cr_go__mark
-  callq cr_go_set
-  testl %eax, %eax
-  je cr_go__pop
-  jmp cr_go__mark⸩
-
-/-- `cr_go__m3p:` (8 instructions). -/
-def b13p : Program := ⸨prog|
-cr_go__m3p:
-  movl 4(%r15,%rbp,4), %edi
-  callq cr_go_set
-  testl %eax, %eax
-  je cr_go__pop
-  movl 8(%r15,%rbp,4), %edi
   callq cr_go_set
   testl %eax, %eax
   je cr_go__pop⸩
@@ -231,6 +210,13 @@ cr_go__proj:
   testl %eax, %eax
   je cr_go__pop
   jmp cr_go__second⸩
+
+def bpad : Program := ⸨prog|
+  movq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax⸩
 
 /-- `cr_go_set:` (6 instructions). -/
 def bset : Program := ⸨prog|
@@ -296,6 +282,6 @@ cr_names__done:
   popq %rbp
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b4t ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b13k ++ b13p ++ b14 ++ b15 ++ b16 ++ bset ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22
+def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4t ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b13k ++ b14 ++ b15 ++ b16 ++ bpad ++ bset ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22
 
 end ConLecheX86.F2.Prove.F9.CrCode

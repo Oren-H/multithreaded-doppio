@@ -75,7 +75,8 @@ theorem qStep_all [X86WP.XHost] (T : ConLecheX86.Prove.Store.Tables2) : QStep T 
         wfit := hq.wfit
         stamps := hq.stamps
         lit := litBasis_of_decl hdecl hq.lit
-        closed := hext.ctx.trans hq.closed }
+        closed := hext.ctx.trans hq.closed
+        res := hq.res.step hext hdecl hR.1 hR.2.1 hR.2.2 }
   · intro g ent h1 h2 w hw
     obtain ⟨rfl, he⟩ := internE_new hmk h1 h2
     rw [he] at hw

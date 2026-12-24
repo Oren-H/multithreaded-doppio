@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaNStr
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -14,12 +14,12 @@ open ConLecheX86.Prove.F1.Apply (drop3)
 
 namespace ConLecheX86.F2.Prove.F1.Gap.PaNStr
 
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.pa_nstr := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.pa_nstr := by rfl
 
 variable [XHost]
 
 /-- **`pa_nstr` meets its contract**, wherever its code stands, when `st_intern_str` and `st_mk_nstr` meet theirs with any reservation `dg` and `pa_gap` its own. -/
-theorem pa_nstr_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_nstr k) (V : Tables2) {dg : Nat} (hdg : dg + 32 < 2 ^ 64)
+theorem pa_nstr_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.pa_nstr k) (V : Tables2) {dg : Nat} (hdg : dg + 32 < 2 ^ 64)
     (hin : ∀ x : String, (ConLecheX86.F2.Prove.Store.internStrVC V x).Meets dg (Kraken.Labels.label! "st_intern_str"))
     (hmk : (ConLecheX86.F2.Prove.Store.mkNStrVC V).Meets dg (Kraken.Labels.label! "st_mk_nstr")) (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) :
     (paNStrG V).Meets (dg + 32) (Kraken.Labels.label! "pa_nstr") := by

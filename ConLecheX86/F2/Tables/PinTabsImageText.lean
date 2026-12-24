@@ -13,7 +13,7 @@ open ConLecheX86.Compose.FrPost (pinTabRuns RunsInImage)
 
 namespace ConLecheX86.F2.Tables.PinTabsImage
 
-open ConLecheX86.Text.Version29 (rodata)
+open ConLecheX86.Text.Version30 (rodata)
 
 theorem lab_pn_dump_lits : rodata[3985]? = some (.label "pn_dump__lits") := by decide +kernel
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Bridge.Kept
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10
 import ConLecheX86.F2.Prove.Head.AskGet
@@ -64,7 +64,7 @@ theorem getQC_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {ng : Nat} (hng
     exact SepProp.entails_refl _
 
 /-- **At the text's placement.** -/
-theorem getQC_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_x_get k)
+theorem getQC_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_x_get k)
     (hfar : ConLecheX86.F2.Prove.Kept.KrFarX.farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
     (hmore : ConLecheX86.Prove.Kept.XGet.xMoreC.Meets 72 (Kraken.Labels.label! "kr_x_get_more")) (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {ng : Nat} (hng : 72 ≤ ng) :
     (ConLecheX86.F2.Prove.Head.getQC V (fun fe e => probeU fe e .whnf) ng).Meets 0 (Kraken.Labels.label! "kr_x_get") :=

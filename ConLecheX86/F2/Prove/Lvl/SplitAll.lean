@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Carry.Tie
 import ConLecheX86.F2.Prove.Lvl.SubstMC
 import ConLecheX86.F2.Prove.Lvl.LeqAll
@@ -19,15 +19,15 @@ namespace ConLecheX86.F2.Prove.Lvl.Leq
 
 /-- The texts of `lvl_flat.s`, `lvl_leq.s`, `lvl_leq_split.s`, `lvl_nf.s` and `lvl_simplify.s`, one behind the other. -/
 def leqText : Program :=
-  ((ConLecheX86.Text.Version29.fn.lvl_flat ++ ConLecheX86.Text.Version29.fn.lvl_leq) ++ (ConLecheX86.Text.Version29.fn.lvl_leq_split ++ ConLecheX86.Text.Version29.fn.lvl_nf)) ++
-    ConLecheX86.Text.Version29.fn.lvl_simplify
+  ((ConLecheX86.Text.Version30.fn.lvl_flat ++ ConLecheX86.Text.Version30.fn.lvl_leq) ++ (ConLecheX86.Text.Version30.fn.lvl_leq_split ++ ConLecheX86.Text.Version30.fn.lvl_nf)) ++
+    ConLecheX86.Text.Version30.fn.lvl_simplify
 
 variable [XHost]
 
 /-- Where the five files lie. -/
-theorem leqText_parts {k : Nat} (hk : XInfixAt leqText k) : (∃ i, XInfixAt ConLecheX86.Text.Version29.fn.lvl_flat i) ∧ (∃ i, XInfixAt ConLecheX86.Text.Version29.fn.lvl_leq i) ∧
-    (∃ i, XInfixAt ConLecheX86.Text.Version29.fn.lvl_leq_split i) ∧ (∃ i, XInfixAt ConLecheX86.Text.Version29.fn.lvl_nf i) ∧
-    ∃ i, XInfixAt ConLecheX86.Text.Version29.fn.lvl_simplify i :=
+theorem leqText_parts {k : Nat} (hk : XInfixAt leqText k) : (∃ i, XInfixAt ConLecheX86.Text.Version30.fn.lvl_flat i) ∧ (∃ i, XInfixAt ConLecheX86.Text.Version30.fn.lvl_leq i) ∧
+    (∃ i, XInfixAt ConLecheX86.Text.Version30.fn.lvl_leq_split i) ∧ (∃ i, XInfixAt ConLecheX86.Text.Version30.fn.lvl_nf i) ∧
+    ∃ i, XInfixAt ConLecheX86.Text.Version30.fn.lvl_simplify i :=
   have h := XInfixAt.append_left hk
   ⟨⟨_, XInfixAt.append_left (XInfixAt.append_left h)⟩, ⟨_, XInfixAt.append_right (XInfixAt.append_left h)⟩, ⟨_, XInfixAt.append_left (XInfixAt.append_right h)⟩,
     ⟨_, XInfixAt.append_right (XInfixAt.append_right h)⟩, ⟨_, XInfixAt.append_right hk⟩⟩

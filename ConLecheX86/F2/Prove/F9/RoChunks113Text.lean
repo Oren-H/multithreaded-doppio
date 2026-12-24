@@ -12,83 +12,83 @@ open ConLecheX86.Prove.F9.RoChunks (litOf litDir litBytes dirImage_lit runBytes_
 namespace ConLecheX86.F2.Prove.F9.RoChunks
 
 /-- The `.rodata` has at least the 5,526 directives of the text's own tables. -/
-theorem rodata_length : 5526 ≤ ConLecheX86.Text.Version29.rodata.length := ConLecheX86.F2.Roots.TieRodata.length_f2
+theorem rodata_length : 5526 ≤ ConLecheX86.Text.Version30.rodata.length := ConLecheX86.F2.Roots.TieRodata.length_f2
 
 /-- **The `.rodata` holds no instruction** (`TieRodata.rodata_data_f2`). -/
-theorem rodata_data : ∀ d ∈ ConLecheX86.Text.Version29.rodata, isInstrDir d = false :=
+theorem rodata_data : ∀ d ∈ ConLecheX86.Text.Version30.rodata, isInstrDir d = false :=
   ConLecheX86.F2.Roots.TieRodata.rodata_data_f2
 
-theorem lab_nil : ConLecheX86.Text.Version29.rodata[3052]? = some (.label "pf_nat__nil") := by decide +kernel
+theorem lab_nil : ConLecheX86.Text.Version30.rodata[3052]? = some (.label "pf_nat__nil") := by decide +kernel
 
-theorem lab_keys : ConLecheX86.Text.Version29.rodata[3069]? = some (.label "pg_line__keys") := by decide +kernel
+theorem lab_keys : ConLecheX86.Text.Version30.rodata[3069]? = some (.label "pg_line__keys") := by decide +kernel
 
-theorem lab_desc : ConLecheX86.Text.Version29.rodata[3232]? = some (.label "pg_line__desc") := by decide +kernel
+theorem lab_desc : ConLecheX86.Text.Version30.rodata[3232]? = some (.label "pg_line__desc") := by decide +kernel
 
-theorem lab_binfo : ConLecheX86.Text.Version29.rodata[3557]? = some (.label "pg_line__binfo") := by decide +kernel
+theorem lab_binfo : ConLecheX86.Text.Version30.rodata[3557]? = some (.label "pg_line__binfo") := by decide +kernel
 
-theorem lab_hstr : ConLecheX86.Text.Version29.rodata[3574]? = some (.label "pg_line__hstr") := by decide +kernel
+theorem lab_hstr : ConLecheX86.Text.Version30.rodata[3574]? = some (.label "pg_line__hstr") := by decide +kernel
 
-theorem lab_hreg : ConLecheX86.Text.Version29.rodata[3583]? = some (.label "pg_line__hreg") := by decide +kernel
+theorem lab_hreg : ConLecheX86.Text.Version30.rodata[3583]? = some (.label "pg_line__hreg") := by decide +kernel
 
-theorem lab_type : ConLecheX86.Text.Version29.rodata[3588]? = some (.label "pi_desc__tab_type") := by decide +kernel
+theorem lab_type : ConLecheX86.Text.Version30.rodata[3588]? = some (.label "pi_desc__tab_type") := by decide +kernel
 
-theorem lab_ctor : ConLecheX86.Text.Version29.rodata[3721]? = some (.label "pi_desc__tab_ctor") := by decide +kernel
+theorem lab_ctor : ConLecheX86.Text.Version30.rodata[3721]? = some (.label "pi_desc__tab_ctor") := by decide +kernel
 
-theorem lab_rec : ConLecheX86.Text.Version29.rodata[3790]? = some (.label "pi_desc__tab_rec") := by decide +kernel
+theorem lab_rec : ConLecheX86.Text.Version30.rodata[3790]? = some (.label "pi_desc__tab_rec") := by decide +kernel
 
-theorem lab_rule : ConLecheX86.Text.Version29.rodata[3883]? = some (.label "pi_desc__tab_rule") := by decide +kernel
+theorem lab_rule : ConLecheX86.Text.Version30.rodata[3883]? = some (.label "pi_desc__tab_rule") := by decide +kernel
 
-theorem lab_ind : ConLecheX86.Text.Version29.rodata[3912]? = some (.label "pi_desc__tab_ind") := by decide +kernel
+theorem lab_ind : ConLecheX86.Text.Version30.rodata[3912]? = some (.label "pi_desc__tab_ind") := by decide +kernel
 
-theorem lab_cls : ConLecheX86.Text.Version29.rodata[5013]? = some (.label "ps_str__cls") := by decide +kernel
+theorem lab_cls : ConLecheX86.Text.Version30.rodata[5013]? = some (.label "ps_str__cls") := by decide +kernel
 
-def nilLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3053).take 16).filterMap litOf
+def nilLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3053).take 16).filterMap litOf
 
-def keysLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3070).take 162).filterMap litOf
+def keysLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3070).take 162).filterMap litOf
 
-def descLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3233).take 324).filterMap litOf
+def descLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3233).take 324).filterMap litOf
 
-def binfoLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3558).take 16).filterMap litOf
+def binfoLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3558).take 16).filterMap litOf
 
-def hstrLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3575).take 8).filterMap litOf
+def hstrLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3575).take 8).filterMap litOf
 
-def hregLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3584).take 4).filterMap litOf
+def hregLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3584).take 4).filterMap litOf
 
-def typeLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3589).take 132).filterMap litOf
+def typeLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3589).take 132).filterMap litOf
 
-def ctorLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3722).take 68).filterMap litOf
+def ctorLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3722).take 68).filterMap litOf
 
-def recLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3791).take 92).filterMap litOf
+def recLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3791).take 92).filterMap litOf
 
-def ruleLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3884).take 28).filterMap litOf
+def ruleLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3884).take 28).filterMap litOf
 
-def indLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 3913).take 44).filterMap litOf
+def indLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 3913).take 44).filterMap litOf
 
-def clsLits : List (Nat × Int64) := ((ConLecheX86.Text.Version29.rodata.drop 5014).take 512).filterMap litOf
+def clsLits : List (Nat × Int64) := ((ConLecheX86.Text.Version30.rodata.drop 5014).take 512).filterMap litOf
 
-theorem nil_run : (ConLecheX86.Text.Version29.rodata.drop 3053).take 16 = nilLits.map litDir := by decide +kernel
+theorem nil_run : (ConLecheX86.Text.Version30.rodata.drop 3053).take 16 = nilLits.map litDir := by decide +kernel
 
-theorem keys_run : (ConLecheX86.Text.Version29.rodata.drop 3070).take 162 = keysLits.map litDir := by decide +kernel
+theorem keys_run : (ConLecheX86.Text.Version30.rodata.drop 3070).take 162 = keysLits.map litDir := by decide +kernel
 
-theorem desc_run : (ConLecheX86.Text.Version29.rodata.drop 3233).take 324 = descLits.map litDir := by decide +kernel
+theorem desc_run : (ConLecheX86.Text.Version30.rodata.drop 3233).take 324 = descLits.map litDir := by decide +kernel
 
-theorem binfo_run : (ConLecheX86.Text.Version29.rodata.drop 3558).take 16 = binfoLits.map litDir := by decide +kernel
+theorem binfo_run : (ConLecheX86.Text.Version30.rodata.drop 3558).take 16 = binfoLits.map litDir := by decide +kernel
 
-theorem hstr_run : (ConLecheX86.Text.Version29.rodata.drop 3575).take 8 = hstrLits.map litDir := by decide +kernel
+theorem hstr_run : (ConLecheX86.Text.Version30.rodata.drop 3575).take 8 = hstrLits.map litDir := by decide +kernel
 
-theorem hreg_run : (ConLecheX86.Text.Version29.rodata.drop 3584).take 4 = hregLits.map litDir := by decide +kernel
+theorem hreg_run : (ConLecheX86.Text.Version30.rodata.drop 3584).take 4 = hregLits.map litDir := by decide +kernel
 
-theorem type_run : (ConLecheX86.Text.Version29.rodata.drop 3589).take 132 = typeLits.map litDir := by decide +kernel
+theorem type_run : (ConLecheX86.Text.Version30.rodata.drop 3589).take 132 = typeLits.map litDir := by decide +kernel
 
-theorem ctor_run : (ConLecheX86.Text.Version29.rodata.drop 3722).take 68 = ctorLits.map litDir := by decide +kernel
+theorem ctor_run : (ConLecheX86.Text.Version30.rodata.drop 3722).take 68 = ctorLits.map litDir := by decide +kernel
 
-theorem rec_run : (ConLecheX86.Text.Version29.rodata.drop 3791).take 92 = recLits.map litDir := by decide +kernel
+theorem rec_run : (ConLecheX86.Text.Version30.rodata.drop 3791).take 92 = recLits.map litDir := by decide +kernel
 
-theorem rule_run : (ConLecheX86.Text.Version29.rodata.drop 3884).take 28 = ruleLits.map litDir := by decide +kernel
+theorem rule_run : (ConLecheX86.Text.Version30.rodata.drop 3884).take 28 = ruleLits.map litDir := by decide +kernel
 
-theorem ind_run : (ConLecheX86.Text.Version29.rodata.drop 3913).take 44 = indLits.map litDir := by decide +kernel
+theorem ind_run : (ConLecheX86.Text.Version30.rodata.drop 3913).take 44 = indLits.map litDir := by decide +kernel
 
-theorem cls_run : (ConLecheX86.Text.Version29.rodata.drop 5014).take 512 = clsLits.map litDir := by decide +kernel
+theorem cls_run : (ConLecheX86.Text.Version30.rodata.drop 5014).take 512 = clsLits.map litDir := by decide +kernel
 
 open ConLecheX86.Prove.F1 in
 theorem nil_bytes : nilLits.flatMap litBytes = ConLecheX86.Prove.F1.PsView.nilBytes := by decide +kernel
@@ -134,30 +134,30 @@ open ConLecheX86.Prove.F1
 /-- The image of the `.rodata` outside the twelve groups and of the code: what `roFix_keep`'s frames hold. -/
 def restImg (code : Program) (k0 k1 : Nat) : SepProp :=
   imageFrom (fun n => Host.addrOf (k0 + n)) code 0 ∗
-    (imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version29.rodata.take 3052) 0 ∗
-      (imageFrom (fun n => Host.addrOf (k1 + n)) ((ConLecheX86.Text.Version29.rodata.drop 3957).take 1056) 3957 ∗
-        imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version29.rodata.drop 5526) 5526))
+    (imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version30.rodata.take 3052) 0 ∗
+      (imageFrom (fun n => Host.addrOf (k1 + n)) ((ConLecheX86.Text.Version30.rodata.drop 3957).take 1056) 3957 ∗
+        imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version30.rodata.drop 5526) 5526))
 
 /-- **The text's image with the four chunks of `roFix_keep` taken out**, each in the chunk's own form, the rest of
 the image (`restImg`) as the frame. -/
-theorem textImage_groups (hro : Code ConLecheX86.Text.Version29.rodata k1) :
-    textImage code ConLecheX86.Text.Version29.rodata k0 k1 =
+theorem textImage_groups (hro : Code ConLecheX86.Text.Version30.rodata k1) :
+    textImage code ConLecheX86.Text.Version30.rodata k0 k1 =
       (ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ (ConLecheX86.Prove.F1.PgTables.TabImg ∗ (ConLecheX86.Prove.F1.Desc.DescImg ∗
         ((ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) ∗ restImg code k0 k1))) := by
   have hL := rodata_length
-  have h0 : imageFrom (fun n => Host.addrOf (k1 + n)) ConLecheX86.Text.Version29.rodata 0 =
-      imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version29.rodata.take 3052) 0 ∗
-        imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version29.rodata.drop 3052) 3052 := by
-    conv => lhs; rw [← List.take_append_drop 3052 ConLecheX86.Text.Version29.rodata]
+  have h0 : imageFrom (fun n => Host.addrOf (k1 + n)) ConLecheX86.Text.Version30.rodata 0 =
+      imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version30.rodata.take 3052) 0 ∗
+        imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version30.rodata.drop 3052) 3052 := by
+    conv => lhs; rw [← List.take_append_drop 3052 ConLecheX86.Text.Version30.rodata]
     rw [imageFrom_append, List.length_take,
-      Nat.min_eq_left (show 3052 ≤ ConLecheX86.Text.Version29.rodata.length by lia)]
+      Nat.min_eq_left (show 3052 ≤ ConLecheX86.Text.Version30.rodata.length by lia)]
     all_goals rfl
-  have h1 : imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version29.rodata.drop 3957) 3957 =
-      imageFrom (fun n => Host.addrOf (k1 + n)) ((ConLecheX86.Text.Version29.rodata.drop 3957).take 1056) 3957 ∗
-        imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version29.rodata.drop 5013) 5013 := by
-    conv => lhs; rw [← List.take_append_drop 1056 (ConLecheX86.Text.Version29.rodata.drop 3957)]
+  have h1 : imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version30.rodata.drop 3957) 3957 =
+      imageFrom (fun n => Host.addrOf (k1 + n)) ((ConLecheX86.Text.Version30.rodata.drop 3957).take 1056) 3957 ∗
+        imageFrom (fun n => Host.addrOf (k1 + n)) (ConLecheX86.Text.Version30.rodata.drop 5013) 5013 := by
+    conv => lhs; rw [← List.take_append_drop 1056 (ConLecheX86.Text.Version30.rodata.drop 3957)]
     rw [imageFrom_append, List.drop_drop, List.length_take, List.length_drop,
-      Nat.min_eq_left (show 1056 ≤ ConLecheX86.Text.Version29.rodata.length - 3957 by omega)]
+      Nat.min_eq_left (show 1056 ≤ ConLecheX86.Text.Version30.rodata.length - 3957 by omega)]
     all_goals rfl
   rw [textImage_eq, h0,
     peel (m := 16) (j := 3069) hro rodata_data lab_nil rfl (by lia) rfl,
@@ -193,25 +193,25 @@ theorem textImage_groups (hro : Code ConLecheX86.Text.Version29.rodata k1) :
   exact shuffle_groupsT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- **`roFix_keep`'s `hn`** at the real `.rodata`. -/
-theorem nil_chunk (hro : Code ConLecheX86.Text.Version29.rodata k1) :
-    ∃ X, textImage code ConLecheX86.Text.Version29.rodata k0 k1 = (ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ X :=
+theorem nil_chunk (hro : Code ConLecheX86.Text.Version30.rodata k1) :
+    ∃ X, textImage code ConLecheX86.Text.Version30.rodata k0 k1 = (ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ X :=
   ⟨_, textImage_groups hro⟩
 
 /-- **`roFix_keep`'s `ht`** at the real `.rodata`. -/
-theorem tab_chunk (hro : Code ConLecheX86.Text.Version29.rodata k1) :
-    ∃ X, textImage code ConLecheX86.Text.Version29.rodata k0 k1 = ConLecheX86.Prove.F1.PgTables.TabImg ∗ X :=
+theorem tab_chunk (hro : Code ConLecheX86.Text.Version30.rodata k1) :
+    ∃ X, textImage code ConLecheX86.Text.Version30.rodata k0 k1 = ConLecheX86.Prove.F1.PgTables.TabImg ∗ X :=
   ⟨(ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ (ConLecheX86.Prove.F1.Desc.DescImg ∗ ((ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) ∗ restImg code k0 k1)),
     by rw [textImage_groups hro]; exact shuffle_2 _ _ _⟩
 
 /-- **`roFix_keep`'s `hd`** at the real `.rodata`. -/
-theorem desc_chunk (hro : Code ConLecheX86.Text.Version29.rodata k1) :
-    ∃ X, textImage code ConLecheX86.Text.Version29.rodata k0 k1 = ConLecheX86.Prove.F1.Desc.DescImg ∗ X :=
+theorem desc_chunk (hro : Code ConLecheX86.Text.Version30.rodata k1) :
+    ∃ X, textImage code ConLecheX86.Text.Version30.rodata k0 k1 = ConLecheX86.Prove.F1.Desc.DescImg ∗ X :=
   ⟨(ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ (ConLecheX86.Prove.F1.PgTables.TabImg ∗ ((ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) ∗ restImg code k0 k1)),
     by rw [textImage_groups hro]; exact shuffle_3 _ _ _ _⟩
 
 /-- **`roFix_keep`'s `hc`** at the real `.rodata`. -/
-theorem cls_chunk (hro : Code ConLecheX86.Text.Version29.rodata k1) :
-    ∃ X, textImage code ConLecheX86.Text.Version29.rodata k0 k1 = (ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) ∗ X :=
+theorem cls_chunk (hro : Code ConLecheX86.Text.Version30.rodata k1) :
+    ∃ X, textImage code ConLecheX86.Text.Version30.rodata k0 k1 = (ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) ∗ X :=
   ⟨(ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ ConLecheX86.Prove.F1.PsView.nilBytes) ∗ (ConLecheX86.Prove.F1.PgTables.TabImg ∗ (ConLecheX86.Prove.F1.Desc.DescImg ∗ restImg code k0 k1)),
     by rw [textImage_groups hro]; exact shuffle_4 _ _ _ _ _⟩
 

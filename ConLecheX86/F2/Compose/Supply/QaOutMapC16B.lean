@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Supply.QaOutMapC16
@@ -25,7 +25,7 @@ open ConLecheX86.F2.Compose.ValueM (MapAt viewsAt)
 
 namespace ConLecheX86.F2.Compose.Supply.QaOutMapC16
 
-theorem p_quot_preds_ok : ConLecheX86.Text.F2.fn.quot_preds_ok <:+: ConLecheX86.Text.Version29.code :=
+theorem p_quot_preds_ok : ConLecheX86.Text.F2.fn.quot_preds_ok <:+: ConLecheX86.Text.Version30.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_quot_preds_ok
 
 theorem pin_at [XHost] (P : MapAt) (n : Nat)
@@ -42,7 +42,7 @@ theorem form_at [XHost] (P : MapAt) (n : Nat)
         (viewsAt P.M P.Lw P.is n).LR)).Meets 0 (Kraken.Labels.label! "quot_form_ok") :=
   ConLecheX86.F2.Prove.F9.Arms.BridgePinsM.quotForm_bridge P.M _ _ hform
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
 
 include ro
 

@@ -24,15 +24,6 @@ open_if_ns ConLecheX86.Prove.F9.Cr ConLecheX86.Prove.F9 ConLecheX86.Prove
 
 /-! ## The model side: the base test, the leaves, the shapes -/
 
-theorem ent_nb_r12 {x : CArgs} {r : BitVec 64} (h12 : r = baseW x.e) (hz : r = 0#64)
-    (hrep : ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e) : (x.V.ovl.isEmpty && x.st.resBit x.h) = false := by
-  have hl := hrep.ovl_len
-  have hn : x.e.n ≠ 0 := by
-    intro h0; rw [hz] at h12; simp [baseW, h0] at h12
-  cases hV : x.V.ovl with
-  | nil => rw [hV] at hl; simp at hl; lia
-  | cons _ _ => simp
-
 theorem ent_nb_bit {x : CArgs} (har : ArenaOK2 x.st x.img.us) {v : NodeE} (hv : x.st.node? x.h = some (.e v))
     (hb : (x.img.us.getD x.h 0#32 &&& 1024#32 == 0#32) = false) :
     (x.V.ovl.isEmpty && x.st.resBit x.h) = false := by
@@ -43,37 +34,16 @@ theorem ent_nb_bit {x : CArgs} (har : ArenaOK2 x.st x.img.us) {v : NodeE} (hv : 
     · exfalso; have := hr.2 hc; rw [this] at hb; exact absurd hb (by decide)
   simp [h2]
 
-theorem ent_base {x : CArgs} {r : BitVec 64} (h12 : r = baseW x.e) (hnz : (r == 0#64) = false)
-    (hrep : ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e) (har : ArenaOK2 x.st x.img.us) {v : NodeE}
-    (hv : x.st.node? x.h = some (.e v)) (hb : x.img.us.getD x.h 0#32 &&& 1024#32 = 0#32) :
-    (x.V.ovl.isEmpty && x.st.resBit x.h) = true := by
-  have hl := hrep.ovl_len
-  have hn : x.e.n = 0 := by
-    rw [h12] at hnz; unfold baseW at hnz
-    split at hnz
-    · assumption
-    · simp at hnz
-  have he : x.V.ovl.isEmpty = true := by
-    cases hV : x.V.ovl with
-    | nil => rfl
-    | cons _ _ => rw [hV] at hl; simp at hl; lia
-  rw [he, (rd_res har hv).1 hb]; rfl
-
 theorem ent_ans_nb {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {ans : Handle → Option Bool}
     (hspec : CrSpec st V ln ls ans) {h : Handle} {v : NodeE} (hv : st.node? h = some (.e v))
     (hnb : (V.ovl.isEmpty && st.resBit h) = false) : ans h = stepC st V ln ls ans v := by
-  rw [hspec h v hv, hnb]; rfl
-
-theorem ent_ans_base {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {ans : Handle → Option Bool}
-    (hspec : CrSpec st V ln ls ans) {h : Handle} {v : NodeE} (hv : st.node? h = some (.e v))
-    (hb : (V.ovl.isEmpty && st.resBit h) = true) : ans h = some true := by
-  rw [hspec h v hv, hb]; rfl
+  rw [hspec.1 h v hv, hnb]; rfl
 
 /-- The leaves `bvar` (tag 1) and `sort` (tag 3) answer `true`, with or without the base. -/
 theorem ent_leaf {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {ans : Handle → Option Bool}
     (hspec : CrSpec st V ln ls ans) {h : Handle} {v : NodeE} (hv : st.node? h = some (.e v)) {k : Nat}
     (ht : tagOf (Node.e v) = k) (hk : k = 1 ∨ k = 3) : ans h = some true := by
-  rw [hspec h v hv]
+  rw [hspec.1 h v hv]
   split
   · rfl
   · subst ht; cases v <;> simp_all [tagOf, stepC]
@@ -472,10 +442,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   · xend
     exact cr_exh2 hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
   all_goals try (
-    have hnb : (x.V.ovl.isEmpty && x.st.resBit x.h) = false := by
-      first
-      | exact ent_nb_r12 h12s (by assumption) hrep
-      | exact ent_nb_bit har hv (by assumption))
+    have hnb : (x.V.ovl.isEmpty && x.st.resBit x.h) = false := ent_nb_bit har hv (by assumption))
   all_goals try (
     xcut (.compound v)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, ⟨hargsT, haccT, hal16, hgf ‹_›, hretT⟩, hv,
@@ -494,7 +461,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
         hsaved hkept (aokf_init hal hmo hst) (ent_leaf hspec hv (ent_tagE har hv ‹_› (by decide)) (by decide)) rfl
         (hmem0 m (hmemC m hm))
     | exact cr_ret0 (aws := x.aws) (f := x.f) (b := true) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-        hsaved hkept (aokf_init hal hmo hst) (ent_ans_base hspec hv (ent_base h12s ‹_› hrep har hv ‹_›)) rfl
+        hsaved hkept (aokf_init hal hmo hst) (hspec.2 _ v hv ((rd_res har hv).1 ‹_›)) rfl
         (hmem0 m (hmemC m hm)))
   all_goals try (
     obtain ⟨w, rfl⟩ := ent_strlit (ent_tagE har hv (k := 10) ‹_› (by decide))

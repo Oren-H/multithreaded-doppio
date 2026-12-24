@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F7.V13.TwoTypesFacts
+import ConLecheX86.F2.Prove.F7.V13.TwoPairsCuts
 
 open Kraken.X64
 
@@ -38,7 +39,11 @@ set_option maxHeartbeats 16000000 in
 theorem r_two {k2 : Nat} (hk2 : XInfixAt TwoTypes.code k2) (n : Nat) (hn1 : 1 ≤ n)
     (W : KView) (hV : V = ConLecheX86.F2.Prove.F7.KView.withEnv W) (hKC : WcSlot K)
     (x : KArgs V HHD) (hab : x.a.a ≠ x.a.b) (R : SepProp) (ra : Int64) (t : MachineData) (σ : RState) (xi : KImg V) (φ : Nat) (na nb : Handle)
-    (bw : BitVec 32) (dw : BitVec 64) :
+    (bw : BitVec 32) (dw : BitVec 64)
+    (hpairs : ∀ (s : MachineData) (aw : BitVec 32) (b0 : BitVec 64) (h : Handle) (T : MachineState → Prop), TwoPairs.Fix V x t dw b0 → TwoPairs.Now V n x t b0 σ xi φ s →
+      s.regs.rsp.toBitVec = b0 → s.regs.rdi.toBitVec.toNat = x.a.a → s.regs.rsi.toBitVec.toNat = x.a.b → (s.dmem ⊨ InMemR V x R ra t xi φ aw bw dw b0) → aw.toNat = x.a.a → bw.toNat = x.a.b →
+      IsApp σ x.a.a → IsApp σ x.a.b → Red.appFnS σ.store x.a.a = some h → Red.appFnS σ.store x.a.b = some h → LzM V K PI LDS LR n x x.σ = TwoPairs.Dst V K n x σ →
+      (∀ st, (lazyNeC V K PI LDS LR n).Outcome 0 x R ra t st → T st) → Runs (Kraken.Labels.label! "defeq_two_types__walk") s T) :
     (cuts V K PI LDS LR n x R ra t).Region ((lazyNeC V K PI LDS LR n).Outcome 0 x R ra t) (.two σ xi φ na nb bw dw) := by
   subst hV
   xenter hk2
@@ -62,6 +67,7 @@ theorem r_two {k2 : Nat} (hk2 : XInfixAt TwoTypes.code k2) (n : Nat) (hn1 : 1 �
   have het := hrep.2.2.1.1.et_le
   have hgeo := hrep.2.2.1.1.eb_geom
   obtain ⟨htaga, hflda, hha2, hha3, hha32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hva
+  obtain ⟨-, -, -, -, hhb32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvb
   have hfld' : u64At xi.img.us (ha + 2) = pack na usa := hflda
   obtain ⟨Ls, hL⟩ := ConLecheX86.Prove.F7.WhnfCore.R3Aux.const_us hok.wf hva
   obtain ⟨-, hus2, hus32⟩ := ls_word hok hL
@@ -148,7 +154,6 @@ theorem r_two {k2 : Nat} (hk2 : XInfixAt TwoTypes.code k2) (n : Nat) (hn1 : 1 �
       rw [← h15, ← he11]
       xsep hm
   have h4a : BitVec.setWidth 8 (xi.env.ews.getD (ConLecheX86.F2.Prove.Env.nw xi.img.us na) 0#64) = 4#8 := by rw [← hixa]; assumption
-  xstep 1
   have hP : PairInd x.fe σ x.a.a x.a.b := ⟨ind_yes hia hfa hva hHa hRa h4a, ind_yes hib hfb hvb hHb hRb h4b⟩
   have hU : LzM (ConLecheX86.F2.Prove.F7.KView.withEnv W) K PI LDS LR n x x.σ =
       tailU x.e (K x.fe n x.e) x.fe (LDS x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b σ := hM.trans (stT_yes (pairInd_yes hP) hwA (hwB h6) hqn)
@@ -158,13 +163,40 @@ theorem r_two {k2 : Nat} (hk2 : XInfixAt TwoTypes.code k2) (n : Nat) (hn1 : 1 �
   have hPb : headIsProjH x.a.b σ = .ok (false, σ) := headIsProj_run hfb hvb
   have hT : LzM (ConLecheX86.F2.Prove.F7.KView.withEnv W) K PI LDS LR n x x.σ = M3c.defeqStuckHF2 x.e (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b σ :=
     hU2.trans (tailP_stuck hPa hPb)
-  xcut (.stuck σ xi φ x.a.a x.a.b bw dw)
-  · exact ⟨hin0, hT, hbx, hbw, hla, hlb⟩
-  · simp only [InMemB, FrameB]
+  xstep 2
+  next =>
+    xcut (.stuck σ xi φ x.a.a x.a.b bw dw)
+    · exact ⟨hin0, hT, hbx, hbw, hla, hlb⟩
+    · simp only [InMemB, FrameB]
+      rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
+          ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
+      simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
+      rw [← h15, ← he11]
+      xsep hm
+  have hcd : ha = hb := by
+    have hq : BitVec.setWidth 32 s.regs.rcx.toBitVec = BitVec.setWidth 32 s.regs.rdx.toBitVec := by assumption
+    have hq' := congrArg BitVec.toNat hq
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hra, hrb] at hq'
+    exact (Nat.mod_eq_of_lt hha32).symm.trans (hq'.trans (Nat.mod_eq_of_lt hhb32))
+  subst hcd
+  obtain ⟨hsp, hdf, hkept, hsv, h14t, h15t, h12, h14, -, hal, hlo8, harea, hsr, hsw, hlim, hφn, hφt, hφx, -, hacc, hG, hX, hX_pk⟩ := id hin0
+  have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep.1.wf
+  xstep 4
+  refine nil_exit (l := "defeq_two_types__walk") (label_head (b := TwoPairs.code) hk2.append_right rfl) ?_
+  refine exit_runs fun mm hmm => ?_
+  refine hpairs _ (BitVec.setWidth 32 s.regs.rbx.toBitVec) s.regs.rsp.toBitVec ha _ ?fix ?now rfl ?rdi ?rsi ?mem (cell_of hbx ha32) hbw hia hib hfa hfb hT
+    fun st h => Or.inl h
+  case fix => exact ⟨hsp, h12, hal, hlo8, harea, hsr, hsw, hlim, ⟨by rw [← h14t]; exact h14, by rw [← h15t]; exact h15⟩, hacc⟩
+  case now =>
+    exact ⟨rfl, by first | rfl | exact hdf, hkept, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t, hφn, hφt, hφx, hrep, hG, hX, hX_pk, hla, hlb⟩
+  case rdi => exact zx32 hbx ha32
+  case rsi => exact zx_cell hbw
+  case mem =>
+    simp only [InMemR]
     rw [kc_split, show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B xi.env =
         ConLecheX86.Prove.Env.EnvCells x.S xi.env from rfl]
     simp only [ConLecheX86.Prove.Env.EnvCells, KnotWords, LimitCell, FuelCell, TowerCell]
     rw [← h15, ← he11]
-    xsep hm
+    xsep hmm
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy

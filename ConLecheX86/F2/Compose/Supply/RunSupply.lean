@@ -26,7 +26,7 @@ import ConLecheX86.F2.Prove.Kept.LmPut
 import ConLecheX86.F2.Prove.F7.RnViewM
 import ConLecheX86.F2.Compose.BridgeF7
 import ConLecheX86.Hand.Prove.F7.ProjLazy
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Hand.Prove.Kept.XSeen
 import ConLecheX86.Hand.Prove.Kept.XSeenBy
 import ConLecheX86.F2.Compose.Closed.ReduceNatOutC3MDis5
@@ -65,8 +65,8 @@ open ConLecheX86.F2.Compose.Bridge.RangeTabK (wmW)
 
 namespace ConLecheX86.F2.Compose.Supply.RunSupply
 
-local notation "CODE" => ConLecheX86.Text.Version29.code
-local notation "RO" => ConLecheX86.Text.Version29.rodata
+local notation "CODE" => ConLecheX86.Text.Version30.code
+local notation "RO" => ConLecheX86.Text.Version30.rodata
 
 variable [XHost] [HostOf CODE RO] (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
 

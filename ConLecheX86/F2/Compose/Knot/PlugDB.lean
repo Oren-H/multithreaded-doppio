@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Compose.Closed.HdbodyC3M
@@ -16,7 +16,7 @@ open ConLecheX86.Model
 namespace ConLecheX86.F2.Compose.Knot.PlugDB
 
 /-- **`defeq_body` at every map**, relative to `hW`, `hlv`, `hpw`, `oA`. -/
-theorem hdbodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem hdbodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (hW : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
       ConLecheX86.F2.Prove.F7.DefeqC.NatNameSlot (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL))
     (hlv : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
@@ -37,9 +37,9 @@ theorem hdbodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.
       (ConLecheX86.F2.Prove.F7.DefeqStated.bodyU (ConLecheX86.F2.Prove.Head.UWm V.L2)) f).Meets 0
       (Kraken.Labels.label! "defeq_body") := by
   intro M _ hM V
-  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find
-  obtain ⟨_ks, hs⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_ks, hs⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_spine
   exact ConLecheX86.F2.Compose.Closed.HdbodyC3M.hdbody_c3M_of (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2)
     (ConLecheX86.F2.Prove.Head.UWm V.L2) M V (hW M hM V)

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Hand.Prove.F7.DomMatch.Knot
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoArmAppF
 import ConLecheX86.Hand.Prove.F7.DomMatch.GoArmBinB

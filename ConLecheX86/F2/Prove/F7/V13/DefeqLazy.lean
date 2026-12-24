@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.F7.V13.DefeqLazyFirst
 import ConLecheX86.F2.Prove.F7.V13.DefeqLazySecond
 import ConLecheX86.F2.Prove.F7.V13.DefeqLazySecondI
 import ConLecheX86.F2.Prove.F7.V13.DefeqLazyTwo
+import ConLecheX86.F2.Prove.F7.V13.TwoPairs
 import ConLecheX86.F2.Prove.F7.V13.DefeqLazyQuick
 import ConLecheX86.F2.Prove.F7.V13.DefeqLazyDelta
 import ConLecheX86.F2.Prove.F7.V13.DefeqLazyEnds
@@ -55,6 +56,8 @@ theorem lazy_regions {k : Nat} (hk : XInfixAt code k) {k2 : Nat} (hk2 : XInfixAt
     (hpp : (armC V K (fun e k fe => M3c.defeqProjPairGHF2 k fe (LDS e k fe)) n).Meets 0
       (Kraken.Labels.label! "defeq_proj_pair"))
     (hst : (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck"))
+    (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
+    (hsi : (armC V K M3c.stuckIrrelHF2 n).Meets 0 (Kraken.Labels.label! "stuck_irrel"))
     (x : KArgs V HHD) (hab : x.a.a ≠ x.a.b) (hxt : x.φ < fuelTop) (R : SepProp) (ra : Int64) (t : MachineData) :
     ∀ i, (cuts V K PI LDS LR n x R ra t).Region ((lazyNeC V K PI LDS LR n).Outcome 0 x R ra t) i
   | .entry => r_entry V K PI LDS LR hk n hqne x R ra t
@@ -69,6 +72,8 @@ theorem lazy_regions {k : Nat} (hk : XInfixAt code k) {k2 : Nat} (hk2 : XInfixAt
   | .spz2 σ xi φ a bw dw => r_spz2 V K PI LDS LR hk n hn1 W hV hKC x R ra t σ xi φ a bw dw
   | .pz2i σ xi φ bw dw => r_pz2i V K PI LDS LR hk n hn1 W hV hKC x hab R ra t σ xi φ bw dw
   | .two σ xi φ na nb bw dw => r_two V K PI LDS LR hk2 n hn1 W hV hKC x hab R ra t σ xi φ na nb bw dw
+      fun _ aw b0 _ _ hfix hnow hsp hdi hsi' hm haw hbw hia hib hfa hfb hM hT =>
+        TwoPairs.pairs_run V K PI LDS LR hk2.append_right hk n hn1 hK hrefl hsi x R ra t hT σ xi φ aw bw dw b0 hfix haw hbw hM hia hib hfa hfb hnow hsp hdi hsi' hm
   | .pz2c σ xi φ a bw dw => r_pz2c V K PI LDS LR hk n hK x R ra t σ xi φ a bw dw
   | .q2 σ xi φ a b bw dw => r_q2 V K PI LDS LR hk n hq x R ra t σ xi φ a b bw dw
   | .q2n σ xi φ a b bw dw => r_q2n V K PI LDS LR hk n x R ra t σ xi φ a b bw dw
@@ -96,14 +101,16 @@ theorem defeqLazy_meets_code {k : Nat} (hk : XInfixAt code k) {k2 : Nat} (hk2 : 
     (hld : (lazyDelta2C V K LR n).Meets 0 (Kraken.Labels.label! "lazy_delta"))
     (hpp : (armC V K (fun e k fe => M3c.defeqProjPairGHF2 k fe (LDS e k fe)) n).Meets 0
       (Kraken.Labels.label! "defeq_proj_pair"))
-    (hst : (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck")) :
+    (hst : (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck"))
+    (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
+    (hsi : (armC V K M3c.stuckIrrelHF2 n).Meets 0 (Kraken.Labels.label! "stuck_irrel")) :
     (lazyNeC V K PI LDS LR n).Meets 0 (Kraken.Labels.label! "defeq_lazy") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [lazyNeC, armNeC, rmC, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cuts V K PI LDS LR n x R ra t).runs_label
-    (lazy_regions V K PI LDS LR hk hk2 n hn1 hK W hV hKC hqne hq pw hPI hhd hpw hnd hpiA hld hpp hst x hargs.2.2.1.2
+    (lazy_regions V K PI LDS LR hk hk2 n hn1 hK W hV hKC hqne hq pw hPI hhd hpw hnd hpiA hld hpp hst hrefl hsi x hargs.2.2.1.2
       (Nat.lt_of_le_of_lt (Nat.le_trans hargs.2.2.2.2.1 (Nat.min_le_right _ _)) (by decide)) R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
@@ -120,9 +127,11 @@ theorem defeq_lazy_meets {k : Nat} (hk : XInfixAt code k) {k2 : Nat} (hk2 : XInf
     (hld : (lazyDelta2C V K LR n).Meets 0 (Kraken.Labels.label! "lazy_delta"))
     (hpp : (armC V K (fun e k fe => M3c.defeqProjPairGHF2 k fe (LDS e k fe)) n).Meets 0
       (Kraken.Labels.label! "defeq_proj_pair"))
-    (hst : (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck")) :
+    (hst : (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck"))
+    (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
+    (hsi : (armC V K M3c.stuckIrrelHF2 n).Meets 0 (Kraken.Labels.label! "stuck_irrel")) :
     (lazyNeC V K (fun k fe => M3c.propIrrelSHF2 k fe) LDS LR n).Meets 0 (Kraken.Labels.label! "defeq_lazy") :=
   defeqLazy_meets_code V K (fun k fe => M3c.propIrrelSHF2 k fe) LDS LR hk hk2 n hn1 hK W hV hKC hqne hq
-    (fun fe a => M3c.proofPWLHF2 fe a) ConLecheX86.F2.Prove.F7.DefeqLazy.propIrrelSH_at (fun _ _ _ _ h => ConLecheX86.F2.Prove.F7.proofPW_head h) hpw hnd hpiA hld hpp hst
+    (fun fe a => M3c.proofPWLHF2 fe a) ConLecheX86.F2.Prove.F7.DefeqLazy.propIrrelSH_at (fun _ _ _ _ h => ConLecheX86.F2.Prove.F7.proofPW_head h) hpw hnd hpiA hld hpp hst hrefl hsi
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy

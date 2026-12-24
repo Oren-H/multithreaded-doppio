@@ -4,6 +4,7 @@ import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Prove.Env.Contracts
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.Acc2
+import ConLecheX86.Prove.View.RBitsDef
 import ConLecheX86.M4a.Names
 import ConLecheX86.M4a.ResWalk
 import ConLecheX86.Prove.F9.LpSpec
@@ -53,11 +54,10 @@ def stepC (st : Store) (V : EnvV) (ln : Bool) (ls : Bool × Bool) (ans : Handle 
   | .letE t w b => andA (ans t) (andA (ans w) (ans b))
   | .proj sn _ e => if findB st V sn then ans e else some false
 
-/-- **The one-level equations of the walk**: at every live expression node, the base (the overlay empty and the R
-bit set: `true`), else one level of the walk. -/
 def CrSpec (st : Store) (V : EnvV) (ln : Bool) (ls : Bool × Bool) (ans : Handle → Option Bool) : Prop :=
-  ∀ h v, st.node? h = some (.e v) →
-    ans h = if V.ovl.isEmpty && st.resBit h then some true else stepC st V ln ls ans v
+  (∀ h v, st.node? h = some (.e v) →
+    ans h = if V.ovl.isEmpty && st.resBit h then some true else stepC st V ln ls ans v) ∧
+  ∀ h v, st.node? h = some (.e v) → st.resBit h = true → ans h = some true
 
 /-! ## The memo of kind 5 -/
 
@@ -185,7 +185,7 @@ def crTopC : Contract CArgs where
     StoreImgOK2 x.st x.img ∧ ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e ∧ (∃ v, x.st.node? x.h = some (.e v)) ∧
     HNames x.st x.V x.lr x.hs ∧ HWk x.hs x.V.wk ∧ x.aws.length = aWords ∧ StampsLe x.gen x.aws ∧
     x.lo.toNat + 64 ≤ x.lim.toNat ∧ x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat ∧
-    x.A.toNat + 8 * aWords ≤ 2 ^ 64 ∧ x.f < 2 ^ 64
+    x.A.toNat + 8 * aWords ≤ 2 ^ 64 ∧ x.f < 2 ^ 64 ∧ ConLecheX86.Prove.View.RBase x.st x.V
   post x t _ := ∃∗ gen' : BitVec 32, ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
     ⌜aws'.length = aWords ∧ StampsLe gen' aws' ∧ f' ≤ x.f⌝ ∗ TopCells x gen' aws' f' t.regs.rsp.toBitVec
   res x _ s := ∃ b, constsResolveH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h = some b ∧
@@ -218,8 +218,6 @@ def crGoX (ans : Handle → Option Bool) : Contract CArgs :=
 def crGoBelowX (ans : Handle → Option Bool) (n : Nat) : Contract CArgs :=
   { crGoX ans with args := fun x t => (crGoX ans).args x t ∧ x.h < n }
 
-/-- The base test does not answer the node `x.h`: the overlay is not empty, or the node's R bit is clear (the `else`
-branch of `CrSpec`). -/
 def NotBase (x : CArgs) : Prop := (x.V.ovl.isEmpty && x.st.resBit x.h) = false
 
 /-- **`cr_go_set`'s contract, X form**: `cr_go`'s, at a node that the base test does not answer. -/

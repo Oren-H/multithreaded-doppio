@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F11.G4T.MajorNfs
 import ConLecheX86.F2.Prove.F11.G4T.OutsideInst
 import ConLecheX86.F2.Prove.F11.G0.Alloc
@@ -23,7 +23,7 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Closed.Part261b
 
 theorem ib_target_outside_inst_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (T : ConLecheX86.F2.Prove.F11.TierI)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (T : ConLecheX86.F2.Prove.F11.TierI)
       (mode : ConLeche.CheckMode) (nF nI nP : Nat) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V),
       ConLecheX86.F2.Prove.F11.G4T.FSpec.FoundLive T.V →
       (ConLecheX86.F2.Prove.F11.Leaf.famTeleXK T mode L nF).Meets 0 (Kraken.Labels.label! "ib_family_telescope") →

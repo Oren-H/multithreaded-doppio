@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F7.StuckIrrel
 import ConLecheX86.F2.Prove.F5.MkAppNC2
 import ConLecheX86.F2.Prove.F5.SpineC2
@@ -104,7 +104,7 @@ theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.cod
 /-- **`major_to_ctor` meets `majorToCtorC`.** The code the reader reads from the pinned text of
 `major_to_ctor.s`, placed anywhere in any host program, meets `majorToCtorC W K n` at every rank `n`, given the
 contracts of its callees. -/
-theorem major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.major_to_ctor k) (n : Nat)
+theorem major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.major_to_ctor k) (n : Nat)
     (nc nl dm : Nat) (hnc : nc ≤ 65536) (hnl : nl ≤ 65536) (hdm : dm ≤ 65536)
     (hcv : (ctorViewK W nc).Meets 0 (Kraken.Labels.label! "ctor_view"))
     (hf : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))

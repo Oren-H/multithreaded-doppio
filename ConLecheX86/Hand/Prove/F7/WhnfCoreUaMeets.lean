@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv
@@ -32,7 +32,7 @@ abbrev Rg (nua n : Nat) (y : KArgs (KView.withEnv W) HD) (R : SepProp) (ra : Int
     (j : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Cut (KView.withEnv W)) : Prop :=
   (cuts W K nua n y R ra t).Region ((uaC (KView.withEnv W) K nua n).Outcome 0 y R ra t) j
 
-theorem wc_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core k) :
+theorem wc_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.whnf_core k) :
     XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k := by
   rw [ConLecheX86.F2.Prove.F7.WhnfCore.code_eq_text]
   exact hk
@@ -57,7 +57,7 @@ theorem groups_of {k : Nat} (hk : XInfixAt codeUA k) :
     ⟨_, hk.append_left.append_right⟩⟩
 
 theorem whnf_core_ua_meets_code {k k0 : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.codeUA k)
-    (hk0 : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core k0)
+    (hk0 : XInfixAt ConLecheX86.Text.Version30.fn.whnf_core k0)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs} (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (nua n : Nat)
     (hbelow : ConLecheX86.F2.Prove.F7.KnotBelow (KView.withEnv W) K n)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))

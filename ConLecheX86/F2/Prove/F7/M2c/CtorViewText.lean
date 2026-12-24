@@ -19,7 +19,7 @@ section Meets
 
 variable [XHost] (W : ConLecheX86.F2.Prove.F7.KView)
 
-theorem ctor_view_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.major_to_ctor k) (nd : Nat)
+theorem ctor_view_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.major_to_ctor k) (nd : Nat)
     (hnd : 16 ≤ nd)
     (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
     (hf : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :

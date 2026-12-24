@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.F11.G0.Code2
 import ConLecheX86Text.F2
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -9,7 +9,7 @@ open Kraken.X64.Parser
 namespace ConLecheX86.F2.Prove.F11.G0.DropVarsCode
 
 /-- The blocks are the reader's reading of `ib_drop_vars.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.ib_drop_vars := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.ib_drop_vars := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.DropVarsCode
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.Store.MkProj2
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MkProj2Text
@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Compose.Closed
 
 variable [XHost]
 
-theorem st_mk_proj_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k) :
+theorem st_mk_proj_closed {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k) :
     ConLecheX86.F2.Prove.Store.MkProj.mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj") :=
   ConLecheX86.F2.Prove.Store.MkProj.st_mk_proj_meets_f2 hk
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Compose.Bridge.LiftX
@@ -108,11 +108,11 @@ structure Callees : Prop extends LiftXCallees where
 
 structure ClosedCallees : Prop where
   allF5_of_c3 : ∀ (ro : Program) (V : ConLecheX86.F2.Compose.Views),
-    ConLecheX86.F2.Compose.AllF5 ConLecheX86.Text.Version29.code ro V
-  inst_lift_tab : ∀ [XHost] {T : Tables2} {dm k kl : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k →
-    XInfixAt ConLecheX86.Text.Version29.fn.lift_loose kl → ConLecheX86.F2.Prove.Walk.Callees T dm → ∀ dd,
+    ConLecheX86.F2.Compose.AllF5 ConLecheX86.Text.Version30.code ro V
+  inst_lift_tab : ∀ [XHost] {T : Tables2} {dm k kl : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.inst_lift k →
+    XInfixAt ConLecheX86.Text.Version30.fn.lift_loose kl → ConLecheX86.F2.Prove.Walk.Callees T dm → ∀ dd,
     (ConLecheX86.F2.Prove.F5.InstLift.instLiftC T dm dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift")
-  walkCallees_c3 : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+  walkCallees_c3 : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (i0 : StoreTImg) (st0 : ConLecheX86.Model.Store) {dm : Nat}, dm < 2 ^ 32 →
     ConLecheX86.F2.Prove.Walk.Callees
       (ConLecheX86.F2.Compose.Bridge.freshT
@@ -121,10 +121,10 @@ structure ClosedCallees : Prop where
 variable [XHost]
 
 theorem ilpXK_of_fieldM (f_inst_lparams : ∀ {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
-    {k_ilp dm : Nat} (p_inst_lparams : XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k_ilp)
+    {k_ilp dm : Nat} (p_inst_lparams : XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k_ilp)
     (cal : ∀ i0, ConLecheX86.F2.Prove.F5c.Callees
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) dm)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2)
@@ -158,7 +158,7 @@ theorem instLiftXK_whole_of_nativeM (HX : LiftXCallees)
 
 theorem ib_iota_parts_at_c3M (H : Callees) {ro : Program} (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     {V : ConLecheX86.F2.Compose.Views}
-    [HostOf ConLecheX86.Text.Version29.code ro]
+    [HostOf ConLecheX86.Text.Version30.code ro]
     (f_ib_alloc : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (f_ib_strip_pis : ∀ (σ : Type) [ConLecheX86.Model.Ind.IndCtx σ] {k : Nat},
@@ -171,9 +171,9 @@ theorem ib_iota_parts_at_c3M (H : Callees) {ro : Program} (M : ConLecheX86.F2.Pr
     (f_st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k →
       ConLecheX86.F2.Prove.Store.MkBVar.mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
     (f_inst_lparams : ∀ {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
+      XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k → ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
-    (f_st_mk_llist : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_llist k →
+    (f_st_mk_llist : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k →
       ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist"))
     (f_st_mk_lparam : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.st_mk_lparam k →
       ConLecheX86.F2.Prove.Store.MkLParam.mkLParamC.Meets 0 (Kraken.Labels.label! "st_mk_lparam"))
@@ -225,7 +225,7 @@ theorem ib_iota_parts_at_c3M (H : Callees) {ro : Program} (M : ConLecheX86.F2.Pr
     (ConLecheX86.F2.Compose.Bridge.B22.spineLenK_of_spineLenC (nd := n7) (f_spine_len p_spine))
     (ConLecheX86.F2.Compose.Bridge.B24.spineFillG_of_spineFillC (nd := n8) (f_spine_fill p_spine))
 
-variable [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+variable [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
 
 /-- **`ib_iota_parts_at` at the map's tier, callees supplied**,
 at every room `112 + Mr` with `32 ≤ Mr` and `Mr + 64 ≤ cStackSlack`. Left: `IV` and the module's
@@ -238,23 +238,23 @@ theorem ib_iota_parts_at_closed_c3rM (H : Callees) (HC : ClosedCallees)
     (hM : 32 ≤ Mr) (hMs : Mr + 64 ≤ ConLecheX86.Prove.F7.cStackSlack) :
     (ConLecheX86.F2.Prove.F11.Iota.iotaPartsAtL (ConLecheX86.F2.Compose.TierM.tierOfMR M V) L (112 + Mr)).Meets 0
       (Kraken.Labels.label! "ib_iota_parts_at") := by
-  obtain ⟨_, p_il⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, p_il⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_inst_lift
-  obtain ⟨_, p_ll⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, p_ll⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_lift_loose
-  have A5 := HC.allF5_of_c3 ConLecheX86.Text.Version29.rodata V
-  have h := ib_iota_parts_at_c3M H (ro := ConLecheX86.Text.Version29.rodata) M (V := V)
+  have A5 := HC.allF5_of_c3 ConLecheX86.Text.Version30.rodata V
+  have h := ib_iota_parts_at_c3M H (ro := ConLecheX86.Text.Version30.rodata) M (V := V)
     (fun hk => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 hk)
     (fun σ _ {_} hk => ConLecheX86.F2.Prove.F11.G0.Strip.ib_strip_pis_meets σ hk)
     (fun hk => A5.spine_len hk) (fun hk => A5.spine_fill hk)
-    (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_bvar_c3 (ro := ConLecheX86.Text.Version29.rodata) hk)
+    (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_bvar_c3 (ro := ConLecheX86.Text.Version30.rodata) hk)
     (fun hk cal => A5.inst_lparams hk cal)
-    (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_llist_c3 (ro := ConLecheX86.Text.Version29.rodata) hk)
-    (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_lparam_c3 (ro := ConLecheX86.Text.Version29.rodata) hk)
-    (fun i0 => ConLecheX86.F2.Compose.Closed.PartC3.ilp_callees_c3 H108 (ro := ConLecheX86.Text.Version29.rodata) i0)
+    (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_llist_c3 (ro := ConLecheX86.Text.Version30.rodata) hk)
+    (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_lparam_c3 (ro := ConLecheX86.Text.Version30.rodata) hk)
+    (fun i0 => ConLecheX86.F2.Compose.Closed.PartC3.ilp_callees_c3 H108 (ro := ConLecheX86.Text.Version30.rodata) i0)
     IV L (mk := 0) (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
     (fun st0 tv0 dd => HC.inst_lift_tab p_il p_ll
-      (HC.walkCallees_c3 (ro := ConLecheX86.Text.Version29.rodata) tv0 st0 (Nat.two_pow_pos 32)) dd)
+      (HC.walkCallees_c3 (ro := ConLecheX86.Text.Version30.rodata) tv0 st0 (Nat.two_pow_pos 32)) dd)
     Mr Mr Mr Mr Mr Mr Mr Mr Mr hMs hMs hMs hMs hMs hMs hMs hM (by lia)
   have hmax : max Mr (max Mr (max Mr (max Mr (max Mr (max Mr (max Mr (max Mr Mr))))))) = Mr := by lia
   rw [hmax] at h

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.WalkFuelKM
 import ConLecheX86.F2.Compose.TierF11M
@@ -19,11 +19,11 @@ open ConLecheX86.Model (Lim2)
 namespace ConLecheX86.F2.Compose.Closed.NestShareHwfM
 
 theorem walkFuelCode_infix :
-    ConLecheX86.F2.Prove.F11.WalkFuelCode.code <:+: ConLecheX86.Text.Version29.code :=
+    ConLecheX86.F2.Prove.F11.WalkFuelCode.code <:+: ConLecheX86.Text.Version30.code :=
   ConLecheX86.F2.Prove.F11.WalkFuelCode.code_eq_text ▸ ConLecheX86.F2.Compose.Placed3.inf3_ib_walk_fuel
 
 theorem walkFuelK_c3M {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nd : Nat) (hnd : 32 ≤ nd) :
@@ -34,7 +34,7 @@ theorem walkFuelK_c3M {ro : Program} [XHost]
     (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 hkw)
 
 theorem walkFuelK_tierOfM {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     (ConLecheX86.F2.Prove.F11.walkFuelK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0
       (Kraken.Labels.label! "ib_walk_fuel") :=

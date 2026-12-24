@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Prove.F11.G0.Alloc
 import ConLecheX86.Prove.F11.Iota.Code
 import ConLecheX86Text.F11IotaRead1
@@ -66,14 +66,14 @@ open ConLecheX86.Compose (HostOf)
 variable [XHost]
 
 theorem ib_alloc_closed_c3 {ro : Program}
-    [HostOf ConLecheX86.Text.Version29.code ro] :
+    [HostOf ConLecheX86.Text.Version30.code ro] :
     ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") := by
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro)
     F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
   exact ConLecheX86.Prove.F11.G0.Alloc.ib_alloc_meets hk
 
 theorem ib_pi_tele_closed_c3 {ro : Program}
-    [HostOf ConLecheX86.Text.Version29.code ro] (T : F2.Prove.F11.TierI)
+    [HostOf ConLecheX86.Text.Version30.code ro] (T : F2.Prove.F11.TierI)
     (ib_pi_tele_meets : ∀ (T : F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_iota_rec_of k →
       (F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele")) :

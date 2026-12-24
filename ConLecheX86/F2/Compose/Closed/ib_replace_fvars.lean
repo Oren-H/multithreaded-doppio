@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.walk_wrap
@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Compose.Closed
 
 theorem ib_replace_fvars_closed [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
     (h_app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (h_lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (h_pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))

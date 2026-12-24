@@ -12,35 +12,9 @@ open ConLecheX86.F2.Prove.F9.CrCode
 namespace ConLecheX86.F2.Prove.F9.Cr
 open_if_ns ConLecheX86.Prove.F9.Cr ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-/-- `r12` ≠ 0 at `baseW`: the overlay is empty. -/
-theorem m3_ovl_empty {x : CArgs} {r : BitVec 64} (h12 : r = baseW x.e) (hnz : (r == 0#64) = false)
-    (hrep : ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e) : x.V.ovl.isEmpty = true := by
-  have hl := hrep.ovl_len
-  have hn : x.e.n = 0 := by
-    rw [h12] at hnz; unfold baseW at hnz
-    split at hnz
-    · assumption
-    · simp at hnz
-  cases hV : x.V.ovl with
-  | nil => rfl
-  | cons _ _ => rw [hV] at hl; simp at hl; lia
-
-/-- `r12` = 0 at `baseW`: the overlay is not empty, so the base test answers no node. -/
-theorem m3_nb_r12 {x : CArgs} {r : BitVec 64} (h12 : r = baseW x.e) (hz : r = 0#64)
-    (hrep : ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e) : NotBase x := by
-  show (x.V.ovl.isEmpty && x.st.resBit x.h) = false
-  have hl := hrep.ovl_len
-  have hn : x.e.n ≠ 0 := by
-    intro h0; rw [hz] at h12; simp [baseW, h0] at h12
-  cases hV : x.V.ovl with
-  | nil => rw [hV] at hl; simp at hl; lia
-  | cons _ _ => simp
-
-/-- A node in the base (the overlay empty, the R bit set) answers `true`. -/
 theorem m3_skip_ans {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {ans : Handle → Option Bool}
-    (hspec : CrSpec st V ln ls ans) {c : Handle} {w : NodeE} (hw : st.node? c = some (.e w))
-    (he : V.ovl.isEmpty = true) (hr : st.resBit c = true) : ans c = some true := by
-  rw [hspec c w hw, he, hr]; rfl
+    (hspec : CrSpec st V ln ls ans) {c : Handle} {w : NodeE} (hw : st.node? c = some (.e w)) (hr : st.resBit c = true) : ans c = some true :=
+  hspec.2 c w hw hr
 
 /-- A node whose R bit is clear is not answered by the base test. -/
 theorem m3_nb_res {x : CArgs} (hr : x.st.resBit x.h = false) : NotBase x := by
@@ -50,8 +24,6 @@ theorem m3_nb_res {x : CArgs} (hr : x.st.resBit x.h = false) : NotBase x := by
 variable [XHost]
 
 set_option maxHeartbeats 2000000 in
-/-- **`cr_go__m3`'s region**: the push, the test of `r12`; the two calls of `cr_go_set` (`r12` = 0), or the first
-child skipped or called, then `cr_go__k1` (`r12` ≠ 0); the mark or a return of 0. -/
 theorem r_m3 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x : CArgs)
     (hcs : (crGoSetBelowX ans x.h).Meets 0 (Kraken.Labels.label! "cr_go_set")) (R : SepProp) (ra : Int64)
     (t : MachineData) (v : NodeE) : (cuts ans x R ra t).Region ((crGoX ans).Outcome 0 x R ra t) (.m3 v) := by
@@ -124,14 +96,12 @@ theorem r_m3 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x 
   xrun hk
   all_goals first
     | (
-      have hemp := m3_ovl_empty h12s (by assumption) hrep
       have hsk := hres1I.1 ‹_›
       xcut (.k1 v x.aws x.f)
-      · exact ⟨hfr1 _ rfl rfl rfl rfl rfl rfl rfl hdf hkept, hent, hv, hcp, hans, hemp,
-          m3_skip_ans hspec hw1 hemp hsk, haok⟩
+      · exact ⟨hfr1 _ rfl rfl rfl rfl rfl rfl rfl hdf hkept, hent, hv, hcp, hans,
+          m3_skip_ans hspec hw1 hsk, haok⟩
       · exact hmem1 x.aws x.f m (by simp only [CrCells, StoreCells2, F1]; rw [← h15s]; xsep hm))
     | (
-      have hemp := m3_ovl_empty h12s (by assumption) hrep
       have hr1 := hres1B ‹_›
       refine wpS_callCrSet (y := { x with h := kid1 v }) (aws := x.aws) (fu := x.f) (F := F1 R ra s) (by xtgt) hcs ?_
         h14s h15s hbxs h12s hix1 hok hrep ⟨w1, hw1⟩ hhs hspec hal hmo hst hlo hA hf64
@@ -159,92 +129,19 @@ theorem r_m3 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x 
           all_goals try (exfalso; have h : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
                          rw [hr1] at h; exact absurd h (by decide))
           xcut (.k1 v aws' f')
-          · exact ⟨hfr1 _ rfl rfl rfl rfl rfl rfl rfl rfl hkept, hent, hv, hcp, hans, hemp, hb, haok'⟩
+          · exact ⟨hfr1 _ rfl rfl rfl rfl rfl rfl rfl rfl hkept, hent, hv, hcp, hans, hb, haok'⟩
           · exact hmem1 aws' f' m (by simp only [CrCells, StoreCells2, F1]; rw [← h15s]; xsep hm)
-      · intro ra' a' s' hg hm'
-        exact Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hg.1 hsaved.2.2.2.2.1
-          hsaved.2.2.2.2.2 hkept, hg.2⟩, anyF1 hm'⟩)))
-    | (
-      have hz : s.regs.r12.toBitVec = 0#64 := by assumption
-      rw [hdis, hk1r]
-      refine wpS_callCrSet (y := { x with h := kid1 v }) (aws := x.aws) (fu := x.f) (F := F1 R ra s) (by xtgt) hcs ?_
-        h14s h15s hbxs h12s ?_ hok hrep ⟨w1, hw1⟩ hhs hspec hal hmo hst hlo hA hf64
-        (m3_nb_r12 (x := { x with h := kid1 v }) h12s hz hrep) hk1lt hsacc0 heacc hrH hrL hwG hwA
-        (by show x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia) harea hal0 hdf ?_ ?_
-      · simp only [CrCells, StoreCells2, F1]
-        rw [← h15s]
-        xent
-      · show (BitVec.setWidth 64 (BitVec.ofNat 32 (kid1 v))).toNat = kid1 v
-        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-        simp only [Handle] at hk1lt hh32 ⊢; lia
-      · intro s2 b aws' f' hb hrax2 hl' hm' hs' hlive' hf'
-        have haok' := AOKf.trans haok hl' hm' hs' hlive' hf'
-        simp only [CrCells, StoreCells2, F1]
-        rw [← h15s]
-        cases b
-        · have hr0 : s2.regs.rax.toBitVec = 0#64 := hrax2
-          have hans0 : ans x.h = some false := by rw [hstep, hb]; rfl
-          xrun hk
-          all_goals try (exfalso; have h : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
-                         rw [hr0] at h; exact absurd h (by decide))
-          xend
-          exact cr_ret1 (aws := aws') (f := f') (b := false) (by lia)
-            (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept haok' hans0 hr0
-            (hmem1 aws' f' m (by simp only [CrCells, StoreCells2, F1]; rw [← h15s]; xsep hm))
-        · have hr1 : s2.regs.rax.toBitVec = 1#64 := hrax2
-          xrun hk
-          all_goals try (exfalso; have h : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption
-                         rw [hr1] at h; exact absurd h (by decide))
-          rw [hdis, hk2r]
-          refine wpS_callCrSet (y := { x with h := kid2 v }) (aws := aws') (fu := f') (F := F1 R ra s) (by xtgt) hcs
-            ?_ h14s h15s hbxs h12s ?_ hok hrep hkv2 hhs hspec hl' hm' hs' hlo hA (by have := haok'.2; lia)
-            (m3_nb_r12 (x := { x with h := kid2 v }) h12s hz hrep) hk2lt
-            hsacc0 heacc hrH hrL hwG hwA (by show x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia)
-            harea hal0 rfl ?_ ?_
-          · simp only [CrCells, StoreCells2, F1]
-            rw [← h15s]
-            xent
-          · show (BitVec.setWidth 64 (BitVec.ofNat 32 (kid2 v))).toNat = kid2 v
-            simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-            simp only [Handle] at hk2lt hh32 ⊢; lia
-          · intro s3 b2 aws'' f'' hb2 hrax3 hl'' hm'' hs'' hlive'' hf''
-            have haok'' := AOKf.trans haok' hl'' hm'' hs'' hlive'' hf''
-            have hans2 : ans x.h = some b2 := by
-              rw [hstep, show ans (kid1 v) = some true from hb, ConLecheX86.Prove.F9.Lp.andA_true]; exact hb2
-            simp only [CrCells, StoreCells2, F1]
-            rw [← h15s]
-            cases b2
-            · have hr0 : s3.regs.rax.toBitVec = 0#64 := hrax3
-              xrun hk
-              all_goals try (exfalso; have h : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
-                             rw [hr0] at h; exact absurd h (by decide))
-              xend
-              exact cr_ret1 (aws := aws'') (f := f'') (b := false) (by lia)
-                (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept haok'' hans2 hr0
-                (hmem1 aws'' f'' m (by simp only [CrCells, StoreCells2, F1]; rw [← h15s]; xsep hm))
-            · have hr1 : s3.regs.rax.toBitVec = 1#64 := hrax3
-              xrun hk
-              all_goals try (exfalso; have h : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by assumption
-                             rw [hr1] at h; exact absurd h (by decide))
-              xcut (.mark v aws'' f'')
-              · exact ⟨hfr1 _ rfl rfl rfl rfl rfl rfl rfl rfl hkept, hent, hv, hans2, haok''⟩
-              · exact hmem1 aws'' f'' m (by simp only [CrCells, StoreCells2, F1]; rw [← h15s]; xsep hm)
-          · intro ra' a' s' hg hm'
-            exact Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hg.1 hsaved.2.2.2.2.1
-              hsaved.2.2.2.2.2 hkept, hg.2⟩, anyF1 hm'⟩))
       · intro ra' a' s' hg hm'
         exact Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hg.1 hsaved.2.2.2.2.1
           hsaved.2.2.2.2.2 hkept, hg.2⟩, anyF1 hm'⟩)))
 
 set_option maxHeartbeats 2000000 in
-/-- **`cr_go__k1`'s region**: the second child of a 12-byte node (the overlay empty, the first child's answer
-true): skipped (R bit clear) or called by `cr_go_set`, then the mark or a return of 0. -/
 theorem r_k1 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x : CArgs)
     (hcs : (crGoSetBelowX ans x.h).Meets 0 (Kraken.Labels.label! "cr_go_set")) (R : SepProp) (ra : Int64)
     (t : MachineData) (v : NodeE) (aws : List (BitVec 64)) (f : Nat) :
     (cuts ans x R ra t).Region ((crGoX ans).Outcome 0 x R ra t) (.k1 v aws f) := by
   xenter hk
-  obtain ⟨⟨hrs, hbx1, h121, h131, h141, h151, hbp, hdf, hkept⟩, hent, hv, hcp, hans, hemp, hans1, haok⟩ := hpre
+  obtain ⟨⟨hrs, hbx1, h121, h131, h141, h151, hbp, hdf, hkept⟩, hent, hv, hcp, hans, hans1, haok⟩ := hpre
   have hent0 := hent
   obtain ⟨⟨h14, h15, hbx, h12, hdi, hok, hrep, -, hhs, hspec, hal, hmo, hst, hlo, hA, hf64⟩,
     ⟨hsacc, heacc, hrH, hrL, hwG, hwA, hsa⟩, hal16, hlim, hretT⟩ := hent0
@@ -309,7 +206,7 @@ theorem r_k1 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x 
   xrun hk
   · xcut (.mark v aws f)
     · exact ⟨hfr _ rfl rfl rfl rfl rfl rfl rfl hdf hkept, hent, hv,
-        hans2.trans (m3_skip_ans hspec hw2 hemp (hres2I.1 ‹_›)), haok⟩
+        hans2.trans (m3_skip_ans hspec hw2 (hres2I.1 ‹_›)), haok⟩
     · exact hmem1 aws f m (by simp only [CrCells, StoreCells2, G1]; rw [← h15s]; xsep hm)
   · have hr2 := hres2B ‹_›
     refine wpS_callCrSet (y := { x with h := kid2 v }) (aws := aws) (fu := f) (F := G1 R ra t s) (by xtgt) hcs ?_

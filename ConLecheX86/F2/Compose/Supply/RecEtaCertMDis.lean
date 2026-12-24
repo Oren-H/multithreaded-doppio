@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Supply.PartRecEtaCertM
 import ConLecheX86.F2.Prove.F7.StepIotaRecM
 import ConLecheX86.F2.Compose.Closed.RecEtaTeleOutMDis
@@ -20,7 +20,7 @@ namespace ConLecheX86.F2.Compose.Supply.RecEtaCertMDis
 local notation "KVM" => ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV
 
 theorem iotaRec_c3M_closed [XHost]
-    [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (M : LMap) (V : Views) (oI : ConLecheX86.F2.Compose.IotaRecOutM M V) (hpm : PrepareMajorM M V) :
     IotaRecM M V :=
   ConLecheX86.F2.Compose.Supply.PartRecEtaCertM.iotaRec_c3M

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.FlushCone.Cap16.HtFrontAtG
 import ConLecheX86.Carry.Tie
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE

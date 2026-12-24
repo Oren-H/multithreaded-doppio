@@ -20,7 +20,7 @@ tower) on every host that holds its code, at every placement `k`, when the code 
 contracts (`ib_alloc`; the knot's `whnf`; `st_mk_fvar`, `inst1` with need `c`; `48 + c ≤ nd`). The statement is
 `Stated.ib_whnf_tele_meets`'s. -/
 theorem ib_whnf_tele_meets [XHost] (T : TierI) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_whnf_tele k)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_whnf_tele k)
     (c nd : Nat) (hnd : 48 + c ≤ nd)
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (hwh : (whnfC T.V T.K knotFuel).Meets 0 (Kraken.Labels.label! "whnf"))

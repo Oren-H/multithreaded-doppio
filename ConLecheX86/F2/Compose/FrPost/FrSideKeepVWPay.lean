@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.F2.Compose.Placed3.Part4
@@ -14,60 +14,60 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.FrPost.FrSideKeepVWPay
 
-theorem hbiV : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem hbiV : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (m : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m).V.Img) (lr : BitVec 64),
     (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m)
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP m i0)) lr).Meets 48 (Kraken.Labels.label! "bi_init") := by
   intro _ _ m i0 lr
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_bi_init
-  obtain ⟨_, hkf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, hkv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
-  obtain ⟨_, h1⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_bi_init
+  obtain ⟨_, hkf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
+  obtain ⟨_, hkv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
+  obtain ⟨_, h1⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_intern_str
-  obtain ⟨_, h2⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nanon
-  obtain ⟨_, h3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nstr
-  obtain ⟨_, h4⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lzero
-  obtain ⟨_, h5⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
-  obtain ⟨_, h6⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
-  obtain ⟨_, h7⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
-  obtain ⟨_, h8⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
-  obtain ⟨_, h9⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_sort
-  obtain ⟨_, h10⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
-  obtain ⟨_, h11⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
-  obtain ⟨_, h12⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
-  obtain ⟨_, h13⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, h14⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-  obtain ⟨_, h15⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-  obtain ⟨_, h16⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
-  obtain ⟨_, h17⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_natlit
+  obtain ⟨_, h2⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nanon
+  obtain ⟨_, h3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nstr
+  obtain ⟨_, h4⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lzero
+  obtain ⟨_, h5⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
+  obtain ⟨_, h6⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
+  obtain ⟨_, h7⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
+  obtain ⟨_, h8⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
+  obtain ⟨_, h9⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_sort
+  obtain ⟨_, h10⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
+  obtain ⟨_, h11⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
+  obtain ⟨_, h12⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
+  obtain ⟨_, h13⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
+  obtain ⟨_, h14⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
+  obtain ⟨_, h15⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
+  obtain ⟨_, h16⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
+  obtain ⟨_, h17⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_natlit
   exact ConLecheX86.F2.Prove.F10.BiInit.Geo.hbi_full m hk hkf hkv h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17
     i0 lr
 
-theorem biMakersV [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem biMakersV [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (m : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m).V.Img) :
     ConLecheX86.F2.Prove.F10.BiInit.BiMakers0
       (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m)
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP m i0)) := by
-  obtain ⟨_, hkf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, hkv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
-  obtain ⟨_, h1⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hkf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
+  obtain ⟨_, hkv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
+  obtain ⟨_, h1⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_intern_str
-  obtain ⟨_, h2⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nanon
-  obtain ⟨_, h3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nstr
-  obtain ⟨_, h4⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lzero
-  obtain ⟨_, h5⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
-  obtain ⟨_, h6⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
-  obtain ⟨_, h7⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
-  obtain ⟨_, h8⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
-  obtain ⟨_, h9⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_sort
-  obtain ⟨_, h10⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
-  obtain ⟨_, h11⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
-  obtain ⟨_, h12⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
-  obtain ⟨_, h13⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, h14⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-  obtain ⟨_, h15⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-  obtain ⟨_, h16⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
+  obtain ⟨_, h2⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nanon
+  obtain ⟨_, h3⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nstr
+  obtain ⟨_, h4⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lzero
+  obtain ⟨_, h5⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
+  obtain ⟨_, h6⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
+  obtain ⟨_, h7⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
+  obtain ⟨_, h8⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
+  obtain ⟨_, h9⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_sort
+  obtain ⟨_, h10⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
+  obtain ⟨_, h11⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
+  obtain ⟨_, h12⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
+  obtain ⟨_, h13⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
+  obtain ⟨_, h14⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
+  obtain ⟨_, h15⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
+  obtain ⟨_, h16⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
   exact ConLecheX86.F2.Prove.F10.BiInit.Geo.biMakers_geo m i0
     (ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_full_f2 h1 hkv)
     (ConLecheX86.F2.Prove.F10.Mk0.st_mk_nanon_meets_full_f2 h2 hkf)
@@ -86,7 +86,7 @@ theorem biMakersV [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Te
     (ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets h15)
     (ConLecheX86.F2.Prove.Store.MkProj.st_mk_proj_meets_f2 h16)
 
-theorem hrsV : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem hrsV : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (m : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT m).V.Img),
     (ConLecheX86.F2.Prove.F1.Gap.frResetG
       (ConLecheX86.F2.Prove.F10.FrMainC16.frV
@@ -94,7 +94,7 @@ theorem hrsV : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.T
           (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP m i0)))).Meets 272
       (Kraken.Labels.label! "fr_reset_ids") := by
   intro _ _ m i0
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_fr_reset_ids
   exact ConLecheX86.F2.Compose.Supply.HrsGeo.hrs_frV (biMakersV m i0) hk (dg := 256) (by decide)
 

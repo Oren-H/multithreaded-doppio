@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.Equiv
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -16,6 +16,6 @@ namespace ConLecheX86.F2.Prove.Lvl.Equiv
 
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Lvl
 
-theorem eqv_code_eq_text : eqvCode = ConLecheX86.Text.Version29.fn.lvl_equiv := by rfl
+theorem eqv_code_eq_text : eqvCode = ConLecheX86.Text.Version30.fn.lvl_equiv := by rfl
 
 end ConLecheX86.F2.Prove.Lvl.Equiv

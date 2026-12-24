@@ -18,7 +18,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Lvl
 variable [XHost]
 
 theorem lvl_equiv_meets {V : Tables2} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv k)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.lvl_equiv k)
     (hget : leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get"))
     (hput : leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put"))
     (hsimp : (SimpRoom.simpRC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))

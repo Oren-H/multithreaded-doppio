@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaNNum
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -14,12 +14,12 @@ open ConLecheX86.Prove.F1.Apply (drop3)
 
 namespace ConLecheX86.F2.Prove.F1.Gap.PaNNum
 
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.pa_nnum := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.pa_nnum := by rfl
 
 variable [XHost]
 
 /-- **`pa_nnum` meets its contract**, wherever its code stands, when `st_mk_nnum` meets its contract with any reservation `dg` and `pa_gap` its own. -/
-theorem pa_nnum_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_nnum k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_nnum_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.pa_nnum k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : (ConLecheX86.F2.Prove.Store.mkNNumVC V).Meets dg (Kraken.Labels.label! "st_mk_nnum")) (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) :
     (paNNumG V).Meets (dg + 16) (Kraken.Labels.label! "pa_nnum") := by
   replace hk : XInfixAt code k := code_eq_text ▸ hk

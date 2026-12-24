@@ -18,10 +18,10 @@ namespace ConLecheX86.F2.Compose.Supply.HeadSupply
 theorem knotFnsH [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (C : EnvV → Bool → KnotH → ConLecheX86.Link.Head.WmFns)
     (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool) {kwc kw kd ki : Nat}
-    (hwc : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core kwc)
-    (hw : XInfixAt ConLecheX86.Text.Version29.fn.whnf kw)
-    (hd : XInfixAt ConLecheX86.Text.Version29.fn.defeq kd)
-    (hi : XInfixAt ConLecheX86.Text.Version29.fn.infer ki)
+    (hwc : XInfixAt ConLecheX86.Text.Version30.fn.whnf_core kwc)
+    (hw : XInfixAt ConLecheX86.Text.Version30.fn.whnf kw)
+    (hd : XInfixAt ConLecheX86.Text.Version30.fn.defeq kd)
+    (hi : XInfixAt ConLecheX86.Text.Version30.fn.infer ki)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs}
     (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.Head.headKnot L2 C dq) ⟨L2, C, 4⟩ N)
     (oI : InferOutH M L)
@@ -142,10 +142,10 @@ theorem knotFnsH [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2
 /-- **The knot's six functions at the checker's knot** `KnotWc.Km L2`. -/
 theorem knotFnsKm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {kwc kw kd ki : Nat}
-    (hwc : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core kwc)
-    (hw : XInfixAt ConLecheX86.Text.Version29.fn.whnf kw)
-    (hd : XInfixAt ConLecheX86.Text.Version29.fn.defeq kd)
-    (hi : XInfixAt ConLecheX86.Text.Version29.fn.infer ki)
+    (hwc : XInfixAt ConLecheX86.Text.Version30.fn.whnf_core kwc)
+    (hw : XInfixAt ConLecheX86.Text.Version30.fn.whnf kw)
+    (hd : XInfixAt ConLecheX86.Text.Version30.fn.defeq kd)
+    (hi : XInfixAt ConLecheX86.Text.Version30.fn.infer ki)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs}
     (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.F7.KnotWc.Km L2) ⟨L2, ConLecheX86.F2.Prove.Head.wmF, 4⟩ N)
     (oI : InferOutH M L)

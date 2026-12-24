@@ -1,5 +1,5 @@
 import ConLecheX86.Hand.Prove.F1.PsStrFast
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -16,9 +16,9 @@ variable [XHost]
 
 set_option maxRecDepth 8192 in
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.ps_str := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.ps_str := by rfl
 
-theorem ps_str_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ps_str k) :
+theorem ps_str_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ps_str k) :
     psStrC.Meets 0 (Kraken.Labels.label! "ps_str") :=
   psStr_meets_code (code_eq_text ▸ hk)
 

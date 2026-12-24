@@ -6,8 +6,8 @@ public import Doppio.Start.Os
 # The command line
 
 DEFINITIONS ONLY. The kernel enters the start code with the command line on the stack, and the start code reads it
-as its usage line says: `leap FILE [--work-gib N]`. This module says where the kernel leaves the command line and which
-of its arguments is FILE. The theorem of `Doppio/Start/Whole.lean` is stated with both: the kernel's entry state
+as its usage line says: `doppio FILE [--work-gib N]`. This module says where the kernel leaves the command line and
+which of its arguments is FILE. The theorem of `Doppio/Start/Whole.lean` is stated with both: the kernel's entry state
 (`StartState`, `Doppio/Start/Args.lean`) holds the command line as `ArgsAt` says, and with the exit status 0 the name of
 the process's input is the `fileArg` of the command line.
 

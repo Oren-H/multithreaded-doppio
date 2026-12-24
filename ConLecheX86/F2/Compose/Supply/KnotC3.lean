@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Compose.Supply.AsksSupply
 import ConLecheX86.F2.Prove.Head.ProjC
 import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Values.PartKnotFnsM
 import ConLecheX86.F2.Compose.Bridge.KnotTieM
 import ConLecheX86.F2.Compose.Supply.GivenFClosed
@@ -130,21 +130,21 @@ abbrev Hc3 [XHost] : Prop :=
 /-- **The knot's function value at a map and views** from the callee contracts there; placements, the
 six per-function theorems and the packing paid. -/
 theorem knotFns_at_of [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (oWC : WhnfCoreHypAt M V) (oWR : WmRunAt M V) (oI : InferOutAt M V) (oW : WhnfOutAt M V)
     (oRN : ReduceNatAt M V) (oUA : WhnfCoreUaAt M V) (oIB : InferBodyAt M V) (oIL : InferLamBodyAt M V) (oDO : DefeqOutAt M V) (oMQ : MoveAt M V)
     (oDB : ConLecheX86.F2.Compose.Supply.GivenFClosed.HdbodyM M V) :
     ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL := by
-  obtain ⟨_kwc, hwc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_kwc, hwc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_whnf_core
-  obtain ⟨_kw, hw⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_kw, hw⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_whnf
-  obtain ⟨_kd, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_kd, hd⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_defeq
-  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_infer
-  obtain ⟨_kf, hf⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_kf, hf⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_pm_far
   obtain ⟨_N, H⟩ := oWC
   obtain ⟨nw, hnw, hrun⟩ := oWR
@@ -161,7 +161,7 @@ theorem knotFns_at_of [XHost]
 
 /-- **`hc3` from the callee contracts at every map**, each named hypothesis one abbreviation above. -/
 theorem knotFns_c3_rel [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (oWC : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, WhnfCoreHypAt M V)
     (oWR : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
@@ -188,7 +188,7 @@ theorem knotFns_c3_rel [XHost]
   fun M _ hM V => knotFns_at_of M V (oWC M hM V) (oWR M hM V) (oI M hM V) (oW M hM V) (oRN M hM V)
     (oUA M hM V) (oIB M hM V) (oIL M hM V) (oDO M hM V) (oMQ M hM V) (oDB M hM V)
 
-example [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (h : Hc3)
+example [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (h : Hc3)
     (P : ConLecheX86.F2.Compose.ValueM.MapAt) (n : Nat) :
     ConLecheX86.F2.Compose.KnotM.KnotFnsM P.M (ConLecheX86.F2.Compose.ValueM.viewsAt P.M P.Lw P.is n).WL :=
   ConLecheX86.F2.Compose.Supply.GivenFClosed.knotFns_at h P n

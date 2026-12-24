@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Hand.Prove.Lpu.Ind
 import ConLecheX86.Hand.Prove.Lpu.Entry
 import ConLecheX86.Hand.Prove.Lpu.Miss
@@ -45,22 +45,22 @@ theorem lpu_regions {k : Nat} (hk : XInfixAt codeL k) : URegions := by
   | .mark v D dw ws => exact r_mark hk x R ra t v D dw ws
 
 /-- `lpu.s`'s code holds the three entries' regions. -/
-theorem codeL_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu k) : XInfixAt codeL k := by
+theorem codeL_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu k) : XInfixAt codeL k := by
   rw [code_eq_text] at hk
   exact hk.append_left.append_left
 
 /-- **`lpu_go` meets its contract.** -/
-theorem lpu_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu k) :
+theorem lpu_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu k) :
     lpuC.Meets 0 (Kraken.Labels.label! "lpu_go") :=
   lpu_go_of (lpu_regions (codeL_infix hk))
 
 /-- **`lpu_go_set` meets its contract.** -/
-theorem lpu_go_set_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu k) :
+theorem lpu_go_set_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu k) :
     lpuSetC.Meets 0 (Kraken.Labels.label! "lpu_go_set") :=
   lpu_go_set_of (lpu_regions (codeL_infix hk))
 
 /-- **`lpu_go_m` meets its contract.** -/
-theorem lpu_go_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lpu k) :
+theorem lpu_go_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lpu k) :
     lpuMC.Meets 0 (Kraken.Labels.label! "lpu_go_m") :=
   lpu_go_m_of (lpu_regions (codeL_infix hk))
 

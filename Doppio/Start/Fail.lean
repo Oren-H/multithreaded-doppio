@@ -92,7 +92,7 @@ theorem die_why (E : @OsEntries (host rest)) (d : MachineData) (inp : Option Inp
   exact die_usage rest image isFile E _ inp (cell_back hc)
 
 #guard_msgs (drop info) in
-/-- 198 (`_start__die`): "leap: ", then `die_why`. Every failure of the start code ends here: three lines on the
+/-- 198 (`_start__die`): "doppio: ", then `die_why`. Every failure of the start code ends here: three lines on the
 standard error and the exit status 125. -/
 theorem die_run (E : @OsEntries (host rest)) (d : MachineData) (inp : Option Input)
     (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64)) :

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F7.V13.Code
 
 open Kraken.X64
@@ -6,11 +6,11 @@ open Kraken.X64
 namespace ConLecheX86.F2.Prove.F7.V13
 
 set_option maxRecDepth 100000 in
-theorem defeq_text : ConLecheX86.Text.Version29.fn.defeq = Defeq.code ++ DefeqE.code ++ DefeqBody.code ++ DefeqLazy.code ++
+theorem defeq_text : ConLecheX86.Text.Version30.fn.defeq = Defeq.code ++ DefeqE.code ++ DefeqBody.code ++ DefeqLazy.code ++
     CtorTarget.code ++ CtorAgainst.code ++ CtorTargetFv.code := by rfl
 set_option maxRecDepth 100000 in
-theorem two_types_text : ConLecheX86.Text.Version29.fn.defeq_two_types = TwoTypes.code := by rfl
+theorem two_types_text : ConLecheX86.Text.Version30.fn.defeq_two_types = TwoTypes.code := by rfl
 set_option maxRecDepth 100000 in
-theorem quick_defeq_text : ConLecheX86.Text.Version29.fn.quick_defeq = QuickDefeq.code ++ QuickDefeqNe.code := by rfl
+theorem quick_defeq_text : ConLecheX86.Text.Version30.fn.quick_defeq = QuickDefeq.code ++ QuickDefeqNe.code := by rfl
 
 end ConLecheX86.F2.Prove.F7.V13

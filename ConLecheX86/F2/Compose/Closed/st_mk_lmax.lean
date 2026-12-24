@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.MakersFull2
@@ -11,8 +11,8 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed
 
 theorem st_mk_lmax_closed [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
-    (P_st_gen_fix : ConLecheX86.Text.Version29.fn.st_gen_fix <:+: code) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax k) :
+    (P_st_gen_fix : ConLecheX86.Text.Version30.fn.st_gen_fix <:+: code) {k : Nat}
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k) :
     ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") := by
   obtain ⟨_, h_st_gen_fix⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) P_st_gen_fix
   exact ConLecheX86.F2.Prove.Store.MkLMax.st_mk_lmax_meets_full hk h_st_gen_fix

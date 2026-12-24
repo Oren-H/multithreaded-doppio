@@ -96,8 +96,6 @@ inductive Cut
   | m3 (v : NodeE)
   /-- the entry of `cr_go_set` -/
   | set
-  /-- a 12-byte node `v`'s second child, the overlay empty, the first child's answer true, the area at `aws`, the
-  fuel at `f` -/
   | k1 (v : NodeE) (aws : List (BitVec 64)) (f : Nat)
 
 def cuts (ans : Handle → Option Bool) (x : CArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
@@ -122,7 +120,7 @@ def cuts (ans : Handle → Option Bool) (x : CArgs) (R : SepProp) (ra : Int64) (
         (crGoX ans).args x t ∧ NotBase x ∧ (crGoX ans).acc x t ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧
         RdOK t.regs.rsp.toBitVec 8
     | .k1 v aws f => fun s => Fr1 x t s ∧ Ent ans x t ∧ x.st.node? x.h = some (.e v) ∧ Compound3 v ∧
-        ans x.h = stepC x.st x.V (litN x.st x.V x.hs) (litS x.st x.V x.hs) ans v ∧ x.V.ovl.isEmpty = true ∧
+        ans x.h = stepC x.st x.V (litN x.st x.V x.hs) (litS x.st x.V x.hs) ans v ∧
         ans (kid1 v) = some true ∧ AOKf ans x aws f
   mem
     | .entry | .set => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗

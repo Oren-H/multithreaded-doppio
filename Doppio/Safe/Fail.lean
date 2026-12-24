@@ -72,9 +72,6 @@ theorem die_why (G : Sets (host rest) image Ow Ar Rd Wr M0) (E : @OsEntries (hos
   intro rcx r11 fl z
   exact die_usage rest image Ow Ar Rd Wr M0 isFile G E _ inp (cell_back hc) (slot_back hw)
 
-/-- 198 (`_start__die`): "leap: ", then `die_why`. Every failure of the start code ends here: three lines on the
-standard error and the exit status 125. `hmsg`: the reason's text, at `r14` with its length in `r15`, is a block of
-the image. -/
 theorem die_run (G : Sets (host rest) image Ow Ar Rd Wr M0) (E : @OsEntries (host rest)) (d : MachineData)
     (inp : Option Input) (hc : Cell d.dmem (d.regs.rsp.toBitVec - 8#64))
     (hw : BlockIn Wr (d.regs.rsp.toBitVec - 8#64) 8)
@@ -87,7 +84,7 @@ theorem die_run (G : Sets (host rest) image Ow Ar Rd Wr M0) (E : @OsEntries (hos
   kstep
   tactic =>
   refine .done _ ?_
-  refine @sysS_call (host rest) image Ow Ar Rd Wr E .write _ _ _ ⟨Or.inr rfl, blockIn_rip G.leap⟩
+  refine @sysS_call (host rest) image Ow Ar Rd Wr E .write _ _ _ ⟨Or.inr rfl, blockIn_rip G.doppio⟩
     (blockIn_mono G.wr_rd hw) ?_
   intro res
   refine ⟨(Start.code ++ rest).toExecutable.addrOf 203, retAddr_storeInt hc _, ?_⟩

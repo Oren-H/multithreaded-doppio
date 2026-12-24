@@ -10,10 +10,10 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Again
 
 set_option maxRecDepth 8192 in
-theorem ends_in_text : ConLecheX86.Text.Version29.fn.x2_ends =
-    ConLecheX86.Text.Version29.fn.x2_ends.take 23 ++ (Restart.zaCode ++ ConLecheX86.Text.Version29.fn.x2_ends.drop (23 + Restart.zaCode.length)) := by rfl
+theorem ends_in_text : ConLecheX86.Text.Version30.fn.x2_ends =
+    ConLecheX86.Text.Version30.fn.x2_ends.take 23 ++ (Restart.zaCode ++ ConLecheX86.Text.Version30.fn.x2_ends.drop (23 + Restart.zaCode.length)) := by rfl
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
 
 include ro
 

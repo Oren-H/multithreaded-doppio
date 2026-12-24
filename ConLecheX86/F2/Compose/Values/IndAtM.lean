@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Blk.GlueCb
@@ -68,7 +68,7 @@ structure CalleesS : Type 1 where
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (WM M V)) id (fun _ r => r) →
     ConLecheX86.F2.Prove.F11.Blk.ArmBridgeR (AW M V) (TM M V)
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (WM M V))
-  ib_block_reads_c3M_closed : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+  ib_block_reads_c3M_closed : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views) {ℓ : Nat}, M.Is ℓ →
     ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (TM M V).V) (nd : Nat), 144 ≤ nd →
     (ConLecheX86.F2.Prove.F11.Iota.blockReadsC (TM M V)
@@ -86,7 +86,7 @@ structure CalleesS : Type 1 where
     (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L).toIface.Inv x.σ x.g →
     ConLecheX86.F2.Prove.F11.Blk.RbLive (br.toR x.σ.core).store
       ⟨x.S, ⟨x.d.bb, x.d.bw, x.d.top⟩, (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, b, nP, br.toR x.σ.core⟩
-  indOutWholeM_of : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+  indOutWholeM_of : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (TM M V).V)
     (_G : ConLecheX86.F2.Prove.F11.Blk.IndGlue (TM M V) ConLecheX86.Prove.F11.Drv.TabsQV
@@ -145,7 +145,7 @@ structure Callees extends CalleesS where
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (WM M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n)))
       id (fun _ r => r)
 
-theorem ind_ofM [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (H : Callees)
+theorem ind_ofM [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (H : Callees)
     (M : LMap) {ℓ : Nat} (hM : M.Is ℓ) (V : ConLecheX86.F2.Compose.Views)
     (hs : ConLecheX86.F2.Compose.Values.ArmSplit.SplitTR (AW M V) (TM M V)
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (WM M V)) id (fun _ r => r))
@@ -168,21 +168,21 @@ theorem ind_ofM [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text
       (Kraken.Labels.label! "ib_install_prefix")) :
     (ConLecheX86.Prove.F9.Decl.kindC (AW M V).toIface (some 6)).Meets 0
       (Kraken.Labels.label! "ib_check_ind_decl") := by
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Inst1_ib_check_ind_decl
-  obtain ⟨_, h_po⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, h_po⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3t_IbParams1_ib_params_ok
   let L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (TM M V).V := ConLecheX86.F2.Prove.F11.Drv.envLinkE (WM M V)
   let br := H.armBridge_wholeM_of_split M V hs
-  have hio := H.indOutWholeM_of (ro := ConLecheX86.Text.Version29.rodata) M V L
+  have hio := H.indOutWholeM_of (ro := ConLecheX86.Text.Version30.rodata) M V L
     (H.indGlueWholeM_of M V) br
-    (ConLecheX86.F2.Compose.Closed.ib_params_ok_closed (code := ConLecheX86.Text.Version29.code)
-      (ro := ConLecheX86.Text.Version29.rodata) _ h_po 4064)
+    (ConLecheX86.F2.Compose.Closed.ib_params_ok_closed (code := ConLecheX86.Text.Version30.code)
+      (ro := ConLecheX86.Text.Version30.rodata) _ h_po 4064)
     h_rb h_cb h_inst
     (H.ib_block_reads_c3M_closed M V hM L 3760 (by lia))
     h_ip
     (fun x b nP hr hl hinv => H.rbl_wholeM M V.O V.LR br x b nP hr hl hinv)
-  exact H.ib_check_ind_decl_c3 (code := ConLecheX86.Text.Version29.code) (ro := ConLecheX86.Text.Version29.rodata)
+  exact H.ib_check_ind_decl_c3 (code := ConLecheX86.Text.Version30.code) (ro := ConLecheX86.Text.Version30.rodata)
     (AW M V) (WM M V) (KnM V.L2) (TM M V).I (TM M V).I_eq (TM M V).cells_noRO
     ConLecheX86.Prove.F11.Drv.TabsQV ConLecheX86.Prove.F11.Blk.GlueCb.bkW
     ConLecheX86.Prove.F11.Blk.GlueCb.faW ConLecheX86.Prove.F11.Blk.GlueCb.psW
@@ -190,7 +190,7 @@ theorem ind_ofM [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text
     (ConLecheX86.F2.Prove.F11.Iota.crecV (TM M V) L)
     (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole_atDecl M V.O V.LR) hk hio
 
-theorem ind_atM [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (H : Callees)
+theorem ind_atM [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (H : Callees)
     (M : LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat)
     (h_rb : (ConLecheX86.F2.Prove.F11.Blk.readBlockIC
         (ConLecheX86.F2.Prove.F11.Drv.tierE (WM M (ConLecheX86.F2.Compose.ValueM.viewsAt M Lw hM n))
@@ -238,7 +238,7 @@ def CalleesS.withSplit (H : CalleesS) (hcIb : ∀ {M : LMap} {L : Nat}, M.Is L �
 
 /-- **`ind_atM` with the split closed** (the knot's closing of this row): the named hypotheses are `CalleesS`
 and the split provider's own `hcIb`. -/
-theorem ind_atM_c [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (H : CalleesS)
+theorem ind_atM_c [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (H : CalleesS)
     (hcIb : ∀ {M : LMap} {L : Nat}, M.Is L → M.cIb ≤ 2 ^ 30)
     (M : LMap) {Lw : Nat} (hM : M.Is Lw) (n : Nat)
     (h_rb : (ConLecheX86.F2.Prove.F11.Blk.readBlockIC

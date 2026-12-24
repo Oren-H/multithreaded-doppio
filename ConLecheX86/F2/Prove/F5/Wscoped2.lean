@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F5.Wscoped2RLoop
 import ConLecheX86.F2.Prove.F5.Wscoped2RArms
 import ConLecheX86.F2.Prove.F5.Wscoped2ROut
@@ -61,7 +61,7 @@ theorem wscoped2_meets_code {k : Nat} (hk : XInfixAt code k)
   wscoped2_meets_of hk (wscoped_go_meets_code hk) hwrap
 
 /-- **`wscoped` on text set WSC2**, in the stated form: `walk_wrap`'s contract is the callee's, a hypothesis. -/
-theorem wscoped2_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.wscoped k)
+theorem wscoped2_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.wscoped k)
     (hwr : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped") :=
   wscoped2_meets_code (code_eq_text ▸ hk) hwr

@@ -1,7 +1,7 @@
 module
 
 public import Kraken.X64.Syntax
-public import ConLecheX86Text.Version29
+public import ConLecheX86Text.Version30
 public import Doppio.Start.Text
 
 /-!
@@ -19,10 +19,10 @@ namespace Doppio.Bytes.Binary
 open Kraken.X64
 
 /-- The checker's code. -/
-noncomputable abbrev checkerCode : Program := ConLecheX86.Text.Version29.code
+noncomputable abbrev checkerCode : Program := ConLecheX86.Text.Version30.code
 
 /-- The checker's tables. -/
-noncomputable abbrev checkerRodata : Program := ConLecheX86.Text.Version29.rodata
+noncomputable abbrev checkerRodata : Program := ConLecheX86.Text.Version30.rodata
 
 /-- The start code. -/
 noncomputable abbrev startCode : Program := ConLecheX86.Text.Start.code

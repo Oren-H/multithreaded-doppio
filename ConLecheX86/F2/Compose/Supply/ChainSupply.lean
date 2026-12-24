@@ -13,12 +13,12 @@ open ConLecheX86.F2.Prove.View.WholeM (wholeKView)
 
 namespace ConLecheX86.F2.Compose.Supply.ChainSupply
 
-variable [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (M : LMap) (V : ConLecheX86.F2.Compose.Views)
+variable [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (M : LMap) (V : ConLecheX86.F2.Compose.Views)
 
 /-- **`kr_x_get` at the memo of the kept forms, at the whole view**: nothing changes, and what is kept at an application is a lambda without open variables. -/
 theorem chainGet_whole : ConLecheX86.F2.Prove.Head.ChainGet (wholeKView M V.WL) := by
-  obtain ⟨_, p_xg⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_get
-  exact ConLecheX86.F2.Compose.Bridge.Kept.chainGet_meets p_xg (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3) ConLecheX86.F2.Compose.F8.xGetMore_c3
+  obtain ⟨_, p_xg⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_get
+  exact ConLecheX86.F2.Compose.Bridge.Kept.chainGet_meets p_xg (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3) ConLecheX86.F2.Compose.F8.xGetMore_c3
     (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL)
 
 end ConLecheX86.F2.Compose.Supply.ChainSupply

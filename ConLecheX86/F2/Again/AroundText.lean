@@ -14,10 +14,10 @@ namespace ConLecheX86.F2.Again
 
 set_option maxRecDepth 100000 in
 /-- `cl_entry.s`: what stands in front of `cl_fold`, and its listing. -/
-theorem fold_in_text : ConLecheX86.Text.Version29.fn.cl_entry =
-    ConLecheX86.Text.Version29.fn.cl_entry.take (ConLecheX86.Text.Version29.fn.cl_entry.length - codeFold.length) ++ codeFold := by rfl
+theorem fold_in_text : ConLecheX86.Text.Version30.fn.cl_entry =
+    ConLecheX86.Text.Version30.fn.cl_entry.take (ConLecheX86.Text.Version30.fn.cl_entry.length - codeFold.length) ++ codeFold := by rfl
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
 
 include ro
 

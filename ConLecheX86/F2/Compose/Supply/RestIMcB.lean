@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Values.F9PinsGeoM
 import ConLecheX86.F2.Compose.Supply.PartEnvFindX
@@ -38,14 +38,14 @@ open Kraken.X64.Parser X86WP
 
 namespace ConLecheX86.F2.Compose.Supply.RestIMcB
 
-theorem env_find_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro] :
+theorem env_find_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] :
     ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find") := by
   obtain ⟨_, hk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Values.F9PinsGeoM.pl_env_find
   exact ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets hk
 
 theorem consts_resolve_crTop_f2 {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro] :
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] :
     ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve") := by
   obtain ⟨_, hk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Values.F9PinsGeoM.pl_consts_resolve
@@ -57,7 +57,7 @@ theorem consts_resolve_crTop_f2 {ro : Program} [XHost]
     (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro))
     (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 hww)
 
-theorem pn_variant_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem pn_variant_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     {dD : Nat} (hdD : dD ≤ 976)
     (hdump : ConLecheX86.F2.Prove.PinsC16.pnDumpC.Meets dD (Kraken.Labels.label! "pn_dump")) :
     ConLecheX86.F2.Prove.PinsC16.pnVariantEC.Meets (48 + dD) (Kraken.Labels.label! "pn_variant") := by
@@ -83,7 +83,7 @@ def genPartG [XHost] (i0 : ConLecheX86.Prove.Store.StoreTImg) :
       hgb.trans hok.2.2.1, hgl.trans hok.2.2.2⟩
   upd_acc {S _ _} h hgb hgl := ConLecheX86.F2.Compose.Bridge.B11.genPartT.upd_acc (S := S) h hgb hgl
 
-theorem lsucc_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem lsucc_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (i0 : ConLecheX86.Prove.Store.StoreTImg) :
     (ConLecheX86.F2.Prove.Store.mkLSuccVC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
       (Kraken.Labels.label! "st_mk_lsucc") := by
@@ -92,7 +92,7 @@ theorem lsucc_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86
   exact ConLecheX86.F2.Compose.Bridge.B11.mkLSuccVC_of_native (genPartG i0)
     (ConLecheX86.F2.Prove.Store.MkLSucc.st_mk_lsucc_meets_full hk hkf)
 
-theorem lmax_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem lmax_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (i0 : ConLecheX86.Prove.Store.StoreTImg) :
     (ConLecheX86.F2.Prove.Store.mkLMaxVC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
       (Kraken.Labels.label! "st_mk_lmax") := by
@@ -101,7 +101,7 @@ theorem lmax_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.
   exact ConLecheX86.F2.Compose.Bridge.B11.mkLMaxVC_of_native (genPartG i0)
     (ConLecheX86.F2.Prove.Store.MkLMax.st_mk_lmax_meets_full hk hkf)
 
-theorem limax_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem limax_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (i0 : ConLecheX86.Prove.Store.StoreTImg) :
     (ConLecheX86.F2.Prove.Store.mkLIMaxVC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
       (Kraken.Labels.label! "st_mk_limax") := by
@@ -110,7 +110,7 @@ theorem limax_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86
   exact ConLecheX86.F2.Compose.Bridge.B11.mkLIMaxVC_of_native (genPartG i0)
     (ConLecheX86.F2.Prove.Store.MkLIMax.st_mk_limax_meets_full hk hkf)
 
-theorem lvl_equiv_wTg_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem lvl_equiv_wTg_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (hsubst : ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
       (ConLecheX86.F2.Prove.Lvl.SubstM.lvlSubstMC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
         (Kraken.Labels.label! "lvl_subst_m"))
@@ -151,7 +151,7 @@ theorem lvl_equiv_wTg_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConL
 /-- **`hnp` with the three level makers discharged** (`lsucc_wTg`, `lmax_wTg`, `limax_wTg`): relative to
 `lvl_subst` at `wTg i0` and `st_mk_lzero` in `Leq.mkLZeroVC`'s form (its cache-word-2 fact; `Bridge.B11Zero` gives
 `ResetIds.mkLZeroVC`, without it). -/
-theorem lvl_equiv_wTg_f2c {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem lvl_equiv_wTg_f2c {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (hsubst : ∀ i0 : ConLecheX86.Prove.Store.StoreTImg,
       (ConLecheX86.F2.Prove.Lvl.SubstM.lvlSubstMC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
         (Kraken.Labels.label! "lvl_subst_m"))
@@ -165,9 +165,9 @@ theorem lvl_equiv_wTg_f2c {ro : Program} [XHost] [ConLecheX86.Compose.HostOf Con
 
 /-- **`hPV` at the reservation 288**: `pn_dump` at `d = 192`
 (`176 + StrC16.D = 192`) gives `pnDumpC` at 240, `pn_variant` at `48 + 240`. -/
-theorem pn_variant_288_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
-    (hPD : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.pn_dump k →
+theorem pn_variant_288_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
+    (hPD : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] {k : Nat},
+      XInfixAt ConLecheX86.Text.Version30.fn.pn_dump k →
         ∀ {d : Nat}, 176 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
           ConLecheX86.F2.Prove.PinsC16.pnDumpC.Meets (48 + d) (Kraken.Labels.label! "pn_dump")) :
     ConLecheX86.F2.Prove.PinsC16.pnVariantEC.Meets 288 (Kraken.Labels.label! "pn_variant") := by
@@ -176,8 +176,8 @@ theorem pn_variant_288_f2 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf Con
   exact pn_variant_f2 (ro := ro) (dD := 48 + 192) (by decide) (hPD hk (d := 192) (by decide) (by decide))
 
 /-- **`hnp` with every level maker discharged and `lvl_subst` from its routine statement**: relative to `hLS` and `hzero` (`st_mk_lzero` in `Leq.mkLZeroVC`'s form at `wTg i0`). -/
-theorem lvl_equiv_wTg_f2r {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
-    (hLS : ∀ {V : ConLecheX86.Prove.Store.Tables2} {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst_m k →
+theorem lvl_equiv_wTg_f2r {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
+    (hLS : ∀ {V : ConLecheX86.Prove.Store.Tables2} {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst_m k →
       (ConLecheX86.F2.Prove.Store.mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc") →
       (ConLecheX86.F2.Prove.Store.mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax") →
       (ConLecheX86.F2.Prove.Store.mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax") →
@@ -193,7 +193,7 @@ theorem lvl_equiv_wTg_f2r {ro : Program} [XHost] [ConLecheX86.Compose.HostOf Con
   exact lvl_equiv_wTg_f2c (ro := ro)
     (fun i0 => hLS hks (lsucc_wTg (ro := ro) i0) (lmax_wTg (ro := ro) i0) (limax_wTg (ro := ro) i0)) hzero
 
-theorem lzero_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem lzero_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (i0 : ConLecheX86.Prove.Store.StoreTImg) :
     (ConLecheX86.F2.Prove.Lvl.Leq.mkLZeroVC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
       (Kraken.Labels.label! "st_mk_lzero") := by
@@ -203,8 +203,8 @@ theorem lzero_wTg {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86
     (ConLecheX86.F2.Prove.F10.Mk0.st_mk_lzero_meets_full_f2 hk hkf)
 
 /-- **`hnp` relative to `hLS` alone**: `hzero` discharged by `lzero_wTg`. -/
-theorem lvl_equiv_wTg_f2z {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
-    (hLS : ∀ {V : ConLecheX86.Prove.Store.Tables2} {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst_m k →
+theorem lvl_equiv_wTg_f2z {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
+    (hLS : ∀ {V : ConLecheX86.Prove.Store.Tables2} {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst_m k →
       (ConLecheX86.F2.Prove.Store.mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc") →
       (ConLecheX86.F2.Prove.Store.mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax") →
       (ConLecheX86.F2.Prove.Store.mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax") →
@@ -214,7 +214,7 @@ theorem lvl_equiv_wTg_f2z {ro : Program} [XHost] [ConLecheX86.Compose.HostOf Con
         (Kraken.Labels.label! "lvl_equiv") :=
   lvl_equiv_wTg_f2r (ro := ro) hLS (lzero_wTg (ro := ro))
 
-theorem lvl_equiv_wTg_f2_closed {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro] :
+theorem lvl_equiv_wTg_f2_closed {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] :
     ∀ vi0 : ConLecheX86.Prove.Store.StoreTImg,
       (ConLecheX86.F2.Prove.Lvl.EquivN.equivNC (ConLecheX86.Hand.Prove.Lvl.LlqT.llqT (ConLecheX86.F2.Compose.Bridge.wTg vi0))).Meets 0
         (Kraken.Labels.label! "lvl_equiv") :=

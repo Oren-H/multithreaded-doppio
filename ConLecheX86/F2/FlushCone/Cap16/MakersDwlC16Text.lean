@@ -37,7 +37,7 @@ namespace ConLecheX86.F2.Prove.Cap16.Makers54C16
 
 variable [XHost]
 
-theorem makers_dwl_f2 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (LF : Lifts)
+theorem makers_dwl_f2 {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (LF : Lifts)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var"))
     (hll : ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist"))
     (his : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str")) :
@@ -94,7 +94,7 @@ theorem makers_dwl_f2 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     decl := fun _ _ _ h => h.2
     payload := fun _ _ _ h => h.1.1.2.2 }
 
-theorem makers_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (LF : Lifts) : Makers PV := by
+theorem makers_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (LF : Lifts) : Makers PV := by
   obtain ⟨_, h_gv⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_gen_var
   obtain ⟨_, h_ll⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_mk_llist
   obtain ⟨_, h_is⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_intern_str
@@ -103,7 +103,7 @@ theorem makers_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] 
     (ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_f2 h_is
       (ConLecheX86.F2.Prove.Store.GenVar.st_gen_var_room_f2 h_gv))
 
-theorem hint_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (LF : Lifts) :
+theorem hint_pv_f2 {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (LF : Lifts) :
     ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC PV y).Meets 0
       (Kraken.Labels.label! "st_intern_str") := by
   obtain ⟨_, h_gv⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3C16.inf3_st_gen_var

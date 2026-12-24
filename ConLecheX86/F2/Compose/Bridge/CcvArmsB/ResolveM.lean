@@ -224,13 +224,13 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
   ·
     have hlim : lo.toNat + 331776 ≤ g.lim.toNat := hlo
     have hn : lo.toNat + 2048 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-    show ConLecheX86.F2.Prove.F9.Uc.TopArgs (gx O S B σ g lo h) t.noMem
+    show ConLecheX86.F2.Prove.F9.Uc.TopArgs (gx O S B σ g lo h) t.noMem ∧ _
     unfold ConLecheX86.F2.Prove.F9.Uc.TopArgs
-    exact ⟨h14, h15, hdi, himg, henv'.rep, node_e_of_dec hd', ConLecheX86.F2.Prove.F9.Uc.hnames_of_hOKW hH hM.lit.1,
+    exact ⟨⟨h14, h15, hdi, himg, henv'.rep, node_e_of_dec hd', ConLecheX86.F2.Prove.F9.Uc.hnames_of_hOKW hH hM.lit.1,
       ConLecheX86.F2.Prove.F9.Uc.hwk_of_hOKW hH, hsorry_of hH, ConLecheX86.Prove.View.sorryLive_of_wkOK hwf hH.wkOK, hK.walkLen, hK.stamps,
       (show lo.toNat + 64 ≤ g.lim.toNat by lia),
       (show lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat by lia), hM.wfit,
-      Nat.lt_of_le_of_lt hphi ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt⟩
+      Nat.lt_of_le_of_lt hphi ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt⟩, hM.res⟩
   · obtain ⟨hsa, -, hea, hka⟩ := hAW hA'
     obtain ⟨-, -, -, -, -, k6, -⟩ := hka
     have hW : RdOK S M.endB := hA'.1.1

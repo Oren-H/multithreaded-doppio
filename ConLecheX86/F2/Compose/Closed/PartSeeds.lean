@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.Part277d
 import ConLecheX86.F2.Compose.F11Edges.Part273
@@ -40,16 +40,16 @@ variable [XHost]
 
 theorem rapp_cycle_callees [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     {k_app k_lam k_pi k_let k_proj k_sort k_fvar k_lzero k_wrap k_gf : Nat}
-    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k_app)
-    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k_lam)
-    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k_pi)
-    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k_let)
-    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k_proj)
-    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_sort k_sort)
-    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k_fvar)
-    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k_lzero)
+    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k_app)
+    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam k_lam)
+    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k_pi)
+    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let k_let)
+    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k_proj)
+    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k_sort)
+    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k_fvar)
+    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lzero k_lzero)
     (p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (p_st_gen_fix : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix k_gf)
+    (p_st_gen_fix : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k_gf)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) {dm : Nat} (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.F11.Rapp.RappCallees (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) dm := by
   have hgf := ConLecheX86.F2.Prove.Store.GenFix.st_gen_fix_meets_f2 p_st_gen_fix

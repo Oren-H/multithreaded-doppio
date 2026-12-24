@@ -220,7 +220,7 @@ variable [XHost]
 
 omit [XHost] in
 theorem qrep_f {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) : QRep { x with f := f' } :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed, h.res⟩
 
 omit [XHost] in
 theorem step_f {T : Tables2} {x : QX T} {f' : Nat} (hf : f' ≤ x.f) : CheckStep x { x with f := f' } :=

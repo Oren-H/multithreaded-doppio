@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -38,29 +38,29 @@ theorem equivListNC_of_fields {code ro : Program} {V : ConLecheX86.F2.Compose.Vi
     [ConLecheX86.Compose.HostOf code ro]
     (A : ConLecheX86.F2.Compose.AllF4b code ro V) (B : ConLecheX86.F2.Compose.AllF8 code ro V)
     (fld_st_mk_lzero : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lzero k →
       ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (fld_st_mk_lsucc : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc k →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k →
       ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
     (fld_st_mk_lmax : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax k →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k →
       ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
     (fld_st_mk_limax : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax k →
+      XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax k →
       ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax"))
     {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart T)
     (hkeep : ConLecheX86.F2.Prove.Lvl.LvlC.LKeep T)
     {k k_equiv k_leq k_simp k_subst k_lzero k_lsucc k_lmax k_limax k_get k_put : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list k)
-    (h_equiv : XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv k_equiv)
+    (h_equiv : XInfixAt ConLecheX86.Text.Version30.fn.lvl_equiv k_equiv)
     (h_leq : XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k_leq)
     (hk_simp : XInfixAt ConLecheX86.Text.F2.fn.lvl_simplify k_simp)
-    (h_subst : XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst_m k_subst)
-    (h_lzero : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k_lzero)
-    (h_lsucc : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc k_lsucc)
-    (h_lmax : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax k_lmax)
-    (h_limax : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax k_limax)
+    (h_subst : XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst_m k_subst)
+    (h_lzero : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lzero k_lzero)
+    (h_lsucc : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k_lsucc)
+    (h_lmax : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k_lmax)
+    (h_limax : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax k_limax)
     (h_get : XInfixAt ConLecheX86.Text.F2.fn.leqv_get k_get)
     (h_put : XInfixAt ConLecheX86.Text.F2.fn.leqv_put k_put) :
     (ConLecheX86.F2.Prove.Lvl.EquivN.equivListNC (ConLecheX86.Hand.Prove.Lvl.LlqT.llqT T)).Meets 0 (Kraken.Labels.label! "lvl_equiv_list") := by

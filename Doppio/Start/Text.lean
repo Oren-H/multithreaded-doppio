@@ -21,7 +21,7 @@ Declared under `ConLecheX86.Text.Start`: `code`, `rodata`, `labels`, `rodataLabe
 namespace ConLecheX86.Text
 
 asm_text_open Start from "../../checker/start/MANIFEST"
-  sha256 "bcbe6817715dda389bd49cf30ba063d4bb5b0c7ec28d2021398127425110f383"
+  sha256 "cc2b692a061a86dc44afb6ede7ae66eb33c856c1d70fe7c316f7dd43584f3ddc"
   allowed "../../tools/asmread/allowed-instructions.tsv"
   outside ["cl_fold", "cl_parse", "os_exit", "os_madvise", "os_mmap", "os_openat", "os_read", "os_write"]
 

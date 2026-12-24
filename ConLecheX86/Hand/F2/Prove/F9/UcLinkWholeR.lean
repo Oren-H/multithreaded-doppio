@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F9.UcLinkWhole
 import ConLecheX86.F2.Prove.F9.F9ResolveM
 import ConLecheX86.F2.Prove.F9.CrHrunR
@@ -77,14 +77,14 @@ theorem cv_resolve_meets_viewMR_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
     (ConLecheX86.F2.Prove.F9.UcM.ucLinkOfWholeM M LW) hnd
     (hrun_of_viewM M ⟨_, K, I, I_eq, cn⟩ LW rfl
       (fun _ _ _ hrep => ConLecheX86.F2.Prove.F9.CrHrun.rBitsOK_of_rbase hrep.1.wf hrep.2.2.2.2.2.res))
-    (ConLecheX86.F2.Prove.F9.Uc.krep_markM M LW) hk hC hL hW hw
+    (ConLecheX86.F2.Prove.F9.Uc.krep_markM M LW) (fun _ _ _ hrep => hrep.2.2.2.2.2.res) hk hC hL hW hw
 
 theorem cv_resolve_meets_viewMR (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (T : ConLecheX86.F2.Prove.F11.TierI)
     {k kc k' nd : Nat} (hnd : 96 ≤ nd)
     {L2 : ConLecheX86.Model.Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW)
     (hk : X86WP.XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
-    (hkc : X86WP.XInfixAt ConLecheX86.Text.Version29.fn.consts_resolve kc)
+    (hkc : X86WP.XInfixAt ConLecheX86.Text.Version30.fn.consts_resolve kc)
     (hke : X86WP.XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hL : (ConLecheX86.F2.Prove.F7.LitC.litOkX 2).Meets 16 (Kraken.Labels.label! "lit_ok"))

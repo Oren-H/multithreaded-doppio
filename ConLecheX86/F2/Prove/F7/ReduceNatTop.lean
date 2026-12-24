@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F7.ReduceNat
 import ConLecheX86.F2.Prove.F7.ReduceNatALit55
 import ConLecheX86.F2.Prove.F7.ReduceNatBLit
@@ -15,7 +15,7 @@ namespace ConLecheX86.F2.Prove.F7.ReduceNat
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7.ReduceNat
 
 /-- The text is the pinned one. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.reduce_nat := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.reduce_nat := by rfl
 
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
 
@@ -46,7 +46,7 @@ theorem reduce_nat_meets : Statement V K := by
   intro k hk hV nd hnd hLit hSucc hBin hMk f hKB hrb
   exact meets_code V K hk hV nd hnd hLit hSucc hBin hMk f hKB hrb
 
-theorem reduce_nat_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.reduce_nat k) (hV : RnView V)
+theorem reduce_nat_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.reduce_nat k) (hV : RnView V)
     (nd : Nat) (hnd : nd ≤ 65536)
     (hLit : (litNatK V nd).Meets 0 (Kraken.Labels.label! "lit_ok"))
     (hSucc : (succK V nd).Meets 0 (Kraken.Labels.label! "nat_succ"))

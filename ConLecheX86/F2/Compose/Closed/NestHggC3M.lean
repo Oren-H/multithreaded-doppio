@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.Tied
@@ -24,7 +24,7 @@ theorem nest_hgg_c3M {ro : Program}
         (Kraken.Labels.label! "ib_nest_inst_type")),
       (ConLecheX86.F2.Prove.F11.Nest.growGroupKC T mode nd).Meets 0
         (Kraken.Labels.label! "ib_nest_grow_group"))
-    [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
+    [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views)
     (nd dI : Nat) (hnd : 112 + dI ≤ nd)
     (hit : ∀ m : ConLeche.CheckMode,

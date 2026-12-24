@@ -54,6 +54,9 @@ theorem qrep_of_mkFVarDG {i0 : StoreTImg}
   stamps := hq.stamps
   lit := litBasis_of_decl (mkFVar_decl hmk) hq.lit
   closed := (mkFVar_ext hq.img.wf hmk).ctx.trans hq.closed
+  res := by
+    have hR := storeStepR_internE (v := .fvar i ty) hq.img.wf hok.wf (mkFVar2_ok hmk).2 rfl
+    exact hq.res.step (mkFVar_ext hq.img.wf hmk) (mkFVar_decl hmk) hR.1 hR.2.1 hR.2.2
 
 /-- **One `st_mk_fvar` step at `dwT (wTg i0)` is a `MakeStep`.** -/
 theorem makeStep_of_mkFVarDG {i0 : StoreTImg}

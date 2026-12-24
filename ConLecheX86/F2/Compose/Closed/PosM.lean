@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Prove.F11.G2.AbsSortsK
 import ConLecheX86.F2.Compose.Bridge.B62
@@ -59,7 +59,7 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Closed.PosM
 
 /-- **`ib_nest_uniform` in its keep form at the map tier**, at any `ro`; relative to `hocc`, `hilp`, `hcc`. -/
-theorem uniKC_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+theorem uniKC_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
     (hocc : (ConLecheX86.F2.Prove.F11.NestN.nestOccKR (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 48).Meets 0
       (Kraken.Labels.label! "ib_nest_occ"))
@@ -79,7 +79,7 @@ theorem uniKC_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code
 
 /-- **`ib_nest_root` at the map tier**, from the cycle's `ib_nest_ctors` at the root frame; relative to `hncs`. -/
 theorem rootC_c3M (M : LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
       (ConLecheX86.F2.Prove.F11.Nest.ncsC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
         (ConLecheX86.F2.Prove.F9.UcM.envLinkWholeM M V.WL) 4096).Meets 0 (Kraken.Labels.label! "ib_nest_ctors") →
       (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
@@ -94,14 +94,14 @@ theorem rootC_c3M (M : LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Comp
       (ConLecheX86.F2.Prove.F11.NestN.rootC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
         (Kraken.Labels.label! "ib_nest_root") := by
   intro _ _ hncs _ _ _
-  obtain ⟨_, hkr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
+  obtain ⟨_, hkr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Nroot1_ib_nest_root
   exact ConLecheX86.F2.Prove.F11.NestN.Root.root_meets _ hkr 4096 (by decide)
     (EL := ConLecheX86.F2.Prove.F9.UcM.envLinkWholeM M V.WL)
     (ConLecheX86.Prove.F11.Nest.Meets.restrict _ hncs)
 
 /-- **`ib_abs_ctor_sorts` in its keep form at the map tier**, room 128, at any `ro`; relative to `hop`, `hfs`. -/
-theorem absKC_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+theorem absKC_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     (_hin : (ConLecheX86.F2.Prove.F7.inferC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Model.knotFuel).Meets 0
@@ -130,7 +130,7 @@ theorem absKC_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code
     hop hfs
 
 theorem pos_c3M (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
-    (pos_tierOfM : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    (pos_tierOfM : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
       (M : LMap) (V : ConLecheX86.F2.Compose.Views),
       (ConLecheX86.F2.Prove.F11.NestN.uniKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
         (Kraken.Labels.label! "ib_nest_uniform") →
@@ -141,7 +141,7 @@ theorem pos_c3M (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose
       ∀ (nd : Nat), 192 ≤ nd →
       (ConLecheX86.F2.Prove.F11.NestN.Nctx.posC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "ib_check_positivity")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
       (ConLecheX86.F2.Prove.F11.NestN.nestOccKR (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 48).Meets 0
         (Kraken.Labels.label! "ib_nest_occ") →
       (ConLecheX86.F2.Prove.F11.NestN.instLPK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 32).Meets 0
@@ -178,8 +178,8 @@ theorem pos_c3M (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose
       (Kraken.Labels.label! "whnf") :=
     ConLecheX86.F2.Compose.KnotM.whnf_at_fuelTop M V.WL F
   exact pos_tierOfM M V
-    (uniKC_c3M (ro := ConLecheX86.Text.Version29.rodata) M hM V hocc hilp hcc) (rootC_c3M M hM V hncs hwh hin hdq)
-    (absKC_c3M (ro := ConLecheX86.Text.Version29.rodata) M V hin hW hop hfs) nd hnd
+    (uniKC_c3M (ro := ConLecheX86.Text.Version30.rodata) M hM V hocc hilp hcc) (rootC_c3M M hM V hncs hwh hin hdq)
+    (absKC_c3M (ro := ConLecheX86.Text.Version30.rodata) M V hin hW hop hfs) nd hnd
 
 section NestAll
 

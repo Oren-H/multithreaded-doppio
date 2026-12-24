@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F5c.ILPGoArms
 import ConLecheX86.F2.Prove.F5c.ILPGoEntry
 import ConLecheX86.F2.Prove.F5c.ILPGoApp
@@ -21,7 +21,7 @@ namespace ConLecheX86.F2.Prove.F5c.ILPCode
 
 set_option maxRecDepth 8192 in
 /-- The blocks are the reader's reading of `inst_lparams.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.inst_lparams := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.inst_lparams := by rfl
 
 end ConLecheX86.F2.Prove.F5c.ILPCode
 
@@ -77,17 +77,17 @@ theorem ilp_meets_code {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.F2.
   ilpKC_meets (ilp_meets_codeK hk cal)
 
 /-- **The same, on the pinned text** (`inst_lparams.s`). -/
-theorem inst_lparams_meets {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k)
+theorem inst_lparams_meets {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k)
     (cal : Callees V dm) : (ilpC V).Meets 0 (Kraken.Labels.label! "inst_lparams") :=
   ilp_meets_code (ConLecheX86.F2.Prove.F5c.ILPCode.code_eq_text ▸ hk) cal
 
 /-- **`inst_lparams_go` on the pinned text** (off the path of the final theorem). -/
-theorem inst_lparams_go_meets {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k)
+theorem inst_lparams_go_meets {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k)
     (cal : Callees V dm) : (ilpGoC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go") :=
   ilpGo_meets_code (ConLecheX86.F2.Prove.F5c.ILPCode.code_eq_text ▸ hk) cal
 
 /-- **`inst_lparams` on the pinned text, the live slots of kind 0 kept.** -/
-theorem inst_lparams_meetsK {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k)
+theorem inst_lparams_meetsK {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k)
     (cal : Callees V dm) : (ilpKC V).Meets 0 (Kraken.Labels.label! "inst_lparams") :=
   ilp_meets_codeK (ConLecheX86.F2.Prove.F5c.ILPCode.code_eq_text ▸ hk) cal
 

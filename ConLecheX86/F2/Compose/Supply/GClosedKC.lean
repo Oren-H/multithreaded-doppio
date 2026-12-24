@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Supply.GClosedKI
 import ConLecheX86.F2.Compose.Supply.KnotC3Closed
 
@@ -15,7 +15,7 @@ namespace ConLecheX86.F2.Compose.Supply.GClosedKC
 /-- **`g` with every input paid**: the bridges, the knot entries, `frm_at`, `hps_at`, `htl_at`, `ind_at` and the
 knot `hc3`. -/
 theorem g_closedKC [XHost]
-    [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (h64 : System.Platform.numBits = 64) :
     ∀ a : CallArgs, Given (mapAtOf a) a.b.size :=
   ConLecheX86.F2.Compose.Supply.GClosedKI.g_closedKI

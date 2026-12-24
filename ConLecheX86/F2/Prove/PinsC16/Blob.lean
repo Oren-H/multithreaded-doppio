@@ -68,7 +68,7 @@ theorem pn_blob_meets {k dL dN dE dM : Nat}
     (happ : MkApp.mkAppC2.Meets dM (Kraken.Labels.label! "st_mk_app"))
     (hlam : ConLecheX86.F2.Prove.Store.mkLamC.Meets dM (Kraken.Labels.label! "st_mk_lam"))
     (hpi : ConLecheX86.F2.Prove.Store.mkPiC.Meets dM (Kraken.Labels.label! "st_mk_pi"))
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.pn_blob k) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.pn_blob k) :
     pnBlobC.Meets (48 + max dL (max dN (max dE dM))) (Kraken.Labels.label! "pn_blob") :=
   pn_blob_meets_code (code_eq_text2 ▸ hk) hlit hnat hent happ hlam hpi
 

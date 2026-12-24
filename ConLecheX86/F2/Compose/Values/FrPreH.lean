@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Prove.F9.ClFixed
 import ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo
 import ConLecheX86.F2.Prove.F9.RoChunks113
@@ -18,9 +18,9 @@ namespace ConLecheX86.F2.Compose.Values.FrPreH
 
 variable [XHost]
 
-theorem deps_keep3 {code : Program} {k0 k1 : Nat} (a : CallArgs) (hro : Code ConLecheX86.Text.Version29.rodata k1) :
-    RO3 code ConLecheX86.Text.Version29.rodata k0 k1 a ⊢
-      (depsA ↦ᵣ depsBytes) ∗ RO3 code ConLecheX86.Text.Version29.rodata k0 k1 a := by
+theorem deps_keep3 {code : Program} {k0 k1 : Nat} (a : CallArgs) (hro : Code ConLecheX86.Text.Version30.rodata k1) :
+    RO3 code ConLecheX86.Text.Version30.rodata k0 k1 a ⊢
+      (depsA ↦ᵣ depsBytes) ∗ RO3 code ConLecheX86.Text.Version30.rodata k0 k1 a := by
   obtain ⟨X, hX⟩ := ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo.deps_split (code := code) (k0 := k0) hro
     ConLecheX86.F2.Prove.F9.RoChunks.rodata_data
   exact ro3_chunk_keep a _ X (ROPlain.pointsToBytesRO _ _) hX

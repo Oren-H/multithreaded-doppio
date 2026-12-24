@@ -73,6 +73,7 @@ structure QRep {T : Tables2} (x : QX T) : Prop where
   lit : ConLecheX86.Prove.F7.LitOk.LitBasis x.st x.V x.lr x.hs
   /-- nothing of the core is open (the slots of equations and certificates hold variables) -/
   closed : x.st.ctx = []
+  res : ConLecheX86.Prove.View.RBase x.st x.V
 
 /-- **The literal word's meaning reads the store's declaration words only**: it holds at every store with the same. -/
 theorem litBasis_of_decl {st st' : Store} {V : EnvV} {lr : BitVec 64} {hs : List (BitVec 32)}

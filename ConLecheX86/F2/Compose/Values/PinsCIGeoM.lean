@@ -124,7 +124,8 @@ theorem qrep_of {i0 : StoreTImg} {S B : BitVec 64} {σ : St L2} {g : DG O} {env 
       wfit := hK.2.wfit
       stamps := hK.1.stamps
       lit := ConLecheX86.Prove.View.litBasis_of_wk hH hK.2.lit.1
-      closed := hP.closed }
+      closed := hP.closed
+      res := hK.2.res }
 
 /-- **The R bits are sound at a state whose view over the map holds** (`KeptMore M`'s `res`). -/
 theorem res_of_pureW {S B : BitVec 64} {σ : St L2} {g : DG O}

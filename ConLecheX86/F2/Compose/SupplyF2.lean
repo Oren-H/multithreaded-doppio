@@ -1,5 +1,5 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
 import ConLecheX86.F2.Flush.Tiers2Pin
 import ConLecheX86.F2.Compose.SketchC
@@ -28,8 +28,8 @@ open ConLecheX86.F2.Compose.C (PartsF2 KeepCells)
 namespace ConLecheX86.F2.Compose.Supply
 
 set_option maxRecDepth 100000 in
-theorem f2_entry_layout_infix : ConLecheX86.Text.Version29.fn.entry_layout <:+: ConLecheX86.Text.Version29.code := by
-  delta ConLecheX86.Text.Version29.code
+theorem f2_entry_layout_infix : ConLecheX86.Text.Version30.fn.entry_layout <:+: ConLecheX86.Text.Version30.code := by
+  delta ConLecheX86.Text.Version30.code
   infix_tree
 
 theorem ret_in_elm (a : CallArgs) (hB : BootOK a) (hE : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)

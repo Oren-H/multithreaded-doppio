@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.Bridge.LitShapeK
 import ConLecheX86.Compose.Bridge.RefineRes
 import ConLecheX86.Prove.F11.G4.LsDecNs
@@ -112,8 +112,8 @@ theorem lit_shape_ok_meetsKM (T : ConLecheX86.F2.Prove.F11.TierI)
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
         ∀ c ∈ fe.ovl, (σ.store.decCI c).isSome = true)
     (hTop : LsTop T) {k k_pin_eq : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.lit_shape_ok k)
-    (h_pin_eq : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k_pin_eq) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.lit_shape_ok k)
+    (h_pin_eq : XInfixAt ConLecheX86.Text.Version30.fn.pin_eq k_pin_eq) :
     (ConLecheX86.F2.Prove.F11.G4.litShapeK T nd).Meets 0 (Kraken.Labels.label! "lit_shape_ok") :=
   litShapeK_of_RCM M L T hV hnd hovl hTop
     (ConLecheX86.F2.Prove.F9.PinsB.LitShapeRO.lit_shape_ok_meetsRO_closed_f2 hk h_pin_eq)
@@ -125,16 +125,16 @@ theorem lit_shape_ok_meetsKM_top (T : ConLecheX86.F2.Prove.F11.TierI)
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
         ∀ c ∈ fe.ovl, (σ.store.decCI c).isSome = true)
     {k k_pin_eq : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.lit_shape_ok k)
-    (h_pin_eq : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k_pin_eq) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.lit_shape_ok k)
+    (h_pin_eq : XInfixAt ConLecheX86.Text.Version30.fn.pin_eq k_pin_eq) :
     (ConLecheX86.F2.Prove.F11.G4.litShapeK T nd).Meets 0 (Kraken.Labels.label! "lit_shape_ok") :=
   lit_shape_ok_meetsKM M L T hV hnd hovl (lsTop T) hk h_pin_eq
 
 theorem lit_shape_ok_meetsKM_closed (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd : Nat}
     (hnd : 32 ≤ nd) {k k_pin_eq : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.lit_shape_ok k)
-    (h_pin_eq : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k_pin_eq) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.lit_shape_ok k)
+    (h_pin_eq : XInfixAt ConLecheX86.Text.Version30.fn.pin_eq k_pin_eq) :
     (ConLecheX86.F2.Prove.F11.G4.litShapeK T nd).Meets 0 (Kraken.Labels.label! "lit_shape_ok") :=
   lit_shape_ok_meetsKM_top M L T hV hnd (hovl_wholeM M L) hk h_pin_eq
 

@@ -26,7 +26,7 @@ theorem inst1C_of_calleesM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Co
     (hcal : ∀ st0 i0, ConLecheX86.F2.Prove.Walk.CalleesM
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) st0)
       dm)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.inst_rev_m k) :
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_rev_m k) :
     (withSFit (ConLecheX86.F2.Prove.F11.Dread.inst1C T nd)).Meets 0 (Kraken.Labels.label! "inst1_m") :=
   inst1C_of_nativeM M L T hTV hD hnd hdm fun st0 vi0 g dd =>
     let ⟨_, _, hkm, hkp⟩ := ConLecheX86.F2.Prove.Walk.go_infix hk

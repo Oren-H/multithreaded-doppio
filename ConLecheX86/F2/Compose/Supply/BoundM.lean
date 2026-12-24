@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Iota.FlagsAtForms
@@ -26,7 +26,7 @@ namespace ConLecheX86.F2.Compose.Supply.BoundM
 
 variable [XHost]
 
-theorem bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (h_ib_flags_at_closed : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_flags_at k → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.G2.flagsAtG T ConLecheX86.Prove.F11.Iota.FlagsAt.Forms.faView nd).Meets 0
@@ -49,7 +49,7 @@ theorem bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
     p_bound nB p_flags (f_ib_check_ctors p_ctors nB hnB)
 
-theorem h_bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
+theorem h_bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
     (h_ib_flags_at_closed : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_flags_at k → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.G2.flagsAtG T ConLecheX86.Prove.F11.Iota.FlagsAt.Forms.faView nd).Meets 0

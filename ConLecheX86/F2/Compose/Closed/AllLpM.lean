@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F9.AllLpXM
@@ -18,12 +18,12 @@ variable [XHost]
 theorem all_lparams_defined_closedM {code ro : Program}
     [ConLecheX86.Compose.HostOf code ro]
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    (P_lpu : ConLecheX86.Text.Version29.fn.lpu <:+: code)
-    (P_lpu2 : ConLecheX86.Text.Version29.fn.lpu2 <:+: code)
+    (P_lpu : ConLecheX86.Text.Version30.fn.lpu <:+: code)
+    (P_lpu2 : ConLecheX86.Text.Version30.fn.lpu2 <:+: code)
     (T : ConLecheX86.F2.Prove.F11.TierI) (M : LMap) (nd : Nat) (hnd : 96 ≤ nd)
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.all_lparams_defined k)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.all_lparams_defined k)
     (hfirst : ConLecheX86.Hand.Prove.Lpu2.Top.firstC.Meets 0 (Kraken.Labels.label! "names_first")) :
     (ConLecheX86.F2.Prove.F9.Resolve.allLPDN T nd).Meets 0
       (Kraken.Labels.label! "all_lparams_defined") := by

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Supply.FrAccC16
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostC16
 import ConLecheX86.F2.Compose.Bridge.FrAccBiHbM
@@ -37,7 +37,7 @@ open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK top B lo mapOf mapOf_is)
 
 namespace ConLecheX86.F2.Compose.Supply.FrAccGhostC16
 
-open ConLecheX86.Text.Version29 (rodata)
+open ConLecheX86.Text.Version30 (rodata)
 
 theorem cPbuf_lt_mapOf (a : CallArgs) : (mapOf a).cPbuf < 2 ^ 32 := by
   show (ConLecheX86.F2.Prove.F0.LayoutMap.ofL (Lof a)).cPbuf < 2 ^ 32

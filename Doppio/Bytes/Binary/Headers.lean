@@ -22,8 +22,8 @@ theorem binary_headers :
     binary.num 0 4 = 0x464c457f ∧ binary.num 4 1 = 2 ∧ binary.num 5 1 = 1 ∧ binary.num 16 2 = 2 ∧
       binary.num 18 2 = 62 ∧ binary.entry = 0x401000 ∧ binary.segments = [
         ⟨0x1, 5, 0x1000, 0x401000, 890, 890⟩,
-        ⟨0x1, 4, 0x2000, 0x402000, 493, 493⟩,
-        ⟨0x1, 5, 0x3000, 0x20000000, 225877, 225877⟩,
+        ⟨0x1, 4, 0x2000, 0x402000, 497, 497⟩,
+        ⟨0x1, 5, 0x3000, 0x20000000, 226030, 226030⟩,
         ⟨0x1, 4, 0x3b000, 0x30000000, 4442672, 4442672⟩,
         ⟨0x6474e551, 6, 0x0, 0x0, 0, 0⟩] := by
   decide +kernel

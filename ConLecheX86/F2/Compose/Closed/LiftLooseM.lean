@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -42,7 +42,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 
 namespace ConLecheX86.F2.Compose.Closed.LiftLooseM
 
-theorem callees_wTg {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+theorem callees_wTg {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (vi0 : ConLecheX86.Prove.Store.StoreTImg) :
     ConLecheX86.F2.Prove.Walk.Callees
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) 0 := by
@@ -90,7 +90,7 @@ theorem lift_loose_c3M {ro : Program}
       (∀ vi0, ConLecheX86.F2.Prove.Walk.Callees
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg vi0)) mk) →
       (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (M : LMap) (V : Views) (T : TierI),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) (V : Views) (T : TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL →
       ∀ nd : Nat, 16 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose") := by

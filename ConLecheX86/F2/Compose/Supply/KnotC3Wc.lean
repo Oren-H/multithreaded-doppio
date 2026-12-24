@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Supply.KnotC3
 import ConLecheX86.F2.Compose.Supply.KnotC3Maps
 import ConLecheX86.F2.Compose.Supply.HeadWhole
@@ -48,7 +48,7 @@ namespace ConLecheX86.F2.Compose.Supply.KnotC3Wc
 open ConLecheX86.Compose (HostOf)
 open ConLecheX86.Model
 
-abbrev RO : Program := ConLecheX86.Text.Version29.rodata
+abbrev RO : Program := ConLecheX86.Text.Version30.rodata
 
 /-- The room every callee of the five this file chooses gets. -/
 theorem room_ok : 65536 + 128 ≤ ConLecheX86.Prove.F7.cStackSlack := by
@@ -56,7 +56,7 @@ theorem room_ok : 65536 + 128 ≤ ConLecheX86.Prove.F7.cStackSlack := by
 
 /-- **`whnf_core`'s callee bundle `WhnfCore.Hyp` at every map and views, at the knot that runs the head machine** (`headKnot`, its callees `C` and
 the comparison's body `dq` parameters), relative to `reduce_proj` (`hrp`), `iota_rec` (`hir`), `wm_proj` (`hpl`) and `wm_core` at its second start (`hag`) at the rank below, and the room's laws (`hroom`). -/
-theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
     (C : EnvV → Bool → KnotH → ConLecheX86.Link.Head.WmFns) (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool)
     (hrp : ∃ nr : Nat, nr + 128 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
@@ -158,7 +158,7 @@ theorem whnfCoreHypH [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versio
 
 /-- **`whnf_core`'s callee bundle at every map and views, at the checker's knot**, relative to `reduce_proj`, `iota_rec` and `wm_proj` at the
 rank below. -/
-theorem whnfCoreHyp_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+theorem whnfCoreHyp_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (hrp : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, KnotC3.ReduceProjAt M V)
     (hir : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

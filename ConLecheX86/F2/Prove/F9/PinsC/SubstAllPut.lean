@@ -101,7 +101,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hst2 := stamps_put64 hq'.stamps j hj s.regs.r12.toBitVec W hw32
   have hq2 : QRep ({ x' with ws := wSet2 x'.ws j s.regs.r12.toBitVec W } : QX T) :=
     ⟨hq'.img, hq'.tab, hq'.env, hq'.okv, hq'.pins, hq'.fuel, hq'.slack,
-      by show (wSet2 x'.ws j s.regs.r12.toBitVec W).length = _; rw [length_wSet2]; exact hwlen, hq'.wfit, hst2, hq'.lit, hq'.closed⟩
+      by show (wSet2 x'.ws j s.regs.r12.toBitVec W).length = _; rw [length_wSet2]; exact hwlen, hq'.wfit, hst2, hq'.lit, hq'.closed, hq'.res⟩
   refine sc_ret ({ x' with ws := wSet2 x'.ws j s.regs.r12.toBitVec W } : QX T) ?_ hdf
     ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hms hq2 hacc' hgen hmo2 ?_ ?_
   · show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64

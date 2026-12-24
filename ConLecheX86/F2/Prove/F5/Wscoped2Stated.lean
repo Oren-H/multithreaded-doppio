@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F5.Wscoped2
 import ConLecheX86.F2.Prove.F5.Wscoped2C
 import ConLecheX86.F2.Prove.F5.Wscoped2Code
@@ -21,7 +21,7 @@ open ConLecheX86.F2.Prove.F5.Wscoped2
 
 variable [XHost]
 
-theorem wscoped2_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.wscoped k)
+theorem wscoped2_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.wscoped k)
     (hwr : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped") :=
   ConLecheX86.F2.Prove.F5.Wscoped2.wscoped2_meets_text hk hwr

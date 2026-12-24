@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.TierF11
@@ -43,7 +43,7 @@ variable [XHost]
 
 /-- **`hnn` at the map**: `ib_name_nodup` meets `G4.nameNodupIC (tierOfM M V) nc`, from its placement and
 `lps_has`'s. -/
-theorem nameNodupIC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem nameNodupIC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nc : Nat)
     (hnc : 16 ≤ nc) :
     (ConLecheX86.F2.Prove.F11.G4.nameNodupIC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nc).Meets 0
@@ -58,7 +58,7 @@ theorem nameNodupIC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.T
     (ConLecheX86.F2.Prove.F11.G0.NameNodup.ib_name_nodup_meets hknn
       (ConLecheX86.F2.Prove.F9.LpsHas.lps_has_meets_f2 hklh))
 
-theorem envFindK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem envFindK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nc : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.envFindK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nc).Meets 0
       (Kraken.Labels.label! "env_find") := by
@@ -71,7 +71,7 @@ theorem envFindK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text
 
 /-- **`hes` at the map**: `ensure_sort` meets `ensureSortKC (tierOfM M V) nc`, from `whnf` at the map's tier
 (`hwhnf`, NAMED: K1's piece). -/
-theorem ensureSortKC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem ensureSortKC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hwhnf : (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Prove.F7.fuelTop).Meets 0
@@ -86,7 +86,7 @@ theorem ensureSortKC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.
 
 /-! ## The five premises that take a map bridge by name -/
 
-theorem hasLooseBVarInK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem hasLooseBVarInK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (KL : ConLecheX86.F2.Compose.Bridge.Kept.KeptLbv _ (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL))
@@ -103,7 +103,7 @@ theorem hasLooseBVarInK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX
   exact ConLecheX86.F2.Compose.F11Edges.Part207.hasLooseBVarInK_of_text hk
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nc Lb
 
-theorem mentionsAnyHIC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem mentionsAnyHIC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hMHb : ∀ {nd : Nat}, 32 ≤ nd →
       (∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) σ,
@@ -118,13 +118,13 @@ theorem mentionsAnyHIC_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX8
   hMHb hnc (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL)
     (ConLecheX86.F2.Compose.Closed.MentionsC3.ib_mentions_any_closed_c3 (ro := ro))
 
-theorem allLPK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem allLPK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hlpb : ∀ {k nd : Nat}, 96 ≤ nd →
       (∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) σ,
         ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) fe x σ →
         x.kept.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64) →
-      XInfixAt ConLecheX86.Text.Version29.fn.all_lparams_defined k →
+      XInfixAt ConLecheX86.Text.Version30.fn.all_lparams_defined k →
       ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") →
       (ConLecheX86.F2.Prove.F9.Resolve.allLPDN (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "all_lparams_defined"))
@@ -139,10 +139,10 @@ theorem allLPK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.V
     (hlpb hnc (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL) hk
       (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hkw))
 
-theorem constsResolveK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem constsResolveK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hcrb : ∀ {k k' nd : Nat}, 32 ≤ nd →
-      XInfixAt ConLecheX86.Text.Version29.fn.consts_resolve k →
+      XInfixAt ConLecheX86.Text.Version30.fn.consts_resolve k →
       XInfixAt ConLecheX86.Text.F2.fn.env_find k' →
       ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") →
       (ConLecheX86.F2.Prove.F9.Resolve.constsResolveDC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
@@ -159,10 +159,10 @@ theorem constsResolveK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX8
   exact ConLecheX86.F2.Compose.Bridge.B15.constsResolveK_of_constsResolveDC
     (hcrb hnc hk hke (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hkw)) (Nat.le_refl nc)
 
-theorem litShapeK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem litShapeK_atM {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hlsb : ∀ {nd : Nat}, 32 ≤ nd → ∀ {k k' : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.lit_shape_ok k → XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k' →
+      XInfixAt ConLecheX86.Text.Version30.fn.lit_shape_ok k → XInfixAt ConLecheX86.Text.Version30.fn.pin_eq k' →
       (ConLecheX86.F2.Prove.F11.G4.litShapeK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "lit_shape_ok"))
     (nc : Nat) (hnc : 32 ≤ nc) :

@@ -14,7 +14,7 @@ open ConLecheX86.F2.Prove.F9.RoChunks (rodata_length rodata_data lab_nil lab_key
 
 namespace ConLecheX86.F2.Tables.FrAccImage
 
-open ConLecheX86.Text.Version29 (rodata)
+open ConLecheX86.Text.Version30 (rodata)
 
 /-- **A label of the `.rodata` and the `n` directives after it are in the text's image** for `m` bytes, `m` at
 most their summed widths. -/

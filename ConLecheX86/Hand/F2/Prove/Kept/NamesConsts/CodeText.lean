@@ -1,5 +1,5 @@
 import ConLecheX86.Hand.F2.Prove.Kept.NamesConsts.Code
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -9,6 +9,6 @@ namespace ConLecheX86.Hand.F2.Prove.Kept.NamesConsts
 
 set_option maxRecDepth 8192 in
 /-- The blocks are the text of `names_consts.s`. -/
-theorem code_eq_text : topCode ++ goCode ++ childCode = ConLecheX86.Text.Version29.fn.names_consts := by rfl
+theorem code_eq_text : topCode ++ goCode ++ childCode = ConLecheX86.Text.Version30.fn.names_consts := by rfl
 
 end ConLecheX86.Hand.F2.Prove.Kept.NamesConsts

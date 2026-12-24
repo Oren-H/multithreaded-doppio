@@ -144,4 +144,13 @@ theorem hrun_of_viewM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (T : ConLeche
   exact ConLecheX86.F2.Prove.F9.CrHrun.hrun_core ⟨_, K, I, I_eq, cn⟩ hrep.1.wf hrep.2.2.2.1.wkOK
     (hR fe x σ hrep) hl hb
 
+theorem rbase_of_viewM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (T : ConLecheX86.F2.Prove.F11.TierI) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
+    (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
+    (hR : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
+      ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ → ConLecheX86.Prove.View.RBase σ.store fe) :
+    ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg T.V) (σ : RState), ConLecheX86.F2.Prove.F7.KRep T.V fe x σ → ConLecheX86.Prove.View.RBase σ.store fe := by
+  obtain ⟨V, K, I, I_eq, cn⟩ := T
+  subst hV
+  exact hR
+
 end ConLecheX86.F2.Prove.F9.CrHrunM

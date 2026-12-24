@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -46,17 +46,17 @@ variable [XHost]
 /-! ## The level bridge's own premise -/
 
 theorem lvl_subst_whole_of_placements {code ro : Program} [HostOf code ro]
-    (st_mk_lsucc : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc k →
+    (st_mk_lsucc : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k →
       ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
-    (st_mk_lmax : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax k →
+    (st_mk_lmax : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k →
       ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
-    (st_mk_limax : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax k →
+    (st_mk_limax : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax k →
       ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax"))
     {k_subst k_succ k_max k_imax : Nat}
-    (h_subst : XInfixAt ConLecheX86.Text.Version29.fn.lvl_subst_m k_subst)
-    (h_succ : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lsucc k_succ)
-    (h_max : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lmax k_max)
-    (h_imax : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_limax k_imax) :
+    (h_subst : XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst_m k_subst)
+    (h_succ : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k_succ)
+    (h_max : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k_max)
+    (h_imax : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax k_imax) :
     ∀ vi0, (ConLecheX86.F2.Prove.Lvl.SubstM.lvlSubstMC (ConLecheX86.F2.Compose.Bridge.wTg vi0)).Meets 0
         (Kraken.Labels.label! "lvl_subst_m") := fun vi0 => by
   have G := ConLecheX86.F2.Compose.Bridge.genPartG vi0

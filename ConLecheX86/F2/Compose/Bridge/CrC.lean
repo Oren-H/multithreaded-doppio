@@ -72,7 +72,7 @@ theorem crC_of_crTopC (T : Tables2)
     exact Entails.of_eq (by ac_rfl)
   ·
     refine ⟨h14, h15, hrdi, hrep.img, hrep.env, ⟨w0, hnode⟩, hnames_of hrep.pins hrep.lit,
-      hwk_of hrep.pins hrep.okv.wk hrep.img.wf, hrep.wlen, hrep.stamps, ?_, hneed, hrep.wfit, hrep.fuel⟩
+      hwk_of hrep.pins hrep.okv.wk hrep.img.wf, hrep.wlen, hrep.stamps, ?_, hneed, hrep.wfit, hrep.fuel, hrep.res⟩
     have := hrep.slack
     simp only [ConLecheX86.Prove.F9.PinsB.cSlack] at this
     show y.x.lo.toNat + 64 ≤ y.x.lim.toNat
@@ -91,7 +91,7 @@ theorem crC_of_crTopC (T : Tables2)
     rw [pure_sepConj]
     refine ⟨⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hf, rfl, rfl, rfl, rfl⟩,
       ⟨hrep.img, hrep.tab, hrep.env, hrep.okv, hrep.pins, Nat.lt_of_le_of_lt hf hrep.fuel, hrep.slack, hl,
-        hrep.wfit, hsl, hrep.lit, hrep.closed⟩⟩, ?_⟩
+        hrep.wfit, hsl, hrep.lit, hrep.closed, hrep.res⟩⟩, ?_⟩
     have e : CrForm.TopCells c gen' aws' f' t.noMem.regs.rsp.toBitVec ∗ T.cells y.x.S y.x.tv ⊢
         QCells { y.x with gen := gen', ws := aws', f := f' } ∗ emp ∗
           memRegion y.x.lo (t.noMem.regs.rsp.toBitVec.toNat - y.x.lo.toNat) := by

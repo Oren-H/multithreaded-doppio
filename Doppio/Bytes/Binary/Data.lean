@@ -11,8 +11,8 @@ public import Doppio.Bytes.Binary.Rows5
 /-!
 # The binary as one file, and its sections
 
-`Doppio.binary` holds the 4936264 bytes of the checker's binary,
-sha256 `f877a403dd1bca48a53d27ff31451cce9faed04693d6d81751a3b515693e5dcc`
+`Doppio.binary` holds the 4936512 bytes of the checker's binary,
+sha256 `df09bdbc53afcf2b879686e6062595da6fd3d7dbe3d4b8b674f1fc7f8c95506e`
 (the theorem `Doppio.binary_sha256` says so). The four sections are the four loaded segments of its program headers.
 
 Written by `bytes_layer.py`; not to be edited.
@@ -24,7 +24,7 @@ namespace Doppio
 
 /-- **The checker's binary**: every byte of the file. -/
 def binary : File where
-  size := 4936264
+  size := 4936512
   rows := [
     Bytes.Binary.row0, Bytes.Binary.row1, Bytes.Binary.row2, Bytes.Binary.row3, Bytes.Binary.row4,
     Bytes.Binary.row5, Bytes.Binary.row6, Bytes.Binary.row7, Bytes.Binary.row8, Bytes.Binary.row9,
@@ -51,14 +51,14 @@ def startTextSegment : Segment := ⟨1, 5, 0x1000, 0x401000, 890, 890⟩
 /-- The section `.text`. -/
 def startText : Section := startTextSegment.section binary
 
-/-- The segment of the section `.rodata`: 493 bytes at the address `0x402000`, from the offset `0x2000` of the file. -/
-def startRodataSegment : Segment := ⟨1, 4, 0x2000, 0x402000, 493, 493⟩
+/-- The segment of the section `.rodata`: 497 bytes at the address `0x402000`, from the offset `0x2000` of the file. -/
+def startRodataSegment : Segment := ⟨1, 4, 0x2000, 0x402000, 497, 497⟩
 
 /-- The section `.rodata`. -/
 def startRodata : Section := startRodataSegment.section binary
 
-/-- The segment of the section `.hand.text`: 225877 bytes at the address `0x20000000`, from the offset `0x3000` of the file. -/
-def textSegment : Segment := ⟨1, 5, 0x3000, 0x20000000, 225877, 225877⟩
+/-- The segment of the section `.hand.text`: 226030 bytes at the address `0x20000000`, from the offset `0x3000` of the file. -/
+def textSegment : Segment := ⟨1, 5, 0x3000, 0x20000000, 226030, 226030⟩
 
 /-- The section `.hand.text`. -/
 def text : Section := textSegment.section binary

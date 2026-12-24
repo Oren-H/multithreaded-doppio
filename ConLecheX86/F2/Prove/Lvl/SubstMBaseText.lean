@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SubstMBase
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -15,6 +15,6 @@ open ConLecheX86.F2.Prove.F5c (SubstArgs lvlSubstC)
 namespace ConLecheX86.F2.Prove.Lvl.SubstM
 
 /-- The blocks above are the reader's reading of the text's file. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.lvl_subst_m := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.lvl_subst_m := by rfl
 
 end ConLecheX86.F2.Prove.Lvl.SubstM

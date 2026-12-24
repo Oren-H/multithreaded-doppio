@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.Store.GenFix2
 import ConLecheX86.F2.Prove.Store.AppKeepGen
 import ConLecheX86.F2.Prove.Store.GenFixCode2
@@ -645,12 +645,12 @@ theorem st_gen_fix_meets_code {k : Nat} (hk : XInfixAt code k) :
     genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix") :=
   meets_weaken (st_gen_fix_room_code hk) fun _ _ _ => GenMadeRPost2.weaken
 
-theorem st_gen_fix_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix k) :
+theorem st_gen_fix_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k) :
     genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix") :=
   st_gen_fix_meets_code (by rw [← code_eq_text] at hk; exact hk.append_left)
 
 /-- **`st_gen_fix`, with T_APP's limit and count kept.** -/
-theorem st_gen_fix_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix k) :
+theorem st_gen_fix_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k) :
     genFixRC.Meets 0 (Kraken.Labels.label! "st_gen_fix") :=
   st_gen_fix_room_code (by rw [← code_eq_text] at hk; exact hk.append_left)
 

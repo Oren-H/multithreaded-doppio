@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Prove.F11.Blk.RbEndMs
 import ConLecheX86.F2.Compose.Supply.RestIMc
 import ConLecheX86.F2.Prove.F11.Drv.ReduceMembersSpec
@@ -23,8 +23,8 @@ open ConLecheX86.F2.Compose.Supply.RestIMc (Given InferAt DefeqAt InferLamAt)
 namespace ConLecheX86.F2.Compose.Supply.GivenIMc
 
 abbrev FRmAt (P : MapAt) (n : Nat) : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] {k : Nat},
-    XInfixAt ConLecheX86.Text.Version29.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] {k : Nat},
+    XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
     (na ≤ nd ∧ nc ≤ nd ∧ nw ≤ nd ∧ nq ≤ nd ∧ ns ≤ nd ∧ np ≤ nd) → 80 ≤ nw → 40 ≤ nq →
     ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc →
     ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.PinsLaw
@@ -34,7 +34,7 @@ abbrev FRmAt (P : MapAt) (n : Nat) : Prop :=
       (Kraken.Labels.label! "ib_reduce_members")
 
 abbrev HPsAt (P : MapAt) (n : Nat) : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (W : ConLecheX86.F2.Prove.F7.KView)
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (W : ConLecheX86.F2.Prove.F7.KView)
     (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
     (hN : ∀ S B x, X86WP.Heap.SepProp.NoRO
@@ -51,7 +51,7 @@ abbrev HPsAt (P : MapAt) (n : Nat) : Prop :=
       (Kraken.Labels.label! "ib_check_block_pass")
 
 abbrev HTlAt (P : MapAt) (n : Nat) : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (W : ConLecheX86.F2.Prove.F7.KView)
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (W : ConLecheX86.F2.Prove.F7.KView)
     (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
     (hN : ∀ S B x, X86WP.Heap.SepProp.NoRO
@@ -70,12 +70,12 @@ abbrev HTlAt (P : MapAt) (n : Nat) : Prop :=
 
 section
 
-variable [XHost] [hH : HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+variable [XHost] [hH : HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
   (inferDC_bridge : ∀ (P : MapAt) (n : Nat), InferAt P n →
     (ConLecheX86.F2.Prove.F9.PinsC.inferDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "infer"))
   (defeqDC_bridge : ∀ (P : MapAt) (n : Nat), DefeqAt P n →
     (ConLecheX86.F2.Prove.F9.PinsC.defeqDCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "defeq"))
-  (ind_at : ∀ [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (P : MapAt) (n : Nat),
+  (ind_at : ∀ [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (P : MapAt) (n : Nat),
     FRmAt P n → HPsAt P n → HTlAt P n →
     (ConLecheX86.Prove.F9.Decl.kindC (armsAt P n).toIface (some 6)).Meets 0
       (Kraken.Labels.label! "ib_check_ind_decl"))

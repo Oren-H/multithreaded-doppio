@@ -206,7 +206,7 @@ theorem r_t1m {k : Nat} (hk : XInfixAt doorT1M k) (hf : krFarC.Meets 24 (Kraken.
     xsep hm
 
 /-- **`kr_far_t1m` meets its contract** at every placement of this text of `kr_far.s`. -/
-theorem kr_far_t1m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : (farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m") := by
+theorem kr_far_t1m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_far k) : (farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m") := by
   have hf := kr_far_meets hk
   rw [← code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
@@ -262,7 +262,7 @@ theorem r_t2m {k : Nat} (hk : XInfixAt doorT2M k) (hf : krFarC.Meets 24 (Kraken.
     xsep hm
 
 /-- **`kr_far_t2m` meets its contract** at every placement of this text of `kr_far.s`. -/
-theorem kr_far_t2m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : (farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m") := by
+theorem kr_far_t2m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_far k) : (farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m") := by
   have hf := kr_far_meets hk
   rw [← code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
@@ -318,7 +318,7 @@ theorem r_x {k : Nat} (hk : XInfixAt doorX k) (hf : krFarC.Meets 24 (Kraken.Labe
     xsep hm
 
 /-- **`kr_far_x` meets its contract** at every placement of this text of `kr_far.s`. -/
-theorem kr_far_x_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : (farC 880#64 560#64).Meets 56 (Kraken.Labels.label! "kr_far_x") := by
+theorem kr_far_x_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_far k) : (farC 880#64 560#64).Meets 56 (Kraken.Labels.label! "kr_far_x") := by
   have hf := kr_far_meets hk
   rw [← code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk

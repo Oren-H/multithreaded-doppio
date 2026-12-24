@@ -305,7 +305,7 @@ theorem lit_kept {t : MachineData} {R z st df dm}
 def qf {T : Tables2} (y : QX T) (f : Nat) : QX T := { y with f := f }
 
 theorem qrep_qf {T : Tables2} {y : QX T} {f : Nat} (h : QRep y) (hf : f ≤ y.f) : QRep (qf y f) :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed, h.res⟩
 
 /-- The stack area at a call: its return cell taken off the top. -/
 theorem area_call {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :

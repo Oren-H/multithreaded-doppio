@@ -28,12 +28,12 @@ seven callees of its walk at their own places, at every tier `T` whose view is t
 theorem targetAbsK_of_codeM [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : WholeLaws L2) (T : TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_abs k)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     (targetAbsK T).Meets 0 (Kraken.Labels.label! "ib_target_abs") :=
   targetAbsK_of_nativeM M L T hV

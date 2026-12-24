@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.Supply.PartFields
@@ -24,7 +24,7 @@ variable [XHost]
 
 theorem etaCert_ofM
     (eta_cert_meets_code : ∀ (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) {k : Nat},
-      XInfixAt ConLecheX86.Text.Version29.fn.eta_cert k → ∀ (n : Nat), ConLecheX86.F2.Prove.F7.KnotMeets W K n →
+      XInfixAt ConLecheX86.Text.Version30.fn.eta_cert k → ∀ (n : Nat), ConLecheX86.F2.Prove.F7.KnotMeets W K n →
       ∀ (nd : Nat), nd ≤ 65536 →
       ConLecheX86.F2.Prove.F7.CtxFree W → (ConLecheX86.F2.Prove.F7.ctxOpenC W nd).Meets 0 (Kraken.Labels.label! "ctx_open") →
       (ConLecheX86.F2.Prove.F7.inst1K W nd).Meets 0 (Kraken.Labels.label! "inst1_m") →
@@ -38,7 +38,7 @@ theorem etaCert_ofM
       ConLecheX86.Compose.Supply.cNeed).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hap : (ConLecheX86.F2.Prove.F7.mkAppK (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
       ConLecheX86.Compose.Supply.cNeed).Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    {k : Nat} (n : Nat) (hk : XInfixAt ConLecheX86.Text.Version29.fn.eta_cert k)
+    {k : Nat} (n : Nat) (hk : XInfixAt ConLecheX86.Text.Version30.fn.eta_cert k)
     (hK : ConLecheX86.F2.Prove.F7.KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n) :
     (ConLecheX86.F2.Prove.F7.etaCertC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0
       (Kraken.Labels.label! "eta_cert") :=
@@ -46,7 +46,7 @@ theorem etaCert_ofM
     (by simp only [ConLecheX86.Compose.Supply.cNeed]; lia) hfree hco hin hap
 
 theorem stuckIrrel_ofM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {k : Nat} (n : Nat)
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.stuck_irrel k)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.stuck_irrel k)
     (hrec : (ConLecheX86.F2.Prove.F7.armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))
       ConLecheX86.Model.M3c.recEtaCertHF2 n).Meets 0 (Kraken.Labels.label! "rec_eta_cert"))
     (hse : (ConLecheX86.F2.Prove.F7.armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2))

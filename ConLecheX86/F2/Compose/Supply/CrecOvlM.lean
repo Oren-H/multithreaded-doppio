@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -50,7 +50,7 @@ theorem crecMakeIC_atM
     ConLecheX86.Prove.F11.Blk.CR0 (fun _ _ _ h => h) nd hk
 
 theorem ovlPushICN_atM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) (nd : Nat) {k ke : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k) (he : XInfixAt ConLecheX86.Text.Version29.fn.x2_ends ke) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.ovl_push k) (he : XInfixAt ConLecheX86.Text.Version30.fn.x2_ends ke) :
     (ConLecheX86.F2.Prove.F11.G2.ovlPushICN (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
       ConLecheX86.Prove.F11.Blk.CR0 nd).Meets 0 (Kraken.Labels.label! "ovl_push") :=
   ConLecheX86.F2.Compose.Bridge.ovlPushIC_of_ovlPushC V.L2 (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
@@ -74,7 +74,7 @@ theorem crecMakeECK_atM
     ConLecheX86.Prove.F11.Blk.CR0 (fun _ _ _ h => h) nd hk
 
 theorem ovlPushECK_atM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) (nd : Nat) {k ke : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k) (he : XInfixAt ConLecheX86.Text.Version29.fn.x2_ends ke) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.ovl_push k) (he : XInfixAt ConLecheX86.Text.Version30.fn.x2_ends ke) :
     (ConLecheX86.F2.Prove.F11.G2.ovlPushECK (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       ConLecheX86.Prove.F11.Blk.CR0 nd).Meets 0 (Kraken.Labels.label! "ovl_push") :=
@@ -87,7 +87,7 @@ theorem ovlPushECK_atM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) 
     (ConLecheX86.F2.Prove.Env.OvlPush.ovl_push_meets hk he)
 
 theorem crb_atM
-    {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views)
+    {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views)
     (nd na nm np : Nat) (hle : na ≤ nd ∧ nm ≤ nd ∧ np ≤ nd) :
     (ConLecheX86.F2.Prove.F11.Drv.crbIC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
       (Kraken.Labels.label! "ib_cons_recs_bare") := by
@@ -103,14 +103,14 @@ theorem crb_atM
     (crecMakeIC_atM M V nm h_cm) (ovlPushICN_atM M V np h_op h_xe)
 
 theorem h_crb_atM
-    {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) :
+    {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) :
     ∀ nR : Nat, (ConLecheX86.F2.Prove.F11.Drv.crbIC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nR).Meets 0
       (Kraken.Labels.label! "ib_cons_recs_bare") :=
   fun nR => crb_atM (ro := ro) M V nR nR nR nR
     ⟨Nat.le_refl _, Nat.le_refl _, Nat.le_refl _⟩
 
 theorem cons_atM
-    {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views)
+    {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views)
     (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.G2.consEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) nd).Meets 0
@@ -127,7 +127,7 @@ theorem cons_atM
     (crecMakeECK_atM M V nd h_cm) (ovlPushECK_atM M V nd h_op h_xe)
 
 theorem h_cons_atM
-    {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) :
+    {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : Views) :
     ∀ nC : Nat, (ConLecheX86.F2.Prove.F11.G2.consEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
       (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) nC).Meets 0
       (Kraken.Labels.label! "ib_cons_ctors") :=

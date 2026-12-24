@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.FieldsF5
 import ConLecheX86.F2.Compose.FieldsF8
 import ConLecheX86.F2.Prove.F5.Wscoped2
@@ -38,8 +38,8 @@ variable [XHost]
 
 theorem mk_app_n_filler [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {T : Tables2} (hV : TablesKeep2 T) {dg k k_app : Nat}
     (hdg : dg + 32 < 2 ^ 64)
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k)
-    (h_app : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k_app) :
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.mk_app_n k)
+    (h_app : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k_app) :
     (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC T).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n") :=
   ConLecheX86.F2.Prove.F5.MkAppN.mk_app_n_meets hk T hV hdg
     ((ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 h_app).mono_room (Nat.zero_le dg) (by lia))

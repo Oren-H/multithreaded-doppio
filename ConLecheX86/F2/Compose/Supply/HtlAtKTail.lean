@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Drv.PassRecG
@@ -73,7 +73,7 @@ open ConLecheX86.F2.Compose.ValueM (MapAt)
 namespace ConLecheX86.F2.Compose.Supply.HtlAtKTail
 
 theorem tailField_K :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →

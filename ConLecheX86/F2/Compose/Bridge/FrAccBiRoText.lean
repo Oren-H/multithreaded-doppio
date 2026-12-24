@@ -11,7 +11,7 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
-open ConLecheX86.Text.Version29 (rodata)
+open ConLecheX86.Text.Version30 (rodata)
 
 /-- **A label of the `.rodata` and the `n` directives after it are readable** for `m` bytes, `m` at most their
 summed lengths. -/

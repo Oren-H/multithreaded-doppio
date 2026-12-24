@@ -290,7 +290,7 @@ omit [XHost] in
 theorem qrep_fuel {T : Tables2} {x : QX T} (h : QRep x) {f' : Nat} (hf : f' ≤ x.f) :
     CheckStep x { x with f := f' } ∧ QRep { x with f := f' } :=
   ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hf, rfl, rfl, rfl, rfl⟩,
-    ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩⟩
+    ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed, h.res⟩⟩
 
 /-- **`env_find`** at the arms' form. -/
 theorem findA_of {T : Tables2} {l : Int64} (hP : PinsCIR A T)

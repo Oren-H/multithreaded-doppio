@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F7.G7eCode
 
 open Kraken.X64
@@ -7,6 +7,6 @@ namespace ConLecheX86.F2.Prove.F7
 
 set_option maxRecDepth 100000 in
 /-- The blocks are the text's (the kernel compares the two terms). -/
-theorem DefeqStuck.code_eq_text : DefeqStuck.code = ConLecheX86.Text.Version29.fn.defeq_stuck := by rfl
+theorem DefeqStuck.code_eq_text : DefeqStuck.code = ConLecheX86.Text.Version30.fn.defeq_stuck := by rfl
 
 end ConLecheX86.F2.Prove.F7

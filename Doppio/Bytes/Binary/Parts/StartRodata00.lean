@@ -19,10 +19,10 @@ public section
 
 namespace Doppio.Bytes.Binary
 
-theorem startRodata0 : Laid true labels startRodata 0 ConLecheX86.Text.Start.rodata.seg0 247 :=
+theorem startRodata0 : Laid true labels startRodata 0 ConLecheX86.Text.Start.rodata.seg0 248 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem startRodata1 : Laid true labels startRodata 247 ConLecheX86.Text.Start.rodata.seg1 493 :=
+theorem startRodata1 : Laid true labels startRodata 248 ConLecheX86.Text.Start.rodata.seg1 497 :=
   .of_fast binary_wf (by decide +kernel)
 
 end Doppio.Bytes.Binary

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.GenVarProof2
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.st_gen_var := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.st_gen_var := by rfl
 
 /-- **`st_gen_var` meets `genVarC`.** The code the reader reads from the text's `st_gen_var.s`, placed anywhere
 in any host program, meets `genVarC` (second form of the store): for every store image that stands for an M1 store
@@ -24,12 +24,12 @@ unit (`CandOK`), with room for it in units, the call returns with the System V r
 kept, the cache word of a new big literal zero, the pad fact at the placement); or it ends at `cl_exhausted` (T_GEN at
 its load limit) with the caller's frame unchanged. No hypothesis beyond the placement of the code: `st_gen_var` calls
 nothing. -/
-theorem st_gen_var_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_var k) :
+theorem st_gen_var_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_var k) :
     genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var") :=
   st_gen_var_meets_code (code_eq_text ▸ hk)
 
 /-- **`st_gen_var`, with T_APP's limit and count kept.** -/
-theorem st_gen_var_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_var k) :
+theorem st_gen_var_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_var k) :
     genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var") :=
   st_gen_var_room_code (code_eq_text ▸ hk)
 

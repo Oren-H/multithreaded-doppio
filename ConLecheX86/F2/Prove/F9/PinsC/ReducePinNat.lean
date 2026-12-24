@@ -92,7 +92,7 @@ theorem lpsAt_of_list {ws : List (BitVec 64)} {lim p : Nat} {l : List Nat} (h : 
 
 /-- The check-step ghost with the fuel word lowered. -/
 theorem qrep_fuel {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) : QRep { x with f := f' } :=
-  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed⟩
+  ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed, h.res⟩
 
 theorem checkStep_fuel {T : Tables2} {x0 x : QX T} {f' : Nat} (h : CheckStep x0 x) (hf : f' ≤ x.f) :
     CheckStep x0 { x with f := f' } := by

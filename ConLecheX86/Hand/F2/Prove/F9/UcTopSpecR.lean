@@ -23,11 +23,9 @@ def cvExitM (x : CArgs) : Option Exit :=
   | some (false, st') => some ((ucExit { x with st := st' }).getD .exhausted)
   | none => some .exhausted
 
-/-- **The contract of `cv_resolve`, marking form**: `Arms.resolveAtR V h` at the view (returns on
-`true` with the store the walk left; else the model's exit). -/
 def cvCR : Contract CArgs where
   pre x t := TopCells x x.gen x.aws x.f t.regs.rsp.toBitVec
-  args := TopArgs
+  args x t := TopArgs x t ∧ ConLecheX86.Prove.View.RBase x.st x.V
   post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ gen' : BitVec 32, ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
     ⌜resMarkH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h = some (true, st') ∧
       StoreImgOK2 st' img' ∧ ConLecheX86.F2.Prove.Kept.Fresh.FreshWords x.st x.img img' ∧

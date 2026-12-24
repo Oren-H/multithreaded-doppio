@@ -160,19 +160,19 @@ theorem sets (args : List (List UInt8)) (p0 : Proc) :
     show BitVec.ofNat 64 x.toNat ∉ p0.m.data.dmem
     rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
     exact hx
-  leap := Λ.text_block C (i := 0) rfl (by decide +kernel)
-  no_map := Λ.text_block C (i := 7) rfl (by decide +kernel)
-  bad_number := Λ.text_block C (i := 66) rfl (by decide +kernel)
-  unknown := Λ.text_block C (i := 111) rfl (by decide +kernel)
-  no_file := Λ.text_block C (i := 128) rfl (by decide +kernel)
-  no_open := Λ.text_block C (i := 142) rfl (by decide +kernel)
-  no_read := Λ.text_block C (i := 169) rfl (by decide +kernel)
-  too_large := Λ.text_block C (i := 196) rfl (by decide +kernel)
-  parse_accept := Λ.text_block C (i := 255) rfl (by decide +kernel)
-  no_give_back := Λ.text_block C (i := 311) rfl (by decide +kernel)
-  bad_code := Λ.text_block C (i := 346) rfl (by decide +kernel)
-  usage := Λ.text_block C (i := 407) rfl (by decide +kernel)
-  verdict := Λ.text_block C (i := 441) rfl (by decide +kernel)
+  doppio := Λ.text_block C (i := 0) rfl (by decide +kernel)
+  no_map := Λ.text_block C (i := 9) rfl (by decide +kernel)
+  bad_number := Λ.text_block C (i := 68) rfl (by decide +kernel)
+  unknown := Λ.text_block C (i := 113) rfl (by decide +kernel)
+  no_file := Λ.text_block C (i := 130) rfl (by decide +kernel)
+  no_open := Λ.text_block C (i := 144) rfl (by decide +kernel)
+  no_read := Λ.text_block C (i := 171) rfl (by decide +kernel)
+  too_large := Λ.text_block C (i := 198) rfl (by decide +kernel)
+  parse_accept := Λ.text_block C (i := 257) rfl (by decide +kernel)
+  no_give_back := Λ.text_block C (i := 313) rfl (by decide +kernel)
+  bad_code := Λ.text_block C (i := 348) rfl (by decide +kernel)
+  usage := Λ.text_block C (i := 409) rfl (by decide +kernel)
+  verdict := Λ.text_block C (i := 445) rfl (by decide +kernel)
 
 end Layer
 

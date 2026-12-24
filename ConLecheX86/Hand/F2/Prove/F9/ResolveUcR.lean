@@ -30,13 +30,14 @@ theorem cv_resolve_meetsR {k nd : Nat} (L : ConLecheX86.F2.Prove.F9.Uc.UcLink T.
       StoreImgOK2 st' img' →
       ConLecheX86.F2.Prove.Kept.Fresh.FreshWords σ.store x.img img' →
       ConLecheX86.F2.Prove.F7.KRep T.V fe { x with img := img' } { σ with store := st' })
+    (hres : ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg T.V) (σ : RState), ConLecheX86.F2.Prove.F7.KRep T.V fe x σ → ConLecheX86.Prove.View.RBase σ.store fe)
     (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     (hC : ConLecheX86.F2.Prove.F9.Uc.CrForm.crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve"))
     (hL : (ConLecheX86.F2.Prove.F7.LitC.litOkX 2).Meets 16 (Kraken.Labels.label! "lit_ok"))
     (hW : ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (cvResolveDCR T nd).Meets 0 (Kraken.Labels.label! "cv_resolve") :=
-  ConLecheX86.F2.Prove.F9.Uc.cvResolveDCR_of_cvCR T L hnd hrun hmark
+  ConLecheX86.F2.Prove.F9.Uc.cvResolveDCR_of_cvCR T L hnd hrun hmark hres
     (ConLecheX86.F2.Prove.F9.Uc.CvR.cv_resolve_meetsR hk hC hW
       (ConLecheX86.F2.Prove.F9.Uc.R2.unres_class_meets_of hk hL hw
         (fun ans => ConLecheX86.F2.Prove.F9.Uc.R2.uc_go_meets_of_six hk ans)))

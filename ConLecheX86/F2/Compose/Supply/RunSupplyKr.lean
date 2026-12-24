@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Compose.Bridge.AsksSeenBy
 import ConLecheX86.F2.Compose.Supply.AsksWhole
 import ConLecheX86.F2.Prove.F7.AsksUse
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.F7Edges.F7Edges10
 import ConLecheX86.F2.Compose.Bridge.Kept
 import ConLecheX86.F2.Compose.Bridge.KeptWcore
@@ -36,7 +36,7 @@ open ConLecheX86.F2.Prove.Head
 
 namespace ConLecheX86.F2.Compose.Supply.RunSupplyKr
 
-abbrev RO := ConLecheX86.Text.Version29.rodata
+abbrev RO := ConLecheX86.Text.Version30.rodata
 
 /-- The whole view over the map. -/
 abbrev WV [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) : KView := ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL
@@ -45,7 +45,7 @@ theorem room_ok : 65536 + 48 ≤ cStackSlack := by unfold cStackSlack; lia
 
 section
 
-variable [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+variable [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
   (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
 
 /-- **`kr_wcore_get`.** -/
@@ -84,9 +84,9 @@ theorem seen_supply (lr : EnvV → Handle → Handle → Array Handle → RM Han
     (seenK (WV M V) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (wmC lr ask) 88 n).Meets 0 (Kraken.Labels.label! "asks_seen_by") := by
   obtain ⟨_, p_as⟩ := AsksSupply.at_seenBy
   exact ConLecheX86.F2.Compose.Bridge.Kept.asksSeenByK_of_meets (ConLecheX86.F2.Prove.View.WholeM.wholeStk M V.WL) (ConLecheX86.F2.Compose.Bridge.Kept.wholeAskUpM M V.WL) (by decide)
-    (ConLecheX86.F2.Prove.F7.AsksSeenBy.asks_seen_by_meets p_as (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3))
+    (ConLecheX86.F2.Prove.F7.AsksSeenBy.asks_seen_by_meets p_as (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3))
 
-omit [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] in
+omit [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] in
 /-- **The value kept at a constant's node.** -/
 theorem kept_supply : KeptOne (WV M V) := fun hr hv => keptVal_ok (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL) hr hv
 

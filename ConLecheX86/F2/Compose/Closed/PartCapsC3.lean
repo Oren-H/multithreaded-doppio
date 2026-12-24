@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F11.G2.Caps
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Compose.Closed.PartCapsC3
 open ConLecheX86.Compose (HostOf)
 open ConLecheX86.Prove.F11.Leaf
 
-theorem ib_caps_at_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+theorem ib_caps_at_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI) (FA : RO → BitVec 64 → BlockShape → Prop) (nd : Nat),
     (ConLecheX86.F2.Prove.F11.G2.formerShapeG T nd).Meets 0 (Kraken.Labels.label! "ib_former_shape") →
     (ConLecheX86.F2.Prove.F11.G2.allocIC T nd).Meets 0 (Kraken.Labels.label! "ib_alloc") →

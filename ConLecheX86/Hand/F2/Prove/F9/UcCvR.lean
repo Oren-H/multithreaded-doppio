@@ -207,7 +207,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     (x : CArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (cvCR.Outcome 0 x R ra t) .entry := by
   xenter hk
-  obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc, hstk⟩ := hpre
+  obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨hargs, hrb⟩, hacc, hstk⟩ := hpre
   obtain ⟨h14, h15, hdi, hok, hrep, ⟨vnode, hnode⟩, hhn, hhw, hhs, hsl, hlen, hstamps, hlim, hroom, hA,
     hf⟩ := id hargs
   obtain ⟨hsa, hea, hhsR, h56, h532, h928, hAw, harea⟩ := id hacc
@@ -379,7 +379,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; rw [e8]; lia
     case hdf => first | exact hdf | simpa using hdf
     case hargs =>
-      refine ⟨?_, ?_, ?_, hok, hrep, ⟨vnode, hnode⟩, hhn, hhw, hlen, hstamps, hlim, ?_, hA, hf⟩
+      refine ⟨?_, ?_, ?_, hok, hrep, ⟨vnode, hnode⟩, hhn, hhw, hlen, hstamps, hlim, ?_, hA, hf, hrb⟩
       · simpa [callEntry, Reg64s.get64, Reg64s.set64] using h14
       · simpa [callEntry, Reg64s.get64, Reg64s.set64] using h15
       · simpa [callEntry, Reg64s.get64, Reg64s.set64] using hdi

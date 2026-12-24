@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part2
 import ConLecheX86.F2.Compose.Placed3.Tied
@@ -28,7 +28,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 
 namespace ConLecheX86.F2.Compose.Closed.NestHwsM
 
-theorem nest_dsClosedK_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem nest_dsClosedK_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :
     (ConLecheX86.F2.Prove.F11.NestSt.dsClosedKC T).Meets 0
@@ -45,7 +45,7 @@ theorem nest_dsClosedK_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf Co
       (@ConLecheX86.F2.Prove.F11.G0.FvarRange.ib_fvar_range_meets _ ConLecheX86.Model.RState T.I _ h_fr
         (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn h_ww)))
 
-theorem nest_hws_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem nest_hws_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :
     (ConLecheX86.F2.Prove.F11.NestSt.walkStackKC T).Meets 0
@@ -55,14 +55,14 @@ theorem nest_hws_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLeche
   exact ConLecheX86.F2.Prove.F11.NestSt.ib_nest_walk_stack_meets_keep hk T
     (nest_dsClosedK_atM (ro := ro) M L T hV)
 
-theorem nest_dsClosedK_c3M {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem nest_dsClosedK_c3M {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views) :
     (ConLecheX86.F2.Prove.F11.NestSt.dsClosedKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
       (Kraken.Labels.label! "ib_nest_ds_closed") :=
   nest_dsClosedK_atM (ro := ro) M V.WL (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
     (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL)
 
-theorem nest_hws_c3M {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+theorem nest_hws_c3M {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views) :
     (ConLecheX86.F2.Prove.F11.NestSt.walkStackKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
       (Kraken.Labels.label! "ib_nest_walk_stack") :=

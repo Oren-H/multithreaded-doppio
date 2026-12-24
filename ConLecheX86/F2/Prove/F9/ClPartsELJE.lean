@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F9.ClPartsELJ
 import ConLecheX86.F2.Prove.F9.ClCheckCapE
 import ConLecheX86.Hand.Own.Claim
@@ -24,7 +24,7 @@ variable [XHost]
 variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
 def mkPartsE {code ro : Program} {k0 k1 : Nat} {k k2 : Nat} (hEL : EntryLayoutJoinMeets)
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.entry_layout k) (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.entry_layout k) (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2)
     (M : CallArgs → TopModel) (L : ∀ a, FlushI (M a).I) (E : ∀ a, (M a).I.G → Prop)
     (fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (M a).I (L a)).Meets 0
       (Kraken.Labels.label! "drv_fold"))

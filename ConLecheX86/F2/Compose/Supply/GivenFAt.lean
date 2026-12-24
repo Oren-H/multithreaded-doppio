@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Compose.Bridge.KnotTieM
 import ConLecheX86.F2.Compose.Supply.RestIMc
 
@@ -45,7 +45,7 @@ theorem knot_entries_at [XHost] (P : MapAt) (n : Nat)
   ⟨whnf_at P n F, infer_at P n F, defeq_at P n F, lam_at P n F⟩
 
 theorem knot_entries_IMc [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
     (hF : ∀ (P : MapAt) (n : Nat),
       ConLecheX86.F2.Compose.KnotM.KnotFnsM P.M (viewsAt P.M P.Lw P.is n).WL)
     (a : CallArgs) (n : Nat) :

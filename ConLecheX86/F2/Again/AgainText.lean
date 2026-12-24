@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Again.Exits
 import ConLecheX86.F2.Again.Mark
@@ -28,16 +28,16 @@ def exhaustedGap : Program := ⸨prog|
 
 set_option maxRecDepth 8192 in
 /-- `cl_exhausted.s`. -/
-theorem exhausted_eq_text : ConLecheX86.Text.Version29.fn.cl_exhausted = exhaustedCode ++ exhaustedGap := by rfl
+theorem exhausted_eq_text : ConLecheX86.Text.Version30.fn.cl_exhausted = exhaustedCode ++ exhaustedGap := by rfl
 
 set_option maxRecDepth 100000 in
 /-- `cap_again.s`: `cl_leave`, `cl_mark`, `cl_again`, `cap_restart`, `cap_unresolve`, `cap_zero_seen`, `cap_tiers_2`. -/
-theorem again_eq_text : ConLecheX86.Text.Version29.fn.cap_again =
+theorem again_eq_text : ConLecheX86.Text.Version30.fn.cap_again =
     leaveCode ++ codeMark ++ codeAgain ++ Restart.codeRestart ++ Unresolve.codeUnresolve ++ ConLecheX86.Prove.Cap16.ZeroSide.Seen.code ++ ConLecheX86.F2.Flush.Tiers.Z.code2 := by rfl
 
-theorem more_eq_text : ConLecheX86.Text.Version29.fn.cl_again_more = codeMore := by rfl
+theorem more_eq_text : ConLecheX86.Text.Version30.fn.cl_again_more = codeMore := by rfl
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
 
 include ro
 

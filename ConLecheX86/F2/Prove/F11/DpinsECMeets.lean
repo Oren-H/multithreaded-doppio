@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.F11.DpinsECR1
 import ConLecheX86.F2.Prove.F11.DpinsECR1c
 import ConLecheX86.F2.Prove.F11.DpinsECR2
@@ -88,7 +88,7 @@ area holds the 36 reserved names in their slots; the code at `lps_eq`, `ib_alloc
 meets the same contracts): `pinsC T nd`'s outcome, and at the return the new image's environment words are the
 entry's (`x'.env = a.x.env`). -/
 theorem ib_target_pins_meets_env {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_target_pins k)
+    (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_target_pins k)
     (nd : Nat) (hnd : 16 ≤ nd) (hres : ResSlots T.V)
     (hlps : ConLecheX86.Prove.F9.LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq"))
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))

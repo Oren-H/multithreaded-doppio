@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Kept.WcoreGet
-import ConLecheX86Text.Version29
+import ConLecheX86Text.Version30
 
 open Kraken.X64
 
@@ -11,11 +11,11 @@ open ConLecheX86.F2.Prove.Kept.FarT2 (At left farT2C)
 
 namespace ConLecheX86.F2.Prove.Kept.WcoreGet
 
-theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.kr_wcore_get := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.kr_wcore_get := by rfl
 
 variable [XHost]
 
-theorem kr_wcore_get_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_wcore_get k)
+theorem kr_wcore_get_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_wcore_get k)
     (hx : XGet.xGetC.Meets 72 (Kraken.Labels.label! "kr_x_get"))
     (hl : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get"))
     (hf : farT2C.Meets 56 (Kraken.Labels.label! "kr_far_t2m")) :

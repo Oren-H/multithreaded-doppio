@@ -1,5 +1,6 @@
 import Kraken.X64.Parser
 import X86WP.Core
+import ConLecheX86.F2.Prove.F7.V13.TwoPairsCode
 
 open Kraken.X64
 
@@ -777,7 +778,7 @@ end ConLecheX86.F2.Prove.F7.V13.DefeqLazy
 
 namespace ConLecheX86.F2.Prove.F7.V13.TwoTypes
 
-def code : Program := ⸨prog|
+def b_entry : Program := ⸨prog|
 defeq_two_types:
   cmpb $6, 0(%r11,%r10,8)
   je defeq_lazy__pz2_c
@@ -787,7 +788,14 @@ defeq_two_types:
   movl 16(%r15,%rax,4), %eax
   cmpb $4, 0(%r11,%rax,8)
   jne defeq_lazy__q2h
-  jmp defeq_lazy__stuck⸩
+  cmpl %edx, %ecx
+  jne defeq_lazy__stuck
+  movl %ebx, 16(%rsp)
+  movl %ebx, %edi
+  movl (%rsp), %esi
+  movq %rsp, %rbx⸩
+
+def code : Program := b_entry ++ TwoPairs.code
 
 end ConLecheX86.F2.Prove.F7.V13.TwoTypes
 
